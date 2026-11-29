@@ -12,6 +12,6 @@ Subscribe for a new piece of ridiculous true history every day.
 
 **Pinned comment:** Which would you have picked: the car, the nap, or the strychnine?
 
-**Cover:** channel/covers/marathon_cover_poison.jpg (the trainer's poison bottle, frame ~120). Backup: marathon_cover_carry.jpg.
+**Cover:** channel/covers/marathon_cover_poison.jpg (Hicks gulping the poison bottle, frame ~103). Backup: marathon_cover_carry.jpg.
 
 **Settings:** Audience = "No, it's not made for kids".
