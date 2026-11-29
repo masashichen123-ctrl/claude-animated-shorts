@@ -1,0 +1,104 @@
+[
+ {
+  "line": 0,
+  "text": "In 1943, the United States paid a psychologist to put pigeons inside a missile.",
+  "s": 0.12,
+  "e": 5.466
+ },
+ {
+  "line": 1,
+  "text": "The psychologist was B F Skinner, and his plan was simple.",
+  "s": 6.016,
+  "e": 9.224
+ },
+ {
+  "line": 1,
+  "text": "Teach pigeons to peck at a picture of the target.",
+  "s": 9.444,
+  "e": 11.745
+ },
+ {
+  "line": 2,
+  "text": "In the nose of the missile, he put three tiny screens, and one pigeon in front of each.",
+  "s": 12.065,
+  "e": 16.465
+ },
+ {
+  "line": 3,
+  "text": "Each screen showed the ground ahead.",
+  "s": 16.785,
+  "e": 18.343
+ },
+ {
+  "line": 3,
+  "text": "When a pigeon pecked the target, the missile steered toward it.",
+  "s": 18.563,
+  "e": 21.337
+ },
+ {
+  "line": 4,
+  "text": "But pigeons make mistakes, so Skinner added a rule.",
+  "s": 21.837,
+  "e": 24.635
+ },
+ {
+  "line": 4,
+  "text": "Two out of three birds had to agree.",
+  "s": 24.855,
+  "e": 26.476
+ },
+ {
+  "line": 5,
+  "text": "The missile was steered by a vote.",
+  "s": 26.796,
+  "e": 28.147
+ },
+ {
+  "line": 6,
+  "text": "The project got twenty-five thousand dollars to start.",
+  "s": 28.467,
+  "e": 31.061
+ },
+ {
+  "line": 7,
+  "text": "Luckily for the pigeons, the project was cancelled in 1944.",
+  "s": 31.381,
+  "e": 35.322
+ },
+ {
+  "line": 7,
+  "text": "Unluckily for Skinner, the military trusted radar more than birds.",
+  "s": 35.542,
+  "e": 39.271
+ },
+ {
+  "line": 8,
+  "text": "But in 1948, the Navy tried again, with a new name, and a very serious sounding acronym.",
+  "s": 39.591,
+  "e": 45.234
+ },
+ {
+  "line": 8,
+  "text": "Project Orcon.",
+  "s": 45.454,
+  "e": 46.405
+ },
+ {
+  "line": 9,
+  "text": "It lasted until 1953, when electronic guidance finally proved reliable.",
+  "s": 46.855,
+  "e": 52.005
+ },
+ {
+  "line": 10,
+  "text": "So the next time someone calls you a bird brain, remember.",
+  "s": 52.505,
+  "e": 55.32
+ },
+ {
+  "line": 10,
+  "text": "The United States almost trusted one with a missile.",
+  "s": 55.54,
+  "e": 58.025
+ }
+]
