@@ -257,4 +257,75 @@ All 169 words: minimum voice-SFX margin 13.0 dB ('simple' @ 8.82 s); minimum voi
 | 93 | 58.460 | 1754 | pigeon_happy | a happy little coo after the wink | -17 | -25.0 | -39.0 | +0.30 |
 
 ## Verification
-See the end of this file (appended by `check.py`).
+- Mix stream: `stream|sample_rate=48000|channels=2|bits_per_sample=24|duration_ts=2832000`
+- exact length 2,832,000 samples, stereo: OK; voice/mix_final.wav identical to public/pigeon/mix.wav: OK
+- whisper small.en (int8, cpu) on voice.wav: "In 1943, the United States paid a psychologist to put pigeons inside a missile. The psychologist was B. F. Skinner, and his plan was simple, teach pigeons to peck at a picture of the target. In the nose of the missile, he put three tiny screens and one pigeon in front of each. Each screen showed the ground ahead. When a pigeon pecked the target, the missile steered toward it. But pigeons make mistakes, so Skinner added a rule. Two of three birds had to agree. The missile was steered by a vote. The project got $25 ,000 to start. Luckily for the pigeons, the project was cancelled in 1944. Unluckily for Skinner, the military trusted radar more than birds. But in 1948, the Navy tried again, with a new name and a very serious -sounding acronym. Project Orkin. It lasted until 1953, when electronic guidance finally proved reliable. So the next time someone calls you a bird -brain, remember, The United States almost trusted one with a missile."
+- whisper small.en on the mix: "In 1943, the United States paid a psychologist to put pigeons inside a missile. The psychologist was B. F. Skinner, and his plan was simple. Teach pigeons to peck at a picture of the target. In the nose of the missile, he put three tiny screens and one pigeon in front of each. Each screen showed the ground ahead. When a pigeon pecked the target, the missile steered toward it. But pigeons make mistakes, so Skinner added a rule. Two of three birds had to agree. The missile was steered by a vote. The project got $25 ,000 to start. Luckily for the pigeons, the project was cancelled in 1944. Unluckily for Skinner, the military trusted radar more than birds. But in 1948, the Navy tried again, with a new name and a very serious sounding acronym. Project Orkin. It lasted until 1953, when electronic guidance finally proved reliable. So the next time someone calls you a bird brain, remember, The United States almost trusted one with a missile."
+- word-level diff voice.wav -> mix: IDENTICAL
+- word-level diff voice.wav -> voice stem alone (same voice, +master gain and limiter, no music / SFX): IDENTICAL
+- word-level diff voice stem alone -> mix (what the music + SFX change): IDENTICAL
+- SCRIPT.md words not literally in the voice-only transcript (whisper writes numbers as digits): ['out', 'twenty', 'five', 'thousand', 'dollars', 'orcon']
+- SCRIPT.md words not literally in the mix transcript: ['out', 'twenty', 'five', 'thousand', 'dollars', 'orcon']
+- 'pigeons': voice-only probs [1.0, 1.0, 1.0, 0.98], mix probs [1.0, 1.0, 1.0, 0.98]
+- 'psychologist': voice-only probs [0.99, 0.99], mix probs [0.98, 0.99]
+- 'skinner': voice-only probs [1.0, 1.0, 0.99], mix probs [1.0, 1.0, 0.99]
+- 'target': voice-only probs [1.0, 1.0], mix probs [1.0, 1.0]
+- 'three': voice-only probs [0.97, 0.98], mix probs [0.94, 0.98]
+- 'agree': voice-only probs [0.54], mix probs [1.0]
+- 'vote': voice-only probs [0.99], mix probs [0.63]
+- 'luckily': voice-only probs [0.97], mix probs [0.94]
+- 'canceled': voice-only probs [], mix probs []
+- 'unluckily': voice-only probs [0.96], mix probs [0.94]
+- 'radar': voice-only probs [0.79], mix probs [0.83]
+- 'birds': voice-only probs [1.0, 0.85], mix probs [1.0, 0.85]
+- 'orcon': voice-only probs [], mix probs []
+- 'electronic': voice-only probs [0.99], mix probs [0.98]
+- 'reliable': voice-only probs [1.0], mix probs [1.0]
+- 'brain': voice-only probs [0.77], mix probs [0.65]
+- 'trusted': voice-only probs [1.0, 1.0], mix probs [1.0, 1.0]
+- 'missile': voice-only probs [0.99, 0.99, 0.94, 0.99, 0.99], mix probs [0.99, 0.99, 0.92, 0.8, 0.99]
+- 'peck': voice-only probs [0.99], mix probs [0.99]
+- 'pecked': voice-only probs [0.97], mix probs [0.97]
+- 'mistakes': voice-only probs [1.0], mix probs [1.0]
+- 'navy': voice-only probs [0.86], mix probs [0.87]
+
+Key-word windows (~3.5 s around each word, voice.wav vs the voice stem alone vs the mix, same cut; edges snapped to the quietest 10 ms of the voice within +-0.8 s, whisper on voice.wav vs on the mix, same cut):
+
+| word | window s | voice.wav | voice stem (mix gain + limiter) | mix | mix vs voice stem | key-word prob voice / stem / mix |
+|---|---|---|---|---|---|---|
+| psychologist | 1.52-5.48 | The United States paid a psychologist to put pigeons inside a missile. | The United States paid a psychologist to put pigeons inside a missile. | The United States paid a psychologist to put pigeons inside a missile. | IDENTICAL | [0.99] / [0.99] / [0.99] |
+| pigeons | 2.46-5.48 | States paid a psychologist to put pigeons inside a missile. | States paid a psychologist to put pigeons inside a missile. | States paid a psychologist to put pigeons inside a missile. | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| missile | 3.89-7.53 | to put pigeons inside a missile. Psychologist was B .F. | to put pigeons inside a missile. Psychologist was B .F. | to put pigeons inside a missile. Psychologist was B .F. | IDENTICAL | [0.99] / [0.99] / [0.99] |
+| psychologist | 3.89-7.53 | to put pigeons inside a missile. Psychologist was B .F. | to put pigeons inside a missile. Psychologist was B .F. | to put pigeons inside a missile. Psychologist was B .F. | IDENTICAL | [0.61] / [0.61] / [0.74] |
+| skinner | 5.48-9.23 | A psychologist was B .F. Skinner, and his plan was simple. | The psychologist was B .F. Skinner, and his plan was simple. | Psychologist was B .F. Skinner, and his plan was simple. | word OK, context differs | [0.99] / [0.99] / [0.99] |
+| pigeons | 7.53-11.76 | and his plan was simple. Teach pigeons to peck at a picture of the target. | and his plan was simple. Teach pigeons to peck at a picture of the target. | and his plan was simple, teach pigeons to peck at a picture of the target. | IDENTICAL | [0.98] / [0.97] / [0.98] |
+| peck | 9.23-11.76 | Teach pigeons to peck at a picture of the target. | Teach pigeons to peck at a picture of the target. | Teach pigeons to peck at a picture of the target. | IDENTICAL | [0.97] / [0.98] / [0.96] |
+| target | 9.23-13.29 | Teach pigeons to peck at a picture of the target in the nose of the missile. | Teach pigeons to peck at a picture of the target in the nose of the missile. | Teach pigeons to peck at a picture of the target, in the nose of the missile. | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| missile | 11.76-14.98 | In the nose of the missile, he put three tiny screens. | In the nose of the missile, he put three tiny screens. | In the nose of the missile, he put three tiny screens. | IDENTICAL | [0.99] / [0.98] / [0.98] |
+| three | 11.76-14.98 | In the nose of the missile, he put three tiny screens. | In the nose of the missile, he put three tiny screens. | In the nose of the missile, he put three tiny screens. | IDENTICAL | [0.92] / [0.89] / [0.89] |
+| pecked | 16.66-21.35 | Each screen showed the ground ahead. When a pigeon pecked the target, the missile steered toward it. | Each screen showed the ground ahead. When a pigeon pecked the target, the missile steered toward it. | Each screen showed the ground ahead. When a pigeon pecked the target, the missile steered toward it. | IDENTICAL | [0.96] / [0.96] / [0.96] |
+| target | 18.35-21.35 | When a pigeon pecked the target, the missile steered toward it. | When a pigeon pecked the target, the missile steered toward it. | When a pigeon pecked the target, the missile steered toward it. | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| missile | 18.35-21.35 | When a pigeon pecked the target, the missile steered toward it. | When a pigeon pecked the target, the missile steered toward it. | When a pigeon pecked the target, the missile steered toward it. | IDENTICAL | [0.97] / [0.97] / [0.95] |
+| pigeons | 20.62-24.65 | steered toward it. But pigeons make mistakes, so Skinner added a rule. | steered toward it. But pigeons make mistakes, so Skinner added a rule. | or toward it, but pigeons make mistakes, so Skinner added a rule. | word OK, context differs | [1.0] / [0.99] / [0.99] |
+| mistakes | 21.35-24.65 | But pigeons make mistakes, so Skinner added a rule. | But pigeons make mistakes, so Skinner added a rule. | But pigeons make mistakes, so Skinner added a rule. | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| skinner | 21.35-24.65 | But pigeons make mistakes, so Skinner added a rule. | But pigeons make mistakes, so Skinner added a rule. | But pigeons make mistakes, so Skinner added a rule. | IDENTICAL | [0.83] / [0.85] / [0.96] |
+| three | 22.79-26.49 | So Skinner added a rule two off three birds had to agree | stakes, so Skinner added a rule. Two of three birds had to agree. | So Skinner added a rule two off three birds had to agree | word OK, context differs | [0.89] / [0.94] / [0.96] |
+| birds | 23.60-26.50 | Skinner added a rule. Two out of three birds had to agree. | Skinner added a rule, too, while three birds had to agree. | Skinner added a rule, too, while three birds had to agree. | IDENTICAL | [0.98] / [0.99] / [0.99] |
+| agree | 24.65-28.16 | Two of three birds had to agree. The missile was steered by a vote. | Two of three birds had to agree. The missile was steered by a vote. | Two of three birds had to agree. The missile was steered by a vote. | IDENTICAL | [1.0] / [1.0] / [0.99] |
+| missile | 24.65-28.16 | Two of three birds had to agree. The missile was steered by a vote. | Two of three birds had to agree. The missile was steered by a vote. | Two of three birds had to agree. The missile was steered by a vote. | IDENTICAL | [0.99] / [0.99] / [0.99] |
+| vote | 26.49-29.20 | The missile was steered by a vote. The project got | The missile was steered by a vote. The project got | The missile was steered by a vote. | word OK, context differs | [0.97] / [0.95] / [0.66] |
+| luckily | 30.56-32.76 | to start. Luckily for the pigeons. | to start, luckily for the pigeons. | to star, luckily for the pigeons. | word OK, context differs | [0.98] / [0.91] / [0.97] |
+| pigeons | 31.07-33.28 | Luckily for the pigeons, the project | Luckily for the pigeons, the project | Luckily for the pigeons, the project | IDENTICAL | [0.96] / [0.94] / [0.97] |
+| canceled | 31.07-35.33 | Luckily for the pigeons, the project was canceled in 1944. | Luckily for the pigeons, the project was canceled in 1944. | Luckily for the pigeons, the project was canceled in 1944. | IDENTICAL | [0.5] / [0.48] / [0.43] |
+| unluckily | 33.28-36.92 | was canceled in 1944, unluckily for Skinner. | was cancelled in 1944. Unluckily for Skinner. | was cancelled in 1944, unluckily for Skinner. | IDENTICAL | [0.94] / [0.92] / [0.93] |
+| skinner | 35.33-37.77 | Unluckily for Skinner, the military trusted | Unluckily for Skinner, the military trust | Unluckily for Skinner, the military trusted | word OK, context differs | [0.99] / [0.99] / [0.98] |
+| trusted | 35.33-39.28 | Unluckily for Skinner, the military trusted radar more than birds. | Unluckily for Skinner, the military trusted radar more than birds. | Unluckily for Skinner, the military trusted radar more than birds. | IDENTICAL | [0.97] / [0.98] / [0.96] |
+| radar | 35.50-39.28 | Unluckily for Skinner, the military trusted radar more than birds. | Unluckily for Skinner, the military trusted radar more than birds. | Unluckily for Skinner, the military trusted radar more than birds. | IDENTICAL | [0.69] / [0.67] / [0.77] |
+| birds | 36.64-41.07 | The military trusted radar more than birds, but in 1948... | The military trusted radar more than birds, but in 1948, | The military trusted radar more than birds, but in 1948, | IDENTICAL | [0.95] / [0.95] / [0.38] |
+| navy | 39.28-43.38 | But in 1948, the Navy tried again, with a new name. | But in 1948, the Navy tried again, with a new name. | But in 1948, the Navy tried again, with a new name. | IDENTICAL | [0.94] / [0.91] / [0.91] |
+| orcon | 44.89-48.44 | Project Orkin. It lasted until 1950 | Project Orkin. It lasted until 1950 | Project Orkin. It lasted until 1950 | IDENTICAL | [] / [] / [] |
+| electronic | 48.44-52.02 | when electronic guidance finally proved reliable. | when electronic guidance finally proved reliable. | when electronic guidance finally proved reliable. | IDENTICAL | [0.97] / [0.97] / [0.96] |
+| reliable | 49.61-52.48 | Tronic guidance finally proved reliable. | Tronic guidance finally proved reliable. | Tronic guidance finally proved reliable. | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| brain | 52.02-55.34 | So, the next time someone calls you a bird -brain, remember. | So, the next time someone calls you a bird -brain, remember. | So the next time someone calls you a bird -brain, remember. | IDENTICAL | [0.74] / [0.77] / [0.66] |
+| trusted | 55.33-58.04 | The United States almost trusted one with a missile. | The United States almost trusted one with a missile. | The United States almost trusted one with a missile. | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| missile | 55.33-58.69 | The United States almost trusted one with a missile. | The United States almost trusted one with a missile. | The United States almost trusted one with a missile. | IDENTICAL | [0.99] / [0.99] / [0.99] |
