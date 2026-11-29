@@ -168,7 +168,7 @@ export const eyes = (p: V3, s = 1): V3 => [p[0], p[1] + 1.52 * s, p[2]];
 const WZ = SPOT.WIN, VD = SPOT.VD, MD = SPOT.MD, MECH = SPOT.MECH;
 // 1a (0-149): the moonlit street, the bank window with the vault door behind it, the robber with the crowbar; 1b: the bedroom
 const S1a = (f: number): Shot => P({ pos: [-0.4, 1.5, WZ + 2.6], look: [7.6, 2.0, WZ - 1.3], fov: 42, roll: 0.015 }, f, 0, 0.0016, 0.006, 12, EV.TOSS1 - 3);
-const S1b = (f: number): Shot => P({ pos: [-0.2, 1.5, 3.1], look: [-0.5, 1.25, -1.9], fov: 38, roll: -0.02 }, f, EV.CUT1, 0.0022);
+const S1b = (f: number): Shot => P({ pos: [0.1, 1.8, 1.4], look: [-1.15, 1.0, -2.1], fov: 36, roll: -0.03 }, f, EV.CUT1, 0.0022, 0.006, 12, EV.EYES1 - 3);
 // 2a (183-274): the plan on the bedpost, the scoop; 2b (275-329): the moonlit march, the camera backs down the street
 const S2a = (f: number): Shot => {
   const a = C([1.5, 1.6, 4.9], [0.1, 1.3, -1.0], 44, 0.02), b = C([0.3, 1.55, 5.0], [-0.5, 1.2, -1.0], 44, -0.015);
@@ -214,7 +214,8 @@ const S10 = (f: number): Shot => {
   return P(between(a, b, gl(f, EV.SMUG10 - 10, 40)), f, 1241, 0.0012, 0.006, 12, EV.FIST10 - 3);
 };
 // 11 (1373-1429): the street of banks, the queue; slow push toward Sargent's shop
-const S11 = (f: number): Shot => P({ pos: [2.0, 1.6, 10.5], look: [8.0, 1.9, 3.0], fov: 48, roll: 0.02 }, f, 1373, 0.0022, 0.006, 12, EV.QUEUE11 - 3);
+const S11a = (f: number): Shot => P({ pos: [3.4, 1.45, 8.4], look: [8.0, 1.6, 3.0], fov: 46, roll: 0.02 }, f, 1373, 0.0022, 0.006, 12, EV.QUEUE11 - 3);
+const S11b = (f: number): Shot => P({ pos: [3.2, 1.8, 3.4], look: [9.0, 2.8, -12], fov: 52, roll: -0.02 }, f, 1405, 0.0018);
 // 12a (1430-1503): the modern vault; 12b (1504-1589): the guard clock, creeping push-in
 const S12a = (f: number): Shot => P({ pos: [1.3, 1.6, MD[2] + 7.6], look: [0.0, 2.0, MD[2]], fov: 42, roll: -0.02 }, f, 1430, 0.0018);
 const S12b = (f: number): Shot => P({ pos: [0.6, 1.2, MD[2] + 8.0], look: [0.0, 1.2, MD[2] + 3.3], fov: 38, roll: 0.02 }, f, EV.CUT12, 0.0024, 0.006, 12, EV.WINK12 - 3);
@@ -230,7 +231,7 @@ const CAMS: Record<number, Key[]> = {
   8: [{ f: 935, s: S8a }, { f: EV.CART8, cut: true, s: S8b }, { f: EV.CUT8, cut: true, s: S8c }],
   9: [{ f: 1114, s: S9 }],
   10: [{ f: 1241, s: S10 }],
-  11: [{ f: 1373, s: S11 }],
+  11: [{ f: 1373, s: S11a }, { f: 1405, cut: true, s: S11b }],
   12: [{ f: 1430, s: S12a }, { f: EV.CUT12, cut: true, s: S12b }],
 };
 
@@ -298,7 +299,8 @@ export const DOF: Dof[] = [
   { f: 1114, cInf: 5, focus: () => [0.0, 1.5, VD[2] + 2.0] },
   { f: 1241, cInf: 5, focus: () => [0.0, 1.2, VD[2] + 1.6] },
   { f: EV.SMUG10 - 10, dur: 40, cInf: 12, focus: () => [0.0, 2.35, VD[2] + 0.1] },
-  { f: 1373, cInf: 4, focus: () => [7.6, 1.4, 2.0] },
+  { f: 1373, cInf: 6, focus: () => [7.8, 1.5, 3.8] },
+  { f: 1405, cInf: 2, focus: () => [9, 2.5, -16] },
   { f: 1430, cInf: 3, focus: () => [0.0, 2.0, MD[2]] },
   { f: EV.CUT12, cInf: 7, focus: () => [0.0, 1.3, MD[2] + 3.3] },
 ];

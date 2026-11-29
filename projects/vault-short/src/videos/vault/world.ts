@@ -232,7 +232,7 @@ export class World {
       const q = cl[i];
       if (!q) { CARD_K.uPLc.value[i].set(0, 0, 0); continue; }
       const c = new THREE.Color(q.col);
-      CARD_K.uPLw.value[i].copy(q.p); CARD_K.uPLc.value[i].set(c.r, c.g, c.b).multiplyScalar(Math.min(1.6, q.I * 0.11));
+      CARD_K.uPLw.value[i].copy(q.p); CARD_K.uPLc.value[i].set(c.r, c.g, c.b).multiplyScalar(Math.min(2.6, q.I * 0.2));
     }
   }
 

@@ -29,7 +29,7 @@ for ( int pi = 0; pi < 3; pi ++ ) {                                   // warm pr
   vec3 dv = plv + vViewPosition;
   float d2 = dot( dv, dv );
   float fr = 0.5 + 0.5 * clamp( dv.z / sqrt( d2 + 1e-4 ), -0.3, 1.0 );
-  outgoingLight += diffuseColor.rgb * uPLc[ pi ] * fr / ( 1.0 + 1.3 * d2 );
+  outgoingLight += diffuseColor.rgb * uPLc[ pi ] * fr / ( 1.0 + 0.7 * d2 );
 }
 #if NUM_DIR_LIGHTS > 0
 {

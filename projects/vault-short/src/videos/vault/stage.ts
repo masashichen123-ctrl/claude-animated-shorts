@@ -107,8 +107,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
             ? { expr: F < EV.STARE1 - 2 ? "nervous" : F < EV.TOSS1 - 2 ? "awe" : "annoyed", gaze: F >= EV.STARE1 - 2 && F < EV.TOSS1 ? -1 : 0, armR: F < EV.TOSS1 - 2 ? "raise" : undefined, prop: F < EV.TOSS1 - 2 ? "crowbar" : null,
               shrug: F >= EV.TOSS1 - 12 && F < EV.TOSS1 + 10 ? q(Math.sin(Math.PI * clamp01((F - EV.TOSS1 + 12) / 22)), 10) : undefined }
             : { expr: F < EV.STARE1 - 2 ? "nervous" : F < EV.TOSS1 ? "stern" : "sheepish", gaze: 0, look: 0.5 };
+          if (k === 1) { fo.armR = "lift"; fo.prop = "candle"; }
           if (moving) walkerDraw(out, cam, w, p, dir, dist, t, { ...fo, lift: 26, lean: 5 }, "walk", RS[k]);
           else A(out, cam, w.i, w.o, w.okey, p, t, k === 0 ? 1 : 1, { ...fo, facing: 1 }, RS[k]);
+          if (k === 1) { const h = handAt(cam, p, "lift", 1, RS[1], 0); flame(out, [h[0], h[1] + 0.2 * RS[1], h[2]], F, 9, 0.38, 6, 1.0); }
         }
         // the crowbar flies over his shoulder (screen left) and clatters down
         if (toss) {
@@ -122,16 +124,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         // the bedroom: the banker snores, the three robbers lean over the bed with a candle, grin; his eyes pop open
         const BED = SPOT.BED;
         const awake = F >= EV.EYES1 - 2;
-        lying(out, cam, BN, [BED[0] + 0.15, 0.78, BED[2]], { expr: awake ? "shock" : "sleep", look: 0 }, t, -1, 1.0);
+        lying(out, cam, BN, [BED[0] + 0.15, 0.86, BED[2] + 0.2], { expr: awake ? "shock" : "sleep", look: 0 }, t, -1, 1.0);
         if (!awake) zzz(out, [BED[0] - 1.15, 1.2, BED[2]], F, EV.CUT1, 0.5);
         const grin = F >= EV.GRIN1 - 2;
         for (let k = 0; k < 3; k++) {
-          const x = -1.55 + 0.95 * k, p: V3 = [x, 0, -2.85], w = R0(k);
+          const x = -1.95 + 0.72 * k, p: V3 = [x, 0, -2.75], w = R0(k);
           const fo: FrontOpts = { expr: grin ? "grin" : "stern", facing: -1, lean: 5 + 3 * k, gaze: 0.3 };
           if (k === 1) { fo.armL = "lift"; fo.prop = "candle"; }
           A(out, cam, w.i, w.o, w.okey, p, t, -1, fo, RS[k]);
         }
-        const hp = handAt(cam, [-0.6, 0, -2.85], "lift", -1, RS[1], 8);
+        const hp = handAt(cam, [-1.23, 0, -2.75], "lift", -1, RS[1], 8);
         flame(out, [hp[0], hp[1] + 0.2 * RS[1], hp[2]], F, 1, 0.4, 9, 1.4);
       }
       break;
@@ -312,18 +314,18 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 9: {
       // night: the robbers march the nightshirted banker in; he turns the wheel: nothing; shrug; face-palms; thumbs-up
       const arriveK = glide((F - 1114) / 38), moving = F < 1152;
-      const bx = lerp(-6.0, -0.4, arriveK), rz = VD[2] + 3.6;
-      const rp = (k: number): V3 => [lerp(-8.0 - 1.2 * k, [1.2, 2.0, -1.4][k], arriveK), 0, rz + [0.2, 0.5, 0.9][k]];
+      const bx = lerp(-0.7, -0.4, arriveK), rz = VD[2] + 3.6, zin = 3.4 * (1 - arriveK);
+      const rp = (k: number): V3 => [lerp([0.9, 1.5, -1.3][k], [1.2, 2.0, -1.4][k], arriveK), 0, rz + [0.2, 0.5, 0.9][k] + zin];
       const turn = F >= EV.TURN9 - 2, shrug = F >= EV.SHRUG9 - 2, palm = F >= EV.PALM9 - 2, thumb = F >= EV.THUMB9 - 2;
       const bf: FrontOpts = moving ? { expr: "nervous", facing: 1, armR: "hang" }
         : { expr: thumb ? "grin" : shrug ? "sheepish" : turn ? "pained" : "nervous", facing: 1, armR: thumb ? "thumb" : shrug ? "point" : turn ? "raise" : "hang", armL: shrug && !thumb ? "shrug" : undefined, shrug: shrug && !thumb ? 0.8 : undefined,
           lean: turn && !shrug ? 4 : 0, sweat: sweatAt(F, 1180) ?? sweatAt(F, 1228), headTilt: shrug ? -5 : 0 };
-      const bp: V3 = [moving ? bx : -0.4 + (shrug ? 0.3 : 0), 0, moving ? rz + 0.4 : VD[2] + 1.55 + (shrug ? 1.2 : 0)];
-      if (moving) walkerDraw(out, cam, BN, bp, [1, 0, 0], bx * 1.0 + 20, t, bf, "walk", 1.0); else A(out, cam, 1, BANKER_NIGHT, "bkN", bp, t, 1, bf, 1.0);
+      const bp: V3 = [moving ? bx : -0.4 + (shrug ? 0.3 : 0), 0, moving ? rz + 0.4 + zin : VD[2] + 1.55 + (shrug ? 1.2 : 0)];
+      if (moving) walkerDraw(out, cam, BN, bp, [0, 0, -1], zin * -1 + 20, t, bf, "walk", 1.0); else A(out, cam, 1, BANKER_NIGHT, "bkN", bp, t, 1, bf, 1.0);
       for (let k = 0; k < 3; k++) {
         const p = moving ? rp(k) : ([1.2 + 0.85 * k - (k === 2 ? 3.3 : 0), 0, rz + [0.2, -0.3, 0.6][k]] as V3), w = R0(k);
         const fo: FrontOpts = { expr: palm ? "annoyed" : "grin", facing: moving ? 1 : (k === 2 ? 1 : -1), armR: palm ? "palm" : undefined, armL: undefined, gaze: 0.2, lean: palm ? 4 : 0 };
-        if (moving) walkerDraw(out, cam, w, p, [1, 0, 0], p[0] * 1.0 + k * 4, t, { ...fo, facing: 1 }, "walk", RS[k]);
+        if (moving) walkerDraw(out, cam, w, p, [0, 0, -1], -zin + k * 4, t, { ...fo, facing: k === 2 ? 1 : -1 }, "walk", RS[k]);
         else A(out, cam, w.i, w.o, w.okey, p, t, fo.facing as 1 | -1, fo, RS[k]);
       }
       flame(out, [-0.9, 0.0, VD[2] + 3.6], F, 8, 0.4, 5, 1.0);
@@ -369,7 +371,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // a street of banks: a line of bankers with money bags queue outside Sargent's shop; he waves, overwhelmed
       const S = SPOT.SHOP, dz = 3.6;
       for (let k = 0; k < 12; k++) {
-        const z = S[2] + 0.2 - 2.0 * k - (k > 0 ? 0.0 : 0), x = 7.7 - 0.2 * (k % 2), ap = clamp01((F - EV.QUEUE11 + 6 + k * 0.3) / 6);
+        const z = S[2] - 1.6 - 1.9 * k, x = 7.7 - 0.2 * (k % 2), ap = clamp01((F - EV.QUEUE11 + 6 + k * 0.3) / 6);
         if (ap <= 0 && k > 3) continue;
         A(out, cam, 200 + k, bankerQ(k), "bq" + (k % 4) + (k % 3), [x, 0.22, z], t, -1, { expr: (["smile", "grin", "nervous", "smile_closed"] as Expr[])[k % 4], armR: k % 3 === 2 ? "raise" : "hold", prop: "moneybag", look: 0.4, sweat: undefined }, 1.0);
       }
