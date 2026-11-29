@@ -1,58 +1,74 @@
-# Chill score for "The Exploding Whale" (same approved chill style as the emu and bat re-scores, new material).
-# A laid-back seaside acoustic bed at 84 bpm with swung eighths: fingerpicked nylon guitar, warm Rhodes, round
-# upright bass, brushes + shaker + a soft kick (no snare cracks, no crashes, no rolls), the odd vibes sparkle, and a
-# seaside colour: a light ukulele chopping the offbeats and a soft whistled WHALE motif (only in narration gaps).
-# G major day loop (Gmaj7 Em9 Cmaj9 D9sus), a softer A-minor loop for the smelly / sooty bits. All composed here
-# (no existing melodies). Comedy beats are soft: little vibes pops as the dynamite pops up @114, a shimmer into the
-# flash @134, a deflated two-note pizz after the soot gag, a pizz tumble on the rope snap @366, a wobbly Rhodes bend
-# on 'smell' @403, a vibes bubble on the thought bubble @558, pizz steps climbing with the crates @580-625, a ukulele
-# lick for the bib-wearing gulls @744; the band thins and STOPS for the tense hold @898 (silent through the plunger
-# and the BOOM @960), a gentle vibes 'oops' after 'everyone.', a pizz 'deflate' after the car, and a warm resolve on
-# Gmaj9 with a celesta 'ting' on the wink @1556.
+# Chill score for "Project Pigeon" (same approved chill style as the whale / emu / bat re-scores, new material).
+# A laid-back 1940s-lab acoustic bed at 88 bpm with swung eighths: fingerpicked nylon guitar, warm Rhodes, round upright
+# bass, brushes + shaker + a soft kick (no snare cracks, no crashes, no rolls), vibes and celesta sparkles, and the
+# espionage-comedy colour: muted "tiptoe" pizzicato chops on the offbeats, a soft clarinet "coo" motif (only in narration
+# gaps) and a gentle, very serious low horn on the Navy / Orcon beats. F major day loops, a cooler D-minor "spy" loop for
+# the mistakes and the radar room. All composed here (no existing melodies). Comedy beats stay soft: celesta peeks as the
+# pigeons look out @125-154, a reversed-vibes shimmer into the flash @166, a stiff pizz run for the officer's salute, a
+# soft clarinet "wah" + low pizz plunk for the face-palm @690, a dead stop on the CANCEL stamp @1002 then a falling
+# clarinet "wah-wah" in the gap, a low horn for the emblem @1337 and for "Orcon", a clarinet goodbye @1557, a warm resolve
+# on Fmaj9 with a celesta "ting" on the wink @1750.
 import numpy as np
-from dsp import SR, ns, rng, pan, place, dbg, make_ir, convolve_st, integrated, lp, hp, fades
+from dsp import SR, ns, rng, pan, place, dbg, make_ir, convolve_st, integrated, lp, hp, bp, fades, phase, TAU, smooth_noise
 import instruments as I
 import timeline as T
 
 N = ns(T.DUR)
-BPM = 84.0
-B = 60.0 / BPM            # one beat = 0.714 s
+BPM = 88.0
+B = 60.0 / BPM            # one beat = 0.682 s
 SW = 2 / 3                # swung eighth: the "&" lands 2/3 through the beat
 F = I.m2f
 fr = T.fr
 
 # chord: (bass root, Rhodes voicing, guitar picking notes [thumb, thumb 2, finger, finger])
 CH = {
-    "Gmaj7": (43, [59, 62, 66, 69], [43, 50, 59, 66]),
-    "Em9": (40, [55, 59, 62, 66], [40, 52, 59, 66]),
-    "Cmaj9": (36, [52, 55, 59, 62], [48, 55, 64, 67]),
-    "D9sus": (38, [55, 60, 64, 69], [50, 57, 60, 64]),
-    "D7": (38, [54, 57, 60, 64], [50, 57, 60, 66]),
+    "Fmaj7": (41, [57, 60, 64, 69], [41, 48, 57, 64]),
+    "Dm9": (38, [57, 60, 64, 65], [38, 45, 57, 64]),
+    "Bbmaj7": (46, [57, 62, 65, 69], [46, 53, 62, 69]),
+    "C9sus": (36, [58, 62, 65, 67], [36, 43, 53, 58]),
+    "Gm7": (43, [58, 62, 65, 69], [43, 50, 58, 65]),
     "Am7": (45, [55, 60, 64, 67], [45, 52, 60, 64]),
-    "Bm7": (47, [57, 62, 66, 69], [47, 54, 62, 66]),
-    "Fmaj7": (41, [57, 60, 64, 67], [41, 53, 60, 64]),
-    "Gmaj9": (43, [57, 59, 62, 66], [43, 50, 59, 62]),
-    "Cadd9": (36, [55, 62, 64, 67], [48, 55, 62, 64]),
+    "D7": (38, [54, 57, 60, 64], [38, 45, 54, 60]),
+    "Fmaj9": (41, [57, 60, 64, 67], [41, 48, 57, 64]),
 }
-DAY = ["Gmaj7", "Em9", "Cmaj9", "D9sus"]
-SOFT = ["Am7", "Fmaj7", "Cmaj9", "D9sus"]
-DUNE = ["Cmaj9", "Bm7", "Em9", "D9sus"]
+DAY = ["Fmaj7", "Dm9", "Bbmaj7", "C9sus"]
+SPY = ["Dm9", "Gm7", "Am7", "D7"]
+BRIGHT = ["Bbmaj7", "C9sus", "Am7", "Dm9"]
 
-# the WHALE motif (whistled): a lazy rising sixth and a sigh back down, G major pentatonic
-# (offset in beats, length in beats, midi)
-MOTIF = [(0.0, 0.5, 74), (SW, 0.3, 76), (1.0, 0.9, 81), (2.0, 0.45, 79), (2 + SW, 0.3, 76), (3.0, 1.2, 74)]
+# the pigeon "coo" motif (clarinet): a lazy coo-COO-coo and a sigh down, F major (offset in beats, length in beats, midi)
+MOTIF = [(0.0, 0.45, 69), (SW, 0.3, 69), (1.0, 0.9, 72), (2.0, 0.45, 69), (2 + SW, 0.3, 65), (3.0, 1.2, 67)]
 
-R = rng(1970)
+R = rng(1943)
+CUTS = [fr(T.FLASH), fr(T.STAMP) - 0.05]
 
 
 def _r():
     return rng(int(R.integers(1 << 30)))
 
 
-def uke(f, vel=0.4, r=None, dur=0.35):
-    """ukulele: a bright short nylon pluck (soprano, plucked near the soundhole), small body"""
-    y = I.pluck(f, vel, r, dur=dur, bright=0.55, pos=0.12)
-    return lp(y, 6500, 2)
+def clar(f, dur, vel=0.4, r=None, rel=0.1, bend=None):
+    """a soft clarinet (chalumeau / clarion): odd-harmonic reed tone, slow attack, a touch of breath + late vibrato"""
+    r = r or rng(0)
+    n = ns(dur + rel)
+    t = np.arange(n) / SR
+    env = np.minimum(1, t / 0.05) * np.where(t < dur, 1.0, np.exp(-(t - dur) / (rel * 0.35)))
+    env *= 1 + 0.05 * np.sin(TAU * 5.0 * t)
+    cents = -18 * np.exp(-t / 0.03) + 3 * smooth_noise(n, r, 4.0) + 7 * np.clip((t - 0.2) / 0.3, 0, 1) * np.sin(TAU * 5.0 * t + r.uniform(0, TAU))
+    if bend is not None:
+        cents = cents + bend(t)
+    ph = phase(f * 2 ** (cents / 1200))
+    y = np.zeros(n)
+    for k, a in ((1, 1.0), (2, 0.07), (3, 0.5), (4, 0.04), (5, 0.28), (6, 0.03), (7, 0.15), (9, 0.07), (11, 0.03)):
+        if k * f < 7000:
+            y += a * np.sin(k * ph + r.uniform(0, TAU))
+    y += bp(r.standard_normal(n), 900, 3500, 1) * 0.025 * np.minimum(1, t / 0.05)
+    return fades(lp(y * env * vel / 1.6, 4200, 2), 0.002, 0.03)
+
+
+def horn(m, dur, vel=0.4, r=None):
+    """the 'very serious' low horn: a soft round brass note (no blat)"""
+    y = I.brass(F(m), dur, vel, r or _r(), kind="soft", scoop=-10.0, rel=0.25)
+    return fades(lp(y, 1400, 2), 0.01, 0.1)
 
 
 class Band:
@@ -68,7 +84,7 @@ class Band:
         self.cues.append((t, d))
 
 
-def groove(b, t0, t1, chords, layers=("gtr", "bass", "rhodes", "brush", "shaker", "kick", "uke"), vel=1.0):
+def groove(b, t0, t1, chords, layers=("gtr", "bass", "rhodes", "brush", "shaker", "kick", "tip"), vel=1.0):
     """lay the band from t0 to t1; chords = names (one bar of 4 beats each, looped) or (name, beats) pairs"""
     seq = [(c, 4) if isinstance(c, str) else c for c in chords]
     tb, i = t0, 0
@@ -79,7 +95,6 @@ def groove(b, t0, t1, chords, layers=("gtr", "bass", "rhodes", "brush", "shaker"
         if "rhodes" in layers:
             for k, m in enumerate(rh):
                 b.add("rhodes", I.rhodes(F(m), dur * 0.95, 0.33 * vel * R.uniform(0.9, 1.05), _r(), trem=0.12), tb + 0.012 * k + 0.02, 0.25 - 0.15 * k)
-        ukv = sorted({(m % 12) + 60 for m in rh})
         beat = 0
         while beat < nb:
             t = tb + beat * B
@@ -89,9 +104,9 @@ def groove(b, t0, t1, chords, layers=("gtr", "bass", "rhodes", "brush", "shaker"
                 b.add("gtr", I.pluck(F(gt[0] if beat % 2 == 0 else gt[1]), 0.55 * vel * R.uniform(0.9, 1.05), _r(), dur=1.2, bright=0.25, pos=0.22), t + R.normal(0, 0.006), -0.3)
                 if t + SW * B < t1 - 0.02:
                     b.add("gtr", I.pluck(F(gt[2 + (beat % 2)]), 0.38 * vel * R.uniform(0.85, 1.05), _r(), dur=0.9, bright=0.3, pos=0.2), t + SW * B + R.normal(0, 0.008), -0.35)
-            if "uke" in layers and beat in (1, 3) and t + SW * B < t1 - 0.05:   # a soft chop on the & of 2 and 4
-                for k, m in enumerate(ukv):
-                    b.add("uke", uke(F(m), 0.3 * vel * R.uniform(0.85, 1.05), _r(), 0.22), t + SW * B + 0.012 * k + R.normal(0, 0.004), 0.45)
+            if "tip" in layers and beat in (1, 3) and t + SW * B < t1 - 0.05:   # muted tiptoe pizzicato chops on the & of 2 and 4
+                for k, m in enumerate(rh[1:3]):
+                    b.add("tip", I.pizz(F(m + 12), 0.3 * vel * R.uniform(0.85, 1.05), _r(), 0.16), t + SW * B + 0.015 * k + R.normal(0, 0.004), 0.45)
             if "bass" in layers and beat in (0, 2):
                 m = root if beat == 0 else root + 7
                 if m > 47:
@@ -110,18 +125,26 @@ def groove(b, t0, t1, chords, layers=("gtr", "bass", "rhodes", "brush", "shaker"
         i += 1
 
 
-def whistle_motif(b, t0, notes=None, vel=0.5, transpose=0, beat=None, p=-0.15):
-    """the WHALE motif whistled (soft, a touch of vibrato); placed only inside narration gaps"""
+def clar_motif(b, t0, notes=None, vel=0.5, transpose=0, beat=None, p=-0.15):
+    """the pigeon 'coo' motif on a soft clarinet; placed only inside narration gaps"""
     bt = beat or B
     fig = MOTIF[:notes] if notes else MOTIF
-    ns_ = [(t0 + e * bt, d * bt, m + transpose, vel) for e, d, m in fig]
-    ts, y = I.whistle(ns_, _r(), vib_depth=12.0, breath=0.04)
-    b.add("whistle", lp(y, 5000, 2), ts, p)
+    for e, d, m in fig:
+        b.add("clar", clar(F(m + transpose), d * bt, vel, _r()), t0 + e * bt, p)
 
 
-def sparkle(b, t, notes, vel=0.25, p=0.3, gap=0.09, damp=None):
+def wah(b, t, notes, vel=0.4, p=-0.1, slide=-90, d=0.3, gap=0.2):
+    """a soft clarinet 'wah-wah': each note sags down a little"""
     for k, m in enumerate(notes):
-        b.add("vibes", I.vibes(F(m), vel, _r(), dur=1.6, trem_depth=0.15, damp=damp), t + k * gap, p)
+        b.add("clar", clar(F(m), d, vel, _r(), bend=lambda tt_, s=slide, d=d: s * np.clip(tt_ / d, 0, 1) ** 2), t + k * gap, p)
+
+
+def sparkle(b, t, notes, vel=0.25, p=0.3, gap=0.09, damp=None, inst="vibes"):
+    for k, m in enumerate(notes):
+        if inst == "vibes":
+            b.add("vibes", I.vibes(F(m), vel, _r(), dur=1.6, trem_depth=0.15, damp=damp), t + k * gap, p)
+        else:
+            b.add("celesta", I.celesta(F(m), vel, _r(), 1.4), t + k * gap, p)
 
 
 def pizz_run(b, t0, notes, gap=0.1, vel=0.4, p=0.1):
@@ -153,130 +176,144 @@ def chord_hit(b, t, name, vel=0.4, strum=0.05, bass=True, dur=1.8):
 def build():
     b = Band()
     s = lambda i: T.shot_t(i)[0]
-
-    # 1 HOOK 0 - 4.47: guitar + Rhodes + a soft uke, no drums; the whistle answers '1970,' in the first gap
-    groove(b, 0.0, 3.75, [("Gmaj7", 4), ("Cmaj9", 2)], layers=("gtr", "rhodes", "uke"), vel=0.8)
-    b.cue(0.0, "HOOK: fingerpicked nylon guitar + Rhodes + a soft ukulele chop (Gmaj7 - Cmaj9), no drums")
-    td = fr(T.DYNAMITE)
-    for k, m in enumerate([79, 83, 86, 91]):
-        b.add("vibes", I.vibes(F(m), 0.13, _r(), dur=0.9, trem_depth=0.1, damp=0.25), td + 0.07 * k, -0.4 + 0.27 * k)
-    b.cue(td, "DYNAMITE POPS UP @114: four short damped vibes pops climbing left to right, one per stick")
     tf = fr(T.FLASH)
-    for m in [74, 78, 81, 86]:
-        x = I.vibes(F(m), 0.26, _r(), dur=0.6, trem_depth=0.1)[::-1]
+
+    # 1 HOOK 0 - 5.53: tiptoe guitar + Rhodes + a muted pizz walk, no drums; celesta peeks as the pigeons look out
+    groove(b, 0.0, tf - 0.03, [("Dm9", 4), ("Gm7", 4)], layers=("gtr", "rhodes", "bass", "tip"), vel=0.75)
+    b.cue(0.0, "HOOK: fingerpicked guitar + Rhodes + soft bass + muted tiptoe pizzicato chops (Dm9 - Gm7), no drums")
+    for k, (f, m) in enumerate(zip(T.PEEKS, [86, 89, 93])):
+        b.add("celesta", I.celesta(F(m), 0.16, _r(), 1.2), fr(f) + 0.03, [-0.35, 0.0, 0.35][k])
+    b.cue(fr(T.PEEKS[0]), "PIGEONS PEEK @125 / 139 / 154: three tiny celesta notes (D F A), one per pigeon, left to right")
+    for m in [74, 78, 81, 86, 90]:
+        x = I.vibes(F(m), 0.26, _r(), dur=0.3, trem_depth=0.1)[::-1]
         b.add("vibes", fades(x, 0.15, 0.004), tf - len(x) / SR, 0.2)
     cut(b, tf, 0.03)
-    b.cue(tf, "FLASH @134: a soft reversed-vibes shimmer swells into the frame; the band stops on it")
+    b.cue(tf, "FLASH @166: a soft reversed-vibes shimmer swells into the frame; the band stops on it")
 
-    # 2 AFTER 4.47 - 6.6: smoking silence, a held soft Rhodes chord, a deflated two-note pizz after 'whale.'
-    for k, m in enumerate([57, 60, 64]):
-        b.add("rhodes", I.rhodes(F(m), 1.4, 0.24, _r(), trem=0.15), 4.70 + 0.02 * k, 0.2 - 0.2 * k)
-    b.add("bass", lp(I.pluck(F(45), 0.6, _r(), dur=1.4, bright=0.05, pos=0.35), 900, 2), 4.70, 0.0)
-    pizz_run(b, 6.08, [55, 54], 0.2, 0.42, -0.1)
-    b.cue(4.70, "AFTER: a soft held Am7 colour on 'It did not' (the Engineer, soot-black)")
-    b.cue(6.08, "a flat two-note pizz 'hmph' (G - F#) in the gap after 'whale.'")
+    # 2 THE PLAN 5.53 - 9.5: smoking silence, then the lab groove creeps in on the chalkboard
+    groove(b, 5.88, s(3), [("Fmaj7", 4), ("Dm9", 4)], layers=("gtr", "bass", "rhodes", "brush", "shaker", "tip"), vel=0.85)
+    b.cue(5.88, "BOARD: the groove creeps in after the flash - guitar, bass, Rhodes, brushes, shaker, tiptoe pizz (Fmaj7 - Dm9)")
+    clar_motif(b, 9.16, notes=3, vel=0.34, beat=0.17)
+    b.cue(9.16, "clarinet 'coo-coo-COO' (A A C) in the gap after 'simple.' (9.14-9.54)")
 
-    # 3 COAST 6.6 - 11.13 (XF 198): the groove starts on the day loop
-    groove(b, s(3), s(4), DAY)
-    b.cue(s(3), "COAST (XF @198): the groove starts - guitar, upright bass, Rhodes, brushes + shaker + soft kick, uke offbeats (Gmaj7 Em9 Cmaj9 D9sus)")
+    # 3 THE BOX 9.5 - 12.07
+    groove(b, s(3), s(4), [("Bbmaj7", 4), ("C9sus", 4)], vel=0.95)
+    for f, m in zip(T.PECKS, [84, 88, 91]):
+        b.add("vibes", I.vibes(F(m), 0.12, _r(), dur=0.8, trem_depth=0.1, damp=0.2), fr(f) + 0.1, 0.3)
+    b.cue(s(3), "TRAINING BOX: full groove with kick (Bbmaj7 - C9sus); three tiny vibes plinks follow the pellets @309 / 324 / 336 (C E G)")
 
-    # 4 ROPE 11.13 - 14.07: lighter (no kick), pizz tumble on the snap, wobbly Rhodes on 'smell', drums drop out
-    groove(b, s(4), fr(T.SMELL) - 0.05, [("Gmaj7", 4), ("Em9", 2)], layers=("gtr", "bass", "rhodes", "brush", "shaker", "uke"), vel=0.9)
-    pizz_run(b, fr(T.ROPE_SNAP) + 0.32, [62, 59, 55, 50, 43], 0.065, 0.38, 0.15)
-    b.cue(fr(T.ROPE_SNAP), "ROPE SNAP @366: a pizz tumble down (D B G D G) in the gap after 'move it,'")
-    tsm = fr(T.SMELL)
-    for k, m in enumerate([56, 60, 63]):        # Ab minor-ish smear, detuned wobble
-        x = I.rhodes(F(m), 1.0, 0.25, _r(), trem=0.0)
-        tt_ = np.arange(len(x)) / SR
-        x = x * (1 - 0.35 * (0.5 + 0.5 * np.sin(2 * np.pi * 6.5 * tt_)))
-        b.add("rhodes", x, tsm + 0.03 * k, 0.1)
-    groove(b, tsm + 0.05, s(5), [("Am7", 2)], layers=("bass", "rhodes"), vel=0.75)
-    b.cue(tsm, "SMELL @403: a queasy wobbling Rhodes cluster, the band thins to bass + Rhodes (Am7)")
+    # 4 THE NOSE 12.07 - 16.77: lighter; vibes light up with the screens, pizz hops into the seats
+    groove(b, s(4), s(5), [("Gm7", 4), ("C9sus", 2), ("Fmaj7", 2)], layers=("gtr", "bass", "rhodes", "brush", "shaker", "tip"), vel=0.9)
+    sparkle(b, fr(406), [79], 0.16, -0.3, damp=0.5)
+    sparkle(b, fr(416), [84], 0.16, 0.0, damp=0.5)
+    sparkle(b, fr(426), [88], 0.16, 0.3, damp=0.5)
+    b.cue(fr(406), "SCREENS GLOW @406 / 416 / 426: three vibes notes rising G C E, left to right")
+    pizz_run(b, fr(T.HOPS[0]) + 0.05, [65], 0.1, 0.32, -0.4)
+    pizz_run(b, fr(T.HOPS[1]) + 0.05, [69], 0.1, 0.32, 0.0)
+    pizz_run(b, fr(T.HOPS[2]) + 0.05, [72], 0.1, 0.32, 0.4)
+    b.cue(fr(T.HOPS[0]), "PIGEONS HOP IN @438 / 454 / 470: three little pizz steps (F A C)")
 
-    # 5 HIGHWAY 14.07 - 16.53: the groove comes back in with the truck
-    groove(b, s(5), s(6), [("Cmaj9", 4), ("D9sus", 4)], vel=0.95)
-    b.cue(s(5), "HIGHWAY DEPARTMENT: full groove again (Cmaj9 - D9sus) as the truck pulls up")
-    whistle_motif(b, 16.08, notes=3, vel=0.36, beat=0.2)
-    b.cue(16.08, "whistled D-E-A in the gap after 'Department.' (the Engineer steps forward)")
+    # 5 SCREENS POV + SKY 16.77 - 21.83: bright; a lift on the cut to the sky, a celesta bank as the missile steers
+    groove(b, s(5), s(6), BRIGHT, vel=0.95)
+    sparkle(b, fr(600), [81, 84, 88, 91, 93], 0.14, 0.2, 0.07)
+    b.cue(s(5), "SCREENS: the groove brightens (Bbmaj7 C9sus Am7 Dm9)")
+    b.cue(fr(600), "CUT TO THE SKY @600: a little vibes lift (A C E G A)")
+    sparkle(b, fr(T.STEER[0]) + 0.05, [86, 89, 93, 96], 0.1, 0.25, 0.1, inst="celesta")
+    b.cue(fr(T.STEER[0]), "MISSILE STEERS @607-632: a celesta arpeggio banks upward (D F A C)")
 
-    # 6 THE PLAN 16.53 - 21.6: day loop without kick; vibes bubble on the thought bubble; pizz steps up with the crates
-    groove(b, s(6), s(7), DAY, layers=("gtr", "bass", "rhodes", "brush", "shaker", "uke"), vel=0.9)
-    sparkle(b, fr(T.BLOOP), [83, 90], 0.14, 0.3, 0.06)
-    b.cue(fr(T.BLOOP), "THOUGHT BUBBLE @558: a soft two-note vibes bubble (B - F#)")
-    for k, f in enumerate(T.CRATE_TIMES):
-        b.add("pizz", I.pizz(F([43, 47, 50, 55, 59, 62, 67][k]), 0.3, _r(), 0.35), fr(f) + 0.02, 0.2)
-    b.cue(fr(T.CRATES[0]), "CRATES @580-625: a soft pizz note climbs the G major arpeggio with each crate stacked")
+    # 6 MISTAKES + THE RULE 21.83 - 26.77: the cooler 'spy' loop, no kick
+    groove(b, s(6), s(7), SPY, layers=("gtr", "bass", "rhodes", "brush", "shaker", "tip"), vel=0.85)
+    b.cue(s(6), "MISTAKES: the cooler spy loop (Dm9 Gm7 Am7 D7), tiptoe pizz, no kick")
+    ts = fr(T.SLAP)
+    wah(b, ts + 0.02, [67, 64], 0.34, -0.1, slide=-80, d=0.2, gap=0.19)
+    b.add("pizz", I.pizz(F(38), 0.42, _r(), 0.5), ts + 0.02, 0.0)
+    b.cue(ts, "FACE-PALM @690: a soft clarinet 'wah-wah' (G E) + a low pizz plunk in the gap after 'mistakes,'")
+    for f, m in zip((748, 756, 782), (84, 88, 93)):
+        b.add("celesta", I.celesta(F(m), 0.06, _r(), 1.0), fr(f) + 0.03, [-0.45, 0.0, 0.45][[748, 756, 782].index(f)])
+    b.cue(fr(T.AYE[0]), "AYE @748 / 756 / 782: three tiny celesta notes (C E A), the third joins after the head tilt")
 
-    # 7 EASEL + GULLS 21.6 - 25.6: lighter, the uke lick for the bibbed gulls
-    groove(b, 22.27, s(8), [("Cmaj9", 4), ("D9sus", 4), ("Bm7", 4), ("Em9", 4)],     # restarts in the gap after 'The plan?' so the short 'The' stays clear
-           layers=("gtr", "bass", "rhodes", "shaker", "uke"), vel=0.9)
-    sparkle(b, fr(T.EASEL) + 0.35, [86], 0.13, 0.35)
-    b.cue(22.27, "THE PLAN: the previous groove rings out under 'The plan?', the band comes back in the gap after it - guitar, bass, Rhodes, shaker, uke (no drums) - Cmaj9 D9sus Bm7 Em9")
-    b.cue(fr(T.EASEL), "EASEL TAP @655: one high vibes glint just after 'plan?'")
-    for k, (dt, m) in enumerate([(0.0, 74), (0.1, 76), (0.2, 79), (0.42, 76), (0.52, 79)]):
-        b.add("uke", uke(F(m), 0.32, _r(), 0.3), 25.82 + dt, 0.45)
-    b.cue(25.82, "GULLS IN BIBS: a cheeky little ukulele lick (D E G . E G) in the gap after 'rest.'")
+    # 7 THE VOTE 26.77 - 28.53: playful, pizz swerves left-right in time with the slips
+    groove(b, s(7), s(8), [("Bbmaj7", 2), ("C9sus", 2), ("Bbmaj7", 2), ("Gm7", 2)], layers=("gtr", "bass", "rhodes", "shaker", "tip"), vel=0.85)
+    for f, m, p_ in zip((818, 826, 836), (65, 69, 72), (-0.6, 0.6, -0.6)):
+        b.add("pizz", I.pizz(F(m), 0.34, _r(), 0.3), fr(f) + 0.02, p_)
+    b.add("celesta", I.celesta(F(96), 0.12, _r(), 1.0), fr(844), 0.3)
+    b.cue(fr(T.BALLOT[0]), "VOTE @818 / 826 / 836: three pizz notes swerving left-right-left (F A C), a celesta blip on the green light @844")
 
-    # 8 DUNES 25.6 - 29.67: full groove on the dune loop; it thins on 'filming.'
-    groove(b, s(8), 29.30, DUNE, vel=0.95)
-    b.cue(s(8), "DUNES: full groove (Cmaj9 Bm7 Em9 D9sus) under the gathering crowd")
+    # 8 THE MONEY 28.53 - 31.43: sunny, kick back in; a happy vibes run on the cha-ching
+    groove(b, s(8), s(9), [("Fmaj7", 4), ("Bbmaj7", 4)], vel=1.0)
+    sparkle(b, fr(T.CHING) + 0.03, [81, 84, 88, 93], 0.14, 0.3, 0.08)
+    b.cue(s(8), "FUNDING: sunny full groove (Fmaj7 - Bbmaj7)")
+    b.cue(fr(T.CHING), "CHA-CHING @931: a happy vibes run (A C E A) in the gap after 'start.'")
 
-    # 9 PLUNGER 29.3 - 31.27: thin to bass + Rhodes, then the tense hold: the music STOPS @898
-    groove(b, 29.30, fr(T.HOLD[0]) - 0.04, [("D7", 4)], layers=("bass", "rhodes"), vel=0.7)
-    cut(b, fr(T.HOLD[0]) - 0.04, 0.12)
-    b.cue(29.30, "the band thins to bass + Rhodes (D7) after 'filming.'")
-    b.cue(fr(T.HOLD[0]), "TENSE HOLD @898: the music stops (120 ms fade) and stays silent through the plunger @914 and the BOOM @960")
+    # 9 LOFT + CANCEL 31.43 - 33.4: golden, warm; the music STOPS dead on the stamp
+    tst = fr(T.STAMP)
+    groove(b, s(9), tst - 0.05, [("Bbmaj7", 4), ("C9sus", 4)], layers=("gtr", "bass", "rhodes", "brush", "shaker", "tip"), vel=0.95)
+    cut(b, tst - 0.05, 0.05)
+    b.cue(s(9), "LOFT: warm golden groove (Bbmaj7 - C9sus), the pigeons flutter @959-984")
+    b.cue(tst - 0.05, "CANCEL STAMP @1002: the band stops dead (50 ms fade), silent through 'canceled in 1944.'")
+    wah(b, 34.88, [72, 69, 65], 0.34, -0.1, slide=-110, d=0.26, gap=0.24)
+    b.add("pizz", I.pizz(F(34), 0.4, _r(), 0.6), 35.30, 0.0)
+    b.cue(34.88, "a falling clarinet 'wah-wah-wah' (C A F) + a low pizz in the gap after '1944.' (34.82-35.54)")
 
-    # 10-11 'oops' after 'everyone.', then the groove creeps back in, unbothered
-    to = fr(T.OOPS)
-    b.add("vibes", I.vibes(F(76), 0.3, _r(), 1.0, damp=0.16), to, 0.15)
-    b.add("vibes", I.vibes(F(72), 0.28, _r(), 1.0, damp=0.3), to + 0.18, -0.15)
-    b.add("pizz", I.pizz(F(42), 0.4, _r(), 0.35), to + 0.18, 0.0)
-    b.cue(to, "OOPS: soft vibes E - C falling third + a low pizz F#, in the gap after 'everyone.' (34.96-35.51)")
-    groove(b, 35.45, s(13), [("Am7", 4), ("D9sus", 4)], layers=("gtr", "bass", "rhodes", "shaker", "uke"), vel=0.8)
-    b.cue(35.45, "BLUBBER RAIN: the groove creeps back in on 'Huge' - guitar, bass, Rhodes, shaker, uke (Am7 - D9sus), no drums")
+    # 10 THE RADAR ROOM 35.54 - 39.47: cool, sparse spy loop; a stiff pizz run for the salute
+    groove(b, 35.50, s(11), [("Dm9", 4), ("Gm7", 4)], layers=("gtr", "bass", "rhodes", "shaker", "tip"), vel=0.8)
+    b.cue(35.50, "RADAR ROOM: sparse and cool - guitar, bass, Rhodes, shaker, tiptoe pizz (Dm9 - Gm7), no drums")
+    pizz_run(b, fr(T.SALUTE) + 0.02, [65, 69, 72, 77], 0.07, 0.3, -0.2)
+    b.cue(fr(T.SALUTE), "SALUTE @1172: a stiff little pizz run (F A C F) in the gap after 'birds.'")
 
-    # 13 CAR 38.0 - 40.93: day groove with brushes; pizz 'deflate' after 'away.'
-    groove(b, s(13), 40.45, [("Cmaj9", 4), ("D9sus", 4)], layers=("gtr", "bass", "rhodes", "brush", "shaker"), vel=0.85)
-    pizz_run(b, 40.50, [62, 61, 60, 59, 43], 0.075, 0.3, 0.1)
-    b.cue(s(13), "CAR: Cmaj9 - D9sus with brushes; the band lifts off at 40.45 for...")
-    b.cue(40.52, "...a little descending pizz 'deflate' (D C# C B, low G) in the gap after 'away.'")
+    # 11 NAVY OFFICE 39.47 - 45.5 (XF 1184): sober and warm; the low horn for the emblem
+    groove(b, s(11), 45.20, [("Dm9", 4), ("Gm7", 4), ("Bbmaj7", 4), ("Am7", 4)], layers=("gtr", "bass", "rhodes", "brush", "tip"), vel=0.8)
+    b.cue(s(11), "NAVY (XF @1184): sober, warm groove (Dm9 Gm7 Bbmaj7 Am7), brushes, no kick")
+    b.add("horn", horn(57, 1.0, 0.34), fr(1286), 0.0)
+    b.add("horn", horn(50, 1.9, 0.42), fr(T.EMBLEM[1]), 0.0)
+    b.add("bass", lp(I.pluck(F(38), 0.7, _r(), dur=1.8, bright=0.05, pos=0.35), 900, 2), fr(T.EMBLEM[1]), 0.0)
+    b.cue(fr(1286), "NEW NAME @1286: a gentle, very serious low horn (A3)")
+    b.cue(fr(T.EMBLEM[1]), "EMBLEM STAMP @1337: the low horn settles on D3 (with the low stamp thud and a held bass D)")
 
-    # 14 STILL THERE 40.93 - 44.07: the groove returns, deadpan
-    groove(b, 40.95, s(15), DAY, layers=("gtr", "bass", "rhodes", "brush", "shaker", "kick", "uke"), vel=0.9)
-    b.cue(40.95, "STILL THERE: the day groove returns, faded up under 'most' (it stays out of the soft 'And'), unbothered")
+    # 12 ORCON + ELECTRONICS 45.5 - 52.33
+    b.add("horn", horn(50, 0.55, 0.38), 45.28, 0.0)
+    b.cue(45.28, "PROJECT ORCON: one short 'very serious' horn note (D3) in the gap before 'Orcon.'")
+    groove(b, 46.30, 49.10, [("Dm9", 4), ("Gm7", 4)], layers=("gtr", "bass", "rhodes", "brush", "shaker"), vel=0.8)
+    sparkle(b, fr(T.YEARS[0]), [72, 74, 77, 79, 81, 84, 86], 0.1, 0.25, 0.1)
+    b.cue(46.30, "ORCON: the groove returns light (Dm9 - Gm7); the calendar flips @1408-1429 with a vibes run climbing F-pentatonic")
+    # 1950s electronics: steady vibes pulse over Rhodes + bass
+    groove(b, 49.12, 52.22, [("Bbmaj7", 4), ("Gm7", 4)], layers=("gtr", "bass", "rhodes", "shaker"), vel=0.8)
+    for k in range(int((52.22 - 49.30) / (B / 2))):
+        b.add("vibes", I.vibes(F([74, 77, 81, 77][k % 4] + (0 if (k // 4) % 2 == 0 else -2)), 0.1, _r(), dur=0.5, trem_depth=0.1, damp=0.2), 49.30 + k * B / 2, 0.25)
+    b.cue(49.12, "ELECTRONICS @1481: steady vibes pulse (tubes warming) over Rhodes + bass (Bbmaj7 - Gm7)")
+    wah(b, 51.84, [72, 69, 65], 0.3, -0.2, slide=-60, d=0.28, gap=0.15)
+    b.cue(51.84, "GOODBYE @1557: a three-note clarinet 'bye-bye' (C A F) in the gap after 'reliable.'")
 
-    # 15 BURIED 44.07 - 48.6: no drums, softer loop; a low pizz plunk after the face-palm
-    groove(b, s(15), s(16) - 0.1, [("Am7", 4), ("Fmaj7", 4), ("Cadd9", 4)], layers=("gtr", "bass", "rhodes"), vel=0.8)
-    b.add("pizz", I.pizz(F(40), 0.45, _r(), 0.6), 47.30, 0.0)
-    b.cue(s(15), "BURIED: guitar, bass, Rhodes, no drums (Am7 Fmaj7 Cadd9)")
-    b.cue(47.30, "FACE-PALM: a low pizz 'plunk' in the gap after 'avoid.'")
+    # 13 MODERN OFFICE 52.33 - 54.97 (XF 1570): bright and jaunty
+    groove(b, s(13) - 0.05, fr(1649) - 0.05, BRIGHT, vel=1.0)
+    b.cue(s(13), "MODERN OFFICE (XF @1570): bright, full groove with kick (Bbmaj7 C9sus Am7 Dm9) as the teasing starts")
 
-    # 16 PARK 48.6 - 53.0 (XF 1458): sunny, full and warm; resolve on the wink; the whistle sings the motif at the end
+    # 14 THE LEDGE 54.97 - 59.0: warm, building; pizz steps climb with the puff; resolve on Fmaj9 with the ting
     tw = fr(T.WINK)
-    whistle_motif(b, 48.33, notes=3, vel=0.34, beat=0.2)
-    b.cue(48.33, "whistled D-E-A through the dissolve to the park, in the gap after 'buried it.' (48.30-48.93)")
-    groove(b, s(16) - 0.1, tw - 0.03, [("Cmaj9", 4), ("D9sus", 4), ("Em9", 2), ("D9sus", 2)], vel=0.95)
-    chord_hit(b, tw, "Gmaj9", 0.36, 0.04, dur=2.0)
-    b.add("bass", lp(I.pluck(F(31), 0.6, _r(), dur=1.6, bright=0.05, pos=0.35), 900, 2), tw, 0.0)
-    for k, m in enumerate([86, 91]):
-        b.add("celesta", I.celesta(F(m), 0.3, _r(), 1.6), tw + 0.12 + 0.09 * k, 0.15)    # just after 'whale.' ends
-    whistle_motif(b, 52.02, vel=0.4, beat=0.2)
-    b.cue(s(16), "PARK (XF @1458): bright, full groove (Cmaj9 D9sus Em9 D9sus), uke and shaker sunny")
-    b.cue(tw, "WINK @1556: warm resolve on Gmaj9 (rolled guitar, Rhodes, low G) with a celesta 'ting' (D7 - G7)")
-    b.cue(52.02, "the whole WHALE motif, whistled softly over the resolve after the last word; rings out to 53.0")
+    groove(b, fr(1649) + 0.02, tw - 0.03, [("Dm9", 4), ("Bbmaj7", 4), ("Gm7", 4), ("C9sus", 4)], layers=("gtr", "bass", "rhodes", "brush", "shaker", "tip"), vel=0.85)
+    for k, m in enumerate([65, 69, 72, 77, 81]):
+        b.add("pizz", I.pizz(F(m), 0.28, _r(), 0.35), fr(T.PUFF[0]) + 0.02 + k * 0.38, 0.2)
+    b.cue(fr(1649), "THE LEDGE: warm, brushes + shaker, no kick (Dm9 Bbmaj7 Gm7 C9sus)")
+    b.cue(fr(T.PUFF[0]), "PUFF @1688-1730: pizz steps climbing F A C F A as the pigeon swells")
+    clar_motif(b, 57.95, notes=3, vel=0.36, beat=0.17)
+    b.cue(57.95, "clarinet 'coo-coo-COO' (A A C) in the gap after 'missile.' (57.82-58.3)")
+    chord_hit(b, tw, "Fmaj9", 0.36, 0.04, dur=2.0)
+    b.add("bass", lp(I.pluck(F(29), 0.6, _r(), dur=1.6, bright=0.05, pos=0.35), 900, 2), tw, 0.0)
+    for k, m in enumerate([91, 96]):
+        b.add("celesta", I.celesta(F(m), 0.28, _r(), 1.6), tw + 0.12 + 0.09 * k, 0.15)
+    b.cue(tw, "WINK @1750: warm resolve on Fmaj9 (rolled guitar, Rhodes, low F) with a celesta 'ting' (G - C), under the SFX bell")
     end = np.ones(N)
-    a = ns(52.6)
+    a = ns(58.3)
     end[a:] = np.linspace(1, 0, N - a) ** 1.5
     for k in b.tr:
         b.tr[k] *= end[None, :]
     return b
 
 
-TARGET = {"gtr": 0.0, "rhodes": -3.0, "bass": -2.0, "kick": -9.0, "brush": -14.0, "shaker": -16.0, "pizz": -4.0,
-          "celesta": -7.0, "vibes": -8.0, "uke": -7.0, "whistle": -9.0}
-SEND = {"gtr": 0.12, "rhodes": 0.15, "bass": 0.05, "kick": 0.03, "brush": 0.1, "shaker": 0.1, "pizz": 0.15, "celesta": 0.3,
-        "vibes": 0.25, "uke": 0.12, "whistle": 0.3}
+TARGET = {"gtr": 0.0, "rhodes": -3.0, "bass": -2.0, "kick": -9.0, "brush": -14.0, "shaker": -16.0, "pizz": -4.0, "tip": -9.0,
+          "celesta": -7.0, "vibes": -8.0, "clar": -6.0, "horn": -8.0}
+SEND = {"gtr": 0.12, "rhodes": 0.15, "bass": 0.05, "kick": 0.03, "brush": 0.1, "shaker": 0.1, "pizz": 0.15, "tip": 0.12,
+        "celesta": 0.3, "vibes": 0.25, "clar": 0.25, "horn": 0.2}
 
 
 def render(b, ref=-20.0):
@@ -299,8 +336,9 @@ def render(b, ref=-20.0):
 
 
 SECTIONS = [  # (name, start, end) for the level automation in mix.py
-    ("hook", 0.0, fr(T.FLASH)), ("after", fr(T.FLASH), fr(198)), ("coast", fr(198), fr(334)), ("rope", fr(334), fr(422)),
-    ("highway", fr(422), fr(496)), ("plan", fr(496), fr(648)), ("easel", fr(648), fr(768)), ("dunes", fr(768), 29.30),
-    ("thin", 29.30, fr(T.HOLD[0])), ("hold", fr(T.HOLD[0]), fr(T.OOPS)), ("rain", fr(T.OOPS), fr(1140)),
-    ("car", fr(1140), 41.0), ("still", 41.0, fr(1322)), ("buried", fr(1322), fr(1458) - 0.1), ("park", fr(1458) - 0.1, T.DUR),
+    ("hook", 0.0, fr(T.FLASH)), ("board", fr(T.FLASH), fr(285)), ("box", fr(285), fr(362)), ("nose", fr(362), fr(503)),
+    ("screens", fr(503), fr(655)), ("rule", fr(655), fr(803)), ("vote", fr(803), fr(856)), ("cash", fr(856), fr(943)),
+    ("loft", fr(943), fr(T.STAMP) - 0.05), ("stop", fr(T.STAMP) - 0.05, 35.5), ("radar", 35.5, fr(1184)),
+    ("navy", fr(1184), 45.2), ("orcon", 45.2, fr(1481)), ("elec", fr(1481), fr(1570)), ("office", fr(1570), fr(1649)),
+    ("ledge", fr(1649), T.DUR),
 ]

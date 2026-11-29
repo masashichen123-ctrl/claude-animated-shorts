@@ -1,20 +1,20 @@
-# The Exploding Whale - soundtrack cue sheet
+# Project Pigeon - soundtrack cue sheet
 
-All sound is original and synthesized in numpy/scipy: instruments in `instruments.py` (guitar pluck, Rhodes, upright bass, brushes, shaker, soft kick, vibes, celesta, pizzicato, whistle from the shared kit + a ukulele added in `music.py`), SFX in `sfx_whale.py` (surf, gulls, dynamite, rope, truck, crates, camera, plunger, BOOM, splats, car crunch, bulldozer, park...) with helpers from `sfx_gen.py` / `sfx_emu.py` / `sfx_bat.py`; placed by `music.py` / `sfx.py` from `timeline.py` (frames from SHOTS.md), mixed by `mix.py`.
+All sound is original and synthesized in numpy/scipy: instruments in `instruments.py` (guitar pluck, Rhodes, upright bass, brushes, shaker, soft kick, vibes, celesta, pizzicato, horn from the shared kit + a clarinet added in `music.py`), SFX in `sfx_pigeon.py` (coos, wing flaps, hatch creak, chalk, pecks + pellet pings, CRT hums, servos, ballot slips, cash + register, stamps, radar, calendar flips, tubes, the teasing 'ooh', the wink 'ting'...) with helpers from `sfx_gen.py` / `sfx_emu.py` / `sfx_bat.py` / `sfx_whale.py`; placed by `music.py` / `sfx.py` from `timeline.py` (frames from SHOTS.md), mixed by `mix.py`.
 Voice = `voice/voice.wav`, gain only (no EQ, no compression, no pitch, no time change). Rebuild everything + verify: `bash audio/build.sh` (about 1.5 min; mix only: `python3 audio/mix.py --fresh`).
 
 ## Files
 | file | content |
 |---|---|
-| `public/whale/mix.wav` = `voice/mix_final.wav` | final mix, 48 kHz, stereo, 24-bit, 2,544,000 samples = 53.000 s |
+| `public/pigeon/mix.wav` = `voice/mix_final.wav` | final mix, 48 kHz, stereo, 24-bit, 2,832,000 samples = 59.000 s |
 | `audio/out/stem_voice.wav` / `stem_music.wav` / `stem_sfx.wav` | stems at mix gain, after the master limiter's gain curve: voice + music + sfx = mix.wav |
 | `audio/check.py` | verification: whisper transcription of voice.wav vs the mix (faster-whisper small.en), sample count |
 
 ## Master loudness (own BS.1770-4 meter)
-- Integrated **-14.02 LUFS**, true peak **-1.30 dBTP**, LRA 1.6 LU, max momentary -9.3 LUFS, max short-term -13.2 LUFS; 0 samples at full scale
-- Stems at mix gain: voice -14.0 LUFS (peak -0.9 dBFS, max momentary -9.3 LUFS), music -30.1 LUFS, sfx -31.9 LUFS (master gain +7.68 dB and the limiter gain curve, the same on every stem)
-- Master limiter (4x oversampled look-ahead, ceiling -1.3 dBTP): max gain reduction 7.02 dB, active (>0.1 dB) on 27.78 % of samples; inside speech: max 7.02 dB, 90th / 99th percentile 1.08 / 3.55 dB, active on 33.0 % of speech samples. This peak limiting is the only processing besides gain that reaches the narration (same approach as the emu and bat mixes): the TTS voice's true-peak-to-loudness ratio is too high to reach -14 LUFS at <= -1 dBTP with gain alone.
-- Discontinuity check: 181 boundaries (start + end of every placed SFX event, every music cut / re-entry) checked on the SFX and music stems, 0 suspicious.
+- Integrated **-14.01 LUFS**, true peak **-1.30 dBTP**, LRA 1.9 LU, max momentary -9.3 LUFS, max short-term -13.1 LUFS; 0 samples at full scale
+- Stems at mix gain: voice -14.0 LUFS (peak -1.0 dBFS, max momentary -9.3 LUFS), music -30.3 LUFS, sfx -38.8 LUFS (master gain +7.75 dB and the limiter gain curve, the same on every stem)
+- Master limiter (4x oversampled look-ahead, ceiling -1.3 dBTP): max gain reduction 7.31 dB, active (>0.1 dB) on 27.41 % of samples; inside speech: max 7.31 dB, 90th / 99th percentile 0.91 / 3.69 dB, active on 32.4 % of speech samples. This peak limiting is the only processing besides gain that reaches the narration (same approach as the emu and bat mixes): the TTS voice's true-peak-to-loudness ratio is too high to reach -14 LUFS at <= -1 dBTP with gain alone.
+- Discontinuity check: 188 boundaries (start + end of every placed SFX event, every music cut / re-entry) checked on the SFX and music stems, 0 suspicious.
 
 ffmpeg ebur128 cross-check:
 ```
@@ -23,268 +23,223 @@ Summary:
     I:         -14.0 LUFS
     Threshold: -24.4 LUFS
   Loudness range:
-    LRA:         1.6 LU
+    LRA:         1.9 LU
     Threshold: -34.4 LUFS
-    LRA low:   -15.1 LUFS
-    LRA high:  -13.5 LUFS
+    LRA low:   -15.3 LUFS
+    LRA high:  -13.4 LUFS
   True peak:
     Peak:       -1.3 dBFS
 ```
 
 ## Voice on top: per-section loudness
-Key: words.json spans, widened by the voice's own measured activity. Music: -3 dB gentle duck under speech (attack 250 ms, release 600 ms) + +6 dB bloom in gaps >= 0.55 s; section gain set so the music sits -18.0 LU (+ per-section offset) under the voice over the spoken parts. SFX: -3 dB duck under speech (attack 30 ms, release 250 ms).
+Key: words.json spans, widened by the voice's own measured activity. Music: -3 dB gentle duck under speech (attack 250 ms, release 600 ms) + +8 dB bloom in gaps >= 0.55 s; section gain set so the music sits -18.0 LU (+ per-section offset) under the voice over the spoken parts. SFX: -3 dB duck under speech (attack 30 ms, release 250 ms).
 Columns: integrated LUFS per stem at mix gain; then over 400 ms windows centred on speech: median voice-music, median and 10th percentile voice-bed (bed = music + sfx); bloom = median music level in the gaps minus in speech (LU).
 
 | section | time s | voice | music | sfx | voice-music (speech, med) | voice-bed med | voice-bed p10 | bloom |
 |---|---|---|---|---|---|---|---|---|
-| hook | 0.00-4.47 | -14.0 | -30.7 | -39.9 | 16.1 | 15.8 | 13.5 | 0.0 |
-| after | 4.47-6.60 | -13.2 | -28.0 | -29.4 | 17.5 | 15.5 | 10.0 | 5.5 |
-| coast | 6.60-11.13 | -13.7 | -30.9 | -46.2 | 17.4 | 17.3 | 13.5 | 0.3 |
-| rope | 11.13-14.07 | -13.2 | -30.6 | -34.4 | 17.9 | 17.4 | 9.3 | 1.6 |
-| highway | 14.07-16.53 | -14.0 | -29.5 | -34.8 | 16.9 | 16.5 | 11.7 | 5.3 |
-| plan | 16.53-21.60 | -13.7 | -31.2 | -37.6 | 16.0 | 15.5 | 13.4 | -3.4 |
-| easel | 21.60-25.60 | -13.9 | -30.2 | -48.8 | 16.0 | 16.0 | 11.0 | 0.1 |
-| dunes | 25.60-29.30 | -13.8 | -31.0 | -46.6 | 17.6 | 17.5 | 9.9 | -1.1 |
-| thin | 29.30-29.93 | -17.1 | -34.1 | -47.2 | 17.7 | 17.6 | 16.2 | -3.1 |
-| hold | 29.93-35.00 | -13.5 | -55.9 | -25.4 | - | 19.2 | 12.1 | - |
-| rain | 35.00-38.00 | -13.5 | -30.4 | -35.0 | 17.6 | 17.1 | 13.9 | -1.6 |
-| car | 38.00-41.00 | -14.4 | -31.1 | -29.5 | 16.7 | 15.6 | 11.7 | 1.4 |
-| still | 41.00-44.07 | -13.8 | -31.4 | -44.5 | 17.9 | 17.8 | 13.6 | 4.3 |
-| buried | 44.07-48.50 | -14.1 | -30.6 | -37.5 | 17.5 | 17.3 | 11.4 | 2.4 |
-| park | 48.50-53.00 | -14.3 | -28.4 | -34.0 | 17.4 | 17.3 | 13.3 | 6.1 |
+| hook | 0.00-5.53 | -14.2 | -31.7 | -39.6 | 16.9 | 16.7 | 13.7 | 1.0 |
+| board | 5.53-9.50 | -14.3 | -30.9 | -39.3 | 16.2 | 16.1 | 13.3 | 0.6 |
+| box | 9.50-12.07 | -13.4 | -31.1 | -41.8 | 17.3 | 17.0 | 15.6 | -2.7 |
+| nose | 12.07-16.77 | -14.0 | -31.0 | -37.3 | 16.7 | 16.3 | 12.8 | 0.0 |
+| screens | 16.77-21.83 | -13.2 | -30.6 | -43.4 | 17.9 | 17.7 | 13.8 | 0.1 |
+| rule | 21.83-26.77 | -13.5 | -30.4 | -38.1 | 17.2 | 16.8 | 11.5 | 2.3 |
+| vote | 26.77-28.53 | -12.5 | -30.4 | -39.3 | 17.9 | 17.5 | 15.5 | -1.3 |
+| cash | 28.53-31.43 | -14.3 | -32.0 | -41.9 | 17.7 | 17.6 | 15.4 | 0.7 |
+| loft | 31.43-33.35 | -14.9 | -30.8 | -43.6 | 16.0 | 15.9 | 12.8 | -2.1 |
+| stop | 33.35-35.50 | -15.0 | -39.2 | -38.4 | 54.0 | 26.9 | 18.2 | 35.1 |
+| radar | 35.50-39.47 | -14.0 | -31.1 | -41.3 | 17.8 | 17.6 | 13.6 | 1.5 |
+| navy | 39.47-45.20 | -14.0 | -31.1 | -38.7 | 17.6 | 17.1 | 13.3 | 2.6 |
+| orcon | 45.20-49.37 | -14.5 | -30.4 | -42.3 | 15.4 | 15.4 | 10.7 | 2.6 |
+| elec | 49.37-52.33 | -14.7 | -30.9 | -43.5 | 16.9 | 16.8 | 12.7 | 5.3 |
+| office | 52.33-54.97 | -13.4 | -31.3 | -51.6 | 18.7 | 18.6 | 15.8 | 5.6 |
+| ledge | 54.97-59.00 | -14.1 | -26.5 | -33.3 | 16.8 | 16.7 | 14.0 | 7.2 |
 
-Music under the voice: median over the sections' speech windows **17.5 LU**; in the longer gaps (>= 0.55 s) the music's median momentary level is **10.7 LU** under the voice's integrated loudness.
+Music under the voice: median over the sections' speech windows **17.3 LU**; in the longer gaps (>= 0.55 s) the music's median momentary level is **7.8 LU** under the voice's integrated loudness.
 
-Applied section gains (dB): hook -16.1, after -12.8, coast -19.8, rope -19.5, highway -18.3, plan -19.1, easel -18.0, dunes -19.0, thin -21.4, hold -21.4, rain -17.5, car -18.4, still -18.0, buried -17.9, park -19.8. Music rides: 21.42-22.24 s -24.0 dB, 40.86-41.24 s -24.0 dB SFX rides: 21.60-21.80 s -6.0 dB, 33.02-33.60 s -6.0 dB, 40.80-41.24 s -15.0 dB (60 ms ramps): the BOOM tail steps back for 'Unluckily,', and the beds dip for the soft 'And'.
+Applied section gains (dB): hook -18.6, board -19.3, box -19.7, nose -19.4, screens -19.7, rule -18.2, vote -19.7, cash -21.3, loft -19.9, stop -19.9, radar -18.7, navy -18.8, orcon -16.8, elec -18.1, office -20.5, ledge -19.2.
 
-Narration gaps (measured on voice.wav), where the louder hits and the music blooms go: 1.43-1.77, 4.40-4.66, 6.03-6.68, 7.62-8.01, 10.84-11.25, 13.83-14.20, 16.05-16.66, 21.42-21.74, 22.23-22.55, 27.76-28.06, 29.57-29.94, 31.01-31.41, 32.75-33.06, 34.96-35.51, 37.68-38.08, 40.50-41.10, 43.80-44.24, 47.25-47.54, 48.34-48.88.
+Narration gaps (measured on voice.wav), where the louder hits and the music blooms go: 1.49-1.86, 5.41-6.04, 7.82-8.08, 9.17-9.47, 11.66-12.06, 13.03-13.30, 16.41-16.76, 18.28-18.56, 19.87-20.14, 21.38-21.82, 24.56-24.88, 26.41-26.76, 28.10-28.50, 31.00-31.40, 32.46-32.79, 35.27-35.54, 36.60-36.93, 39.21-39.48, 40.97-41.14, 42.11-42.44, 45.12-45.47, 46.34-46.84, 48.88-49.14, 51.95-52.32, 55.24-55.52.
 
-## Music map (chill seaside score: laid-back acoustic bed, 84 bpm, swung eighths, G major)
-Fingerpicked nylon guitar, warm Rhodes, round upright bass, brushes + shaker + soft kick (no snare, no crashes, no rolls), vibes sparkles; seaside colour: a light ukulele chopping the & of 2 and 4, and a soft whistled WHALE motif (D5 E5 A5 . G5 E5 D5, swung; only ever inside narration gaps). Loops: day Gmaj7 Em9 Cmaj9 D9sus, dunes Cmaj9 Bm7 Em9 D9sus, soft Am7 Fmaj7 Cadd9; held D7 before the hold; resolve on Gmaj9 at the wink. All composed here (no existing melodies). The emu short's brass march stays in `music_march.py` for reference (not used).
+## Music map (chill 1940s-lab score: laid-back acoustic bed, 88 bpm, swung eighths, F major / D minor)
+Fingerpicked nylon guitar, warm Rhodes, round upright bass, brushes + shaker + soft kick (no snare, no crashes, no rolls), vibes + celesta sparkles; lab / espionage-comedy colour: muted tiptoe pizzicato, a soft clarinet 'coo' motif (A4 A4 C5 . A4 F4 G4, only inside narration gaps) and a gentle 'very serious' low horn on the Orcon / Navy beats. Loops: lab Fmaj7 Dm9 Bbmaj7 C9sus, spy Dm9 Gm7 Am7 D7, bright Bbmaj7 C9sus Am7 Dm9; resolve on Fmaj9 at the wink. All composed here (no existing melodies).
 
 | time s | frame | music |
 |---|---|---|
-| 0.00 | 0 | HOOK: fingerpicked nylon guitar + Rhodes + a soft ukulele chop (Gmaj7 - Cmaj9), no drums |
-| 3.80 | 114 | DYNAMITE POPS UP @114: four short damped vibes pops climbing left to right, one per stick |
-| 4.47 | 134 | FLASH @134: a soft reversed-vibes shimmer swells into the frame; the band stops on it |
-| 4.70 | 141 | AFTER: a soft held Am7 colour on 'It did not' (the Engineer, soot-black) |
-| 6.08 | 182 | a flat two-note pizz 'hmph' (G - F#) in the gap after 'whale.' |
-| 6.60 | 198 | COAST (XF @198): the groove starts - guitar, upright bass, Rhodes, brushes + shaker + soft kick, uke offbeats (Gmaj7 Em9 Cmaj9 D9sus) |
-| 12.20 | 366 | ROPE SNAP @366: a pizz tumble down (D B G D G) in the gap after 'move it,' |
-| 13.43 | 403 | SMELL @403: a queasy wobbling Rhodes cluster, the band thins to bass + Rhodes (Am7) |
-| 14.07 | 422 | HIGHWAY DEPARTMENT: full groove again (Cmaj9 - D9sus) as the truck pulls up |
-| 16.08 | 482 | whistled D-E-A in the gap after 'Department.' (the Engineer steps forward) |
-| 18.60 | 558 | THOUGHT BUBBLE @558: a soft two-note vibes bubble (B - F#) |
-| 19.33 | 580 | CRATES @580-625: a soft pizz note climbs the G major arpeggio with each crate stacked |
-| 21.83 | 655 | EASEL TAP @655: one high vibes glint just after 'plan?' |
-| 22.27 | 668 | THE PLAN: the previous groove rings out under 'The plan?', the band comes back in the gap after it - guitar, bass, Rhodes, shaker, uke (no drums) - Cmaj9 D9sus Bm7 Em9 |
-| 25.60 | 768 | DUNES: full groove (Cmaj9 Bm7 Em9 D9sus) under the gathering crowd |
-| 25.82 | 775 | GULLS IN BIBS: a cheeky little ukulele lick (D E G . E G) in the gap after 'rest.' |
-| 29.30 | 879 | the band thins to bass + Rhodes (D7) after 'filming.' |
-| 29.93 | 898 | TENSE HOLD @898: the music stops (120 ms fade) and stays silent through the plunger @914 and the BOOM @960 |
-| 35.00 | 1050 | OOPS: soft vibes E - C falling third + a low pizz F#, in the gap after 'everyone.' (34.96-35.51) |
-| 35.45 | 1064 | BLUBBER RAIN: the groove creeps back in on 'Huge' - guitar, bass, Rhodes, shaker, uke (Am7 - D9sus), no drums |
-| 38.00 | 1140 | CAR: Cmaj9 - D9sus with brushes; the band lifts off at 40.45 for... |
-| 40.52 | 1216 | ...a little descending pizz 'deflate' (D C# C B, low G) in the gap after 'away.' |
-| 40.95 | 1228 | STILL THERE: the day groove returns, faded up under 'most' (it stays out of the soft 'And'), unbothered |
-| 44.07 | 1322 | BURIED: guitar, bass, Rhodes, no drums (Am7 Fmaj7 Cadd9) |
-| 47.30 | 1419 | FACE-PALM: a low pizz 'plunk' in the gap after 'avoid.' |
-| 48.33 | 1450 | whistled D-E-A through the dissolve to the park, in the gap after 'buried it.' (48.30-48.93) |
-| 48.60 | 1458 | PARK (XF @1458): bright, full groove (Cmaj9 D9sus Em9 D9sus), uke and shaker sunny |
-| 51.87 | 1556 | WINK @1556: warm resolve on Gmaj9 (rolled guitar, Rhodes, low G) with a celesta 'ting' (D7 - G7) |
-| 52.02 | 1561 | the whole WHALE motif, whistled softly over the resolve after the last word; rings out to 53.0 |
+| 0.00 | 0 | HOOK: fingerpicked guitar + Rhodes + soft bass + muted tiptoe pizzicato chops (Dm9 - Gm7), no drums |
+| 4.17 | 125 | PIGEONS PEEK @125 / 139 / 154: three tiny celesta notes (D F A), one per pigeon, left to right |
+| 5.53 | 166 | FLASH @166: a soft reversed-vibes shimmer swells into the frame; the band stops on it |
+| 5.88 | 176 | BOARD: the groove creeps in after the flash - guitar, bass, Rhodes, brushes, shaker, tiptoe pizz (Fmaj7 - Dm9) |
+| 9.16 | 275 | clarinet 'coo-coo-COO' (A A C) in the gap after 'simple.' (9.14-9.54) |
+| 9.50 | 285 | TRAINING BOX: full groove with kick (Bbmaj7 - C9sus); three tiny vibes plinks follow the pellets @309 / 324 / 336 (C E G) |
+| 13.53 | 406 | SCREENS GLOW @406 / 416 / 426: three vibes notes rising G C E, left to right |
+| 14.60 | 438 | PIGEONS HOP IN @438 / 454 / 470: three little pizz steps (F A C) |
+| 16.77 | 503 | SCREENS: the groove brightens (Bbmaj7 C9sus Am7 Dm9) |
+| 20.00 | 600 | CUT TO THE SKY @600: a little vibes lift (A C E G A) |
+| 20.23 | 607 | MISSILE STEERS @607-632: a celesta arpeggio banks upward (D F A C) |
+| 21.83 | 655 | MISTAKES: the cooler spy loop (Dm9 Gm7 Am7 D7), tiptoe pizz, no kick |
+| 23.00 | 690 | FACE-PALM @690: a soft clarinet 'wah-wah' (G E) + a low pizz plunk in the gap after 'mistakes,' |
+| 24.93 | 748 | AYE @748 / 756 / 782: three tiny celesta notes (C E A), the third joins after the head tilt |
+| 27.27 | 818 | VOTE @818 / 826 / 836: three pizz notes swerving left-right-left (F A C), a celesta blip on the green light @844 |
+| 28.53 | 856 | FUNDING: sunny full groove (Fmaj7 - Bbmaj7) |
+| 31.03 | 931 | CHA-CHING @931: a happy vibes run (A C E A) in the gap after 'start.' |
+| 31.43 | 943 | LOFT: warm golden groove (Bbmaj7 - C9sus), the pigeons flutter @959-984 |
+| 33.35 | 1000 | CANCEL STAMP @1002: the band stops dead (50 ms fade), silent through 'canceled in 1944.' |
+| 34.88 | 1046 | a falling clarinet 'wah-wah-wah' (C A F) + a low pizz in the gap after '1944.' (34.82-35.54) |
+| 35.50 | 1065 | RADAR ROOM: sparse and cool - guitar, bass, Rhodes, shaker, tiptoe pizz (Dm9 - Gm7), no drums |
+| 39.07 | 1172 | SALUTE @1172: a stiff little pizz run (F A C F) in the gap after 'birds.' |
+| 39.47 | 1184 | NAVY (XF @1184): sober, warm groove (Dm9 Gm7 Bbmaj7 Am7), brushes, no kick |
+| 42.87 | 1286 | NEW NAME @1286: a gentle, very serious low horn (A3) |
+| 44.57 | 1337 | EMBLEM STAMP @1337: the low horn settles on D3 (with the low stamp thud and a held bass D) |
+| 45.28 | 1358 | PROJECT ORCON: one short 'very serious' horn note (D3) in the gap before 'Orcon.' |
+| 46.30 | 1389 | ORCON: the groove returns light (Dm9 - Gm7); the calendar flips @1408-1429 with a vibes run climbing F-pentatonic |
+| 49.12 | 1474 | ELECTRONICS @1481: steady vibes pulse (tubes warming) over Rhodes + bass (Bbmaj7 - Gm7) |
+| 51.84 | 1555 | GOODBYE @1557: a three-note clarinet 'bye-bye' (C A F) in the gap after 'reliable.' |
+| 52.33 | 1570 | MODERN OFFICE (XF @1570): bright, full groove with kick (Bbmaj7 C9sus Am7 Dm9) as the teasing starts |
+| 54.97 | 1649 | THE LEDGE: warm, brushes + shaker, no kick (Dm9 Bbmaj7 Gm7 C9sus) |
+| 56.27 | 1688 | PUFF @1688-1730: pizz steps climbing F A C F A as the pigeon swells |
+| 57.95 | 1738 | clarinet 'coo-coo-COO' (A A C) in the gap after 'missile.' (57.82-58.3) |
+| 58.33 | 1750 | WINK @1750: warm resolve on Fmaj9 (rolled guitar, Rhodes, low F) with a celesta 'ting' (G - C), under the SFX bell |
 
 ## SFX events
-naive = the event's level vs the voice stem (max momentary, LU); applied = naive - 8 dB + offsets; beds are integrated loudness. 'mix LUFS' = the event's max momentary at mix gain, before the -3 dB speech duck (compare: voice max momentary -9.3 LUFS, integrated -14.0 LUFS). Frames not pinned in SHOTS.md, chosen here (mostly inside measured gaps): tumble [376, 380, 384], gull thud 419, truck doors [486, 492], crates [580, 589, 598, 605, 613, 619, 625], oops 1050, hubcap (1216, 1226), far gull calls [45, 232, 327, 1321], plus the shovels, whoas and squishes listed below.
+naive = the event's level vs the voice stem (max momentary, LU); applied = naive - 8 dB + offsets; beds are integrated loudness. 'mix LUFS' = the event's max momentary at mix gain, before the -3 dB speech duck (compare: voice max momentary -9.3 LUFS, integrated -14.0 LUFS). Frames not pinned in SHOTS.md, chosen here (mostly inside measured gaps): cha-ching 931, face-palm slap 690, salute 1172, plus the gap taps, flips and coos listed below.
 
 ## Speech-band masking check (key words)
 For every word of words.json (window = word start .. end + 0.10 s): voice level minus SFX / music / bed (music + sfx) level, both band-passed 300-5000 Hz (the consonant / formant band), at mix gain after duck and limiter. 'worst 50 ms' = the smallest voice-minus-SFX margin over 50 ms frames inside the word. Rule from the bat short: SFX >= 12 dB under the voice in this band on every word (low sub content below 300 Hz is allowed, it does not mask consonants).
 
 | word | time s | voice-SFX dB | worst 50 ms | voice-music dB | voice-bed dB |
 |---|---|---|---|---|---|
-| whale | 3.28-3.58 | 47.6 | 37.6 | 16.4 | 16.4 |
-| dynamite | 3.86-4.40 | 17.3 | 11.7 | 11.4 | 10.4 |
-| whale | 5.70-6.00 | 27.2 | 21.7 | 18.0 | 17.5 |
-| whale | 8.68-8.94 | 45.2 | 38.7 | 19.4 | 19.4 |
-| beach | 9.78-9.98 | 44.7 | 36.7 | 17.6 | 17.6 |
-| move | 12.10-12.28 | 22.7 | 13.3 | 17.2 | 16.0 |
-| smell | 13.50-13.78 | 21.8 | 12.3 | 16.6 | 16.3 |
-| boulder | 18.66-18.96 | 26.9 | 13.9 | 23.0 | 21.8 |
-| dynamite | 20.84-21.42 | 30.2 | 18.3 | 18.0 | 17.7 |
-| plan | 21.84-22.14 | 30.6 | 16.2 | 53.7 | 30.6 |
-| whale | 22.94-23.12 | 51.3 | 45.1 | 20.2 | 20.2 |
-| seagulls | 24.86-25.28 | 27.6 | 14.6 | 13.4 | 13.3 |
-| crowd | 26.32-26.64 | 43.3 | 32.5 | 21.9 | 21.9 |
-| filming | 29.08-29.44 | 35.3 | 27.3 | 20.2 | 20.2 |
-| plunger | 30.54-30.96 | 35.8 | 27.5 | 83.5 | 35.8 |
-| whale | 31.96-32.10 | 30.1 | 25.0 | 182.3 | 30.1 |
-| exploded | 32.10-32.64 | 43.7 | 35.7 | 179.7 | 43.7 |
-| exploded | 33.78-34.16 | 26.2 | 15.2 | 183.3 | 26.2 |
-| everyone | 34.46-34.88 | 23.5 | 16.7 | 176.3 | 23.5 |
-| blubber | 36.24-36.56 | 30.3 | 17.8 | 23.5 | 22.8 |
-| crowd | 37.38-37.68 | 28.6 | 32.2 | 18.7 | 18.2 |
-| car | 38.66-38.88 | 23.5 | 12.4 | 18.9 | 17.6 |
-| whale | 41.62-41.82 | 47.2 | 33.0 | 21.6 | 21.6 |
-| beach | 43.44-43.70 | 40.3 | 33.1 | 14.0 | 14.0 |
-| avoid | 46.88-47.24 | 33.4 | 20.4 | 16.3 | 16.2 |
-| buried | 47.80-48.12 | 29.7 | 19.2 | 24.8 | 23.6 |
-| beach | 49.56-49.80 | 44.1 | 35.6 | 18.8 | 18.8 |
-| park | 50.16-50.38 | 50.8 | 40.0 | 27.2 | 27.2 |
-| whale | 51.56-51.90 | 19.5 | 7.2 | 13.3 | 12.4 |
+| psychologist | 3.10-3.72 | 51.1 | 41.6 | 20.8 | 20.8 |
+| pigeons | 4.18-4.58 | 19.6 | 11.4 | 16.2 | 14.6 |
+| missile | 5.14-5.34 | 21.8 | 19.5 | 10.5 | 10.2 |
+| psychologist | 6.12-6.62 | 36.7 | 25.0 | 22.6 | 22.4 |
+| Skinner | 7.40-7.66 | 47.9 | 40.4 | 19.8 | 19.8 |
+| pigeons | 9.60-10.10 | 51.0 | 43.6 | 18.7 | 18.7 |
+| target | 11.30-11.64 | 29.2 | 23.8 | 20.3 | 19.7 |
+| missile | 12.70-12.96 | 47.2 | 36.2 | 15.1 | 15.1 |
+| three | 13.54-13.86 | 28.2 | 15.6 | 16.8 | 16.6 |
+| target | 19.50-19.82 | 45.7 | 37.5 | 19.9 | 19.9 |
+| missile | 20.24-20.48 | 26.5 | 21.5 | 20.5 | 19.6 |
+| pigeons | 21.96-22.30 | 51.0 | 43.4 | 18.5 | 18.4 |
+| Skinner | 23.48-23.72 | 54.0 | 47.3 | 26.3 | 26.3 |
+| three | 25.16-25.42 | 20.1 | 8.0 | 13.1 | 12.3 |
+| birds | 25.42-25.68 | 33.0 | 16.5 | 21.4 | 21.1 |
+| agree | 26.06-26.34 | 21.8 | 9.8 | 14.6 | 13.9 |
+| missile | 26.88-27.12 | 52.1 | 43.7 | 19.7 | 19.7 |
+| vote | 27.88-28.10 | 22.3 | 21.3 | 17.8 | 16.6 |
+| $25 | 29.14-29.68 | 28.2 | 14.1 | 16.7 | 16.3 |
+| Luckily | 31.44-31.62 | 35.0 | 28.6 | 18.3 | 18.2 |
+| pigeons | 31.98-32.40 | 27.8 | 15.2 | 17.0 | 16.7 |
+| canceled | 33.40-33.78 | 29.1 | 14.4 | 46.6 | 29.0 |
+| Unluckily | 35.54-35.98 | 41.8 | 36.1 | 15.8 | 15.8 |
+| Skinner | 36.20-36.44 | 48.4 | 41.1 | 20.2 | 20.2 |
+| trusted | 37.38-37.84 | 23.7 | 15.5 | 20.8 | 19.0 |
+| radar | 37.84-38.26 | 24.4 | 14.0 | 19.8 | 18.5 |
+| birds | 38.76-38.98 | 27.3 | 38.2 | 21.5 | 20.4 |
+| Orcon | 45.82-46.24 | 33.7 | 21.1 | 27.5 | 26.7 |
+| electronic | 49.36-49.84 | 32.7 | 25.3 | 20.0 | 19.7 |
+| reliable | 51.30-51.76 | 43.8 | 36.9 | 19.3 | 19.3 |
+| bird | 54.06-54.22 | 43.7 | 42.5 | 23.8 | 23.7 |
+| -brain | 54.22-54.56 | 49.4 | 41.9 | 20.4 | 20.4 |
+| trusted | 56.68-57.10 | 29.5 | 17.7 | 17.9 | 17.7 |
+| missile | 57.66-57.82 | 40.8 | 33.3 | 13.7 | 13.7 |
 
-All 174 words: minimum voice-SFX margin 14.6 dB ('it' @ 48.12 s); minimum voice-bed margin 6.0 dB ('A' @ 25.74 s). No word has the SFX within 12 dB.
+All 169 words: minimum voice-SFX margin 13.0 dB ('simple' @ 8.82 s); minimum voice-bed margin 9.7 dB ('simple' @ 8.82 s). No word has the SFX within 12 dB.
 
 | # | time s | frame | cue | what | naive | applied | mix LUFS | pan |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0.000 | 0 | amb_beach_overcast (bed) | Oregon beach, overcast: Pacific surf + a steady sea wind (shot 1) | -40 | -40.0 | -54.0 | +0.00 |
-| 2 | 1.500 | 45 | gull_far | a far seagull call in the gap (@45) | -15 | -23.0 | -37.0 | -0.60 |
-| 3 | 3.800 | 114 | dynamite_pops | @114 sticks of dynamite pop up along the whale's back (five soft cork 'thup's, L to R) | -13 | -21.0 | -35.0 | +0.00 |
-| 4 | 3.850 | 114 | fuse_sparkle | the lit fuses fizz and sparkle until the flash (kept low under 'dynamite') | -23 | -31.0 | -45.0 | +0.00 |
-| 5 | 4.400 | 132 | amb_beach_after (bed) | the same beach after the flash: surf, wind, the whale smoking (soft sizzle) (shot 2) | -41 | -41.0 | -55.0 | +0.00 |
-| 6 | 4.467 | 134 | flash_swell | reverse air swell into the white FLASH @134 (peaks on the frame, in the gap) | -9 | -17.0 | -31.0 | +0.00 |
-| 7 | 4.487 | 134 | flash_pff | on the flash: a soft muffled 'pfoomf' (sub + dark air), not a bang | -6 | -14.0 | -28.0 | +0.00 |
-| 8 | 5.633 | 169 | blubber_plop | @169 a blubber chunk plops onto the Engineer's hat (wet round 'blop', dark - under 'whale.') | -9 | -17.0 | -31.0 | +0.05 |
-| 9 | 5.700 | 171 | kick | KICK @171: soft round low thump under the picture kick | -2 | -10.0 | -24.0 | +0.00 |
-| 10 | 6.100 | 183 | hat_crack | the cracked hard hat gives a little creak in the gap after 'whale.' | -16 | -24.0 | -38.0 | +0.05 |
-| 11 | 6.550 | 196 | amb_coast_wide (bed) | the coast wide: bigger grey-green surf, wind over the dunes and beach grass (shot 3) | -38 | -38.0 | -52.0 | +0.00 |
-| 12 | 6.600 | 198 | xf_air | soft sea-air swell through the dissolve @198 | -18 | -26.0 | -40.0 | +0.00 |
-| 13 | 7.733 | 232 | gull_far | a far seagull call in the gap (@232) | -15 | -23.0 | -37.0 | +0.50 |
-| 14 | 10.900 | 327 | gull_far | a far seagull call in the gap (@327) | -15 | -23.0 | -37.0 | -0.30 |
-| 15 | 11.100 | 333 | amb_beach_rope (bed) | on the beach by the tail: surf, wind (shot 4) | -40 | -40.0 | -54.0 | +0.00 |
-| 16 | 12.200 | 366 | rope_snap | @366 the rope strains and SNAPS (dark thwack + whip; the strain creak leads in) - under 'move' | -11 | -19.0 | -33.0 | +0.15 |
-| 17 | 12.533 | 376 | tumble | the locals tumble onto the sand (1/3, gap after 'move it,') | -9 | -17.0 | -31.0 | -0.40 |
-| 18 | 12.667 | 380 | tumble | the locals tumble onto the sand (2/3, gap after 'move it,') | -9 | -17.0 | -31.0 | +0.30 |
-| 19 | 12.800 | 384 | tumble | the locals tumble onto the sand (3/3, gap after 'move it,') | -14 | -22.0 | -36.0 | -0.10 |
-| 20 | 13.433 | 403 | stink_wobble | @403 green stink lines rise: a queasy low 'wah-wah' wobble (dark, under 'smell') | -14 | -22.0 | -36.0 | +0.00 |
-| 21 | 13.840 | 403 | gull_faint | a seagull faints off its post: weak falling 'kyo-oww' + feathers (gap after 'smell.') | -13 | -21.0 | -35.0 | +0.45 |
-| 22 | 13.867 | 440 | truck_arrive | @440 the orange 1970s highway truck pulls up: V8 coming down, brakes + gravel at the stop, idle (dark) | -10 | -18.0 | -32.0 | +0.00 |
-| 23 | 13.967 | 419 | gull_thud | ...and lands softly on the sand | -15 | -23.0 | -37.0 | +0.45 |
-| 24 | 14.020 | 421 | amb_car_park (bed) | beach car park: wind, the surf further off (shot 5) | -42 | -42.0 | -56.0 | +0.00 |
-| 25 | 16.200 | 486 | truck_door | the crew hop out: truck door slams (1/2, gap after 'Department.') | -10 | -18.0 | -32.0 | +0.35 |
-| 26 | 16.400 | 492 | truck_door | the crew hop out: truck door slams (2/2, gap after 'Department.') | -13 | -21.0 | -35.0 | -0.25 |
-| 27 | 16.480 | 494 | amb_beach_plan (bed) | beach: surf + wind (shot 6) | -41 | -41.0 | -55.0 | +0.00 |
-| 28 | 18.600 | 558 | bubble_bloop | @558 the thought bubble appears: a short round 'bloop' | -16 | -24.0 | -38.0 | +0.30 |
-| 29 | 19.080 | 572 | boulder_clonk | the whale in the bubble turns to stone: a dry stone 'clonk' (gap after 'boulder') | -11 | -19.0 | -33.0 | +0.30 |
-| 30 | 19.333 | 580 | crate | a dynamite crate stacked on the pile (1/7, @580-625) | -11 | -19.0 | -33.0 | -0.30 |
-| 31 | 19.633 | 589 | crate | a dynamite crate stacked on the pile (2/7, @580-625) | -17 | -25.0 | -39.0 | +0.20 |
-| 32 | 19.933 | 598 | crate | a dynamite crate stacked on the pile (3/7, @580-625) | -17 | -25.0 | -39.0 | -0.10 |
-| 33 | 20.167 | 605 | crate | a dynamite crate stacked on the pile (4/7, @580-625) | -17 | -25.0 | -39.0 | +0.30 |
-| 34 | 20.433 | 613 | crate | a dynamite crate stacked on the pile (5/7, @580-625) | -17 | -25.0 | -39.0 | -0.25 |
-| 35 | 20.633 | 619 | crate | a dynamite crate stacked on the pile (6/7, @580-625) | -17 | -25.0 | -39.0 | +0.10 |
-| 36 | 20.833 | 625 | crate | a dynamite crate stacked on the pile (7/7, @580-625) | -17 | -25.0 | -39.0 | +0.00 |
-| 37 | 21.550 | 646 | amb_beach_easel (bed) | beach: surf + wind (shot 7) | -41 | -41.0 | -55.0 | +0.00 |
-| 38 | 21.833 | 655 | easel_tap | @655 the Engineer taps the easel (dry wooden tok-tok, dark, the 2nd one after 'plan?') | -20 | -28.0 | -42.0 | -0.15 |
-| 39 | 24.800 | 744 | beak_lick | @744 the gulls in bibs lick their beaks (tiny wet smacks, kept low under 'seagulls') | -19 | -27.0 | -41.0 | +0.00 |
-| 40 | 25.550 | 766 | amb_dunes (bed) | dune top: wind in the beach grass, the surf below (shot 8) | -40 | -40.0 | -54.0 | +0.00 |
-| 41 | 25.860 | 776 | fork_clink | forks tapped on the log, eager (gap after 'rest.') | -15 | -23.0 | -37.0 | +0.00 |
-| 42 | 26.033 | 781 | crowd_chatter (bed) | @790 a cheerful crowd chatting on the dune top (far, dark); hushes for the hold @898 | -39 | -39.0 | -53.0 | +0.00 |
-| 43 | 28.167 | 845 | film_camera | @845 the 16 mm news camera starts whirring (motor + 24 fps claw), runs through the hold until the BOOM | -25 | -33.0 | -47.0 | +0.35 |
-| 44 | 28.517 | 856 | lens_glint | the camera lens catches a glint (tiny high shimmer) | -24 | -32.0 | -46.0 | +0.35 |
-| 45 | 29.650 | 890 | amb_plunger_hush (bed) | plunger close-up: a hushed wind, the sea far off - the held breath (shot 9) | -46 | -46.0 | -60.0 | +0.00 |
-| 46 | 30.467 | 914 | plunger | @914 the plunger is pushed down: short rod slide into a solid box clunk (dark) | -14 | -22.0 | -36.0 | +0.00 |
-| 47 | 31.220 | 937 | amb_beach_wide (bed) | beach wide before the blast: surf, wind (shot 10) | -43 | -43.0 | -57.0 | +0.00 |
-| 48 | 32.000 | 960 | boom_hit | @960 BOOM transient: a short low-passed sub punch only (under 'whale exploded') | -4 | -12.0 | -26.0 | +0.00 |
-| 49 | 32.000 | 960 | kick | KICK @960: soft round low thump under the picture kick | -6 | -14.0 | -28.0 | +0.00 |
-| 50 | 32.760 | 983 | boom_tail | ...the big BOOM body after 'exploded' ends (32.75 s): blast 'whoomph', sand + debris roar, rolling rumble decaying dark | +6 | -2.0 | -16.0 | +0.00 |
-| 51 | 32.950 | 989 | amb_dunes_panic (bed) | dunes: wind, grass (shot 11) | -42 | -42.0 | -56.0 | +0.00 |
-| 52 | 33.100 | 1020 | fall_whistle | @1020 blubber chunks whistle down (1/3) | -19 | -27.0 | -41.0 | -0.30 |
-| 53 | 33.220 | 1020 | fall_whistle | @1020 blubber chunks whistle down (2/3) | -19 | -27.0 | -41.0 | +0.35 |
-| 54 | 33.350 | 1020 | fall_whistle | @1020 blubber chunks whistle down (3/3) | -19 | -27.0 | -41.0 | +0.00 |
-| 55 | 34.467 | 1034 | panic_scatter | @1034 the crowd scatters in panic: running feet in soft sand in all directions (dark) | -17 | -25.0 | -39.0 | +0.00 |
-| 56 | 34.487 | 1035 | umbrella_pop | an umbrella pops open (1/3; the 2nd and 3rd in the gap after 'everyone.') | -19 | -27.0 | -41.0 | -0.50 |
-| 57 | 34.987 | 1050 | umbrella_pop | an umbrella pops open (2/3; the 2nd and 3rd in the gap after 'everyone.') | -14 | -22.0 | -36.0 | +0.45 |
-| 58 | 35.050 | 1051 | whoa_far | a couple of far 'whoa!'s from the fleeing crowd (gap after 'everyone.') | -19 | -27.0 | -41.0 | +0.00 |
-| 59 | 35.107 | 1053 | umbrella_pop | an umbrella pops open (3/3; the 2nd and 3rd in the gap after 'everyone.') | -15 | -23.0 | -37.0 | +0.10 |
-| 60 | 35.220 | 1057 | basket_splat | the picnic basket gets splatted (gap after 'everyone.') | -8 | -16.0 | -30.0 | +0.25 |
-| 61 | 35.300 | 1059 | amb_dunes_reporter (bed) | dunes: wind (shot 12) | -43 | -43.0 | -57.0 | +0.00 |
-| 62 | 36.333 | 1090 | splat | @1090 a blubber chunk splats beside the reporter (dark, under the words) | -9 | -17.0 | -31.0 | -0.45 |
-| 63 | 36.833 | 1105 | splat | @1105 a blubber chunk splats behind him (dark, under the words) | -15 | -23.0 | -37.0 | +0.40 |
-| 64 | 37.267 | 1118 | splat | @1118 a blubber chunk splats on his head (dark, under the words) | -12 | -20.0 | -34.0 | +0.00 |
-| 65 | 37.720 | 1132 | head_squish | the chunk on the reporter's head settles: a slow wet squish (gap after 'crowd.') | -14 | -22.0 | -36.0 | +0.00 |
-| 66 | 37.950 | 1138 | amb_far_lot (bed) | the distant parking lot: open wind, a faint far sea (shot 13) | -43 | -43.0 | -57.0 | +0.00 |
-| 67 | 38.600 | 1158 | car_crunch | @1158 the sedan is flattened: deep dark body crunch (lp 700 Hz) - kept low under 'car' | -11 | -19.0 | -33.0 | +0.10 |
-| 68 | 38.667 | 1160 | kick | KICK @1160: soft round low thump under the picture kick | -2 | -10.0 | -24.0 | +0.00 |
-| 69 | 40.503 | 1216 | glass_tinkle | a little glass tinkles down (gap after 'away.') | -24 | -32.0 | -46.0 | +0.20 |
-| 70 | 40.533 | 1216 | hubcap_roll | @1216 a hubcap rolls away wobbling and settles (gap after 'away.') | -19 | -27.0 | -41.0 | -0.20 |
-| 71 | 40.880 | 1226 | amb_beach_smoke (bed) | beach, smoke clearing: surf, wind, a little smoulder (shot 14) | -40 | -40.0 | -54.0 | +0.00 |
-| 72 | 41.733 | 1255 | gulls_flee | @1255 the seagulls flee in the background (heavy wingbeats, dark, far) | -16 | -24.0 | -38.0 | +0.00 |
-| 73 | 43.333 | 1300 | blink | @1300 the sooty Engineer blinks (tiny plip-plip) | -22 | -30.0 | -44.0 | +0.10 |
-| 74 | 44.020 | 1321 | amb_beach_buried (bed) | beach: surf + wind (shot 15) | -41 | -41.0 | -55.0 | +0.00 |
-| 75 | 44.033 | 1321 | gull_far | a far seagull call in the gap (@1321) | -15 | -23.0 | -37.0 | +0.60 |
-| 76 | 46.867 | 1406 | face_palm | @1406 the Engineer face-palms (soft dark slap, under 'avoid') | -12 | -20.0 | -34.0 | +0.05 |
-| 77 | 47.330 | 1420 | shovel | a shovel of sand thrown on the mound (1/3, in the gaps) | -14 | -22.0 | -36.0 | -0.40 |
-| 78 | 47.347 | 1424 | bulldozer | @1424-1444 a bulldozer pushes sand over the whale (low diesel chug, track clank; dark under 'buried') | -13 | -21.0 | -35.0 | +0.00 |
-| 79 | 48.383 | 1451 | flag_pop | the little sand-castle flag pops up on the mound (tiny fwip) | -18 | -26.0 | -40.0 | +0.20 |
-| 80 | 48.420 | 1453 | shovel | a shovel of sand thrown on the mound (2/3, in the gaps) | -14 | -22.0 | -36.0 | +0.35 |
-| 81 | 48.500 | 1455 | amb_park_sunny (bed) | the sunny beach park today: birds, soft breeze, far surf, kids playing far off (shot 16) | -38 | -38.0 | -52.0 | +0.00 |
-| 82 | 48.600 | 1458 | xf_air | soft sea-air swell through the dissolve @1458 | -18 | -26.0 | -40.0 | +0.00 |
-| 83 | 48.660 | 1460 | shovel | a shovel of sand thrown on the mound (3/3, in the gaps) | -14 | -22.0 | -36.0 | -0.20 |
-| 84 | 51.567 | 1547 | gull_land | @1547 a seagull lands on the park sign (wingbeats braking + claw tap, dark) | -20 | -28.0 | -42.0 | +0.30 |
-| 85 | 51.867 | 1556 | wink_ting | @1556 the seagull WINKS: a small, very high 'ting' (E8 over a soft E7: above the speech band, it sits on the final Gmaj9 as the 13th) | -6 | -14.0 | -28.0 | +0.30 |
-| 86 | 52.350 | 1571 | gull_happy | a happy little gull 'kyow' after the wink | -17 | -25.0 | -39.0 | +0.35 |
+| 1 | 0.000 | 0 | amb_lab_hook (bed) | 1940s lab, warm room tone + mains hum + a faint wall clock (shot 1) | -41 | -41.0 | -55.0 | +0.00 |
+| 2 | 4.033 | 121 | hatch_creak | @121 the nose-cone hatch swings open: a metallic hinge creak + latch (dark, quiet under 'put pigeons') | -15 | -23.0 | -37.0 | -0.10 |
+| 3 | 4.127 | 125 | pigeon_flap | @125 ...and a tiny wing flap | -20 | -28.0 | -42.0 | -0.35 |
+| 4 | 4.167 | 125 | pigeon_coo | @125 pigeon 1 peeks out of the hatch: a soft coo (quiet, dark) | -17 | -25.0 | -39.0 | -0.35 |
+| 5 | 4.593 | 139 | pigeon_flap | @139 ...and a tiny wing flap | -20 | -28.0 | -42.0 | +0.00 |
+| 6 | 4.633 | 139 | pigeon_coo | @139 pigeon 2 peeks out of the hatch: a soft coo (quiet, dark) | -17 | -25.0 | -39.0 | +0.00 |
+| 7 | 5.093 | 154 | pigeon_flap | @154 ...and a tiny wing flap | -20 | -28.0 | -42.0 | +0.35 |
+| 8 | 5.133 | 154 | pigeon_coo | @154 pigeon 3 peeks out of the hatch: a soft coo (quiet, dark) | -21 | -29.0 | -43.0 | +0.35 |
+| 9 | 5.520 | 166 | amb_lab_board (bed) | the lab at the chalkboard (shot 2) | -41 | -41.0 | -55.0 | +0.00 |
+| 10 | 5.533 | 166 | flash_plink | @166 on the flash: a glassy 'plink' of the idea light + a soft poof | -9 | -17.0 | -31.0 | +0.10 |
+| 11 | 5.533 | 166 | flash_swell | reverse air swell into the white FLASH @166 (peaks on the frame, in the gap) | -10 | -18.0 | -32.0 | +0.00 |
+| 12 | 6.133 | 184 | chalk_scribble | @184 Skinner chalks the plan on the board: soft gritty strokes (dark, under 'psychologist was B') | -21 | -29.0 | -43.0 | -0.20 |
+| 13 | 6.933 | 208 | chalk_tap | @208 chalk taps the board (1/3) | -23 | -31.0 | -45.0 | -0.10 |
+| 14 | 7.867 | 236 | chalk_tap | @236 chalk taps the board (2/3) | -12 | -20.0 | -34.0 | -0.10 |
+| 15 | 8.333 | 250 | chalk_pictogram | @250-265 the pictogram plan (pigeon, arrow, missile, bullseye): strokes | -22 | -30.0 | -44.0 | -0.15 |
+| 16 | 8.833 | 265 | chalk_tap | @265 the last chalk taps (bullseye / the beam, the 2nd in the gap after 'simple.') | -22 | -30.0 | -44.0 | -0.10 |
+| 17 | 9.200 | 276 | chalk_tap | @276 the last chalk taps (bullseye / the beam, the 2nd in the gap after 'simple.') | -11 | -19.0 | -33.0 | -0.10 |
+| 18 | 9.520 | 286 | amb_lab_box (bed) | the lab bench, the training box (shot 3) | -41 | -41.0 | -55.0 | +0.00 |
+| 19 | 10.300 | 309 | peck_tap | @309 the pigeon pecks the lit screen: a tiny glassy 'tk' | -22 | -30.0 | -44.0 | -0.30 |
+| 20 | 10.420 | 312 | pellet_ping | @312 a food pellet drops into the steel tray: 'ping' | -20 | -28.0 | -42.0 | +0.25 |
+| 21 | 10.520 | 316 | gobble | the pigeon gobbles pellet 1 | -26 | -34.0 | -48.0 | -0.20 |
+| 22 | 10.800 | 324 | peck_tap | @324 the pigeon pecks the lit screen: a tiny glassy 'tk' | -22 | -30.0 | -44.0 | -0.30 |
+| 23 | 10.820 | 324 | pellet_ping | @324 a food pellet drops into the steel tray: 'ping' | -20 | -28.0 | -42.0 | +0.25 |
+| 24 | 11.020 | 331 | gobble | the pigeon gobbles pellet 2 | -26 | -34.0 | -48.0 | -0.20 |
+| 25 | 11.200 | 336 | peck_tap | @336 the pigeon pecks the lit screen: a tiny glassy 'tk' | -22 | -30.0 | -44.0 | -0.30 |
+| 26 | 11.220 | 336 | pellet_ping | @336 a food pellet drops into the steel tray: 'ping' | -20 | -28.0 | -42.0 | +0.25 |
+| 27 | 11.700 | 351 | gobble | the last pellet gobbled (gap after 'target.') | -15 | -23.0 | -37.0 | -0.20 |
+| 28 | 12.020 | 361 | amb_nose (bed) | inside the nose cone: close room tone (shot 4) | -41 | -41.0 | -55.0 | +0.00 |
+| 29 | 13.400 | 402 | amb_crt_hum (bed) | three CRT screens glowing: a soft mains hum that swells in from @406 (shots 4-5) | -43 | -43.0 | -57.0 | +0.00 |
+| 30 | 13.533 | 406 | crt_on | @406 CRT screen 1 glows on: a soft low thunk + a rising hum | -13 | -21.0 | -35.0 | -0.40 |
+| 31 | 13.867 | 416 | crt_on | @416 CRT screen 2 glows on: a soft low thunk + a rising hum | -13 | -21.0 | -35.0 | +0.00 |
+| 32 | 14.200 | 426 | crt_on | @426 CRT screen 3 glows on: a soft low thunk + a rising hum | -13 | -21.0 | -35.0 | +0.40 |
+| 33 | 14.600 | 438 | hop_in | @438 pigeon 1 hops into its seat: feathery flutter + little harness clicks (dark) | -17 | -25.0 | -39.0 | -0.45 |
+| 34 | 15.133 | 454 | hop_in | @454 pigeon 2 hops into its seat: feathery flutter + little harness clicks (dark) | -17 | -25.0 | -39.0 | +0.00 |
+| 35 | 15.667 | 470 | hop_in | @470 pigeon 3 hops into its seat: feathery flutter + little harness clicks (dark) | -17 | -25.0 | -39.0 | +0.45 |
+| 36 | 16.720 | 502 | amb_screen_pov (bed) | close on a screen: a quiet room, the scrolling landscape (shot 5) | -45 | -45.0 | -59.0 | +0.00 |
+| 37 | 19.033 | 571 | peck_ding | @571 a pigeon pecks the target: a small 'ding' (G6) | -19 | -27.0 | -41.0 | +0.10 |
+| 38 | 19.900 | 600 | sky_whoosh | @600 the cut to the bright sky: a gentle whoosh of air | -16 | -24.0 | -38.0 | +0.10 |
+| 39 | 19.950 | 598 | amb_sky (bed) | a bright sky: a gentle high-altitude breeze (shot 5 sky, @600) | -40 | -40.0 | -54.0 | +0.00 |
+| 40 | 20.233 | 607 | servo_steer | @607-632 a soft servo whirr as the missile banks toward the target (pitch rises, then eases) | -19 | -27.0 | -41.0 | +0.15 |
+| 41 | 21.720 | 652 | amb_lab_rule (bed) | the lab: mistakes and the rule (shot 6) | -41 | -41.0 | -55.0 | +0.00 |
+| 42 | 22.533 | 676 | cloud_peck | @676 a pigeon pecks a cloud: a silly little 'pff-tk' | -18 | -26.0 | -40.0 | -0.30 |
+| 43 | 22.800 | 684 | worm_peck | @684 another pecks a worm: 'tk-tk' + a squeaky slurp | -18 | -26.0 | -40.0 | +0.30 |
+| 44 | 23.000 | 690 | face_palm | @690 Skinner face-palms: a soft dark slap (gap after 'mistakes,') | -9 | -17.0 | -31.0 | +0.00 |
+| 45 | 24.500 | 735 | chalk_scribble | @735 (moved from @728, which is under 'rule.') Skinner writes the rule on the board (2 of 3 checkmarks): chalk strokes in the gap after 'rule.' | -17 | -25.0 | -39.0 | -0.20 |
+| 46 | 24.833 | 745 | chalk_tap | the chalk taps the last checkmark (gap after 'rule.') | -12 | -20.0 | -34.0 | -0.10 |
+| 47 | 24.933 | 748 | wing_aye | @748 pigeon 1 raises a wing 'aye': a quick flap (dark) | -17 | -25.0 | -39.0 | -0.45 |
+| 48 | 25.200 | 756 | wing_aye | @756 pigeon 2 raises a wing 'aye': a quick flap (dark) | -17 | -25.0 | -39.0 | +0.00 |
+| 49 | 25.667 | 770 | head_tilt | @770 the third pigeon tilts its head: a tiny feather rustle | -20 | -28.0 | -42.0 | +0.45 |
+| 50 | 26.067 | 782 | wing_aye | @782 the third shrugs and joins: a wing flap 'aye' | -20 | -28.0 | -42.0 | +0.45 |
+| 51 | 26.720 | 802 | amb_lab_vote (bed) | the lab bench, the ballot box (shot 7) | -41 | -41.0 | -55.0 | +0.00 |
+| 52 | 27.267 | 818 | ballot_slip | @818 a pigeon drops a ballot slip into the box: paper flutter + a wooden 'tk' (1/3) | -18 | -26.0 | -40.0 | -0.40 |
+| 53 | 27.317 | 818 | servo_swerve | @818-850 the toy missile swerves left and right in time with the votes: servo whirr | -21 | -29.0 | -43.0 | +0.20 |
+| 54 | 27.533 | 826 | ballot_slip | @826 a pigeon drops a ballot slip into the box: paper flutter + a wooden 'tk' (2/3) | -18 | -26.0 | -40.0 | +0.00 |
+| 55 | 27.867 | 836 | ballot_slip | @836 a pigeon drops a ballot slip into the box: paper flutter + a wooden 'tk' (3/3) | -18 | -26.0 | -40.0 | +0.40 |
+| 56 | 28.133 | 844 | green_blip | @844 the green light blips (gap after 'vote.') | -14 | -22.0 | -36.0 | +0.30 |
+| 57 | 28.500 | 855 | amb_office (bed) | a funding office: still room tone, a desk clock (shot 8) | -41 | -41.0 | -55.0 | +0.00 |
+| 58 | 28.867 | 866 | cash_slide | @866 a thick wad of cash and a cheque slid across the desk (soft, dark) | -17 | -25.0 | -39.0 | -0.20 |
+| 59 | 29.667 | 890 | coin_sparkle | @890 gold coin sparkle (very high, above the speech band) | -20 | -28.0 | -42.0 | +0.30 |
+| 60 | 31.033 | 931 | cha_ching | @931 the cash-register 'cha-ching' (moved into the gap after 'start.') | -11 | -19.0 | -33.0 | +0.10 |
+| 61 | 31.400 | 942 | amb_loft (bed) | a cosy pigeon loft at golden hour: warm tone, a breeze, far soft coos (shot 9) | -39 | -39.0 | -53.0 | +0.00 |
+| 62 | 31.967 | 959 | loft_flutter | @959-984 the three pigeons flutter in happy circles: soft wingbeats panning + a coo (dark) | -17 | -25.0 | -39.0 | +0.00 |
+| 63 | 33.120 | 994 | amb_blueprint (bed) | the lab after the stamp: a hush (shot 9b) | -43 | -43.0 | -57.0 | +0.00 |
+| 64 | 33.400 | 1002 | cancel_stamp | @1002 the red CANCEL stamp slams down on the blueprint: a dark low thud | -8 | -16.0 | -30.0 | +0.00 |
+| 65 | 34.033 | 1021 | page_flip | @1021 a calendar page flips (dark, under '1944') | -17 | -25.0 | -39.0 | +0.20 |
+| 66 | 34.933 | 1048 | page_flip2 | @1048 the page settles: a second flip (gap after '1944.') | -14 | -22.0 | -36.0 | +0.20 |
+| 67 | 35.500 | 1065 | amb_radar_room (bed) | a dim army radar room: a low motor hum + the slow rotating sweep (shot 10) | -39 | -39.0 | -53.0 | +0.00 |
+| 68 | 37.033 | 1111 | radar_ping | @1111 the radar sweep pings (1/3, soft, under 'military trusted radar') | -20 | -28.0 | -42.0 | +0.10 |
+| 69 | 37.433 | 1123 | radar_ping | @1123 the radar sweep pings (2/3, soft, under 'military trusted radar') | -20 | -28.0 | -42.0 | +0.10 |
+| 70 | 37.833 | 1135 | radar_ping | @1135 the radar sweep pings (3/3, soft, under 'military trusted radar') | -20 | -28.0 | -42.0 | +0.10 |
+| 71 | 39.067 | 1172 | salute | @1172 the officer salutes the radar like a hero: heel clicks + a hand swish (gap after 'birds.') | -13 | -21.0 | -35.0 | -0.20 |
+| 72 | 39.267 | 1184 | xf_air | soft air swell through the dissolve @1184 | -19 | -27.0 | -41.0 | +0.00 |
+| 73 | 39.450 | 1184 | amb_navy (bed) | 1948 Navy office: quiet room tone, a wall clock (shot 11) | -41 | -41.0 | -55.0 | +0.00 |
+| 74 | 41.233 | 1237 | folder_open | @1237 the Navy officer opens a thick folder with an eagle crest (dark) | -15 | -23.0 | -37.0 | +0.00 |
+| 75 | 42.867 | 1286 | ink_pad | @1286 the stamp meets the ink pad: a soft squish | -22 | -30.0 | -44.0 | +0.10 |
+| 76 | 44.567 | 1337 | emblem_stamp | @1337 the solemn eagle emblem stamped: a firm, low thud (with the low horn in the score) | -9 | -17.0 | -31.0 | +0.00 |
+| 77 | 45.800 | 1374 | amb_orcon (bed) | the project drawer and the calendar (shot 12a) | -43 | -43.0 | -57.0 | +0.00 |
+| 78 | 45.833 | 1375 | drawer_close | @1375 the project folder goes in the drawer and it is pushed shut (the thump lands on the frame, the roll leads in) | -12 | -20.0 | -34.0 | +0.00 |
+| 79 | 46.933 | 1408 | year_ticks | @1408-1429 the calendar flips through the years: a run of clacks (dark) | -20 | -28.0 | -42.0 | +0.15 |
+| 80 | 49.000 | 1470 | amb_tubes (bed) | 1950s electronics lab: transformer hum, tubes warming up (shot 12b) | -37 | -37.0 | -50.9 | +0.00 |
+| 81 | 49.367 | 1495 | beep | @1495 the little box beeps | -20 | -28.0 | -42.0 | +0.30 |
+| 82 | 49.900 | 1497 | servo_toy | @1495-1539 the toy missile steers perfectly by itself: a smooth servo whirr | -22 | -30.0 | -44.0 | +0.00 |
+| 83 | 50.633 | 1519 | pigeon_sigh | @1519 the pigeon sighs (soft, dark) | -19 | -27.0 | -41.0 | -0.30 |
+| 84 | 50.833 | 1525 | hook_clink | @1525 the tiny harness goes onto its hook: a soft 'tink' + a little swing | -20 | -28.0 | -42.0 | -0.30 |
+| 85 | 51.900 | 1557 | pigeon_wave | @1557 the pigeon waves goodbye: a small flap and a coo (gap after 'reliable.') | -14 | -22.0 | -36.0 | -0.30 |
+| 86 | 52.133 | 1570 | xf_air | soft air swell through the dissolve @1570 | -19 | -27.0 | -41.0 | +0.00 |
+| 87 | 52.300 | 1569 | amb_modern_office (bed) | a modern office: air handling + a faint fluorescent hum + far keyboards (shot 13a) | -39 | -39.0 | -53.0 | +0.00 |
+| 88 | 53.467 | 1604 | ooh_faint | @1604 the smug coworker teases: a faint far 'ooh' (very quiet under 'calls you a bird') | -28 | -36.0 | -50.0 | +0.30 |
+| 89 | 54.633 | 1639 | ooh_main | @1639 ...and the full teasing 'ooooh' in the gap after 'bird-brain,' | -15 | -23.0 | -37.0 | +0.30 |
+| 90 | 54.900 | 1647 | amb_ledge (bed) | the window ledge, high above the street: a breeze, far traffic, a tiny bird (shot 13b) | -39 | -39.0 | -53.0 | +0.00 |
+| 91 | 56.267 | 1688 | chest_puff | @1688-1730 the proud pigeon puffs out its chest: air + feathers (dark, quiet) | -19 | -27.0 | -41.0 | +0.20 |
+| 92 | 58.333 | 1750 | wink_ting | @1750 the pigeon WINKS: a small, very high 'ting' (E8 over a soft E7: above the speech band; the 7th of the final Fmaj9) | -6 | -14.0 | -28.0 | +0.30 |
+| 93 | 58.460 | 1754 | pigeon_happy | a happy little coo after the wink | -17 | -25.0 | -39.0 | +0.30 |
 
 ## Verification
-- Mix stream: `stream|sample_rate=48000|channels=2|bits_per_sample=24|duration_ts=2544000`
-- exact length 2,544,000 samples, stereo: OK; voice/mix_final.wav identical to public/whale/mix.wav: OK
-- whisper small.en (int8, cpu) on voice.wav: "In 1970, Oregon tried to get rid of a dead whale with dynamite. It did not get rid of the whale. A 45 -foot, 8 -ton sperm whale had washed up on a beach near Florence. Nobody knew how to move it, and it was starting to smell. So the job went to the highway department. Their engineer decided to treat it like a boulder and blow it up with half a ton of dynamite. The plan? Blast the whale into tiny pieces and let the seagulls eat the rest. A crowd gathered on the dunes. A TV crew started filming. Then they pushed the plunger. Luckily the whale exploded. Unluckily it exploded on everyone. Huge chunks of blubber rained down on the crowd. One crushed a car parked nearly a quarter mile away. And most of the whale was still lying right there on the beach. So the highway crew did the one thing they'd been trying to avoid. They buried it. Today, that beach is a park named after the exploding whale."
-- whisper small.en on the mix: "In 1970, Oregon tried to get rid of a dead whale with dynamite. It did not get rid of the whale. A 45 -foot, 8 -ton sperm whale had washed up on a beach near Florence. Nobody knew how to move it, and it was starting to smell. So the job went to the highway department. Their engineer decided to treat it like a boulder and blow it up with half a ton of dynamite. The plan? Blast the whale into tiny pieces and let the seagulls eat the rest. A crowd gathered on the dunes. A TV crew starred filming. Then they pushed the plunger. Luckily, the whale exploded. Unluckily, it exploded on everyone. Huge chunks of blubber rained down on the crowd. One crushed a car parked nearly a quarter mile away. And most of the whale was still lying right there on the beach. So the highway crew did the one thing they'd been trying to avoid. They buried it. Today, that beach is a park named after the exploding whale."
-- word-level diff voice.wav -> mix: - started + starred
-- word-level diff voice.wav -> voice stem alone (same voice, +master gain and limiter, no music / SFX): - started + starred
-- word-level diff voice stem alone -> mix (what the music + SFX change): IDENTICAL
-- SCRIPT.md words not literally in the voice-only transcript (whisper writes numbers as digits): ['forty', 'five']
-- SCRIPT.md words not literally in the mix transcript: ['forty', 'five', 'started']
-- 'dynamite': voice-only probs [1.0, 1.0], mix probs [1.0, 1.0]
-- 'whale': voice-only probs [1.0, 1.0, 1.0, 1.0, 0.99, 1.0, 1.0], mix probs [1.0, 1.0, 1.0, 1.0, 0.99, 1.0, 1.0]
-- 'move': voice-only probs [1.0], mix probs [1.0]
-- 'smell': voice-only probs [1.0], mix probs [1.0]
-- 'highway': voice-only probs [0.94, 0.98], mix probs [0.95, 0.99]
-- 'boulder': voice-only probs [1.0], mix probs [1.0]
-- 'plan': voice-only probs [1.0], mix probs [1.0]
-- 'seagulls': voice-only probs [0.99], mix probs [0.99]
-- 'filming': voice-only probs [1.0], mix probs [1.0]
-- 'plunger': voice-only probs [1.0], mix probs [1.0]
-- 'exploded': voice-only probs [1.0, 1.0], mix probs [1.0, 1.0]
-- 'everyone': voice-only probs [1.0], mix probs [1.0]
-- 'blubber': voice-only probs [1.0], mix probs [1.0]
-- 'crowd': voice-only probs [0.99, 1.0], mix probs [1.0, 0.98]
-- 'car': voice-only probs [1.0], mix probs [1.0]
-- 'beach': voice-only probs [1.0, 1.0, 0.99], mix probs [1.0, 1.0, 0.99]
-- 'avoid': voice-only probs [1.0], mix probs [1.0]
-- 'buried': voice-only probs [1.0], mix probs [1.0]
-- 'park': voice-only probs [1.0], mix probs [1.0]
-
-Key-word windows (~3.5 s around each word, voice.wav vs the voice stem alone vs the mix, same cut; edges snapped to the quietest 10 ms of the voice within +-0.8 s, whisper on voice.wav vs on the mix, same cut):
-
-| word | window s | voice.wav | voice stem (mix gain + limiter) | mix | mix vs voice stem | key-word prob voice / stem / mix |
-|---|---|---|---|---|---|---|
-| whale | 1.74-4.42 | Oregon tried to get rid of a dead whale with dynamite. | Oregon tried to get rid of a dead whale with dynamite. | Oregon tried to get rid of a dead whale with dynamite. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| dynamite | 1.74-6.11 | Oregon tried to get rid of a dead whale with dynamite. It did not get rid of the whale. | Oregon tried to get rid of a dead whale with dynamite. It did not get rid of the whale. | Oregon tried to get rid of a dead whale with dynamite. It did not get rid of the whale. | IDENTICAL | [1.0] / [1.0] / [0.99] |
-| whale | 4.42-7.99 | It did not get rid of the whale. A 45 -foot... | It did not get rid of the whale. A 45 -foot... | It did not get rid of the whale. A 45 foot... | IDENTICAL | [0.99] / [0.99] / [0.99] |
-| whale | 6.25-10.91 | A 45 -foot, 8 -ton sperm whale had washed up on a beach near Florence. | A 45 -foot, 8 -ton sperm whale had washed up on a beach near Florence. | A 45 -foot, 8 -ton sperm whale had washed up on a beach near Florence. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| beach | 7.99-10.91 | Eight -ton sperm whale had washed up on a beach near Florence. | Eight -ton sperm whale had washed up on a beach near Florence. | Eight -ton sperm whale had washed up on a beach near Florence. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| move | 10.91-13.93 | Nobody knew how to move it, and it was starting to smell. | Nobody knew how to move it, and it was starting to smell. | Nobody knew how to move it, and it was starting to smell. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| smell | 11.09-16.15 | Nobody knew how to move it, and it was starting to smell, so the job went to the highway department. | Nobody knew how to move it, and it was starting to smell, so the job went to the highway department. | Nobody knew how to move it and it was starting to smell so the job went to the highway department | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| highway | 13.93-16.34 | So the job went to the highway department. | So the job went to the highway department. | So the job went to the highway department. | IDENTICAL | [0.85] / [0.86] / [0.89] |
-| boulder | 16.26-20.02 | Their engineer decided to treat it like a boulder and blow it up | Their engineer decided to treat it like a boulder and blow it up | Their engineer decided to treat it like a boulder and blow it up | IDENTICAL | [0.99] / [0.99] / [0.99] |
-| dynamite | 20.02-22.26 | with half a ton of dynamite. The plan. | with half a ton of dynamite. The plan. | with half a ton of dynamite. The plan. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| plan | 20.02-23.77 | with half a ton of dynamite. The plan, blast the whale into tiny... | with half a ton of dynamite. | with half a ton of dynamite. | IDENTICAL | [0.99] / [] / [] |
-| whale | 21.43-25.28 | The plan, blast the whale into tiny pieces, and let the seagulls e - | The plan, blast the whale into tiny pieces, and let the seagulls eat. | The plan. Blast the whale into tiny pieces and let the seagulls eat. | IDENTICAL | [0.95] / [0.95] / [0.95] |
-| seagulls | 22.53-26.02 | Blast the whale into tiny pieces and let the seagulls eat the rest. | Blast the whale into tiny pieces and let the seagulls eat the rest. | Blast the whale into tiny pieces and let the seagulls eat the rest. | IDENTICAL | [0.98] / [0.98] / [0.97] |
-| crowd | 25.28-27.83 | eat the rest. A crowd gathered on the dunes. | eat the rest. A crowd gathered on the dunes. | eat the rest. A crowd gathered on the dunes. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| filming | 27.83-31.08 | A TV crew started filming, then they pushed the plunger. | A TV crew starred filming, then they pushed the plunger. | A TV crew started filming, then they pushed the plunger. | word OK, context differs | [1.0] / [0.99] / [1.0] |
-| plunger | 29.63-32.83 | Then they pushed the plunger. Luckily the whale exploded. | Then they pushed the plunger. Luckily the whale exploded. | Then they pushed the plunger, luckily the whale exploded. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| whale | 29.63-32.98 | Then they pushed the plunger. Luckily the whale exploded. | Then they pushed the plunger. Luckily the whale exploded. | Then they pushed the plunger, luckily the whale exploded. | IDENTICAL | [0.98] / [0.98] / [0.98] |
-| exploded | 29.82-33.62 | Then they pushed the plunger. Luckily, the whale exploded. Unluckily? | then they pushed the plunger. Luckily the whale exploded. Unluckily? | then they pushed the plunger. Luckily, the whale exploded. Unluckily? | IDENTICAL | [1.0] / [1.0] / [0.99] |
-| exploded | 32.83-35.03 | Unluckily, it exploded on everyone. | Unluckily, it exploded on everyone. | Unluckily, it exploded on everyone. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| everyone | 32.83-35.82 | Unluckily, it exploded on everyone. | Unluckily, it exploded on everyone. | Unluckily, it exploded on everyone. | IDENTICAL | [0.99] / [0.99] / [0.99] |
-| blubber | 35.03-37.86 | Huge chunks of blubber rained down on the crowd. | Huge chunks of blubber rained down on the crowd. | Huge chunks of blubber rained down on the crowd. | IDENTICAL | [0.99] / [0.99] / [0.99] |
-| crowd | 35.03-39.25 | Huge chunks of blubber rained down on the crowd. One crushed a car parked | Huge chunks of blubber rained down on the crowd. One crushed a car parked | Huge chunks of blubber rained down on the crowd, one crushed a car parked | IDENTICAL | [1.0] / [1.0] / [0.98] |
-| car | 37.38-40.61 | crowd. One crushed a car parked nearly a quarter mile away. | crowd. One crushed a car parked nearly a quarter mile away. | crowd. One crushed a car parked nearly a quarter mile away. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| whale | 40.61-43.87 | And most of the whale was still lying right there on the beach. | And most of the whale was still lying right there on the beach. | And most of the whale was still lying right there on the beach. | IDENTICAL | [0.99] / [0.98] / [0.98] |
-| beach | 41.02-45.51 | and most of the whale was still lying right there on the beach. So the highway crew | and most of the whale was still lying right there on the beach, so the highway crew | Most of the whale was still lying right there on the beach, so the highway crew | word OK, context differs | [1.0] / [1.0] / [1.0] |
-| highway | 43.03-47.29 | there on the beach, so the highway crew did the one thing they'd been trying to avoid. | there on the beach, so the highway crew did the one thing they had been trying to avoid. | there on the beach, so the highway crew did the one thing they'd been trying to avoid. | word OK, context differs | [0.98] / [0.98] / [0.98] |
-| avoid | 45.51-48.42 | did the one thing they'd been trying to avoid. They buried it. | did the one thing they'd been trying to avoid. They buried it. | did the one thing they'd been trying to avoid. They buried it. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| buried | 45.51-48.91 | did the one thing they'd been trying to avoid. They buried it. | did the one thing they'd been trying to avoid. They buried it. | did the one thing they'd been trying to avoid. They buried it. | IDENTICAL | [0.99] / [0.99] / [0.99] |
-| beach | 47.45-52.09 | They buried it. Today, that beach is a park named after the exploding whale. | They buried it. Today, that beach is a park named after the exploding whale. | They buried it. Today, that beach is a park named after the exploding whale. | IDENTICAL | [0.99] / [0.99] / [0.99] |
-| park | 48.42-52.09 | Today, that beach is a park named after the exploding whale. | Today, that beach is a park named after the exploding whale. | Today, that beach is a park named after the exploding whale. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| whale | 49.97-52.68 | is a park named after the exploding whale. | is a park named after the exploding whale. | is a park named after the exploding whale. | IDENTICAL | [1.0] / [1.0] / [1.0] |
+See the end of this file (appended by `check.py`).
