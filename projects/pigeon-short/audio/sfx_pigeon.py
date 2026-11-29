@@ -231,14 +231,14 @@ def wing_aye(r):
     return fades(y, 0.004, 0.08)
 
 
-def ballot_drop(r):
+def ballot_drop(r, tk=0.2):
     """a slip of paper fluttering into the ballot box slot + a tiny wooden 'tk' (dark)"""
     d = 0.4
     n = ns(d)
     u = np.linspace(0, 1, n)
     sl = bp(colored(n, r, 0.5), 700, 4000, 1) * np.sin(np.pi * np.clip(u / 0.5, 0, 1)) ** 2 * (u < 0.5) * (0.5 + 0.5 * smooth_noise(n, r, 30)) * 0.5
     y = sl
-    _pm(y, modal(0.08, [(r.uniform(700, 800), 0.8, 0.012), (r.uniform(1600, 1800), 0.3, 0.006)], r) * 0.8, 0.2)
+    _pm(y, modal(0.08, [(r.uniform(700, 800), 0.8, 0.012), (r.uniform(1600, 1800), 0.3, 0.006)], r) * 0.8, tk)
     return fades(lp(y, 2600, 2), 0.01, 0.06)
 
 

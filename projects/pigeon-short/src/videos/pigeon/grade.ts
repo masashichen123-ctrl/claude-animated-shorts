@@ -216,11 +216,20 @@ export const GRADE_MODERN: GradeParams = {  // crisp bright cool-white vault: ge
   tintS: [0.02, -0.01], tintM: [0.008, -0.004], tintH: [-0.006, 0.0], vig: [0.18, 0.46],
   hueSat: [1.08, 1.05, 1.0, 0.9, 0.95, 1.0, 1.05, 1.05, 1.08, 1.0, 1.0, 1.05],
 };
+export const GRADE_LOFT: GradeParams = {   // golden hour: stronger S, blue-violet shadows, orange highlights, a heavier vignette (never pink)
+  ky: [0.04, 0.1, 0.255, 0.54, 0.8, 0.93, 1], sat: [0.9, 1.1, 1.08],
+  tintS: [0.03, -0.008], tintM: [-0.006, 0.006], tintH: [-0.016, 0.01], vig: [0.28, 0.4], hueSat: HUE_WARM,
+};
+export const GRADE_RADAR: GradeParams = {  // dim green radar room: coloured (not crushed) teal darks, the scope's green kept saturated, a framing vignette
+  ky: [0.045, 0.11, 0.25, 0.5, 0.76, 0.915, 1], sat: [1.04, 1.14, 1.06],
+  tintS: [0.04, -0.02], tintM: [0.012, -0.01], tintH: [-0.01, 0.006], vig: [0.36, 0.34],
+  hueSat: [1.05, 1.08, 1.05, 0.95, 1.1, 1.1, 1.0, 1.0, 1.05, 1.0, 1.0, 1.0],
+};
 export type GradeName = LightName;
 export const GRADES: Record<GradeName, GradeParams> = {
-  day: GRADE_DAY2, night: GRADE_NIGHT, candle: GRADE_CANDLE, interior: GRADE_INTERIOR, modern: GRADE_MODERN,
+  day: GRADE_DAY2, lab: GRADE_INTERIOR, office: GRADE_INTERIOR, loft: GRADE_LOFT, radar: GRADE_RADAR, modern: GRADE_MODERN,
 };
-export const GRADE_STRENGTH: Record<GradeName, number> = { day: 1, night: 1, candle: 1, interior: 1, modern: 1 };
+export const GRADE_STRENGTH: Record<GradeName, number> = { day: 1, lab: 1, office: 1, loft: 1, radar: 1, modern: 1 };
 /** Apply the preset of a light to the effect (only touches uniforms when the light changes). */
 export function gradeFor(fx: GradeEffect, light0: GradeName) {
   // the caller passes the shot's light at this frame; lights.ts SHOT_LIGHT may refine it (world.update just ran for this layer)

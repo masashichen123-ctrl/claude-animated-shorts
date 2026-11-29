@@ -2,7 +2,7 @@
 # Resumable chunked render for shots that keep getting interrupted: 40-frame chunks -> out/pigeon/chunks/, then joined into out/pigeon/final/shot_XX.mp4
 cd "$(dirname "$0")/.."
 export REMOTION_TMP=$PWD/.rtmp TMPDIR=$PWD/.rtmp
-R=(0 136 198 334 422 496 648 768 890 938 988 1062 1140 1228 1322 1458 1590)
+R=(0 168 285 362 503 655 803 856 943 1066 1184 1375 1570 1770)
 mkdir -p out/pigeon/chunks out/pigeon/final
 for s in "$@"; do
   o=out/pigeon/final/shot_$(printf %02d $s).mp4; [ -f "$o" ] && continue

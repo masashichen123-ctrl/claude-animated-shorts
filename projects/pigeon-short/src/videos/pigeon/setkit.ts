@@ -39,7 +39,7 @@ const holePath = (h: Hole) => {
 export const wallPlate = (b: Batch, mat: THREE.Material, u0: number, u1: number, v0: number, v1: number, holes: Hole[], depth: number, place: THREE.Matrix4, tile = 2) => {
   const s = new THREE.Shape([new THREE.Vector2(u0, v0), new THREE.Vector2(u1, v0), new THREE.Vector2(u1, v1), new THREE.Vector2(u0, v1)]);
   for (const h of holes) s.holes.push(holePath(h));
-  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 14 });
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 1, curveSegments: 14 });
   const p = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute, n = g.attributes.normal as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
     const nz = Math.abs(n.getZ(i)), nx = Math.abs(n.getX(i));
@@ -58,7 +58,7 @@ export const surround = (b: Batch, mat: THREE.Material, h: Hole, t: number, d: n
   else {
     const yb = h.v1 - w / 2, hw = w / 2;
     const s = new THREE.Shape(); s.absarc(cx, yb, hw + t, 0, Math.PI, false); const hp = new THREE.Path(); hp.absarc(cx, yb, hw, Math.PI, 0, true); s.holes.push(hp);
-    const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 14 }); g.translate(0, 0, -0.02);
+    const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 1, curveSegments: 14 }); g.translate(0, 0, -0.02);
     put(g);
   }
   put(rbox(w + 2 * t + 0.1, t * 0.8, d + 0.08, 0.02).translate(cx, h.v0 - t * 0.4, d / 2));   // sill

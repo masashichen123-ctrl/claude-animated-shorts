@@ -234,16 +234,16 @@ def build():
 
     # 7 THE VOTE 26.77 - 28.53: playful, pizz swerves left-right in time with the slips
     groove(b, s(7), s(8), [("Bbmaj7", 2), ("C9sus", 2), ("Bbmaj7", 2), ("Gm7", 2)], layers=("gtr", "bass", "rhodes", "shaker", "tip"), vel=0.85)
-    for f, m, p_ in zip((818, 826, 836), (65, 69, 72), (-0.6, 0.6, -0.6)):
-        b.add("pizz", I.pizz(F(m), 0.34, _r(), 0.3), fr(f) + 0.02, p_)
+    for f, m, p_ in zip((818, 826, 843), (65, 69, 72), (-0.6, 0.6, -0.6)):
+        b.add("pizz", I.pizz(F(m), 0.26, _r(), 0.3), fr(f) + 0.02, p_)
     b.add("celesta", I.celesta(F(96), 0.12, _r(), 1.0), fr(844), 0.3)
-    b.cue(fr(T.BALLOT[0]), "VOTE @818 / 826 / 836: three pizz notes swerving left-right-left (F A C), a celesta blip on the green light @844")
+    b.cue(fr(T.BALLOT[0]), "VOTE @818 / 826 / 836: three pizz notes swerving left-right-left (F A C; the third waits for the end of 'vote.' @843), a celesta blip on the green light @844")
 
     # 8 THE MONEY 28.53 - 31.43: sunny, kick back in; a happy vibes run on the cha-ching
     groove(b, s(8), s(9), [("Fmaj7", 4), ("Bbmaj7", 4)], vel=1.0)
     sparkle(b, fr(T.CHING) + 0.03, [81, 84, 88, 93], 0.14, 0.3, 0.08)
     b.cue(s(8), "FUNDING: sunny full groove (Fmaj7 - Bbmaj7)")
-    b.cue(fr(T.CHING), "CHA-CHING @931: a happy vibes run (A C E A) in the gap after 'start.'")
+    b.cue(fr(T.CHING), "CHA-CHING @934: a happy vibes run (A C E A) in the gap after 'start.'")
 
     # 9 LOFT + CANCEL 31.43 - 33.4: golden, warm; the music STOPS dead on the stamp
     tst = fr(T.STAMP)
@@ -258,7 +258,7 @@ def build():
     # 10 THE RADAR ROOM 35.54 - 39.47: cool, sparse spy loop; a stiff pizz run for the salute
     groove(b, 35.50, s(11), [("Dm9", 4), ("Gm7", 4)], layers=("gtr", "bass", "rhodes", "shaker", "tip"), vel=0.8)
     b.cue(35.50, "RADAR ROOM: sparse and cool - guitar, bass, Rhodes, shaker, tiptoe pizz (Dm9 - Gm7), no drums")
-    pizz_run(b, fr(T.SALUTE) + 0.02, [65, 69, 72, 77], 0.07, 0.3, -0.2)
+    pizz_run(b, fr(T.SALUTE) + 0.04, [65, 69, 72, 77], 0.07, 0.22, -0.2)
     b.cue(fr(T.SALUTE), "SALUTE @1172: a stiff little pizz run (F A C F) in the gap after 'birds.'")
 
     # 11 NAVY OFFICE 39.47 - 45.5 (XF 1184): sober and warm; the low horn for the emblem
@@ -292,7 +292,7 @@ def build():
     tw = fr(T.WINK)
     groove(b, fr(1649) + 0.02, tw - 0.03, [("Dm9", 4), ("Bbmaj7", 4), ("Gm7", 4), ("C9sus", 4)], layers=("gtr", "bass", "rhodes", "brush", "shaker", "tip"), vel=0.85)
     for k, m in enumerate([65, 69, 72, 77, 81]):
-        b.add("pizz", I.pizz(F(m), 0.28, _r(), 0.35), fr(T.PUFF[0]) + 0.02 + k * 0.38, 0.2)
+        b.add("pizz", I.pizz(F(m), 0.15, _r(), 0.35), fr(T.PUFF[0]) + 0.02 + k * 0.38, 0.2)
     b.cue(fr(1649), "THE LEDGE: warm, brushes + shaker, no kick (Dm9 Bbmaj7 Gm7 C9sus)")
     b.cue(fr(T.PUFF[0]), "PUFF @1688-1730: pizz steps climbing F A C F A as the pigeon swells")
     clar_motif(b, 57.95, notes=3, vel=0.36, beat=0.17)
@@ -310,7 +310,7 @@ def build():
     return b
 
 
-TARGET = {"gtr": 0.0, "rhodes": -3.0, "bass": -2.0, "kick": -9.0, "brush": -14.0, "shaker": -16.0, "pizz": -4.0, "tip": -9.0,
+TARGET = {"gtr": 0.0, "rhodes": -3.0, "bass": -2.0, "kick": -9.0, "brush": -16.0, "shaker": -19.0, "pizz": -5.0, "tip": -10.0,
           "celesta": -7.0, "vibes": -8.0, "clar": -6.0, "horn": -8.0}
 SEND = {"gtr": 0.12, "rhodes": 0.15, "bass": 0.05, "kick": 0.03, "brush": 0.1, "shaker": 0.1, "pizz": 0.15, "tip": 0.12,
         "celesta": 0.3, "vibes": 0.25, "clar": 0.25, "horn": 0.2}
@@ -331,7 +331,7 @@ def render(b, ref=-20.0):
         dry += x
         wet += SEND.get(k, 0.12) * x.mean(0)
     out = dry + 0.6 * convolve_st(wet, room)
-    out = lp(hp(out, 35, 2), 9000, 1)          # soft, lo-fi top
+    out = lp(hp(out, 35, 2), 6500, 2)          # soft, lo-fi top (keeps shakers / brushes off the sibilants)
     return out, levels
 
 

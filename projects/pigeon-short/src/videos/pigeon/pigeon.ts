@@ -36,8 +36,8 @@ const star5 = (cx: number, cy: number, r: number): P2[] => { const o: P2[] = [];
 
 const gogLens = (p: Pen, x: number, y: number, r: number, tilt: number, ol = 5) => {
   p.ell(x, y, r + 7, r + 7, PC.brass, ol);
-  p.ell(x, y, r - 1, r - 1, PC.glass, 0);
-  const g = p.g; g.save(); g.globalAlpha = 0.9; p.ell(x - r * 0.3, y - r * 0.32, r * 0.3, r * 0.2, "#ffffff", 0, 0, 360, -35 + tilt); g.restore();
+  const g = p.g; g.save(); g.globalAlpha = 0.34; p.ell(x, y, r - 1, r - 1, PC.glass, 0); g.restore();
+  g.save(); g.globalAlpha = 0.9; p.ell(x - r * 0.3, y - r * 0.32, r * 0.3, r * 0.2, "#ffffff", 0, 0, 360, -35 + tilt); g.restore();
   p.ell(x, y, r + 7, r + 7, null, ol);
 };
 const eyeSide = (p: Pen, x: number, y: number, o: PigOpts, tilt: (x: number, y: number) => P2) => {
@@ -125,7 +125,7 @@ export const pigeonDraw = (p: Pen, o: PigOpts = {}) => {
 const pigeonFront = (p: Pen, o: PigOpts) => {
   const g = p.g, OL = 10, light = o.light ?? -2.1, puff = o.puff ?? 0, tilt = o.tilt ?? 0, ft = o.feet ?? 0;
   p.ol = OL;
-  const NB: P2 = [300, 312], T = (x: number, y: number): P2 => (tilt ? rotAbout([x, y], tilt, NB) : [x, y]);
+  const NB: P2 = [300, 312], dy = (o.head ?? 0) * 46, T = (x: number, y: number): P2 => { const yy = y < 300 ? y + dy : y; return tilt ? rotAbout([x, yy], tilt, NB) : [x, yy]; };
   if (!o.sit) for (const fx of [248, 352]) {
     const fy = 545 - ft * 60;
     p.line([[fx, 486], [fx, fy]], PC.foot, 13);
@@ -145,9 +145,9 @@ const pigeonFront = (p: Pen, o: PigOpts) => {
   // folded wings: two darker lobes on the flanks; one swings out and up when raised
   const wi = o.wing ?? 0;
   for (const sd of [-1, 1]) {
-    const raise = sd > 0 ? wi : 0, a = (raise * 128 * Math.PI) / 180, S: P2 = [300 + sd * 120, 330];
+    const raise = sd > 0 ? wi : 0, a = (-sd * raise * 128 * Math.PI) / 180, S: P2 = [300 + sd * 120, 330];
     const lobe: P2[] = smoothPoly([[0, -30], [sd * 40, -44], [sd * 62, 10], [sd * 54, 96], [sd * 8, 150], [-sd * 14, 100], [-sd * 12, 30]], 2);
-    const R = lobe.map(([x, y]) => [S[0] + x * Math.cos(-a * sd * -1) - y * Math.sin(-a * sd * -1) * 1, S[1] + x * Math.sin(-a * sd * -1) + y * Math.cos(-a * sd * -1)] as P2);
+    const R = lobe.map(([x, y]) => [S[0] + x * Math.cos(a) - y * Math.sin(a), S[1] + x * Math.sin(a) + y * Math.cos(a)] as P2);
     const rot = (raise ? R : lobe.map(([x, y]) => [S[0] + x, S[1] + y] as P2));
     p.shadedFill(rot, PC.wing, mul(PC.wing, [0.78, 0.8, 0.9]), light, 90, 0.3);
     p.poly(rot, null, OL);
@@ -256,3 +256,25 @@ export const fxDing = (p: Pen, t: number) => {
 /** a tiny pellet (item card) */
 export const fxPellet = (p: Pen) => { p.ell(300, 300, 120, 100, "#a8743a", 22); p.ell(270, 266, 36, 22, "#d4a066", 0, 0, 360, -20); };
 export { mix };
+
+/** a rubber stamp held by an arm that comes from the top of the card (600 x 600): a turned wooden handle, a dark collar, a red block;
+ *  the block bottom is at y = 540; sleeve = the cuff colour of the arm (grey suit / white uniform) */
+export const fxStamp = (p: Pen, sleeve = "#5a5a6e", cuff = "#f4efe6") => {
+  p.band([[330, -40], [310, 90]], sleeve, 96, 4, "butt"); p.band([[310, 70], [304, 130]], cuff, 104, 4, "butt");
+  p.poly([[240, 330], [360, 330], [352, 470], [248, 470]], "#1f1a22", 8);
+  p.poly(smoothPoly([[252, 130], [352, 130], [372, 250], [350, 330], [252, 330], [232, 250]], 2), "#b8794a", 9);
+  p.stroke([[262, 170], [262, 300]], 12, "#e0a874");
+  for (const x of [270, 330]) p.stroke([[x - 22, 118], [x + 22, 118]], 0.01, INK);
+  p.ell(300, 138, 52, 26, "#fbf7f2", 6);                         // the hand's knuckles
+  p.stroke([[252, 124], [254, 98]], 13); p.stroke([[286, 116], [288, 90]], 13); p.stroke([[322, 116], [324, 92]], 13); p.stroke([[352, 124], [356, 102]], 13);
+  p.poly([[226, 470], [374, 470], [388, 540], [212, 540]], "#d8222a", 9);
+  p.poly([[236, 480], [364, 480], [372, 500], [228, 500]], "#ff6a62", 0);
+};
+/** a thick project folder lying flat (manila, a red band with a bullseye) */
+export const fxFolderCard = (p: Pen) => {
+  p.poly([[100, 190], [220, 170], [260, 130], [520, 150], [520, 470], [100, 480]], "#e4c27a", 9);
+  p.poly([[100, 210], [520, 196], [520, 470], [100, 480]], "#f0d28c", 9);
+  p.band([[100, 330], [520, 322]], "#d8342e", 40, 5, "butt");
+  p.ell(310, 330, 52, 52, "#ffffff", 7); p.ell(310, 330, 32, 32, "#d8342e", 0); p.ell(310, 330, 12, 12, "#ffffff", 0);
+  for (let k = 0; k < 3; k++) p.stroke([[110, 480 + k * 7], [520, 470 + k * 7]], 5, "#f4efe0");
+};

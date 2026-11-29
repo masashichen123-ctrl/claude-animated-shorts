@@ -1,7 +1,7 @@
 # Project Pigeon - soundtrack cue sheet
 
 All sound is original and synthesized in numpy/scipy: instruments in `instruments.py` (guitar pluck, Rhodes, upright bass, brushes, shaker, soft kick, vibes, celesta, pizzicato, horn from the shared kit + a clarinet added in `music.py`), SFX in `sfx_pigeon.py` (coos, wing flaps, hatch creak, chalk, pecks + pellet pings, CRT hums, servos, ballot slips, cash + register, stamps, radar, calendar flips, tubes, the teasing 'ooh', the wink 'ting'...) with helpers from `sfx_gen.py` / `sfx_emu.py` / `sfx_bat.py` / `sfx_whale.py`; placed by `music.py` / `sfx.py` from `timeline.py` (frames from SHOTS.md), mixed by `mix.py`.
-Voice = `voice/voice.wav`, gain only (no EQ, no compression, no pitch, no time change). Rebuild everything + verify: `bash audio/build.sh` (about 1.5 min; mix only: `python3 audio/mix.py --fresh`).
+Voice = `voice/voice.wav`, gain only (no EQ, no compression, no pitch, no time change). Rebuild everything + verify: `bash audio/build.sh` (about 5 min with the whisper check; mix only, 35 s: `python3 audio/mix.py --fresh`).
 
 ## Files
 | file | content |
@@ -12,8 +12,8 @@ Voice = `voice/voice.wav`, gain only (no EQ, no compression, no pitch, no time c
 
 ## Master loudness (own BS.1770-4 meter)
 - Integrated **-14.01 LUFS**, true peak **-1.30 dBTP**, LRA 1.9 LU, max momentary -9.3 LUFS, max short-term -13.1 LUFS; 0 samples at full scale
-- Stems at mix gain: voice -14.0 LUFS (peak -1.0 dBFS, max momentary -9.3 LUFS), music -30.3 LUFS, sfx -38.8 LUFS (master gain +7.75 dB and the limiter gain curve, the same on every stem)
-- Master limiter (4x oversampled look-ahead, ceiling -1.3 dBTP): max gain reduction 7.31 dB, active (>0.1 dB) on 27.41 % of samples; inside speech: max 7.31 dB, 90th / 99th percentile 0.91 / 3.69 dB, active on 32.4 % of speech samples. This peak limiting is the only processing besides gain that reaches the narration (same approach as the emu and bat mixes): the TTS voice's true-peak-to-loudness ratio is too high to reach -14 LUFS at <= -1 dBTP with gain alone.
+- Stems at mix gain: voice -14.0 LUFS (peak -1.0 dBFS, max momentary -9.3 LUFS), music -30.6 LUFS, sfx -38.9 LUFS (master gain +7.74 dB and the limiter gain curve, the same on every stem)
+- Master limiter (4x oversampled look-ahead, ceiling -1.3 dBTP): max gain reduction 7.29 dB, active (>0.1 dB) on 27.24 % of samples; inside speech: max 7.29 dB, 90th / 99th percentile 0.91 / 3.68 dB, active on 32.2 % of speech samples. This peak limiting is the only processing besides gain that reaches the narration (same approach as the emu and bat mixes): the TTS voice's true-peak-to-loudness ratio is too high to reach -14 LUFS at <= -1 dBTP with gain alone.
 - Discontinuity check: 188 boundaries (start + end of every placed SFX event, every music cut / re-entry) checked on the SFX and music stems, 0 suspicious.
 
 ffmpeg ebur128 cross-check:
@@ -26,37 +26,37 @@ Summary:
     LRA:         1.9 LU
     Threshold: -34.4 LUFS
     LRA low:   -15.3 LUFS
-    LRA high:  -13.4 LUFS
+    LRA high:  -13.5 LUFS
   True peak:
     Peak:       -1.3 dBFS
 ```
 
 ## Voice on top: per-section loudness
-Key: words.json spans, widened by the voice's own measured activity. Music: -3 dB gentle duck under speech (attack 250 ms, release 600 ms) + +8 dB bloom in gaps >= 0.55 s; section gain set so the music sits -18.0 LU (+ per-section offset) under the voice over the spoken parts. SFX: -3 dB duck under speech (attack 30 ms, release 250 ms).
+Key: words.json spans, widened by the voice's own measured activity. Music: -3 dB gentle duck under speech (attack 250 ms, release 600 ms) + +6 dB bloom in gaps >= 0.55 s; section gain set so the music sits -18.0 LU (+ per-section offset) under the voice over the spoken parts. SFX: -3 dB duck under speech (attack 30 ms, release 250 ms).
 Columns: integrated LUFS per stem at mix gain; then over 400 ms windows centred on speech: median voice-music, median and 10th percentile voice-bed (bed = music + sfx); bloom = median music level in the gaps minus in speech (LU).
 
 | section | time s | voice | music | sfx | voice-music (speech, med) | voice-bed med | voice-bed p10 | bloom |
 |---|---|---|---|---|---|---|---|---|
-| hook | 0.00-5.53 | -14.2 | -31.7 | -39.6 | 16.9 | 16.7 | 13.7 | 1.0 |
-| board | 5.53-9.50 | -14.3 | -30.9 | -39.3 | 16.2 | 16.1 | 13.3 | 0.6 |
-| box | 9.50-12.07 | -13.4 | -31.1 | -41.8 | 17.3 | 17.0 | 15.6 | -2.7 |
-| nose | 12.07-16.77 | -14.0 | -31.0 | -37.3 | 16.7 | 16.3 | 12.8 | 0.0 |
-| screens | 16.77-21.83 | -13.2 | -30.6 | -43.4 | 17.9 | 17.7 | 13.8 | 0.1 |
-| rule | 21.83-26.77 | -13.5 | -30.4 | -38.1 | 17.2 | 16.8 | 11.5 | 2.3 |
-| vote | 26.77-28.53 | -12.5 | -30.4 | -39.3 | 17.9 | 17.5 | 15.5 | -1.3 |
-| cash | 28.53-31.43 | -14.3 | -32.0 | -41.9 | 17.7 | 17.6 | 15.4 | 0.7 |
-| loft | 31.43-33.35 | -14.9 | -30.8 | -43.6 | 16.0 | 15.9 | 12.8 | -2.1 |
-| stop | 33.35-35.50 | -15.0 | -39.2 | -38.4 | 54.0 | 26.9 | 18.2 | 35.1 |
-| radar | 35.50-39.47 | -14.0 | -31.1 | -41.3 | 17.8 | 17.6 | 13.6 | 1.5 |
-| navy | 39.47-45.20 | -14.0 | -31.1 | -38.7 | 17.6 | 17.1 | 13.3 | 2.6 |
-| orcon | 45.20-49.37 | -14.5 | -30.4 | -42.3 | 15.4 | 15.4 | 10.7 | 2.6 |
+| hook | 0.00-5.53 | -14.2 | -31.7 | -39.6 | 16.9 | 16.7 | 13.8 | 1.0 |
+| board | 5.53-9.50 | -14.4 | -30.9 | -39.3 | 16.2 | 16.1 | 13.3 | 0.1 |
+| box | 9.50-12.07 | -13.4 | -31.1 | -41.8 | 17.4 | 17.1 | 15.6 | -2.7 |
+| nose | 12.07-16.77 | -14.0 | -31.0 | -37.3 | 16.8 | 16.3 | 12.9 | 0.0 |
+| screens | 16.77-21.83 | -13.2 | -30.6 | -44.4 | 17.9 | 17.7 | 13.8 | 0.1 |
+| rule | 21.83-26.77 | -13.6 | -30.4 | -38.2 | 17.3 | 16.9 | 11.5 | 1.9 |
+| vote | 26.77-28.53 | -12.5 | -32.6 | -41.1 | 20.0 | 19.6 | 17.6 | -1.2 |
+| cash | 28.53-31.43 | -14.4 | -32.1 | -43.3 | 17.7 | 17.6 | 15.5 | 0.5 |
+| loft | 31.43-33.35 | -14.9 | -30.8 | -42.6 | 16.1 | 16.0 | 12.7 | -2.1 |
+| stop | 33.35-35.50 | -15.1 | -39.0 | -38.4 | 54.0 | 26.9 | 18.2 | 35.4 |
+| radar | 35.50-39.47 | -14.0 | -31.4 | -42.7 | 18.3 | 18.0 | 13.9 | 1.0 |
+| navy | 39.47-45.20 | -14.0 | -31.1 | -38.7 | 17.6 | 17.1 | 13.4 | 2.7 |
+| orcon | 45.20-49.37 | -14.5 | -30.4 | -42.3 | 15.4 | 15.4 | 10.8 | 2.7 |
 | elec | 49.37-52.33 | -14.7 | -30.9 | -43.5 | 16.9 | 16.8 | 12.7 | 5.3 |
 | office | 52.33-54.97 | -13.4 | -31.3 | -51.6 | 18.7 | 18.6 | 15.8 | 5.6 |
-| ledge | 54.97-59.00 | -14.1 | -26.5 | -33.3 | 16.8 | 16.7 | 14.0 | 7.2 |
+| ledge | 54.97-59.00 | -14.1 | -27.8 | -32.1 | 17.0 | 17.0 | 13.9 | 5.7 |
 
-Music under the voice: median over the sections' speech windows **17.3 LU**; in the longer gaps (>= 0.55 s) the music's median momentary level is **7.8 LU** under the voice's integrated loudness.
+Music under the voice: median over the sections' speech windows **17.3 LU**; in the longer gaps (>= 0.55 s) the music's median momentary level is **9.8 LU** under the voice's integrated loudness.
 
-Applied section gains (dB): hook -18.6, board -19.3, box -19.7, nose -19.4, screens -19.7, rule -18.2, vote -19.7, cash -21.3, loft -19.9, stop -19.9, radar -18.7, navy -18.8, orcon -16.8, elec -18.1, office -20.5, ledge -19.2.
+Applied section gains (dB): hook -18.6, board -19.2, box -19.6, nose -19.4, screens -19.6, rule -18.3, vote -21.5, cash -21.3, loft -19.9, stop -19.9, radar -18.6, navy -18.8, orcon -16.7, elec -18.0, office -20.4, ledge -18.8. Music rides: 27.96-28.16 s -5.0 dB, 38.84-39.06 s -5.0 dB SFX rides: 27.96-28.16 s -5.0 dB, 38.84-39.06 s -5.0 dB (60 ms ramps).
 
 Narration gaps (measured on voice.wav), where the louder hits and the music blooms go: 1.49-1.86, 5.41-6.04, 7.82-8.08, 9.17-9.47, 11.66-12.06, 13.03-13.30, 16.41-16.76, 18.28-18.56, 19.87-20.14, 21.38-21.82, 24.56-24.88, 26.41-26.76, 28.10-28.50, 31.00-31.40, 32.46-32.79, 35.27-35.54, 36.60-36.93, 39.21-39.48, 40.97-41.14, 42.11-42.44, 45.12-45.47, 46.34-46.84, 48.88-49.14, 51.95-52.32, 55.24-55.52.
 
@@ -79,9 +79,9 @@ Fingerpicked nylon guitar, warm Rhodes, round upright bass, brushes + shaker + s
 | 21.83 | 655 | MISTAKES: the cooler spy loop (Dm9 Gm7 Am7 D7), tiptoe pizz, no kick |
 | 23.00 | 690 | FACE-PALM @690: a soft clarinet 'wah-wah' (G E) + a low pizz plunk in the gap after 'mistakes,' |
 | 24.93 | 748 | AYE @748 / 756 / 782: three tiny celesta notes (C E A), the third joins after the head tilt |
-| 27.27 | 818 | VOTE @818 / 826 / 836: three pizz notes swerving left-right-left (F A C), a celesta blip on the green light @844 |
+| 27.27 | 818 | VOTE @818 / 826 / 836: three pizz notes swerving left-right-left (F A C; the third waits for the end of 'vote.' @843), a celesta blip on the green light @844 |
 | 28.53 | 856 | FUNDING: sunny full groove (Fmaj7 - Bbmaj7) |
-| 31.03 | 931 | CHA-CHING @931: a happy vibes run (A C E A) in the gap after 'start.' |
+| 31.13 | 934 | CHA-CHING @934: a happy vibes run (A C E A) in the gap after 'start.' |
 | 31.43 | 943 | LOFT: warm golden groove (Bbmaj7 - C9sus), the pigeons flutter @959-984 |
 | 33.35 | 1000 | CANCEL STAMP @1002: the band stops dead (50 ms fade), silent through 'canceled in 1944.' |
 | 34.88 | 1046 | a falling clarinet 'wah-wah-wah' (C A F) + a low pizz in the gap after '1944.' (34.82-35.54) |
@@ -101,47 +101,62 @@ Fingerpicked nylon guitar, warm Rhodes, round upright bass, brushes + shaker + s
 | 58.33 | 1750 | WINK @1750: warm resolve on Fmaj9 (rolled guitar, Rhodes, low F) with a celesta 'ting' (G - C), under the SFX bell |
 
 ## SFX events
-naive = the event's level vs the voice stem (max momentary, LU); applied = naive - 8 dB + offsets; beds are integrated loudness. 'mix LUFS' = the event's max momentary at mix gain, before the -3 dB speech duck (compare: voice max momentary -9.3 LUFS, integrated -14.0 LUFS). Frames not pinned in SHOTS.md, chosen here (mostly inside measured gaps): cha-ching 931, face-palm slap 690, salute 1172, plus the gap taps, flips and coos listed below.
+naive = the event's level vs the voice stem (max momentary, LU); applied = naive - 8 dB + offsets; beds are integrated loudness. 'mix LUFS' = the event's max momentary at mix gain, before the -3 dB speech duck (compare: voice max momentary -9.3 LUFS, integrated -14.0 LUFS). Frames not pinned in SHOTS.md, chosen here (mostly inside measured gaps): cha-ching 934, face-palm slap 690, salute 1172, plus the gap taps, flips and coos listed below.
+
+## Events moved off their SHOTS.md frame (or added in a gap)
+Everything else sits on its frame. Moves are made only where an event would sit under a word (rule: >= 12 dB under the voice in 300-5000 Hz, or dark, or in the gap).
+
+| event | SHOTS.md frame | placed | why |
+|---|---|---|---|
+| cash-register 'cha-ching' | @866-890 (under 'twenty-five thousand') | @934 (31.13 s) | the bright bell would sit on '$25,000'; it lands in the gap after 'start.' (31.00-31.44) as Skinner clutches the cash; the cash slide stays @866 and a very high coin sparkle stays @890 |
+| chalk tap on the name | @222 ('Skinner') | dropped; a tap @236 (7.87 s) | the tap is in the gap after 'Skinner,' (7.66-8.12); chalk strokes @184 and @250 stay on their frames, very quiet and dark |
+| chalk writing the rule | @728 ('rule.') | @735 + a tap @745 | the strokes move into the gap after 'rule.' (24.48-24.92) |
+| green-light blip | @818-836 (ballot slips) | @844 (28.13 s) | just after 'vote.' ends (28.10); the three slips stay on @818 / 826 / 836 (the last one's wooden 'tk' leads in early so it does not mask the final 't' of 'vote') |
+| ooh from the smug coworker | @1604-1627 (under 'calls you a bird-brain') | a faint far one @1604, the full 'ooooh' @1639 (54.63 s) | a vocal vowel would mask 'bird-brain'; the full one lands in the gap after 'bird-brain,' (54.56-54.98) |
+| salute | after the radar pings | @1172 (39.07 s) | gap after 'birds.' (38.98-39.48) |
+| Skinner's face-palm slap | (not pinned) | @690 (23.0 s) | gap after 'mistakes,' (22.98-23.26) |
+| emblem stamp thud | @1286-1337 | ink-pad squish @1286, the thud @1337 (44.57 s) | the stamp lands as the low horn settles; a dark thud under the start of 'acronym.' |
+| music rides | - | -5 dB on the music and the SFX at 27.96-28.16 and 38.84-39.06 | keeps the soft final 't' of 'vote.' and 's' of 'birds.' clear of the bed |
 
 ## Speech-band masking check (key words)
 For every word of words.json (window = word start .. end + 0.10 s): voice level minus SFX / music / bed (music + sfx) level, both band-passed 300-5000 Hz (the consonant / formant band), at mix gain after duck and limiter. 'worst 50 ms' = the smallest voice-minus-SFX margin over 50 ms frames inside the word. Rule from the bat short: SFX >= 12 dB under the voice in this band on every word (low sub content below 300 Hz is allowed, it does not mask consonants).
 
 | word | time s | voice-SFX dB | worst 50 ms | voice-music dB | voice-bed dB |
 |---|---|---|---|---|---|
-| psychologist | 3.10-3.72 | 51.1 | 41.6 | 20.8 | 20.8 |
-| pigeons | 4.18-4.58 | 19.6 | 11.4 | 16.2 | 14.6 |
-| missile | 5.14-5.34 | 21.8 | 19.5 | 10.5 | 10.2 |
+| psychologist | 3.10-3.72 | 51.2 | 41.6 | 20.8 | 20.8 |
+| pigeons | 4.18-4.58 | 19.6 | 11.4 | 16.1 | 14.6 |
+| missile | 5.14-5.34 | 21.8 | 19.5 | 10.6 | 10.3 |
 | psychologist | 6.12-6.62 | 36.7 | 25.0 | 22.6 | 22.4 |
 | Skinner | 7.40-7.66 | 47.9 | 40.4 | 19.8 | 19.8 |
-| pigeons | 9.60-10.10 | 51.0 | 43.6 | 18.7 | 18.7 |
-| target | 11.30-11.64 | 29.2 | 23.8 | 20.3 | 19.7 |
+| pigeons | 9.60-10.10 | 51.0 | 43.6 | 18.6 | 18.6 |
+| target | 11.30-11.64 | 29.3 | 23.8 | 20.2 | 19.7 |
 | missile | 12.70-12.96 | 47.2 | 36.2 | 15.1 | 15.1 |
 | three | 13.54-13.86 | 28.2 | 15.6 | 16.8 | 16.6 |
 | target | 19.50-19.82 | 45.7 | 37.5 | 19.9 | 19.9 |
-| missile | 20.24-20.48 | 26.5 | 21.5 | 20.5 | 19.6 |
+| missile | 20.24-20.48 | 27.1 | 22.1 | 20.5 | 19.6 |
 | pigeons | 21.96-22.30 | 51.0 | 43.4 | 18.5 | 18.4 |
-| Skinner | 23.48-23.72 | 54.0 | 47.3 | 26.3 | 26.3 |
+| Skinner | 23.48-23.72 | 54.1 | 47.3 | 26.3 | 26.3 |
 | three | 25.16-25.42 | 20.1 | 8.0 | 13.1 | 12.3 |
-| birds | 25.42-25.68 | 33.0 | 16.5 | 21.4 | 21.1 |
+| birds | 25.42-25.68 | 33.1 | 16.5 | 21.5 | 21.2 |
 | agree | 26.06-26.34 | 21.8 | 9.8 | 14.6 | 13.9 |
-| missile | 26.88-27.12 | 52.1 | 43.7 | 19.7 | 19.7 |
-| vote | 27.88-28.10 | 22.3 | 21.3 | 17.8 | 16.6 |
-| $25 | 29.14-29.68 | 28.2 | 14.1 | 16.7 | 16.3 |
-| Luckily | 31.44-31.62 | 35.0 | 28.6 | 18.3 | 18.2 |
-| pigeons | 31.98-32.40 | 27.8 | 15.2 | 17.0 | 16.7 |
+| missile | 26.88-27.12 | 52.1 | 43.8 | 21.5 | 21.5 |
+| vote | 27.88-28.10 | 25.1 | 27.0 | 23.1 | 21.1 |
+| $25 | 29.14-29.68 | 28.2 | 14.1 | 16.7 | 16.4 |
+| Luckily | 31.44-31.62 | 32.9 | 26.5 | 18.3 | 18.1 |
+| pigeons | 31.98-32.40 | 27.7 | 15.2 | 17.1 | 16.8 |
 | canceled | 33.40-33.78 | 29.1 | 14.4 | 46.6 | 29.0 |
 | Unluckily | 35.54-35.98 | 41.8 | 36.1 | 15.8 | 15.8 |
 | Skinner | 36.20-36.44 | 48.4 | 41.1 | 20.2 | 20.2 |
 | trusted | 37.38-37.84 | 23.7 | 15.5 | 20.8 | 19.0 |
-| radar | 37.84-38.26 | 24.4 | 14.0 | 19.8 | 18.5 |
-| birds | 38.76-38.98 | 27.3 | 38.2 | 21.5 | 20.4 |
+| radar | 37.84-38.26 | 24.4 | 14.0 | 19.9 | 18.6 |
+| birds | 38.76-38.98 | 32.8 | 43.2 | 24.5 | 23.9 |
 | Orcon | 45.82-46.24 | 33.7 | 21.1 | 27.5 | 26.7 |
-| electronic | 49.36-49.84 | 32.7 | 25.3 | 20.0 | 19.7 |
+| electronic | 49.36-49.84 | 32.7 | 25.3 | 19.9 | 19.7 |
 | reliable | 51.30-51.76 | 43.8 | 36.9 | 19.3 | 19.3 |
-| bird | 54.06-54.22 | 43.7 | 42.5 | 23.8 | 23.7 |
+| bird | 54.06-54.22 | 43.7 | 42.5 | 23.7 | 23.7 |
 | -brain | 54.22-54.56 | 49.4 | 41.9 | 20.4 | 20.4 |
-| trusted | 56.68-57.10 | 29.5 | 17.7 | 17.9 | 17.7 |
-| missile | 57.66-57.82 | 40.8 | 33.3 | 13.7 | 13.7 |
+| trusted | 56.68-57.10 | 33.3 | 21.7 | 19.2 | 19.1 |
+| missile | 57.66-57.82 | 40.8 | 33.3 | 14.1 | 14.1 |
 
 All 169 words: minimum voice-SFX margin 13.0 dB ('simple' @ 8.82 s); minimum voice-bed margin 9.7 dB ('simple' @ 8.82 s). No word has the SFX within 12 dB.
 
@@ -186,7 +201,7 @@ All 169 words: minimum voice-SFX margin 13.0 dB ('simple' @ 8.82 s); minimum voi
 | 37 | 19.033 | 571 | peck_ding | @571 a pigeon pecks the target: a small 'ding' (G6) | -19 | -27.0 | -41.0 | +0.10 |
 | 38 | 19.900 | 600 | sky_whoosh | @600 the cut to the bright sky: a gentle whoosh of air | -16 | -24.0 | -38.0 | +0.10 |
 | 39 | 19.950 | 598 | amb_sky (bed) | a bright sky: a gentle high-altitude breeze (shot 5 sky, @600) | -40 | -40.0 | -54.0 | +0.00 |
-| 40 | 20.233 | 607 | servo_steer | @607-632 a soft servo whirr as the missile banks toward the target (pitch rises, then eases) | -19 | -27.0 | -41.0 | +0.15 |
+| 40 | 20.233 | 607 | servo_steer | @607-632 a soft servo whirr as the missile banks toward the target (pitch rises, then eases) | -22 | -30.0 | -44.0 | +0.15 |
 | 41 | 21.720 | 652 | amb_lab_rule (bed) | the lab: mistakes and the rule (shot 6) | -41 | -41.0 | -55.0 | +0.00 |
 | 42 | 22.533 | 676 | cloud_peck | @676 a pigeon pecks a cloud: a silly little 'pff-tk' | -18 | -26.0 | -40.0 | -0.30 |
 | 43 | 22.800 | 684 | worm_peck | @684 another pecks a worm: 'tk-tk' + a squeaky slurp | -18 | -26.0 | -40.0 | +0.30 |
@@ -198,15 +213,15 @@ All 169 words: minimum voice-SFX margin 13.0 dB ('simple' @ 8.82 s); minimum voi
 | 49 | 25.667 | 770 | head_tilt | @770 the third pigeon tilts its head: a tiny feather rustle | -20 | -28.0 | -42.0 | +0.45 |
 | 50 | 26.067 | 782 | wing_aye | @782 the third shrugs and joins: a wing flap 'aye' | -20 | -28.0 | -42.0 | +0.45 |
 | 51 | 26.720 | 802 | amb_lab_vote (bed) | the lab bench, the ballot box (shot 7) | -41 | -41.0 | -55.0 | +0.00 |
-| 52 | 27.267 | 818 | ballot_slip | @818 a pigeon drops a ballot slip into the box: paper flutter + a wooden 'tk' (1/3) | -18 | -26.0 | -40.0 | -0.40 |
+| 52 | 27.267 | 818 | ballot_slip | @818 a pigeon drops a ballot slip into the box: paper flutter + a wooden 'tk' (1/3) | -21 | -29.0 | -43.0 | -0.40 |
 | 53 | 27.317 | 818 | servo_swerve | @818-850 the toy missile swerves left and right in time with the votes: servo whirr | -21 | -29.0 | -43.0 | +0.20 |
-| 54 | 27.533 | 826 | ballot_slip | @826 a pigeon drops a ballot slip into the box: paper flutter + a wooden 'tk' (2/3) | -18 | -26.0 | -40.0 | +0.00 |
-| 55 | 27.867 | 836 | ballot_slip | @836 a pigeon drops a ballot slip into the box: paper flutter + a wooden 'tk' (3/3) | -18 | -26.0 | -40.0 | +0.40 |
+| 54 | 27.533 | 826 | ballot_slip | @826 a pigeon drops a ballot slip into the box: paper flutter + a wooden 'tk' (2/3) | -21 | -29.0 | -43.0 | +0.00 |
+| 55 | 27.867 | 836 | ballot_slip | @836 a pigeon drops a ballot slip into the box: paper flutter + a wooden 'tk' (3/3) | -21 | -29.0 | -43.0 | +0.40 |
 | 56 | 28.133 | 844 | green_blip | @844 the green light blips (gap after 'vote.') | -14 | -22.0 | -36.0 | +0.30 |
 | 57 | 28.500 | 855 | amb_office (bed) | a funding office: still room tone, a desk clock (shot 8) | -41 | -41.0 | -55.0 | +0.00 |
 | 58 | 28.867 | 866 | cash_slide | @866 a thick wad of cash and a cheque slid across the desk (soft, dark) | -17 | -25.0 | -39.0 | -0.20 |
 | 59 | 29.667 | 890 | coin_sparkle | @890 gold coin sparkle (very high, above the speech band) | -20 | -28.0 | -42.0 | +0.30 |
-| 60 | 31.033 | 931 | cha_ching | @931 the cash-register 'cha-ching' (moved into the gap after 'start.') | -11 | -19.0 | -33.0 | +0.10 |
+| 60 | 31.133 | 934 | cha_ching | @934 the cash-register 'cha-ching' (moved from @890, under 'twenty-five thousand', into the gap after 'start.', 31.13 s) | -11 | -19.0 | -33.0 | +0.10 |
 | 61 | 31.400 | 942 | amb_loft (bed) | a cosy pigeon loft at golden hour: warm tone, a breeze, far soft coos (shot 9) | -39 | -39.0 | -53.0 | +0.00 |
 | 62 | 31.967 | 959 | loft_flutter | @959-984 the three pigeons flutter in happy circles: soft wingbeats panning + a coo (dark) | -17 | -25.0 | -39.0 | +0.00 |
 | 63 | 33.120 | 994 | amb_blueprint (bed) | the lab after the stamp: a hush (shot 9b) | -43 | -43.0 | -57.0 | +0.00 |
@@ -217,7 +232,7 @@ All 169 words: minimum voice-SFX margin 13.0 dB ('simple' @ 8.82 s); minimum voi
 | 68 | 37.033 | 1111 | radar_ping | @1111 the radar sweep pings (1/3, soft, under 'military trusted radar') | -20 | -28.0 | -42.0 | +0.10 |
 | 69 | 37.433 | 1123 | radar_ping | @1123 the radar sweep pings (2/3, soft, under 'military trusted radar') | -20 | -28.0 | -42.0 | +0.10 |
 | 70 | 37.833 | 1135 | radar_ping | @1135 the radar sweep pings (3/3, soft, under 'military trusted radar') | -20 | -28.0 | -42.0 | +0.10 |
-| 71 | 39.067 | 1172 | salute | @1172 the officer salutes the radar like a hero: heel clicks + a hand swish (gap after 'birds.') | -13 | -21.0 | -35.0 | -0.20 |
+| 71 | 39.067 | 1172 | salute | @1172 the officer salutes the radar like a hero: heel clicks + a hand swish (gap after 'birds.') | -17 | -25.0 | -39.0 | -0.20 |
 | 72 | 39.267 | 1184 | xf_air | soft air swell through the dissolve @1184 | -19 | -27.0 | -41.0 | +0.00 |
 | 73 | 39.450 | 1184 | amb_navy (bed) | 1948 Navy office: quiet room tone, a wall clock (shot 11) | -41 | -41.0 | -55.0 | +0.00 |
 | 74 | 41.233 | 1237 | folder_open | @1237 the Navy officer opens a thick folder with an eagle crest (dark) | -15 | -23.0 | -37.0 | +0.00 |
@@ -237,7 +252,7 @@ All 169 words: minimum voice-SFX margin 13.0 dB ('simple' @ 8.82 s); minimum voi
 | 88 | 53.467 | 1604 | ooh_faint | @1604 the smug coworker teases: a faint far 'ooh' (very quiet under 'calls you a bird') | -28 | -36.0 | -50.0 | +0.30 |
 | 89 | 54.633 | 1639 | ooh_main | @1639 ...and the full teasing 'ooooh' in the gap after 'bird-brain,' | -15 | -23.0 | -37.0 | +0.30 |
 | 90 | 54.900 | 1647 | amb_ledge (bed) | the window ledge, high above the street: a breeze, far traffic, a tiny bird (shot 13b) | -39 | -39.0 | -53.0 | +0.00 |
-| 91 | 56.267 | 1688 | chest_puff | @1688-1730 the proud pigeon puffs out its chest: air + feathers (dark, quiet) | -19 | -27.0 | -41.0 | +0.20 |
+| 91 | 56.267 | 1688 | chest_puff | @1688-1730 the proud pigeon puffs out its chest: air + feathers (dark, quiet) | -23 | -31.0 | -45.0 | +0.20 |
 | 92 | 58.333 | 1750 | wink_ting | @1750 the pigeon WINKS: a small, very high 'ting' (E8 over a soft E7: above the speech band; the 7th of the final Fmaj9) | -6 | -14.0 | -28.0 | +0.30 |
 | 93 | 58.460 | 1754 | pigeon_happy | a happy little coo after the wink | -17 | -25.0 | -39.0 | +0.30 |
 

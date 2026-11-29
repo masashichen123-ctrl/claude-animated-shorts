@@ -89,13 +89,13 @@ export const EV = {
 export const SPOT = {
   // lab: the room runs x -5..5, z -7..6 (the back wall at z = -7); the nose cone (tip up) stands on its cradle at the left, the
   // chalkboard on the back wall at the right, the pigeon table in the middle
-  CONE: [-1.3, 0, -3.4] as V3, HATCH: [-1.3, 1.95, -2.52] as V3, HATCH_R: 0.55,
+  CONE: [-1.3, 0, -3.4] as V3, HATCH: [-1.3, 1.95, -2.52] as V3, HATCH_R: 0.5,
   BOARD: [1.3, 1.85, -6.9] as V3, BOARD_W: 1.9, BOARD_H: 1.8, TABLE: [1.1, 0.9, -3.6] as V3,
   // bench: the training box (open front) at the left, the ballot box with three slots, the hanging toy missile above it
-  BOX: [-1.4, 0.95, -0.3] as V3, KEY: [-1.05, 1.62, -0.72] as V3, KEY_R: 0.17, TRAY: [-0.85, 1.0, -0.1] as V3, CHUTE: [-0.82, 1.5, -0.2] as V3,
+  BOX: [-1.3, 0.95, -0.3] as V3, KEY: [-0.88, 1.62, -0.72] as V3, KEY_R: 0.15, TRAY: [-0.85, 1.0, -0.1] as V3, CHUTE: [-0.82, 1.5, -0.2] as V3,
   BAL: [0.4, 0.95, 0.0] as V3, SLOTS: [-0.15, 0.4, 0.95] as number[], BAL_TOP: 1.5, TOYM: [0.4, 2.55, -0.1] as V3,
   // cutaway: the arch-shaped nose cone section; three screens on the back panel, three seats in front of them
-  CUT_Z: -2.6, SCR_X: [-1.1, 0, 1.1] as number[], SCR_Y: 1.5, SCR_R: 0.44, SEAT: [0.0, 0.62, -1.9] as V3,
+  CUT_Z: -2.6, SCR_X: [-1.1, 0, 1.1] as number[], SCR_Y: 1.55, SCR_R: 0.44, SEAT: [0.0, 1.0, -1.9] as V3,
   // sky: the toy landscape ground and the target model
   TGT: [-5, 0, -10] as V3,
   // office (funding): the desk, the official behind it, Skinner in front
@@ -163,7 +163,7 @@ export const beepAt = (f: number): number => (f >= EV.STEER12[0] - 4 && f < EV.S
 /** shot 5b: the toy test missile's flight over the toy landscape (a smooth bank toward the target model) */
 export const flightPos = (f: number): V3 => {
   const w = glide((f - EV.CUT5 + 2) / (EV.BANK5[1] - EV.CUT5 + 34));
-  return [lerp(11, -4.2, w), lerp(21, 3.4, w ** 1.25), lerp(1.0, -9.6, w) + 2.6 * Math.sin(Math.PI * w)];
+  return [lerp(5.5, -4.2, w), lerp(15, 3.4, w ** 1.25), lerp(2.0, -9.6, w) + 2.6 * Math.sin(Math.PI * w)];
 };
 export const flightAt = (f: number): { p: V3; yaw: number; bank: number } => {
   const a = flightPos(f), b = flightPos(f + 2), w = glide((f - EV.CUT5 + 2) / (EV.BANK5[1] - EV.CUT5 + 34));
@@ -216,33 +216,33 @@ export const eyes = (p: V3, s = 1): V3 => [p[0], p[1] + 1.52 * s, p[2]];
 const CN = SPOT.CONE, HT = SPOT.HATCH, BD = SPOT.BOARD, BX = SPOT.BOX, BL = SPOT.BAL, CZ = SPOT.CUT_Z, MECH_UNUSED = 0;
 // 1 (0-167): the lab, the gleaming nose cone on its stand; Skinner pats it; the camera pushes in on the hatch as the pigeons peek
 const S1 = (f: number): Shot => {
-  const a = C([1.7, 1.5, 5.0], [-0.95, 1.95, -3.2], 42, 0.02), b = C([-0.75, 2.12, 1.6], [HT[0], 2.02, HT[2]], 36, -0.015);
+  const a = C([1.7, 1.5, 5.0], [-0.95, 1.95, -3.2], 42, 0.02), b = C([HT[0] + 0.0, 2.0, 1.15], [HT[0], 2.0, HT[2]], 40, -0.015);
   return P(between(a, b, gl(f, EV.PUSH1, 26)), f, 0, 0.0014, 0.006, 12, EV.HATCH1 - 3);
 };
 // 2 (168-284): Skinner at the chalkboard, the pictogram plan
 const S2 = (f: number): Shot => {
-  const a = C([0.95, 1.6, -0.2], [1.0, 1.75, -6.7], 42, 0.02), b = C([1.05, 1.62, -1.4], [1.15, 1.8, -6.8], 40, -0.015);
+  const a = C([0.9, 1.6, 0.9], [1.0, 1.75, -6.7], 44, 0.02), b = C([1.0, 1.62, -0.5], [1.1, 1.8, -6.8], 42, -0.015);
   return P(between(a, b, gl(f, EV.NAME2 - 12, 40)), f, 168, 0.0016, 0.005, 12, EV.NAME2 - 3);
 };
 // 3 (285-361): the training box close-up, push in on the pecking pigeon
 const S3 = (f: number): Shot => P({ pos: [BX[0] + 0.05, 1.62, 2.75], look: [BX[0] + 0.05, 1.5, BX[2]], fov: 38, roll: -0.015 }, f, 285, 0.0026, 0.006, 12, EV.PECK3[0] - 3);
 // 4 (362-502): the nose-cone cutaway: three screens glow, three pigeons hop into their seats
 const S4 = (f: number): Shot => {
-  const a = C([0.0, 2.0, 6.4], [0, 2.0, CZ + 0.4], 48, 0.012), b = C([0.0, 1.55, 5.0], [0, 1.45, CZ + 0.2], 44, -0.012);
+  const a = C([-0.4, 2.1, 6.4], [-0.4, 1.9, CZ + 0.4], 44, 0.012), b = C([-0.4, 1.7, 5.3], [-0.4, 1.45, CZ + 0.2], 42, -0.012);
   return P(between(a, b, gl(f, EV.HOP4[0] - 24, 60)), f, 362, 0.0016, 0.005, 12, EV.SCREENS4 - 3);
 };
 // 5a (503-599): the screen close-up, pull back for the peck; 5b (600-654): the bright sky, the toy missile
 const S5a = (f: number): Shot => {
-  const a = C([0.0, 1.5, 0.45], [0, 1.5, CZ], 36, 0.015), b = C([0.12, 1.28, 0.2], [0.0, 1.35, CZ], 40, -0.01);
+  const a = C([-0.1, 1.5, 0.7], [-0.1, 1.5, CZ], 38, 0.015), b = C([-0.2, 1.3, 0.5], [-0.15, 1.35, CZ], 40, -0.01);
   return P(between(a, b, gl(f, EV.PECK5 - 22, 26)), f, 503, 0.0026, 0.005, 12, EV.PECK5 - 3);
 };
-const S5b = (f: number): Shot => P({ pos: [-4, 14.5, 21], look: [0.5, 9, -3], fov: 52, roll: 0.03 }, f, EV.CUT5, 0.0012);
+const S5b = (f: number): Shot => P({ pos: [-1, 9.5, 17.5], look: [-1.5, 8.2, -3], fov: 52, roll: 0.03 }, f, EV.CUT5, 0.0012);
 // 6a (655-724): the table of mistakes, Skinner's face-palm; 6b (725-745): the rule on the chalkboard; 6c (746-802): the vote of three
-const S6a = (f: number): Shot => P({ pos: [1.0, 1.45, 1.6], look: [1.0, 1.2, SPOT.TABLE[2]], fov: 42, roll: 0.015 }, f, 655, 0.0018, 0.006, 12, EV.CLOUD6 - 3);
+const S6a = (f: number): Shot => P({ pos: [1.25, 1.45, 1.3], look: [1.25, 1.2, SPOT.TABLE[2]], fov: 46, roll: 0.015 }, f, 655, 0.0018, 0.006, 12, EV.CLOUD6 - 3);
 const S6b = (f: number): Shot => P({ pos: [1.2, 1.6, -1.6], look: [1.3, 1.75, -6.8], fov: 40, roll: -0.015 }, f, EV.CUT6B, 0.0022);
-const S6c = (f: number): Shot => P({ pos: [1.05, 1.5, 0.7], look: [1.05, 1.28, SPOT.TABLE[2]], fov: 40, roll: 0.02 }, f, EV.CUT6C, 0.002, 0.006, 12, EV.AYE6[0] - 3);
+const S6c = (f: number): Shot => P({ pos: [1.1, 1.4, 0.1], look: [1.1, 1.28, SPOT.TABLE[2]], fov: 40, roll: 0.02 }, f, EV.CUT6C, 0.002, 0.006, 12, EV.AYE6[0] - 3);
 // 7 (803-855): the ballot box with the toy missile above it
-const S7 = (f: number): Shot => P({ pos: [BL[0] + 0.1, 1.95, 3.8], look: [BL[0] + 0.1, 1.78, BL[2]], fov: 46, roll: 0.012 }, f, 803, 0.0024, 0.006, 12, EV.VOTE7[0] - 3);
+const S7 = (f: number): Shot => P({ pos: [BL[0] + 0.1, 1.95, 3.3], look: [BL[0] + 0.1, 1.8, BL[2]], fov: 44, roll: 0.012 }, f, 803, 0.0024, 0.006, 12, EV.VOTE7[0] - 3);
 // 8 (856-942): the funding office: the desk, the cash sliding to Skinner
 const S8 = (f: number): Shot => {
   const a = C([0.3, 1.6, 3.0], [0.1, 1.45, -1.6], 46, 0.02), b = C([-0.1, 1.5, 2.0], [-0.05, 1.3, -1.2], 42, -0.015);
@@ -326,7 +326,7 @@ export const keyEnd = (id: number, f: number) => {
  *  Kits: flask (a lab flask), cogs (a pair of brass gears), tubes (a glowing tube), plant (a leafy office plant). */
 export type Fg = { a: number; b: number; kit: string; pos: V3; s?: number; yaw?: number; space?: "world" | "cam"; tilt?: number };
 export const FOREGROUND: Fg[] = [
-  { a: 168, b: 285, kit: "flask", pos: [-0.62, -0.62, 1.6], space: "cam", yaw: 0.0, s: 1.0 },
+  { a: 168, b: 285, kit: "flask", pos: [0.5, -0.8, 1.9], space: "cam", yaw: 0.0, s: 0.5 },
   { a: 1375, b: 1481, kit: "tubes", pos: [0.55, -0.7, 1.8], space: "cam", yaw: 0.3, s: 1.0 },
   { a: 1570, b: 1649, kit: "plant", pos: [-0.62, -0.74, 1.9], space: "cam", yaw: 0.3, s: 1.0 },
 ];

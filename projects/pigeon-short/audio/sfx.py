@@ -142,7 +142,7 @@ def cues():
     add(Cue(fr(T.DING), "peck_ding", "@571 a pigeon pecks the target: a small 'ding' (G6)", lambda: (P.ding(rng(571)), 0.0), -19, p=0.1, lpf=2600, send=0.25, frame=T.DING))
     add(Cue(fr(600) - 0.1, "sky_whoosh", "@600 the cut to the bright sky: a gentle whoosh of air", lambda: (P.sky_whoosh(1.6, rng(600)), 0.1), -16, p=0.1, lpf=1500, send=0.2, frame=600))
     add(Cue(fr(T.STEER[0]), "servo_steer", "@607-632 a soft servo whirr as the missile banks toward the target (pitch rises, then eases)",
-            lambda: (P.servo(0.95, rng(607), [(0, 170), (0.12, 250), (0.45, 340), (0.7, 300), (0.95, 200)]), 0.0), -19, p=0.15, lpf=1300, send=0.1, frame=T.STEER[0]))
+            lambda: (P.servo(0.95, rng(607), [(0, 170), (0.12, 250), (0.45, 340), (0.7, 300), (0.95, 200)]), 0.0), -22, p=0.15, lpf=1300, send=0.1, frame=T.STEER[0]))
 
     # ------------------------------------------------ shot 6: mistakes, the rule, 'aye'
     add(Cue(fr(T.WRONG), "cloud_peck", "@676 a pigeon pecks a cloud: a silly little 'pff-tk'", lambda: (P.cloud_peck(rng(676)), 0.0), -18, p=-0.3, lpf=1500, frame=T.WRONG))
@@ -159,7 +159,7 @@ def cues():
     # ------------------------------------------------ shot 7: the vote
     for k, f in enumerate([818, 826, 836]):
         add(Cue(fr(f), "ballot_slip", f"@{f} a pigeon drops a ballot slip into the box: paper flutter + a wooden 'tk' ({k + 1}/3)",
-                (lambda r=rr(): (P.ballot_drop(r), 0.0)), -18, p=[-0.4, 0.0, 0.4][k], lpf=2200, frame=f))
+                (lambda r=rr(), k=k: (P.ballot_drop(r, [0.2, 0.2, 0.1][k]), 0.0)), -21, p=[-0.4, 0.0, 0.4][k], lpf=2200, frame=f))
     add(Cue(fr(T.BALLOT[0]) + 0.05, "servo_swerve", "@818-850 the toy missile swerves left and right in time with the votes: servo whirr",
             lambda: (P.servo(1.05, rng(819), [(0, 220), (0.15, 340), (0.3, 230), (0.5, 340), (0.65, 230), (0.85, 330), (1.05, 200)]), 0.0), -21, p=0.2, lpf=1200, frame=T.BALLOT[0]))
     add(Cue(fr(844), "green_blip", "@844 the green light blips (gap after 'vote.')", lambda: (P.blip(rng(844)), 0.0), -14, p=0.3, send=0.15, frame=844))
@@ -167,7 +167,7 @@ def cues():
     # ------------------------------------------------ shot 8: the money
     add(Cue(fr(T.CASH[0]), "cash_slide", "@866 a thick wad of cash and a cheque slid across the desk (soft, dark)", lambda: (P.cash_slide(rng(866), 0.6), 0.0), -17, p=-0.2, lpf=1600, frame=T.CASH[0]))
     add(Cue(fr(T.CASH[1]), "coin_sparkle", "@890 gold coin sparkle (very high, above the speech band)", lambda: (P.coin_sparkle(rng(890), 0.8), 0.0), -20, p=0.3, send=0.3, frame=T.CASH[1]))
-    add(Cue(fr(T.CHING), "cha_ching", "@931 the cash-register 'cha-ching' (moved into the gap after 'start.')", lambda: (P.cha_ching(rng(931)), 0.0), -11, p=0.1, send=0.2, frame=T.CHING))
+    add(Cue(fr(T.CHING), "cha_ching", "@934 the cash-register 'cha-ching' (moved from @890, under 'twenty-five thousand', into the gap after 'start.', 31.13 s)", lambda: (P.cha_ching(rng(931)), 0.0), -11, p=0.1, send=0.2, frame=T.CHING))
 
     # ------------------------------------------------ shot 9: loft, cancel stamp, calendar
     add(Cue(fr(T.LOFT[0]), "loft_flutter", "@959-984 the three pigeons flutter in happy circles: soft wingbeats panning + a coo (dark)",
@@ -179,7 +179,7 @@ def cues():
     # ------------------------------------------------ shot 10: the radar room
     for k, f in enumerate([1111, 1123, 1135]):
         add(Cue(fr(f), "radar_ping", f"@{f} the radar sweep pings ({k + 1}/3, soft, under 'military trusted radar')", (lambda r=rr(), f=[1040, 1040, 1040][k]: (P.radar_ping(r, f), 0.0)), -20, p=0.1, lpf=1800, send=0.3, frame=f))
-    add(Cue(fr(T.SALUTE), "salute", "@1172 the officer salutes the radar like a hero: heel clicks + a hand swish (gap after 'birds.')", lambda: (E.salute(rng(1172)), 0.0), -13, p=-0.2, frame=T.SALUTE))
+    add(Cue(fr(T.SALUTE), "salute", "@1172 the officer salutes the radar like a hero: heel clicks + a hand swish (gap after 'birds.')", lambda: (E.salute(rng(1172)), 0.0), -17, p=-0.2, frame=T.SALUTE))
 
     # ------------------------------------------------ shot 11: the Navy office
     add(Cue(fr(T.FOLDER), "folder_open", "@1237 the Navy officer opens a thick folder with an eagle crest (dark)", lambda: (P.folder_open(rng(1237)), 0.0), -15, p=0.0, lpf=1000, frame=T.FOLDER))
@@ -199,7 +199,7 @@ def cues():
     # ------------------------------------------------ shot 13: the modern office, the ledge, the wink
     add(Cue(fr(T.OOH[0]), "ooh_faint", "@1604 the smug coworker teases: a faint far 'ooh' (very quiet under 'calls you a bird')", lambda: (P.ooh(rng(1604), 175, 0.8), 0.0), -28, p=0.3, send=0.2, frame=T.OOH[0]))
     add(Cue(fr(1639), "ooh_main", "@1639 ...and the full teasing 'ooooh' in the gap after 'bird-brain,'", lambda: (P.ooh(rng(1639), 190, 0.8), 0.0), -15, p=0.3, send=0.2, frame=1639))
-    add(Cue(fr(T.PUFF[0]), "chest_puff", "@1688-1730 the proud pigeon puffs out its chest: air + feathers (dark, quiet)", lambda: (P.chest_puff(rng(1688), 0.9), 0.0), -19, p=0.2, lpf=1000, send=0.15, frame=T.PUFF[0]))
+    add(Cue(fr(T.PUFF[0]), "chest_puff", "@1688-1730 the proud pigeon puffs out its chest: air + feathers (dark, quiet)", lambda: (P.chest_puff(rng(1688), 0.9), 0.0), -23, p=0.2, lpf=1000, send=0.15, frame=T.PUFF[0]))
     add(Cue(fr(T.WINK), "wink_ting", "@1750 the pigeon WINKS: a small, very high 'ting' (E8 over a soft E7: above the speech band; the 7th of the final Fmaj9)", lambda: (W.wink_ting(rng(1750)), 0.0), -6, p=0.3, send=0.25, frame=T.WINK))
     add(Cue(58.46, "pigeon_happy", "a happy little coo after the wink", lambda: (P.coo(rng(1760), 480, 0.4) * 0.8, 0.0), -17, p=0.3, lpf=1500, send=0.25, frame=1754))
     return C

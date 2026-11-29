@@ -26,15 +26,17 @@ CEIL_DBTP = -1.3                 # limiter ceiling (spec: true peak <= -1.0 dBTP
 DUCK_DB = -3.0                   # gentle music dip while the voice speaks (slow attack / release, no pumping)
 SFX_DUCK_DB = -3.0               # SFX dip while the voice speaks
 MUSIC_UNDER = -18.0              # music vs voice, LU, over the spoken parts of each section (after the duck)
-GAP_BLOOM_DB = 8.0               # extra lift in narration gaps >= GAP_MIN s (with the duck release: ~ -11 LU under the voice)
+GAP_BLOOM_DB = 5.5               # extra lift in narration gaps >= GAP_MIN s (with the duck release: ~ -11 LU under the voice)
 GAP_MIN = 0.55
 
 # per-section offsets (dB) on top of MUSIC_UNDER
-SEC_OFFSET = {}
+SEC_OFFSET = {"vote": -2.0}
 # rides on the music only (start, end, dB)
-RIDES = []
+RIDES = [(27.96, 28.16, -5.0),   # the soft final 't' of 'vote.' (the plosive is ~30 dB under the vowel: the bed steps back for 200 ms)
+         (38.84, 39.06, -5.0)]   # the final 's' of 'birds.'
 # rides on the SFX only (start, end, dB)
-SFX_RIDES = []
+SFX_RIDES = [(27.96, 28.16, -5.0),   # the soft final 't' of 'vote.' (the plosive is ~30 dB under the vowel: the bed steps back for 200 ms)
+         (38.84, 39.06, -5.0)]   # the final 's' of 'birds.'
 SFX_RIDE_RAMP = 0.06
 
 
@@ -291,6 +293,18 @@ def word_margins(gv, gm, gs):
     return rows
 
 
+MOVED = [
+    ("cash-register 'cha-ching'", "@866-890 (under 'twenty-five thousand')", "@934 (31.13 s)", "the bright bell would sit on '$25,000'; it lands in the gap after 'start.' (31.00-31.44) as Skinner clutches the cash; the cash slide stays @866 and a very high coin sparkle stays @890"),
+    ("chalk tap on the name", "@222 ('Skinner')", "dropped; a tap @236 (7.87 s)", "the tap is in the gap after 'Skinner,' (7.66-8.12); chalk strokes @184 and @250 stay on their frames, very quiet and dark"),
+    ("chalk writing the rule", "@728 ('rule.')", "@735 + a tap @745", "the strokes move into the gap after 'rule.' (24.48-24.92)"),
+    ("green-light blip", "@818-836 (ballot slips)", "@844 (28.13 s)", "just after 'vote.' ends (28.10); the three slips stay on @818 / 826 / 836 (the last one's wooden 'tk' leads in early so it does not mask the final 't' of 'vote')"),
+    ("ooh from the smug coworker", "@1604-1627 (under 'calls you a bird-brain')", "a faint far one @1604, the full 'ooooh' @1639 (54.63 s)", "a vocal vowel would mask 'bird-brain'; the full one lands in the gap after 'bird-brain,' (54.56-54.98)"),
+    ("salute", "after the radar pings", "@1172 (39.07 s)", "gap after 'birds.' (38.98-39.48)"),
+    ("Skinner's face-palm slap", "(not pinned)", "@690 (23.0 s)", "gap after 'mistakes,' (22.98-23.26)"),
+    ("emblem stamp thud", "@1286-1337", "ink-pad squish @1286, the thud @1337 (44.57 s)", "the stamp lands as the low horn settles; a dark thud under the start of 'acronym.'"),
+    ("music rides", "-", "-5 dB on the music and the SFX at 27.96-28.16 and 38.84-39.06", "keeps the soft final 't' of 'vote.' and 's' of 'birds.' clear of the bed"),
+]
+
 KEY_WORDS = ["pigeons", "psychologist", "Skinner", "target", "three", "agree", "vote", "twenty-five", "$25", "Luckily", "canceled",
              "Unluckily", "radar", "birds", "Orcon", "electronic", "reliable", "bird", "-brain", "trusted", "missile", "missile,", "missile."]
 
@@ -415,7 +429,7 @@ def write_cues(C, b, st_, rows, eb, spans, v):
       "stamps, radar, calendar flips, tubes, the teasing 'ooh', the wink 'ting'...) with helpers from `sfx_gen.py` / `sfx_emu.py` / "
       "`sfx_bat.py` / `sfx_whale.py`; placed by `music.py` / `sfx.py` from `timeline.py` (frames from SHOTS.md), mixed by `mix.py`.")
     w("Voice = `voice/voice.wav`, gain only (no EQ, no compression, no pitch, no time change). Rebuild everything + verify: "
-      "`bash audio/build.sh` (about 1.5 min; mix only: `python3 audio/mix.py --fresh`).")
+      "`bash audio/build.sh` (about 5 min with the whisper check; mix only, 35 s: `python3 audio/mix.py --fresh`).")
     w("")
     w("## Files")
     w("| file | content |")
@@ -485,6 +499,14 @@ def write_cues(C, b, st_, rows, eb, spans, v):
       "'mix LUFS' = the event's max momentary at mix gain, before the -3 dB speech duck (compare: voice max momentary "
       f"{st_['voice_Mmax']:.1f} LUFS, integrated {vI:.1f} LUFS). Frames not pinned in SHOTS.md, chosen here (mostly inside measured gaps): "
       f"cha-ching {T.CHING}, face-palm slap {T.SLAP}, salute {T.SALUTE}, plus the gap taps, flips and coos listed below.")
+    w("")
+    w("## Events moved off their SHOTS.md frame (or added in a gap)")
+    w("Everything else sits on its frame. Moves are made only where an event would sit under a word (rule: >= 12 dB under the voice in 300-5000 Hz, or dark, or in the gap).")
+    w("")
+    w("| event | SHOTS.md frame | placed | why |")
+    w("|---|---|---|---|")
+    for row in MOVED:
+        w("| " + " | ".join(row) + " |")
     w("")
     w("## Speech-band masking check (key words)")
     w("For every word of words.json (window = word start .. end + 0.10 s): voice level minus SFX / music / bed (music + sfx) "

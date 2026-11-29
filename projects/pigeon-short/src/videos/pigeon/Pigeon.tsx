@@ -38,7 +38,7 @@ const toggles = (): PostToggles => ({ ink: true, lens: true, pre: true, bloom: t
 // so saturated sources (an orange lamp: luminance < 1.3) still bloom. Emissives need k >= 1.8 to glow fully.
 const BLOOM_T = 1.45, BLOOM_S = 0.35;
 /** per light preset bloom strength / radius (lighting.md 3.4; e-fold glow ~30 px at 1080 for radius 0.6) */
-const BLOOM_LOOK: Record<string, [number, number]> = { day: [0.7, 0.65], night: [0.95, 0.7], candle: [0.95, 0.7], interior: [0.8, 0.65], modern: [0.9, 0.65] };
+const BLOOM_LOOK: Record<string, [number, number]> = { day: [0.7, 0.65], lab: [0.8, 0.65], office: [0.8, 0.65], loft: [0.95, 0.7], radar: [1.05, 0.7], modern: [0.9, 0.65] };
 /** per-light bright-pass threshold (max channel, linear); a lights.ts preset may carry its own `bloomT`, which wins */
 const BLOOM_TH: Record<string, number> = {};
 /** per-shot bloom intensity factor */

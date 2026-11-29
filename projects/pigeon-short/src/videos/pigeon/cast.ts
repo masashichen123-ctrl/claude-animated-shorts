@@ -209,7 +209,7 @@ export const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, 
  *  stretched AWAY from the sun, length ~1.6 m / tan(sun elevation), capped. Golden: world.ts casts real card shadows. */
 // charshade.md 3.4: core ~.62-.70 on screen, near-neutral (B/R <= 1.12), ~0.6-0.8 body width, soft edge
 // keyed by string so new light presets ("morning", "gallery") work; an unknown key falls back to day
-const CONTACT: Record<string, [number, number, number]> = { day: [0.62, 0.6, 0.66], night: [0.5, 0.54, 0.7], candle: [0.46, 0.5, 0.66], interior: [0.6, 0.58, 0.64], modern: [0.66, 0.68, 0.76] };
+const CONTACT: Record<string, [number, number, number]> = { day: [0.62, 0.6, 0.66], lab: [0.6, 0.58, 0.64], office: [0.6, 0.6, 0.68], loft: [0.7, 0.74, 0.92], radar: [0.5, 0.6, 0.6], modern: [0.66, 0.68, 0.76] };
 const TAIL: [number, number, number] = [0.72, 0.7, 0.78];
 const toSrgb = (v: number) => { const c = clamp01(v); return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };
 export const hexOf = (c: [number, number, number], k: number) => "#" + c.map((v) => Math.round(255 * toSrgb(1 - (1 - v) * k)).toString(16).padStart(2, "0")).join("");

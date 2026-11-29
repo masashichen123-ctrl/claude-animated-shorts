@@ -56,7 +56,7 @@ WINK = 1750
 
 # chosen here (not pinned in SHOTS.md), mostly inside the measured narration gaps
 SLAP = 690                 # Skinner's face-palm slap (gap after 'mistakes,' 22.98-23.26)
-CHING = 931                # the cha-ching, in the gap after 'start.' (31.00-31.44)
+CHING = 934                # the cha-ching, in the gap after 'start.' (31.00-31.44)
 SALUTE = 1172              # the salute (gap after 'birds.' 38.98-39.48)
 
 
