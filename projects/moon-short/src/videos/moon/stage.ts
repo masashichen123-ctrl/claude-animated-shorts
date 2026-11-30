@@ -282,10 +282,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 17: {
       out.lights.push({ p: [-2.6, 1.9, -6.0], I: 5, col: "#ffd890", d: 7 });
       const brows = L >= EV.BROWS7 - 3;
-      SIT(c, 110, HERSCHEL, "her", [SPOT.DESK_S[0] + 0.1, 0.42, SPOT.DESK_S[2] - 1.5], [{ f: 929, expr: "neutral", look: 0.3, gaze: 0.6 }, { f: 940, expr: "neutral", gaze: 0.8 }, { f: EV.BROWS7, expr: "shock", gaze: 0.2, shrug: 0.4 }, { f: 965, expr: "shock" }], 1,
-        (fo) => ({ ...fo, prop: "cup", armR: "drink", headTilt: brows ? -3 : 2 }), 1.0);
-      paper(c, [SPOT.DESK_S[0] - 0.5, 1.2, SPOT.DESK_S[2] + 0.1], 1.1, -0.2, 0);
-      steam(out, [SPOT.DESK_S[0] + 0.55, 1.5, SPOT.DESK_S[2] - 0.7], 0.5, f);
+      SIT(c, 110, HERSCHEL, "her", [SPOT.DESK_S[0] + 0.1, 0.55, SPOT.DESK_S[2] - 1.5], [{ f: 929, expr: "neutral", look: 0.3, gaze: 0.6 }, { f: 940, expr: "neutral", gaze: 0.8 }, { f: EV.BROWS7, expr: "shock", gaze: 0.2, shrug: 0.4 }, { f: 965, expr: "shock" }], 1,
+        (fo) => ({ ...fo, prop: "cup", armR: "hold", headTilt: brows ? -3 : 2 }), 1.2);
+      paper(c, [SPOT.DESK_S[0] - 0.4, 1.12, SPOT.DESK_S[2] + 0.05], 1.1, -0.2, 0);
+      steam(out, [SPOT.DESK_S[0] + 0.55, 1.55, SPOT.DESK_S[2] - 0.9], 0.5, f);
       break;
     }
     case 19: {

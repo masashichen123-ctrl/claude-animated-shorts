@@ -194,9 +194,9 @@ export const buildStudy = (): SetRig => {
   b.add(cached("mclk", () => new THREE.CylinderGeometry(0.4, 0.4, 0.14, 20).rotateX(Math.PI / 2)), shiny(GOLD, 70), M4(3.0, 4.2, Z0 + 0.5)); b.add(cached("mclkF", () => new THREE.CircleGeometry(0.32, 20)), col("#f4ecd8"), M4(3.0, 4.2, Z0 + 0.58));
   // the desk (left back) with papers, a globe, a candle
   const D = SPOT.DESK_S;
-  rb(b, shiny("#4a2a18", 40), D[0] - 1.6, D[0] + 1.6, 0.0, 0.9, D[2] - 0.8, D[2] + 0.8, 0.04); rb(b, shiny("#5a3420", 40), D[0] - 1.75, D[0] + 1.75, 0.9, 0.98, D[2] - 0.95, D[2] + 0.95, 0.03);
-  for (let k = 0; k < 5; k++) rb(b, texM("stackPaper", stackTex), D[0] - 1.2 + 0.45 * k, D[0] - 0.8 + 0.45 * k, 0.98 + 0.012 * k, 1.0 + 0.012 * k, D[2] + 0.2 - 0.1 * (k % 3), D[2] + 0.6 - 0.1 * (k % 3), 0.005, 0.5, 0.25 * (k - 2));
-  b.add(rod(V(D[0] + 1.3, 0.98, D[2] - 0.5), V(D[0] + 1.3, 1.3, D[2] - 0.5), 0.05, 0.05, 6), shiny(GOLD, 70)); b.add(cached("fl", () => new THREE.SphereGeometry(0.07, 6, 5)), glow("#ffd890", 2.2), M4(D[0] + 1.3, 1.34, D[2] - 0.5));
+  rb(b, shiny("#4a2a18", 40), D[0] - 1.6, D[0] + 1.6, 0.0, 0.72, D[2] - 0.8, D[2] + 0.8, 0.04); rb(b, shiny("#5a3420", 40), D[0] - 1.75, D[0] + 1.75, 0.72, 0.8, D[2] - 0.95, D[2] + 0.95, 0.03);
+  for (let k = 0; k < 5; k++) rb(b, texM("stackPaper", stackTex), D[0] - 1.2 + 0.45 * k, D[0] - 0.8 + 0.45 * k, 0.8 + 0.012 * k, 0.82 + 0.012 * k, D[2] + 0.2 - 0.1 * (k % 3), D[2] + 0.6 - 0.1 * (k % 3), 0.005, 0.5, 0.25 * (k - 2));
+  b.add(rod(V(D[0] + 1.3, 0.8, D[2] - 0.5), V(D[0] + 1.3, 1.12, D[2] - 0.5), 0.05, 0.05, 6), shiny(GOLD, 70)); b.add(cached("fl", () => new THREE.SphereGeometry(0.07, 6, 5)), glow("#ffd890", 2.2), M4(D[0] + 1.3, 1.16, D[2] - 0.5));
   rb(b, woodM("#3a2012"), D[0] - 0.55, D[0] + 0.55, 0.0, 0.5, D[2] - 1.9, D[2] - 1.1, 0.04); rb(b, woodM("#3a2012"), D[0] - 0.55, D[0] + 0.55, 0.5, 1.8, D[2] - 2.0, D[2] - 1.9, 0.04);
   // the armchair (red wingback) by the fireplace, a footstool, a round table with the tea, a floor lamp; the rug
   const A = SPOT.ARMCHAIR;
