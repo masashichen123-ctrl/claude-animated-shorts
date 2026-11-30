@@ -1,390 +1,301 @@
-# The Pig War - soundtrack cue sheet
+# The Great Moon Hoax - soundtrack cue sheet
 
-All sound is original and synthesized in numpy/scipy: instruments in `instruments.py` (guitar pluck, Rhodes, upright bass, brushes, shaker, soft kick, vibes, celesta, pizzicato, fife, snare, timpani, brass from the shared kit; a muted trumpet and ukulele in `music.py`), SFX in `sfx_pig.py` (pig oink / squeal / snuffle / chewing / hooves, flags, cannon wheels, the friendly musket pop + smoke puff, kettle steam whistle, stomps, rowboat, funnel chuffs, ship horn + bell, fuse, tumbleweed, bugle, drum roll, halo ting, calendar leaves, card shuffle, monocle plink, stamp thud, war swirl, fanfare) with helpers from `sfx_gen.py` / `sfx_emu.py` / `sfx_bat.py` / `sfx_whale.py`; placed by `music.py` / `sfx.py` from `timeline.py` (frames from SHOTS.md), mixed by `mix.py`.
+All sound is original and synthesized in numpy/scipy: instruments in `instruments.py` (guitar pluck, Rhodes, upright bass, brushes, shaker, soft kick, vibes, celesta, pizzicato, fife, snare, timpani, brass from the shared kit; a muted trumpet and ukulele in `music.py`), SFX in `sfx_moon.py` (press roll, paper flaps / stacks, bell, telescope hoist ratchet + creaks, crowd gasp, laughs, coin clinks, phone scroll blips, eyepiece swell, unicorn munch, man-bat flocks and wheee) with helpers from `sfx_pig.py` / `sfx_gen.py` / `sfx_emu.py` / `sfx_bat.py` / `sfx_whale.py`; placed by `music.py` / `sfx.py` from `timeline.py` (frames from SHOTS.md), mixed by `mix.py`.
 Voice = `voice/voice.wav`, gain only (no EQ, no compression, no pitch, no time change). Rebuild everything + verify: `bash audio/build.sh` (mix only: `python3 audio/mix.py --fresh`).
 
 ## Files
 | file | content |
 |---|---|
-| `public/pig/mix.wav` = `voice/mix_final.wav` | final mix, 48 kHz, stereo, 24-bit, 2,640,000 samples = 55.000 s |
+| `public/moon/mix.wav` = `voice/mix_final.wav` | final mix, 48 kHz, stereo, 24-bit, 2,448,000 samples = 51.000 s |
 | `audio/out/stem_voice.wav` / `stem_music.wav` / `stem_sfx.wav` | stems at mix gain, after the master limiter's gain curve: voice + music + sfx = mix.wav |
 | `audio/check.py` | verification: whisper transcription of voice.wav vs the mix (faster-whisper small.en), sample count |
 
 ## Master loudness (own BS.1770-4 meter)
-- Integrated **-14.01 LUFS**, true peak **-1.30 dBTP**, LRA 1.6 LU, max momentary -8.7 LUFS, max short-term -12.9 LUFS; 0 samples at full scale
-- Stems at mix gain: voice -13.9 LUFS (peak -0.6 dBFS, max momentary -8.7 LUFS), music -30.3 LUFS, sfx -31.8 LUFS (master gain +7.57 dB and the limiter gain curve, the same on every stem)
-- Master limiter (4x oversampled look-ahead, ceiling -1.3 dBTP): max gain reduction 7.72 dB, active (>0.1 dB) on 29.53 % of samples; inside speech: max 7.72 dB, 90th / 99th percentile 1.16 / 4.09 dB, active on 36.1 % of speech samples. This peak limiting is the only processing besides gain that reaches the narration (same approach as the emu and bat mixes): the TTS voice's true-peak-to-loudness ratio is too high to reach -14 LUFS at <= -1 dBTP with gain alone.
-- Discontinuity check: 235 boundaries (start + end of every placed SFX event, every music cut / re-entry) checked on the SFX and music stems, 0 suspicious.
+- Integrated **-14.01 LUFS**, true peak **-1.30 dBTP**, LRA 1.6 LU, max momentary -9.3 LUFS, max short-term -13.4 LUFS; 0 samples at full scale
+- Stems at mix gain: voice -14.0 LUFS (peak -0.8 dBFS, max momentary -9.3 LUFS), music -31.0 LUFS, sfx -36.8 LUFS (master gain +7.70 dB and the limiter gain curve, the same on every stem)
+- Master limiter (4x oversampled look-ahead, ceiling -1.3 dBTP): max gain reduction 6.34 dB, active (>0.1 dB) on 26.55 % of samples; inside speech: max 6.34 dB, 90th / 99th percentile 0.86 / 3.51 dB, active on 30.8 % of speech samples. This peak limiting is the only processing besides gain that reaches the narration (same approach as the emu and bat mixes): the TTS voice's true-peak-to-loudness ratio is too high to reach -14 LUFS at <= -1 dBTP with gain alone.
+- Discontinuity check: 185 boundaries (start + end of every placed SFX event, every music cut / re-entry) checked on the SFX and music stems, 0 suspicious.
 
 ffmpeg ebur128 cross-check:
 ```
 Summary:
   Integrated loudness:
     I:         -14.0 LUFS
-    Threshold: -24.4 LUFS
+    Threshold: -24.5 LUFS
   Loudness range:
-    LRA:         1.6 LU
-    Threshold: -34.3 LUFS
-    LRA low:   -15.1 LUFS
-    LRA high:  -13.5 LUFS
+    LRA:         1.7 LU
+    Threshold: -34.5 LUFS
+    LRA low:   -15.4 LUFS
+    LRA high:  -13.7 LUFS
   True peak:
     Peak:       -1.3 dBFS
 ```
 
 ## Voice on top: per-section loudness
-Key: words.json spans, widened by the voice's own measured activity. Music: -3 dB gentle duck under speech (attack 250 ms, release 600 ms) + +6 dB bloom in gaps >= 0.55 s; section gain set so the music sits -18.0 LU (+ per-section offset) under the voice over the spoken parts. SFX: -3 dB duck under speech (attack 30 ms, release 250 ms).
+Key: words.json spans, widened by the voice's own measured activity. Music: -3 dB gentle duck under speech (attack 250 ms, release 600 ms) + +8 dB bloom in gaps >= 0.55 s; section gain set so the music sits -18.0 LU (+ per-section offset) under the voice over the spoken parts. SFX: -3 dB duck under speech (attack 30 ms, release 250 ms).
 Columns: integrated LUFS per stem at mix gain; then over 400 ms windows centred on speech: median voice-music, median and 10th percentile voice-bed (bed = music + sfx); bloom = median music level in the gaps minus in speech (LU).
 
 | section | time s | voice | music | sfx | voice-music (speech, med) | voice-bed med | voice-bed p10 | bloom |
 |---|---|---|---|---|---|---|---|---|
-| hook | 0.00-4.90 | -14.1 | -31.4 | -32.5 | 16.3 | 16.1 | 12.9 | -0.8 |
-| pig | 4.90-6.47 | -13.6 | -26.3 | -26.5 | 17.9 | 17.5 | 13.2 | 4.9 |
-| island | 6.47-10.33 | -13.4 | -32.5 | -37.0 | 18.8 | 18.1 | 14.0 | 2.9 |
-| garden | 10.33-15.26 | -14.7 | -32.3 | -34.1 | 17.8 | 17.4 | 13.6 | 1.8 |
-| bang | 15.26-15.88 | -12.8 | -39.9 | -27.6 | 23.3 | 14.6 | 8.8 | 3.6 |
-| post | 15.88-19.67 | -12.9 | -30.0 | -33.7 | 16.4 | 16.1 | 13.0 | -0.2 |
-| landing | 19.67-25.67 | -14.1 | -31.5 | -37.0 | 17.6 | 16.9 | 12.6 | 2.4 |
-| standoff | 25.67-27.38 | -13.1 | -30.2 | -36.1 | 18.2 | 17.8 | 14.2 | 0.5 |
-| fuse | 27.38-28.90 | -12.8 | -30.5 | -41.3 | 17.8 | 17.3 | 16.5 | 1.2 |
-| funeral | 28.90-31.73 | -14.0 | -31.8 | -36.4 | 17.0 | 16.6 | 12.8 | -1.5 |
-| surveyor | 31.73-34.33 | -13.7 | -31.1 | -33.3 | 16.0 | 15.8 | 10.0 | 1.1 |
-| years | 34.33-40.33 | -13.8 | -31.0 | -34.0 | 17.8 | 17.8 | 14.2 | 1.9 |
-| kaiser | 40.33-45.40 | -14.1 | -31.8 | -31.4 | 18.2 | 17.2 | 13.2 | 0.1 |
-| goodbye | 45.40-47.40 | -13.5 | -32.3 | -34.4 | 18.7 | 17.8 | 16.5 | -3.6 |
-| finale | 47.40-51.60 | -13.4 | -29.7 | -35.9 | 17.0 | 16.7 | 11.5 | -1.4 |
-| monument | 51.60-55.00 | -13.7 | -25.0 | -27.4 | 17.6 | 17.6 | 15.3 | 3.7 |
+| hook | 0.00-7.47 | -14.1 | -31.9 | -37.9 | 18.0 | 17.8 | 13.9 | 1.2 |
+| press | 7.47-12.17 | -13.4 | -30.7 | -36.9 | 18.6 | 17.5 | 10.3 | -0.5 |
+| cape | 12.17-17.70 | -14.0 | -31.1 | -39.5 | 17.8 | 17.6 | 14.5 | -1.4 |
+| eyepiece | 17.70-22.00 | -13.8 | -31.0 | -41.0 | 18.0 | 18.0 | 13.6 | 6.1 |
+| desk | 22.00-25.87 | -14.0 | -34.4 | -43.1 | 20.8 | 20.5 | 16.1 | -1.6 |
+| stand | 25.87-29.10 | -13.4 | -30.9 | -47.7 | 17.6 | 17.6 | 11.3 | -0.9 |
+| sales | 29.10-33.90 | -13.5 | -30.8 | -39.2 | 17.3 | 17.2 | 14.6 | -2.4 |
+| study | 33.90-36.13 | -14.0 | -31.5 | -42.1 | 17.6 | 17.5 | 14.7 | -1.1 |
+| confess | 36.13-39.93 | -14.5 | -32.9 | -32.9 | 17.9 | 16.8 | 13.2 | -4.6 |
+| phone | 39.93-43.30 | -14.1 | -32.4 | -40.0 | 18.8 | 18.7 | 16.5 | -1.3 |
+| street | 43.30-47.10 | -14.5 | -31.3 | -52.8 | 16.8 | 16.8 | 12.3 | 0.2 |
+| moon | 47.10-51.00 | -14.4 | -27.2 | -28.9 | 17.8 | 17.6 | 14.5 | 7.6 |
 
-Music under the voice: median over the sections' speech windows **17.8 LU**; in the longer gaps (>= 0.55 s) the music's median momentary level is **10.7 LU** under the voice's integrated loudness.
+Music under the voice: median over the sections' speech windows **17.9 LU**; in the longer gaps (>= 0.55 s) the music's median momentary level is **12.1 LU** under the voice's integrated loudness.
 
-Applied section gains (dB): hook -17.8, pig -13.0, island -20.3, garden -18.9, bang -0.3, post -16.7, landing -18.4, standoff -19.1, fuse -12.5, funeral -17.2, surveyor -18.4, years -18.3, kaiser -17.9, goodbye -16.8, finale -15.2, monument -19.9. Music rides: 16.05-16.40 s -9.0 dB, 6.85-7.50 s -5.0 dB, 9.30-10.30 s -4.0 dB, 11.45-11.90 s -3.0 dB, 23.25-23.80 s -3.0 dB, 26.90-27.20 s -6.0 dB, 29.80-29.95 s -6.0 dB, 30.05-30.35 s -3.0 dB, 34.66-34.98 s -6.0 dB, 35.20-35.62 s -5.0 dB, 36.85-37.30 s -3.0 dB, 46.20-46.55 s -3.0 dB, 47.45-47.62 s -3.0 dB, 52.70-52.95 s -6.0 dB, 53.00-53.20 s -6.0 dB
+Applied section gains (dB): hook -16.8, press -19.1, cape -19.6, eyepiece -18.4, desk -19.8, stand -20.7, sales -16.9, study -17.3, confess -18.5, phone -16.3, street -19.0, moon -20.1. Music rides: 4.00-4.75 s -5.0 dB, 17.60-17.95 s -4.0 dB, 18.60-19.50 s -6.0 dB, 22.00-22.50 s -4.0 dB, 23.20-23.85 s -5.0 dB, 24.10-24.45 s -3.0 dB, 24.80-25.55 s -6.0 dB, 26.70-26.95 s -4.0 dB, 28.20-28.60 s -4.0 dB, 33.20-33.62 s -6.0 dB, 35.00-35.40 s -4.0 dB, 38.40-38.70 s -4.0 dB, 39.05-39.45 s -4.0 dB, 42.20-42.50 s -4.0 dB, 47.20-47.70 s -3.0 dB
 
-Narration gaps (measured on voice.wav), where the louder hits and the music blooms go: 1.96-2.41, 4.78-5.12, 5.78-6.43, 7.85-8.08, 10.21-10.67, 14.74-15.02, 17.89-18.21, 19.42-20.01, 22.38-22.66, 25.76-26.16, 27.20-27.50, 31.39-31.73, 34.28-34.74, 35.65-35.95, 38.20-38.56, 40.37-40.79, 43.18-43.44, 45.24-45.50, 46.88-47.46, 48.36-48.67, 49.24-49.57, 50.20-50.54, 51.29-51.54.
+Narration gaps (measured on voice.wav), where the louder hits and the music blooms go: 1.99-2.44, 5.52-5.88, 6.96-7.58, 8.65-8.92, 14.52-14.90, 17.30-17.68, 21.43-22.00, 25.44-25.86, 28.62-28.88, 30.58-30.94, 32.03-32.32, 33.58-33.90, 35.71-36.13, 39.48-39.94, 43.05-43.29, 43.69-44.04, 45.89-46.21.
 
-## Music map (chill acoustic bed with a light military-farce wink, 88 bpm, swung eighths, D major)
-Fingerpicked nylon guitar, warm Rhodes, round upright bass, brushes + shaker + soft kick, vibes sparkles, with a farce wink: a very soft muted snare 'tattoo', a muted-trumpet call and a little fife. Themes: a tongue-in-cheek HEROIC theme (A D F#-- E D E F#) for the standoff that loses its nerve at the foot stamp, a slow gently comic B-minor FUNERAL tread that turns major on the ghost's thumbs-up, and the heroic theme made sincere over a Dmaj9 resolve with a celesta 'ting' on the wink. All composed here (no existing melodies; no anthems, no famous marches).
+## Music map (chill 1830s parlour waltz meets moonlight, 90 bpm in 3/4, G major with a lydian shimmer)
+Fingerpicked nylon guitar, warm Rhodes, round upright bass, brushes + a soft kick, a music box and celesta for the lunar sparkle, vibes glints, pizzicato for the cheeky bits and one muted-trumpet 'wah' on the punchline. Themes: the MOON theme (B D G-- F# E D) on the music box in the eyepiece view and the 1835 street, a rising-shimmer figure for each Moon reveal, a sly pizz walk for the scribbling writer, a sheepish minor turn for the confession, and a warm Gmaj9 resolve with a celesta 'ting' on the final wink. All composed here (no existing melodies).
 
 | time s | frame | music |
 |---|---|---|
-| 0.36 | 11 | HOOK: fingerpicked nylon guitar + Rhodes, no drums (Dmaj7 - Gmaj7 - A7sus), the two armies glare |
-| 4.43 | 133 | PIG TROTS IN @133: three tiny damped vibes notes (F# A C#) climb |
-| 4.90 | 147 | FLASH @147: a soft reversed-vibes shimmer swells into the frame; the band stops on it |
-| 5.00 | 150 | THE PIG CU: a soft held Dmaj colour under the deadpan chewing |
-| 5.95 | 178 | a flat two-note pizz 'hmph' (A - G) after 'pig,' as the pig stares |
-| 6.47 | 194 | MAP ZOOM @194: the groove starts - guitar, upright bass, Rhodes, brushes + shaker + soft kick (Dmaj7 Bm7 Gmaj7 A7sus) |
-| 9.20 | 276 | ROPE-PULL @276: a little back-and-forth pizz tug (D G D G) as the officers pull the map |
-| 10.33 | 310 | GARDEN (XF-ish soft cut @310): lighter groove, no kick, a ukulele-ish chop on the offbeats (Gmaj7 Dmaj7) |
-| 12.72 | 382 | THE PIG ROOTS @382: a wobbly Rhodes smear, the band thins to bass, Rhodes and guitar (Em9) |
-| 14.75 | 442 | HE RAISES THE MUSKET @451: a low E pedal + a held Rhodes chord ... the music STOPS dead at 15.26 for the BANG @460 |
-| 15.88 | 476 | THE POST: the groove creeps back in after the BANG - guitar, bass, Rhodes, shaker (Bm7 Em9), a little sly |
-| 17.93 | 538 | the whistle gag @537: a little falling pizz (F# F E) in the gap after 'company,' |
-| 19.67 | 590 | LANDING (XF-ish @590): the day groove returns with a faint muted snare tap on 2 and 4 - the first hint of the military |
-| 22.40 | 672 | WARSHIPS: a soft muted-trumpet 'call' (D D F#) in the gap before 'The British' |
-| 22.80 | 684 | THREE WARSHIPS: the groove thickens (Gmaj7 A7sus) with a soft snare tattoo; a tiny fife flourish (F# A C#) at 'and hundreds' |
-| 25.70 | 771 | STANDOFF: the HEROIC theme (A D F#-- E D E F#), muted trumpet + fife an octave up over a marching groove, tattoo on the snare - a very serious little band |
-| 27.20 | 816 | THE FUSE @836: the band drops to a tremolo Rhodes chord, a little rising pizz tick (D E F# G# A#) of tension |
-| 28.42 | 853 | THE FOOT STAMPS IT OUT @851: the heroic tune deflates - a sad muted-trumpet 'wah-wah-wah-waah' (F# E D B, last falling) |
-| 29.00 | 870 | FUNERAL: a slow oom-pah tread (Bm F#7), pizz bass + chord taps, a tapping muted snare |
-| 29.40 | 882 | FUNERAL march tune: B B D C#-- on a muted trumpet, mock-solemn |
-| 31.40 | 942 | THE GHOST'S THUMBS-UP: the key turns major - a celesta run (F# A D F#) up out of the minor |
-| 31.78 | 953 | THE SURVEYOR'S TABLE: a curious pizz-bass walk (B C# D E) under Bm7 - Em9, a few vibes 'hmm' notes |
-| 34.28 | 1028 | QUESTION MARK @1019: a rising vibes pair (A B) left hanging, unresolved |
-| 34.40 | 1032 | TWELVE YEARS (XF @1030): the full bright groove (Dmaj7 Bm7 Gmaj7 A7sus), uke chop and shaker |
-| 35.72 | 1072 | CALENDAR @1065: a little vibes arpeggio up (D F# A C# E) as the last leaves go |
-| 38.45 | 1154 | PAN ACROSS THE ISLAND @1157: the groove thins to guitar, bass, Rhodes, shaker (Gmaj7 Dmaj7) under the crickets |
-| 40.45 | 1214 | THE KAISER (XF @1210): a stately groove (Gmaj7 A7 Dmaj7 A7sus), guitar, bass, Rhodes, shaker; the trumpet hints the heroic theme (A D F#) |
-| 42.66 | 1280 | THE STAMP @1282: the music stops dead for the THUD |
-| 43.90 | 1317 | after the stamp: silence through '1872' begins, then a gentle Bm7 - Em9 groove (guitar, bass, Rhodes) slips back in under the long number |
-| 45.58 | 1367 | THE MARINES GO HOME: warm and wistful - Gmaj7 Bm7 with brushes |
-| 46.88 | 1406 | a tiny fife 'goodbye' (C# B A) in the gap after 'home.' |
-| 47.48 | 1424 | TWO GREAT POWERS @1424: the day groove with the snare tattoo |
-| 49.20 | 1476 | SOLDIERS @1499: the tattoo builds with the marching feet, a soft timpani tick underneath |
-| 50.55 | 1516 | THE WAR CLOUD @1516: a stormy Gm shiver - tremolo Rhodes, low pedal, a soft timpani rumble |
-| 51.60 | 1548 | THE MONUMENT @1546 (golden hour): the heroic theme, now sincere on a muted trumpet over the full groove (Gmaj7 A7 Dmaj7) |
-| 53.67 | 1610 | THE WINK @1610: warm resolve on Dmaj9 (rolled guitar, Rhodes, low D) with a celesta 'ting' (D6 - A7); the trumpet sings the theme's first notes |
+| 0.30 | 9 | HOOK: fingerpicked nylon guitar + Rhodes + a music-box tine, no drums (Gmaj7 Em7 Cmaj9), the newsboy runs down the street |
+| 4.07 | 122 | THE MOON RISES @122: four rising vibes notes (G B D F#) and a held Gmaj7 with a Rhodes tremolo, a lunar shimmer |
+| 5.90 | 177 | THE MAN-BAT POPS UP @177: two tiny music-box tines (G6 B6) like a hop and a wave |
+| 7.47 | 224 | FLASH @224: a soft reversed-vibes shimmer swells into the frame; the band stops on it |
+| 7.58 | 227 | THE PRESS ROOM @230: the waltz starts - guitar, upright bass, Rhodes, brushes, a soft kick (Am7 D7 Gmaj7 Em7) |
+| 8.17 | 245 | THE SUN STAMP @245: a tiny celesta 'ba-ding' (G6 D7) |
+| 9.03 | 271 | SIX PAPERS @271-286: six little rising pizz notes (G B D G B D) under the six flaps |
+| 12.19 | 366 | THE OBSERVATORY @365 (XF): a stately waltz (Cmaj9 Am7 D7sus Gmaj7) with a music-box tine, brushes and a soft kick |
+| 15.03 | 451 | THE HOIST @451-473: the band thins to guitar, bass, Rhodes (D7sus Gmaj7); a rising pizz 'heave' (G B D G B) |
+| 16.60 | 498 | THE PAN TO THE MOON @496: three high vibes notes (D G B) glint |
+| 17.72 | 532 | THE EYEPIECE @534: the groove melts to a floating chord bed (Gmaj9 Bm7 Cmaj9 Em9), no drums |
+| 18.25 | 548 | THE LUNAR LANDSCAPE @547: the MOON theme (B D G-- F# E D) on the music box |
+| 18.73 | 562 | THE UNICORN @562: a rainbow of celesta notes (G B D E G B) glides up |
+| 19.80 | 594 | THE MAN-BAT FLOCK @594-622: a flapping little pizz flutter (D E G E D B), left to right |
+| 22.00 | 660 | THE DESK @660: a sly little waltz (Am7 D7 Gmaj7 Em7) with a pizzicato bass walk (A B D) under the scribbling |
+| 22.77 | 683 | THE THOUGHT BUBBLE @683: four vibes notes (D G B D) rise |
+| 25.88 | 776 | THE NEWSPAPER STAND @776: the warm full waltz (Gmaj7 Em7 Cmaj9 D7sus) |
+| 26.43 | 793 | HEARTS FLOAT UP @793: three celesta notes (D G B) |
+| 29.13 | 874 | LUCKILY @874: the groove brightens; a vibes arpeggio climbs with the growing stack (G B D G B D G) and a celesta 'ting' (B6) on the coin-bag crown @896 |
+| 30.98 | 929 | UNLUCKILY @929: the groove turns a little wistful and thins (Em7 Am7) |
+| 32.42 | 973 | THE EMPTY MOON @975: the music thins to a held Am; a lone pizz note under the cricket (the band stops at 32.42) |
+| 33.64 | 1009 | THE PUNCHLINE: a soft muted-trumpet 'wah-wah-waaah' (D C A, the last falling) in the gap after 'any of it.' |
+| 34.30 | 1029 | THE CHUCKLE @1031: a light bouncy waltz (Gmaj7 D7) with a giggling celesta figure (G G B G D D G) |
+| 36.20 | 1086 | THE CONFESSION @1085: a sheepish, slower minor-ish waltz (Em7 Am7), guitar bass and Rhodes only |
+| 38.10 | 1143 | THE STAMP @1144: the music stops dead for the THUD |
+| 38.50 | 1155 | after the stamp: the guitar, bass and Rhodes slip back in (Cmaj9 Gmaj7) with a shrug |
+| 38.80 | 1164 | THE BUBBLE POPS @1163: three falling vibes notes (D B G), a cheeky shrug |
+| 39.52 | 1186 | a rising vibes pair (A B) left hanging before the phone; the band stops at 39.80 |
+| 40.00 | 1200 | THE PHONE @1198 (XF): a quiet bass + Rhodes + brush bed; staccato music-box pings (G B D B G D B E B G) like a scrolling feed @1213 |
+| 42.64 | 1279 | THE QUESTION MARK @1280: the music stops dead; a single held Rhodes note (D) hangs in the gap after 'true,' |
+| 43.32 | 1300 | THE 1835 STREET @1299: the warm waltz returns (Gmaj7 Em7 Cmaj9 D7sus) |
+| 44.15 | 1324 | HATS TO THE MOON @1324: the MOON theme (B D G-- F# E D) on the music box |
+| 47.12 | 1414 | THE BIG MOON @1413: a lunar shimmer - groove (Cmaj9 Em9 Am7 D7sus) with vibes notes rising (G B D E G) |
+| 50.00 | 1500 | THE WINK @1500: warm resolve on Gmaj9 (rolled guitar, Rhodes, low G) with a celesta 'ting' (G6 - D7) |
 
 ## SFX events
-naive = the event's level vs the voice stem (max momentary, LU); applied = naive - 8 dB + offsets; beds are integrated loudness. 'mix LUFS' = the event's max momentary at mix gain, before the -3 dB speech duck (compare: voice max momentary -8.7 LUFS, integrated -13.9 LUFS). Events SHOTS.md pins to a frame are placed on it unless the description says 'moved'; events SHOTS.md does not pin (ghost ting, taps, extra flag snaps, bells) are chosen inside measured narration gaps.
+naive = the event's level vs the voice stem (max momentary, LU); applied = naive - 8 dB + offsets; beds are integrated loudness. 'mix LUFS' = the event's max momentary at mix gain, before the -3 dB speech duck (compare: voice max momentary -9.3 LUFS, integrated -14.0 LUFS). Events SHOTS.md pins to a frame are placed on it unless the description says 'moved'; events SHOTS.md does not pin (ghost ting, taps, extra flag snaps, bells) are chosen inside measured narration gaps.
 
 ## Speech-band masking check (key words)
 For every word of words.json (window = word start .. end + 0.10 s): voice level minus SFX / music / bed (music + sfx) level, both band-passed 300-5000 Hz (the consonant / formant band), at mix gain after duck and limiter. 'worst 50 ms' = the smallest voice-minus-SFX margin over 50 ms frames inside the word. Rule from the bat short: SFX >= 12 dB under the voice in this band on every word (low sub content below 300 Hz is allowed, it does not mask consonants).
 
 | word | time s | voice-SFX dB | worst 50 ms | voice-music dB | voice-bed dB |
 |---|---|---|---|---|---|
-| States | 2.78-3.20 | 34.5 | 19.9 | 21.8 | 21.6 |
-| Britain | 3.44-3.68 | 39.1 | 41.3 | 21.2 | 21.2 |
-| nearly | 3.68-4.04 | 24.5 | 15.2 | 10.9 | 10.7 |
-| war | 4.44-4.78 | 18.8 | 13.3 | 15.1 | 13.4 |
-| pig | 5.46-5.64 | 30.8 | 22.3 | 21.5 | 20.9 |
-| Island | 7.38-7.74 | 35.6 | 33.5 | 20.1 | 20.0 |
-| island | 8.56-8.96 | 49.1 | 40.5 | 25.8 | 25.8 |
-| claimed | 9.78-10.20 | 38.0 | 26.8 | 14.9 | 14.9 |
-| Cutlar | 12.32-12.72 | 35.3 | 39.8 | 19.5 | 19.4 |
-| pig | 13.36-13.58 | 32.8 | 21.2 | 23.0 | 22.5 |
-| potato | 13.88-14.26 | 26.7 | 12.7 | 19.8 | 19.0 |
-| shot | 15.32-15.56 | 22.9 | 13.9 | 35.8 | 22.7 |
-| pig | 16.24-16.48 | 36.4 | 33.8 | 22.4 | 22.3 |
-| Company | 18.88-19.26 | 32.1 | 23.3 | 14.7 | 14.6 |
-| soldiers | 20.82-21.18 | 37.2 | 24.4 | 22.1 | 22.0 |
-| island | 22.06-22.38 | 19.3 | 34.9 | 16.4 | 14.6 |
-| warships | 23.74-24.12 | 34.9 | 22.7 | 20.6 | 20.4 |
-| Marines | 25.22-25.48 | 33.4 | 26.7 | 16.5 | 16.4 |
-| single | 27.88-28.08 | 34.6 | 31.0 | 15.1 | 15.0 |
-| shot | 28.08-28.36 | 33.4 | 24.6 | 18.0 | 17.8 |
-| fired | 28.54-28.88 | 32.2 | 19.7 | 15.5 | 15.4 |
-| Luckily | 28.88-29.62 | 15.8 | 26.7 | 17.8 | 13.7 |
-| pig | 29.90-30.10 | 41.9 | 34.5 | 23.4 | 23.4 |
-| casualty | 30.78-31.36 | 23.9 | 23.4 | 15.2 | 14.6 |
-| Unluckily | 31.74-32.20 | 25.5 | 15.3 | 13.9 | 13.7 |
-| nobody | 32.44-32.72 | 45.3 | 35.1 | 24.5 | 24.4 |
-| decided | 32.94-33.32 | 54.6 | 45.1 | 21.1 | 21.1 |
-| owned | 33.58-33.82 | 49.8 | 40.8 | 15.8 | 15.8 |
-| island | 33.98-34.28 | 12.9 | 36.7 | 18.4 | 11.8 |
-| years | 35.22-35.60 | 26.0 | 15.5 | 12.0 | 11.9 |
-| soldiers | 36.08-36.28 | 52.5 | 42.1 | 24.0 | 24.0 |
-| island | 37.84-38.20 | 31.8 | 35.5 | 15.8 | 15.7 |
-| emperor | 42.18-42.46 | 42.8 | 34.1 | 16.0 | 15.9 |
-| settle | 42.74-42.98 | 24.8 | 15.6 | 51.7 | 24.8 |
-| 1872 | 43.52-45.10 | 40.2 | 24.3 | 19.1 | 19.1 |
-| Marines | 45.86-46.24 | 30.2 | 25.4 | 15.3 | 15.1 |
-| warships | 48.72-49.00 | 39.7 | 31.9 | 24.0 | 23.8 |
-| soldiers | 49.98-49.98 | 38.1 | 35.0 | 19.2 | 19.2 |
-| whole | 50.64-50.88 | 34.3 | 24.8 | 22.5 | 22.0 |
-| war | 50.88-51.24 | 29.2 | 18.6 | 18.1 | 17.8 |
-| casualty | 52.00-52.48 | 48.4 | 38.1 | 19.2 | 19.2 |
-| pig | 52.92-53.14 | 43.6 | 39.7 | 22.3 | 22.2 |
+| 1835 | 0.22-1.92 | 36.6 | 27.5 | 17.0 | 16.9 |
+| newspaper | 2.90-3.34 | 33.1 | 22.5 | 16.2 | 16.3 |
+| moon | 5.28-5.52 | 16.5 | 35.1 | 14.9 | 12.6 |
+| bat | 6.22-6.48 | 41.7 | 30.5 | 26.3 | 26.2 |
+| Sun | 8.36-8.56 | 35.1 | 29.5 | 21.2 | 21.0 |
+| six | 9.24-9.52 | 30.5 | 19.7 | 20.1 | 19.7 |
+| August | 10.86-11.04 | 32.3 | 25.2 | 21.1 | 20.8 |
+| 25th | 11.04-12.12 | 25.6 | 14.4 | 14.6 | 14.2 |
+| Herschel | 14.10-14.50 | 30.0 | 36.7 | 15.5 | 15.3 |
+| unicorns | 18.72-19.38 | 26.3 | 14.0 | 16.7 | 16.5 |
+| man | 20.72-21.02 | 51.5 | 46.5 | 18.3 | 18.3 |
+| -bats | 21.02-21.26 | 55.5 | 47.8 | 14.9 | 14.9 |
+| Sun | 23.34-23.48 | 31.0 | 23.1 | 19.0 | 18.7 |
+| Richard | 24.32-24.76 | 34.4 | 29.4 | 20.9 | 20.7 |
+| Locke | 25.16-25.42 | 49.6 | 41.7 | 26.5 | 26.5 |
+| believed | 27.90-28.26 | 30.6 | 19.0 | 17.1 | 17.0 |
+| Luckily | 29.12-29.12 | 30.9 | 29.9 | 15.5 | 15.4 |
+| newspaper's | 29.34-29.88 | 39.7 | 26.4 | 13.8 | 13.8 |
+| sails | 29.88-30.06 | 42.7 | 35.3 | 14.0 | 14.0 |
+| Unluckily | 30.98-31.38 | 34.4 | 21.5 | 19.0 | 18.9 |
+| Herschel | 31.62-31.98 | 27.8 | 28.6 | 22.1 | 21.1 |
+| funny | 35.30-35.62 | 33.2 | 33.2 | 15.4 | 15.4 |
+| invented | 38.14-38.52 | 28.6 | 17.6 | 24.5 | 23.1 |
+| online | 40.98-41.38 | 34.5 | 19.3 | 18.6 | 18.5 |
+| 1835 | 44.12-45.72 | 38.8 | 25.5 | 18.7 | 18.7 |
+| believed | 46.46-46.90 | 41.5 | 30.5 | 17.6 | 17.6 |
+| bat | 47.10-47.30 | 42.6 | 31.9 | 23.2 | 23.1 |
+| moon | 48.00-48.26 | 26.4 | 20.9 | 14.9 | 14.5 |
+| newspaper | 48.94-49.28 | 34.1 | 20.5 | 20.9 | 20.8 |
+| so | 49.60-49.90 | 29.8 | 23.1 | 18.9 | 18.5 |
 
-All 145 words: minimum voice-SFX margin 3.8 dB ('it' @ 15.56 s); minimum voice-bed margin 3.1 dB ('it' @ 15.56 s). Words with voice-SFX < 12 dB: 'it' 15.56 s (3.8 dB), 'it' 42.98 s (7.2 dB).
+All 146 words: minimum voice-SFX margin 16.5 dB ('moon' @ 5.28 s); minimum voice-bed margin 9.7 dB ('it' @ 26.80 s). No word has the SFX within 12 dB.
 
 | # | time s | frame | cue | what | naive | applied | mix LUFS | pan |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0.000 | 0 | amb_bay_hook (bed) | San Juan Island bay on a bright day: gentle surf, a steady wind over the headland (shot 1) | -38 | -38.0 | -51.9 | +0.00 |
-| 2 | 2.280 | 68 | flag_snap | the first flag snaps taut in the gust (gap after '1859,'; picture @74-103) | -6 | -14.0 | -27.9 | -0.50 |
-| 3 | 2.370 | 71 | flag_snap | the second flag snaps (still in the gap) | -7 | -15.0 | -28.9 | +0.50 |
-| 4 | 3.267 | 98 | flag_snap_soft | @98 a third soft snap, dark, under 'and' | -21 | -29.0 | -42.9 | +0.00 |
-| 5 | 3.667 | 110 | cannon_wheels | @110-122 the two cannon barrels swing round on creaky wooden wheels (dark, under 'nearly went') | -14 | -22.0 | -35.9 | +0.00 |
-| 6 | 4.433 | 133 | pig_trot | @133 the pig's little hooves trot into the frame (dark, soft, under 'war') | -21 | -29.0 | -42.9 | +0.00 |
-| 7 | 4.533 | 133 | pig_chew_hook | @133 happy chewing as he trots in (dark, low, under 'war') | -24 | -32.0 | -45.9 | +0.00 |
-| 8 | 4.800 | 144 | gasp_both | @137-147 both sides gasp (two breathy intakes, L and R) in the gap after 'war.' | -9 | -17.0 | -30.9 | +0.00 |
-| 9 | 4.850 | 146 | amb_pig_cu (bed) | the pig close-up: a hushed breeze, the bay far off (shot 2) | -44 | -44.0 | -57.9 | +0.00 |
-| 10 | 4.900 | 147 | flash_swell | reverse air swell into the white FLASH @147 (peaks on the frame, in the gap) | -9 | -17.0 | -30.9 | +0.00 |
-| 11 | 4.920 | 147 | flash_pff | on the flash: a soft muffled 'pfoomf' (sub + dark air), not a bang | -7 | -15.0 | -28.9 | +0.00 |
-| 12 | 5.133 | 154 | pig_chew | @154-164 the pig chews its potato in close-up (soft wet munches, dark, under 'Over a pig') | -17 | -25.0 | -38.9 | +0.00 |
-| 13 | 5.820 | 175 | pig_oink | the pig's deadpan oink (moved off @154-164 into the gap after 'pig,') | -1 | -9.0 | -22.9 | +0.00 |
-| 14 | 6.400 | 192 | amb_island_map (bed) | the map zooms into the island: water, a breath of sea wind (shot 2) | -39 | -39.0 | -52.9 | +0.00 |
-| 15 | 6.400 | 192 | map_whoosh | @194 the map zooms into the island: a whoosh rising in the gap, its tail dark under 'it happened on' | -15 | -23.0 | -36.9 | +0.00 |
-| 16 | 7.800 | 234 | gull_far | a far gull over the water (gap after 'Island,') | -15 | -23.0 | -36.9 | -0.50 |
-| 17 | 7.880 | 236 | flag_snap | @242-247 the US flag snaps on the hilltop (moved into the gap after 'Island,') | -11 | -19.0 | -32.9 | -0.35 |
-| 18 | 8.020 | 241 | flag_snap | @247 the Union Jack snaps beside it (gap) | -11 | -19.0 | -32.9 | +0.35 |
-| 19 | 8.050 | 242 | amb_flagpoles (bed) | the hilltop with two flagpoles: wind, cloth flutter (shot 2) | -40 | -40.0 | -53.9 | +0.00 |
-| 20 | 9.200 | 276 | rope_pull | @276-293 the two officers tug the map: a rope-pull creak (dark, low, under 'both countries claimed') | -24 | -32.0 | -45.9 | +0.00 |
-| 21 | 10.300 | 309 | amb_garden (bed) | Cutlar's potato garden at morning: a soft breeze, sparrows, a few crickets (shot 3) | -40 | -40.0 | -53.9 | +0.00 |
-| 22 | 10.420 | 313 | hoe_scrape | @320 the hoe scrapes the soil (gap after 'claimed.') | -13 | -21.0 | -34.9 | -0.20 |
-| 23 | 10.540 | 316 | hoe_scrape | ...a second scrape in the gap | -17 | -25.0 | -38.9 | +0.10 |
-| 24 | 10.667 | 320 | crickets | @320-344 a few crickets in the potato rows (very high, very soft) | -26 | -34.0 | -47.9 | +0.00 |
-| 25 | 11.267 | 338 | hoe_scrape | @338 one more scrape, dark, under 'named' | -21 | -29.0 | -42.9 | +0.00 |
-| 26 | 12.760 | 383 | pig_snuffle | @382 the pig snuffles in the dirt (starts in the gap after 'found'; dark under the words) | -21 | -29.0 | -42.9 | +0.20 |
-| 27 | 13.360 | 401 | spud_fly | @396-428 a potato flies out of the soil (1/6; dark 'thup', under 'a pig in his potato garden') | -28 | -36.0 | -49.9 | -0.50 |
-| 28 | 13.620 | 409 | spud_fly | @396-428 a potato flies out of the soil (2/6; dark 'thup', under 'a pig in his potato garden') | -28 | -36.0 | -49.9 | +0.40 |
-| 29 | 13.900 | 417 | spud_fly | @396-428 a potato flies out of the soil (3/6; dark 'thup', under 'a pig in his potato garden') | -28 | -36.0 | -49.9 | -0.20 |
-| 30 | 14.070 | 422 | spud_fly | @396-428 a potato flies out of the soil (4/6; dark 'thup', under 'a pig in his potato garden') | -28 | -36.0 | -49.9 | +0.50 |
-| 31 | 14.320 | 430 | spud_fly | @396-428 a potato flies out of the soil (5/6; dark 'thup', under 'a pig in his potato garden') | -28 | -36.0 | -49.9 | +0.00 |
-| 32 | 14.500 | 435 | spud_fly | @396-428 a potato flies out of the soil (6/6; dark 'thup', under 'a pig in his potato garden') | -28 | -36.0 | -49.9 | -0.40 |
-| 33 | 14.720 | 442 | spud_land | a last spud lands in the dirt (gap after 'garden,') | -13 | -21.0 | -34.9 | +0.30 |
-| 34 | 14.800 | 444 | musket_cock | @451 the musket is cocked: click-click-clack (moved 6 f early into the gap before 'so he shot') | -3 | -11.0 | -24.9 | +0.15 |
-| 35 | 15.333 | 460 | musket_pop | @460 the BANG: a friendly low 'pomp' (everything above ~450 Hz rolled off), short; the crack is left out | -2 | -10.0 | -23.9 | +0.00 |
-| 36 | 15.363 | 460 | smoke_puff | @460 the big white smoke puff: a soft dark 'fwoomf' bloom | -12 | -20.0 | -33.9 | +0.00 |
-| 37 | 15.567 | 467 | pig_tumble | @467 the pig tumbles away over the fence: soft bouncing thuds (dark, under 'it.') | -24 | -32.0 | -45.9 | +0.40 |
-| 38 | 15.800 | 474 | amb_post (bed) | the Hudson's Bay trading post: breeze through the logs, far chatter (shot 4) | -42 | -42.0 | -55.8 | +0.00 |
-| 39 | 15.800 | 474 | pig_squeal | @467 the pig's surprised squealing 'oink' (moved +10 f into the gap after 'it.') | -2 | -10.0 | -23.9 | +0.45 |
-| 40 | 16.467 | 494 | fence_creak | @494 the pig-sized hole in the fence: a woody creak (dark, low, under 'belonged') | -20 | -28.0 | -41.9 | -0.30 |
-| 41 | 17.167 | 515 | steam_puffs | @515-521 Griffin goes red, steam puffs from his ears (soft dark hiss, under 'British company') | -19 | -27.0 | -40.9 | +0.00 |
-| 42 | 17.910 | 537 | kettle_whistle | @521 Griffin's steam whistle, kettle-like (moved +16 f into the gap after 'company,') | -5 | -13.0 | -26.9 | +0.00 |
-| 43 | 18.867 | 566 | foot_stomp | @566 Griffin stamps his foot (dark round thump, under 'Company') | -13 | -21.0 | -34.9 | -0.10 |
-| 44 | 19.450 | 584 | rowing | @602-662 the rowboat of American soldiers pulls in: oarlocks creak, oars dip (starts in the gap before 'Soon'; dark) | -22 | -30.0 | -43.9 | +0.00 |
-| 45 | 19.850 | 596 | amb_beach (bed) | the beach: gentle surf, wind, far gulls (shot 5) | -39 | -39.0 | -52.9 | +0.00 |
-| 46 | 20.100 | 603 | boat_landing | @602 the boat's keel grinds up the sand (dark, under 'Soon') | -18 | -26.0 | -39.9 | +0.00 |
-| 47 | 20.667 | 620 | boots_sand | @615-662 boots on the sand as the soldiers leap out (dark thuds) | -22 | -30.0 | -43.9 | +0.00 |
-| 48 | 21.500 | 645 | flag_plant | @~640 Pickett plants the Stars and Stripes: a soft pole thunk (dark) | -17 | -25.0 | -38.9 | +0.00 |
-| 49 | 22.400 | 672 | ship_horn_toot | @683 a short ship's horn toot as the warships appear (moved 11 f early into the gap before 'The British') | -5 | -13.0 | -26.9 | +0.00 |
-| 50 | 22.600 | 678 | amb_bay_ships (bed) | the bay: open water slosh, wind over the three warships (shot 5) | -39 | -39.0 | -52.9 | +0.00 |
-| 51 | 22.767 | 683 | funnel_chuffs | @683-712 the three warships' steam funnels chuff in a line (soft, dark, L-C-R) | -24 | -32.0 | -45.9 | +0.00 |
-| 52 | 23.000 | 690 | ship_horn_long | @690-712 a long low horn from the line of warships (very dark, under 'answered with three') | -18 | -26.0 | -39.9 | +0.00 |
-| 53 | 24.450 | 734 | amb_deck (bed) | the Marines' deck: water lapping, rigging wind (shot 5) | -42 | -42.0 | -55.9 | +0.00 |
-| 54 | 24.800 | 744 | marines_stomp | @744 the Marines stamp to attention in unison (1/3, dark, under 'hundreds of Marines') | -17 | -25.0 | -38.9 | +0.00 |
-| 55 | 25.030 | 751 | marines_stomp | @751 the Marines stamp to attention in unison (2/3, dark, under 'hundreds of Marines') | -18 | -25.5 | -39.4 | +0.00 |
-| 56 | 25.270 | 758 | marines_stomp | @758 the Marines stamp to attention in unison (3/3, dark, under 'hundreds of Marines') | -18 | -26.0 | -39.9 | +0.00 |
-| 57 | 25.620 | 769 | marines_stomp_big | @769 the final big unison stamp in the gap after 'Marines.' | -4 | -12.0 | -25.9 | +0.00 |
-| 58 | 26.050 | 782 | amb_standoff (bed) | the standoff valley: wind in the grass, very quiet (shot 6) | -42 | -42.0 | -55.9 | +0.00 |
-| 59 | 26.330 | 790 | shovel | @799-808 a shovel digs in (1/3; dark, under 'dug in') | -26 | -34.0 | -47.9 | -0.50 |
-| 60 | 26.550 | 796 | shovel | @799-808 a shovel digs in (2/3; dark, under 'dug in') | -26 | -34.0 | -47.9 | +0.40 |
-| 61 | 26.620 | 799 | sandbag | @785-816 a sandbag thuds onto the wall (1/4; the last one in the gap) | -18 | -26.0 | -39.9 | -0.40 |
-| 62 | 26.760 | 803 | shovel | @799-808 a shovel digs in (3/3; dark, under 'dug in') | -26 | -34.0 | -47.9 | -0.10 |
-| 63 | 26.840 | 805 | sandbag | @785-816 a sandbag thuds onto the wall (2/4; the last one in the gap) | -18 | -26.0 | -39.9 | +0.45 |
-| 64 | 27.020 | 811 | sandbag | @785-816 a sandbag thuds onto the wall (3/4; the last one in the gap) | -18 | -26.0 | -39.9 | -0.20 |
-| 65 | 27.220 | 817 | sandbag | @785-816 a sandbag thuds onto the wall (4/4; the last one in the gap) | -9 | -17.0 | -30.9 | +0.35 |
-| 66 | 27.230 | 817 | fuse_sizzle1 | @836 the long fuse sputters on the American cannon, loud only in the gap before 'and not a single shot' | -9 | -17.0 | -30.9 | -0.40 |
-| 67 | 27.550 | 826 | fuse_sizzle2 | @828-851 ...the sizzle carries on, dark and low, under 'not a single shot was' | -25 | -33.0 | -46.9 | -0.40 |
-| 68 | 28.360 | 851 | tumbleweed | @856 a tumbleweed rolls across no-man's-land (dry rustle, very dark under 'was fired') | -25 | -33.0 | -46.9 | +0.20 |
-| 69 | 28.367 | 851 | fuse_stomp | @851 a soldier calmly stamps the fuse out (dark thump, under 'was') | -14 | -22.0 | -35.9 | -0.40 |
-| 70 | 28.620 | 859 | bird_tweet | @856 a bird chirps (tiny, soft, under the tail of 'fired') | -23 | -31.0 | -44.9 | +0.45 |
-| 71 | 28.850 | 866 | amb_funeral (bed) | the quiet funeral: a still breeze, a bird or two (shot 7) | -42 | -42.0 | -55.9 | +0.00 |
-| 72 | 29.000 | 870 | bugle_call | @896 the funeral bugle's comic call (moved into the gap after 'Luckily,'): three notes and a droop | -8 | -16.0 | -29.9 | -0.10 |
-| 73 | 29.460 | 884 | drum_roll | @896-923 a muffled ceremonial drum roll under 'the pig was the only casualty' (dark, crescendo) | -20 | -28.0 | -41.9 | +0.15 |
-| 74 | 31.410 | 942 | drum_tap | @923 a last soft drum tap after 'casualty.' | -12 | -20.0 | -33.9 | +0.15 |
-| 75 | 31.420 | 944 | halo_ting | the halo-and-wings ghost: a tiny angelic 'ting' (gap after 'casualty.') | -9 | -17.0 | -30.9 | +0.30 |
-| 76 | 31.450 | 946 | wing_flap | ...and a soft wing flap (gap) | -17 | -25.0 | -38.9 | -0.20 |
-| 77 | 31.700 | 951 | amb_surveyor (bed) | the surveyor's table: room tone, one soft far bird (shot 7) | -44 | -44.0 | -57.9 | +0.00 |
-| 78 | 32.300 | 969 | pencil_tap | @973 the officers' pencil taps the table (moved +4 f into the gap before 'nobody') | -7 | -15.0 | -28.9 | -0.20 |
-| 79 | 34.250 | 1028 | amb_seasons (bed) | seasons turning: spring birdsong into summer breeze (shot 8) | -39 | -39.0 | -52.9 | +0.00 |
-| 80 | 34.300 | 1029 | question_pop | @1019 the big question mark pops up over the island: a rising 'huh?' + bubble (moved +10 f into the gap after 'island.') | -5 | -13.0 | -26.9 | +0.00 |
-| 81 | 34.333 | 1030 | xf_air | soft air swell through the dissolve @1030 | -18 | -26.0 | -39.9 | +0.00 |
-| 82 | 34.430 | 1035 | leaves_a | @1042 calendar leaves start flying off the wall (a first flurry in the gap before 'So for') | -10 | -18.0 | -31.9 | +0.00 |
-| 83 | 35.020 | 1044 | leaves_b | @1042-1065 more leaves flip off the wall (dark, low, under 'So for 12 years') | -26 | -34.0 | -47.9 | +0.00 |
-| 84 | 35.690 | 1070 | leaves_c | @1065 the last leaves in the gap after 'years,' | -9 | -17.0 | -30.9 | +0.00 |
-| 85 | 36.000 | 1080 | amb_camps_play (bed) | the two camps: far friendly chatter, a light breeze (shot 8) | -42 | -42.0 | -55.9 | +0.00 |
-| 86 | 36.450 | 1094 | friendly_laugh_far | @1118-1135 a bit of trading and friendly chatter: a far 'hey!' (dark, under 'from both countries') | -26 | -34.0 | -47.9 | +0.50 |
-| 87 | 37.300 | 1119 | cards_shuffle | @1118 soldiers shuffle cards (dark and low, under 'shared one') | -22 | -30.0 | -43.9 | -0.30 |
-| 88 | 38.240 | 1147 | cards_shuffle2 | @1135 one more shuffle in the gap after 'island,' | -12 | -20.0 | -33.9 | +0.30 |
-| 89 | 38.450 | 1154 | amb_pan_crickets (bed) | the slow pan across the island at dusk: crickets, a warm breeze (shot 8) | -42 | -42.0 | -55.9 | +0.00 |
-| 90 | 40.300 | 1209 | amb_kaiser_study (bed) | the Kaiser's study: room tone and a slow wall clock tick (shot 9) | -40 | -40.0 | -53.9 | +0.00 |
-| 91 | 40.333 | 1210 | xf_air | soft air swell through the dissolve @1210 | -18 | -26.0 | -39.9 | +0.00 |
-| 92 | 41.160 | 1234 | monocle_plink | @1238-1265 the monocle glints: a tiny glassy 'plink' (moved into the micro-gap before 'they asked') | -13 | -21.0 | -34.9 | +0.25 |
-| 93 | 42.733 | 1282 | stamp_thud | @1282 the Kaiser's big red STAMP: a dark round THUD (sub + desk; nothing above ~420 Hz), under 'settle' | -2 | -10.0 | -23.9 | +0.00 |
-| 94 | 43.200 | 1294 | dust_puff | @1282 the dust puff off the map (moved into the gap after 'it.') | -12 | -20.0 | -33.9 | +0.00 |
-| 95 | 43.270 | 1298 | leaf_flip | @1303 a calendar leaf flips (gap before '1872') | -11 | -19.0 | -32.9 | +0.10 |
-| 96 | 45.200 | 1356 | amb_bay_goodbye (bed) | the bay at morning: surf, wind, a gull or two (shot 9) | -39 | -39.0 | -52.9 | +0.00 |
-| 97 | 45.200 | 1356 | rowing_out | @1365-1396 the Marines row away: oars creaking and dipping (dark, under 'the British Marines went home') | -23 | -31.0 | -44.9 | +0.00 |
-| 98 | 45.250 | 1358 | ship_bell_a | @1365 a ship's bell rings (gap before 'the British Marines') | -10 | -18.0 | -31.9 | -0.30 |
-| 99 | 45.950 | 1378 | waves_goodbye | @1376-1396 shakos wave goodbye (soft cloth swishes, dark, under 'Marines went home') | -25 | -33.0 | -46.9 | +0.30 |
-| 100 | 46.900 | 1407 | ship_bell_b | @1396 the ships' bells clang farewell (gap after 'home.') | -9 | -17.0 | -30.9 | +0.35 |
-| 101 | 46.920 | 1408 | waves_goodbye2 | the Americans wave back from the shore (gap after 'home.') | -15 | -23.0 | -36.9 | -0.40 |
-| 102 | 47.000 | 1410 | amb_flags_cloud (bed) | the flags, warships, soldiers and the war cloud: a rising wind (shot 10) | -39 | -39.0 | -52.9 | +0.00 |
-| 103 | 47.330 | 1420 | flag_snap | @1424 the American flag snaps (gap before 'Two'; 4 f early) | -9 | -17.0 | -30.9 | -0.45 |
-| 104 | 47.410 | 1422 | flag_snap | @1424 and the Union Jack, right behind (gap, 2 f early) | -9 | -17.0 | -30.9 | +0.45 |
-| 105 | 48.400 | 1452 | ship_horn_toot | @1462 a line of warships: a short horn toot in the gap after 'powers,' | -6 | -14.0 | -27.9 | +0.00 |
-| 106 | 48.680 | 1460 | funnel_chuffs | @1462 warships steaming past (soft dark chuffs, under 'warships') | -22 | -30.0 | -43.9 | +0.00 |
-| 107 | 49.250 | 1478 | marching | @1499 a line of soldiers marches (first steps in the gap before 'soldiers', then dark and low under the words) | -15 | -23.0 | -36.9 | +0.00 |
-| 108 | 50.220 | 1507 | war_swirl | @1516-1526 the giant war cloud swirls: wind roar, low rumble, far thunder (dark, under 'a whole war') | -14 | -22.0 | -35.9 | +0.00 |
-| 109 | 51.450 | 1544 | amb_monument (bed) | the monument at golden hour: birds, soft breeze, far surf (shot 10) | -38 | -38.0 | -51.9 | +0.00 |
-| 110 | 53.300 | 1595 | fanfare | @1560-1588 the ceremonial fanfare for the pig monument, brass (in the gap after 'pig.') | -9 | -17.0 | -30.9 | +0.00 |
-| 111 | 53.450 | 1598 | applause_soft | @1560-1588 a soft ripple of applause for the monument (after 'pig.') | -22 | -30.0 | -43.9 | +0.00 |
-| 112 | 53.667 | 1610 | wink_ting | @1610 the real pig winks at the camera: a small, very high 'ting' (E8 over a soft E7) | -3 | -11.0 | -24.9 | +0.30 |
-| 113 | 53.900 | 1617 | pig_oink_happy | a tiny happy oink after the wink | -10 | -18.0 | -31.9 | +0.10 |
+| 1 | 0.000 | 0 | amb_street_dawn (bed) | a New York street at dawn: sparrows, a soft breeze, far chatter (shot 1) | -38 | -38.0 | -52.0 | +0.00 |
+| 2 | 0.050 | 0 | newsboy_run | @0 the newsboy sprints down the cobbles (dark, soft, under '1835,') | -22 | -30.0 | -44.0 | +0.00 |
+| 3 | 2.000 | 60 | newsboy_shout | @~62 the newsboy's 'Extra!' shout (moved into the gap after '1835,'; picture shouting @87-100) | -9 | -17.0 | -31.0 | -0.30 |
+| 4 | 2.900 | 87 | newsboy_shout_far | @87 a second, far and dark shout under 'newspaper announced' | -27 | -35.0 | -49.0 | +0.30 |
+| 5 | 3.333 | 100 | crowd_spill | @~100 townsfolk spill out of the doors: a far murmur of voices (dark, under 'announced that life') | -30 | -38.0 | -52.0 | +0.00 |
+| 6 | 4.067 | 122 | moon_rise_swell | @122 the huge Moon rises over the roofs: a soft airy swell (dark, under 'life had been') | -22 | -30.0 | -44.0 | +0.00 |
+| 7 | 4.100 | 123 | amb_moon_rise (bed) | the Moon rises over the rooftops: a hushed breeze, a few far crickets (shot 1) | -44 | -44.0 | -58.0 | +0.00 |
+| 8 | 5.580 | 167 | man_bat_pop | the little man-bat pops over the Moon's rim and waves (moved 10 f early into the gap after 'moon,'; picture @177) | -7 | -15.0 | -29.0 | +0.20 |
+| 9 | 6.000 | 180 | man_bat_flaps | @180 a couple of dark wing flaps as it waves (under 'bat') | -26 | -34.0 | -48.0 | +0.20 |
+| 10 | 7.450 | 224 | amb_press_room (bed) | the printing-press room: warm room tone (shot 2) | -42 | -42.0 | -56.0 | +0.00 |
+| 11 | 7.467 | 224 | flash_swell | reverse air swell into the white FLASH @224 (peaks on the frame, in the gap) | -9 | -17.0 | -31.0 | +0.00 |
+| 12 | 7.487 | 224 | flash_pff | on the flash: a soft muffled 'pfoomf' (sub + dark air), not a bang | -7 | -15.0 | -29.0 | +0.00 |
+| 13 | 7.667 | 230 | press_roll | @230-286 the press rolls: heavy chug + dark clack, speeding up, a rolling whirr (low-passed, under 'The paper was The Sun. It ran six') | -15 | -23.0 | -37.0 | +0.00 |
+| 14 | 8.167 | 245 | sun_stamp | @245-251 the sun-face masthead is stamped on: a dark round thud (nothing above ~420 Hz, under 'The Sun') | -9 | -17.0 | -31.0 | +0.00 |
+| 15 | 9.033 | 271 | paper_flap | @271 sheet 1 of 6 flaps off the press (dark and low, under 'ran six articles') | -26 | -34.0 | -48.0 | -0.40 |
+| 16 | 9.133 | 274 | paper_flap | @274 sheet 2 of 6 flaps off the press (dark and low, under 'ran six articles') | -26 | -34.0 | -48.0 | +0.30 |
+| 17 | 9.233 | 277 | paper_flap | @277 sheet 3 of 6 flaps off the press (dark and low, under 'ran six articles') | -26 | -34.0 | -48.0 | -0.20 |
+| 18 | 9.333 | 280 | paper_flap | @280 sheet 4 of 6 flaps off the press (dark and low, under 'ran six articles') | -26 | -34.0 | -48.0 | +0.40 |
+| 19 | 9.433 | 283 | paper_flap | @283 sheet 5 of 6 flaps off the press (dark and low, under 'ran six articles') | -26 | -34.0 | -48.0 | -0.10 |
+| 20 | 9.533 | 286 | paper_flap | @286 sheet 6 of 6 flaps off the press (dark and low, under 'ran six articles') | -26 | -34.0 | -48.0 | +0.20 |
+| 21 | 9.620 | 289 | paper_stack | @286 the stack settles (dark flump) | -21 | -29.0 | -43.0 | +0.00 |
+| 22 | 10.033 | 301 | calendar_leaf | @301 a calendar leaf flips (dark and low, under 'starting') | -26 | -34.0 | -48.0 | +0.20 |
+| 23 | 10.867 | 326 | bell_ding | @326-331 the bell dings (very dark and soft, on the frame, over 'August'; no gap exists around it) | -22 | -30.0 | -44.0 | +0.10 |
+| 24 | 12.050 | 362 | amb_cape_dusk (bed) | the Cape observatory at dusk: breeze, palms, savanna crickets (shot 3) | -41 | -41.0 | -55.0 | +0.00 |
+| 25 | 12.167 | 365 | xf_air | soft air swell through the dissolve @365 | -18 | -26.0 | -40.0 | +0.00 |
+| 26 | 13.733 | 412 | coat_swish | @412-423 Herschel strides out proudly: a coat swish and a cane tap (dark, under 'Sir John') | -27 | -35.0 | -49.0 | -0.20 |
+| 27 | 14.560 | 437 | hoist_ratchet | @437-451 the winch ratchets as the hoist begins (moved 14 f early into the gap before 'had built') | -10 | -18.0 | -32.0 | -0.30 |
+| 28 | 15.033 | 451 | telescope_hoist | @451-473 workers hoist the giant telescope: rope + pulley creaks and timber thumps (dark, under 'built a giant') | -17 | -25.0 | -39.0 | +0.00 |
+| 29 | 16.533 | 496 | scope_pan | @496-503 the camera pans along the telescope to the Moon: a long soft whoosh (dark, under 'South Africa') | -23 | -31.0 | -45.0 | +0.00 |
+| 30 | 17.360 | 521 | eye_pop | @534 Herschel's eye goes wide: a tiny round pop (moved 13 f early into the gap before 'And through it') | -11 | -19.0 | -33.0 | +0.00 |
+| 31 | 17.550 | 526 | amb_eyepiece (bed) | the eyepiece view and the lunar landscape: a hushed airy hum (shot 4) | -47 | -47.0 | -60.9 | +0.00 |
+| 32 | 18.233 | 547 | eyepiece_swell | @547 CUT to the round eyepiece view: a hushed airy swell with soft glass glints (dark, under 'it he had seen') | -24 | -32.0 | -46.0 | +0.00 |
+| 33 | 18.733 | 562 | unicorn_munch | @562-585 the unicorn grazes on the crater: soft crunchy chews (dark, under 'unicorns') | -23 | -31.0 | -45.0 | +0.20 |
+| 34 | 19.800 | 594 | man_bat_flock | @594-622 a flock of man-bats flaps across the sky (dark leathery flaps, under 'winged humans called man') | -21 | -29.0 | -43.0 | +0.00 |
+| 35 | 20.400 | 612 | loop_whoosh | @612 one man-bat does a loop-de-loop: a dark soft whoosh (the 'wheee' itself is moved) | -25 | -33.0 | -47.0 | +0.30 |
+| 36 | 21.460 | 644 | loop_whee | the man-bat's 'wheee' loop-de-loop (moved +34 f into the gap after 'man-bats.') | -10 | -18.0 | -32.0 | +0.35 |
+| 37 | 21.900 | 657 | amb_desk (bed) | the editor's desk: room tone, a slow clock (shot 5) | -42 | -42.0 | -56.0 | +0.00 |
+| 38 | 22.200 | 666 | quill_scribble | @666-683 Locke scribbles furiously: a steel-nib scratch in strokes (dark, under 'word was made up') | -22 | -30.0 | -44.0 | -0.20 |
+| 39 | 22.767 | 683 | thought_bubble | @683 the wild thought bubble of unicorns and man-bats pops up: a round 'bloop' (dark, under 'up by a') | -22 | -30.0 | -44.0 | +0.25 |
+| 40 | 23.333 | 700 | quill_flourish | @700-704 the quill dips with a flourish (dark, under 'Sun writer') | -22 | -30.0 | -44.0 | +0.00 |
+| 41 | 24.333 | 730 | ink_splat | @730 ink splatters across the page: a dark wet 'splut' (under 'Richard') | -17 | -25.0 | -39.0 | -0.10 |
+| 42 | 24.600 | 738 | page_pile | @740 pages pile up around him: a dark paper flump (under 'Richard Adams') | -22 | -30.0 | -44.0 | -0.30 |
+| 43 | 24.900 | 747 | ink_splat2 | @747 a second ink splash (dark, under 'Adams') | -21 | -29.0 | -43.0 | +0.30 |
+| 44 | 25.600 | 768 | page_flick | @765 the last pages flutter down (moved 13 f late into the gap before 'But') | -10 | -18.0 | -32.0 | +0.00 |
+| 45 | 25.750 | 772 | amb_street_stand (bed) | the newspaper stand: a bright crowd murmur, sparrows (shot 6) | -38 | -38.0 | -52.0 | +0.00 |
+| 46 | 26.167 | 785 | crowd_gasp | @785-793 the crowd gasps (a wide breathy intake, dark, under 'readers') | -20 | -28.0 | -42.0 | +0.00 |
+| 47 | 26.433 | 793 | heart_pip | @793 floating heart 1/3 pops up (dark round pip, under 'loved') | -27 | -35.0 | -49.0 | -0.50 |
+| 48 | 26.563 | 797 | heart_pip | @793 floating heart 2/3 pops up (dark round pip, under 'loved') | -27 | -35.0 | -49.0 | +0.00 |
+| 49 | 26.703 | 801 | heart_pip | @793 floating heart 3/3 pops up (dark round pip, under 'loved') | -27 | -35.0 | -49.0 | +0.50 |
+| 50 | 27.367 | 821 | fan_flutter | @821-837 a woman fans herself (dark paper-fan flutters, under 'many of them') | -26 | -34.0 | -48.0 | -0.40 |
+| 51 | 27.900 | 837 | hat_tip | @837 a man tips his top hat to the Moon (a dark felt brush, under 'believed') | -27 | -35.0 | -49.0 | +0.40 |
+| 52 | 29.050 | 872 | amb_press_room2 (bed) | the press room again (shot 7) | -43 | -43.0 | -57.0 | +0.00 |
+| 53 | 29.133 | 874 | stack_rise | @874-896 the stack climbs past the ceiling: a soft rising whoosh (dark, under 'Luckily, the newspaper's sails') | -24 | -32.0 | -46.0 | +0.00 |
+| 54 | 29.180 | 875 | stack_grow | @875 the stack of papers grows (1/4; dark rising flumps, under 'Luckily, the newspaper's') | -25 | -33.0 | -47.0 | -0.20 |
+| 55 | 29.360 | 881 | stack_grow | @881 the stack of papers grows (2/4; dark rising flumps, under 'Luckily, the newspaper's') | -24 | -32.0 | -46.0 | +0.20 |
+| 56 | 29.540 | 886 | stack_grow | @886 the stack of papers grows (3/4; dark rising flumps, under 'Luckily, the newspaper's') | -23 | -31.0 | -45.0 | -0.10 |
+| 57 | 29.720 | 892 | stack_grow | @892 the stack of papers grows (4/4; dark rising flumps, under 'Luckily, the newspaper's') | -22 | -30.0 | -44.0 | +0.10 |
+| 58 | 29.867 | 896 | coin_bag_thud | @896-902 the coin-bag crown lands on top: a dark soft thud (under 'sails') | -19 | -27.0 | -41.0 | +0.00 |
+| 59 | 30.600 | 918 | coin_clink | @896-902 the coin bag's clinks and ring (moved 22 f into the gap after 'climbed.') | -9 | -17.0 | -31.0 | +0.15 |
+| 60 | 30.900 | 927 | amb_herschel_tea (bed) | Herschel at his desk with his tea: room tone, a clock (shot 7) | -43 | -43.0 | -57.0 | +0.00 |
+| 61 | 31.633 | 949 | paper_rustle_h | @949 Herschel's paper rustles as his eyebrows shoot up (dark, under 'Herschel') | -26 | -34.0 | -48.0 | -0.20 |
+| 62 | 32.060 | 962 | teacup_clink | @~940 Herschel sets down his teacup (moved into the gap after 'Herschel,') | -13 | -21.0 | -35.0 | -0.30 |
+| 63 | 32.450 | 974 | amb_obs_night (bed) | the mountain observatory at night: a still breeze (shot 7) | -43 | -43.0 | -57.0 | +0.00 |
+| 64 | 32.550 | 976 | cricket | @975-990 a lone cricket chirps at the empty Moon (soft, high; under 'never seen') | -22 | -30.0 | -44.0 | +0.00 |
+| 65 | 33.000 | 990 | shrug_cloth | @990 Herschel shrugs: a soft coat swish (dark, under 'any of it') | -27 | -35.0 | -49.0 | +0.00 |
+| 66 | 33.850 | 1016 | amb_study (bed) | Herschel's study: room tone, a clock (shot 8) | -42 | -42.0 | -56.0 | +0.00 |
+| 67 | 34.367 | 1031 | chuckle | @1031 Herschel starts to chuckle: soft 'heh heh' (dark, low, under 'found the') | -22 | -30.0 | -44.0 | -0.10 |
+| 68 | 34.933 | 1048 | belly_laugh | @1048-1059 he laughs out loud, holding his belly (dark, low, under 'whole thing funny') | -24 | -32.0 | -46.0 | +0.00 |
+| 69 | 35.720 | 1072 | big_laugh | @1048-1059 the big laugh's last peals (moved 20 f into the gap after 'funny.') | -12 | -20.0 | -34.0 | +0.00 |
+| 70 | 36.050 | 1082 | amb_office (bed) | the newspaper office: room tone, a clock (shot 9) | -42 | -42.0 | -56.0 | +0.00 |
+| 71 | 36.167 | 1085 | calendar_leaf2 | @1085 a calendar leaf flips (dark and low, under 'Years') | -26 | -34.0 | -48.0 | +0.10 |
+| 72 | 38.133 | 1144 | invent_stamp | @1144 the big rubber stamp of the invention pictogram: a dark round THUD (nothing above ~420 Hz, under 'invented') | -6 | -14.0 | -28.0 | +0.00 |
+| 73 | 38.767 | 1163 | bubble_pop2 | @1163 the thought bubble of unicorns and man-bats pops (dark, under 'entire') | -26 | -34.0 | -48.0 | +0.20 |
+| 74 | 39.550 | 1186 | bridge_pip | @1186 a tiny 'bwip' in the gap before 'So the next time' (transition to the phone) | -12 | -20.0 | -34.0 | +0.00 |
+| 75 | 39.900 | 1197 | amb_phone (bed) | the modern phone: a hushed room (shot 10) | -46 | -46.0 | -60.0 | +0.00 |
+| 76 | 39.933 | 1198 | xf_air | soft air swell through the dissolve @1198 | -18 | -26.0 | -40.0 | +0.00 |
+| 77 | 40.433 | 1213 | phone_scroll | @1213-1261 a thumb scrolls a feed of pictograms: soft blips and swipes (dark, low, under 'something online sounds too wild') | -26 | -34.0 | -48.0 | +0.00 |
+| 78 | 43.060 | 1292 | question_pop | @1280 the giant question mark: a rising 'huh?' + bubble (moved 12 f into the gap after 'true,') | -6 | -14.0 | -28.0 | +0.00 |
+| 79 | 43.200 | 1296 | amb_street_1835 (bed) | the 1835 street: a nodding crowd murmur, a breeze, sparrows (shot 10) | -39 | -39.0 | -53.0 | +0.00 |
+| 80 | 44.133 | 1324 | hat_raise | @1324 hats are raised to the Moon (1/3; dark felt brush, under '1835, people believed') | -27 | -35.0 | -49.0 | -0.40 |
+| 81 | 44.967 | 1349 | hat_raise | @1349 hats are raised to the Moon (2/3; dark felt brush, under '1835, people believed') | -27 | -35.0 | -49.0 | +0.30 |
+| 82 | 45.800 | 1374 | hat_raise | @1374 hats are raised to the Moon (3/3; dark felt brush, under '1835, people believed') | -27 | -35.0 | -49.0 | +0.00 |
+| 83 | 46.900 | 1407 | amb_moon_sky (bed) | the big Moon in a starry sky: a soft breeze, far crickets (shot 10) | -42 | -42.0 | -56.0 | +0.00 |
+| 84 | 47.000 | 1413 | moon_fills_swell | @1413-1440 the big Moon fills the sky: a soft airy swell with glints (dark, under 'bat people on the moon') | -24 | -32.0 | -46.0 | +0.00 |
+| 85 | 47.900 | 1437 | man_bat_rim | @1437 a lone man-bat pops over the rim waving (dark, soft, under 'moon') | -25 | -33.0 | -47.0 | +0.20 |
+| 86 | 48.933 | 1468 | paper_float | @1468-1488 the newspaper floats up toward the Moon (dark soft flutters, under 'newspaper said so') | -26 | -34.0 | -48.0 | +0.10 |
+| 87 | 49.667 | 1490 | catch_flip | @1490 the man-bat catches the paper and flips it open (a dark leaf flip) | -26 | -34.0 | -48.0 | +0.20 |
+| 88 | 50.000 | 1500 | wink_ting | @1500 the man-bat gives a thumbs-up and winks at the camera: a small, very high 'ting' (E8 over a soft E7) | -3 | -11.0 | -25.0 | +0.30 |
+| 89 | 50.100 | 1503 | wink_sparkle | a tiny trail of moon-bells after the wink (gap after 'so.') | -14 | -22.0 | -36.0 | -0.20 |
 
 ## Events moved off their frame
 Everything not listed here sits on its SHOTS.md frame (within 1-2 f), dark and low where it falls on a spoken word. Moved (picture frame -> placed time; negative = early):
 
 | event | picture frames | placed | shift (f) | why |
 |---|---|---|---|---|
-| flags snap (hook) | 74-103 | 2.28 / 2.37 s (f68 / f71), the gap after '1859,' | -6 | tonal / bright cloth snap on 'the United States' |
-| pig oink | 154-164 | 5.82 s (f175), the gap after 'pig,' | +11 | voiced sound on 'Over a pig'; the chewing stays on the frame, dark and low |
-| flag snaps (hilltop) | 247-269 | 7.88 / 8.02 s (f236 / f241), the gap after 'Island,' | -11 | bright cloth snap on 'a small island' |
-| hoe scrapes | 320-344 | 10.42 / 10.54 s (f313 / f316), the gap after 'claimed.' | -4 | noisy scrape on 'American farmer'; a dark third scrape stays under 'named' |
-| musket cock | ~451 | 14.80 s (f444), the gap before 'so he shot it' | -7 | metal clicks on 'so' |
-| squealing oink | 467 | 15.80 s (f474), the gap after 'it.' | +7 | voiced squeal on 'it.'; the tumble thuds stay on 467, dark |
-| kettle steam whistle | 515-521 | 17.91 s (f537), the gap after 'company,' | +16 | tonal whistle on 'British company'; the steam hiss stays on the frame, dark |
-| ship's horn toot | 683 | 22.40 s (f672), the gap before 'The British' | -11 | brass-like tone on 'British'; a very dark long horn stays under 'answered with three' |
-| big Marines stamp (extra) | 739-757 | 25.62 s (f769), the gap after 'Marines.' | +12 | the three unison stamps on 744 / 751 / 758 stay on frame, dark and low |
-| fuse sizzle (loud part) | 836-842 | 27.23 s (f817), the gap before 'and not a single shot' | -19 | crackle on 'single shot'; a dark soft sizzle continues under the words |
-| bugle call | 896-923 | 29.00 s (f870), the gap after 'Luckily,' (the muffled drum roll stays on 896-923) | -26 | brass on 'the pig was the only casualty' |
-| pencil tap | 973 | 32.30 s (f969), the gap before 'nobody' | -4 | woody tap on 'nobody' |
-| question-mark 'huh?' pop | 1019 | 34.30 s (f1029), the gap after 'island.' | +10 | tonal pop on 'island' |
-| calendar leaves | 1042-1065 | 34.43 s (f1033) + 35.69 s (f1071) in the gaps; dark leaves under 'So for 12 years' | -9 | paper noise on 'So for 12' |
-| monocle plink | 1238-1265 | 41.16 s (f1235), the micro-gap before 'they asked' | -3 | glassy ping on 'they asked' |
-| dust puff off the map | 1282 | 43.20 s (f1296), the gap after 'it.' (the stamp THUD itself stays on 1282, nothing above ~420 Hz) | +14 | noise on 'settle it' |
-| calendar leaf flip | 1303 | 43.27 s (f1298), the gap before '1872' | -5 | paper noise on 'In 1872' |
-| ship's bell | 1365-1396 | 45.25 s (f1357) and 46.90 s (f1407), the gaps around 'the British Marines went home.' | -8 | bell partials on the words |
-| flag snaps (finale) | 1424 | 47.33 / 47.41 s (f1420 / f1422), the gap before 'Two' | -4 | cloth snap on 'Two' |
-| brass fanfare | 1560-1588 | 53.30 s (f1599), after 'pig.' | +11 | brass on 'casualty was the pig' (the music's muted trumpet plays the theme under it) |
+| newsboy shout (clear) | 87-100 | 2.05 s (f62), the gap after '1835,' | -30 | voiced kid shout on 'newspaper announced'; a dark far shout stays on 87 |
+| man-bat pop + squeaks | 177-194 | 5.58 s (f167), the gap after 'moon,' | -10 | tonal squeaks on 'including bat'; dark wing flaps stay on the frame |
+| bell ding | 326-331 | 10.87 s (f326) on the frame, very dark and soft (no gap exists: 'August twenty-fifth' runs 10.86-12.12) | +0 | kept on the frame, 700 Hz-ish, low-passed |
+| telescope hoist ratchet (clear) | 451-473 | 14.56 s (f437), the gap after 'South Africa'... before 'had built' | -14 | wooden ratchet clicks on 'built a giant'; the dark creak stays on 451 |
+| eye-wide pop | 534 | 17.36 s (f521), the gap before 'And through it' | -13 | tonal bubble on 'through it' |
+| man-bat loop-de-loop 'wheee' | 610-622 | 21.46 s (f644), the gap after 'man-bats.' | +34 | slide-whistle tone on 'winged humans called man-bats'; a dark whoosh stays on the frame |
+| page-pile flick | 755 | 25.60 s (f768), the gap before 'But' | +13 | bright paper flick on 'Locke' -> after it |
+| coin-bag clink | 896-902 | 30.60 s (f918), the gap after 'climbed.' | +22 | metal clinks on 'sales climbed'; the dark bag thump stays on 896 |
+| teacup clink | 929-949 | 32.06 s (f962), the gap after 'Herschel,' | +17 | china ring on 'Unluckily for Herschel' |
+| big laugh | 1048-1059 | 35.72 s (f1072), the gap after 'funny.' | +20 | voiced laughter on 'whole thing funny'; a dark chuckle bed stays on the frames |
+| question-mark 'huh?' pop | 1280 | 43.06 s (f1292), the gap after 'true,' | +12 | tonal pop on 'to be true' |
+| wink ting after-sparkle | 1500 | 50.10 s (f1503), after 'so.' | +3 | extra, in the end gap |
 
 ## Verification
-- Mix stream: `stream|sample_rate=48000|channels=2|bits_per_sample=24|duration_ts=2640000`
-- exact length 2,640,000 samples, stereo: OK; voice/mix_final.wav identical to public/pig/mix.wav: OK
-- whisper small.en (int8, cpu) on voice.wav: "In 1859, the United States and Britain nearly went to war. Over a pig, it happened on San Juan Island, a small island that both countries claimed. American farmer named Lyman Cutler found a pig in his potato garden, so he shot it. The pig belonged to a British company, the Hudson's Bay Company. Soon, American soldiers arrived on the island. The British answered with three warships and hundreds of Marines. Both sides dug in, and not a single shot was fired. Luckily the pig was the only casualty. Unluckily nobody had decided who owned the island. So for 12 years soldiers from both countries shared one island in separate camps at opposite ends. Finally they asked the German Emperor to settle it. In 1872 the British Marines went home. Two great powers, warships, soldiers, a whole war and the only casualty was the pig."
-- whisper small.en on the mix: "In 1859, the United States and Britain nearly went to war. Over a pig, it happened on San Juan Island, a small island that both countries claimed. American farmer named Lyman Cutler found a pig in his potato garden, so he shot it. The pig belonged to a British company, the Hudson's Bay Company. Soon, American soldiers arrived on the island. The British answered with three warships and hundreds of Marines. Both sides dug in, and not a single shot was fired. Luckily, the pig was the only casualty. Unluckily, nobody had decided who owned the island. So for 12 years, soldiers from both countries shared one island, in separate camps at opposite ends. Finally, they asked the German emperor to settle it. In 1872, the British marines went home. Two great powers, warships, soldiers, a whole war, and the only casualty was the pig."
+- Mix stream: `stream|sample_rate=48000|channels=2|bits_per_sample=24|duration_ts=2448000`
+- exact length 2,448,000 samples, stereo: OK; voice/mix_final.wav identical to public/moon/mix.wav: OK
+- whisper small.en (int8, cpu) on voice.wav: "In 1835, a New York newspaper announced that life had been found on the moon, including bat people. The paper was the sun. It ran six articles, starting on August 25. They said the famous astronomer, Sir John Herschel, had built a giant telescope in South Africa. And through it, he had seen unicorns and winged humans called man -bats. Every word was made up by a Sun writer named Richard Adams Locke. But the readers loved it, and many of them believed it. Luckily, the newspaper sales climbed. Unluckily for Herschel, he had never seen any of it. He reportedly found the whole thing funny. Years later, the writer admitted that he had invented the entire thing. So the next time something online sounds too wild to be true, remember, in 1835, people believed in bat people on the moon because the newspaper said so."
+- whisper small.en on the mix: "In 1835, a New York newspaper announced that life had been found on the moon, including bat people. The paper was the sun. It ran six articles starting on August 25. They said the famous astronomer Sir John Herschel had built a giant telescope in South Africa, and through it he had seen unicorns and winged humans called man bats. Every word was made up by a sun writer named Richard Adams Locke. But the readers loved it, and many of them believed it. Luckily, the newspaper sales climbed. Unluckily for Herschel, he had never seen any of it. He reportedly found the whole thing funny. Years later, the writer admitted that he had invented the entire thing. So the next time something online sounds too wild to be true, remember, in 1835, people believed in Bat People on the Moon because the newspaper said so."
 - word-level diff voice.wav -> mix: IDENTICAL
-- word-level diff voice.wav -> voice stem alone (same voice, +master gain and limiter, no music / SFX): IDENTICAL
-- word-level diff voice stem alone -> mix (what the music + SFX change): IDENTICAL
-- SCRIPT.md words not literally in the voice-only transcript (whisper writes numbers as digits): ['an', 'cutlar', 'twelve']
-- SCRIPT.md words not literally in the mix transcript: ['an', 'cutlar', 'twelve']
-- 'united': voice-only probs [0.99], mix probs [0.99]
-- 'states': voice-only probs [1.0], mix probs [1.0]
-- 'britain': voice-only probs [1.0], mix probs [1.0]
-- 'nearly': voice-only probs [1.0], mix probs [1.0]
-- 'war': voice-only probs [1.0, 1.0], mix probs [1.0, 1.0]
-- 'pig': voice-only probs [0.99, 1.0, 0.99, 0.88, 0.98], mix probs [0.99, 1.0, 0.98, 0.89, 0.99]
-- 'island': voice-only probs [0.84, 0.98, 0.99, 0.95, 0.9], mix probs [0.79, 0.98, 0.98, 0.96, 0.97]
-- 'claimed': voice-only probs [1.0], mix probs [0.9]
-- 'lyman': voice-only probs [0.96], mix probs [0.95]
-- 'cutlar': voice-only probs [], mix probs []
-- 'potato': voice-only probs [0.97], mix probs [0.96]
-- 'shot': voice-only probs [1.0, 1.0], mix probs [1.0, 1.0]
-- 'hudson's': voice-only probs [0.98], mix probs [0.98]
-- 'company': voice-only probs [0.99, 0.91], mix probs [1.0, 0.89]
-- 'soldiers': voice-only probs [1.0, 0.61, 0.99], mix probs [1.0, 0.96, 1.0]
-- 'warships': voice-only probs [1.0, 0.95], mix probs [1.0, 0.94]
-- 'marines': voice-only probs [0.64, 0.9], mix probs [0.62, 0.48]
-- 'single': voice-only probs [1.0], mix probs [1.0]
-- 'luckily': voice-only probs [0.85], mix probs [0.72]
-- 'casualty': voice-only probs [1.0, 1.0], mix probs [1.0, 1.0]
-- 'unluckily': voice-only probs [0.98], mix probs [0.96]
-- 'nobody': voice-only probs [0.43], mix probs [0.98]
-- 'decided': voice-only probs [1.0], mix probs [1.0]
-- 'owned': voice-only probs [0.99], mix probs [0.99]
-- 'years': voice-only probs [0.99], mix probs [0.99]
-- 'emperor': voice-only probs [0.53], mix probs [0.62]
-- 'settle': voice-only probs [1.0], mix probs [1.0]
-- '1872': voice-only probs [0.97], mix probs [0.98]
-- 'whole': voice-only probs [1.0], mix probs [1.0]
-- 'fired': voice-only probs [1.0], mix probs [1.0]
+- word-level diff voice.wav -> voice stem alone (same voice, +master gain and limiter, no music / SFX): - 25 + 25th
+- word-level diff voice stem alone -> mix (what the music + SFX change): - 25th + 25
+- SCRIPT.md words not literally in the voice-only transcript (whisper writes numbers as digits): ['twenty', 'fifth', "newspaper's"]
+- SCRIPT.md words not literally in the mix transcript: ['twenty', 'fifth', "newspaper's"]
+- '1835': voice-only probs [0.93, 0.82], mix probs [0.93, 0.86]
+- 'sun': voice-only probs [0.75, 0.49], mix probs [0.69, 0.5]
+- 'six': voice-only probs [0.94], mix probs [0.9]
+- 'august': voice-only probs [0.98], mix probs [0.98]
+- 'herschel': voice-only probs [0.94, 0.92], mix probs [0.93, 0.92]
+- 'unicorns': voice-only probs [1.0], mix probs [0.99]
+- 'man': voice-only probs [0.9], mix probs [0.89]
+- 'bats': voice-only probs [0.61], mix probs [0.42]
+- 'locke': voice-only probs [0.86], mix probs [0.9]
+- 'luckily': voice-only probs [0.99], mix probs [0.98]
+- 'unluckily': voice-only probs [0.99], mix probs [0.99]
+- 'sales': voice-only probs [0.48], mix probs [0.55]
+- 'sails': voice-only probs [], mix probs []
+- 'bat': voice-only probs [0.71, 0.4], mix probs [0.7, 0.47]
+- 'moon': voice-only probs [0.8, 0.94], mix probs [0.81, 0.64]
+- 'newspaper': voice-only probs [0.99, 0.96, 0.99], mix probs [0.99, 0.93, 0.99]
 
 Key-word windows (~3.5 s around each word, voice.wav vs the voice stem alone vs the mix, same cut; edges snapped to the quietest 10 ms of the voice within +-0.8 s, whisper on voice.wav vs on the mix, same cut):
 
 | word | window s | voice.wav | voice stem (mix gain + limiter) | mix | mix vs voice stem | key-word prob voice / stem / mix |
 |---|---|---|---|---|---|---|
-| united | 0.07-4.87 | In 1859, the United States and Britain nearly went to war. | In 1859, the United States and Britain nearly went to war. | In 1859, the United States and Britain nearly went to war. | IDENTICAL | [1.0] / [1.0] / [0.99] |
-| states | 1.57-4.87 | The United States and Britain nearly went to war. | The United States and Britain nearly went to war. | The United States and Britain nearly went to war. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| britain | 2.07-4.87 | The United States and Britain nearly went to war. | The United States and Britain nearly went to war. | The United States and Britain nearly went to war. | IDENTICAL | [1.0] / [1.0] / [0.99] |
-| nearly | 2.07-4.87 | The United States and Britain nearly went to war. | The United States and Britain nearly went to war. | The United States and Britain nearly went to war. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| war | 2.07-5.87 | The United States and Britain nearly went to war. Over a pig. | The United States and Britain nearly went to war. Over a pig. | The United States and Britain nearly went to war over a pig. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| pig | 3.05-7.93 | States and Britain nearly went to war. Over a pig, it happened on San Juan Island. | States and Britain nearly went to war. Over a pig. It happened on San Juan Island. | States and Britain nearly went to war. Over a pig. It happened on San Juan Island. | IDENTICAL | [0.99] / [0.98] / [0.98] |
-| island | 5.01-8.72 | over a pig. It happened on San Juan Island, a small... | over a pig. It happened on San Juan Island, a small | over a pig. It happened on San Juan Island, a small... | IDENTICAL | [0.81] / [0.81] / [0.78] |
-| island | 6.21-10.41 | It happened on San Juan Island, a small island that both countries claimed. | It happened on San Juan Island, a small island that both countries claimed. | It happened on San Juan Island, a small island that both countries claimed. | IDENTICAL | [0.82, 0.99] / [0.77, 0.99] / [0.78, 0.98] |
-| claimed | 7.93-11.00 | a small island that both countries claimed. | a small island that both countries claimed. | A small island that both countries claim. | KEY WORD MISSING | [0.99] / [0.99] / [] |
-| lyman | 10.41-13.89 | American farmer named Lyman Cutler found a pig in his... | American farmer named Lyman Cutler found a pig in his... | American farmer named Lyman Cutler found a pig in his... | IDENTICAL | [0.94] / [0.94] / [0.93] |
-| cutlar | 10.41-14.83 | American farmer named Lyman Cutler found a pig in his potato garden. | American farmer named Lyman Cutler found a pig in his potato garden. | American farmer named Lyman Cutler found a pig in his potato garden. | IDENTICAL | [] / [] / [] |
-| pig | 11.00-14.83 | farmer named Lyman Cutler found a pig in his potato garden. | farmer named Lyman Cutler found a pig in his potato garden. | A Mexican farmer named Lyman Cutler found a pig in his potato garden. | word OK, context differs | [1.0] / [0.99] / [0.99] |
-| potato | 13.01-15.02 | found a pig in his potato garden. | found a pig in his potato garden. | found a pig in his potato garden. | IDENTICAL | [0.96] / [0.96] / [0.95] |
-| shot | 13.89-17.98 | potato garden. So he shot it. The pig belonged to a British company. | potato garden. So he shot it. The pig belonged to a British company. | potato garden. So he shot it. The pig belonged to a British company. | IDENTICAL | [0.99] / [0.99] / [0.99] |
-| pig | 14.83-17.98 | So he shot it. The pig belonged to a British company. | So he shot it. The pig belonged to a British company. | So he shot it. The pig belonged to a British company. | IDENTICAL | [0.94] / [0.94] / [0.93] |
-| company | 15.84-19.49 | The pig belonged to a British company, the Hudson's Bay Company. | The pig belonged to a British company, the Hudson's Bay Company. | The pig belonged to a British company, the Hudson's Bay Company. | IDENTICAL | [0.99, 0.89] / [0.99, 0.89] / [0.99, 0.84] |
-| hudson's | 15.95-19.49 | The pig belonged to a British company, the Hudson's Bay Company. | The pig belonged to a British company, the Hudson's Bay Company. | The pig belonged to a British company, the Hudson's Bay Company. | IDENTICAL | [0.98] / [0.98] / [0.97] |
-| company | 17.98-20.72 | The Hudson's Bay Company. Soon, America... | The Hudson's Bay Company. Soon, America... | The Hudson's Bay Company. Soon, Ameri - | word OK, context differs | [0.89] / [0.89] / [0.83] |
-| soldiers | 19.49-22.45 | Soon, American soldiers arrived on the island. | Soon, American soldiers arrived on the island. | Soon, American soldiers arrived on the island. | IDENTICAL | [0.99] / [0.98] / [0.98] |
-| island | 19.66-24.18 | Soon, American soldiers arrived on the island. The British answered with three warships. | Soon, American soldiers arrived on the island. The British answered with three warships. | Soon American soldiers arrived on the island. The British answered with three warships. | IDENTICAL | [0.97] / [0.97] / [0.93] |
-| warships | 22.45-25.83 | The British answered with three warships and hundreds of Marines. | The British answered with three warships and hundreds of Marines. | The British answered with three warships and hundreds of Marines. | IDENTICAL | [0.99] / [0.99] / [0.99] |
-| marines | 24.18-27.29 | and hundreds of Marines. Both sides dug in. | ships, and hundreds of Marines. Both sides dug in. | and hundreds of Marines. Both sides dug in. | word OK, context differs | [0.75] / [0.53] / [0.7] |
-| single | 25.83-29.06 | Both sides dug in, and not a single shot was fired. | Both sides dug in, and not a single shot was fired. | Both sides dug in, and not a single shot was fired. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| shot | 25.83-29.17 | Both sides dug in, and not a single shot was fired. | Both sides dug in, and not a single shot was fired. | Both sides dug in, and not a single shot was fired. | IDENTICAL | [0.98] / [0.99] / [0.99] |
-| fired | 27.29-30.53 | and not a single shot was fired. Luckily, the pig was the... | and not a single shot was fired. Luckily, the pig was the... | and not a single shot was fired. Luckily, the pig was the... | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| luckily | 27.29-31.50 | and not a single shot was fired. Luckily, the pig was the only casualty. | and not a single shot was fired. Luckily, the pig was the only casualty. | and not a single shot was fired. Luckily, the pig was the only casualty. | IDENTICAL | [0.99] / [0.99] / [0.99] |
-| pig | 27.45-31.50 | and not a single shot was fired. Luckily, the pig was the only casualty. | and not a single shot was fired. Luckily, the pig was the only casualty. | and not a single shot was fired. Luckily, the pig was the only casualty. | IDENTICAL | [0.93] / [0.92] / [0.94] |
-| casualty | 29.06-32.38 | Luckily, the pig was the only casualty. Unluckily, | Luckily, the pig was the only casualty. Unluckily, | Luckily, the pig was the only casualty. Unluckily, | IDENTICAL | [0.99] / [0.98] / [0.93] |
-| unluckily | 30.53-34.42 | only casually. Unluckily, nobody had decided who owned the island. | only casually. Unluckily, nobody had decided who owned the island. | only casually. Unluckily, nobody had decided who owned the island. | IDENTICAL | [0.97] / [0.97] / [0.97] |
-| nobody | 31.50-34.42 | Unluckily, nobody had decided who owned the island. | Unluckily, nobody had decided who owned the island. | Unluckily, nobody had decided who owned the island. | IDENTICAL | [0.99] / [0.99] / [0.98] |
-| decided | 31.50-34.42 | Unluckily, nobody had decided who owned the island. | Unluckily, nobody had decided who owned the island. | Unluckily, nobody had decided who owned the island. | IDENTICAL | [1.0] / [0.99] / [0.99] |
-| owned | 31.50-34.65 | Unluckily, nobody had decided who owned the island. | Unluckily, nobody had decided who owned the island. | Unluckily, nobody had decided who owned the island. | IDENTICAL | [0.99] / [0.99] / [0.98] |
-| island | 31.57-35.91 | Unluckily, nobody had decided who owned the island, so for 12 years, | Unluckily, nobody had decided who owned the island, so for 12 years, | Unluckily, nobody had decided who owned the island, so for 12 years, | IDENTICAL | [0.96] / [0.96] / [0.96] |
-| years | 34.42-36.95 | So for 12 years, soldiers from both | So for 12 years, soldiers from both | So for 12 years, soldiers from both | IDENTICAL | [0.99] / [0.99] / [0.99] |
-| soldiers | 34.42-38.35 | So for 12 years, soldiers from both countries shared one island. | So for 12 years, soldiers from both countries shared one island. | So for 12 years, soldiers from both countries shared one island. | IDENTICAL | [0.98] / [0.98] / [0.96] |
-| island | 36.95-40.45 | countries shared one island in separate camps at opposite ends. | countries shared one island in separate camps at opposite ends. | countries shared one island in separate camps at opposite ends. | IDENTICAL | [0.96] / [0.97] / [0.94] |
-| emperor | 40.45-43.27 | Finally, they asked the German emperor to settle it. | Finally, they asked the German emperor to settle it. | Finally, they asked the German emperor to settle it. | IDENTICAL | [0.7] / [0.62] / [0.6] |
-| settle | 40.45-44.95 | Finally, they asked the German emperor to settle it. | Finally, they asked the German emperor to settle it in 1872. | Finally, they asked the German emperor to settle it. | word OK, context differs | [1.0] / [1.0] / [1.0] |
-| 1872 | 43.21-45.52 | in 1 ,872. | in 1 ,872. | in 1 ,872. | IDENTICAL | [] / [] / [] |
-| marines | 44.95-47.00 | too. The British Marines went home. | too. The British Marines went home. | The British Marines went home. | word OK, context differs | [0.92] / [0.89] / [0.91] |
-| warships | 47.00-50.28 | Two great powers. Warships. Soldiers. | Two great powers. Warships. Soldiers. | Two great powers. Warships. Soldiers. | IDENTICAL | [0.93] / [0.93] / [0.93] |
-| soldiers | 47.43-51.36 | to great powers, warships, soldiers, a whole war. | Two great powers. Warships. Soldiers. A whole war. | two great powers. Warships. Soldiers. A whole war. | IDENTICAL | [0.99] / [0.96] / [0.96] |
-| whole | 48.43-53.28 | Warships, soldiers, a whole war, and the only casualty was the pig. | Warships, soldiers, a whole war, and the only casualty was the pig. | warships, soldiers, a whole war, and the only casualty was the pick. | word OK, context differs | [1.0] / [1.0] / [1.0] |
-| war | 48.51-53.28 | Warships, soldiers, a whole war, and the only casualty was the pig. | Warships, soldiers, a whole war, and the only casualty was the pig. | warships, soldiers, a whole war, and the only casualty was the pick. | word OK, context differs | [1.0] / [1.0] / [1.0] |
-| casualty | 50.28-53.28 | A whole war, and the only casualty was the pig. | A whole war, and the only casualty was the pig. | A whole war, and the only casualty was the pick. | word OK, context differs | [0.98] / [0.99] / [0.98] |
-| pig | 50.48-53.98 | a whole war, and the only casualty was the pig. | a whole war, and the only casualty was the pig. | a whole war, and the only casualty was the pick. | KEY WORD MISSING | [0.88] / [0.9] / [] |
+| 1835 | 0.00-2.12 | in 1 ,835. | in 1 ,835. | in 1 ,835. | IDENTICAL | [] / [] / [] |
+| newspaper | 2.12-5.65 | A New York newspaper announced that life had been found on the moon. | A New York newspaper announced that life had been found on the moon. | A New York newspaper announced that life had been found on the moon. | IDENTICAL | [0.99] / [0.98] / [0.99] |
+| moon | 2.88-7.04 | newspaper announced that life had been found on the moon, including bat people. | newspaper announced that life had been found on the moon, including bat people. | newspaper announced that life had been found on the moon, including bat people. | IDENTICAL | [0.8] / [0.8] / [0.85] |
+| bat | 3.91-7.30 | that life had been found on the moon, including bat people. | that life had been found on the moon, including bat people. | that life had been found on the moon, including bat people. | IDENTICAL | [0.51] / [0.47] / [0.58] |
+| sun | 7.04-10.31 | The paper was the sun. It ran six articles. | The paper was the sun. It ran six articles. | The paper was the sun. It ran six articles. | IDENTICAL | [0.71] / [0.68] / [0.67] |
+| six | 7.04-11.83 | The paper was the sun. It ran six articles, starting on August 25th. | The paper was The Sun. It ran six articles, starting on August 25th. | The paper was The Sun. It ran six articles, starting on August 25th. | IDENTICAL | [0.86] / [0.79] / [0.79] |
+| august | 8.73-11.89 | It ran six articles, starting on August 25th. | It ran six articles, starting on August 25th. | It ran six articles, starting on August 25th. | IDENTICAL | [0.93] / [0.94] / [0.94] |
+| herschel | 11.83-15.27 | They said the famous astronomer, Sir John Herschel, had built | They said the famous astronomer, Sir John Herschel, had built | They said the famous astronomer, Sir John Herschel, had built | IDENTICAL | [0.93] / [0.93] / [0.92] |
+| unicorns | 17.40-21.50 | And through it, he had seen unicorns and winged humans called man bats. | And through it, he had seen unicorns and winged humans called man -bats. | And through it, he had seen unicorns and winged humans called man bats. | IDENTICAL | [0.99] / [0.99] / [0.99] |
+| man | 19.45-21.81 | and winged humans called man bats. | and winged humans called man bats. | and winged humans called man bats. | IDENTICAL | [0.73] / [0.75] / [0.74] |
+| bats | 19.45-23.00 | winged humans called man bats. Every word was made up | and winged humans called man -bats. Every word was made up | and winged humans called man bats. Every word was made up | IDENTICAL | [0.71] / [0.58] / [0.54] |
+| sun | 21.50-25.64 | Every word was made up by a son writer named Richard Adams Locke. | Every word was made up by a Sunrider named Richard Adams Locke. | Every word was made up by a Sunrider named Richard Adams Locke. | IDENTICAL | [] / [] / [] |
+| locke | 23.00-27.05 | by a son writer named Richard Adams Locke, but the readers loved it. | by a son writer named Richard Adams Locke, but the readers loved it. | by a son writer named Richard Adams Locke, but the readers loved it. | IDENTICAL | [0.75] / [0.76] / [0.81] |
+| luckily | 27.05-30.71 | and many of them believed it. Luckily, the newspaper sales climbed. | and many of them believed it. Luckily, the newspaper sales climbed. | and many of them believed it. Luckily, the newspaper sales climbed. | IDENTICAL | [0.99] / [0.99] / [0.99] |
+| sails | 28.55-30.92 | Luckily, the newspaper's sails climbed. | Luckily, the newspaper sales climbed. | Luckily, the newspaper sales climbed. | IDENTICAL | [0.5] / [] / [] |
+| unluckily | 28.63-33.59 | Luckily, the newspaper sales climbed. Unluckily for Herschel, he had never seen any of it. | Luckily, the newspaper sales climbed. Unluckily for Herschel, he had never seen any of it. | Luckily, the newspaper sales climbed. Unluckily for Herschel, he had never seen any of it. | IDENTICAL | [0.98] / [0.98] / [0.98] |
+| herschel | 30.71-33.59 | Unluckily for Herschel, he had never seen any of it. | Unluckily for Herschel, he had never seen any of it. | Unluckily for Herschel, he had never seen any of it. | IDENTICAL | [0.94] / [0.94] / [0.93] |
+| 1835 | 43.81-47.38 | In 1 ,835, people believed in bat - | In 1 ,835, people believed in bat - | In 1835, people believed in bat - | word OK, context differs | [] / [] / [0.92] |
+| bat | 46.19-48.37 | people believed in bat people on the moon. | people believed in bat people on the moon. | people believed in bat people on the moon. | IDENTICAL | [0.39] / [0.29] / [0.3] |
+| moon | 46.39-50.02 | People believed in bat people on the moon because the newspaper said so. | People believed in bat people on the moon because the newspaper said so. | People believed in bat people on the moon because the newspaper said so. | IDENTICAL | [0.91] / [0.9] / [0.95] |
+| newspaper | 47.38-50.06 | people on the moon, because the newspaper said so. | people on the moon, because the newspaper said so. | people on the moon, because the newspaper said so. | IDENTICAL | [0.98] / [0.98] / [0.95] |

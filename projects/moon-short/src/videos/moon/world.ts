@@ -1,6 +1,6 @@
-// The whole film as one three.js scene graph (owner: world, with lights.ts): sky dome, clouds, the light rig, the three
-// sets (build.ts, one visible at a time, switched per shot and at in-shot cuts by story.ts setOf; their ticks pose the
-// 1904 cars, the finish tapes, the well bucket, the sign arrow, the hay wagon), the cast cards (people: tall cards; dogs
+// The whole film as one three.js scene graph (owner: world, with lights.ts): sky dome, clouds, the light rig, the eight
+// sets (build.ts, one visible at a time, switched per shot by story.ts setOf; their ticks pose the printing press, the
+// growing stack, the rising Moon, the stars), the cast cards (people: tall cards; dogs
 // + items: square cards), the effect cards and the practical lights. update(id, f, camera, scene) poses everything for shot `id` at frame f (a
 // pure function of id + f) and returns the camera's look point.
 import * as THREE from "three";
@@ -9,7 +9,7 @@ import * as PAINT from "./paint";
 import { buildSets, SET_META, CLOCK } from "./sets";
 import type { SetRig } from "./build";
 import * as B from "./sets";
-import { LIGHTS, LOOK, LightPreset, LightName, lightOf, SHOT_SUN, SHOT_SUN_FROM, SHOT_SUN_DIR, SHOT_SKY, SHOT_HAZE, CUR } from "./lights";
+import { LIGHTS, LOOK, LightPreset, LightName, lightOf, SHOT_SUN, SHOT_SUN_FROM, SHOT_SUN_DIR, SHOT_SKY, SHOT_HAZE, SHOT_NOCLOUD, CUR } from "./lights";
 import { TONE, CHAR, HAZE, untone, LFB, hazeShader } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx } from "./cast";
@@ -299,14 +299,14 @@ export class World {
       const u = k + 1 < st.length ? THREE.MathUtils.smoothstep(elR, st[k], st[k + 1]) : 0;
       return untone(new THREE.Color(SK.c[k]).lerp(new THREE.Color(SK.c[Math.min(k + 1, 4)]), u), out);
     };
-    const heroSky = outdoors && HERO_CLOUD_SHOTS.has(id);
+    const heroSky = outdoors && HERO_CLOUD_SHOTS.has(id), noCl = !!meta.noClouds || SHOT_NOCLOUD.has(id);
     cam.getWorldDirection(this.v); const hx = this.v.x, hz = this.v.z, hn = Math.hypot(hx, hz) || 1;
     for (let i = 0; i < this.clouds.length; i++) {
       const m = this.clouds[i], mat = m.material as THREE.ShaderMaterial;
-      m.visible = outdoors;
+      m.visible = outdoors && !noCl;
       const hk2 = m.userData.hero as number | undefined;
       if (hk2 !== undefined) {
-        m.visible = outdoors && heroSky;
+        m.visible = outdoors && heroSky && !noCl;
         const [da, de, w, asp] = HERO_CLOUDS[hk2], c2 = Math.cos(da), s2 = Math.sin(da), d = 700;
         const fx2 = (hx * c2 - hz * s2) / hn, fz2 = (hz * c2 + hx * s2) / hn;
         m.position.set(cam.position.x + fx2 * d, d * Math.tan(de), cam.position.z + fz2 * d); m.scale.set(w, w / asp, 1);
@@ -345,7 +345,7 @@ export class World {
       if (p.billboard) { a.mesh.quaternion.copy(cam.quaternion); a.mesh.rotateZ(p.roll ?? 0); }
       else a.mesh.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);
       a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2, sc2);
-      a.mesh.castShadow = L.actorShadow && !(id === 11 && f >= 1633);
+      a.mesh.castShadow = L.actorShadow;
       used.push(a);
     }
     for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;

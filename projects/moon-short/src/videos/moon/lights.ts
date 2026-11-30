@@ -90,10 +90,20 @@ export const SHOT_SUN_FROM: Record<number, [number, { az: number; el: number }]>
 export const SHOT_SUN_DIR: Record<number, [number, number, number]> = {};
 /** per-segment sky stops overriding LOOK[light].sky: the winter sky (segment 27) is a paler, cooler blue */
 export const SHOT_SKY: Record<number, { c: string[]; e: number[] }> = {
-  27: { c: ["#e6eef4", "#cfdeee", "#9cbde6", "#6c9ee0", "#4a84d4"], e: [0, 3, 9, 18, 40] },
-  26: { c: ["#fbe4b8", "#d6e2ee", "#8cb4e2", "#528edc", "#3474d2"], e: [0, 3, 9, 18, 40] },
+  // the starry night of the ending: deep navy to indigo, a faint blue glow at the horizon
+  26: { c: ["#3a4a9a", "#2a3888", "#1f2c78", "#162060", "#0e1648"], e: [0, 5, 14, 28, 55] },
+  27: { c: ["#3a4a9a", "#2a3888", "#1f2c78", "#162060", "#0e1648"], e: [0, 5, 14, 28, 55] },
+  // the eyepiece view: a bright fantasy sky, pink at the horizon to violet; the plain Moon under a black sky
+  10: { c: ["#ffd0ea", "#f0a8e4", "#b484ee", "#7a56dc", "#4a34b0"], e: [0, 5, 14, 28, 55] },
+  11: { c: ["#ffd0ea", "#f0a8e4", "#b484ee", "#7a56dc", "#4a34b0"], e: [0, 5, 14, 28, 55] },
+  18: { c: ["#34344a", "#26263a", "#1a1a2c", "#101020", "#08080f"], e: [0, 5, 14, 28, 55] },
 };
-export const SHOT_HAZE: Record<number, Haze> = {};
+/** segments whose sky is starry: the painted clouds are hidden */
+export const SHOT_NOCLOUD = new Set<number>([26, 27]);
+export const SHOT_HAZE: Record<number, Haze> = {
+  2: H("#ffc890", 80, 600, 80, 0.2), 26: H("#2a3888", 80, 600, 80, 0), 27: H("#2a3888", 80, 600, 80, 0),
+  10: H("#f4c8f0", 40, 200, 60, 0.3), 11: H("#f4c8f0", 40, 200, 60, 0.3), 18: H("#34344a", 40, 300, 60, 0),
+};
 /** the shot world.ts posed last (read by grade.ts gradeFor, which is called right after world.update for the same layer) */
 export const CUR = { id: 0 };
 export const lightOf = (id: number): LightName => SHOT_LIGHT[id] ?? SHOTS[id - 1].light;

@@ -1,9 +1,9 @@
-# Final mix of "The Pig War": voice (gain only) + original score (ducked under speech, per-section level
+# Final mix of "The Great Moon Hoax": voice (gain only) + original score (ducked under speech, per-section level
 # automation relative to the voice) + synthesized SFX stem (lightly ducked under speech). Keying = words.json spans,
 # widened by the voice's own measured activity (analysis only: the voice itself is never processed beyond gain).
 # Master gain to -14 LUFS integrated; own 4x-oversampled look-ahead limiter for <= -1 dBTP;
-# exactly 55.000 s = 2,640,000 samples / 48 kHz / stereo / 24-bit.
-# Writes public/pig/mix.wav + voice/mix_final.wav (same file), audio/out/stem_*.wav, audio/cues.md.
+# exactly 51.000 s = 2,448,000 samples / 48 kHz / stereo / 24-bit.
+# Writes public/moon/mix.wav + voice/mix_final.wav (same file), audio/out/stem_*.wav, audio/cues.md.
 # One command:  python3 audio/mix.py      (music cached in audio/out/_cache/; --fresh re-renders everything)
 import os
 import sys
@@ -20,23 +20,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "out")
 CACHE = os.path.join(OUT, "_cache")
-N = ns(T.DUR)                    # 2,640,000 samples = 55.000 s
+N = ns(T.DUR)                    # 2,448,000 samples = 51.000 s
 TARGET_LUFS = -14.0
 CEIL_DBTP = -1.3                 # limiter ceiling (spec: true peak <= -1.0 dBTP)
 DUCK_DB = -3.0                   # gentle music dip while the voice speaks (slow attack / release, no pumping)
 SFX_DUCK_DB = -3.0               # SFX dip while the voice speaks
 MUSIC_UNDER = -18.0              # music vs voice, LU, over the spoken parts of each section (after the duck)
-GAP_BLOOM_DB = 5.5               # extra lift in narration gaps >= GAP_MIN s (with the duck release: ~ -11 LU under the voice)
+GAP_BLOOM_DB = 8.0               # extra lift in narration gaps >= GAP_MIN s (with the duck release: ~ -11 LU under the voice)
 GAP_MIN = 0.55
 
 # per-section offsets (dB) on top of MUSIC_UNDER
-SEC_OFFSET = {"bang": -6.0}
+SEC_OFFSET = {}
 # rides on the music only (start, end, dB)
-RIDES = [(16.05, 16.40, -9.0),    # the quiet 'The' after the BANG: the returning groove stays out of its way
-         (6.85, 7.50, -5.0),      # 'San Juan' (already shaky in the TTS)
-         (9.30, 10.30, -4.0), (11.45, 11.90, -3.0), (23.25, 23.80, -3.0), (26.90, 27.20, -6.0), (29.80, 29.95, -6.0),
-         (30.05, 30.35, -3.0), (34.66, 34.98, -6.0), (35.20, 35.62, -5.0), (36.85, 37.30, -3.0), (46.20, 46.55, -3.0),
-         (47.45, 47.62, -3.0), (52.70, 52.95, -6.0), (53.0, 53.2, -6.0)]
+RIDES = [(4.0, 4.75, -5.0),      # the moon-rise vibes under 'had been'
+         (17.60, 17.95, -4.0),   # 'And'
+         (18.60, 19.50, -6.0),   # the unicorn's celesta rainbow under 'unicorns'
+         (22.0, 22.5, -4.0), (23.2, 23.85, -5.0), (24.1, 24.45, -3.0), (24.8, 25.55, -6.0),
+         (26.7, 26.95, -4.0), (28.2, 28.6, -4.0), (33.2, 33.62, -6.0), (35.0, 35.4, -4.0),
+         (38.4, 38.7, -4.0), (39.05, 39.45, -4.0), (42.2, 42.5, -4.0), (47.2, 47.7, -3.0)]
 # rides on the SFX only (start, end, dB)
 SFX_RIDES = []
 SFX_RIDE_RAMP = 0.06
@@ -293,9 +294,8 @@ def word_margins(gv, gm, gs):
     return rows
 
 
-KEY_WORDS = ["States", "Britain", "nearly", "war", "pig", "Island", "claimed", "Cutlar", "potato", "shot", "Company", "soldiers",
-             "warships", "Marines", "single", "Luckily", "casualty", "Unluckily", "nobody", "decided", "owned", "years", "emperor",
-             "settle", "1872", "whole", "fired", "island"]
+KEY_WORDS = ["1835", "1835,", "Sun", "Sun.", "six", "August", "Herschel", "Herschel,", "unicorns", "man", "-bats", "Locke", "Locke.", "Luckily",
+             "Luckily,", "Unluckily", "sails", "sales", "bat", "moon", "moon,", "newspaper", "newspaper's", "25th", "25th.", "Richard", "believed", "funny", "invented", "online", "true,", "so", "so."]
 
 
 # ================================================================ main
@@ -353,7 +353,7 @@ def main():
     # stems carry the master gain AND the limiter's gain curve (+ the end fade), so voice + music + sfx = mix exactly
     endf = fades(np.ones((1, N)), 0.002, 0.03)[0]
     gv, gm, gs = (x_ * dbg(G) * (g3 * endf)[None, :] for x_ in (v, m, s_st))
-    mix_path = os.path.join(ROOT, "public", "pig", "mix.wav")
+    mix_path = os.path.join(ROOT, "public", "moon", "mix.wav")
     os.makedirs(os.path.dirname(mix_path), exist_ok=True)
     write_wav(mix_path, y)
     shutil.copyfile(mix_path, os.path.join(ROOT, "voice", "mix_final.wav"))
@@ -381,7 +381,7 @@ def main():
     lg |= tc_ >= spans[-1][1] + 0.2
     gap_under = float(lufs(gv) - np.median(Mm_[lg]))
     sp_ = np.array([r[7] for r in rows if np.isfinite(r[7])])
-    music_cuts = [T.fr(T.FLASH), 15.26, 15.88, 27.38, 42.66, 43.30, 50.50, 51.60, T.fr(1610)]
+    music_cuts = [T.fr(T.FLASH), 12.12, 32.42, 38.10, 39.80, 42.64, 49.93]
     n_chk, bad = click_check(y, gs, gm, [(e[0], e[1], e[2], e[3] * dbg(G)) for e in events], music_cuts)
     clip = int((np.abs(y) >= 0.9999).sum())
     mrows = word_margins(gv, gm, gs)
@@ -410,13 +410,12 @@ def write_cues(C, b, st_, rows, eb, spans, v):
     vI = st_["voice_I"]
     L = []
     w = L.append
-    w("# The Pig War - soundtrack cue sheet")
+    w("# The Great Moon Hoax - soundtrack cue sheet")
     w("")
     w("All sound is original and synthesized in numpy/scipy: instruments in `instruments.py` (guitar pluck, Rhodes, upright bass, "
       "brushes, shaker, soft kick, vibes, celesta, pizzicato, fife, snare, timpani, brass from the shared kit; a muted trumpet and ukulele in `music.py`), "
-      "SFX in `sfx_pig.py` (pig oink / squeal / snuffle / chewing / hooves, flags, cannon wheels, the friendly musket pop + smoke puff, kettle "
-      "steam whistle, stomps, rowboat, funnel chuffs, ship horn + bell, fuse, tumbleweed, bugle, drum roll, halo ting, calendar leaves, "
-      "card shuffle, monocle plink, stamp thud, war swirl, fanfare) with helpers from `sfx_gen.py` / `sfx_emu.py` / `sfx_bat.py` / `sfx_whale.py`; "
+      "SFX in `sfx_moon.py` (press roll, paper flaps / stacks, bell, telescope hoist ratchet + creaks, crowd gasp, laughs, coin clinks, phone scroll blips, "
+      "eyepiece swell, unicorn munch, man-bat flocks and wheee) with helpers from `sfx_pig.py` / `sfx_gen.py` / `sfx_emu.py` / `sfx_bat.py` / `sfx_whale.py`; "
       "placed by `music.py` / `sfx.py` from `timeline.py` (frames from SHOTS.md), mixed by `mix.py`.")
     w("Voice = `voice/voice.wav`, gain only (no EQ, no compression, no pitch, no time change). Rebuild everything + verify: "
       "`bash audio/build.sh` (mix only: `python3 audio/mix.py --fresh`).")
@@ -424,7 +423,7 @@ def write_cues(C, b, st_, rows, eb, spans, v):
     w("## Files")
     w("| file | content |")
     w("|---|---|")
-    w(f"| `public/pig/mix.wav` = `voice/mix_final.wav` | final mix, 48 kHz, stereo, 24-bit, {st_['samples']:,} samples = {st_['samples'] / SR:.3f} s |")
+    w(f"| `public/moon/mix.wav` = `voice/mix_final.wav` | final mix, 48 kHz, stereo, 24-bit, {st_['samples']:,} samples = {st_['samples'] / SR:.3f} s |")
     w("| `audio/out/stem_voice.wav` / `stem_music.wav` / `stem_sfx.wav` | stems at mix gain, after the master limiter's gain curve: voice + music + sfx = mix.wav |")
     w("| `audio/check.py` | verification: whisper transcription of voice.wav vs the mix (faster-whisper small.en), sample count |")
     w("")
@@ -472,12 +471,12 @@ def write_cues(C, b, st_, rows, eb, spans, v):
     w("Narration gaps (measured on voice.wav), where the louder hits and the music blooms go: " +
       ", ".join(f"{spans[i][1]:.2f}-{spans[i + 1][0]:.2f}" for i in range(len(spans) - 1)) + ".")
     w("")
-    w(f"## Music map (chill acoustic bed with a light military-farce wink, {music.BPM:.0f} bpm, swung eighths, D major)")
-    w("Fingerpicked nylon guitar, warm Rhodes, round upright bass, brushes + shaker + soft kick, vibes sparkles, with a farce wink: "
-      "a very soft muted snare 'tattoo', a muted-trumpet call and a little fife. Themes: a tongue-in-cheek HEROIC theme (A D F#-- E D E F#) "
-      "for the standoff that loses its nerve at the foot stamp, a slow gently comic B-minor FUNERAL tread that turns major on the "
-      "ghost's thumbs-up, and the heroic theme made sincere over a Dmaj9 resolve with a celesta 'ting' on the wink. All composed here "
-      "(no existing melodies; no anthems, no famous marches).")
+    w(f"## Music map (chill 1830s parlour waltz meets moonlight, {music.BPM:.0f} bpm in 3/4, G major with a lydian shimmer)")
+    w("Fingerpicked nylon guitar, warm Rhodes, round upright bass, brushes + a soft kick, a music box and celesta for the lunar sparkle, "
+      "vibes glints, pizzicato for the cheeky bits and one muted-trumpet 'wah' on the punchline. Themes: the MOON theme (B D G-- F# E D) on the "
+      "music box in the eyepiece view and the 1835 street, a rising-shimmer figure for each Moon reveal, a sly pizz walk for the scribbling "
+      "writer, a sheepish minor turn for the confession, and a warm Gmaj9 resolve with a celesta 'ting' on the final wink. All composed here "
+      "(no existing melodies).")
     w("")
     w("| time s | frame | music |")
     w("|---|---|---|")

@@ -2,7 +2,7 @@
 # Resumable chunked render for shots that keep getting interrupted: 40-frame chunks -> out/moon/chunks/, then joined into out/moon/final/shot_XX.mp4
 cd "$(dirname "$0")/.."
 export REMOTION_TMP=$PWD/.rtmp TMPDIR=$PWD/.rtmp
-R=(0 147 310 475 590 770 866 1030 1210 1410 1650)
+R=(0 227 365 530 660 776 874 1017 1085 1198 1530)
 mkdir -p out/moon/chunks out/moon/final
 for s in "$@"; do
   o=out/moon/final/shot_$(printf %02d $s).mp4; [ -f "$o" ] && continue

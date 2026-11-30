@@ -41,7 +41,7 @@ export type Outfit = {
   chain?: string; singlet?: boolean; shorts?: string; bib?: string; waistcoat?: string; longDress?: boolean; stripe?: string;
   /** pig war: beard style (full / mutton chops / goatee; colour = beard), a monocle, a chest of medals, a diagonal grand sash colour,
    *  denim overalls colour (bib + straps), hat plume colour */
-  beardStyle?: "full" | "chops" | "goatee"; monocle?: boolean; medals?: boolean; bigSash?: string; overall?: string; plume?: string;
+  quill?: boolean; beardStyle?: "full" | "chops" | "goatee"; monocle?: boolean; medals?: boolean; bigSash?: string; overall?: string; plume?: string;
 };
 /** the outfit being drawn (faceFront / hats read it) */
 let CURO: Outfit | null = null;
@@ -564,7 +564,7 @@ const hatBehind = (p: Pen, o: Outfit, hd: Head, light: number, thick: number, ow
 const hairOn = (p: Pen, o: Outfit, hd: Head, light: number, thick: number, ow: number) => {
   const style: HairStyle | null = o.hat === "hair" ? o.hairStyle ?? "bowl"
     : o.hat === "fedora" || o.hat === "garrison" || o.hat === "peaked" || o.hat === "cap" || o.hat === "hardhat" || o.hat === "bowler" || o.hat === "boater"
-      || o.hat === "goggles" || o.hat === "beret" || o.hat === "councilhat" || o.hat === "tallhat" || o.hat === "feltcap" || o.hat === "flatcap" || o.hat === "nightcap" || o.hat === "tophat" || o.hat === "straw" || o.hat === "plume" || o.hat === "pickel" ? (o.hair ? "crop" : null) : o.hat === "lady" ? "bunTop" : null;
+      || o.hat === "goggles" || o.hat === "beret" || o.hat === "councilhat" || o.hat === "tallhat" || o.hat === "feltcap" || o.hat === "flatcap" || o.hat === "nightcap" || o.hat === "tophat" || o.hat === "straw" || o.hat === "plume" || o.hat === "pickel" || o.hat === "eyeshade" ? (o.hair ? "crop" : null) : o.hat === "lady" ? "bunTop" : null;
   if (!style) return;
   const col = o.hair ?? "#3a2a20", pts = huShape(hd, HAIR[style](ct0(hd)), 3);
   filled(p, pts, col, light, hd.a, ow * 0.9, thick);
@@ -663,6 +663,14 @@ const hatOn = (p: Pen, o: Outfit, hd: Head, light: number, thick: number, seed: 
     p.stroke([hu(hd, -0.5, yb - 0.4), hu(hd, 0.1, yb - 0.3), hu(hd, 0.7, yb - 0.2)], 1.4 * u, mul(c, [0.6, 0.6, 0.66]));
     const pk = hatShape(hd, [[0.5, yb - 0.02, 1], [1.5, yb + 0.0, 1], [1.44, yb + 0.14], [0.8, yb + 0.2], [0.5, yb + 0.1]], tilt, 2);
     p.poly(pk, mul(c, [0.72, 0.72, 0.76]), 2.4 * u);
+  } else if (o.hat === "eyeshade") {
+    // a green celluloid eyeshade: a band round the forehead with a stiff visor over the brow, a quill behind the ear
+    const c = o.cap ?? "#3f9a5a", tilt = rad(3);
+    const band = hatShape(hd, [[-1.12, -0.74, 1], [0, -0.82], [1.12, -0.74, 1], [1.14, -0.5, 1], [0, -0.58], [-1.12, -0.5, 1]], tilt, 2);
+    filled(p, band, c, light, hd.a, ow, thick);
+    const vis = hatShape(hd, [[0.3, -0.7, 1], [1.5, -0.56, 1], [1.46, -0.3], [0.9, -0.26], [0.3, -0.42]], tilt, 2);
+    p.poly(vis, "rgba(70,170,100,0.82)", 2.4 * u);
+    p.stroke([hu(hd, 0.5, -0.52), hu(hd, 1.3, -0.4)], 1.4 * u, "rgba(255,255,255,0.5)");
   } else if (o.hat === "nightcap") {
     // nightcap: a long floppy cone flopping back with a pom-pom
     const c = o.cap ?? "#f4f0ea", yb = ct + 0.5;
@@ -803,7 +811,7 @@ export type Arms = [P2[], P2[]];
 export type Prop = null | "hoe" | "stamp" | "bugle" | "musketAim" | "icecream" | "shako" | ["hammer", number] | "stick" | "pen" | "bucket" | "folder" | "clipboard" | "shovel" | "mic" | "filmcam" | "basket"
   | "poison" | "flask" | "eggcup" | "egg" | "apple" | "appleRot" | "pistol" | "parasol" | "boaterHand"
   | "blueprint" | "gavel" | "whistle" | "flagPole" | "magnifier" | "bell" | "spoon" | "trunk" | "coin" | "thermo" | "bag" | "candle" | "bar" | "tray" | "keyfob" | "watch" | "chart" | "broom"
-  | "fiddle" | "bagpipe" | "drum" | "cornett" | "purse" | "pointer" | "book" | "crowbar" | "plank" | "loaf" | "uroscope" | "scroll" | "hammer2";
+  | "fiddle" | "bagpipe" | "drum" | "cornett" | "purse" | "pointer" | "book" | "crowbar" | "plank" | "loaf" | "uroscope" | "scroll" | "hammer2" | "paper" | "cup" | "phone" | "eyepiece";
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.7 },
@@ -951,6 +959,8 @@ const drawHead = (p: Pen, o: Outfit, hd: Head, light: number, thick: number, see
     hatOn(p, o, hd, light, thick, seed, side);
     g.restore();
   } else hatOn(p, o, hd, light, thick, seed, side);
+  if (o.quill) { const u = hd.W / 100, [qx, qy] = hu(hd, -0.7, -0.2), [tx, ty] = hu(hd, -1.3, -1.5), [ax, ay] = hu(hd, -1.7, -2.1), [bx, by] = hu(hd, -0.95, -1.9);
+    p.band([[qx, qy], [tx, ty]], "#f6f0e0", 5 * u, 1.4 * u, "round"); p.poly([[tx, ty], [ax, ay], [bx, by]], "#f6f0e0", 2 * u); }
   face();
 };
 
@@ -1414,6 +1424,24 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (prop === "uroscope") { // a round glass flask of golden liquid on a stick
       p.band([[hx, hy + 30 * u], [hx + f * 6 * u, hy - 34 * u]], "#8a5a34", 4 * u, 1.2 * u, "round");
       p.ell(hx + f * 6 * u, hy - 56 * u, 20 * u, 22 * u, "#f2d870", 2.6 * u); p.ell(hx + f * 6 * u, hy - 76 * u, 7 * u, 8 * u, "#dff2f4", 2.2 * u); p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "paper") { // a newspaper held open: cream sheet, a sun-pictogram masthead, squiggle columns
+      const x0 = hx - 54 * u, x1 = hx + 54 * u, y0 = hy - 104 * u, y1 = hy + 22 * u;
+      p.poly(rrect(x0, y0, x1, y1, 3 * u), "#f7f1de", 2.8 * u);
+      p.stroke([[hx, y0 + 4 * u], [hx, y1 - 4 * u]], 1.4 * u, "#b8ae92");
+      p.ell(hx, y0 + 16 * u, 8 * u, 8 * u, "#ffb82e", 1.8 * u);
+      for (const sd of [-1, 1]) for (let k = 0; k < 5; k++) p.stroke([[hx + sd * 6 * u, y0 + (34 + 14 * k) * u], [hx + sd * 20 * u, y0 + (38 + 14 * k) * u], [hx + sd * 34 * u, y0 + (33 + 14 * k) * u], [hx + sd * 46 * u, y0 + (38 + 14 * k) * u]], 2 * u, "#8a8272");
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "cup") { // a teacup on a saucer
+      p.ell(hx, hy + 18 * u, 26 * u, 6 * u, "#f4eee0", 2 * u);
+      p.poly([[hx - 17 * u, hy - 8 * u], [hx + 17 * u, hy - 8 * u], [hx + 12 * u, hy + 16 * u], [hx - 12 * u, hy + 16 * u]], "#f8f4ea", 2.4 * u);
+      p.arc(hx + 20 * u, hy + 2 * u, 8 * u, 8 * u, -80, 80, 2.6 * u);
+      p.ell(hx, hy - 8 * u, 17 * u, 4 * u, "#b8743a", 1.6 * u);
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "phone") { // a modern phone held up: dark slab, a glowing screen with little pictogram rows
+      p.poly(rrect(hx - 15 * u, hy - 52 * u, hx + 15 * u, hy + 8 * u, 4 * u), "#262630", 2.4 * u);
+      p.poly(rrect(hx - 12 * u, hy - 47 * u, hx + 12 * u, hy + 2 * u, 2 * u), "#dff0ff", 0);
+      for (let k = 0; k < 3; k++) { p.dot(hx - 7 * u, hy - 40 * u + k * 14 * u, 2.6 * u, ["#e8764a", "#58b868", "#9a68d8"][k]); p.stroke([[hx - 2 * u, hy - 40 * u + k * 14 * u], [hx + 8 * u, hy - 40 * u + k * 14 * u]], 1.6 * u, "#8a90a0"); }
+      p.dot(hx, hy, 5.5 * u);
     } else if (prop === "scroll") { // a rolled paper
       p.band([[hx - f * 10 * u, hy + 10 * u], [hx + f * 50 * u, hy - 44 * u]], "#f6ecd0", 14 * u, 2 * u, "round"); p.dot(hx + f * 50 * u, hy - 44 * u, 7 * u, "#e8d8a8"); p.dot(hx, hy, 5.5 * u);
     } else if (prop === "hammer2") { // a carpenter's mallet
@@ -1462,7 +1490,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   // ---- head: rotates with the body, plus its own tilt about the chin ----
   const Ah = A + headTilt, [cpx, cpy] = rotAbout([300, chin], rad(A), [300, hipY]);
   p.rot = Ah ? [rad(Ah), 300, chin, cpx - 300, cpy - chin] : null;
-  const brim = o.hat === "peaked" || o.hat === "shako" || o.hat === "shako_tall" || o.hat === "fedora" || o.hat === "hardhat" || o.hat === "bowler" || o.hat === "boater" || o.hat === "goggles" || o.hat === "lady" || o.hat === "flatcap" || o.hat === "straw" || o.hat === "plume" || o.hat === "pickel";
+  const brim = o.hat === "peaked" || o.hat === "shako" || o.hat === "shako_tall" || o.hat === "fedora" || o.hat === "hardhat" || o.hat === "bowler" || o.hat === "boater" || o.hat === "goggles" || o.hat === "lady" || o.hat === "flatcap" || o.hat === "straw" || o.hat === "plume" || o.hat === "pickel" || o.hat === "eyeshade";
   HAT.lift = opts.hatLift ?? 0; HAT.tilt = opts.hatTilt ?? 0;
   drawHead(p, o, hd, light, thick, seed, false, () => {
     faceFront(p, hd.cx, hd.wy, W, expr, f, look, lid, brim, skin, o.moustache, o.build === "stout", opts.gaze ?? 0, !!o.glasses, !!o.soot);

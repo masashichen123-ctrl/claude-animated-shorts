@@ -15,7 +15,7 @@ process.env.REMOTION_TMP = tmp; process.env.TMPDIR = tmp;
 const [prefix = "out/moon/s_", framesArg = "shots", scaleArg = "0.5", comp = "MoonShort"] = process.argv.slice(2);
 const scale = Number(scaleArg);
 // mid-frame of each shot (story.ts SHOTS / SHOTS.md)
-const SHOT_RANGES = [[0, 147], [147, 310], [310, 475], [475, 590], [590, 770], [770, 866], [866, 1030], [1030, 1210], [1210, 1410], [1410, 1650]];
+const SHOT_RANGES = [[0, 227], [227, 365], [365, 530], [530, 660], [660, 776], [776, 874], [874, 1017], [1017, 1085], [1085, 1198], [1198, 1530]];
 const frames = framesArg === "shots" ? SHOT_RANGES.map(([a, b]) => Math.floor((a + b) / 2)) : framesArg.split(",").map(Number);
 const inputProps = process.env.STILLS_PROPS ? JSON.parse(process.env.STILLS_PROPS) : { post: { dpr: scale } };
 const browserExecutable = process.env.STILLS_BROWSER ?? "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell";
