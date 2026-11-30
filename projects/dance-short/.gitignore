@@ -1,0 +1,7 @@
+node_modules
+.rtmp/
+out/
+*.wav
+public/dance/
+backup/
+__pycache__/
