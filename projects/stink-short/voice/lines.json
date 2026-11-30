@@ -1,0 +1,110 @@
+[
+ {
+  "line": 0,
+  "text": "In 1858, a smell forced the British Parliament to act.",
+  "s": 0.12,
+  "e": 4.351
+ },
+ {
+  "line": 1,
+  "text": "The smell came from the River Thames.",
+  "s": 4.901,
+  "e": 6.538
+ },
+ {
+  "line": 1,
+  "text": "Every toilet in London drained straight into it.",
+  "s": 6.758,
+  "e": 9.01
+ },
+ {
+  "line": 2,
+  "text": "Then came a heat wave, and the river started to cook.",
+  "s": 9.33,
+  "e": 11.938
+ },
+ {
+  "line": 3,
+  "text": "The Houses of Parliament stand right on the riverbank.",
+  "s": 12.258,
+  "e": 14.783
+ },
+ {
+  "line": 3,
+  "text": "So the smell moved in.",
+  "s": 15.003,
+  "e": 16.192
+ },
+ {
+  "line": 4,
+  "text": "The politicians soaked the curtains in chemicals, to block it.",
+  "s": 16.692,
+  "e": 19.75
+ },
+ {
+  "line": 4,
+  "text": "It did not help much.",
+  "s": 19.97,
+  "e": 21.106
+ },
+ {
+  "line": 5,
+  "text": "Benjamin Disraeli called the river a Stygian pool, reeking with intolerable horrors.",
+  "s": 21.426,
+  "e": 26.134
+ },
+ {
+  "line": 6,
+  "text": "Just five years earlier, cholera had killed fifteen thousand Londoners.",
+  "s": 26.454,
+  "e": 30.196
+ },
+ {
+  "line": 6,
+  "text": "Nobody rushed.",
+  "s": 30.416,
+  "e": 31.307
+ },
+ {
+  "line": 7,
+  "text": "But a smell in Parliament? Within weeks, a bill passed, with three million pounds to fix the river.",
+  "s": 31.627,
+  "e": 36.669
+ },
+ {
+  "line": 8,
+  "text": "Luckily, the government finally had the money.",
+  "s": 36.989,
+  "e": 39.047
+ },
+ {
+  "line": 8,
+  "text": "Unluckily, someone had to build a sewer under an entire city.",
+  "s": 39.267,
+  "e": 42.233
+ },
+ {
+  "line": 9,
+  "text": "That someone was an engineer named Joseph Bazalgette.",
+  "s": 42.683,
+  "e": 45.597
+ },
+ {
+  "line": 9,
+  "text": "His giant sewers caught the waste, and carried it away from the river, to the edge of London.",
+  "s": 45.817,
+  "e": 50.354
+ },
+ {
+  "line": 10,
+  "text": "Cholera could not make politicians act.",
+  "s": 50.854,
+  "e": 52.872
+ },
+ {
+  "line": 10,
+  "text": "A bad smell could.",
+  "s": 53.092,
+  "e": 54.11
+ }
+]

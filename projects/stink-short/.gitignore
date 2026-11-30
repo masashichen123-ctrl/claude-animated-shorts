@@ -1,0 +1,7 @@
+node_modules
+.rtmp/
+out/
+*.wav
+public/stink/
+backup/
+__pycache__/
