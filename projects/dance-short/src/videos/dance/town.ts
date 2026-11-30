@@ -306,7 +306,7 @@ export const buildStreet = (): SetRig => {
   for (let k = 0; k < 5; k++) bunting(b, [-4.4, 7.5 + 0.6 * (k % 2), 18 - k * 14], [4.4, 7.5 + 0.6 * ((k + 1) % 2), 18 - k * 14], 1.0, 70 + k, 12);
   b.build(rig.group, true);
   const dg = new THREE.Group(); gb.build(dg, false); rig.group.add(dg);
-  rig.tick = (t, id) => { dg.visible = id === 2 && t * 30 >= EV.DOOR2; };
+  rig.tick = (t, id) => { dg.visible = id === 2 && t * 30 >= 238; };
   return rig;
 };
 

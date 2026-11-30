@@ -189,7 +189,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
           // councillors (left)
           const c = councillor(k);
           const smileF = id === 5 && F >= EV.CUT5 - 1;
-          sit(out, cam, 80 + k, c, "cn" + k, [-1.95, 0.47, z], { expr: id === 5 ? (F < EV.CUT5 - 2 ? "grin" : F >= EV.GULP5 - 2 && k === 1 ? "gulp" : "smile_closed") : F >= EV.JIG4 - 2 ? "shock" : "stern", facing: 1, armR: id === 5 && F < EV.CUT5 - 2 ? "wave" : undefined, wave: q(0.5 + 0.5 * Math.sin(f * 0.6 + k), 4), look: 0.4, sweat: smileF && F >= EV.GULP5 - 4 && k === 1 ? sweatAt(F, k) : undefined, headTilt: 3 * Math.sin(f * 0.1 + k) }, t);
+          sit(out, cam, 80 + k, c, "cn" + k, [-1.95, 0.47, z], { expr: id === 5 ? (F < EV.CUT5 - 2 ? "grin" : F >= 788 && k === 1 ? "gulp" : "smile_closed") : F >= EV.JIG4 - 2 ? "shock" : "stern", facing: 1, armR: id === 5 && F < EV.CUT5 - 2 ? "wave" : undefined, wave: q(0.5 + 0.5 * Math.sin(f * 0.6 + k), 4), look: 0.4, sweat: smileF && F >= 786 && k === 1 ? sweatAt(F, k) : undefined, headTilt: 3 * Math.sin(f * 0.1 + k) }, t);
           // physicians (right)
           const jig = id === 4 && F >= EV.JIG4 - 2;
           if (jig) {
@@ -317,7 +317,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       for (let k = 0; k < 4; k++) { const mu = [FIDDLER, PIPER, DRUMMER, CORNETT][k]; if (F < EV.SLAP8 - 4) sit(out, cam, 10 + k, mu, ["fid", "pip", "drm", "cor"][k], [pp[0] - 1.5 + k * 1.6, pp[1], pp[2] - 0.8], { expr: "sick", facing: 1, headTilt: 6 }, t, 1.0); }
       // the red X on the drum (close-up)
       if (F >= EV.SLAP8 - 3 && F < EV.TEAR8 - 4) {
-        const x = clamp01((F - EV.SLAP8) / (EV.DRUMX8 - EV.SLAP8)), kk = q(x, 10);
+        const x = clamp01((F - 1176) / (EV.DRUMX8 - 1176)), kk = q(x, 10);
         S(180, DRUMMER, "drm", [0.2, 0, -2.4], { expr: F >= EV.DRUMX8 ? "shock" : "stern", facing: 0, prop: "drum", armR: "raise", look: 0.4 }, 1.0);
         fxc(out, `drumx${kk}`, 520, 520, (p) => drumXDraw(p, { x: kk }), [-0.1, 1.15, -0.7], 1.7, 1.7, {});
         if (F >= EV.DRUMX8 && F < EV.DRUMX8 + 14) fxc(out, "bx" + F % 14, 400, 400, (p) => fxBurst(p, (F - EV.DRUMX8) / 14, "#ffe27a", 10, 40, 200), [-0.1, 1.15, -0.6], 2.6, 2.6, { glow: 1.1 });
