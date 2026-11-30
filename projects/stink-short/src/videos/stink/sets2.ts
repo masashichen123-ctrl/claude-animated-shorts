@@ -5,11 +5,11 @@ import * as P from "./paint";
 import { ctex } from "./paint";
 import { Batch, M4, rbox, rb, col, texM, glow, lam, rod, cached, lathe, V, woodM, shiny, SetRig, unlit, uvFrom, plate, terrain, groundM } from "./build";
 import { SPOT, EV, glide } from "./story";
-import { brickM, plasterM, stoneM, slateM, ironM, CREAM, GOLD, wallX, gasLamp, clockTower, bargeGeo, room, chandelier, sackGeo, gothicGeo } from "./kit";
+import { riverTex, brickM, plasterM, stoneM, slateM, ironM, CREAM, GOLD, wallX, gasLamp, clockTower, bargeGeo, room, chandelier, sackGeo, gothicGeo } from "./kit";
 export { buildXsection, buildOffice, buildSewer, buildPump, buildCountry } from "./sets3";
 
-const waterTex = (key: string, base: string, light: string, tile = 12) => {
-  const t = P.waterHD(key, base, light).clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; void tile;
+const waterTex = (key: string, kind: string, _light?: string) => {
+  const t = riverTex(kind === "clean" ? "clean" : "murk").clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping;
   const m = lam(key + "M", () => ({ map: t })); m.userData.inkId = 1200; return { m, t };
 };
 const plane = (w: number, h: number, tile: number) => { const g = new THREE.PlaneGeometry(w, h); const uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / tile, uv.getY(i) * h / tile); return g; };
@@ -65,8 +65,8 @@ export const buildCutaway = (): SetRig => {
   for (let x = -12; x < 16; x += 3.2) b.add(cached("dcollar", () => new THREE.CylinderGeometry(0.56, 0.56, 0.2, 12).rotateZ(Math.PI / 2)), shiny("#5a606c", 40), M4(x, -1.4, -2.2));
   b.add(cached("mouth", () => new THREE.CylinderGeometry(0.62, 0.62, 0.3, 14).rotateZ(Math.PI / 2)), shiny("#6a707c", 40), M4(17.0, -1.4, -2.2));
   // the quay + the river
-  rb(b, stoneM("#b7a98e"), 15.6, 16.6, -5, 0.9, -8, 6, 0.03, 3); rb(b, stoneM("#d8c8a0"), 15.4, 16.8, 0.9, 1.2, -8, 6, 0.03, 3);
-  const wt = waterTex("cutWater", "#6b7438", "214,222,140"); const water = new THREE.Mesh(plane(300, 120, 12).rotateX(-Math.PI / 2).translate(166, -3.0, -10), wt.m); water.userData.inkId = 1200; rig.group.add(water);
+  rb(b, texM("quayStone", () => P.stoneHD()), 15.6, 16.6, -5, 0.9, -8, 6, 0.03, 3); rb(b, stoneM("#d8c8a0"), 15.4, 16.8, 0.9, 1.2, -8, 6, 0.03, 3);
+  const wt = waterTex("cutWater", "murk"); const water = new THREE.Mesh(plane(300, 120, 12).rotateX(-Math.PI / 2).translate(166, -3.0, -10), wt.m); water.userData.inkId = 1200; rig.group.add(water);
   rb(b, soil, 16.6, 100, -8, -3.1, -8, 6, 0.0, 3);                                                                                // river bed (never seen, keeps the water edge)
   terrain(b, groundM("cutGround", () => P.cobbleHD()), -60, 15.4, 3, 40, 6, undefined, 8, 0.12);
   // the far bank: houses with chimneys, so the river has a skyline
@@ -97,8 +97,8 @@ export const buildCauldron = (): SetRig => {
   rb(b, stoneM("#dcb882"), POT[0] - 8, POT[0] - 0.5, 0.5, 2.3, POT[2] - 6.6, POT[2] - 5.4, 0.05, 2); b.add(plate([[-0.8, 0], [0.8, 0], [0, 0.8]], 7.5, 0.02).rotateY(Math.PI / 2), slateM("#4c607f"), M4(POT[0] - 4.25, 2.3, POT[2] - 6.0));
   clockTower(b, POT[0] + 1.6, POT[2] - 5.4, 0.5, 0.14);
   b.build(rig.group, true);
-  const wt = waterTex("cauldSoup", "#66742f", "208,218,130");
-  const soup = new THREE.Mesh(new THREE.CircleGeometry(R - 0.1, 40).rotateX(-Math.PI / 2), wt.m); soup.position.set(POT[0], 3.55, POT[2]); soup.userData.inkId = 1201; soup.receiveShadow = true;
+  const wt = waterTex("cauldSoup", "murk");
+  const soupM = new THREE.MeshBasicMaterial({ map: wt.t, color: new THREE.Color(1.05, 1.1, 0.85) }); const soup = new THREE.Mesh(new THREE.CircleGeometry(R - 0.1, 40).rotateX(-Math.PI / 2), soupM); soup.position.set(POT[0], 3.55, POT[2]); soup.userData.inkId = 1201; soup.receiveShadow = false;
   const uv = soup.geometry.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2.4, uv.getY(i) * 2.4);
   rig.group.add(soup);
   // little barges swirling in the soup
@@ -125,7 +125,7 @@ export const buildCauldron = (): SetRig => {
 export const buildWard = (): SetRig => {
   const b = new Batch(), sh = new Batch(), rig: SetRig = { name: "ward", group: new THREE.Group() }; rig.group.name = "ward";
   const X = 6, Z0 = -26, Z1 = 6, H = 7.5;
-  const wall = texM("wardWall", () => P.plasterHD("#e6e0c4")), floor = texM("wardFloor", () => P.planksHD());
+  const wall = texM("wardWall", () => P.plasterHD("#cfe3c4")), floor = texM("wardFloor", () => P.planksHD());
   sh.add(plane(2 * X, Z1 - Z0, 2).rotateX(-Math.PI / 2).translate(0, 0, (Z0 + Z1) / 2), floor);
   const fg = sh; void fg;
   // the floor uv: metres / 2
@@ -137,9 +137,9 @@ export const buildWard = (): SetRig => {
     b.add(new THREE.PlaneGeometry(2.0, 3.4), glow("#dfe8f0", 1.1), M4(s * (X + 0.1), 3.0, z, s < 0 ? Math.PI / 2 : -Math.PI / 2));
     rb(b, col(CREAM), x - (s > 0 ? 0.6 : 0), x + (s > 0 ? 0 : 0.6), 1.2, 1.35, z - 1.15, z + 1.15, 0.01); rb(b, col(CREAM), x - (s > 0 ? 0.4 : 0), x + (s > 0 ? 0 : 0.4), 4.7, 4.85, z - 1.15, z + 1.15, 0.01);
   }
-  rb(b, col("#9cc4a0"), -X, -X + 0.1, 0, 1.3, Z0, Z1, 0.01); rb(b, col("#9cc4a0"), X - 0.1, X, 0, 1.3, Z0, Z1, 0.01);                       // mint wainscot
+  rb(b, col("#6aa088"), -X, -X + 0.1, 0, 1.3, Z0, Z1, 0.01); rb(b, col("#6aa088"), X - 0.1, X, 0, 1.3, Z0, Z1, 0.01);                       // mint wainscot
   rb(b, wall, -X, X, 0, H, Z0 - 0.4, Z0, 0.02, 2);
-  rb(b, col("#9cc4a0"), -X, X, 0, 1.3, Z0, Z0 + 0.1, 0.01);
+  rb(b, col("#6aa088"), -X, X, 0, 1.3, Z0, Z0 + 0.1, 0.01);
   b.add(new THREE.PlaneGeometry(2 * X, Z1 - Z0).rotateX(Math.PI / 2).translate(0, H, (Z0 + Z1) / 2), texM("wardCeil", () => P.plasterHD("#f2ead2")));
   for (let z = Z0 + 3; z < Z1; z += 4) rb(b, woodM("#6a4226"), -X, X, H - 0.4, H, z, z + 0.3, 0.03, 2);
   // the end window (z = -26)

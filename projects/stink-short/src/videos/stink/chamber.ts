@@ -45,7 +45,7 @@ export const buildChamber = (): SetRig => {
   const T = SPOT.TABLE;
   rb(b2, shiny("#4a2e1a", 40), T[0] - 1.25, T[0] + 1.25, 0, 0.84, T[2] - 2.5, T[2] + 2.5, 0.04); rb(b2, col("#2f6a4a"), T[0] - 1.15, T[0] + 1.15, 0.84, 0.88, T[2] - 2.4, T[2] + 2.4, 0.02);
   for (const s of [-1, 1]) { const B = SPOT.BOX; rb(b2, shiny("#5a3a22", 50), s * B[0] - 0.4, s * B[0] + 0.4, 0.9, 1.25, B[2] - 0.26, B[2] + 0.26, 0.03); for (const dx of [-0.38, 0.38]) rb(b2, shiny(GOLD, 70), s * B[0] + dx - 0.03, s * B[0] + dx + 0.03, 0.9, 1.25, B[2] - 0.28, B[2] + 0.28, 0.01); rb(b2, shiny(GOLD, 70), s * B[0] - 0.4, s * B[0] + 0.4, 1.1, 1.14, B[2] - 0.28, B[2] + 0.28, 0.01); }
-  b2.add(rod(V3(T[0], 0.9, T[2] + 0.5), V3(T[0], 1.9, T[2] + 0.5), 0.045, 0.045, 6), shiny(GOLD, 80)); b2.add(cached("maceHead", () => new THREE.SphereGeometry(0.15, 10, 8)), shiny(GOLD, 80), M4(T[0], 1.98, T[2] + 0.5));
+  b2.add(rod(V3(T[0], 0.9, T[2] - 2.2), V3(T[0], 1.9, T[2] - 2.2), 0.045, 0.045, 6), shiny(GOLD, 80)); b2.add(cached("maceHead", () => new THREE.SphereGeometry(0.15, 10, 8)), shiny(GOLD, 80), M4(T[0], 1.98, T[2] - 2.2));
   for (const z of [-12.5, -4.5, 3.5]) chandelier(b2, 0, H - 2.2, z, 0.9, 1.8);
   // the river picture on the left wall (left of the middle window), painted: the Thames with barges under a blue sky
   const PIC = SPOT.PICTURE;

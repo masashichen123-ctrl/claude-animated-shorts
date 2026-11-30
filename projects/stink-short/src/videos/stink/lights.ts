@@ -70,7 +70,7 @@ export const LIGHTS: Record<LightName, LightPreset> = {
   interior: {
     // warm hall / office: a sunny window key from screen right, lamps, warm walls, cool-grey shade (not brown)
     az: 118, el: 38,
-    lit: [1.5, 1.24, 0.9], shade: [0.27, 0.25, 0.33], lift: [0.04, 0.04, 0.07], lambert: 0.4, sideK: 0.86, term: 0.25,
+    lit: [1.5, 1.26, 0.92], shade: [0.42, 0.39, 0.46], lift: [0.06, 0.06, 0.09], lambert: 0.4, sideK: 0.86, term: 0.25,
     charTint: [1.0, 0.92, 0.82], charShade: 0.88, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.88, 0.88, 0.98],
     blob: [0.6, 0.58, 0.64], actorShadow: true,
     top: "#3a2a24", hor: "#3a2a24", skyCurve: [0, 0.5, 0.6], fog: "#4a3a34", fogNear: 40, fogFar: 300, sunDisc: "#000000",
@@ -112,9 +112,9 @@ export const LIGHTS: Record<LightName, LightPreset> = {
 export const SHOT_LIGHT: Record<number, LightName> = {};
 /** per-segment sun (camera-relative az / el, degrees): a warm key from behind the lens' shoulder; the wides side-lit */
 export const SHOT_SUN: Record<number, { az: number; el: number }> = {
-  1: { az: 128, el: 50 }, 2: { az: 118, el: 40 }, 3: { az: 130, el: 52 }, 4: { az: 128, el: 44 }, 5: { az: 150, el: 60 }, 6: { az: 135, el: 55 },
-  7: { az: 128, el: 50 }, 8: { az: 70, el: 38 }, 9: { az: 120, el: 40 }, 10: { az: 110, el: 40 }, 11: { az: 120, el: 42 }, 12: { az: 118, el: 38 },
-  13: { az: 130, el: 46 }, 14: { az: 115, el: 36 }, 15: { az: 130, el: 60 }, 16: { az: 115, el: 50 }, 17: { az: 140, el: 40 }, 18: { az: 130, el: 52 }, 19: { az: 140, el: 50 },
+  1: { az: 128, el: 50 }, 2: { az: 118, el: 40 }, 3: { az: 150, el: 52 }, 4: { az: 150, el: 46 }, 5: { az: 160, el: 58 }, 6: { az: 150, el: 55 },
+  7: { az: 150, el: 48 }, 8: { az: 70, el: 38 }, 9: { az: 120, el: 40 }, 10: { az: 110, el: 40 }, 11: { az: 120, el: 42 }, 12: { az: 118, el: 38 },
+  13: { az: 130, el: 46 }, 14: { az: 115, el: 36 }, 15: { az: 130, el: 60 }, 16: { az: 115, el: 50 }, 17: { az: 140, el: 40 }, 18: { az: 165, el: 52 }, 19: { az: 160, el: 50 },
 };
 /** a second, later sun for a shot (unused here) */
 export const SHOT_SUN_FROM: Record<number, [number, { az: number; el: number }]> = {};

@@ -112,7 +112,7 @@ const clockTex = () => texM("clockFace", () => ctex("clockFaceT", 256, 256, (g) 
 }), { });
 export const clockTower = (b: Batch, cx: number, zf: number, base: number, scale = 1) => {
   // zf = z of the shaft's front face; the tower stands on the ground y = base
-  const S = scale, st = stoneM("#dcb882"), st2 = stoneM("#c9a066"), sl = slateM("#4c607f");
+  const S = scale, st = stoneM("#d6c09a"), st2 = stoneM("#c2a272"), sl = slateM("#4c607f");
   const y = (v: number) => base + v * S;
   const w = 3.3 * S, d = 8 * S;
   rb(b, st, cx - w, cx + w, y(0), y(18.6), zf - d, zf, 0.08, 3);                       // the shaft
@@ -190,3 +190,17 @@ export const chandelier = (b: Batch, x: number, y: number, z: number, r = 0.7, k
   b.add(cached("chand" + r, () => new THREE.TorusGeometry(r, 0.045, 5, 24).rotateX(Math.PI / 2)), shiny(GOLD), M4(x, y - 0.1, z));
   for (let q = 0; q < 8; q++) { const a = (q / 8) * 6.28; b.add(cached("chb", () => new THREE.SphereGeometry(0.1, 8, 6)), glow("#ffe9b0", k), M4(x + Math.cos(a) * r, y + 0.02, z + Math.sin(a) * r)); }
 };
+
+/** painted river water (1024 x 512 = 14 m): horizontal ripple arcs, soft sheen bands, glint dashes; seamless in x. kind = murk | clean */
+export const riverTex = (kind: "murk" | "clean") => ctex("river_" + kind, 1024, 512, (g, r) => {
+  const C = kind === "murk"
+    ? { base: "#5b5a36", sheen: "rgba(170,196,200,0.26)", hi: "rgba(222,226,140,0.7)", lo: "rgba(34,30,14,0.38)", dash: "rgba(250,250,225,0.85)", blot: "rgba(120,110,50,0.3)" }
+    : { base: "#2a86d6", sheen: "rgba(200,236,255,0.28)", hi: "rgba(196,238,255,0.85)", lo: "rgba(8,58,150,0.35)", dash: "rgba(255,255,255,0.95)", blot: "rgba(70,160,236,0.3)" };
+  g.fillStyle = C.base; g.fillRect(0, 0, 1024, 512);
+  const wrap = (x: number, w: number, fn: (x: number) => void) => { fn(x); if (x + w > 1024) fn(x - 1024); if (x - w < 0) fn(x + 1024); };
+  for (let i = 0; i < 30; i++) { const x = r() * 1024, y = r() * 512, rad = 40 + 90 * r(); wrap(x, rad, (xx) => { const gr = g.createRadialGradient(xx, y, 0, xx, y, rad); gr.addColorStop(0, i % 2 ? C.blot : C.lo); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(xx - rad, y - rad, 2 * rad, 2 * rad); }); }
+  for (let i = 0; i < 9; i++) { const y = r() * 512; g.fillStyle = C.sheen; g.fillRect(0, y, 1024, 6 + 14 * r()); }
+  g.lineCap = "round";
+  for (let i = 0; i < 120; i++) { const x = r() * 1024, y = r() * 512, rx = 24 + 90 * r(), ry = 3 + 7 * r(); g.strokeStyle = i % 3 ? C.hi : C.lo; g.lineWidth = 2 + 3 * r(); wrap(x, rx, (xx) => { g.beginPath(); g.ellipse(xx, y, rx, ry, 0, Math.PI * (0.1 + 0.2 * r()), Math.PI * (0.8 + 0.1 * r())); g.stroke(); }); }
+  for (let i = 0; i < 60; i++) { const x = r() * 1024, y = r() * 512, l = 8 + 26 * r(); g.strokeStyle = C.dash; g.lineWidth = 3; wrap(x, l, (xx) => { g.beginPath(); g.moveTo(xx, y); g.lineTo(xx + l, y); g.stroke(); }); }
+});

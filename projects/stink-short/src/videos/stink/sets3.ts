@@ -6,11 +6,11 @@ import { ctex, rng } from "./paint";
 import { Batch, M4, rbox, rb, col, texM, glow, lam, rod, cached, lathe, V, woodM, shiny, SetRig, unlit, uvFrom, plate, terrain, groundM, addVeg, vn2 } from "./build";
 import { SPOT, EV, glide } from "./story";
 import { NOINK } from "./ink";
-import { brickM, plasterM, stoneM, slateM, ironM, CREAM, GOLD, wallX, gasLamp, clockTower, room, chandelier, gothicGeo, gwin } from "./kit";
+import { riverTex, brickM, plasterM, stoneM, slateM, ironM, CREAM, GOLD, wallX, gasLamp, clockTower, room, chandelier, gothicGeo, gwin } from "./kit";
 
 const plane = (w: number, h: number, tile: number) => { const g = new THREE.PlaneGeometry(w, h); const uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / tile, uv.getY(i) * h / tile); return g; };
-const waterTex = (key: string, base: string, light: string) => {
-  const t = P.waterHD(key, base, light).clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+const waterTex = (key: string, kind: string, _light?: string) => {
+  const t = riverTex(kind === "clean" ? "clean" : "murk").clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping;
   const m = lam(key + "M", () => ({ map: t })); m.userData.inkId = 1200; return { m, t };
 };
 
@@ -138,7 +138,7 @@ export const buildSewer = (): SetRig => {
   b.add(new THREE.CircleGeometry(4.2, 24), glow("#fff6d0", 2.4), M4(0, SP, Z1 - L + 0.1));
   b.build(rig.group, true);
   // the stream
-  const wt = waterTex("sewerFlow", "#6a5a34", "200,190,130");
+  const wt = waterTex("sewerFlow", "murk");
   const flow = new THREE.Mesh(plane(4.0, L, 3).rotateX(-Math.PI / 2), wt.m); flow.position.set(0, 0.18, Z1 - L / 2); flow.userData.inkId = 1200; rig.group.add(flow);
   // light shafts through the grates: additive pale quads on the no-ink layer
   const shaftM = new THREE.MeshBasicMaterial({ map: ctex("shaftT", 64, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "rgba(255,244,200,0.55)"); gr.addColorStop(1, "rgba(255,244,200,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 256); const gx = g.createLinearGradient(0, 0, 64, 0); gx.addColorStop(0, "rgba(0,0,0,0.9)"); gx.addColorStop(0.5, "rgba(0,0,0,0)"); gx.addColorStop(1, "rgba(0,0,0,0.9)"); g.globalCompositeOperation = "destination-out"; g.fillStyle = gx; g.fillRect(0, 0, 64, 256); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
@@ -166,13 +166,13 @@ export const buildPump = (): SetRig => {
   // iron galleries + the engine house floor plinth
   rb(b, ironM("#2f343c"), -X, X, 6.0, 6.25, Z0, Z0 + 1.4, 0.02); for (let x = -X; x <= X; x += 0.7) b.add(rod(V(x, 6.25, Z0 + 1.3), V(x, 7.3, Z0 + 1.3), 0.03, 0.03, 4), ironM("#2f343c")); b.add(rod(V(-X, 7.3, Z0 + 1.3), V(X, 7.3, Z0 + 1.3), 0.04, 0.04, 5), ironM("#2f343c"));
   const P0 = SPOT.BEAM;
-  rb(b, brickM("#a0452f"), -2.4, 2.4, 0, P0[1] - 1.2, P0[2] - 1.4, P0[2] + 1.4, 0.06, 2);                                       // the central entablature wall
-  b.add(gothicGeo(1.1, 2.0), col("#1a1218"), M4(0, 0.01, P0[2] + 1.42)); rb(b, stoneM("#e0c896"), -2.6, 2.6, P0[1] - 1.3, P0[1] - 1.1, P0[2] - 1.5, P0[2] + 1.5, 0.04);
-  for (const x of [-6.8, 6.8]) { for (const dz of [-1.2, 1.2]) b.add(rod(V(x, 0, P0[2] + dz), V(x, 7.2, P0[2] + dz), 0.38, 0.3, 10), ironM("#b3302a")); rb(b, shiny("#2f7a4a", 50), x - 1.0, x + 1.0, 7.2, 7.5, P0[2] - 1.6, P0[2] + 1.6, 0.06); }
+  rb(b, brickM("#a0452f"), -2.6, 2.6, 0, 1.0, P0[2] - 1.6, P0[2] + 1.6, 0.06, 2); for (const x of [-1.3, 1.3]) { b.add(rod(V(x, 1.0, P0[2]), V(x, P0[1] - 1.2, P0[2]), 0.5, 0.42, 12), shiny("#b3302a", 50)); b.add(cached("cap" + x, () => new THREE.CylinderGeometry(0.75, 0.6, 0.35, 12)), shiny(GOLD, 70), M4(x, P0[1] - 1.3, P0[2])); }                                       // the central entablature wall
+  rb(b, stoneM("#e0c896"), -2.6, 2.6, P0[1] - 1.3, P0[1] - 1.1, P0[2] - 1.5, P0[2] + 1.5, 0.04);
+  for (const x of [-4.6, 4.6]) { for (const dz of [-1.2, 1.2]) b.add(rod(V(x, 0, P0[2] + dz), V(x, 7.2, P0[2] + dz), 0.38, 0.3, 10), ironM("#b3302a")); rb(b, shiny("#2f7a4a", 50), x - 1.0, x + 1.0, 7.2, 7.5, P0[2] - 1.6, P0[2] + 1.6, 0.06); }
   // the steam cylinder on the left, the flywheel pit on the right
-  b.add(lathe("steamCyl", [[0.001, 0], [1.5, 0], [1.6, 0.4], [1.3, 0.5], [1.3, 4.6], [1.55, 4.7], [1.55, 5.0], [0.001, 5.0]], 22), shiny("#2f7a4a", 60), M4(-7.6, 0, P0[2]));
-  for (const y of [1.0, 2.6, 4.2]) b.add(cached("cylBand", () => new THREE.CylinderGeometry(1.56, 1.56, 0.18, 22)), shiny(GOLD, 70), M4(-7.6, y, P0[2]));
-  rb(b, stoneM("#6a6a72"), 5.0, 12.0, 0, 0.5, P0[2] - 1.8, P0[2] + 1.8, 0.05, 2);
+  b.add(lathe("steamCyl", [[0.001, 0], [1.5, 0], [1.6, 0.4], [1.3, 0.5], [1.3, 4.6], [1.55, 4.7], [1.55, 5.0], [0.001, 5.0]], 22), shiny("#2f7a4a", 60), M4(-5.4, 0, P0[2]));
+  for (const y of [1.0, 2.6, 4.2]) b.add(cached("cylBand", () => new THREE.CylinderGeometry(1.56, 1.56, 0.18, 22)), shiny(GOLD, 70), M4(-5.4, y, P0[2]));
+  rb(b, stoneM("#6a6a72"), 3.6, 9.6, 0, 0.5, P0[2] - 1.8, P0[2] + 1.8, 0.05, 2);
   for (let k = 0; k < 4; k++) b.add(cached("pipeH", () => new THREE.CylinderGeometry(0.34, 0.34, 7, 10).rotateZ(Math.PI / 2)), ironM("#5a606c"), M4(-3.3, 0.5, P0[2] + 2.6 + k * 0.0));
   rb(b, shiny("#b3302a", 50), -9.5, -3.5, 0, 0.5, P0[2] + 2.0, P0[2] + 3.2, 0.06);
   for (const x of [-8, -2]) { b.add(cached("gauge", () => new THREE.CircleGeometry(0.45, 20)), col("#f4efe0"), M4(x, 1.9, P0[2] + 3.22)); b.add(rod(V(x, 1.9, P0[2] + 3.25), V(x + 0.25, 2.2, P0[2] + 3.25), 0.03, 0.03, 4), col("#2a2430")); }
@@ -180,10 +180,10 @@ export const buildPump = (): SetRig => {
   b.build(rig.group, true); const shell = new THREE.Group(); sh.build(shell, false); rig.group.add(shell);
   // the beam: a big rocking green girder with gold bands, pivoting on the pier
   const beam = new THREE.Group(), bb = new Batch();
-  bb.add(rbox(15.6, 1.5, 0.9, 0.1), shiny("#2f7a4a", 60), M4(0, 0, 0));
-  for (const x of [-7.0, -3.4, 0, 3.4, 7.0]) bb.add(rbox(0.25, 1.62, 1.0, 0.04), shiny(GOLD, 70), M4(x, 0, 0));
+  bb.add(rbox(11.4, 1.5, 0.9, 0.1), shiny("#2f7a4a", 60), M4(0, 0, 0));
+  for (const x of [-5.0, -2.5, 0, 2.5, 5.0]) bb.add(rbox(0.25, 1.62, 1.0, 0.04), shiny(GOLD, 70), M4(x, 0, 0));
   bb.add(cached("trun", () => new THREE.CylinderGeometry(0.55, 0.55, 1.4, 14).rotateX(Math.PI / 2)), shiny(GOLD, 80), M4(0, 0, 0));
-  for (const x of [-7.8, 7.8]) bb.add(cached("beamEnd", () => new THREE.CylinderGeometry(0.4, 0.4, 1.2, 12).rotateX(Math.PI / 2)), shiny("#d9a83a", 80), M4(x, 0, 0));
+  for (const x of [-5.6, 5.6]) bb.add(cached("beamEnd", () => new THREE.CylinderGeometry(0.4, 0.4, 1.2, 12).rotateX(Math.PI / 2)), shiny("#d9a83a", 80), M4(x, 0, 0));
   bb.build(beam, true); beam.position.set(P0[0], P0[1], P0[2]); rig.group.add(beam);
   const rod1 = new THREE.Mesh(cached("pRod", () => new THREE.CylinderGeometry(0.2, 0.2, 1, 10).translate(0, 0.5, 0)), shiny("#c8ccd2", 90));        // piston rod (left)
   const rod2 = new THREE.Mesh(cached("pRod", () => new THREE.CylinderGeometry(0.2, 0.2, 1, 10).translate(0, 0.5, 0)), shiny("#c8ccd2", 90));        // connecting rod (right)
@@ -193,14 +193,14 @@ export const buildPump = (): SetRig => {
   for (let k = 0; k < 8; k++) fb.add(rod(V(0, 0, 0), V(Math.cos(k * 0.785) * FR, Math.sin(k * 0.785) * FR, 0), 0.16, 0.12, 6), shiny("#2f7a4a", 50));
   fb.add(cached("flyHub", () => new THREE.CylinderGeometry(0.7, 0.7, 0.8, 14).rotateX(Math.PI / 2)), shiny(GOLD, 80), M4(0, 0, 0));
   fb.add(cached("flyCrank", () => new THREE.CylinderGeometry(0.2, 0.2, 0.7, 8).rotateX(Math.PI / 2)), shiny(GOLD, 80), M4(1.4, 0, 0.2));
-  fb.build(fly, true); fly.position.set(9.4, 3.9, P0[2] + 0.8); rig.group.add(fly);
+  fb.build(fly, true); fly.position.set(7.0, 3.9, P0[2] + 0.8); rig.group.add(fly);
   const up = V(0, 1, 0), dir = V(0, 0, 0), mid = V(0, 0, 0);
   const link = (m: THREE.Mesh, a: THREE.Vector3, c: THREE.Vector3) => { dir.copy(c).sub(a); const len = dir.length(); m.position.copy(a); m.scale.set(1, len, 1); m.quaternion.setFromUnitVectors(up, dir.normalize()); };
   rig.tick = (t, _id) => {
     const per = 46, ph = (t * 30 / per) * Math.PI * 2, th = 0.2 * Math.sin(ph);
     beam.rotation.z = th;
-    const l = V(P0[0] - 7.8 * Math.cos(th), P0[1] - 7.8 * Math.sin(th), P0[2]), r = V(P0[0] + 7.8 * Math.cos(th), P0[1] + 7.8 * Math.sin(th), P0[2]);
-    link(rod1, V(-7.6, 4.8, P0[2]), l.setZ(P0[2]));
+    const l = V(P0[0] - 5.6 * Math.cos(th), P0[1] - 5.6 * Math.sin(th), P0[2]), r = V(P0[0] + 5.6 * Math.cos(th), P0[1] + 5.6 * Math.sin(th), P0[2]);
+    link(rod1, V(-5.4, 4.8, P0[2]), l.setZ(P0[2]));
     fly.rotation.z = -ph + Math.PI;
     const pin = V(fly.position.x + 1.4 * Math.cos(-ph + Math.PI), fly.position.y + 1.4 * Math.sin(-ph + Math.PI), fly.position.z + 0.2);
     link(rod2, pin, r.setZ(P0[2] + 0.1)); void mid;
@@ -218,7 +218,7 @@ export const buildCountry = (): SetRig => {
   // field patches (lighter / darker greens, golden crops)
   for (let k = 0; k < 14; k++) { const x = -150 + 150 * r(), z = -140 + 200 * r(); b.add(plane(18 + 20 * r(), 14 + 18 * r(), 6).rotateX(-Math.PI / 2).translate(x, 1.0 + 0.02, z), col(["#78bb44", "#4a9a38", "#d6c050", "#8ac04c"][k % 4])); }
   for (let k = 0; k < 40; k++) { const x = -200 + 220 * r(), z = -190 + 280 * r(); addVeg(b, "hedge", x, hf(x, z), z, 1.5, 800 + k, 1); }
-  for (let k = 0; k < 40; k++) { const x = -220 + 250 * r(), z = -200 + 300 * r(); if (Math.abs(x + 6) < 16 && Math.abs(z + 24) < 22) continue; addVeg(b, k % 5 === 0 ? "cone" : "round", x, hf(x, z), z, 5 + 4 * r(), 900 + k, 1); }
+  for (let k = 0; k < 40; k++) { const x = -220 + 250 * r(), z = -200 + 300 * r(); if (x > -60 && z > -80) continue; addVeg(b, k % 5 === 0 ? "cone" : "round", x, hf(x, z), z, 5 + 4 * r(), 900 + k, 1); }
   // sheep
   for (let k = 0; k < 46; k++) { const x = -60 + 100 * r(), z = -20 + 60 * r(), y = hf(x, z) + 0.45; b.add(cached("sheepB", () => new THREE.SphereGeometry(0.5, 10, 8)), col("#f4f1e8"), M4(x, y, z, r() * 6, 0, 0, [1.2, 0.9, 0.8])); b.add(cached("sheepH", () => new THREE.SphereGeometry(0.22, 8, 6)), col("#2a2428"), M4(x + 0.55, y + 0.12, z, r() * 0.2)); for (const dx of [-0.3, 0.3]) for (const dz of [-0.2, 0.2]) b.add(rod(V(x + dx, y - 0.3, z + dz), V(x + dx, 0, z + dz), 0.05, 0.05, 4), col("#2a2428")); }
   // the outfall works: a red-brick pump house with a tall chimney, beside the estuary
@@ -228,11 +228,11 @@ export const buildCountry = (): SetRig => {
   rb(b, col(CREAM), W0[0] - 7.4, W0[0] + 7.4, 7.7, 8.2, W0[2] - 5.4, W0[2] + 5.4, 0.04);
   rb(b, brickM("#9a4a36"), W0[0] + 8.5, W0[0] + 11.5, 0.5, 30, W0[2] - 2, W0[2] + 1, 0.1, 3); rb(b, col(CREAM), W0[0] + 8.3, W0[0] + 11.7, 29.2, 29.8, W0[2] - 2.2, W0[2] + 1.2, 0.04);
   // the estuary + the outfall arch (a brick mouth in a stone wall) with a broad stream flowing out
-  const est = waterTex("estuary", "#3f86c8", "230,242,252"); const wm = new THREE.Mesh(plane(400, 380, 14).rotateX(-Math.PI / 2), est.m); wm.position.set(260, 0.3, -60); wm.userData.inkId = 1200; rig.group.add(wm);
+  const est = waterTex("estuary", "clean"); const wm = new THREE.Mesh(plane(400, 380, 14).rotateX(-Math.PI / 2), est.m); wm.position.set(260, 0.3, -60); wm.userData.inkId = 1200; rig.group.add(wm);
   rb(b, stoneM("#b7a98e"), 36, 44, -1, 3.2, -52, 6, 0.05, 3); rb(b, brickM("#8a4030"), 30, 36.2, 0, 3.6, -22, -8, 0.05, 2);
   b.add(gothicGeo(2.2, 1.4), col("#120e14"), M4(35.9, 0.4, -15, Math.PI / 2));
   b.build(rig.group, true);
-  const stream = new THREE.Mesh(plane(34, 9, 4).rotateX(-Math.PI / 2), waterTex("outflow", "#6e8a4a", "220,236,200").m); stream.position.set(52, 0.35, -15); stream.rotation.y = 0; rig.group.add(stream);
+  const stream = new THREE.Mesh(plane(34, 9, 4).rotateX(-Math.PI / 2), waterTex("outflow", "murk").m); stream.position.set(52, 0.35, -15); stream.rotation.y = 0; rig.group.add(stream);
   // the far city: a hazy cluster + the clock tower, small and brown
   const fb = new Batch();
   for (let k = 0; k < 40; k++) { const x = -330 + 120 * r(), z = -240 - 40 * r(), h = 8 + 14 * r(); rb(fb, brickM(["#b4513a", "#c8884a", "#a8603e"][k % 3]), x, x + 8 + 8 * r(), 0, h, z, z + 9, 0.05, 3); }

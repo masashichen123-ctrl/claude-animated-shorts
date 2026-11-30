@@ -7,7 +7,7 @@ import * as P from "./paint";
 import { rng, ctex } from "./paint";
 import { Batch, M4, rbox, rb, col, texM, glow, lam, rod, cached, lathe, V, groundM, terrain, woodM, FAR, shiny, addVeg, SetRig, mats, plate } from "./build";
 import { SPOT, SetName, FOREGROUND, smooth, glide, EV } from "./story";
-import { brickM, plasterM, stoneM, slateM, ironM, CREAM, GOLD, GLASS, gothicGeo, gwin, wallZ, wallX, benchBlock, gasLamp, clockTower, bargeGeo, drapeGeo, skyWin } from "./kit";
+import { riverTex, brickM, plasterM, stoneM, slateM, ironM, CREAM, GOLD, GLASS, gothicGeo, gwin, wallZ, wallX, benchBlock, gasLamp, clockTower, bargeGeo, drapeGeo, skyWin } from "./kit";
 import { buildChamber } from "./chamber";
 import { buildCutaway, buildCauldron, buildWard, buildTreasury, buildXsection, buildOffice, buildSewer, buildPump, buildCountry } from "./sets2";
 
@@ -25,7 +25,7 @@ const TY = SPOT.TERRACE_Y, FZ = SPOT.FACADE_Z;
 const palaceBays = (): number[] => { const a: number[] = []; for (let i = 0; i < 12; i++) a.push(5.2 + 5.5 * i); for (let j = 0; j < 3; j++) a.push(-9.5 - 5.5 * j); return a; };
 export const BAYS = palaceBays();
 const palace = (b: Batch) => {
-  const st = stoneM("#dcb882"), st2 = stoneM("#c9a066"), sl = slateM("#4c607f"), r = rng(4);
+  const st = stoneM("#d6c09a"), st2 = stoneM("#c2a272"), sl = slateM("#4c607f"), r = rng(4);
   const X0 = -26, X1 = 72, DZ = 18;
   rb(b, st, X0, X1, TY, 15.4, FZ - DZ, FZ, 0.1, 3);                               // the body
   rb(b, st2, X0 - 0.3, X1 + 0.3, TY, TY + 0.9, FZ - DZ, FZ + 0.4, 0.05, 3);       // plinth
@@ -77,22 +77,26 @@ const cityRows = (b: Batch) => {
   for (const x of [-120, -60, 130, 190]) rb(b, brickM("#9a4a36"), x, x + 3.2, TY, 38, -78, -74.8, 0.1, 3);
 };
 /** the five Thames barges: [x0, z, speed sign, length, sail] (the tick moves them; stage.ts puts the captains on them) */
-export const BARGES: [number, number, number, number, string][] = [[-14, 14, 0.9, 15, "#c86a3a"], [22, 29, -0.5, 13, "#d0a858"], [-40, 24, 0.7, 14, "#b8503a"], [44, 17, -0.8, 12, "#c86a3a"], [-8, 42, 0.5, 14, "#d0a858"]];
-export const bargeX = (i: number, f: number) => BARGES[i][0] + BARGES[i][2] * (f / 30) * 1.4;
-const waterMat = (key: string, base: string, light: string, tile = 14) => {
-  const t = P.waterHD(key, base, light).clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+export const BARGES: [number, number, number, number, string][] = [[-14, 14, 0.9, 15, "#c86a3a"], [22, 18, -0.5, 13, "#d0a858"], [-40, 24, 0.7, 14, "#b8503a"], [44, 17, -0.8, 12, "#c86a3a"], [-8, 42, 0.5, 14, "#d0a858"]];
+/** segment start frame + the barges' x at that frame, per segment that shows the open river */
+export const BP: Record<number, [number, number[]]> = {
+  1: [0, [-12, 14, -40, 44, 0]], 3: [131, [-6, 12, -30, 40, 0]], 5: [280, [2, 20, -24, 36, 0]], 18: [1530, [16, 40, -40, 60, 0]], 19: [1593, [16, 40, -40, 60, 0]],
+};
+export const bargeX = (i: number, f: number, id: number) => { const [f0, xs] = BP[id] ?? BP[3]; return xs[i] + BARGES[i][2] * ((f - f0) / 30) * 1.4; };
+const waterMat = (key: string, kind: "murk" | "clean") => {
+  const t = riverTex(kind).clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping;
   const m = lam(key + "M", () => ({ map: t })); m.userData.inkId = 1200; return { m, t };
 };
 const buildRiver = (): SetRig => {
   const b = new Batch(), r = rng(3);
-  const murk = waterMat("thamesMurk", "#6b7438", "214,222,140"), clean = waterMat("thamesClean", "#2f88d4", "236,248,255");
+  const murk = waterMat("thamesMurk", "murk"), clean = waterMat("thamesClean", "clean");
   const rig: SetRig = { name: "river", group: new THREE.Group() }; rig.group.name = "river";
   // water (two materials swapped by the tick) over a huge plane
   const wg = new THREE.PlaneGeometry(1400, 800, 1, 1).rotateX(-Math.PI / 2).translate(0, 0, -9 + 400);
   const uv = wg.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1400 / 14, uv.getY(i) * 800 / 14);
   const water = new THREE.Mesh(wg, murk.m); water.receiveShadow = true; water.userData.inkId = 1200; rig.group.add(water);
   // the quay wall, the terrace, the ground behind
-  rb(b, stoneM("#b7a98e"), -300, 300, -2.0, TY, -9.8, -9.0, 0.03, 3);
+  rb(b, texM("quayStone", () => P.stoneHD()), -300, 300, -2.0, TY, -9.8, -9.0, 0.03, 3);
   b.add(P_ground(-300, 300, FZ - 1, -9.8, TY, 4, "terraceStone"), texM("terraceStone", () => P.cobbleHD()));
   terrain(b, groundM("cityGround", () => P.cobbleHD()), -400, 400, -400, FZ - 17.5, 6, undefined, 8, TY - 0.05);
   // balustrade along the quay edge
@@ -103,9 +107,9 @@ const buildRiver = (): SetRig => {
   for (let k = 0; k < 6; k++) rb(b, stoneM("#c9bda4"), 16, 22, TY - 0.4 * (k + 1), TY - 0.4 * k, -9.0 + k * 0.7, -9.0 + k * 0.7 + 0.7 + 3, 0.03);
   for (const x of [15.6, 22.4]) rb(b, stoneM("#e0c896"), x - 0.25, x + 0.25, TY - 2.4, TY + 1.4, -9.8, -5, 0.05);
   // the wooden tea-terrace deck + tables, lamps
-  rb(b, woodM("#b88a58"), 10, 46, TY, TY + 0.14, -15.3, -10.8, 0.02, 2);
+  rb(b, woodM("#b88a58"), -2, 40, TY, TY + 0.14, -15.3, -10.8, 0.02, 2);
   for (let k = 0; k < 5; k++) {
-    const x = 14 + k * 7.2;
+    const x = 2 + k * 7.2;
     b.add(lathe("tpole", [[0.04, 0], [0.05, 0.75], [0.5, 0.78], [0.5, 0.84], [0, 0.84]], 16), woodM("#d8c8a0"), M4(x, TY + 0.14, -13));
     b.add(rod(V(x, TY + 0.14, -13), V(x, TY + 0.8, -13), 0.06, 0.06, 6), ironM("#222"));
     for (const [dx, dz] of [[-0.9, 0], [0.9, 0], [0, 0.9]]) { rb(b, woodM("#8a5a34"), x + dx - 0.25, x + dx + 0.25, TY + 0.14, TY + 0.56, -13 + dz - 0.25, -13 + dz + 0.25, 0.03); }
@@ -127,24 +131,24 @@ const buildRiver = (): SetRig => {
   });
   // the giant thermometer (shot 5)
   const th = new THREE.Group(), tb = new Batch(), TH = 15;
-  tb.add(cached("thTube", () => new THREE.CapsuleGeometry(0.75, TH, 6, 14).translate(0, TH / 2 + 1.7, 0)), lam("thGlass", () => ({ color: "#e8f2f8" })), M4(0, 0, 0));
-  tb.add(cached("thBulbG", () => new THREE.SphereGeometry(1.55, 20, 14)), lam("thGlass", () => ({ color: "#e8f2f8" })), M4(0, 1.6, 0));
+  tb.add(cached("thTube", () => new THREE.CapsuleGeometry(0.75, TH, 6, 14).translate(0, TH / 2 + 1.7, 0)), lam("thGlass", () => ({ color: "#f2f6fa" })), M4(0, 0, 0, 0, 0, 0, [1, 1, 0.4]));
+  tb.add(cached("thBulbG", () => new THREE.SphereGeometry(1.55, 20, 14)), lam("thGlass", () => ({ color: "#f2f6fa" })), M4(0, 1.6, 0, 0, 0, 0, [1, 1, 0.55]));
   rb(tb, stoneM("#b7a98e"), -2.0, 2.0, 0, 0.6, -2.0, 2.0, 0.08);
   for (let k = 0; k <= 12; k++) rb(tb, col("#2a2430"), 0.8, k % 3 === 0 ? 1.7 : 1.35, 3.2 + k * 1.05, 3.28 + k * 1.05, 0.2, 0.5, 0.01);
   tb.build(th, true);
-  const merc = new THREE.Mesh(cached("thMerc", () => new THREE.CylinderGeometry(0.42, 0.42, 1, 12).translate(0, 0.5, 0)), glow("#ff3a2a", 1.5)); merc.position.set(0, 1.7, 0.1);
-  const bulb = new THREE.Mesh(cached("thBulbR", () => new THREE.SphereGeometry(1.2, 18, 12)), glow("#ff3a2a", 1.5)); bulb.position.set(0, 1.6, 0.1);
-  const topcap = new THREE.Mesh(cached("thCap", () => new THREE.SphereGeometry(0.75, 14, 10)), lam("thGlass", () => ({ color: "#e8f2f8" }))); topcap.position.set(0, TH + 1.7 + 0.75, 0);
+  const merc = new THREE.Mesh(cached("thMerc", () => new THREE.CylinderGeometry(0.36, 0.36, 1, 12).translate(0, 0.5, 0)), glow("#ff3a2a", 1.5)); merc.position.set(0, 1.7, 0.42);
+  const bulb = new THREE.Mesh(cached("thBulbR", () => new THREE.SphereGeometry(1.15, 18, 12)), glow("#ff3a2a", 1.5)); bulb.position.set(0, 1.6, 0.55);
+  const topcap = new THREE.Mesh(cached("thCap", () => new THREE.SphereGeometry(0.75, 14, 10).scale(1, 1, 0.4)), lam("thGlass", () => ({ color: "#f2f6fa" }))); topcap.position.set(0, TH + 1.7 + 0.75, 0);
   th.add(merc, bulb, topcap); th.position.set(...SPOT.THERMO); rig.group.add(th);
   rig.tick = (t, id) => {
     const f = Math.round(t * 30);
     water.material = id >= 18 ? clean.m : murk.m;
     murk.t.offset.set(0.012 * t, 0.006 * t); clean.t.offset.set(-0.01 * t, 0.012 * t);
-    for (const bg of bargeGroups) { bg.g.position.x = bg.x0 + bg.v * (f / 30) * 1.4; bg.g.position.y = 0.04 * Math.sin(t * 1.6 + bg.ph); bg.g.rotation.z = 0.012 * Math.sin(t * 1.3 + bg.ph); bg.g.rotation.x = 0.008 * Math.sin(t * 1.1 + bg.ph); }
+    bargeGroups.forEach((bg, i) => { bg.g.position.x = bargeX(i, f, id); bg.g.position.y = 0.04 * Math.sin(t * 1.6 + bg.ph); bg.g.rotation.z = 0.012 * Math.sin(t * 1.3 + bg.ph); bg.g.rotation.x = 0.008 * Math.sin(t * 1.1 + bg.ph); });
     th.visible = id === 5;
     const u = glide((f - 276) / (EV.THERMO - 276));
     merc.scale.y = 4.0 + (TH - 2.4) * u; topcap.visible = f < EV.THERMO;
-    bargeGroups.forEach((bg, i) => { bg.g.visible = !(id === 1 && bg.z > 30) && !(id === 18 || id === 19) || i === 0 && id >= 18; });
+    bargeGroups.forEach((bg, i) => { bg.g.visible = id >= 18 ? i === 0 : bg.z <= ({ 1: 30, 3: 26, 5: 19 } as Record<number, number>)[id]; });
   };
   return rig;
 };
