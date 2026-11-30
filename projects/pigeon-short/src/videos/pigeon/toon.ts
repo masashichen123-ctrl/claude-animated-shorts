@@ -1979,41 +1979,6 @@ export const fxFlag = (p: Pen, ph: number) => {
 /** a scrappy cartoon farm dog, side view facing screen right, on a 600 x 600 canvas (paws at y ~ 540).
  *  phase = gallop cycle 0..1, bark = mouth open + bark ticks, col / patch = coat colours */
 export type DogOpts = { phase: number; bark: boolean; col: string; patch: string; ears?: number; light?: number; nose?: boolean };
-export const dogDraw = (p: Pen, o: DogOpts) => {
-  const g0 = p.g; g0.save(); g0.translate(300, 300); g0.scale(0.8, 0.8); g0.translate(-370, -330);
-  const ph = o.phase * Math.PI * 2, by = 360 - 22 * Math.abs(Math.sin(ph)), stretch = Math.cos(ph);
-  const dark = mul(o.col, [0.7, 0.68, 0.72]);
-  // legs: gallop (front pair and back pair swing in opposition)
-  const leg = (hx: number, hy: number, a: number, c: string) => {
-    const kx = hx + Math.sin(a) * 60, ky = hy + Math.cos(a) * 60 + 10, fx = kx + Math.sin(a * 1.4) * 70, fy = Math.min(545, ky + 80);
-    p.line([[hx, hy], [kx, ky], [fx, fy]], c, 26); p.ell(fx + 10, fy + 4, 20, 12, c, 6);
-  };
-  leg(190, by + 40, -0.9 * stretch - 0.2, dark); leg(390, by + 40, 0.9 * stretch + 0.3, dark);
-  // tail: up and wagging
-  p.line([[150, by - 10], [100, by - 70 - 20 * Math.sin(ph * 2)], [80, by - 120 - 10 * Math.cos(ph * 2)]], o.col, 22);
-  // body
-  const body = ellPts(290, by, 165 + 12 * stretch, 78, 0, 360, -4, 48);
-  p.shadedFill(body, o.col, dark, rad(-120), 160, 0.35);
-  p.clip(body, () => { p.ell(330, by - 30, 60, 44, o.patch, 0); p.ell(210, by + 40, 70, 40, mul(o.col, [1.1, 1.08, 1.02]), 0); });
-  p.poly(body, null, 10);
-  leg(220, by + 50, 0.9 * stretch + 0.2, o.col); leg(410, by + 46, -0.9 * stretch - 0.3, o.col);
-  // head: snout forward, floppy ear, eye, open barking mouth with teeth
-  const hx = 470, hy = by - 70;
-  p.ell(hx, hy, 82, 70, o.col, 10);
-  p.ell(hx - 10, hy - 18, 42, 34, o.patch, 0);
-  const sn: P2[] = [[hx + 30, hy - 20], [hx + 120, hy - 6], [hx + 128, hy + 18], [hx + 40, hy + 24]];
-  if (o.bark) { p.poly([[hx + 34, hy + 12], [hx + 122, hy + 20], [hx + 96, hy + 72], [hx + 40, hy + 50]], "#5a1e28", 9); for (let k = 0; k < 4; k++) p.poly([[hx + 50 + k * 18, hy + 16 + k * 1.5], [hx + 60 + k * 18, hy + 17 + k * 1.5], [hx + 55 + k * 18, hy + 30]], "#ffffff", 0); p.ell(hx + 76, hy + 52, 18, 10, "#e86e78", 0); }
-  p.poly(chaikin(sn, sn.map(() => false), 2), o.col, 10);
-  p.ell(hx + 124, hy + 2, 16, 13, INK, 0);
-  p.ell(hx + 20, hy - 24, 13, 15, "#ffffff", 5); p.dot(hx + 26, hy - 22, 7);
-  taper(p, [hx + 2, hy - 48], [hx + 40, hy - 44], 9, 4);
-  const ea = (o.ears ?? 0) + 0.3 * Math.sin(ph);
-  p.poly([[hx - 40, hy - 50], [hx - 100 - 20 * ea, hy - 30 + 40 * ea], [hx - 70, hy + 30], [hx - 30, hy - 10]], dark, 9);
-  if (o.nose) { p.line([[hx + 30, hy + 60], [hx + 80, hy + 20], [hx + 118, hy + 6]], mul(o.col, [0.9, 0.88, 0.9]), 30); p.ell(hx + 122, hy + 4, 26, 22, o.patch, 7); p.stroke([[hx + 130, hy - 40], [hx + 150, hy - 70]], 7); p.stroke([[hx + 142, hy - 30], [hx + 175, hy - 52]], 7); }
-  if (o.bark) for (let k = 0; k < 3; k++) { const a = rad(-30 + k * 25); p.stroke([[hx + 150 + Math.cos(a) * 10, hy + 20 + Math.sin(a) * 10], [hx + 150 + Math.cos(a) * 60, hy + 20 + Math.sin(a) * 60]], 10); }
-  g0.restore();
-};
-
 // ---------------- Chicago 1861 effects + animals ----------------
 /** a green frog (300 x 300 canvas), t = jump 0..1 (0 sitting, 0.5 mid-air stretched) */
 export const fxFrog = (p: Pen, t: number) => {
@@ -2065,21 +2030,6 @@ export const fxCoin = (p: Pen, t: number) => {
   p.arc(150, 150, 54, 54, 200, 300, 12, "#fff2a8");
   g.restore();
 };
-/** a carthorse (side view, 700 x 560 canvas), facing +x; phase = walk 0..1, mud = brown to the knees */
-export const horseDraw = (p: Pen, o: { phase: number; col: string; mane: string; mud?: boolean }) => {
-  const ph = o.phase * Math.PI * 2, dark = mul(o.col, [0.72, 0.7, 0.74]), by = 250 + 4 * Math.sin(ph * 2);
-  const leg = (hx: number, a: number, c: string) => { const kx = hx + Math.sin(a) * 28, ky = by + 120, fx = kx + Math.sin(a * 1.3) * 34, fy = 470; p.line([[hx, by + 50], [kx, ky], [fx, fy]], c, 30); p.ell(fx + 8, fy + 6, 24, 14, "#2a2220", 6); if (o.mud) p.line([[kx, ky + 50], [fx, fy]], "#6a4a2c", 34, false); };
-  leg(190, Math.sin(ph) * 0.7, dark); leg(470, Math.sin(ph + Math.PI) * 0.7, dark);
-  p.line([[110, by], [60, by + 90 + 10 * Math.sin(ph)], [74, by + 170]], o.mane, 20);
-  const body = [[110, by - 60], [300, by - 80], [490, by - 62], [520, by + 10], [470, by + 70], [300, by + 80], [140, by + 70], [100, by + 10]] as P2[];
-  p.shadedFill(body, o.col, dark, rad(-120), 220, 0.4); p.poly(body, null, 10);
-  leg(240, Math.sin(ph + Math.PI) * 0.7 + 0.1, o.col); leg(520, Math.sin(ph) * 0.7 - 0.1, o.col);
-  p.line([[500, by - 40], [590, by - 130], [600, by - 70]], o.col, 70);
-  p.ell(612, by - 94, 62, 44, o.col, 10, 0, 360, 25); p.poly([[560, by - 150], [585, by - 200], [610, by - 148]], dark, 8);
-  p.dot(620, by - 108, 8); p.ell(660, by - 78, 14, 10, "#2a2220", 0);
-  p.line([[520, by - 70], [500, by - 150], [560, by - 170]], o.mane, 18, false);
-  p.band([[470, by - 70], [610, by - 90]], "#7a4a2a", 7, 1.2);
-};
 /** a soft mist / steam bank (no ink): overlapping radial gradients on a 400 x 300 canvas; seed = variant */
 export const fxMist = (p: Pen, seed = 0) => {
   const g = p.g;
@@ -2093,95 +2043,8 @@ export const fxMist = (p: Pen, seed = 0) => {
 // =================================================================================================================
 // The Time Lock: items, effects and the guard clock (all pictures, never words or digits)
 // =================================================================================================================
-/** the robbers' plan on a 600 x 600 item card: a parchment strip with five pictograms (banker, arrow, vault, arrow, open door) */
-export const fxPlan = (p: Pen, shown = 1) => {
-  const g = p.g, x0 = 36, x1 = 564, y0 = 190, y1 = 410;
-  p.poly([[x0, y0], [x1, y0 + 4], [x1 - 4, y1], [x0 + 3, y1 - 4]], "#f1dfae", 4.5);
-  p.ell(x0 - 2, (y0 + y1) / 2, 18, 112, "#e0c88e", 4); p.ell(x1 + 2, (y0 + y1) / 2, 18, 112, "#e0c88e", 4);
-  for (let k = 0; k < 18; k++) { g.fillStyle = "rgba(150,110,50,0.12)"; g.beginPath(); g.arc(60 + 480 * rnd(k, 5), 200 + 200 * rnd(k, 6), 8 + 10 * rnd(k, 7), 0, 7); g.fill(); }
-  const K = "#3a2a22", cy = 300;
-  const a = (i: number) => Math.min(1, Math.max(0, shown * 5.2 - i));
-  const ga = (i: number) => (g.globalAlpha = a(i));
-  // 1: the banker (round head, nightcap, moustache)
-  ga(0); p.ell(100, cy + 8, 40, 46, "#fbf7f2", 5); p.poly([[70, cy - 28], [100, cy - 84], [138, cy - 40], [118, cy - 26]], "#c8403a", 4); p.dot(100, cy - 86, 8, "#fbf7f2"); p.ell(86, cy + 4, 4, 5, K, 0); p.ell(112, cy + 4, 4, 5, K, 0); p.stroke([[80, cy + 24], [100, cy + 20], [120, cy + 24]], 5, K);
-  // 2: arrow
-  ga(1); p.stroke([[170, cy], [226, cy]], 9, K); p.poly([[222, cy - 20], [252, cy], [222, cy + 20]], K, 0);
-  // 3: the vault: round door, wheel, rivets
-  ga(2); p.ell(318, cy, 54, 54, "#9aa4b2", 6); p.ell(318, cy, 38, 38, null, 4); for (let k = 0; k < 6; k++) { const an = (k * Math.PI) / 3; p.stroke([[318, cy], [318 + 34 * Math.cos(an), cy + 34 * Math.sin(an)]], 5, K); } p.dot(318, cy, 8, "#e2c45a");
-  // 4: arrow
-  ga(3); p.stroke([[392, cy], [444, cy]], 9, K); p.poly([[440, cy - 20], [470, cy], [440, cy + 20]], K, 0);
-  // 5: an open door (a round door ajar, golden light)
-  ga(4); p.ell(520, cy, 40, 52, "#f2c23a", 5); p.poly([[498, cy - 50], [550, cy - 36], [550, cy + 36], [498, cy + 50]], "#9aa4b2", 5); p.dot(534, cy, 6, K);
-  g.globalAlpha = 1;
-};
 /** the blueprint on a 600 x 600 item card: blue paper, white chalk lines; a = the vault door with a clock face (0..1), b = the
  *  keyhole crossed out over a banker's face (0..1) */
-export const fxBlueprint = (p: Pen, a: number, b: number) => {
-  const g = p.g, W = "#eaf4ff";
-  p.poly([[30, 60], [570, 52], [575, 548], [26, 556]], "#2f62b4", 5);
-  g.save(); g.strokeStyle = "rgba(234,244,255,0.14)"; g.lineWidth = 2;
-  for (let k = 1; k < 11; k++) { g.beginPath(); g.moveTo(30 + k * 50, 60); g.lineTo(30 + k * 50, 550); g.moveTo(30, 60 + k * 45); g.lineTo(572, 56 + k * 45); g.stroke(); }
-  g.restore();
-  const arc = (cx: number, cy: number, r: number, k: number, w = 6) => { if (k <= 0) return; g.strokeStyle = W; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, k)); g.stroke(); };
-  const seg = (x0: number, y0: number, x1: number, y1: number, k: number, w = 6) => { if (k <= 0) return; g.strokeStyle = W; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + (x1 - x0) * Math.min(1, k), y0 + (y1 - y0) * Math.min(1, k)); g.stroke(); };
-  // left half: a round vault door with a clock face in the middle
-  const cx = 170, cy = 200;
-  arc(cx, cy, 102, a * 2.2); arc(cx, cy, 84, a * 2.2 - 0.3, 4);
-  for (let k = 0; k < 12; k++) { const an = (k / 12) * Math.PI * 2; if (a * 3 - 0.6 > k / 12) { g.fillStyle = W; g.beginPath(); g.arc(cx + 93 * Math.cos(an), cy + 93 * Math.sin(an), 4.5, 0, 7); g.fill(); } }
-  const c2 = Math.min(1, Math.max(0, a * 2.4 - 1.1));
-  arc(cx, cy, 52, c2 * 1.4); 
-  for (let k = 0; k < 12; k++) { const an = (k / 12) * Math.PI * 2; if (c2 * 1.3 > k / 12) seg(cx + 40 * Math.sin(an), cy - 40 * Math.cos(an), cx + 48 * Math.sin(an), cy - 48 * Math.cos(an), 1, 4); }
-  seg(cx, cy, cx, cy - 34, c2 * 2 - 0.8, 6); seg(cx, cy, cx + 24, cy + 8, c2 * 2 - 1.1, 6);
-  // right half: a keyhole in a circle, a cross over it, and a banker's worried face
-  const bx = 440, by = 200;
-  arc(bx, by, 74, b * 1.8, 6);
-  if (b > 0.35) { g.fillStyle = W; g.beginPath(); g.arc(bx, by - 12, 15, 0, 7); g.fill(); g.beginPath(); g.moveTo(bx - 8, by); g.lineTo(bx + 8, by); g.lineTo(bx + 14, by + 42); g.lineTo(bx - 14, by + 42); g.closePath(); g.fill(); }
-  const x2 = Math.min(1, Math.max(0, b * 3 - 1.6));
-  seg(bx - 70, by - 70, bx + 70, by + 70, x2 * 2, 12); seg(bx + 70, by - 70, bx - 70, by + 70, x2 * 2 - 1, 12);
-  // the banker's face below: round head, moustache, two eyes, a worried mouth
-  const f2 = Math.min(1, Math.max(0, b * 3 - 2.0));
-  if (f2 > 0) { g.globalAlpha = Math.min(1, f2 * 2); arc(bx, 438, 66, 1, 6); seg(bx - 34, 424, bx - 14, 424, 1, 6); seg(bx + 14, 424, bx + 34, 424, 1, 6); for (const sx of [-24, 24]) { g.fillStyle = W; g.beginPath(); g.arc(bx + sx, 440, 6, 0, 7); g.fill(); }
-    seg(bx - 30, 466, bx - 2, 458, 1, 7); seg(bx + 30, 466, bx + 2, 458, 1, 7); g.strokeStyle = W; g.lineWidth = 5; g.beginPath(); g.arc(bx, 494, 16, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); g.globalAlpha = 1; }
-  // the third line: a little arrow between the two drawings
-  if (b > 0.05) { seg(272, 200, 340, 200, Math.min(1, b * 6), 6); }
-};
-/** a crowbar (tumbling when tossed) on a 600 x 600 item card */
-export const fxCrowbar = (p: Pen) => {
-  p.band([[110, 520], [430, 130]], "#3d424c", 28, 4, "round");
-  p.band([[140, 480], [410, 150]], "#6a7280", 8, 0, "round");
-  p.stroke(curve([430, 130], [480, 90], [498, 160], 8), 30, INK); p.stroke(curve([430, 130], [480, 90], [498, 160], 8), 22, "#3d424c");
-  p.poly([[96, 530], [126, 540], [118, 500]], "#3d424c", 4);
-};
-/** rope wrapped round a seated person's chest (480 x 220 canvas, centre 240, 110): three tan turns + a knot with two tails */
-export const fxRopeWrap = (p: Pen) => {
-  const turn = (y: number, sag: number) => {
-    const pts = curve([20, y - 6], [240, y + sag], [460, y - 6], 18);
-    p.stroke(pts, 26, INK); p.stroke(pts, 19, "#d8b878");
-    for (let k = 1; k < 18; k++) { const [x, yy] = pts[k]; p.stroke([[x - 4, yy - 10], [x + 4, yy + 10]], 3, "#9a7a48"); }
-  };
-  turn(54, 26); turn(100, 28); turn(146, 26);
-  p.ell(240, 100, 26, 22, "#d8b878", 4);
-  p.stroke(curve([240, 112], [226, 160], [206, 200], 8), 14, INK); p.stroke(curve([240, 112], [226, 160], [206, 200], 8), 8, "#d8b878");
-  p.stroke(curve([244, 112], [266, 152], [276, 196], 8), 14, INK); p.stroke(curve([244, 112], [266, 152], [276, 196], 8), 8, "#d8b878");
-};
-/** the idea spark above Sargent's head (600 x 600): a yellow five-point star with short rays (no bulb) */
-export const fxIdea = (p: Pen, t: number) => {
-  const k = Math.sin(Math.PI * Math.min(1, t * 1.1)) ** 0.6, R = 120 * (0.35 + 0.65 * Math.min(1, t * 3)), pts: P2[] = [];
-  for (let j = 0; j < 10; j++) { const a = -Math.PI / 2 + (j * Math.PI) / 5, rr = j % 2 ? R * 0.46 : R; pts.push([300 + rr * Math.cos(a), 300 + rr * Math.sin(a)]); }
-  p.poly(chaikin(pts, pts.map((_, j) => j % 2 === 0), 1), "#ffd93a", 12 * k + 3);
-  for (let j = 0; j < 10; j++) { const a = (j * Math.PI) / 5 + 0.15, r0 = R * 1.2, r1 = R * (1.45 + 0.35 * (j % 2)) * (0.6 + 0.4 * k); p.stroke([[300 + r0 * Math.cos(a), 300 + r0 * Math.sin(a)], [300 + r1 * Math.cos(a), 300 + r1 * Math.sin(a)]], 14, "#ffd93a"); }
-};
-/** a tiny smug clock-face (300 x 300, drawn over a dial): half-lidded eyes, one raised brow, a smirk */
-export const fxSmug = (p: Pen, blink = 0) => {
-  for (const sx of [-1, 1]) {
-    const x = 150 + sx * 52, y = 140;
-    p.ell(x, y, 26, 24, "#fbf7f2", 7);
-    if (blink > 0.5) p.stroke([[x - 22, y + 2], [x + 22, y + 2]], 7); else { p.ell(x + 4, y + 6, 11, 11, INK, 0); p.poly([[x - 28, y - 4], [x + 28, y - 4], [x + 28, y - 30], [x - 28, y - 30]], "#c9a040", 0); p.stroke([[x - 27, y - 3], [x + 27, y - 3]], 7); }
-    p.stroke([[x - 24, y - 44 - (sx > 0 ? 12 : 0)], [x + 24, y - 38 - (sx > 0 ? 4 : 0)]], 8);
-  }
-  p.stroke(curve([86, 214], [160, 246], [236, 206], 10), 9);
-  p.stroke([[236, 206], [248, 192]], 8);
-};
 /** a hand-and-sleeve reaching in from the lower right to a wheel spoke (400 x 600): dark sleeve, white cuff, ink-dot hand */
 export const fxHandSleeve = (p: Pen, grip = 1) => {
   p.band([[360, 640], [230, 330]], "#4a3a4e", 74, 3.5, "round");
@@ -2191,76 +2054,7 @@ export const fxHandSleeve = (p: Pen, grip = 1) => {
   for (let k = 0; k < 4; k++) p.stroke([[170 + 14 * k, 186], [172 + 14 * k, 160 + 6 * Math.abs(k - 1.5) - 14 * grip]], 12, INK);
   p.stroke([[160, 220], [138, 230]], 11, INK);
 };
-/** warm light spilling from an opened vault (pixel canvas): a long soft trapezoid, bright at the door, fading out */
-export const fxLightSpill = (p: Pen, w = 400, h = 700) => {
-  const g = p.g;
-  g.clearRect(0, 0, w, h);
-  const lg = g.createLinearGradient(0, 0, 0, h);
-  lg.addColorStop(0, "rgba(255,196,86,0.95)"); lg.addColorStop(0.35, "rgba(255,176,70,0.5)"); lg.addColorStop(1, "rgba(255,160,60,0)");
-  g.filter = "blur(18px)"; g.fillStyle = lg;
-  g.beginPath(); g.moveTo(w * 0.34, 0); g.lineTo(w * 0.66, 0); g.lineTo(w * 0.98, h); g.lineTo(w * 0.02, h); g.closePath(); g.fill();
-};
-/** the banker's tiny shadow on the door (pixel canvas 200 x 400, soft, dark blue) */
-export const fxSilhouette = (p: Pen) => {
-  const g = p.g;
-  g.clearRect(0, 0, 200, 400);
-  g.filter = "blur(5px)"; g.fillStyle = "rgba(8,12,36,0.7)";
-  g.beginPath(); g.ellipse(100, 74, 40, 46, 0, 0, 7); g.fill();
-  g.beginPath(); g.moveTo(66, 118); g.bezierCurveTo(40, 190, 50, 290, 56, 330); g.lineTo(146, 330); g.bezierCurveTo(152, 290, 160, 190, 134, 118); g.closePath(); g.fill();
-  g.fillRect(70, 320, 22, 70); g.fillRect(108, 320, 22, 70);
-};
-/** loose papers (Sargent's overwhelmed): a sheet with ink squiggles on a 300 x 300 card */
-export const fxPaper = (p: Pen, seed = 0) => {
-  p.poly([[50, 70], [250, 50], [262, 250], [60, 262]], "#fbf6e6", 5);
-  for (let k = 0; k < 5; k++) p.stroke([[84, 110 + k * 30], [84 + 100 + 40 * rnd(seed + k, 3), 106 + k * 30 + 6 * rnd(seed + k, 4)]], 6, "#4a5a7a");
-  p.ell(214, 214, 22, 22, null, 5);
-};
-/** a sack of money (600 x 600 item card) */
-export const fxMoneyBag = (p: Pen) => {
-  p.poly([[260, 130], [170, 230], [138, 360], [190, 470], [410, 470], [462, 360], [430, 230], [340, 130]], "#c9a96a", 8);
-  p.ell(230, 330, 22, 56, "rgba(255,240,200,0.45)", 0, 0, 360, 15);
-  p.poly([[236, 150], [196, 94], [262, 132], [300, 80], [338, 132], [404, 94], [364, 150]], "#c9a96a", 7);
-  p.band([[246, 136], [354, 136]], "#7a4a26", 22, 4);
-  p.ell(300, 340, 62, 62, "#f2c23a", 8); p.ell(300, 340, 38, 38, null, 6);
-};
 /** the guard clock (character card, 600 x 1000 design, soles at y = 975): a wall clock with arms and legs in a security cap, arms
  *  crossed. lid 0..1 (blink), wink = right eye shut with a smile, stare 0..1 = brows down */
-export const guardClock = (p: Pen, o: { lid?: number; wink?: boolean; stare?: number; light?: number; ph?: number } = {}) => {
-  const lid = o.lid ?? 0, stare = o.stare ?? 0.5, g = p.g, cx = 300, cy = 470, R = 190;
-  // legs: two stub legs with big dark boots
-  for (const sx of [-1, 1]) {
-    p.stroke([[cx + sx * 56, cy + R - 20], [cx + sx * 56, 940]], 24, INK); p.stroke([[cx + sx * 56, cy + R - 20], [cx + sx * 56, 940]], 15, "#e8e4da");
-    p.poly([[cx + sx * 56 - 34, 975], [cx + sx * 56 + 34, 975], [cx + sx * 56 + 30, 928], [cx + sx * 56 - 30, 928]], "#26303e", 7);
-    p.stroke([[cx + sx * 56 - 34, 970], [cx + sx * 56 + 34, 970]], 12, INK);
-  }
-  // the case: a brass-red round clock body with a white face
-  p.ell(cx, cy, R + 4, R + 4, "#b8302a", 11);
-  p.ell(cx, cy, R - 22, R - 22, "#fbf6e6", 8);
-  p.ell(cx, cy, R - 12, R - 12, null, 3, 200, 330);
-  for (let k = 0; k < 12; k++) { const a = (k * Math.PI) / 6, len = k % 3 === 0 ? 24 : 12; p.stroke([[cx + (R - 36) * Math.sin(a), cy - (R - 36) * Math.cos(a)], [cx + (R - 36 - len) * Math.sin(a), cy - (R - 36 - len) * Math.cos(a)]], k % 3 === 0 ? 11 : 7); }
-  // hands at ten past ten: they read as stern brows
-  p.band([[cx, cy - 8], [cx - 66, cy - 102]], "#241726", 13, 0, "round"); p.band([[cx, cy - 8], [cx + 88, cy - 82]], "#241726", 13, 0, "round"); p.dot(cx, cy - 8, 12, "#e2b830");
-  // eyes, nose-less, a flat mouth
-  const ey = cy + 40;
-  for (const sx of [-1, 1]) {
-    const x = cx + sx * 56, shut = (o.wink && sx > 0) || lid > 0.5;
-    if (shut) { if (o.wink && sx > 0) p.stroke(curve([x - 22, ey + 2], [x, ey - 14], [x + 22, ey + 2], 8), 9); else p.stroke([[x - 22, ey + 2], [x + 22, ey + 2]], 9); }
-    else { p.ell(x, ey, 26, 24, "#ffffff", 7); p.ell(x - 3 * sx, ey + 4, 11, 11, INK, 0); p.poly([[x - 30, ey - 36 + 18 * stare * 0], [x + 30, ey - 36], [x + 30, ey - 6 + (1 - stare) * 8], [x - 30, ey - 6 + (1 - stare) * 8]], "#fbf6e6", 0); p.stroke([[x - 27, ey - 6 + (1 - stare) * 8], [x + 27, ey - 6 + (1 - stare) * 8]], 8); }
-  }
-  if (o.wink) p.stroke(curve([cx - 36, cy + 100], [cx + 8, cy + 120], [cx + 52, cy + 96], 10), 9); else p.stroke([[cx - 36, cy + 106], [cx + 36, cy + 106]], 9);
-  // the little security cap: navy, peaked, a gold badge (a star) and a band
-  p.poly([[cx - 112, cy - R + 18], [cx - 100, cy - R - 44], [cx - 40, cy - R - 76], [cx + 40, cy - R - 76], [cx + 100, cy - R - 44], [cx + 112, cy - R + 18]], "#243a6a", 8);
-  p.band([[cx - 114, cy - R + 8], [cx + 114, cy - R + 8]], "#16264a", 22, 4);
-  p.poly([[cx - 120, cy - R + 18], [cx + 120, cy - R + 18], [cx + 150, cy - R + 44], [cx - 150, cy - R + 44]], "#16213c", 7);
-  const st: P2[] = []; for (let j = 0; j < 10; j++) { const a = -Math.PI / 2 + (j * Math.PI) / 5, rr = j % 2 ? 12 : 28; st.push([cx + rr * Math.cos(a), cy - R - 24 + rr * Math.sin(a)]); }
-  p.poly(st, "#f2c23a", 4);
-  // arms crossed over the lower face: two sleeves from the sides, ink-dot hands on the opposite shoulders
-  p.stroke(curve([cx - R + 6, cy + 20], [cx - 90, cy + 190], [cx + 70, cy + 128], 12), 34, INK); p.stroke(curve([cx - R + 6, cy + 20], [cx - 90, cy + 190], [cx + 70, cy + 128], 12), 25, "#243a6a");
-  p.stroke(curve([cx + R - 6, cy + 20], [cx + 90, cy + 200], [cx - 70, cy + 140], 12), 34, INK); p.stroke(curve([cx + R - 6, cy + 20], [cx + 90, cy + 200], [cx - 70, cy + 140], 12), 25, "#243a6a");
-  p.dot(cx + 70, cy + 128, 20); p.dot(cx - 70, cy + 140, 20);
-  void g;
-};
-
-// internals shared with pigeon.ts (the pigeon cast + prop cards)
 export { chaikin, ellPts, curve, rotPts, rotAbout, taper, lerp2, rrect };
 export type { P2 };

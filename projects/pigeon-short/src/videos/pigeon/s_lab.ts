@@ -131,7 +131,7 @@ export const buildBench = (): BenchRig => {
   rb(b, bwd, bb0, bb1, TY, bt, zb0, zb1, 0.04); rb(b, woodM("#6a4228"), bb0 - 0.04, bb1 + 0.04, bt - 0.04, bt + 0.04, zb0 - 0.04, zb1 + 0.04, 0.03);
   for (const x of [bb0 + 0.12, bb1 - 0.12]) rb(b, brassM(), x - 0.04, x + 0.04, TY, bt, zb0 - 0.01, zb1 + 0.01, 0.01);
   for (const x of SPOT.SLOTS) { rb(b, col("#1a1018"), x - 0.15, x + 0.15, bt + 0.04, bt + 0.052, 0.04, 0.12, 0.003); rb(b, brassM(), x - 0.19, x + 0.19, bt + 0.04, bt + 0.06, 0.01, 0.16, 0.006); rb(b, col("#1a1018"), x - 0.15, x + 0.15, bt + 0.058, bt + 0.065, 0.045, 0.115, 0.002); }
-  b.add(cached("balPlate", () => new THREE.CircleGeometry(0.17, 24)), brassM(), M4(BL[0] + 0.22, 1.22, zb1 + 0.012));
+  b.add(cached("balPlate", () => new THREE.CircleGeometry(0.1, 24)), brassM(), M4(BL[0] + 0.3, 1.22, zb1 + 0.012));
   const lampM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.2, 0.9, 0.3) });
   const lampMesh = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), lampM); lampMesh.position.set(BL[0] - 0.4, 1.22, zb1 + 0.05); group.add(lampMesh);
   b.add(cached("lampRing", () => new THREE.TorusGeometry(0.085, 0.022, 6, 16)), brassM(), M4(BL[0] - 0.4, 1.22, zb1 + 0.03));

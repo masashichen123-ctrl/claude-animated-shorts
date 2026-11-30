@@ -1,15 +1,11 @@
-// Light presets of "The Time Lock". The key (sun / moon) is CAMERA-RELATIVE and frozen per shot or per sun key (world.ts update()):
+// Light presets of "Project Pigeon". The key (sun / window) is CAMERA-RELATIVE (az / el) or an absolute direction (SUN_KEYS), frozen per shot or per sun key (world.ts update()):
 // az = degrees from the shot camera's forward axis (0 = sun straight ahead = backlight, +90 = screen right,
 // 180 = behind camera), el = elevation. lit/shade/lift are LINEAR RGB multipliers for shade.ts (may exceed 1).
 // Look values from the missile / bridge / emu / bat look passes (look_reports/lighting.md, grade.md, depth.md): warm lit
 // side, low-chroma cool shade, albedo floor, sun cookie, corner AO, exponential key-tinted haze, painted sky with sun glow.
-// The pigeon short's mood arc (lead's rules: real colour separation, deep navy night with a warm moon, warm candle / lamp
-// glow as the hero accent, cool rim on the cards; day scenes with a deep blue sky):
-//   night    the moonlit 1870s street: silver-blue key, navy sky, cream moon + stars, warm lamp windows, cool card rim
-//   candle   night interiors (bedroom, the bank hall): moonlight through tall windows, warm candle practicals as the hero
-//   interior Sargent's workshop: warm window key + lamps
-//   day      Morrison, Illinois (1874) and the street of banks: bright, deep blue sky, warm key
-//   modern   the gleaming modern vault: bright cool-white light, chrome
+// The pigeon short's mood arc (real colour separation, one hero colour per shot): lab = the warm 1940s lab (gold window key, teal walls, red rug),
+// office = a bright daytime office (cream, navy, mahogany), loft = golden hour (amber key, blue shade, warm card rim), radar = the dim army
+// room (teal ambient, the green scope as the hero light), modern = the bright cool-white modern office, day = the deep-blue toy sky and the ledge.
 import type { Light } from "./story";
 import { SHOTS, lightAt } from "./story";
 type C3 = [number, number, number];
@@ -87,7 +83,7 @@ export const LIGHTS: Record<LightName, LightPreset> = {
   loft: {
     // golden hour in the pigeon loft: a low amber key through the arched opening, peach glow, BLUE shade (never pink), a warm rim on the cards
     az: 110, el: 16,
-    lit: [1.8, 1.22, 0.64], shade: [0.2, 0.25, 0.44], lift: [0.03, 0.06, 0.13], lambert: 0.35, sideK: 0.82, term: 0.1,
+    lit: [1.8, 1.24, 0.68], shade: [0.3, 0.3, 0.42], lift: [0.05, 0.06, 0.1], lambert: 0.35, sideK: 0.82, term: 0.1,
     charTint: [1.0, 0.86, 0.68], charShade: 0.86, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.8, 0.84, 1.0],
     blob: [0.7, 0.74, 0.92], actorShadow: true,
     top: "#3a2630", hor: "#3a2630", skyCurve: [0, 0.5, 0.6], fog: "#5a3a34", fogNear: 40, fogFar: 300, sunDisc: "#000000",
@@ -142,7 +138,7 @@ export const SUN_KEYS: Record<number, SunKey[]> = {
   6: [{ from: 655, dir: [-0.45, 0.85, 0.55] }],
   7: [{ from: 803, dir: [-0.5, 0.8, 0.55] }],
   8: [{ from: 856, dir: [0.8, 0.45, 0.45] }],                                                 // office: the sun from the window at the right
-  9: [{ from: 943, dir: [0.85, 0.3, 0.2] }, { from: 996, dir: [-0.3, 0.75, 0.55] }],          // the golden loft, then the desk
+  9: [{ from: 943, dir: [0.7, 0.32, 0.55] }, { from: 996, dir: [-0.3, 0.75, 0.55] }],          // the golden loft, then the desk
   10: [{ from: 1066, dir: [-0.3, 0.7, 0.6] }],
   11: [{ from: 1184, dir: [-0.4, 0.7, 0.55] }],
   12: [{ from: 1375, dir: [0.3, 0.8, 0.5] }],

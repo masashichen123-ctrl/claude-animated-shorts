@@ -90,22 +90,22 @@ export const SPOT = {
   // lab: the room runs x -5..5, z -7..6 (the back wall at z = -7); the nose cone (tip up) stands on its cradle at the left, the
   // chalkboard on the back wall at the right, the pigeon table in the middle
   CONE: [-1.3, 0, -3.4] as V3, HATCH: [-1.3, 1.95, -2.52] as V3, HATCH_R: 0.5,
-  BOARD: [1.3, 1.85, -6.9] as V3, BOARD_W: 1.9, BOARD_H: 1.8, TABLE: [1.1, 0.9, -3.6] as V3,
+  BOARD: [0.75, 1.85, -6.9] as V3, BOARD_W: 1.9, BOARD_H: 1.8, TABLE: [1.1, 0.9, -3.6] as V3,
   // bench: the training box (open front) at the left, the ballot box with three slots, the hanging toy missile above it
   BOX: [-1.3, 0.95, -0.3] as V3, KEY: [-0.88, 1.62, -0.72] as V3, KEY_R: 0.15, TRAY: [-0.85, 1.0, -0.1] as V3, CHUTE: [-0.82, 1.5, -0.2] as V3,
-  BAL: [0.4, 0.95, 0.0] as V3, SLOTS: [-0.15, 0.4, 0.95] as number[], BAL_TOP: 1.5, TOYM: [0.4, 2.55, -0.1] as V3,
+  BAL: [0.4, 0.95, 0.0] as V3, SLOTS: [0.0, 0.4, 0.8] as number[], BAL_TOP: 1.5, TOYM: [0.4, 2.55, -0.1] as V3,
   // cutaway: the arch-shaped nose cone section; three screens on the back panel, three seats in front of them
-  CUT_Z: -2.6, SCR_X: [-1.1, 0, 1.1] as number[], SCR_Y: 1.55, SCR_R: 0.44, SEAT: [0.0, 1.0, -1.9] as V3,
+  CUT_Z: -2.6, SCR_X: [-0.98, 0, 0.98] as number[], SCR_Y: 1.55, SCR_R: 0.44, SEAT: [0.0, 1.0, -1.9] as V3,
   // sky: the toy landscape ground and the target model
   TGT: [-5, 0, -10] as V3,
   // office (funding): the desk, the official behind it, Skinner in front
   DESK8: [0, 0.95, -1.6] as V3,
   // loft
-  PERCH: [0, 2.0, -1.0] as V3, PEGS: [1.0, 1.7, -4.8] as V3,
+  PERCH: [0, 2.0, -1.0] as V3, PEGS: [-0.3, 1.7, -4.8] as V3,
   // desk (blueprint) and calendar
   BP: [0, 0.93, -0.2] as V3, CAL: [0, 2.15, -1.9] as V3,
   // radar room
-  SCOPE: [0, 1.5, -2.9] as V3, SKIN10: [-2.1, 0, -0.5] as V3,
+  SCOPE: [0, 1.5, -2.9] as V3, SKIN10: [-1.5, 0, -0.5] as V3,
   // navy office
   NDESK: [0, 0.95, -2.2] as V3, NWIN: [2.2, 1.7, -4.9] as V3,
   // electro: cabinet + calendar at the left, the rack + table at the right
@@ -143,8 +143,8 @@ export const slide8 = (f: number): number => glide((f - EV.SLIDE8) / 20);
 export const stampY = (f: number): number => {
   if (f < EV.STAMP9 - 10) return 0.9;
   if (f < EV.STAMP9) return lerp(0.9, 0.0, ((f - (EV.STAMP9 - 10)) / 10) ** 2.2);
-  if (f < EV.STAMP9 + 8) return 0.0;
-  return lerp(0.0, 0.5, easeOut((f - EV.STAMP9 - 8) / 12));
+  if (f < EV.STAMP9 + 3) return 0.0;
+  return lerp(0.0, 0.9, easeOut((f - EV.STAMP9 - 3) / 7));
 };
 /** calendar page flips: the number of pages flipped by frame f and the progress of the current flip (0..1); shot 9 flips one at CAL9,
  *  shot 12 flips five across CAL12 */
@@ -216,65 +216,65 @@ export const eyes = (p: V3, s = 1): V3 => [p[0], p[1] + 1.52 * s, p[2]];
 const CN = SPOT.CONE, HT = SPOT.HATCH, BD = SPOT.BOARD, BX = SPOT.BOX, BL = SPOT.BAL, CZ = SPOT.CUT_Z, MECH_UNUSED = 0;
 // 1 (0-167): the lab, the gleaming nose cone on its stand; Skinner pats it; the camera pushes in on the hatch as the pigeons peek
 const S1 = (f: number): Shot => {
-  const a = C([1.7, 1.5, 5.0], [-0.95, 1.95, -3.2], 42, 0.02), b = C([HT[0] + 0.0, 2.0, 1.15], [HT[0], 2.0, HT[2]], 40, -0.015);
+  const a = C([1.7, 1.5, 5.0], [-0.95, 1.95, -3.2], 42, 0.02), b = C([HT[0] + 0.0, 2.0, 1.4], [HT[0], 2.0, HT[2]], 38, -0.015);
   return P(between(a, b, gl(f, EV.PUSH1, 26)), f, 0, 0.0014, 0.006, 12, EV.HATCH1 - 3);
 };
 // 2 (168-284): Skinner at the chalkboard, the pictogram plan
 const S2 = (f: number): Shot => {
-  const a = C([0.9, 1.6, 0.9], [1.0, 1.75, -6.7], 44, 0.02), b = C([1.0, 1.62, -0.5], [1.1, 1.8, -6.8], 42, -0.015);
+  const a = C([0.3, 1.6, 0.6], [0.3, 1.75, -6.7], 42, 0.02), b = C([0.35, 1.62, -0.7], [0.35, 1.8, -6.8], 40, -0.015);
   return P(between(a, b, gl(f, EV.NAME2 - 12, 40)), f, 168, 0.0016, 0.005, 12, EV.NAME2 - 3);
 };
 // 3 (285-361): the training box close-up, push in on the pecking pigeon
 const S3 = (f: number): Shot => P({ pos: [BX[0] + 0.05, 1.62, 2.75], look: [BX[0] + 0.05, 1.5, BX[2]], fov: 38, roll: -0.015 }, f, 285, 0.0026, 0.006, 12, EV.PECK3[0] - 3);
 // 4 (362-502): the nose-cone cutaway: three screens glow, three pigeons hop into their seats
 const S4 = (f: number): Shot => {
-  const a = C([-0.4, 2.1, 6.4], [-0.4, 1.9, CZ + 0.4], 44, 0.012), b = C([-0.4, 1.7, 5.3], [-0.4, 1.45, CZ + 0.2], 42, -0.012);
-  return P(between(a, b, gl(f, EV.HOP4[0] - 24, 60)), f, 362, 0.0016, 0.005, 12, EV.SCREENS4 - 3);
+  const a = C([-0.4, 3.0, 6.6], [-0.4, 3.5, CZ + 0.4], 44, 0.012), b = C([-0.4, 1.6, 5.8], [-0.4, 1.5, CZ + 0.2], 44, -0.012);
+  return P(between(a, b, gl(f, 376, 46)), f, 362, 0.0012, 0.005, 12, EV.SCREENS4 - 3);
 };
 // 5a (503-599): the screen close-up, pull back for the peck; 5b (600-654): the bright sky, the toy missile
 const S5a = (f: number): Shot => {
   const a = C([-0.1, 1.5, 0.7], [-0.1, 1.5, CZ], 38, 0.015), b = C([-0.2, 1.3, 0.5], [-0.15, 1.35, CZ], 40, -0.01);
   return P(between(a, b, gl(f, EV.PECK5 - 22, 26)), f, 503, 0.0026, 0.005, 12, EV.PECK5 - 3);
 };
-const S5b = (f: number): Shot => P({ pos: [-1, 9.5, 17.5], look: [-1.5, 8.2, -3], fov: 52, roll: 0.03 }, f, EV.CUT5, 0.0012);
+const S5b = (f: number): Shot => { const m = flightPos(f); return { pos: [-9, 11, 16], look: [lerp(m[0], -1, 0.4), lerp(m[1], 5, 0.4), lerp(m[2], -5, 0.4)], fov: 50, roll: 0.03 }; };
 // 6a (655-724): the table of mistakes, Skinner's face-palm; 6b (725-745): the rule on the chalkboard; 6c (746-802): the vote of three
-const S6a = (f: number): Shot => P({ pos: [1.25, 1.45, 1.3], look: [1.25, 1.2, SPOT.TABLE[2]], fov: 46, roll: 0.015 }, f, 655, 0.0018, 0.006, 12, EV.CLOUD6 - 3);
-const S6b = (f: number): Shot => P({ pos: [1.2, 1.6, -1.6], look: [1.3, 1.75, -6.8], fov: 40, roll: -0.015 }, f, EV.CUT6B, 0.0022);
-const S6c = (f: number): Shot => P({ pos: [1.1, 1.4, 0.1], look: [1.1, 1.28, SPOT.TABLE[2]], fov: 40, roll: 0.02 }, f, EV.CUT6C, 0.002, 0.006, 12, EV.AYE6[0] - 3);
+const S6a = (f: number): Shot => P({ pos: [1.35, 1.05, 1.4], look: [1.35, 1.35, SPOT.TABLE[2]], fov: 46, roll: 0.015 }, f, 655, 0.0018, 0.006, 12, EV.CLOUD6 - 3);
+const S6b = (f: number): Shot => P({ pos: [0.35, 1.6, -1.6], look: [0.35, 1.75, -6.8], fov: 42, roll: -0.015 }, f, EV.CUT6B, 0.0022);
+const S6c = (f: number): Shot => P({ pos: [1.1, 1.1, 0.2], look: [1.1, 1.4, SPOT.TABLE[2]], fov: 40, roll: 0.02 }, f, EV.CUT6C, 0.002, 0.006, 12, EV.AYE6[0] - 3);
 // 7 (803-855): the ballot box with the toy missile above it
-const S7 = (f: number): Shot => P({ pos: [BL[0] + 0.1, 1.95, 3.3], look: [BL[0] + 0.1, 1.8, BL[2]], fov: 44, roll: 0.012 }, f, 803, 0.0024, 0.006, 12, EV.VOTE7[0] - 3);
+const S7 = (f: number): Shot => P({ pos: [BL[0], 1.8, 3.6], look: [BL[0], 1.98, BL[2]], fov: 44, roll: 0.012 }, f, 803, 0.0024, 0.006, 12, EV.VOTE7[0] - 3);
 // 8 (856-942): the funding office: the desk, the cash sliding to Skinner
 const S8 = (f: number): Shot => {
-  const a = C([0.3, 1.6, 3.0], [0.1, 1.45, -1.6], 46, 0.02), b = C([-0.1, 1.5, 2.0], [-0.05, 1.3, -1.2], 42, -0.015);
+  const a = C([0.0, 1.55, 3.9], [0.0, 1.45, -1.6], 44, 0.02), b = C([0.0, 1.5, 3.1], [0.0, 1.3, -1.3], 42, -0.015);
   return P(between(a, b, gl(f, EV.SLIDE8 - 6, 40)), f, 856, 0.0016, 0.006, 12, EV.SLIDE8 - 3);
 };
 // 9a (943-995): the pigeon loft at golden hour; 9b (996-1065): the cancel stamp on the blueprint, then the wall calendar
-const S9a = (f: number): Shot => P({ pos: [0.6, 1.55, 2.6], look: [0.0, 1.8, -2.3], fov: 46, roll: 0.02 }, f, 943, 0.0018, 0.005, 12, EV.FLUTTER9[0] - 3);
+const S9a = (f: number): Shot => P({ pos: [0.8, 1.55, 1.9], look: [0.6, 1.85, -2.3], fov: 46, roll: 0.02 }, f, 943, 0.0018, 0.005, 12, EV.FLUTTER9[0] - 3);
 const S9b = (f: number): Shot => {
-  const a = C([0.1, 2.0, 1.7], [0, 0.95, -0.2], 40, 0.02), c = C([0.0, 2.15, 0.0], [0.0, 2.15, -1.9], 38, -0.01);
+  const a = C([0.1, 2.15, 2.8], [0, 0.95, -0.2], 40, 0.02), c = C([0.0, 2.15, 1.2], [0.0, 2.15, -1.9], 38, -0.01);
   return P(between(a, c, gl(f, EV.CALCUT9 - 2, 10)), f, EV.CUT9, 0.002, 0.007, 12, EV.STAMP9 - 3);
 };
 // 10 (1066-1183): the radar room: Skinner slumps at the edge, the officers salute the sweep, the pigeon's side-eye
 const S10 = (f: number): Shot => {
-  const a = C([-0.6, 1.5, 3.6], [-0.7, 1.4, -1.0], 44, 0.02), b = C([0.2, 1.5, 1.2], [0.0, 1.55, SPOT.SCOPE[2]], 40, -0.015), c = C([-1.5, 1.2, 1.4], [-2.0, 1.1, -0.5], 38, 0.015);
+  const a = C([-0.4, 1.5, 5.0], [-0.4, 1.3, -1.0], 46, 0.02), b = C([0.2, 1.55, 2.4], [0.0, 1.5, SPOT.SCOPE[2]], 44, -0.015), c = C([-1.2, 1.3, 3.0], [-1.2, 1.1, -0.5], 40, 0.015);
   return P(between(between(a, b, gl(f, EV.RADAR10[0] - 28, 34)) as Cam, c, gl(f, EV.SIDEEYE10 - 20, 22)), f, 1066, 0.0012, 0.004, 12, EV.SLUMP10 - 3);
 };
 // 11 (1184-1374): the Navy office: wide, the folder, the drawing, the stamp, the nod
 const S11 = (f: number): Shot => {
-  const a = C([0.3, 1.6, 2.4], [0.1, 1.55, -2.6], 46, 0.02), b = C([0.0, 1.9, -0.2], [-0.1, 1.0, -2.2], 38, -0.012), c = C([0.2, 1.65, 1.2], [0.1, 1.55, -2.4], 40, 0.012);
-  return P(between(between(a, b, gl(f, EV.FOLDER11 - 8, 30)) as Cam, c, gl(f, EV.STAMP11[0] - 24, 30)), f, 1184, 0.0012, 0.005, 12, EV.FOLDER11 - 3);
+  const a = C([0.7, 1.5, 1.0], [0.7, 1.45, -2.6], 44, 0.02), b = C([0.0, 1.9, -0.1], [0.0, 1.0, -1.95], 38, -0.012), c = C([0.4, 1.6, 0.5], [0.4, 1.5, -2.8], 40, 0.012);
+  return P(between(between(a, b, gl(f, EV.FOLDER11 - 8, 26)) as Cam, c, gl(f, EV.NOD11 - 14, 22)), f, 1184, 0.0012, 0.005, 12, EV.FOLDER11 - 3);
 };
 // 12a (1375-1480): the drawer + the calendar; 12b (1481-1569): the electronics rack and the steering toy missile
-const S12a = (f: number): Shot => P({ pos: [-2.2, 1.65, 1.0], look: [-2.8, 1.75, -3.5], fov: 44, roll: 0.02 }, f, 1375, 0.0016, 0.005, 12, EV.CAL12[0] - 3);
+const S12a = (f: number): Shot => P({ pos: [-2.5, 1.65, 1.2], look: [-2.5, 1.75, -3.5], fov: 44, roll: 0.02 }, f, 1375, 0.0016, 0.005, 12, EV.CAL12[0] - 3);
 const S12b = (f: number): Shot => {
-  const a = C([1.2, 1.7, 2.4], [2.5, 1.6, -3.3], 46, -0.02), b = C([2.0, 1.45, 1.4], [2.9, 1.3, -2.3], 42, 0.015);
+  const a = C([3.0, 1.7, 3.0], [3.0, 1.6, -3.3], 46, -0.02), b = C([3.0, 1.5, 2.4], [3.05, 1.4, -2.3], 46, 0.015);
   return P(between(a, b, gl(f, EV.HANG12 - 18, 40)), f, EV.CUT12, 0.0016, 0.005, 12, EV.STEER12[0] - 3);
 };
 // 13a (1570-1648): the modern office: the tease; 13b (1649-1769): the ledge, the proud pigeon, the wink
 const S13a = (f: number): Shot => P({ pos: [0.8, 1.55, 2.4], look: [0.0, 1.35, -2.0], fov: 46, roll: -0.02 }, f, 1570, 0.0016, 0.005, 12, EV.TEASE13[0] - 3);
 const S13b = (f: number): Shot => {
-  const L = SPOT.LEDGE, a = C([L[0] + 0.45, L[1] + 0.55, 3.8], [L[0] + 0.05, L[1] + 0.55, 0.1], 38, 0.02), b = C([L[0] + 0.25, L[1] + 0.58, 2.7], [L[0] + 0.0, L[1] + 0.6, 0.1], 34, -0.01);
-  return P(between(a, b, gl(f, EV.PUFF13[0] - 12, 60)), f, EV.CUT13, 0.0022, 0.005, 12, EV.PUFF13[0] - 3);
+  const L = SPOT.LEDGE, a = C([L[0] + 0.45, L[1] + 0.55, 3.8], [L[0] + 0.05, L[1] + 0.55, 0.1], 38, 0.02), b = C([L[0] + 0.4, L[1] + 0.6, 3.9], [L[0] + 0.05, L[1] + 0.6, 0.1], 38, -0.01);
+  return P(between(a, b, gl(f, EV.PUFF13[0] - 12, 60)), f, EV.CUT13, 0.0012, 0.004, 12, EV.PUFF13[0] - 3);
 };
 
 const CAMS: Record<number, Key[]> = {
@@ -326,9 +326,6 @@ export const keyEnd = (id: number, f: number) => {
  *  Kits: flask (a lab flask), cogs (a pair of brass gears), tubes (a glowing tube), plant (a leafy office plant). */
 export type Fg = { a: number; b: number; kit: string; pos: V3; s?: number; yaw?: number; space?: "world" | "cam"; tilt?: number };
 export const FOREGROUND: Fg[] = [
-  { a: 168, b: 285, kit: "flask", pos: [0.5, -0.8, 1.9], space: "cam", yaw: 0.0, s: 0.5 },
-  { a: 1375, b: 1481, kit: "tubes", pos: [0.55, -0.7, 1.8], space: "cam", yaw: 0.3, s: 1.0 },
-  { a: 1570, b: 1649, kit: "plant", pos: [-0.62, -0.74, 1.9], space: "cam", yaw: 0.3, s: 1.0 },
 ];
 
 // ---------------- lens: depth of field ----------------

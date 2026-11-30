@@ -1,8 +1,8 @@
-// The whole film as one three.js scene graph (owner: world, with lights.ts): sky dome, moon + stars, clouds, the light rig,
-// the seven sets (sets.ts, one visible at a time, switched per shot and at in-shot cuts by story.ts setOf; their ticks pose
-// the vault doors, the clock-lock, the mechanism, the cart, the ribbon), the cast cards (people: tall cards; items: square
-// cards), the effect cards and the practical lights (candles, lamps). update(id, f, camera, scene) poses everything for shot
-// `id` at frame f (a pure function of id + f) and returns the camera's look point.
+// The whole film as one three.js scene graph (owner: world, with lights.ts): sky dome and clouds (the toy sky and the ledge), the light rig,
+// the twelve sets (sets.ts, one visible at a time, switched per shot and at in-shot cuts by story.ts setOf; their ticks pose the hatch,
+// the chalkboard, the screens' landscape, the toy missiles, the calendar pages, the radar sweep), the cast cards (people: tall cards;
+// pigeons and props: square cards), the effect cards and the practical lights (pendants, lamps, glowing screens). update(id, f, camera,
+// scene) poses everything for shot `id` at frame f (a pure function of id + f) and returns the camera's look point.
 import * as THREE from "three";
 import { ctex, cloudHD } from "./paint";
 import { buildSets, SET_META, CLOCK, LAMPS } from "./sets";

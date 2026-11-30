@@ -25,6 +25,12 @@ export type PigOpts = {
   brow?: number;       // 0..1 one eyebrow raised (a little ink arc)
   light?: number;
 };
+/** clip to the union of several closed shapes */
+const clipU = (p: Pen, polys: P2[][], fn: () => void) => {
+  const g = p.g; g.save(); g.beginPath();
+  for (const pts of polys) { pts.forEach((q, i) => { const [x, y] = p.P(q[0], q[1]); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath(); }
+  g.clip(); fn(); g.restore();
+};
 const smoothPoly = (pts: P2[], it = 2) => chaikin(pts, pts.map(() => false), it);
 /** the union trick: ink every part first (stroke 2 x ol + ink fill), then fill every part: one clean outer outline */
 const merged = (p: Pen, parts: { pts: P2[]; fill: string }[], ol: number) => {
@@ -73,7 +79,7 @@ export const pigeonDraw = (p: Pen, o: PigOpts = {}) => {
   // body shading + belly light + neck sheen
   p.shadedFill(body, PC.body, mul(PC.body, [0.74, 0.77, 0.9]), light, 176, 0.4);
   p.clip(body, () => { g.save(); g.globalAlpha = 0.7; p.ell(290, 430, 118, 74, PC.belly, 0, 0, 360, -8); g.restore(); });
-  p.clip(neck.concat(head), () => {
+  clipU(p, [neck, head], () => {
     const sx = (nA[0] + nB[0]) / 2, sy = (nA[1] + nB[1]) / 2, gr = g.createLinearGradient(sx - 60, sy - 30, sx + 60, sy + 50);
     gr.addColorStop(0, PC.green); gr.addColorStop(1, PC.purple);
     g.save(); g.globalAlpha = 0.95; g.fillStyle = gr; g.beginPath(); g.ellipse(sx + 4, sy + 18, 72, 54, 0.5 + tilt, 0, 7); g.fill(); g.restore();
@@ -137,7 +143,7 @@ const pigeonFront = (p: Pen, o: PigOpts) => {
   merged(p, [{ pts: body, fill: PC.body }, { pts: neck, fill: PC.head }, { pts: head, fill: PC.head }], OL);
   p.shadedFill(body, PC.body, mul(PC.body, [0.74, 0.77, 0.9]), light, 160, 0.4);
   p.clip(body, () => { g.save(); g.globalAlpha = 0.7; p.ell(300, 440, 96, 78, PC.belly, 0, 0, 360, 0); g.restore(); });
-  p.clip(neck.concat(head), () => {
+  clipU(p, [neck, head], () => {
     const gr = g.createLinearGradient(220, 290, 380, 330); gr.addColorStop(0, PC.green); gr.addColorStop(0.5, PC.purple); gr.addColorStop(1, PC.green);
     g.save(); g.globalAlpha = 0.95; g.fillStyle = gr; g.beginPath(); g.ellipse(300, 306, 104, 40, 0, 0, 7); g.fill(); g.restore();
   });
@@ -265,8 +271,8 @@ export const fxStamp = (p: Pen, sleeve = "#5a5a6e", cuff = "#f4efe6") => {
   p.poly(smoothPoly([[252, 130], [352, 130], [372, 250], [350, 330], [252, 330], [232, 250]], 2), "#b8794a", 9);
   p.stroke([[262, 170], [262, 300]], 12, "#e0a874");
   for (const x of [270, 330]) p.stroke([[x - 22, 118], [x + 22, 118]], 0.01, INK);
-  p.ell(300, 138, 52, 26, "#fbf7f2", 6);                         // the hand's knuckles
-  p.stroke([[252, 124], [254, 98]], 13); p.stroke([[286, 116], [288, 90]], 13); p.stroke([[322, 116], [324, 92]], 13); p.stroke([[352, 124], [356, 102]], 13);
+  p.ell(300, 132, 64, 40, "#fbf7f2", 7);                         // the fist wrapped round the handle
+  p.stroke(curve([262, 150], [300, 170], [340, 150], 8), 6, "#a09088");
   p.poly([[226, 470], [374, 470], [388, 540], [212, 540]], "#d8222a", 9);
   p.poly([[236, 480], [364, 480], [372, 500], [228, 500]], "#ff6a62", 0);
 };

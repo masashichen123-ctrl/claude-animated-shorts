@@ -1,5 +1,5 @@
-// "The Time Lock" (bank vault time locks, 1870s): 53 s vertical short in the flat-characters-in-a-3D-toon-world style,
-// on the chicago / marathon / whale / emu / bat shorts' look stack (owner: post, with ink.ts / lensblur.ts / grade.ts).
+// "Project Pigeon" (B. F. Skinner's pigeon-guided missile, USA 1943-1953): 59 s vertical short in the flat-characters-in-a-3D-toon-world style,
+// on the chicago / vault / whale / emu / bat shorts' look stack (owner: post, with ink.ts / lensblur.ts / grade.ts).
 // One three.js world (world.ts) posed per frame from the story timeline (story.ts). Post chain:
 //   InkPass (world ink lines, own pass) -> lens blur pre + main (thin-lens DOF per shot from dofAt) ->
 //   [bloom (emissive only) + NEUTRAL tone mapping + colour grade] (one merged EffectPass), MSAA 4.

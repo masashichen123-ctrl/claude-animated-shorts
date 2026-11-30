@@ -33,7 +33,7 @@ export const makeCalendar = (b: Batch, parent: THREE.Group, x: number, y: number
   const pm = (i: number) => new THREE.MeshBasicMaterial({ map: tx[i].map, color: new THREE.Color(0.9, 0.88, 0.82), side: THREE.DoubleSide });
   const base = new THREE.Mesh(new THREE.PlaneGeometry(W, Hh), pm(1)), flip = new THREE.Mesh(new THREE.PlaneGeometry(W, Hh), pm(0)); base.material.userData.bloom = false; flip.material.userData.bloom = false;
   base.position.set(0, -Hh / 2, 0.02); const piv = new THREE.Group(); piv.position.set(0, 0, 0.045); flip.position.set(0, -Hh / 2, 0); piv.add(flip);
-  g.add(base, piv); g.position.set(x, y + Hh / 2, z); parent.add(g);
+  g.add(base, piv); g.position.set(x, y + Hh, z); parent.add(g);
   rb(b, col("#3a2a28"), x - W / 2 - 0.05, x + W / 2 + 0.05, y - 0.05, y + Hh + 0.08, z - 0.03, z + 0.012, 0.02);
   for (const dx of [-0.2, 0.2]) b.add(cached("calRing", () => new THREE.TorusGeometry(0.035, 0.012, 6, 12)), steelL(), M4(x + dx * s, y + Hh + 0.0, z + 0.05));
   b.add(rod(V(x - 0.04 * s, y + Hh + 0.1, z + 0.02), V(x + 0.04 * s, y + Hh + 0.1, z + 0.02), 0.02, 0.02, 5), col("#c8372e"));

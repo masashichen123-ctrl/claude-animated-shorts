@@ -106,7 +106,7 @@ export const buildElectro = (): ElecRig => {
   const cart = new THREE.Group(), cbt = new Batch(); rb(cbt, col("#2a62b8"), -0.14, 0.14, 0.05, 0.1, -0.22, 0.22, 0.02); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cbt.add(cached("cartW", () => new THREE.CylinderGeometry(0.04, 0.04, 0.03, 10).rotateZ(Math.PI / 2)), col("#222"), M4(sx * 0.15, 0.04, sz * 0.15)); cbt.build(cart, true);
   const tm = toyMissile(0.62); tm.position.set(0, 0.16, 0); cart.add(tm); group.add(cart);
   pendant(b, 0, H, 3.1, -1.0, "#5a7a88", 1.8, "#f4f8ff"); pendant(b, 3.0, H, 3.1, -2.4, "#5a7a88", 1.8, "#f4f8ff");
-  b.add(rod(V(X1 - 0.8, 1.7, Z0 + 0.06), V(X1 - 0.8, 1.7, Z0 + 0.3), 0.03, 0.03, 6), brassM());
+  rb(b, woodM("#6a4228"), 3.88, 4.04, 0, 2.2, -2.2, -2.0, 0.02); b.add(rod(V(3.96, 1.55, -2.0), V(3.96, 1.55, -1.82), 0.03, 0.03, 6), brassM()); b.add(cached("hookBall", () => new THREE.SphereGeometry(0.05, 8, 6)), brassM(), M4(3.96, 1.55, -1.8));
   sh.build(group, false); cb.build(group, false); b.build(group, true);
   return { name: "electro", group, cal, drawer, cart, ledMat, trace, tick: (t, id, f) => {
     const c = calFlips(12, f); cal.update(c.n, c.u);
