@@ -178,7 +178,7 @@ export const swingK = (f: number) => glide((f - EV.SWING1) / (EV.SWING1E - EV.SW
 /** warship poses: group centre (x, z), yaw (local +x = bow -> world (cos ry, -sin ry)), steaming speed for the wake */
 export type ShipPose = { x: number; z: number; ry: number; vis: boolean; s: number };
 export const shipPose = (k: number, f: number): ShipPose => {
-  const hook = (_f: number): ShipPose => (k === 0 ? { x: 1.4, z: -17, ry: -2.55, vis: true, s: 0.76 } : { x: 0, z: 0, ry: 0, vis: false, s: 1 });
+  const hook = (_f: number): ShipPose => (k === 0 ? { x: 2.6, z: -15, ry: -2.55, vis: true, s: 0.95 } : { x: 0, z: 0, ry: 0, vis: false, s: 1 });
   if (f < 190) return hook(f);
   if (f >= 683 && f < 770) { // three warships steaming in an echelon across the bay, bow to screen right
     const s = f - 683, base: [number, number][] = [[1.0, -19], [-12, -32], [-25, -45]];
@@ -246,11 +246,11 @@ const cam = (id: number, d: CamDef) => { CAMS[id] = d; };
 
 // ---- per-segment cameras (positions are set-local) ----
 // 1 hook: the bay, the camp on the hill at the left, the warship at the right; a creeping push; the pig trots in at the end
-cam(1, { A: C([0.4, 1.7, 12.0], [-1.0, 4.4, -10], 54, 0.012), B: C([0.2, 1.6, 11.0], [-0.7, 3.8, -9], 53, -0.01), g0: 78, gd: 66, rate: 0.0006 });
+cam(1, { A: C([-0.2, 1.0, 8.6], [-1.6, 4.6, -10], 50, 0.012), B: C([-0.4, 0.9, 7.8], [-1.2, 4.0, -9], 49, -0.01), g0: 78, gd: 66, rate: 0.0006 });
 // 2 pig CU: the face fills the lower frame, the bay blurred behind
 cam(2, { A: C([0.1, 1.15, 11.4], [0.0, 1.2, 8.6], 40, 0.0), rate: 0.0016 });
 // 3 map zoom: from the coast overview down to the island, fir trees and the snowy mountain beyond
-cam(3, { A: C([6, 17, 15], [3, 0, 3], 44, 0.012), B: C([-1.4, 3.4, 1.9], [-2.2, 0.8, -3.2], 42, -0.01), g0: 0, gd: 30, rate: 0.0016 });
+cam(3, { A: C([6, 17, 15], [3, 0, 3], 44, 0.012), B: C([-1.8, 3.2, 0.9], [-2.4, 0.5, -3.1], 40, -0.01), g0: 0, gd: 30, rate: 0.0016 });
 // 4 the hilltop flags
 cam(4, { A: C([69.4, 0, -26.5], [70.1, 0, -40], 58, 0.012), rate: 0.0016, fn: () => { const y = islandY(69.4, -33.5) + 1.8; return C([69.4, y, -33.5], [70.1, islandY(70, -40) + 6.2, -40], 56, 0.012); } });
 // 5 two officers tug the map
@@ -268,7 +268,7 @@ cam(10, { A: C([58.0, 2.4, 19.5], [60.5, 2.6, -2], 50, 0.012), rate: 0.0018 });
 // 11 Griffin with the ribbon
 cam(11, { A: C([60.6, 1.7, 9.6], [60.5, 1.55, 3.4], 38, -0.01), rate: 0.0022 });
 // 12 the pig hole + the steam
-cam(12, { A: C([63.6, 1.2, 16.6], [63.0, 1.5, 9], 42, 0.012), B: C([63.0, 1.4, 15.6], [62.7, 1.7, 8], 40, -0.01), g0: 6, gd: 24, rate: 0.0018 });
+cam(12, { A: C([63.4, 1.2, 15.2], [62.9, 1.5, 9], 36, 0.012), B: C([62.8, 1.3, 14.4], [62.6, 1.6, 8.2], 34, -0.01), g0: 6, gd: 24, rate: 0.0018 });
 // 13 the blankets and furs
 cam(13, { A: C([66, 1.7, 9.4], [66.5, 1.1, 0.4], 42, 0.012), rate: 0.002 });
 // 14 the stamp
@@ -285,9 +285,9 @@ cam(18, { A: C([0, 0, 0], [0, 0, 1], 56, 0.012), rate: 0, fn: (f) => {
   return C(a, b, 58, 0.012);
 } });
 // 19 the standoff: trenches going up, shovels flying
-cam(19, { A: C([6.0, 2.6, 17.5], [0.4, 1.4, -2], 52, 0.014), B: C([4.8, 2.4, 16], [0.2, 1.4, -2], 50, -0.01), g0: 6, gd: 46, rate: 0.0012 });
+cam(19, { A: C([4.6, 2.0, 14.5], [0.3, 1.5, -1], 46, 0.014), B: C([3.6, 1.9, 13.5], [0.2, 1.5, -1], 45, -0.01), g0: 6, gd: 46, rate: 0.0012 });
 // 20 the cannons face each other; the fuse; the stamp-out; the relief
-cam(20, { A: C([5.6, 2.0, 17], [-2.5, 1.5, 4], 46, 0.012), B: C([-1.8, 2.4, 20], [0.4, 1.6, -3], 52, -0.01), g0: 24, gd: 18, rate: 0.0016 });
+cam(20, { A: C([5.4, 2.2, 14.8], [1.4, 0.9, 9.4], 44, 0.012), B: C([-1.8, 2.4, 20], [0.4, 1.6, -3], 52, -0.01), g0: 24, gd: 18, rate: 0.0016 });
 // 21 the funeral
 cam(21, { A: C([4.2, 1.5, 6.0], [0, 1.3, -3], 50, 0.012), rate: 0.0016 });
 // 22 the coffin + the ghost
@@ -319,9 +319,9 @@ cam(37, { A: C([2.4, 1.1, 8.6], [-0.6, 1.5, 2.6], 52, 0.012), rate: 0.0014 });
 // 38 the war cloud
 cam(38, { A: C([0, 3.0, 14], [0, 4.6, -4], 54, 0.0), rate: 0.002 });
 // 39 the monument at golden hour
-cam(39, { A: C([-19.5, 3.0, 3.8], [-33.5, 3.9, 0.2], 48, 0.012), B: C([-21.5, 3.0, 2.0], [-33.6, 4.1, 0.1], 46, -0.01), g0: 0, gd: 54, rate: 0.0012 });
+cam(39, { A: C([-22.0, 2.0, 2.6], [-33.0, 4.6, 0.4], 46, 0.012), B: C([-23.5, 2.0, 1.6], [-33.0, 4.8, 0.3], 45, -0.01), g0: 0, gd: 54, rate: 0.0012 });
 // 40 the pig sits beside the statue and winks; push-in to the end
-cam(40, { A: C([-26.8, 2.5, 2.0], [-30.6, 2.05, 1.0], 38, -0.01), rate: 0.0016 });
+cam(40, { A: C([-23.6, 2.3, 2.8], [-27.6, 1.9, 1.8], 38, -0.01), rate: 0.0016 });
 
 // impact kicks: the image offset flips sign every frame (~3 px at 720p per unit), decays to 0 in 7 f, roll +-0.23 deg per unit
 export const KICKS: [number, number][] = [[EV.PIG1 / FPS, 0.3], [EV.STAMP5 / FPS, 0.3], [(EV.BANG3 + 1) / FPS, 1.5], [EV.FLASH / FPS, 0.0], [EV.STOMP4 / FPS, 0.5],
@@ -374,7 +374,7 @@ export const DOF: Dof[] = [
   { f: 451, cInf: 6, focus: () => [-0.4, 1.3, -1.0] },
   { f: 475, cInf: 3, focus: () => [60.5, 2.2, -2] },
   { f: 494, cInf: 9, focus: () => [60.5, 1.55, 3.4] },
-  { f: 515, cInf: 8, focus: () => [62.2, 1.4, 5.4] },
+  { f: 515, cInf: 3, focus: () => [62.4, 1.5, 8.4] },
   { f: 547, cInf: 7, focus: () => [66.5, 1.0, 0.4] },
   { f: 566, cInf: 9, focus: () => [60.5, 1.2, 3.4] },
   { f: 590, cInf: 3, focus: () => [3.4, 1.4, -4.4] },

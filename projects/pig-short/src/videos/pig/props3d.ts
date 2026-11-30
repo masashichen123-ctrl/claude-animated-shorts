@@ -364,12 +364,13 @@ export const monument = (parent: THREE.Object3D, x: number, y: number, z: number
   const bz2 = bronzeM(), Y = 2.7;
   bz.add(cached("pigBody", () => new THREE.SphereGeometry(1, 20, 14)), bz2, M4(0, Y + 1.0, 0, 0, 0, 0, [1.25, 0.88, 0.85]));
   bz.add(cached("pigHead", () => new THREE.SphereGeometry(1, 16, 12)), bz2, M4(1.25, Y + 1.15, 0, 0, 0, 0, [0.8, 0.76, 0.76]));
-  bz.add(cached("pigSnout", () => new THREE.CylinderGeometry(0.28, 0.32, 0.4, 12).rotateZ(Math.PI / 2)), bz2, M4(1.86, Y + 1.05, 0));
-  for (const sz of [-0.3, 0.3]) bz.add(cached("pigEar", () => new THREE.ConeGeometry(0.3, 0.7, 8)), bz2, M4(1.05, Y + 1.8, sz, 0, sz * 1.1, 0.3));
+  bz.add(cached("pigSnout", () => new THREE.CylinderGeometry(0.4, 0.44, 0.45, 14).rotateZ(Math.PI / 2)), bz2, M4(2.05, Y + 1.0, 0));
+  bz.add(cached("pigNost", () => new THREE.SphereGeometry(0.07, 6, 5)), col("#1a1418"), M4(2.3, Y + 1.04, 0.14)); bz.add(cached("pigNost", () => new THREE.SphereGeometry(0.07, 6, 5)), col("#1a1418"), M4(2.3, Y + 1.04, -0.14));
+  for (const sz of [-0.3, 0.3]) bz.add(cached("pigEar", () => new THREE.ConeGeometry(0.28, 0.8, 8)), bz2, M4(1.02, Y + 1.95, sz * 1.1, 0, -sz * 0.6, 0.0));
   for (const [lx, lz] of [[0.7, 0.42], [0.7, -0.42], [-0.7, 0.42], [-0.7, -0.42]]) bz.add(cached("pigLeg", () => new THREE.CylinderGeometry(0.16, 0.2, 0.55, 8)), bz2, M4(lx, Y + 0.27, lz));
-  bz.add(cached("pigTail", () => new THREE.TorusGeometry(0.2, 0.05, 6, 14, 5.0)), bz2, M4(-1.4, Y + 1.25, 0, Math.PI / 2));
-  bz.add(cached("pigEyeL", () => new THREE.SphereGeometry(0.06, 6, 5)), col("#1a1418"), M4(1.62, Y + 1.32, 0.3));
-  bz.add(cached("pigEyeL", () => new THREE.SphereGeometry(0.06, 6, 5)), col("#1a1418"), M4(1.62, Y + 1.32, -0.3));
+  bz.add(cached("pigTail", () => new THREE.TorusGeometry(0.3, 0.08, 8, 16, 5.0)), bz2, M4(-1.45, Y + 1.4, 0, Math.PI / 2));
+  bz.add(cached("pigEyeL", () => new THREE.SphereGeometry(0.09, 6, 5)), col("#1a1418"), M4(1.7, Y + 1.38, 0.38));
+  bz.add(cached("pigEyeL", () => new THREE.SphereGeometry(0.09, 6, 5)), col("#1a1418"), M4(1.7, Y + 1.38, -0.38));
   // laurel wreath on the pedestal's front corner + a ring of leaves around the plinth foot
   for (let k = 0; k < 16; k++) { const a = (k / 16) * 6.28; b.add(cached("laurel", () => new THREE.SphereGeometry(0.16, 6, 5)), col(k % 2 ? "#3f8a3a" : "#56a04a"), M4(Math.cos(a) * 0.62, 1.55 + Math.sin(a) * 0.62, 1.32, 0, 0, 0, [1, 1, 0.4])); }
   b.add(cached("laurelRing", () => new THREE.TorusGeometry(0.62, 0.05, 5, 24)), col("#d8b84a"), M4(0, 1.55, 1.3));

@@ -70,7 +70,7 @@ export const LIGHTS: Record<LightName, LightPreset> = {
   golden: {
     // golden dusk: low amber key from behind the train, peach haze, BLUE shade (no rose), warm rim on the cards
     az: 30, el: 9,
-    lit: [1.7, 1.24, 0.74], shade: [0.3, 0.36, 0.56], lift: [0.06, 0.09, 0.15], lambert: 0.35, sideK: 0.82, term: 0.08,
+    lit: [1.95, 1.45, 0.9], shade: [0.42, 0.46, 0.64], lift: [0.09, 0.12, 0.18], lambert: 0.35, sideK: 0.82, term: 0.08,
     charTint: [1.0, 0.84, 0.66], charShade: 0.86, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.8, 0.84, 1.0],
     blob: [0.7, 0.74, 0.92], actorShadow: true,
     top: "#3d5ca0", hor: "#ffc46e", skyCurve: [0.05, 0.6, 1.0], fog: "#f2b882", fogNear: 40, fogFar: 380, sunDisc: "#ffd49a",

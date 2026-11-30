@@ -97,21 +97,21 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const gl = L >= EV.FLAGS1 + 4 ? 1 : 0, shock = L >= EV.PIG1 - 1;
       const exprUS = (k: number): Expr => (shock ? "jawdrop" : gl ? (k % 2 ? "annoyed" : "stern") : "neutral");
       const hill: [number, number][] = [[-3.4, -6.6], [-4.6, -5.4], [-3.0, -9.2], [-5.6, -8.2], [-6.8, -5.2], [-7.2, -10.0], [-4.4, -11.0], [-1.6, -9.8]];
-      hill.forEach(([x, z], k) => S(c, 20 + k, US(k), "us" + k, [x, bayY(x, z), z], { expr: exprUS(k), facing: 1, armR: gl && k % 3 === 0 ? "hip" : undefined, shrug: shock ? 1 : 0, lean: gl ? 2 : 0, gaze: 0 }, 1.55));
+      hill.forEach(([x, z], k) => S(c, 20 + k, US(k), "us" + k, [x, bayY(x, z), z], { expr: exprUS(k), facing: 1, armR: gl && k % 3 === 0 ? "hip" : undefined, shrug: shock ? 1 : 0, lean: gl ? 2 : 0, gaze: 0 }, 1.9));
       // two gunners beside the cannon
-      for (const [k, x, z] of [[0, -2.6, -2.9], [1, -0.4, -3.0]] as number[][]) S(c, 40 + k, US(10 + k), "us" + (10 + k), [x, bayY(x, z), z], { expr: exprUS(k + 1), facing: 1, armR: k ? "hip" : undefined, lean: gl ? 3 : 0 }, 1.55);
+      for (const [k, x, z] of [[0, -2.6, -2.9], [1, -0.4, -3.0]] as number[][]) S(c, 40 + k, US(10 + k), "us" + (10 + k), [x, bayY(x, z), z], { expr: exprUS(k + 1), facing: 1, armR: k ? "hip" : undefined, lean: gl ? 3 : 0 }, 1.9);
       // Marines on the warship's near rail
       const dps = shipPose(0, L), sc = dps.s;
       [-4.3, -2.9, -1.5, -0.1, 1.3, 2.7, 4.1].forEach((lx, k) => {
         const p = deckPt(0, L, lx, DECK_Y2 + 0.05, -1.25 + 0.15 * (k % 2));
-        S(c, 60 + k, MAR(k), "mar" + k, p, { expr: shock ? "jawdrop" : gl ? (k % 2 ? "annoyed" : "stern") : "neutral", facing: -1, armR: undefined, shrug: shock ? 1 : 0, lean: gl ? -2 : 0 }, 1.12 * sc);
+        S(c, 60 + k, MAR(k), "mar" + k, p, { expr: shock ? "jawdrop" : gl ? (k % 2 ? "annoyed" : "stern") : "neutral", facing: -1, armR: undefined, shrug: shock ? 1 : 0, lean: gl ? -2 : 0 }, 1.4 * sc);
       });
       { const p = deckPt(0, L, 2.2, DECK_Y2 + 0.05, 0.0); S(c, 70, BR_OFFICER, "bro", p, { expr: shock ? "jawdrop" : gl ? "annoyed" : "stern", facing: -1, armR: "hip" }, 1.15 * sc); }
       smokeUp(out, L, (g) => deckPt(0, g, 1.3, DECK_Y2 + 3.6, 0), 6, 1.4, "#d8d4d8", 6, 1.2, [-0.5, 0, 0.3], 3);
       smokeUp(out, L, (g) => [-4.9, bayY(-4.9, -9.2) + 0.5, -9.2], 6, 1.0, "#bdb6b8", 6, 1.3, [0.3, 0, -0.2], 7);
       // the pig trots in from the right along the shore and stops in the exact middle
-      const u1 = smooth((L - 100) / 34), px = -0.7 + 9.4 * (1 - u1), pz = 2.6 + 3.0 * smooth((L - 100) / 48);
-      if (L >= 98) pig(c, [px, bayY(px, pz), pz], [-1, 0, 0.1], { pose: L < 134 ? "trot" : "chew", phase: (f / 7) % 1, potato: true }, 2.1, 0);
+      const u1 = smooth((L - 100) / 34), px = -0.7 + 9.4 * (1 - u1), pz = 1.6 + 2.6 * smooth((L - 100) / 48);
+      if (L >= 98) pig(c, [px, bayY(px, pz), pz], [-1, 0, 0.1], { pose: L < 134 ? "trot" : "chew", phase: (f / 7) % 1, potato: true }, 1.75, 0);
       break;
     }
     // ---------------------------------------------------------------- 2: the pig CU, chewing, a long deadpan look to camera @164
@@ -181,7 +181,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const exprG = L < EV.RIBBON4 - 2 ? "proud" : L < EV.RED4 - 2 ? "shock" : L < EV.RED4 + 8 ? "annoyed" : "yell";
       const gbeats: Beat[] = [{ f: 475, expr: "proud" }, { f: 494, expr: "shock", armF: "up" }, { f: 507, expr: "annoyed" }, { f: EV.RED4, expr: "yell", armF: "hip", armB: "hip" }, { f: 547, expr: "proud", armF: "point", armB: "hip" }, { f: 560, expr: "annoyed", armF: "hip" }, { f: EV.STOMP4, expr: "yell", armF: "hip" }];
       const gy = gp[1] + lift;
-      A(c, 100, GRIFFIN(red), "grf" + red, [gp[0], farmY(gp[0], gp[2]) + gy, gp[2]], gbeats, 1, (fo) => ({ ...fo, prop: id === 10 ? "book" : null, armR: id === 10 ? "hold" : fo.armR, lean: (fo.lean ?? 0) + (id === 14 ? 3 * Math.sin(f * 1.3) * (L >= EV.STOMP4 ? 1 : 0) : 0), expr: id === 11 || id === 12 || id === 13 || id === 14 ? (exprG as Expr) : fo.expr }), 1.2);
+      A(c, 100, GRIFFIN(red), "grf" + red, [gp[0], farmY(gp[0], gp[2]) + gy, gp[2]], gbeats, 1, (fo) => ({ ...fo, prop: id === 10 ? "book" : null, armR: id === 10 ? "hold" : fo.armR, lean: (fo.lean ?? 0) + (id === 14 ? 3 * Math.sin(f * 1.3) * (L >= EV.STOMP4 ? 1 : 0) : 0), expr: id === 11 || id === 12 || id === 13 || id === 14 ? (exprG as Expr) : fo.expr }), 1.5);
       if (id === 10) { // two clerks on the porch
         S(c, 101, CLERK(0), "cl0", [56.2, 0.35, 2.1], { expr: "smile_closed", facing: 1 }, 1.1); S(c, 102, CLERK(1), "cl1", [64.4, 0.35, 1.8], { expr: "neutral", facing: -1, armR: "hip" }, 1.1);
       }
@@ -253,16 +253,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
           const x = -7.8 + k * (15.6 / (n - 1)), i = base + k, o = kind === "us" ? US(i) : MAR(i), ph = (f / 6 + k * 0.37) % 1, y = valleyY(x, z);
           if (dig) {
             const d = k % 3 !== 2, sw = Math.sin(ph * Math.PI * 2);
-            S(c, i, o, (kind === "us" ? "us" : "mar") + (i % 8), [x, y, z], { expr: "pant", facing: kind === "us" ? 1 : -1, prop: d ? "shovel" : null, armR: d ? undefined : "up", lean: d ? 10 * sw : 4 * sw, mode: "stand", sweat: sweatf(L, 800 + k * 3) }, 1.12);
+            S(c, i, o, (kind === "us" ? "us" : "mar") + (i % 8), [x, y, z], { expr: "pant", facing: kind === "us" ? 1 : -1, prop: d ? "shovel" : null, armR: d ? undefined : "up", lean: d ? 10 * sw : 4 * sw, mode: "stand", sweat: sweatf(L, 800 + k * 3) }, 1.55);
             if (d && ph < 0.14) puff(out, [x + 0.5, y + 1.1, z], ph * 3, 0.55, 0.45, i * 7 + Math.floor(f / 6), "#8a6a44");
-          } else S(c, i, o, (kind === "us" ? "us" : "mar") + (i % 8), [x, y, z], { expr: relief ? "relief" : "stern", facing: kind === "us" ? 1 : -1, armR: relief ? (k % 2 ? "palm" : "hip") : undefined, shrug: relief ? 1 : 0, lean: relief ? -4 : 0, sweat: relief ? sweatf(L, EV.BIRD6 + 4 + k) : undefined }, 1.12);
+          } else S(c, i, o, (kind === "us" ? "us" : "mar") + (i % 8), [x, y, z], { expr: relief ? "relief" : "stern", facing: kind === "us" ? 1 : -1, armR: relief ? (k % 2 ? "palm" : "hip") : undefined, shrug: relief ? 1 : 0, lean: relief ? -4 : 0, sweat: relief ? sweatf(L, EV.BIRD6 + 4 + k) : undefined }, 1.55);
         }
       };
       row("us", US_Z, 300, 8); row("br", BR_Z, 320, 8);
       // gunners at each cannon
       for (const [z, kind, base] of [[6.6, "us", 340], [-12.4, "br", 345]] as [number, "us" | "br", number][]) for (let k = 0; k < 2; k++) {
         const x = (k ? 1 : -1) * 1.9, o = kind === "us" ? US(base + k) : MAR(base + k);
-        S(c, base + k, o, (kind === "us" ? "us" : "mar") + ((base + k) % 8), [x, valleyY(x, z), z], { expr: L >= EV.CANN6 ? (relief ? "relief" : "stern") : "pant", facing: kind === "us" ? 1 : -1, armR: relief ? "palm" : undefined, lean: relief ? -4 : 2 }, 1.12);
+        S(c, base + k, o, (kind === "us" ? "us" : "mar") + ((base + k) % 8), [x, valleyY(x, z), z], { expr: L >= EV.CANN6 ? (relief ? "relief" : "stern") : "pant", facing: kind === "us" ? 1 : -1, armR: relief ? "palm" : undefined, lean: relief ? -4 : 2 }, 1.55);
       }
       if (dig) for (let k = 0; k < 3; k++) { const f0 = EV.DIG6 + 14 + k * 4; if (L >= f0 && L < f0 + 28) { const v: V3 = [(k - 1) * 1.8, 7, -1], p = ballistic([(k - 1) * 3 + 1, 1.4, 8.5], v, L, f0); item(out, "shovelf", (pn) => shovelDraw(pn), p, 0.9, f * 0.35 + k, 256); } }
       if (id === 20) {
@@ -273,7 +273,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         }
         // a soldier calmly stamps it out
         const sx = 2.3, sz = 11.0, stampY = L >= EV.OUT6 - 4 && L < EV.OUT6 ? 0.12 * ((L - (EV.OUT6 - 4)) / 4) : 0;
-        S(c, 360, US(21), "us5", [sx, valleyY(sx, sz) + stampY, sz], { expr: L >= EV.OUT6 ? "relief" : "blank", facing: -1, armR: relief ? "palm" : undefined, lean: L >= EV.OUT6 ? -3 : 0 }, 1.15);
+        S(c, 360, US(21), "us5", [sx, valleyY(sx, sz) + stampY, sz], { expr: L >= EV.OUT6 ? "relief" : "blank", facing: -1, armR: relief ? "palm" : undefined, lean: L >= EV.OUT6 ? -3 : 0 }, 1.6);
         if (L >= EV.OUT6) puff(out, [fusePt(0.45)[0], fusePt(0.45)[1] + 0.2, fusePt(0.45)[2]], (L - EV.OUT6) / 30, 1.2, 0.6, 2, "#cdbf9c");
         // a tumbleweed rolls across no-man's-land, a bird chirps
         if (L >= EV.BIRD6 - 4) { const u = (L - (EV.BIRD6 - 4)) / 60, x = -9 + 18 * u; item(out, "tumbleweed", (pn) => tumbleDraw(pn, { rot: 0 }), [x, valleyY(x, -3) + 0.55, -3], 1.1, -f * 0.18, 256); }
@@ -430,7 +430,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const MO = SPOT.MONUMENT, hf = islandY, wink = L >= EV.WINK10 - 6;
       const side: [number, number, number][] = [[-29.4, -5.6, 0], [-29.2, -4.2, 1], [-29.0, -2.8, 0], [-29.4, 2.8, 1], [-29.2, 4.2, 0], [-29.0, 5.6, 1]];
       side.filter(([, z]) => id !== 40 || z < 0).forEach(([x, z, br], k) => S(c, 760 + k, br ? MAR(k) : US(k), (br ? "mar" : "us") + k % 8, [x, hf(x, z), z], { expr: "proud", facing: -1, salute: true, mode: "stand" }, 1.18));
-      const px = id === 40 ? -30.6 : -29.8, pz = id === 40 ? 1.0 : 1.6;
+      const px = id === 40 ? -27.6 : -27.4, pz = id === 40 ? 1.8 : 3.4;
       pig(c, [px, hf(px, pz), pz], [1, 0, -0.5], { pose: wink ? "wink" : "chew", phase: (f / 16) % 1, potato: true, medal: true }, id === 40 ? 1.7 : 1.3, 0);
       void MO;
       break;

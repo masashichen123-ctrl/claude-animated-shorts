@@ -7,7 +7,7 @@ import * as THREE from "three";
 import * as P from "./paint";
 import * as Q from "./paint2";
 import { rng } from "./paint";
-import { Batch, M4, rbox, rb, col, texM, glow, rod, cached, V, addVeg, hillRing, SetRig, shiny, woodM, slab, uvFrom, groundM, terrain } from "./build";
+import { unlit, Batch, M4, rbox, rb, col, texM, glow, rod, cached, V, addVeg, hillRing, SetRig, shiny, woodM, slab, uvFrom, groundM, terrain } from "./build";
 import { SPOT, FPS, EV, SHOTS, farmY, valleyY, islandY, inTrench, smooth, glide, windAmp, fuseK, SEASON } from "./story";
 import { groundVC, lerpC, forest, fir, peak, massif, Cloth, pole, tent, barrel, crateAt, sandbags, balls, cannon, campfire, rock, log, tufts, picket, potatoRows, logCabin, blanketStack, furBundle, scarecrow, bunting, blanketM, monument, soilM, marbleM } from "./props3d";
 
@@ -42,7 +42,7 @@ export const buildFarm = (): SetRig => {
   // ---- the trading post ----
   logCabin(b, PO[0], 0, PO[2], 12, 6, 0);
   const hfp = (x: number, z: number) => farmY(x, z);
-  picket(b, 49.5, SPOT.POST_FENCE_Z, 72.5, SPOT.POST_FENCE_Z, hfp, [[0.605, 0.675]], 1.15, "#e8dcc0");
+  picket(b, 49.5, SPOT.POST_FENCE_Z, 72.5, SPOT.POST_FENCE_Z, hfp, [[0.585, 0.695]], 0.7, "#e8dcc0");
   // the broken pickets round the pig-sized hole: two leaning boards
   const hx = SPOT.HOLE_X;
   b.add(rbox(0.2, 1.1, 0.05, 0.015), col("#d8c8a8"), M4(hx - 0.78, 0.5, SPOT.POST_FENCE_Z + 0.1, 0, 0.5, 0.0));
@@ -55,6 +55,7 @@ export const buildFarm = (): SetRig => {
   b.add(cached("hbcPlaque", () => new THREE.CylinderGeometry(0.85, 0.85, 0.1, 18).rotateX(Math.PI / 2)), blanketM(), M4(PO[0] + 2.2, 3.1, PO[2] + 3.06));
   b.add(rbox(2.2, 0.12, 0.5, 0.03), woodM("#8a6a44"), M4(PO[0] + 3.4, 0.5, PO[2] + 3.4)); for (const sx of [-0.9, 0.9]) b.add(rbox(0.12, 0.5, 0.4, 0.02), woodM("#6a4a2e"), M4(PO[0] + 3.4 + sx, 0.25, PO[2] + 3.4));
   pole(b, 53, 0, 2, 8.6);
+  b.add(new THREE.PlaneGeometry(3.0, 1.9), unlit("flag_hbc", Q.hbcFlagHD), M4(PO[0] + 0.2, 2.15, PO[2] + 3.08));
   // ---- trees + far country ----
   forest(b, -60, 40, -50, -16, 90, 41, hf0, 9, 17); forest(b, 40, 100, -50, -12, 70, 42, hf0, 9, 17);
   forest(b, -60, 150, 24, 60, 90, 43, hf0, 9, 16, (x, z) => x > 46 && x < 76 && z < 20);
@@ -138,7 +139,7 @@ export const buildValley = (): SetRig => {
   const fOb = new THREE.Group(); const fb = new Batch();
   for (let k = 0; k < FUSE_N; k++) { const a = fusePt(k / FUSE_N), c = fusePt((k + 1) / FUSE_N); fb.add(rod(V(...a), V(...c), 0.045, 0.045, 5), col(k % 2 ? "#5a4028" : "#3a2a20")); }
   const fuseSegs: THREE.Mesh[] = [];
-  for (let k = 0; k < FUSE_N; k++) { const fb1 = new Batch(); const a = fusePt(k / FUSE_N), c = fusePt((k + 1) / FUSE_N); fb1.add(rod(V(...a), V(...c), 0.05, 0.05, 5), col(k % 2 ? "#6a4a30" : "#3a2a20")); const g1 = new THREE.Group(); fb1.build(g1, false); fOb.add(g1); fuseSegs.push(g1 as unknown as THREE.Mesh); }
+  for (let k = 0; k < FUSE_N; k++) { const fb1 = new Batch(); const a = fusePt(k / FUSE_N), c = fusePt((k + 1) / FUSE_N); fb1.add(rod(V(...a), V(...c), 0.1, 0.1, 5), col(k % 2 ? "#6a4a30" : "#3a2a20")); const g1 = new THREE.Group(); fb1.build(g1, false); fOb.add(g1); fuseSegs.push(g1 as unknown as THREE.Mesh); }
   group.add(fOb); void fb;
   const flUS = new Cloth("us", 2.6, 1.6), flBR = new Cloth("jack", 2.6, 1.3);
   const pb = new Batch(); pole(pb, -8.6, valleyY(-8.6, US + 1.6), US + 1.6, 7); pole(pb, 8.6, valleyY(8.6, BR - 1.6), BR - 1.6, 7); pb.build(group, false);

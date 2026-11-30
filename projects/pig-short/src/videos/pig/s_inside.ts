@@ -24,7 +24,11 @@ export const buildMap = (): SetRig => {
   // the island rises a little off the map (extruded from the painted outline), the mainland coast too
   const iw = Q.isleWorld(), shape = new THREE.Shape(iw.map(([x, z]) => new THREE.Vector2(x, -z)));
   const ig = new THREE.ExtrudeGeometry(shape, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 2, curveSegments: 4 }); ig.rotateX(-Math.PI / 2);
-  b.add(ig, col("#7cc058"), M4(0, 0.01, 0));
+  const cx = iw.reduce((a, p) => a + p[0], 0) / iw.length, cz = iw.reduce((a, p) => a + p[1], 0) / iw.length;
+  const sg = new THREE.ExtrudeGeometry(new THREE.Shape(iw.map(([x, z]) => new THREE.Vector2(cx + (x - cx) * 1.1, -(cz + (z - cz) * 1.1)))), { depth: 0.1, bevelEnabled: false }); sg.rotateX(-Math.PI / 2);
+  b.add(sg, col("#d8343a"), M4(0, 0.0, 0));
+  b.add(ig, col("#7cc058"), M4(0, 0.02, 0));
+  for (const [fx, fz] of [[-3.9, -3.9], [-1.5, -2.2]]) b.add(rod(V(fx, 0.2, fz), V(fx, 1.5, fz), 0.03, 0.03, 4), col("#e8e0cc"));
   // little firs on the island, the other islands and the mainland
   const I = SPOT.ISLE_MAP;
   for (let i = 0; i < 22; i++) { const x = -5.0 + r() * 5.8, z = -4.9 + r() * 4.4; if (!inPoly(iw, x, z)) continue; fir(b, x, 0.2, z, 1.0 + 0.7 * r(), 100 + i, 1); }
@@ -38,8 +42,10 @@ export const buildMap = (): SetRig => {
   b.build(group, true);
   const pk = new THREE.Group(); group.add(pk);
   peak(pk, 0.9, -4.2, 1.5, 2.3, 21, 0.0); peak(pk, 7.4, -5.2, 2.0, 3.0, 22, 0.0); peak(pk, 8.0, 3.0, 1.7, 2.4, 23, 0.0); peak(pk, -9.2, -8.4, 1.4, 1.9, 24, 0.0);
+  const fUS = new Cloth("us", 0.8, 0.5), fJ = new Cloth("jack", 0.8, 0.4);
+  fUS.mesh.position.set(-3.9, 1.3, -3.9); fJ.mesh.position.set(-1.5, 1.3, -2.2); group.add(fUS.mesh, fJ.mesh);
   void I;
-  return { name: "map", group };
+  return { name: "map", group, tick: (t: number) => { fUS.update(t, 1, 0); fJ.update(t, 1, 1); } };
 };
 const inPoly = (poly: [number, number][], x: number, z: number) => {
   let c = false;

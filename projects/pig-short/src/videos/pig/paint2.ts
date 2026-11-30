@@ -128,8 +128,8 @@ export const marbleHD2 = () => ctex("marbleHD2", 512, 512, (g, r) => {
 });
 /** bronze statue skin: warm gold-brown with a green-grey patina */
 export const bronzeHD = () => ctex("bronzeHD", 256, 256, (g, r) => {
-  g.fillStyle = "#b0803c"; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 40; i++) { g.fillStyle = r() > 0.5 ? "rgba(255,220,140,0.28)" : "rgba(90,130,110,0.25)"; g.beginPath(); g.ellipse(r() * 256, r() * 256, 18, 8, r() * 3, 0, TAU); g.fill(); }
+  g.fillStyle = "#4f9a80"; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 40; i++) { g.fillStyle = r() > 0.5 ? "rgba(220,255,235,0.4)" : "rgba(30,90,70,0.3)"; g.beginPath(); g.ellipse(r() * 256, r() * 256, 18, 8, r() * 3, 0, TAU); g.fill(); }
 });
 
 // ---------------- maps ----------------
