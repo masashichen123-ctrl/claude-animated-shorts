@@ -38,7 +38,7 @@ export type Outfit = {
   vest?: string; shortSleeve?: boolean; wideCollar?: string; flares?: boolean; scarf?: string; crack?: boolean; check?: string;
   /** marathon: sleeveless singlet (scoop neck), baggy knee shorts colour, bib pattern ink colour (dots / stripes, no
    *  digits), waistcoat colour, a floor-length dress, a diagonal sash stripe on the singlet */
-  singlet?: boolean; shorts?: string; bib?: string; waistcoat?: string; longDress?: boolean; stripe?: string;
+  chain?: string; singlet?: boolean; shorts?: string; bib?: string; waistcoat?: string; longDress?: boolean; stripe?: string;
 };
 type P2 = [number, number];
 
@@ -517,14 +517,14 @@ const hatBehind = (p: Pen, o: Outfit, hd: Head, light: number, thick: number, ow
   }
   if (o.hat !== "bonnet") return;
   const bb = ellPts(hd.cx - (side ? 0.1 : 0) * hd.a, hd.wy - 0.1 * hd.a, 1.2 * hd.a, 1.08 * hd.a);
-  p.shadedFill(bb, BONNET, mul(BONNET, SH_CLOTH), light, hd.a * 1.17);
+  p.shadedFill(bb, o.cap ?? BONNET, mul(o.cap ?? BONNET, SH_CLOTH), light, hd.a * 1.17);
   p.inkRing(bb, ow * 0.85, thick);
 };
 /** hair on the skull (drawn over the skin, under any hat) */
 const hairOn = (p: Pen, o: Outfit, hd: Head, light: number, thick: number, ow: number) => {
   const style: HairStyle | null = o.hat === "hair" ? o.hairStyle ?? "bowl"
     : o.hat === "fedora" || o.hat === "garrison" || o.hat === "peaked" || o.hat === "cap" || o.hat === "hardhat" || o.hat === "bowler" || o.hat === "boater"
-      || o.hat === "goggles" || o.hat === "beret" || o.hat === "flatcap" || o.hat === "nightcap" || o.hat === "tophat" ? (o.hair ? "crop" : null) : o.hat === "lady" ? "bunTop" : null;
+      || o.hat === "goggles" || o.hat === "beret" || o.hat === "councilhat" || o.hat === "tallhat" || o.hat === "feltcap" || o.hat === "flatcap" || o.hat === "nightcap" || o.hat === "tophat" ? (o.hair ? "crop" : null) : o.hat === "lady" ? "bunTop" : null;
   if (!style) return;
   const col = o.hair ?? "#3a2a20", pts = huShape(hd, HAIR[style](ct0(hd)), 3);
   filled(p, pts, col, light, hd.a, ow * 0.9, thick);
@@ -639,6 +639,28 @@ const hatOn = (p: Pen, o: Outfit, hd: Head, light: number, thick: number, seed: 
     p.poly(body, null, ow);
     const [bx, by] = R([[cx, yb + 1 * u]])[0];
     p.ell(bx, by, 0.45 * W, 0.05 * HH, "#1d1b22", ow, 0, 360, deg);
+  } else if (o.hat === "councilhat") {
+    // the council's flat black hat: a low round crown on a wide flat brim
+    const c = o.cap ?? "#1e1a22", yb = ct + 0.46;
+    const brim = hatShape(hd, [[-1.62, yb - 0.02, 1], [-1.3, yb - 0.12], [0, yb - 0.14], [1.3, yb - 0.12], [1.66, yb - 0.02, 1], [1.3, yb + 0.1], [0, yb + 0.14], [-1.3, yb + 0.1]], 0, 2);
+    const crownS = hatShape(hd, [[-0.98, yb, 1], [-1.02, yb - 0.46, 1], [1.06, yb - 0.46, 1], [1.0, yb, 1]], 0, 1);
+    filled(p, brim, mul(c, [0.9, 0.9, 0.95]), light, 1.6 * hd.a, ow * 0.9, thick);
+    filled(p, crownS, c, light, hd.a, ow, thick);
+    p.clip(crownS, () => p.band([hu(hd, -1.2, yb - 0.1), hu(hd, 1.2, yb - 0.1)], "#d9a83a", 0.07 * hd.a, 0));
+  } else if (o.hat === "tallhat") {
+    // a physician's tall stiff hat, slightly flared at the crown, a gold band
+    const c = o.cap ?? "#2a2a46", yb = ct + 0.5;
+    const body = hatShape(hd, [[-0.9, yb, 1], [-0.84, yb - 1.1], [-0.96, yb - 1.46, 1], [1.0, yb - 1.46, 1], [0.9, yb - 1.1], [0.96, yb, 1], [0, yb + 0.08]], 0, 2);
+    filled(p, body, c, light, hd.a, ow, thick);
+    p.clip(body, () => p.band([hu(hd, -1.2, yb - 0.12), hu(hd, 1.2, yb - 0.12)], "#d9a83a", 0.12 * hd.a, 0));
+    const br = hatShape(hd, [[-1.3, yb - 0.02, 1], [0, yb + 0.1], [1.34, yb - 0.02, 1], [0, yb + 0.16]], 0, 2);
+    p.poly(br, mul(c, [0.8, 0.8, 0.86]), 2 * u);
+  } else if (o.hat === "feltcap") {
+    // a soft felt cap: a floppy crown with a turned-up band
+    const c = o.cap ?? "#7a5a3a", yb = ct + 0.5;
+    const body = hatShape(hd, [[-0.96, yb, 1], [-1.02, yb - 0.5], [-0.5, yb - 0.82], [0.5, yb - 0.82], [1.12, yb - 0.5], [1.06, yb, 1], [0, yb + 0.05]], rad(4), 2);
+    filled(p, body, c, light, hd.a, ow, thick);
+    p.band([hu(hd, -1.0, yb - 0.08), hu(hd, 1.08, yb - 0.08)], mul(c, [0.72, 0.7, 0.7]), 0.17 * hd.a, 1.2 * u);
   } else if (o.hat === "bowler") {
     // bowler / derby: a round hard dome, a dark band, a narrow brim curled up at both ends
     const c = o.cap ?? "#2a2426", yb = ct + 0.46, tilt = rad(3), dome: Spec = [];
@@ -689,7 +711,7 @@ const hatOn = (p: Pen, o: Outfit, hd: Head, light: number, thick: number, seed: 
     for (const [fx2, fc] of [[-0.6, "#e8455a"], [-0.3, "#ffffff"], [-0.85, "#f2b234"]] as [number, string][]) { const [x2, y2] = hu(hd, fx2, yb - 0.2); p.ell(x2, y2, 0.13 * hd.a, 0.12 * hd.a, fc, 1.6 * u); p.dot(x2, y2, 0.04 * hd.a, "#f2b234"); }
   } else if (o.hat === "bonnet") {
     const [bx, by] = hu(hd, side ? 0.1 : 0, ct + 0.3);
-    p.arc(bx, by, 0.5 * W, 0.2 * HH, 200, 340, 7 * u, BONNET_BRIM);
+    p.arc(bx, by, 0.5 * W, 0.2 * HH, 200, 340, 7 * u, (o.band ?? BONNET_BRIM));
     p.arc(bx, by, 0.5 * W + 3.5 * u, 0.2 * HH + 3.5 * u, 200, 340, 1.2 * u);
   }
   void seed;
@@ -699,7 +721,8 @@ export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
 export type Prop = null | "icecream" | "shako" | ["hammer", number] | "stick" | "pen" | "bucket" | "folder" | "clipboard" | "shovel" | "mic" | "filmcam" | "basket"
   | "poison" | "flask" | "eggcup" | "egg" | "apple" | "appleRot" | "pistol" | "parasol" | "boaterHand"
-  | "blueprint" | "gavel" | "whistle" | "flagPole" | "magnifier" | "bell" | "spoon" | "trunk" | "coin" | "thermo" | "bag" | "candle" | "bar" | "tray" | "keyfob" | "watch" | "chart" | "broom";
+  | "blueprint" | "gavel" | "whistle" | "flagPole" | "magnifier" | "bell" | "spoon" | "trunk" | "coin" | "thermo" | "bag" | "candle" | "bar" | "tray" | "keyfob" | "watch" | "chart" | "broom"
+  | "fiddle" | "bagpipe" | "drum" | "cornett" | "purse" | "pointer" | "book" | "crowbar" | "plank" | "loaf" | "uroscope" | "scroll" | "hammer2";
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.7 },
@@ -761,6 +784,11 @@ const collarFront = (p: Pen, o: Outfit, tcx: number, chin: number, torsoBot: num
   } else if (o.collar === "shirt") {
     for (const s of [-1, 1]) p.poly([[tcx, chin + 0.04 * HH], [tcx + s * 0.34 * Ta, chin - 0.1 * HH], [tcx + s * 0.3 * Ta, chin + 0.1 * HH]], "#fbf8f0", 1.3 * u);
     if (o.tie) p.poly([[tcx - 3.5 * u, chin + 0.04 * HH], [tcx + 3.5 * u, chin + 0.04 * HH], [tcx + 5.5 * u, chin + 0.42 * HH], [tcx, chin + 0.5 * HH], [tcx - 5.5 * u, chin + 0.42 * HH]], o.tie, 1.3 * u);
+  }
+  if (o.chain) { // a gold chain of office with a medallion
+    p.stroke([[tcx - 0.62 * Ta, chin - 0.06 * HH], [tcx - 0.3 * Ta, chin + 0.36 * HH], [tcx, chin + 0.5 * HH], [tcx + 0.3 * Ta, chin + 0.36 * HH], [tcx + 0.62 * Ta, chin - 0.06 * HH]], 5.2 * u, INK);
+    p.stroke([[tcx - 0.62 * Ta, chin - 0.06 * HH], [tcx - 0.3 * Ta, chin + 0.36 * HH], [tcx, chin + 0.5 * HH], [tcx + 0.3 * Ta, chin + 0.36 * HH], [tcx + 0.62 * Ta, chin - 0.06 * HH]], 3 * u, o.chain);
+    p.ell(tcx, chin + 0.58 * HH, 8 * u, 8 * u, o.chain, 1.8 * u);
   }
   if (o.samBrowne) { // Sam Browne: waist belt with a brass buckle + the cross strap over the right shoulder
     p.band([[tcx - 1.3 * Ta, torsoBot - 0.36 * HH], [tcx + 1.3 * Ta, torsoBot - 0.36 * HH]], o.samBrowne, 0.1 * HH, 1.5 * u);
@@ -1245,6 +1273,51 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (prop === "chart") { // a chart on a board (pictures only)
       p.poly(rrect(hx - 24 * u, hy - 40 * u, hx + 24 * u, hy + 14 * u, 3 * u), "#fbf8ee", 2.4 * u);
       p.stroke([[hx - 16 * u, hy - 8 * u], [hx - 6 * u, hy - 22 * u], [hx + 4 * u, hy - 12 * u], [hx + 16 * u, hy - 32 * u]], 2.6 * u, "#c0352e"); p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "fiddle") { // a violin tucked under the chin, neck out to the facing side
+      const cx2 = hd.cx + f * 16 * u, cy2 = chin + 0.12 * HH;
+      p.ell(cx2, cy2, 26 * u, 17 * u, "#c0662c", 2.6 * u, 0, 360, -8 * f);
+      p.band([[cx2 + f * 18 * u, cy2 - 4 * u], [cx2 + f * 96 * u, cy2 - 30 * u]], "#3a2216", 6 * u, 1.4 * u, "round");
+      p.dot(cx2 + f * 98 * u, cy2 - 32 * u, 6 * u, "#c0662c");
+      p.stroke([[cx2 - 8 * u, cy2 - 2 * u], [cx2 + 8 * u, cy2 + 2 * u]], 2.4 * u, "#2a1a10");
+    } else if (prop === "bagpipe") { // a big tartan bag under the arm, three drones rising past the shoulder
+      const bx = tcx - f * 40 * u, by = chin + 0.45 * HH;
+      p.ell(bx, by, 40 * u, 28 * u, "#2a7a4a", 2.8 * u, 0, 360, 12 * f);
+      p.band([[bx - 26 * u, by - 6 * u], [bx + 26 * u, by - 6 * u]], "#c0352e", 4 * u, 0); p.band([[bx - 16 * u, by + 10 * u], [bx + 16 * u, by + 10 * u]], "#f2c23a", 4 * u, 0);
+      for (const k of [-1, 0, 1]) p.band([[bx + k * 12 * u, by - 20 * u], [bx + k * 18 * u + f * 6 * u, by - 120 * u]], "#3a2216", 6 * u, 1.4 * u, "round");
+      p.band([[bx + f * 30 * u, by - 8 * u], [hd.cx + f * 12 * u, chin - 0.1 * HH]], "#3a2216", 6 * u, 1.4 * u, "round");
+    } else if (prop === "drum") { // a side drum slung at the belly, a stick in the hand
+      const dx = tcx + f * 6 * u, dy = torsoBot - 0.34 * HH;
+      p.poly(rrect(dx - 34 * u, dy - 20 * u, dx + 34 * u, dy + 22 * u, 5 * u), "#f1ece0", 2.6 * u);
+      p.poly(rrect(dx - 36 * u, dy - 26 * u, dx + 36 * u, dy - 14 * u, 4 * u), "#c9373a", 2.2 * u); p.poly(rrect(dx - 36 * u, dy + 16 * u, dx + 36 * u, dy + 28 * u, 4 * u), "#c9373a", 2.2 * u);
+      p.line([[dx - 26 * u, dy - 12 * u], [dx - 10 * u, dy + 18 * u], [dx + 6 * u, dy - 12 * u], [dx + 22 * u, dy + 18 * u]], INK, 2.2 * u);
+      p.band([[hx, hy], [hx + f * 30 * u, hy - 40 * u]], "#e8d0a0", 4 * u, 1.2 * u, "round"); p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "cornett") { // a long curved horn at the lips, flaring toward the lens
+      const mx = hd.cx + f * 14 * u, my = hd.wy + 20 * u;
+      p.band([[mx, my], [mx + f * 60 * u, my + 18 * u], [mx + f * 96 * u, my + 56 * u]], "#3a2216", 9 * u, 1.6 * u, "round");
+      p.ell(mx + f * 100 * u, my + 62 * u, 12 * u, 9 * u, "#e0b040", 2 * u);
+      for (let k = 0; k < 3; k++) p.dot(mx + f * (30 + 20 * k) * u, my + (8 + 8 * k) * u, 2.6 * u, "#e0b040");
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "purse") { // a fat leather purse with a drawstring, coin glints
+      p.ell(hx, hy + 24 * u, 22 * u, 26 * u, "#7a4a22", 2.6 * u); p.poly([[hx - 12 * u, hy + 4 * u], [hx, hy - 14 * u], [hx + 12 * u, hy + 4 * u]], "#6a3a1a", 2.2 * u);
+      p.dot(hx, hy + 6 * u, 5 * u, "#e0b040"); p.dot(hx - 6 * u, hy + 28 * u, 4 * u, "#f2c23a"); p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "pointer") { // a long teacher's pointer
+      p.band([[hx - f * 8 * u, hy + 20 * u], [hx + f * 80 * u, hy - 80 * u]], "#d8b070", 4 * u, 1.2 * u, "round"); p.dot(hx + f * 80 * u, hy - 80 * u, 3.4 * u, "#c0352e"); p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "book") { // a huge book held against the chest, red cover, gold clasp
+      p.poly(rrect(hx - 40 * u, hy - 10 * u, hx + 40 * u, hy + 52 * u, 4 * u), "#a8302a", 2.8 * u); p.poly(rrect(hx - 34 * u, hy - 4 * u, hx + 34 * u, hy + 46 * u, 3 * u), "#f2ead0", 1.8 * u);
+      p.band([[hx - 40 * u, hy + 20 * u], [hx + 40 * u, hy + 20 * u]], "#e0b040", 3 * u, 0); p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "crowbar") { // a crowbar with a hooked end
+      p.band([[hx, hy + 24 * u], [hx + f * 30 * u, hy - 60 * u], [hx + f * 12 * u, hy - 76 * u]], "#5a606c", 6 * u, 1.6 * u, "round"); p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "plank") { // a long plank carried over the shoulder
+      p.band([[hx - f * 60 * u, hy + 20 * u], [hx + f * 70 * u, hy - 70 * u]], "#c08a50", 12 * u, 2 * u, "butt"); p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "loaf") { // a round loaf of bread
+      p.ell(hx, hy - 10 * u, 22 * u, 14 * u, "#d8a050", 2.6 * u); for (const k of [-1, 0, 1]) p.stroke([[hx + k * 9 * u - 3 * u, hy - 18 * u], [hx + k * 9 * u + 3 * u, hy - 6 * u]], 2 * u, "#a8702a"); p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "uroscope") { // a round glass flask of golden liquid on a stick
+      p.band([[hx, hy + 30 * u], [hx + f * 6 * u, hy - 34 * u]], "#8a5a34", 4 * u, 1.2 * u, "round");
+      p.ell(hx + f * 6 * u, hy - 56 * u, 20 * u, 22 * u, "#f2d870", 2.6 * u); p.ell(hx + f * 6 * u, hy - 76 * u, 7 * u, 8 * u, "#dff2f4", 2.2 * u); p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "scroll") { // a rolled paper
+      p.band([[hx - f * 10 * u, hy + 10 * u], [hx + f * 50 * u, hy - 44 * u]], "#f6ecd0", 14 * u, 2 * u, "round"); p.dot(hx + f * 50 * u, hy - 44 * u, 7 * u, "#e8d8a8"); p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "hammer2") { // a carpenter's mallet
+      p.band([[hx, hy + 14 * u], [hx + f * 10 * u, hy - 46 * u]], "#8a5a34", 5 * u, 1.5 * u, "round"); p.poly(rrect(hx + f * 10 * u - 16 * u, hy - 62 * u, hx + f * 10 * u + 16 * u, hy - 40 * u, 3 * u), "#a8743c", 2.4 * u); p.dot(hx, hy, 5.5 * u);
     } else if (prop === "broom") { p.band([[hx, hy + 40 * u], [hx + 4 * u, hy - 70 * u]], "#8a5a34", 4 * u, 1.4 * u, "round"); p.dot(hx, hy, 5.5 * u);
     } else if (Array.isArray(prop)) {
       const ang = rad(-70 + 105 * clamp(prop[1], 0, 1));

@@ -1,4 +1,4 @@
-# Verification for "The Great Stink" mix: exact sample count, loudness (ffmpeg ebur128), and intelligibility - faster-whisper
+# Verification for "The Dancing Plague" mix: exact sample count, loudness (ffmpeg ebur128), and intelligibility - faster-whisper
 # small.en transcribes voice.wav alone and the final mix; every narration word of SCRIPT.md must come through the mix
 # exactly as it does on the voice alone (word-level diff), on the whole file AND on ~3.5 s windows around each key word
 # (smell, Parliament, Thames, toilet, ... act). Appends a report to audio/cues.md.
@@ -12,9 +12,9 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-MIX = os.path.join(ROOT, "public", "stink", "mix.wav")
+MIX = os.path.join(ROOT, "public", "dance", "mix.wav")
 FINAL = os.path.join(ROOT, "voice", "mix_final.wav")
-NSAMP = 2640000                     # 55.000 s at 48 kHz
+NSAMP = 2784000                     # 58.000 s at 48 kHz
 VOICE = os.path.join(ROOT, "voice", "voice.wav")
 
 
@@ -32,7 +32,7 @@ def norm_words(text):
     return out
 
 
-NUM = {"1858": "eighteen fifty eight", "15": "fifteen", "000": "thousand", "3": "three"}
+NUM = {"1518": "fifteen eighteen"}
 
 
 def transcribe(model, path_or_pcm):
@@ -46,7 +46,7 @@ def transcribe(model, path_or_pcm):
     return words
 
 
-KEYS = ("smell", "parliament", "thames", "toilet", "drained", "cook", "curtains", "chemicals", "disraeli", "stygian", "reeking", "horrors", "cholera", "fifteen", "londoners", "rushed", "bill", "three", "million", "luckily", "unluckily", "sewer", "bazalgette", "engineer", "sewers", "politicians", "act")
+KEYS = ("dancing", "plague", "band", "strasbourg", "frau", "troffea", "hundreds", "council", "doctors", "luckily", "unluckily", "guildhalls", "stage", "musicians", "dancers", "worse", "collapsed", "exhaustion", "banned", "restricted", "shrine", "psychogenic", "famine", "stress", "first")
 
 
 def main():
@@ -59,7 +59,7 @@ def main():
     w(f"- Mix stream: `{dur}`")
     same = open(MIX, "rb").read() == open(FINAL, "rb").read()
     ok_len = f"duration_ts={NSAMP}" in dur and "channels=2" in dur
-    w(f"- exact length {NSAMP:,} samples, stereo: {'OK' if ok_len else 'FAIL'}; voice/mix_final.wav identical to public/stink/mix.wav: {'OK' if same else 'FAIL'}")
+    w(f"- exact length {NSAMP:,} samples, stereo: {'OK' if ok_len else 'FAIL'}; voice/mix_final.wav identical to public/dance/mix.wav: {'OK' if same else 'FAIL'}")
     tv = transcribe(model, VOICE)
     tm = transcribe(model, MIX)
     ts = transcribe(model, os.path.join(HERE, "out", "stem_voice.wav"))     # the same voice at mix gain + master limiter

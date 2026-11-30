@@ -110,28 +110,19 @@ export const LIGHTS: Record<LightName, LightPreset> = {
 
 /** which preset each shot uses (story.ts SHOTS[].light is the source; this table may refine it) */
 export const SHOT_LIGHT: Record<number, LightName> = {};
-/** per-segment sun (camera-relative az / el, degrees): a warm key from behind the lens' shoulder; the wides side-lit */
+/** per-segment sun (camera-relative az / el, degrees): a warm key from behind the lens' shoulder */
 export const SHOT_SUN: Record<number, { az: number; el: number }> = {
-  1: { az: 128, el: 50 }, 2: { az: 118, el: 40 }, 3: { az: 150, el: 52 }, 4: { az: 150, el: 46 }, 5: { az: 160, el: 58 }, 6: { az: 150, el: 55 },
-  7: { az: 150, el: 48 }, 8: { az: 70, el: 38 }, 9: { az: 120, el: 40 }, 10: { az: 110, el: 40 }, 11: { az: 120, el: 42 }, 12: { az: 118, el: 38 },
-  13: { az: 130, el: 46 }, 14: { az: 115, el: 36 }, 15: { az: 130, el: 60 }, 16: { az: 115, el: 50 }, 17: { az: 140, el: 40 }, 18: { az: 165, el: 52 }, 19: { az: 160, el: 50 },
+  1: { az: 128, el: 52 }, 2: { az: 105, el: 30 }, 3: { az: 135, el: 50 }, 4: { az: 120, el: 40 }, 5: { az: 120, el: 40 }, 6: { az: 140, el: 24 },
+  7: { az: 135, el: 56 }, 8: { az: 125, el: 15 }, 9: { az: 70, el: 14 }, 10: { az: 110, el: 40 }, 11: { az: 140, el: 16 },
 };
-/** a second, later sun for a shot (unused here) */
-export const SHOT_SUN_FROM: Record<number, [number, { az: number; el: number }]> = { 18: [1566, { az: 70, el: 46 }] };
-/** absolute world direction TOWARD the sun for a shot (overrides SHOT_SUN) */
+export const SHOT_SUN_FROM: Record<number, [number, { az: number; el: number }]> = {};
 export const SHOT_SUN_DIR: Record<number, [number, number, number]> = {};
-/** per-segment sky stops overriding LOOK[light].sky: the hot hazy hook, the blazing heat wave, the clean sunny ending */
+/** per-segment sky stops overriding LOOK[light].sky: a peach dawn for the street */
 export const SHOT_SKY: Record<number, { c: string[]; e: number[] }> = {
-  1: { c: ["#f0e6a8", "#dcdc9c", "#8ab0d8", "#4a82d0", "#2f6fd0"], e: [0, 4, 12, 22, 45] },
-  3: { c: ["#f0e6a8", "#d6dca8", "#86b3e4", "#4f8cdc", "#2f6fd0"], e: [0, 3, 9, 18, 40] },
-  5: { c: ["#fff8c8", "#fff0a8", "#b8d0ea", "#5a96e0", "#3a7ad4"], e: [0, 6, 16, 30, 55] },
-  6: { c: ["#fff4c0", "#f4ecb0", "#a8c8ea", "#5a96e0", "#3a7ad4"], e: [0, 6, 16, 30, 55] },
-  7: { c: ["#e8e4a8", "#d0d8a0", "#86b3e4", "#4f8cdc", "#2f6fd0"], e: [0, 3, 9, 18, 40] },
+  2: { c: ["#ffd4a4", "#f8cca8", "#9cb8e0", "#5a8ae0", "#3270d2"], e: [0, 4, 12, 24, 50] },
 };
-/** per-segment haze override (hot hazy yellow-green air for the stink shots) */
 export const SHOT_HAZE: Record<number, Haze> = {
-  1: H("#d8d890", 40, 170, 40, 0.5, 0.7), 3: H("#d4d690", 40, 190, 40, 0.5, 0.7), 5: H("#f6efb0", 50, 220, 60, 0.45, 0.7), 6: H("#efe8a8", 40, 200, 50, 0.5, 0.7),
-  7: H("#d4d890", 50, 200, 50, 0.5, 0.7), 13: H("#d8cfa0", 60, 240, 60, 0.4, 0.6),
+  2: H("#f4d8bc", 30, 200, 40, 0.5, 0.6),
 };
 /** the shot world.ts posed last (read by grade.ts gradeFor, which is called right after world.update for the same layer) */
 export const CUR = { id: 0 };

@@ -15,7 +15,7 @@ process.env.REMOTION_TMP = tmp; process.env.TMPDIR = tmp;
 const [prefix = "out/dance/s_", framesArg = "shots", scaleArg = "0.5", comp = "DanceShort"] = process.argv.slice(2);
 const scale = Number(scaleArg);
 // mid-frame of each shot (story.ts SHOTS / SHOTS.md)
-const SHOT_RANGES = [[0, 131], [131, 280], [280, 368], [368, 501], [501, 646], [646, 775], [775, 915], [915, 1111], [1111, 1279], [1279, 1530], [1530, 1650]];
+const SHOT_RANGES = [[0, 165], [165, 370], [370, 518], [518, 662], [662, 808], [808, 940], [940, 1100], [1100, 1290], [1290, 1385], [1385, 1540], [1540, 1740]];
 const frames = framesArg === "shots" ? SHOT_RANGES.map(([a, b]) => Math.floor((a + b) / 2)) : framesArg.split(",").map(Number);
 const inputProps = process.env.STILLS_PROPS ? JSON.parse(process.env.STILLS_PROPS) : { post: { dpr: scale } };
 const browserExecutable = process.env.STILLS_BROWSER ?? "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell";

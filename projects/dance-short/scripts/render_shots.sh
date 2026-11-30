@@ -3,7 +3,7 @@
 # usage: scripts/render_shots.sh [shot numbers...]   (default: all missing)
 cd "$(dirname "$0")/.."
 export REMOTION_TMP=$PWD/.rtmp TMPDIR=$PWD/.rtmp
-R=(0 131 280 368 501 646 775 915 1111 1279 1530 1650)
+R=(0 165 370 518 662 808 940 1100 1290 1385 1540 1740)
 mkdir -p out/dance/final
 SHOTS=${@:-$(seq 1 11)}
 for s in $SHOTS; do

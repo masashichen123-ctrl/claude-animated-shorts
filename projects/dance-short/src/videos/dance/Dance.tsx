@@ -1,4 +1,4 @@
-// "The Great Stink" (London, summer 1858): 55 s vertical short in the flat-characters-in-a-3D-toon-world style,
+// "The Dancing Plague" (Strasbourg, 1518): 58 s vertical short in the flat-characters-in-a-3D-toon-world style,
 // on the marathon / whale / emu / bat shorts' look stack (owner: post, with ink.ts / lensblur.ts / grade.ts).
 // One three.js world (world.ts) posed per frame from the story timeline (story.ts). Post chain:
 //   InkPass (world ink lines, own pass) -> lens blur pre + main (thin-lens DOF per shot from dofAt) ->
@@ -61,7 +61,7 @@ const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
 /** waits for loadKit() (procedural world: resolves at once; kept so async assets can be added without touching the comp) */
 const useKit = () => {
   const [kit, setKit] = useState<boolean | null>(null);
-  const [handle] = useState(() => delayRender("stink kit"));
+  const [handle] = useState(() => delayRender("dance kit"));
   useEffect(() => { loadKit().then((k) => { setKit(k); continueRender(handle); }); }, [handle]);
   return kit;
 };

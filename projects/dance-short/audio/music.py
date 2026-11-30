@@ -1,53 +1,50 @@
-# Chill score for "The Great Stink" (London 1858) (same approved chill style as the earlier re-scores, new material, new key and
-# feel). A laid-back, warm, sparse acoustic bed at 88 bpm with swung eighths and a light Victorian music-hall wink: fingerpicked
-# nylon guitar, round upright bass (two-beat; walking for the rush and the sewer work), brushes + shaker + a soft kick (no snare
-# cracks, no crashes), a soft honky-tonk upright piano (own additive model) for the lazy after-beats and little answers, a warm
-# Rhodes for the ward, vibes + glockenspiel for the sparkle, a soft tuba "bwomp" for every whiff of the stink and a soft bassoon
-# "wah" for the sour jokes; F major (tonic F6, F6/9 resolve). All composed here (no existing melodies).
-# Comedy beats are soft: a tuba bwomp when the green cloud rolls in @68 and into the swell @426, a low piano "dun" for the despatch
-# box @118, a reversed-vibes shimmer into the flash @131, a pizz chain for the bubbling cauldron, a glockenspiel "ta-da" for the
-# curtains, a bassoon "wah" on the sniff-and-run, a slow bassoon orator's cadence + vibes for Disraeli's Stygian pool, a gentle
-# Rhodes lullaby for the ward (no jokes), a lazy slump then a bouncy rush for the stampede, a stamp "dun" + glock cascade for the
-# money, a bright till chord @1127 that sours into a bassoon "wah" on "Unluckily", a pizz tiptoe for the tunnel, a confident
-# walking groove for Bazalgette, a spacious vibes tunnel, a countryside glock run and a warm F6/9 resolve with the "ting" on the wink.
+# Chill score for "The Dancing Plague" (Strasbourg 1518): a laid-back, warm, sparse acoustic bed (fingerpicked nylon guitar, round
+# upright bass, brushes + shaker + soft kick, a soft honky upright piano, Rhodes and vibes) with a light medieval-fair wink: a soft
+# recorder, a hand (frame) drum, a lute-like pluck, a bagpipe drone and, for the in-world band, a bowed fiddle and a mellow cornett.
+# D dorian / D major. Two speeds: 92 bpm swung (the chill bed) and a straight 138 (152 in the chaos) dance feel for the shots with
+# dancing (1, 3, 6, 7), still played softly. The in-world band plays one ORIGINAL 8-bar tune (TUNE below, own notes, D dorian).
+# Comedy beats are soft: a bassoon "wah" for the council chief's plan going wrong, a record-wind-down fiddle slide when the
+# dancers wobble, glockenspiel star chimes, a stop dead on the red X, a hush at the shrine, a warm D6/9 resolve with the "ting".
 import numpy as np
 from dsp import SR, TAU, ns, tt, rng, pan, place, dbg, make_ir, convolve_st, integrated, lp, hp, fades
 import instruments as I
 import timeline as T
 
 N = ns(T.DUR)
-BPM = 88.0
-B = 60.0 / BPM            # one beat = 0.682 s
+BPM = 92.0
+B = 60.0 / BPM            # chill beat
 SW = 2 / 3                # swung eighth
 F = I.m2f
 fr = T.fr
 
-# chord: (bass root, piano comp voicing, guitar picking notes [thumb, thumb 2, finger, finger]) in F major
+# chord: (bass root, piano comp voicing, guitar picking notes [thumb, thumb 2, finger, finger])
 CH = {
-    "F6": (41, [57, 60, 62, 65], [41, 48, 57, 62]),
-    "D7": (38, [54, 57, 60, 62], [38, 45, 54, 60]),
-    "G7": (43, [53, 55, 59, 62], [43, 50, 53, 59]),
-    "C7": (36, [52, 55, 58, 62], [48, 55, 58, 64]),
-    "Bb6": (46, [53, 55, 58, 62], [46, 53, 58, 62]),
-    "Bdim7": (47, [53, 56, 59, 62], [47, 53, 56, 62]),
     "Dm7": (38, [53, 57, 60, 64], [38, 45, 53, 60]),
-    "Gm7": (43, [53, 58, 62, 65], [43, 50, 58, 65]),
-    "C9sus": (36, [53, 58, 62, 67], [48, 55, 58, 65]),
-    "Am7": (45, [55, 57, 60, 64], [45, 52, 55, 60]),
-    "F69": (41, [57, 62, 65, 67], [41, 48, 57, 67]),
-    "Fmaj9": (41, [57, 60, 64, 67], [41, 48, 57, 64]),
-    "Bbm7": (46, [56, 58, 61, 65], [46, 53, 56, 61]),
     "Cmaj7": (36, [55, 59, 62, 64], [48, 55, 59, 64]),
+    "Am7": (45, [55, 57, 60, 64], [45, 52, 55, 60]),
+    "G6": (43, [55, 59, 62, 64], [43, 50, 55, 64]),
+    "Gm7": (43, [53, 58, 62, 65], [43, 50, 58, 65]),
+    "Bb6": (46, [53, 55, 58, 62], [46, 53, 58, 62]),
+    "Fmaj9": (41, [57, 60, 64, 67], [41, 48, 57, 64]),
+    "F69": (41, [57, 62, 65, 67], [41, 48, 57, 67]),
+    "Em7": (40, [52, 55, 59, 62], [40, 47, 55, 62]),
+    "A7": (45, [55, 57, 61, 64], [45, 52, 55, 61]),
+    "D69": (38, [54, 57, 62, 64], [38, 45, 54, 64]),
+    "Dmaj": (38, [54, 57, 62, 66], [38, 45, 54, 62]),
+    "C6": (36, [52, 55, 60, 64], [48, 55, 60, 64]),
 }
-LAZY = ["F6", "Bb6", "F6", "C7"]
-RAG = ["F6", "D7", "G7", "C7"]
-WOOZY = ["Gm7", "C7", "F6", "Bdim7"]
-SOLEMN = ["Dm7", "Gm7", "Bb6", "C9sus"]
+LAZY = ["Dm7", "G6", "Dm7", "Am7"]
+WARM = ["D69", "G6", "D69", "A7"]
+SOLEMN = ["Dm7", "Bb6", "Gm7", "Am7"]
+TUNE_CH = ["Dm7", "Cmaj7", "Dm7", "Am7", "Dm7", "Cmaj7", "G6", "Dm7"]
 
-ANSWER = [(0.0, 0.3, 77), (SW, 0.3, 74), (1.0, 0.9, 72)]            # F D C answer
-LIFT = [(0, 0.3, 65), (0.5, 0.3, 69), (1.0, 0.5, 72)]               # F A C
+# the band's 8-bar tune in eighth notes (MIDI, None = rest); original, D dorian
+TUNE = [[74, 77, 81, 77, 74, 77, 76, 74], [72, 76, 79, 76, 72, 76, 74, 72], [74, 77, 81, 84, 81, 77, 74, 77], [76, 72, 69, 72, 76, 79, 76, None],
+        [74, 77, 81, 77, 74, 77, 76, 74], [72, 76, 79, 83, 84, 79, 76, 72], [71, 74, 79, 74, 71, 74, 76, 74], [74, None, 69, None, 74, None, None, None]]
+ANSWER = [(0.0, 0.3, 74), (SW, 0.3, 72), (1.0, 0.9, 69)]            # D C A answer
+LIFT = [(0, 0.3, 62), (0.5, 0.3, 66), (1.0, 0.5, 69)]               # D F# A
 
-R = rng(1858)
+R = rng(1518)
 
 
 def _r():
@@ -103,10 +100,11 @@ class Band:
 
 
 def groove(b, t0, t1, chords, layers=("gtr", "bass", "piano", "brush", "shaker", "kick"), vel=1.0, honky=7.0, wobble=0.0,
-           half=False, walk=False):
+           half=False, walk=False, bpm=BPM):
     """lay the band from t0 to t1; chords = names (one bar of 4 beats each, looped) or (name, beats) pairs.
     piano comps soft chords on beats 2 and 4 (the ragtime after-beat, laid back); half = half-time feel (woozy);
     walk = upright walks quarter notes (the dogs)"""
+    B = 60.0 / bpm
     seq = [(c, 4) if isinstance(c, str) else c for c in chords]
     tb, i = t0, 0
     while tb < t1 - 0.05:
@@ -232,158 +230,258 @@ def vib_chord(b, t, notes, vel=0.22, dur=1.6, p=0.2, gap=0.03):
         b.add("vibes", I.vibes(F(m), vel, _r(), dur=dur, trem_depth=0.18), t + k * gap, p - 0.1 * k)
 
 
+
+
+def dance(b, t0, t1, bpm, layers=("lute", "bass", "drum", "shaker"), vel=1.0, chords=TUNE_CH, bar0=0, drum_vel=1.0, t_in=None):
+    """the straight dance feel (bar = 4 beats, eighths): lute arpeggio ostinato, upright bass (root / fifth), hand drum, shaker.
+    Entered / left at t0 / t1; chords loop every 8 bars"""
+    Bd = 60.0 / bpm
+    E = Bd / 2
+    tb, i = t0, bar0
+    slots = {0: "dum", 2: "tek", 3: "ta", 4: "dum", 6: "tek", 7: "ta"}
+    while tb < t1 - 0.05:
+        name = chords[i % len(chords)]
+        root, pv, gt = CH[name]
+        for e in range(8):
+            t = tb + e * E
+            if t >= t1 - 0.02:
+                break
+            beat, off = divmod(e, 2)
+            if t_in is not None and t < t_in - 0.01:
+                continue
+            if "lute" in layers:
+                m = gt[[0, 2, 1, 3][e % 4]]
+                b.add("lute", I.lute(F(m + (12 if e % 4 == 3 else 0)), 0.5 * vel * (1.0 if off == 0 else 0.7) * R.uniform(0.9, 1.05), _r(), 0.5), t + R.normal(0, 0.003), -0.3)
+            if "bass" in layers and off == 0:
+                m = root if beat % 2 == 0 else root + 7
+                m = m - 12 if m > 47 else m
+                b.add("bass", lp(I.pluck(F(m), 0.8 * vel, _r(), dur=0.55, bright=0.05, pos=0.35), 900, 2), t + 0.008, 0.0)
+            if "drum" in layers and e in slots:
+                k = slots[e]
+                b.add("drum", I.hand_drum(k, (0.7 if k == "dum" else 0.45 if k == "tek" else 0.25) * vel * drum_vel * R.uniform(0.9, 1.05), _r()), t, 0.2 if k != "dum" else 0.0)
+            if "shaker" in layers:
+                b.add("shaker", I.shaker((0.22 if off == 0 else 0.14) * vel, _r()), t, 0.4)
+            if "gtr" in layers and off == 0:
+                b.add("gtr", I.pluck(F(pv[beat % 4]), 0.35 * vel, _r(), dur=0.5, bright=0.3), t + 0.01, -0.3)
+        tb += 8 * E
+        i += 1
+
+
+def tune(b, t0, t1, bpm, inst="fiddle", track=None, vel=0.5, bar0=0, p=0.1, octave=0, legato=0.9, vib=1.0, t_in=None):
+    """play the band's 8-bar tune (looping) from t0; stop at t1"""
+    E = 60.0 / bpm / 2
+    track = track or inst
+    tb, i = t0, bar0
+    while tb < t1 - 0.05:
+        bar = TUNE[i % 8]
+        for e, m in enumerate(bar):
+            t = tb + e * E
+            if m is None or t >= t1 - 0.02 or (t_in is not None and t < t_in - 0.01):
+                continue
+            nn = 1
+            while e + nn < 8 and bar[e + nn] is None:
+                nn += 1
+            d = E * (nn - 1 + legato)
+            v = vel * R.uniform(0.92, 1.04) * (1.0 if e % 2 == 0 else 0.85)
+            f = F(m + octave)
+            if inst == "fiddle":
+                x = I.fiddle(f, d, v, _r(), vib=vib)
+            elif inst == "recorder":
+                x = I.recorder(f, d, v, _r())
+            elif inst == "vibes":
+                x = I.vibes(f, v * 0.8, _r(), dur=min(1.0, d * 2), trem_depth=0.1)
+            else:
+                x = I.lute(f, v, _r(), 0.6)
+            b.add(track, x, t + R.normal(0, 0.004), p)
+        tb += 8 * E
+        i += 1
+
+
+def cornett(b, t0, t1, bpm, vel=0.4, chords=TUNE_CH, bar0=0, p=-0.1, two=False):
+    """mellow cornett: one sustained chord tone per bar (two per bar when `two`)"""
+    Bd = 60.0 / bpm
+    tb, i = t0, bar0
+    while tb < t1 - 0.2:
+        root, pv, gt = CH[chords[i % len(chords)]]
+        for j, (off, m) in enumerate(((0, pv[2] + 12), (2, pv[1] + 12))):
+            if j == 1 and not two:
+                break
+            d = min(Bd * (2 if two else 3.8) * 0.92, t1 - (tb + off * Bd) - 0.02)
+            if d > 0.2:
+                b.add("cornett", I.brass(F(m), d, vel * R.uniform(0.9, 1.0), _r(), kind="soft", scoop=-18.0, rel=0.1, vib=3.0), tb + off * Bd, p)
+        tb += 4 * Bd
+        i += 1
+
+
+def drone_on(b, t0, t1, vel=0.4, notes=(38, 45)):
+    d = t1 - t0
+    b.add("drone", I.drone([F(m) for m in notes], d, vel, _r(), att=min(0.6, d * 0.4), rel=0.3), t0, 0.0)
+
+
+def fiddle_run(b, t, notes, gap=0.05, vel=0.5, d=0.3, p=0.1):
+    for k, m in enumerate(notes):
+        b.add("fiddle", I.fiddle(F(m), d if k == len(notes) - 1 else gap * 1.6, vel * (0.8 + 0.2 * k / max(1, len(notes) - 1)), _r()), t + k * gap, p)
+
+
+
 def build():
     b = Band()
     s = lambda i: T.shot_t(i)[0]
     tf = fr(T.FLASH)
+    BD = 138.0
+    Bd = 60.0 / BD
 
-    # 1 HOOK 0 - 4.37: guitar + soft piano after-beats + bass, no drums; a tuba bwomp for the green cloud, a dun for the despatch box,
-    # a reversed-vibes shimmer into the flash
-    groove(b, 0.0, tf - 0.03, [("F6", 4), ("D7", 2), ("Bb6", 2)], layers=("gtr", "piano", "bass"), vel=0.72)
-    line(b, 1.84, ANSWER, 0.3, beat=0.12)
-    bwomp(b, 2.27, 34, 0.55, 0.4, 1.8, -0.1)
-    bwomp(b, 3.32, 29, 0.5, 0.3, 1.0, 0.1)
-    b.add("piano", piano(F(29), 0.4, _r(), 0.8, 6.0) + piano(F(41), 0.3, _r(), 0.8, 6.0), fr(T.GAVEL) + 0.01, 0.0)
-    for m in [77, 81, 84, 89]:
-        x = I.vibes(F(m), 0.22, _r(), dur=0.5, trem_depth=0.1)[::-1]
-        b.add("vibes", fades(x, 0.15, 0.02), tf - len(x) / SR, 0.2)
+    # 1 HOOK 0 - 5.5: the square dances; a soft medieval underlay at 138 bpm (lute ostinato, upright bass, hand drum, shaker, a recorder
+    # tune), the band strikes up @149 (fiddle, bagpipe drone, cornett, louder drum) and stops on the flash
+    dance(b, 0.0, 4.93, BD, layers=("lute", "bass", "drum", "shaker"), vel=0.8)
+    tune(b, 0.0, 4.93, BD, inst="recorder", vel=0.34, bar0=0)
+    cut(b, 4.93, 0.03)
+    ts = fr(T.BAND)
+    fiddle_run(b, ts, [62, 69, 74, 77], 0.05, 0.5, 0.25)
+    dance(b, ts, tf, BD, layers=("lute", "bass", "drum", "shaker"), vel=1.05, drum_vel=1.2)
+    tune(b, ts + 0.2, tf, BD, inst="fiddle", vel=0.55, bar0=0)
+    cornett(b, ts, tf, BD, 0.45)
+    drone_on(b, ts, tf, 0.5)
     cut(b, tf, 0.04)
-    b.cue(0.0, "HOOK: fingerpicked guitar + soft upright piano after-beats + upright bass (F6 - D7 - Bb6), no drums; the green cloud rolls in")
-    b.cue(1.84, "a tiny 3-note piano answer (F D C) in the gap after '1858,' (1.80-2.15)")
-    b.cue(2.27, "CLOUD @68: a soft tuba 'bwomp' (Bb1, sags) as the stink cloud rolls in; another low one (F1) as the pegs snap @99")
-    b.cue(fr(T.GAVEL), "DESPATCH BOX @118: a low piano 'dun' (F1 + F2)")
-    b.cue(tf, "FLASH @131: a soft reversed-vibes shimmer swells into the frame; the band stops on it")
+    b.cue(0.0, "HOOK: a soft medieval-fair underlay at 138 bpm - lute-like ostinato, upright bass, hand drum, shaker, a recorder tune (D dorian: Dm7 Cmaj7 Dm7 Am7)")
+    b.cue(ts, "BAND @149: the band strikes up - a fiddle run (D3 A3 D4 F4), the band's original 8-bar tune on fiddle, cornett, bagpipe drone, louder hand drum; stops dead on the flash @165")
 
-    # 2 RIVER 4.37 - 9.33: a lazy, slightly sour riverside loop; a lift in the gap, a pizz bloop under the pipes
-    groove(b, 4.46, s(3), ["F6", "Dm7", "Gm7", "C7"], layers=("gtr", "bass", "piano", "brush", "shaker"), vel=0.78, honky=9.0, wobble=4.0)
-    line(b, 6.50, LIFT, 0.28, beat=0.12)
-    for tm, m in ((fr(233), 53), (fr(257), 50)):
-        b.add("pizz", I.pizz(F(m), 0.34, _r(), 0.4), tm + 0.02, -0.2)
-    bwomp(b, 8.57, 29, 0.45, 0.34, 1.4)
-    b.add("pizz", I.pizz(F(84), 0.26, _r(), 0.3), T.PEG_FISH + 0.02, 0.3)
-    b.cue(4.46, "THE THAMES: a lazy riverside loop - guitar, bass, piano after-beats, brushes, shaker (F6 Dm7 Gm7 C7)")
-    b.cue(6.50, "a rising 3-note lift (F A C) in the gap before 'Every' (6.47-6.78)")
-    b.cue(fr(233), "PIPES @233 / 257: two low pizz 'bloops' (A2 D2... F3 / D3) and a tuba bwomp (F1) as the pipes empty; a tiny high pizz for the fish's peg @270")
+    # 2 STREET 5.5 - 11.15: a lazy July morning; vibes with the spire, a recorder answer in the door gap; music stops when she dances
+    groove(b, 5.62, 11.12, LAZY, layers=("gtr", "bass", "piano", "brush", "shaker"), vel=0.72)
+    line(b, 5.64, LIFT, 0.26, beat=0.12)
+    vib_chord(b, fr(T.SPIRE) + 0.02, [62, 66, 69], 0.2, 2.0, 0.2)
+    for k, m in enumerate((74, 72, 69)):
+        b.add("recorder", I.recorder(F(m), 0.1 if k < 2 else 0.2, 0.4, _r()), 7.89 + 0.11 * k, 0.2)
+    cut(b, 11.12, 0.06)
+    b.cue(5.62, "THE MORNING: a lazy loop - guitar, bass, piano after-beats, brushes, shaker (Dm7 G6 Dm7 Am7); a rising lift (D F# A) in the gap after 'band.'")
+    b.cue(fr(T.SPIRE), "SPIRE @217: a vibes chord (D4 F#4 A4) rings with the far cathedral bell; a 3-note recorder answer in the door gap (7.87-8.24)")
+    b.cue(11.12, "FRAU TROFFEA @336: the music stops - only her heels keep the rhythm (SFX) until the baker drops his loaf")
 
-    # 3 HEAT 9.33 - 12.27: half-time, woozy; a vibes shimmer rises with the sun; the cauldron burbles in pizz; a bwomp for the blorp
-    groove(b, s(3), s(4) - 0.02, WOOZY, layers=("gtr", "bass", "piano", "shaker"), vel=0.7, honky=14.0, wobble=14.0, half=True)
-    for k, m in enumerate([72, 76, 79, 84]):
-        x = I.vibes(F(m), 0.2, _r(), dur=0.6, trem_depth=0.12)[::-1]
-        b.add("vibes", fades(x, 0.2, 0.02), 9.40 + 0.15 * k + 0.12, 0.25)
-    glock(b, T.THERMO_TING, [96, 101], 0.2, 0.09, 0.3)
-    for tm, m in ((10.9, 50), (11.22, 53), (11.52, 48)):
-        b.add("pizz", I.pizz(F(m), 0.3, _r(), 0.35), tm, 0.2)
-    bwomp(b, 11.90, 36, 0.5, 0.4, 2.0, 0.1)
-    b.cue(s(3), "THE HEAT WAVE: a half-time, woozy loop - guitar, bass, detuned piano, shaker (Gm7 C7 F6 Bdim7); a reversed-vibes rise with the sun @280")
-    b.cue(T.THERMO_TING, "THERMOMETER @299: a tiny glockenspiel 'ting' (C7 F7?) in the gap after 'wave,' (10.41-10.66)")
-    b.cue(10.9, "CAULDRON @326: three soft low pizz 'bloops' (D3 F3 C3) and a tuba bwomp (C2) for the ladle's blorp in the gap after 'cook.' (11.87-12.28)")
+    # 3 JOIN 12.33 - 17.27: her footsteps are the beat (138 bpm grid from 11.2); each joiner adds a layer; the crowd swell adds the fiddle
+    A0 = 11.2 + 1.7391304 * 1       # grid anchor: bar starts every 4 beats from 11.2 (1.739 s)
+    dance(b, A0, 16.90, BD, layers=("drum", "shaker"), vel=0.7, t_in=fr(T.LOAF) - 0.06)
+    dance(b, A0, 16.90, BD, layers=("lute",), vel=0.8, t_in=14.243)
+    dance(b, A0, 16.90, BD, layers=("bass",), vel=0.9, t_in=14.678)
+    tune(b, A0, 16.90, BD, inst="recorder", vel=0.34, t_in=14.678)
+    tune(b, A0, 16.90, BD, inst="fiddle", vel=0.42, t_in=15.765)
+    cornett(b, 15.765, 16.9, BD, 0.4, bar0=2)
+    drone_on(b, 15.765, 16.9, 0.4)
+    cut(b, 16.92, 0.05)
+    b.cue(fr(T.LOAF), "LOAF @416: a hand drum + shaker join the footsteps' beat; lute ostinato @14.2 (cobbler), recorder tune + bass @14.7 (child, merchants)")
+    b.cue(15.77, "SWELL @472-494: the fiddle, a cornett and the bagpipe drone join as the square fills with hundreds")
 
-    # 4 BANK 12.27 - 16.7: stately Parliament loop; a tuba bwomp as the smell moves in; a bassoon 'wah-wah' after the MP runs
-    groove(b, s(4) + 0.02, 15.70, [("F6", 2), ("C7", 2), ("F6", 2), ("Bb6", 2)], layers=("gtr", "bass", "piano", "brush"), vel=0.75)
-    bwomp(b, 14.24, 31, 0.45, 0.5, 1.2)
-    bwomp(b, 15.82, 34, 0.55, 0.45, 2.0)
-    wah(b, 16.14, 60, 0.5, (0, -1, -3), 0.17, 0.16)
-    b.cue(s(4), "PARLIAMENT'S RIVERBANK: a stately loop (F6 C7 F6 Bb6), guitar + bass + piano + brushes")
-    b.cue(14.24, "SWELL @426: a long soft tuba bwomp (C2) as the stink swell drifts in; a bigger sagging one (Bb1) at 'moved in' @473")
-    b.cue(16.14, "SNIFF @473: a soft bassoon 'wah-wah-waaah' (C4 B3 A3) in the gap after 'in.' (16.12-16.72)")
+    # 4 CHAMBER 17.27 - 22.07: a warm interior; the council chief's hopeful 'wah'; the doctors' tiny jig on lute
+    wah(b, 17.0, 50, 0.38, (0, -1, -3), 0.2, 0.13)
+    groove(b, 17.45, 21.50, LAZY, layers=("gtr", "bass", "piano", "brush"), vel=0.7)
+    for i, nm in enumerate(["Dm7", "Am7"]):
+        rh(b, 17.5 + i * 2.6, nm, 2.3, 0.2)
+    line(b, 19.58, LIFT, 0.24, beat=0.12)
+    tune(b, 21.60, 22.06, 160.0, inst="lute", vel=0.5, p=0.2)
+    cut(b, 22.04, 0.03)
+    b.cue(17.0, "THE COUNCIL CHIEF: a small bassoon 'wah-wah-waaah' (D3 C#3 B2) in the gap after 'hundreds.'")
+    b.cue(17.45, "THE CHAMBER: a warm loop - guitar, bass, piano, brushes, a Rhodes pad (Dm7 G6 Dm7 Am7)")
+    b.cue(21.60, "JIG @648-661: the doctors' tiny jig - the dance tune's first notes on lute at 160 bpm")
 
-    # 5 CURTAINS 16.7 - 21.53: plucky; a glockenspiel 'ta-da' for the hanging; a bwomp when the hat lands
-    groove(b, 16.76, T.TADA_T - 0.04, RAG, layers=("gtr", "bass", "piano", "brush", "shaker", "banjo"), vel=0.85, walk=True)
-    glock(b, T.TADA_T, [89, 93, 96], 0.3, 0.075, 0.2)
-    chord_hit(b, T.TADA_T - 0.01, "F69", 0.24, 0.025, dur=0.8, bass=False)
-    groove(b, 20.04, T.HAT_LAND - 0.02, ["Bb6", "F6"], layers=("gtr", "bass", "piano"), vel=0.7)
-    bwomp(b, T.HAT_LAND + 0.02, 38, 0.5, 0.36, 1.8)
-    groove(b, 21.46, s(6), ["Gm7", "C7"], layers=("gtr", "bass", "piano"), vel=0.65, half=True)
-    b.cue(16.76, "THE CURTAINS: a plucky walk with a light banjo (F6 D7 G7 C7)")
-    b.cue(T.TADA_T, "TA-DA @563-577: a 3-note glockenspiel 'ta-da' (F6 A6 C7) + F6/9 in the gap after 'block it.' (19.69-19.99)")
-    b.cue(T.HAT_LAND, "HAT @612: a tuba bwomp (D2) as the top hat lands in the gap after 'much.' (21.04-21.45)")
+    # 5 PLAN 22.07 - 26.93: 'Luckily' bright (D major); a glock 'ta-da' for the scroll; the band stops on 'Unluckily', a bassoon 'wah' in the gap, the freeze
+    groove(b, 22.12, 24.26, WARM, layers=("gtr", "bass", "piano", "brush", "shaker"), vel=0.85)
+    glock(b, 23.93, [86, 90, 93], 0.13, 0.075, 0.2)
+    wah(b, 24.29, 52, 0.42, (0, -1, -2), 0.09, 0.09)
+    groove(b, 24.62, 25.80, [("Dm7", 4), ("Gm7", 4)], layers=("gtr", "bass"), vel=0.45, half=True)
+    cut(b, 25.83, 0.03)
+    bwomp(b, T.GULP_T + 0.03, 38, 0.45, 0.4, 2.0, 0.1)
+    for k, m in enumerate((62, 60, 57)):
+        b.add("pizz", I.pizz(F(m), 0.25, _r(), 0.3), 26.52 + 0.14 * k, 0.15)
+    b.cue(22.12, "LUCKILY: bright and warm - guitar, bass, piano, brushes, shaker in D major (D6/9 G6 D6/9 A7); a glockenspiel 'ta-da' (D6 F#6 A6) for the scroll @718")
+    b.cue(24.29, "UNLUCKILY: the band stops, a small bassoon 'wah-wah-waaah' (E3 Eb3 D3) in the gap after 'plan.'; then a thin Dm7 / Gm7 guitar + bass")
+    b.cue(25.83, "FREEZE @775: everything stops; a soft tuba 'bwomp' (D2) with the gulp in the gap after 'dancing.'; three tiptoe pizz notes")
 
-    # 6 DISRAELI 21.53 - 25.83: dramatic orator's cadence: low piano + bass, a slow bassoon phrase under Disraeli, vibes for the Styx
-    groove(b, s(6) + 0.02, T.CLINK_T - 0.05, ["Dm7", "Gm7", "Dm7", "A7" if False else "C7"], layers=("gtr", "bass", "piano"), vel=0.62, half=True, honky=10.0)
-    for tm, m, d in ((21.62, 50, 0.4), (22.14, 53, 0.4), (22.55, 57, 1.05)):
-        b.add("reed", I.reed(F(m), d, 0.5, _r(), 0.1), tm, -0.15)
-    vib_chord(b, 23.93, [57, 60, 64], 0.2, 1.7, 0.15)
-    glock(b, T.CLINK_T, [93], 0.2, 0.0, 0.4)
-    for tm, m in ((24.85, 84), (25.0, 88), (25.12, 86), (25.24, 91)):
-        b.add("pizz", I.pizz(F(m), 0.2, _r(), 0.2), tm, 0.3)
-    bwomp(b, T.GASP_T, 38, 0.5, 0.5, 2.0)
-    b.cue(s(6), "DISRAELI: a dramatic half-time loop (Dm7 Gm7 Dm7 C7), a slow bassoon orator's cadence (D3 F3 A3 held) under his speech")
-    b.cue(23.14, "STYX @694: a dark vibes chord (A3 C4 E4) swells in the gap after 'pool,' as the underworld opens (not on 'Stygian'); one glockenspiel 'ting' on the lantern in the gap after 'pool,'")
-    b.cue(24.85, "MONSTERS @743: four tiny high pizz 'eeps' (C6 E6 D6 G6)")
-    b.cue(T.GASP_T, "GASP: a tuba bwomp (D2) as the MPs gasp in the gap after 'horrors.' (26.07-26.48)")
+    # 6 GUILDHALL 26.93 - 31.33: bagpipe drone builds with the doors, drum + lute in step with the hammers, the tuning-up hush, the flourish
+    g0 = 27.53
+    drone_on(b, 26.97, 30.40, 0.38)
+    dance(b, g0, 28.85, BD, layers=("drum", "lute"), vel=0.7)
+    dance(b, 30.94, 31.9, BD, layers=("lute", "bass", "drum", "shaker"), vel=0.75, drum_vel=0.9)
+    fiddle_run(b, 30.47, [62, 69, 74, 77, 81, 86], 0.055, 0.34, 0.3)
+    cornett(b, 30.47, 31.9, BD, 0.32)
+    tune(b, 30.94, 31.9, BD, inst="fiddle", vel=0.38, bar0=0)
+    b.cue(26.97, "DOORS @809: a low bagpipe drone swells with the guildhall doors; a hand drum + lute pick up the hammers' beat @27.5-28.9")
+    b.cue(29.0, "TUNING UP @883-893: the music hushes to the drone while the SFX fiddles and pipes tune")
+    b.cue(30.47, "FLOURISH @914: a fiddle run (D3 A3 D4 F4 A4 D5) + cornett, then the band's tune from the professional dancers @928")
 
-    # 7 WARD 25.83 - 30.5: gentle, no jokes: a warm Rhodes lullaby with a slow guitar arpeggio and a soft low bass
-    groove(b, 26.55, T.TUT_T - 0.02, SOLEMN, layers=("gtr", "bass"), vel=0.45, half=True)
-    for i, nm in enumerate(["Dm7", "Gm7", "Bb6", "C9sus", "Dm7"]):
-        rh(b, 26.62 + i * 2.73, nm, 2.4, 0.26)
-    b.add("vibes", I.vibes(F(81), 0.14, _r(), dur=1.4, trem_depth=0.15), 27.6, 0.2)
-    chord_hit(b, T.TUT_T + 0.02, "F6", 0.2, 0.05, dur=1.0, bass=False)
-    b.cue(s(7), "THE WARD: no jokes - a warm Rhodes lullaby over a slow guitar arpeggio + low bass (Dm7 Gm7 Bb6 C9sus), no drums")
-    b.cue(T.TUT_T, "a soft F6 in the gap after 'Londoners.' (30.14-30.44)")
+    # 7 CHAOS 31.33 - 36.67: the band plays faster (152 bpm), then the dancers wobble: a record-wind-down slide and a woozy slow loop with star chimes
+    c0 = fr(958)
+    dance(b, c0, 33.27, 152.0, layers=("lute", "bass", "drum", "shaker", "gtr"), vel=1.15, drum_vel=1.25)
+    tune(b, c0, 33.27, 152.0, inst="fiddle", vel=0.58, bar0=0)
+    tune(b, c0, 33.27, 152.0, inst="recorder", vel=0.3, bar0=0, octave=12)
+    cornett(b, c0, 33.27, 152.0, 0.45, two=True)
+    drone_on(b, c0, 33.27, 0.5)
+    cut(b, 33.28, 0.05)
+    b.add("fiddle", I.fiddle(F(74), 0.95, 0.5, _r(), slide=lambda t: -1100 * np.clip(t / 0.9, 0, 1) ** 1.6), 33.30, 0.1)
+    groove(b, 33.62, 36.62, ["Dm7", "Gm7", "Dm7", "Am7"], layers=("gtr", "bass", "piano"), vel=0.55, honky=18.0, wobble=22.0, half=True, bpm=76)
+    for tm in (33.93, 34.62, 35.32):
+        glock(b, tm, [93, 96, 100], 0.14, 0.09, 0.3)
+    for tm, m in ((34.28, 34), (35.05, 31), (35.62, 36)):
+        bwomp(b, tm, m, 0.42, 0.3, 1.6, 0.0)
+    b.cue(c0, "FRANTIC @958: the band plays faster (152 bpm) - fiddle, recorder an octave up, cornett, drone, drum, lute (manic but soft)")
+    b.cue(33.28, "WOBBLE @999: the band winds down - the music stops, a fiddle slides down a 6th (D5 -> F4); a woozy half-time loop (76 bpm, detuned piano, Dm7 Gm7 Dm7 Am7)")
+    b.cue(33.93, "FLOPS @1015-1075: glockenspiel star chimes (A6 C7 E7) and soft tuba 'bwomps' (D2 G1 C2) as the dancers flop onto benches")
 
-    # 8 RUSH 30.5 - 37.03: a lazy slump, a bouncy stampede, the bill passes: a stamp dun, a glock cascade
-    groove(b, 30.52, 31.72, ["F6"], layers=("gtr", "bass", "piano"), vel=0.5, half=True)
-    b.add("pizz", I.pizz(F(65), 0.2, _r(), 0.3), 30.55, 0.1)
-    groove(b, 31.78, T.STAMPEDE_TAIL + 0.02, RAG, layers=("gtr", "bass", "piano", "brush", "shaker", "kick"), vel=1.0, walk=True)
-    groove(b, 33.14, 36.56, RAG, layers=("gtr", "bass", "piano", "brush", "shaker", "banjo", "kick"), vel=0.9, walk=True)
-    b.add("piano", piano(F(29), 0.42, _r(), 0.7, 6.0) + piano(F(41), 0.3, _r(), 0.7, 6.0), fr(T.STAMP) + 0.01, 0.0)
-    for k, m in enumerate([84, 88, 91, 96]):
-        b.add("glock", I.glock(F(m), 0.18, _r(), 1.2), T.CHINKS_T + 0.05 + k * 0.11, 0.3)
-    chord_hit(b, T.CHINKS_T + 0.02, "F69", 0.3, 0.04, dur=1.4)
-    b.cue(30.52, "NOBODY RUSHED @915: a slow lazy slump (F6, half-time guitar + bass + piano)")
-    b.cue(31.78, "STAMPEDE @954: the groove bounces up - walking bass, soft kick, brushes, shaker (F6 D7 G7 C7); a banjo plink from 'within weeks'")
-    b.cue(fr(T.STAMP), "STAMP @1023: a low piano 'dun' (F1 + F2); COINS: a four-note glockenspiel cascade (C6 E6 G6 C7) in the gap after 'river.' with the chinks")
-    b.cue(T.CHINKS_T, "a warm F6/9 in the gap after 'river.' (36.58-37.01)")
+    # 8 BAN 36.67 - 43.0: dusk; a gentle slow loop; a sigh 'wah'; the music STOPS on the red X; hush while the stage is torn down
+    groove(b, 36.82, 39.86, SOLEMN, layers=("gtr", "bass", "piano"), vel=0.55, half=True, bpm=80)
+    for i, nm in enumerate(["Dm7", "Bb6"]):
+        rh(b, 36.9 + i * 3.0, nm, 2.6, 0.22)
+    wah(b, 39.15, 57, 0.3, (0, -1, -3), 0.1, 0.1)
+    cut(b, 39.88, 0.03)
+    b.add("drum", I.hand_drum("dum", 0.7, _r()), fr(T.XSTAMP) + 0.0, 0.0)
+    b.cue(36.82, "THE DUSK: a gentle half-time loop (Dm7 Bb6 Gm7 Am7), guitar + bass + piano + a Rhodes pad; a sigh 'wah' in the gap after 'banned'/'minds'")
+    b.cue(39.88, "THE RED X @1197: the music STOPS dead on the stamp (a low hand-drum 'dum'); hush through the stage teardown and the nailed-up sign")
 
-    # 9 TREASURY 37.03 - 42.63: bright and cheerful; the 'ka-ching' chord; sours on 'Unluckily'; a pizz tiptoe; a bwomp for the gulp
-    groove(b, s(9) + 0.02, T.KACHING_T - 0.02, [("F6", 4), ("Bb6", 4), ("F6", 4), ("C7", 4)], layers=("gtr", "bass", "piano", "brush", "shaker"), vel=0.95)
-    chord_hit(b, T.KACHING_T + 0.0, "F69", 0.32, 0.03, dur=0.9)
-    glock(b, T.KACHING_T + 0.03, [96, 100], 0.2, 0.1, 0.3)
-    wah(b, 39.04, 53, 0.45, (0, -1, -2), 0.1, 0.1)
-    groove(b, 39.80, T.GULP_T - 0.04, [("Dm7", 4), ("Gm7", 4)], layers=("gtr", "bass"), vel=0.5, half=True)
-    for k, m in enumerate((60, 63, 62, 65, 64, 67)):
-        b.add("pizz", I.pizz(F(m), 0.22, _r(), 0.25), 40.0 + 0.36 * k, 0.15 - 0.06 * k)
-    bwomp(b, T.GULP_T + 0.03, 36, 0.5, 0.5, 2.0)
-    b.cue(s(9), "LUCKILY: bright and cheerful - guitar, bass, piano, brushes, shaker (F6 Bb6 F6 C7)")
-    b.cue(T.KACHING_T, "KA-CHING @1127: an F6/9 chord with two glockenspiel 'ting's (C7 E7) on the till bell in the gap after 'money.' (38.95-39.29)")
-    b.cue(39.04, "UNLUCKILY: the band stops; a small bassoon 'wah-wah-waaah' (F3 E3 D3 slide)")
-    b.cue(40.0, "THE TUNNEL: a half-time pizz tiptoe over a thin Dm7 / Gm7 guitar + bass; a tuba bwomp for the worker's gulp in the gap after 'city.' (42.14-42.71)")
+    # 9 ROAD 43.0 - 46.17: golden hour; a hopeful slow loop, a hush at the shrine, a single Rhodes chord
+    groove(b, 43.18, 44.90, ["Fmaj9", "Cmaj7", "Dm7", "Am7"], layers=("gtr", "bass", "piano", "brush"), vel=0.55, half=True, bpm=78)
+    cut(b, 44.93, 0.04)
+    rh(b, 45.0, "Fmaj9", 2.2, 0.2, 0.1)
+    vib_chord(b, 45.02, [72, 76, 79], 0.12, 2.0, 0.15)
+    b.cue(43.18, "GOLDEN HOUR: a hopeful slow loop (Fmaj9 Cmaj7 Dm7 Am7), guitar + bass + piano after-beats")
+    b.cue(45.0, "SHRINE @1349: a hush - one Rhodes chord (Fmaj9) and a soft vibes chord, nothing else; one foot keeps tapping (SFX)")
 
-    # 10 BAZALGETTE 42.63 - 51.0: a confident walking groove; a spacious vibes tunnel; the engine; a countryside glock run
-    groove(b, 42.76, fr(T.TUNNEL) - 0.03, [("F6", 4), ("Bb6", 4), ("F6", 4), ("C7", 4)], layers=("gtr", "bass", "piano", "brush", "shaker", "kick"), vel=0.92, walk=True)
-    chord_hit(b, 45.80, "Bb6", 0.2, 0.03, dur=0.9, bass=False)
-    groove(b, fr(T.TUNNEL), 48.80, [("F6", 4), ("Dm7", 4), ("Gm7", 4), ("C7", 4)], layers=("gtr", "bass"), vel=0.55, half=True, honky=5.0)
-    for i, nm in enumerate(["F6", "Dm7", "Gm7", "C7"]):
-        root, pv, gt = CH[nm]
-        vib_chord(b, fr(T.TUNNEL) + 0.1 + i * 2.73, pv[:3], 0.16, 2.6, 0.15 * (-1) ** i, 0.02)
-    groove(b, 48.87, 50.18, [("F6", 4), ("C7", 4)], layers=("gtr", "bass", "piano", "brush", "shaker", "kick"), vel=0.95, walk=True)
-    chord_hit(b, 50.30, "F69", 0.3, 0.04, dur=1.6)
-    glock(b, 50.32, [84, 88, 91, 96], 0.2, 0.09, 0.3)
-    b.cue(42.76, "BAZALGETTE @1284: a confident walking groove, soft kick + brushes (F6 Bb6 F6 C7), in step with his footsteps")
-    b.cue(fr(T.TUNNEL), "THE GREAT SEWER @1375: spacious - half-time guitar + bass with sustained vibes chords ringing in the cathedral (F6 Dm7 Gm7 C7)")
-    b.cue(48.87, "THE PUMPING STATION @1466: the groove returns, driving but soft (F6 C7)")
-    b.cue(50.30, "THE EDGE OF LONDON @1487-1499: an F6/9 with a rising glockenspiel run (F6 A6 C7 F7) in the gap after 'London.' (50.25-50.87)")
+    # 10 LIBRARY 46.17 - 51.33: a curious walk, thinning for the famine, a sour wah on 'disease', a pizz tension for 'stress'
+    groove(b, 46.30, 49.42, ["Dm7", "G6", "Em7", "A7"], layers=("gtr", "bass", "piano", "brush", "shaker"), vel=0.68, bpm=100)
+    b.add("vibes", I.vibes(F(81), 0.16, _r(), dur=1.4, trem_depth=0.15), fr(T.POINTER) + 0.02, 0.25)
+    for k, m in enumerate((72, 69)):
+        b.add("vibes", I.vibes(F(m), 0.16, _r(), dur=1.0, trem_depth=0.1), 49.50 + 0.15 * k, 0.2)
+    groove(b, 49.55, 50.62, [("Dm7", 4), ("Gm7", 4)], layers=("gtr", "bass"), vel=0.4, half=True, bpm=100)
+    wah(b, 50.60, 53, 0.3, (0, -1, -3), 0.12, 0.11)
+    for k, m in enumerate((57, 60, 62, 64, 65, 67, 69)):
+        b.add("pizz", I.pizz(F(m), 0.22 + 0.02 * k, _r(), 0.3), 50.72 + 0.085 * k, 0.15 - 0.05 * k)
+    cut(b, 51.30, 0.03)
+    b.cue(46.30, "THE LIBRARY: a curious walk at 100 bpm (Dm7 G6 Em7 A7), guitar + bass + piano + brushes; a vibes note on the pointer @1415")
+    b.cue(49.50, "FAMINE @1484: two falling vibes notes and the band thins; a small sour 'wah' under 'disease' @1504")
+    b.cue(50.72, "STRESS @1520-1533: a rising pizz run (A3 C4 D4 E4 F4 G4 A4) with the clock's ticks, cut at the dissolve @1540")
 
-    # 11 CLEAN RIVER 51.0 - 55: warm and fresh; the resolve with the 'ting' on the wink
-    groove(b, 51.05, T.WINK_T - 0.04, [("F6", 4), ("Bb6", 4), ("F6", 4), ("C9sus", 4)], layers=("gtr", "bass", "piano", "brush", "shaker"), vel=0.78)
-    sparkle(b, 52.82, [84, 88], 0.12, 0.3, 0.1, inst="vibes")
-    chord_hit(b, T.WINK_T - 0.02, "F69", 0.32, 0.045, dur=1.8)
-    b.add("pizz", I.pizz(F(88), 0.3, _r(), 0.4), T.WINK_T + 0.0, 0.25)
-    glock(b, T.WINK_T + 0.02, [96, 100], 0.22, 0.12, 0.3)
-    b.cue(51.05, "THE CLEAN THAMES (XF @1530): warm and fresh - guitar, bass, piano, brushes, shaker (F6 Bb6 F6 C9sus), major and light")
-    b.cue(T.WINK_T - 0.02, "WINK @1610: a warm F6/9 (rolled guitar, piano, low F) with a pizz 'ting' (A6) + glockenspiel (C7 E7), in the gap after 'could.' (54.03)")
+    # 11 DUSK 51.33 - 58: quiet; a lone guitar, then a swaying lute pulse; the dance tune on a soft recorder; the warm D6/9 resolve with the wink 'ting'
+    groove(b, 51.45, 53.00, ["Dm7", "Am7"], layers=("gtr", "bass"), vel=0.42, half=True, bpm=80)
+    dance(b, 53.00, 56.55, 96.0, layers=("lute", "bass", "drum", "shaker"), vel=0.6, drum_vel=0.8)
+    tune(b, 54.74, 56.45, 96.0, inst="recorder", vel=0.3, bar0=0)
+    cut(b, 56.56, 0.05)
+    chord_hit(b, T.WINK_T - 0.04, "D69", 0.32, 0.045, dur=1.8)
+    b.add("pizz", I.pizz(F(86), 0.3, _r(), 0.4), T.WINK_T + 0.0, 0.25)
+    glock(b, T.WINK_T + 0.02, [93, 98], 0.22, 0.12, 0.3)
+    b.cue(51.45, "THE DUSK SQUARE: a lone, quiet guitar + bass (Dm7 Am7), half-time")
+    b.cue(53.0, "SWAY @1590: a soft lute pulse at 96 bpm with bass, hand drum, shaker; the band's tune on a faint recorder from 'remember' - the in-joke")
+    b.cue(T.WINK_T - 0.04, "WINK @1700: a warm D6/9 (rolled guitar, piano, low D) with a pizz 'ting' (D6) + glockenspiel (A6 D7)")
     end = np.ones(N)
-    a = ns(54.35)
+    a = ns(57.2)
     end[a:] = np.linspace(1, 0, N - a) ** 1.3
     for k in b.tr:
         b.tr[k] *= end[None, :]
     return b
 
 
-TARGET = {"gtr": 0.0, "piano": -3.0, "lead": -4.0, "bass": -2.0, "kick": -9.0, "brush": -14.0, "shaker": -16.0, "pizz": -5.0,
-          "celesta": -8.0, "vibes": -8.0, "banjo": -9.0, "tuba": -6.0, "reed": -7.0, "rhodes": -5.0, "glock": -9.0}
+TARGET = {"gtr": 0.0, "piano": -3.0, "lead": -4.0, "bass": -2.0, "kick": -9.0, "brush": -14.0, "shaker": -15.0, "pizz": -5.0,
+          "celesta": -8.0, "vibes": -8.0, "banjo": -9.0, "tuba": -6.0, "reed": -7.0, "rhodes": -5.0, "glock": -9.0,
+          "lute": -2.0, "fiddle": -3.0, "recorder": -6.0, "cornett": -9.0, "drone": -9.0, "drum": -9.0}
 SEND = {"gtr": 0.12, "piano": 0.18, "lead": 0.2, "bass": 0.05, "kick": 0.03, "brush": 0.1, "shaker": 0.1, "pizz": 0.15,
-        "celesta": 0.3, "vibes": 0.28, "banjo": 0.15, "tuba": 0.08, "reed": 0.12, "rhodes": 0.22, "glock": 0.3}
+        "celesta": 0.3, "vibes": 0.28, "banjo": 0.15, "tuba": 0.08, "reed": 0.12, "rhodes": 0.22, "glock": 0.3,
+        "lute": 0.14, "fiddle": 0.2, "recorder": 0.22, "cornett": 0.2, "drone": 0.1, "drum": 0.1}
 
 
 def render(b, ref=-20.0):
@@ -406,7 +504,7 @@ def render(b, ref=-20.0):
 
 
 SECTIONS = [  # (name, start, end) for the level automation in mix.py
-    ("hook", 0.0, fr(131)), ("river", fr(131), fr(280)), ("heat", fr(280), fr(368)), ("bank", fr(368), fr(501)),
-    ("curtains", fr(501), fr(646)), ("dis", fr(646), fr(775)), ("ward", fr(775), fr(915)), ("rush", fr(915), fr(1111)),
-    ("treasury", fr(1111), fr(1279)), ("baz", fr(1279), fr(1530)), ("clean", fr(1530), T.WINK_T - 0.1), ("end", T.WINK_T - 0.1, T.DUR),
+    ("hook", 0.0, fr(165)), ("street", fr(165), fr(370)), ("join", fr(370), fr(518)), ("chamber", fr(518), fr(662)),
+    ("plan", fr(662), fr(808)), ("guild", fr(808), fr(940)), ("chaos", fr(940), fr(1100)), ("ban", fr(1100), fr(1290)),
+    ("road", fr(1290), fr(1385)), ("library", fr(1385), fr(1540)), ("dusk", fr(1540), T.WINK_T - 0.1), ("end", T.WINK_T - 0.1, T.DUR),
 ]

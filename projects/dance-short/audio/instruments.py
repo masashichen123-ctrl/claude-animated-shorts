@@ -483,3 +483,91 @@ def pizz(f, vel=0.6, r=None, dur=0.45):
     t = tt(dur)
     body = np.exp(-t / 0.03) * np.sin(TAU * min(f, 300) * 0.98 * t) * 0.12 * vel
     return fades(lp(y + body, 5000, 2), 0.0005, 0.04)
+
+
+# ================================================================ medieval-fair colours (added for "The Dancing Plague")
+def fiddle(f, dur, vel=0.6, r=None, rel=0.05, vib=1.0, slide=None):
+    """bowed string: sawtooth-ish partials with body formants (~1.2 / 2.8 kHz), bow scrape, delayed vibrato, a small scoop up"""
+    r = r or rng(0)
+    n = ns(dur + rel)
+    t = np.arange(n) / SR
+    env = _env(n, 0.035, ns(dur), rel, 1.2)
+    cents = -22 * np.exp(-t / 0.03) + vib * 14 * np.clip((t - 0.12) / 0.15, 0, 1) * np.sin(TAU * 5.7 * t + r.uniform(0, TAU)) + 3 * smooth_noise(n, r, 5.0)
+    if slide is not None:
+        cents = cents + slide(t)
+    ph = phase(f * 2 ** (cents / 1200))
+    K = int(max(2, min(22, 6500 / f)))
+    y = np.zeros(n)
+    for k in range(1, K + 1):
+        fk = k * f
+        ak = k ** -1.05 * (1 + 1.5 * np.exp(-((fk - 1200) / 500) ** 2) + 0.8 * np.exp(-((fk - 2800) / 700) ** 2))
+        y += ak * np.sin(k * ph + r.uniform(0, TAU))
+    scrape = bp(r.standard_normal(n), 1800, 6000, 1) * 0.035 * (0.4 + 0.6 * np.exp(-t / 0.05))
+    y = (y * 0.5 + scrape) * env
+    return fades(lp(y, 5200, 1) * vel, 0.002, 0.03)
+
+
+def recorder(f, dur, vel=0.5, r=None, rel=0.05):
+    """soft recorder / pipe: near-sine with a faint 2nd and 3rd, a breath of air, a tiny chiff, light vibrato"""
+    r = r or rng(0)
+    n = ns(dur + rel)
+    t = np.arange(n) / SR
+    env = _env(n, 0.03, ns(dur), rel, 1.2)
+    cents = 12 * np.exp(-t / 0.02) + 6 * np.clip((t - 0.2) / 0.2, 0, 1) * np.sin(TAU * 5.0 * t + r.uniform(0, TAU)) + 2 * smooth_noise(n, r, 4.0)
+    ph = phase(f * 2 ** (cents / 1200))
+    y = np.sin(ph) + 0.13 * np.sin(2 * ph + 0.4) + 0.04 * np.sin(3 * ph + 1.0)
+    nz = r.standard_normal(n)
+    breath = reson(nz, f * 2, 4) * 0.05 + hp(nz, 2500) * 0.008
+    chiff = bp(nz, f * 1.5, min(f * 4, 12000), 1) * np.exp(-t / 0.015) * 0.12
+    return fades((y * env + breath * env + chiff) * vel, 0.002, 0.03)
+
+
+def drone(freqs, dur, vel=0.5, r=None, att=0.45, rel=0.4):
+    """bagpipe drone: reedy odd-leaning partials, two slightly detuned copies per pitch (slow beating), dark roll-off"""
+    r = r or rng(0)
+    n = ns(dur + rel)
+    t = np.arange(n) / SR
+    env = np.ones(n)
+    a = ns(att)
+    env[:a] = ramp(a)
+    d = ns(dur)
+    if d < n:
+        env[d:] = ramp(n - d)[::-1]
+    y = np.zeros(n)
+    for f in freqs:
+        for dc in (-2.5, 2.5):
+            ph = phase(np.full(n, f * 2 ** (dc / 1200)) * (1 + 0.0006 * np.sin(TAU * 0.35 * t + r.uniform(0, TAU))))
+            for k in range(1, 15):
+                ak = k ** -0.9 * (1.0 if k % 2 else 0.55) * (1 + 1.6 * np.exp(-((k * f - 520) / 260) ** 2))
+                y += ak * np.sin(k * ph + r.uniform(0, TAU))
+    y = lp(y, 1500, 2) * env / (len(freqs) * 6)
+    return fades(y * vel, 0.01, 0.05)
+
+
+def hand_drum(kind="dum", vel=0.6, r=None):
+    """frame / hand drum: 'dum' (low centre stroke), 'tek' (edge slap), 'ta' (soft rim tick)"""
+    r = r or rng(0)
+    if kind == "dum":
+        t = tt(0.4)
+        y = np.exp(-t / 0.11) * np.sin(phase(105 * (1 + 0.55 * np.exp(-t / 0.025))))
+        y += 0.25 * np.exp(-t / 0.05) * np.sin(TAU * 210 * t)
+        y += lp(r.standard_normal(len(t)), 700, 2) * np.exp(-t / 0.012) * 0.35
+    elif kind == "tek":
+        t = tt(0.16)
+        y = bp(r.standard_normal(len(t)), 1300, 5200, 1) * np.exp(-t / 0.022) * 0.7 + 0.3 * np.exp(-t / 0.035) * np.sin(TAU * 330 * t)
+    else:
+        t = tt(0.08)
+        y = bp(r.standard_normal(len(t)), 2200, 6500, 1) * np.exp(-t / 0.011) * 0.5 + 0.2 * np.exp(-t / 0.02) * np.sin(TAU * 520 * t)
+    return fades(y * vel, 0.0005, 0.02)
+
+
+def lute(f, vel=0.6, r=None, dur=0.7):
+    """lute-like pluck: a pluck plus a quieter octave course a hair sharp, a small pick click"""
+    r = r or rng(0)
+    y = pluck(f, vel, r, dur=dur, bright=0.5, pos=0.14)
+    y2 = pluck(f * 2 * 1.0012, vel * 0.45, r, dur=dur * 0.8, bright=0.4, pos=0.14)
+    n = max(len(y), len(y2))
+    out = np.zeros(n)
+    out[: len(y)] += y
+    out[: len(y2)] += y2
+    return fades(out, 0.0005, 0.05)
