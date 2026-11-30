@@ -214,8 +214,8 @@ export const buildSquare = (): SetRig => {
   for (let i = 0; i < 4; i++) { const wx = g0 + 2.2 + i * 4.2; rb(b, col("#f3e8cc"), wx - 0.7, wx + 0.7, 7.1, 9.3, gz + 0.52, gz + 0.62, 0.02); rb(b, GLASSM(), wx - 0.6, wx + 0.6, 7.2, 9.2, gz + 0.62, gz + 0.68, 0.01); }
   b.add(plate([[-8.6, 0], [8.6, 0], [0, 5.2]], 11, 0.06), roofM("#a8452c"), M4(gx, gh, gz - 5));
   rb(b, plasterM("#cdb68a"), gx - 3.1, gx + 3.1, 0, 6.9, gz - 0.1, gz + 0.9, 0.1);                           // doorway surround
-  b.add(gothicFlat(2.8, 4.6), col("#3a2a2a"), M4(gx, 0, gz + 0.95));
-  b.add(gothicFlat(2.6, 4.5), glow("#ffd58a", 1.25), M4(gx, 0, gz + 0.5));                                   // the lit hall behind the doors
+  b.add(gothicFlat(2.8, 4.6), col("#3a2a2a"), M4(gx, 0, gz + 0.88));
+  b.add(gothicFlat(2.6, 4.5), glow("#ffd58a", 1.25), M4(gx, 0, gz + 0.9));                                   // the lit hall behind the doors
   for (let k = 0; k < 4; k++) rb(b, plasterM("#cdb68a"), gx - 4.6 - k * 0.2, gx + 4.6 + k * 0.2, k * 0.22, k * 0.22 + 0.22, gz + 0.9 + (3 - k) * 0.5, gz + 1.0 + (4 - k) * 0.5, 0.03); // steps
   for (const sx of [-1, 1]) { rb(b, col("#c0352e"), gx + sx * 5.0 - 0.6, gx + sx * 5.0 + 0.6, 2.2, 5.2, gz + 0.9, gz + 0.96, 0.02); b.add(cached("crest", () => new THREE.CircleGeometry(0.34, 10)), col("#f2c23a"), M4(gx + sx * 5.0, 3.9, gz + 0.98)); }
   // the podium (council platform) with steps, red cloth and a banner pole

@@ -12,8 +12,8 @@ Voice = `voice/voice.wav`, gain only (no EQ, no compression, no pitch, no time c
 
 ## Master loudness (own BS.1770-4 meter)
 - Integrated **-14.02 LUFS**, true peak **-1.30 dBTP**, LRA 1.8 LU, max momentary -9.8 LUFS, max short-term -13.1 LUFS; 0 samples at full scale
-- Stems at mix gain: voice -14.0 LUFS (peak -1.0 dBFS, max momentary -9.8 LUFS), music -29.3 LUFS, sfx -35.5 LUFS (master gain +7.52 dB and the limiter gain curve, the same on every stem)
-- Master limiter (4x oversampled look-ahead, ceiling -1.3 dBTP): max gain reduction 7.80 dB, active (>0.1 dB) on 25.87 % of samples; inside speech: max 7.80 dB, 90th / 99th percentile 0.84 / 3.91 dB, active on 30.8 % of speech samples. This peak limiting is the only processing besides gain that reaches the narration (same approach as the emu and bat mixes): the TTS voice's true-peak-to-loudness ratio is too high to reach -14 LUFS at <= -1 dBTP with gain alone.
+- Stems at mix gain: voice -14.0 LUFS (peak -1.0 dBFS, max momentary -9.8 LUFS), music -29.2 LUFS, sfx -35.5 LUFS (master gain +7.53 dB and the limiter gain curve, the same on every stem)
+- Master limiter (4x oversampled look-ahead, ceiling -1.3 dBTP): max gain reduction 7.81 dB, active (>0.1 dB) on 25.93 % of samples; inside speech: max 7.81 dB, 90th / 99th percentile 0.85 / 3.93 dB, active on 30.8 % of speech samples. This peak limiting is the only processing besides gain that reaches the narration (same approach as the emu and bat mixes): the TTS voice's true-peak-to-loudness ratio is too high to reach -14 LUFS at <= -1 dBTP with gain alone.
 - Discontinuity check: 161 boundaries (start + end of every placed SFX event, every music cut / re-entry) checked on the SFX and music stems, 0 suspicious.
 
 ffmpeg ebur128 cross-check:
@@ -40,19 +40,19 @@ Columns: integrated LUFS per stem at mix gain; then over 400 ms windows centred 
 | hook | 0.00-5.50 | -13.8 | -31.5 | -40.5 | 17.6 | 17.2 | 13.3 | -0.3 |
 | street | 5.50-12.33 | -14.2 | -31.3 | -34.4 | 18.6 | 18.2 | 13.9 | 2.1 |
 | join | 12.33-17.27 | -13.3 | -30.0 | -38.9 | 17.4 | 17.0 | 11.9 | 1.4 |
-| chamber | 17.27-22.07 | -13.6 | -30.6 | -43.0 | 17.1 | 17.1 | 13.0 | -0.5 |
+| chamber | 17.27-22.07 | -13.6 | -30.6 | -43.0 | 17.3 | 17.1 | 12.6 | -1.2 |
 | plan | 22.07-26.93 | -14.2 | -30.1 | -38.5 | 19.2 | 18.8 | 13.2 | 5.7 |
-| guild | 26.93-31.33 | -14.1 | -31.0 | -35.3 | 17.1 | 16.3 | 10.7 | -1.6 |
-| chaos | 31.33-36.67 | -14.1 | -31.0 | -37.2 | 20.7 | 18.3 | 13.1 | 2.4 |
+| guild | 26.93-31.33 | -14.1 | -31.0 | -35.2 | 17.1 | 16.3 | 10.7 | -1.6 |
+| chaos | 31.33-36.67 | -14.1 | -31.0 | -38.0 | 21.1 | 19.1 | 13.0 | 2.7 |
 | ban | 36.67-43.00 | -13.5 | -31.1 | -35.6 | 25.4 | 19.8 | 14.9 | 2.9 |
-| road | 43.00-46.17 | -14.3 | -31.2 | -39.8 | 17.4 | 16.9 | 13.5 | 1.2 |
-| library | 46.17-51.33 | -14.6 | -31.7 | -44.7 | 17.4 | 17.3 | 13.3 | 2.4 |
-| dusk | 51.33-56.57 | -14.1 | -31.1 | -47.4 | 17.3 | 17.1 | 12.9 | 0.2 |
-| end | 56.57-58.00 | - | -17.3 | -25.9 | - | - | - | - |
+| road | 43.00-46.17 | -14.3 | -31.2 | -39.8 | 17.3 | 16.9 | 13.6 | 1.1 |
+| library | 46.17-51.33 | -14.6 | -31.6 | -44.7 | 17.4 | 17.3 | 13.3 | 2.4 |
+| dusk | 51.33-56.57 | -14.1 | -31.2 | -47.4 | 17.2 | 17.1 | 13.3 | -0.3 |
+| end | 56.57-58.00 | - | -17.2 | -25.9 | - | - | - | - |
 
 Music under the voice: median over the sections' speech windows **17.4 LU**; in the longer gaps (>= 0.55 s) the music's median momentary level is **11.4 LU** under the voice's integrated loudness.
 
-Applied section gains (dB): hook -19.2, street -19.1, join -17.2, chamber -18.2, plan -18.5, guild -13.0, chaos -20.3, ban -14.5, road -14.9, library -18.0, dusk -14.2, end -14.2. Music rides: 3.25-4.20 s -4.0 dB
+Applied section gains (dB): hook -19.2, street -19.1, join -17.2, chamber -18.2, plan -18.6, guild -13.0, chaos -20.3, ban -14.5, road -14.9, library -18.0, dusk -14.2, end -14.2. Music rides: 3.25-4.20 s -4.0 dB
 
 Narration gaps (measured on voice.wav), where the louder hits and the music blooms go: 1.91-2.24, 5.28-5.94, 7.87-8.24, 12.13-12.46, 13.37-13.72, 15.46-15.72, 16.93-17.28, 19.56-19.86, 21.01-21.31, 22.32-22.96, 24.26-24.56, 26.26-26.70, 28.05-28.26, 29.01-29.24, 31.58-31.94, 32.97-33.28, 35.08-35.25, 36.34-36.78, 39.12-39.40, 40.26-40.52, 43.13-43.56, 45.67-46.27, 48.66-48.84, 54.62-54.86.
 
@@ -79,7 +79,7 @@ Soft honky-tonk upright piano (own additive model) comping lazy after-beats and 
 | 30.47 | 914 | FLOURISH @914: a fiddle run (D3 A3 D4 F4 A4 D5) + cornett, then the band's tune from the professional dancers @928 |
 | 31.93 | 958 | FRANTIC @958: the band plays faster (152 bpm) - fiddle, recorder an octave up, cornett, drone, drum, lute (manic but soft) |
 | 33.28 | 998 | WOBBLE @999: the band winds down - the music stops, a fiddle slides down a 6th (D5 -> F4); a woozy half-time loop (76 bpm, detuned piano, Dm7 Gm7 Dm7 Am7) |
-| 33.93 | 1018 | FLOPS @1015-1075: glockenspiel star chimes (A6 C7 E7) and soft tuba 'bwomps' (D2 G1 C2) as the dancers flop onto benches |
+| 34.05 | 1021 | FLOPS @1015-1075: glockenspiel star chimes (A6 C7 E7) and soft tuba 'bwomps' (D2 G1 C2) as the dancers flop onto benches |
 | 36.82 | 1105 | THE DUSK: a gentle half-time loop (Dm7 Bb6 Gm7 Am7), guitar + bass + piano + a Rhodes pad; a sigh 'wah' in the gap after 'banned'/'minds' |
 | 39.88 | 1196 | THE RED X @1197: the music STOPS dead on the stamp (a low hand-drum 'dum'); hush through the stage teardown and the nailed-up sign |
 | 43.18 | 1295 | GOLDEN HOUR: a hopeful slow loop (Fmaj9 Cmaj7 Dm7 Am7), guitar + bass + piano after-beats |
@@ -99,49 +99,49 @@ For every word of words.json (window = word start .. end + 0.10 s): voice level 
 
 | word | time s | voice-SFX dB | worst 50 ms | voice-music dB | voice-bed dB |
 |---|---|---|---|---|---|
-| dancing | 3.34-3.68 | 29.0 | 17.9 | 21.7 | 20.9 |
+| dancing | 3.34-3.68 | 29.0 | 17.9 | 21.7 | 21.0 |
 | plague | 3.68-3.98 | 25.6 | 16.2 | 18.4 | 17.6 |
 | hiring | 4.48-4.84 | 29.2 | 17.3 | 20.9 | 20.3 |
 | band | 4.98-5.28 | 25.8 | 21.7 | 13.4 | 13.2 |
-| Strasbourg | 7.24-7.80 | 27.3 | 20.5 | 16.4 | 16.1 |
+| Strasbourg | 7.24-7.80 | 27.3 | 20.5 | 16.4 | 16.0 |
 | Frau | 9.06-9.42 | 34.5 | 25.8 | 20.0 | 19.8 |
 | Troffea | 9.42-9.88 | 38.0 | 25.8 | 22.4 | 22.3 |
 | dance | 11.68-11.96 | 29.7 | 17.9 | 77.9 | 29.7 |
 | joined | 14.76-15.20 | 29.0 | 18.3 | 19.8 | 19.3 |
 | hundreds | 16.48-16.76 | 20.7 | 12.0 | 13.6 | 12.9 |
-| council | 17.58-17.92 | 29.3 | 20.4 | 19.2 | 18.9 |
-| doctors | 18.56-18.90 | 34.3 | 23.1 | 24.8 | 24.3 |
-| doctors | 19.94-20.26 | 30.8 | 22.7 | 24.5 | 23.6 |
+| council | 17.58-17.92 | 29.3 | 20.4 | 20.6 | 20.3 |
+| doctors | 18.56-18.90 | 34.2 | 23.1 | 21.8 | 21.6 |
+| doctors | 19.94-20.26 | 30.8 | 22.7 | 25.7 | 24.5 |
 | dance | 21.60-21.88 | 29.1 | 21.2 | 19.3 | 18.8 |
 | Luckily | 23.00-23.22 | 44.7 | 39.5 | 21.3 | 21.3 |
-| plan | 23.94-24.18 | 27.7 | 22.8 | 12.7 | 12.6 |
-| Unluckily | 24.56-24.94 | 27.1 | 19.6 | 24.9 | 22.8 |
-| plan | 25.18-25.44 | 32.5 | 14.8 | 32.3 | 29.3 |
+| plan | 23.94-24.18 | 27.7 | 22.8 | 12.6 | 12.5 |
+| Unluckily | 24.56-24.94 | 27.1 | 19.6 | 24.7 | 22.7 |
+| plan | 25.18-25.44 | 32.5 | 14.8 | 32.1 | 29.2 |
 | dancing | 25.84-26.26 | 22.5 | 15.4 | 62.8 | 22.5 |
 | guildhalls | 27.52-28.00 | 29.3 | 20.2 | 15.2 | 15.0 |
 | stage | 28.58-28.92 | 21.5 | 15.1 | 18.0 | 16.1 |
 | musicians | 29.76-30.24 | 25.4 | 15.2 | 23.3 | 21.3 |
 | dancers | 30.94-31.38 | 28.5 | 19.4 | 10.5 | 10.4 |
 | worse | 32.52-32.78 | 25.0 | 14.2 | 17.3 | 16.7 |
-| dancers | 33.46-33.84 | 24.7 | 18.4 | 22.5 | 20.4 |
-| collapsed | 33.84-34.22 | 29.7 | 17.9 | 20.6 | 20.0 |
-| exhaustion | 35.82-36.28 | 38.9 | 22.8 | 26.4 | 26.2 |
+| dancers | 33.46-33.84 | 24.8 | 18.4 | 22.5 | 20.4 |
+| collapsed | 33.84-34.22 | 30.1 | 18.1 | 21.0 | 20.3 |
+| exhaustion | 35.82-36.28 | 38.9 | 22.7 | 26.1 | 25.9 |
 | banned | 39.50-39.74 | 40.7 | 32.8 | 30.0 | 29.6 |
 | music | 39.90-40.26 | 21.1 | 13.2 | 26.7 | 20.0 |
 | tore | 40.52-40.78 | 31.5 | 19.0 | 86.1 | 31.5 |
 | stage | 41.18-41.54 | 30.3 | 20.0 | 120.4 | 30.3 |
 | restricted | 41.78-42.14 | 29.9 | 15.2 | 180.3 | 29.9 |
-| dancing | 42.60-43.12 | 27.1 | 14.1 | 25.6 | 23.3 |
-| shrine | 44.98-45.24 | 27.0 | 15.8 | 17.4 | 16.4 |
+| dancing | 42.60-43.12 | 27.1 | 14.1 | 25.7 | 23.3 |
+| shrine | 44.98-45.24 | 27.0 | 15.8 | 17.4 | 16.5 |
 | psychogenic | 47.46-48.10 | 41.2 | 33.5 | 18.4 | 18.4 |
 | famine | 49.46-49.82 | 28.9 | 35.5 | 18.7 | 18.3 |
 | stress | 51.10-51.50 | 23.6 | 15.7 | 16.9 | 16.0 |
-| dancing | 53.52-53.96 | 33.4 | 28.2 | 18.0 | 17.8 |
-| Strasbourg | 55.04-55.28 | 43.4 | 34.9 | 18.1 | 18.1 |
-| band | 55.68-55.88 | 25.6 | 9.9 | 14.3 | 14.0 |
-| first | 55.88-56.22 | 27.9 | 27.1 | 13.9 | 13.7 |
+| dancing | 53.52-53.96 | 33.4 | 28.2 | 17.9 | 17.8 |
+| Strasbourg | 55.04-55.28 | 43.4 | 34.9 | 18.2 | 18.2 |
+| band | 55.68-55.88 | 25.6 | 9.9 | 14.4 | 14.1 |
+| first | 55.88-56.22 | 27.9 | 27.1 | 15.7 | 15.4 |
 
-All 163 words: minimum voice-SFX margin 13.5 dB ('remember' @ 54.50 s); minimum voice-bed margin -4.7 dB ('remember' @ 54.50 s). No word has the SFX within 12 dB.
+All 163 words: minimum voice-SFX margin 13.5 dB ('remember' @ 54.50 s); minimum voice-bed margin -4.8 dB ('remember' @ 54.50 s). No word has the SFX within 12 dB.
 
 | # | time s | frame | cue | what | naive | applied | mix LUFS | pan |
 |---|---|---|---|---|---|---|---|---|
@@ -185,10 +185,10 @@ All 163 words: minimum voice-SFX margin 13.5 dB ('remember' @ 54.50 s); minimum 
 | 38 | 31.833 | 958 | spin_whirl | @958-976 the crowd spins into chaos: whirling swishes of bonnets and skirts (dark; under 'It made things worse') | -23 | -23.0 | -37.0 | +0.00 |
 | 39 | 33.000 | 990 | star_chimes0 | @999 little star chimes start in the gap 32.97-33.28 (comic) | -19 | -19.0 | -33.0 | +0.30 |
 | 40 | 33.280 | 999 | wobble | @999 individual dancers wobble, eyes swirling: a dizzy low 'woo-ooo' (dark; under 'Some dancers') | -21 | -21.0 | -35.0 | -0.30 |
-| 41 | 33.833 | 1015 | flop1 | @1015 a dancer flops onto a bench ('collapsed'): a soft dark thud | -21 | -21.0 | -35.0 | -0.40 |
-| 42 | 34.467 | 1034 | flop2 | @1034-1062 two more dancers flop onto the ground (soft, dark; under 'heart attacks, strokes') | -22 | -22.0 | -36.0 | +0.40 |
+| 41 | 33.833 | 1015 | flop1 | @1015 a dancer flops onto a bench ('collapsed'): a soft dark thud | -26 | -26.0 | -40.0 | -0.40 |
+| 42 | 34.467 | 1034 | flop2 | @1034-1062 two more dancers flop onto the ground (soft, dark; under 'heart attacks, strokes') | -26 | -26.0 | -40.0 | +0.40 |
 | 43 | 34.560 | 1037 | star_chimes1 | @1039 tiny star chimes circling a fallen dancer (quiet) | -26 | -26.0 | -40.0 | -0.30 |
-| 44 | 35.400 | 1062 | flop3 | @1062 a baker spread-eagles on the ground, loaf on his chest (a soft dark thud + a loaf 'bop') | -21 | -21.0 | -35.0 | +0.00 |
+| 44 | 35.400 | 1062 | flop3 | @1062 a baker spread-eagles on the ground, loaf on his chest (a soft dark thud + a loaf 'bop') | -25 | -25.0 | -39.0 | +0.00 |
 | 45 | 35.833 | 1075 | drum_sleep | @1075 a child falls asleep on a drum: one soft low drum thud (dark; under 'exhaustion') | -22 | -22.0 | -36.0 | +0.30 |
 | 46 | 36.400 | 1092 | star_chimes2 | @1075 the last star chimes, in the gap after 'exhaustion.' (36.34-36.78) | -17 | -17.0 | -31.0 | +0.25 |
 | 47 | 36.600 | 1098 | amb_dusk (bed) | the council steps at dusk: a hushed, tired murmur and a breeze (shot 8) | -36 | -36.0 | -50.0 | +0.00 |
@@ -222,4 +222,75 @@ All 163 words: minimum voice-SFX margin 13.5 dB ('remember' @ 54.50 s); minimum 
 | 75 | 1650.990 | 1651 | face_palm | @1651 the chief puts his face in his hand: a dull dark 'pap' (low-passed; on 'Strasbourg' it is deliberately soft) | -22 | -22.0 | -36.0 | -0.10 |
 
 ## Verification
-See the end of this file (appended by `check.py`).
+- Mix stream: `stream|sample_rate=48000|channels=2|bits_per_sample=24|duration_ts=2784000`
+- exact length 2,784,000 samples, stereo: OK; voice/mix_final.wav identical to public/dance/mix.wav: OK
+- whisper small.en (int8, cpu) on voice.wav: "In 1518, a city tried to stop a dancing plague by hiring a band. It started in July in Strasbourg, when a woman named Frau Trofea stepped into the street and began to dance. She did not stop, and soon other people joined her. By some accounts hundreds. The city council asked the doctors what to do. The doctors had a theory. Let them dance it out. Luckily, the city had a plan. Unluckily, the plan was more dancing. Officials opened the guild halls, built a stage, stage, and hired musicians and professional dancers. It made things worse. Some dancers collapsed from heart attacks, strokes, and exhaustion. After a while, the authorities changed their minds. They banned the music, tore down the stage, and restricted public dancing. The worst cases were sent to a shrine to pray. Historians think it was mass psychogenic illness, caused by famine, disease, and enormous stress. So if a crowd ever can't stop dancing, remember, Strasbourg tried the band first. first."
+- whisper small.en on the mix: "In 1518, a city tried to stop a dancing plague by hiring a band. It started in July in Strasbourg, when a woman named Frau Trofea stepped into the street and began to dance. She did not stop, and soon other people joined her. By some accounts hundreds. City council asked the doctors what to do. The doctors had a theory, let them dance it out. Luckily the city had a plan. Unluckily the plan was more dancing. Officials opened the guild halls, built a stage, and hired musicians and professional dancers. It made things worse. Some dancers collapsed from heart attacks, strokes, and exhaustion. After a while, the authorities changed their minds. They banned the music, tore down the stage, and restricted public dancing. The worst cases were sent to a shrine to pray. Historians think it was mass psychogenic illness caused by famine, disease, and enormous stress. So if a crowd ever can't stop dancing, remember. Strasburg tried the band first."
+- word-level diff voice.wav -> mix: - the - stage - strasbourg + strasburg - first
+- word-level diff voice.wav -> voice stem alone (same voice, +master gain and limiter, no music / SFX): - the - stage - crowd - first
+- word-level diff voice stem alone -> mix (what the music + SFX change): + crowd - strasbourg + strasburg
+- SCRIPT.md words not literally in the voice-only transcript (whisper writes numbers as digits): ['troffea', 'guildhalls']
+- SCRIPT.md words not literally in the mix transcript: ['troffea', 'guildhalls']
+- 'dancing': voice-only probs [0.99, 0.99, 1.0, 1.0], mix probs [0.99, 0.99, 1.0, 1.0]
+- 'plague': voice-only probs [0.97], mix probs [0.67]
+- 'band': voice-only probs [1.0, 0.99], mix probs [1.0, 0.97]
+- 'strasbourg': voice-only probs [0.84, 0.75], mix probs [0.78]
+- 'frau': voice-only probs [0.93], mix probs [0.92]
+- 'troffea': voice-only probs [], mix probs []
+- 'hundreds': voice-only probs [0.58], mix probs [0.57]
+- 'council': voice-only probs [0.99], mix probs [0.58]
+- 'doctors': voice-only probs [0.96, 0.99], mix probs [0.95, 0.99]
+- 'luckily': voice-only probs [0.98], mix probs [0.97]
+- 'unluckily': voice-only probs [0.98], mix probs [0.97]
+- 'guildhalls': voice-only probs [], mix probs []
+- 'stage': voice-only probs [1.0, 0.05, 1.0], mix probs [1.0, 1.0]
+- 'musicians': voice-only probs [1.0], mix probs [1.0]
+- 'dancers': voice-only probs [1.0, 0.99], mix probs [0.99, 1.0]
+- 'worse': voice-only probs [1.0], mix probs [1.0]
+- 'collapsed': voice-only probs [0.93], mix probs [0.9]
+- 'exhaustion': voice-only probs [1.0], mix probs [1.0]
+- 'banned': voice-only probs [0.99], mix probs [0.98]
+- 'restricted': voice-only probs [1.0], mix probs [1.0]
+- 'shrine': voice-only probs [1.0], mix probs [1.0]
+- 'psychogenic': voice-only probs [0.99], mix probs [0.98]
+- 'famine': voice-only probs [1.0], mix probs [1.0]
+- 'stress': voice-only probs [1.0], mix probs [1.0]
+- 'first': voice-only probs [1.0, 0.03], mix probs [1.0]
+
+Key-word windows (~3.5 s around each word, voice.wav vs the voice stem alone vs the mix, same cut; edges snapped to the quietest 10 ms of the voice within +-0.8 s, whisper on voice.wav vs on the mix, same cut):
+
+| word | window s | voice.wav | voice stem (mix gain + limiter) | mix | mix vs voice stem | key-word prob voice / stem / mix |
+|---|---|---|---|---|---|---|
+| dancing | 1.95-5.42 | A city tried to stop a dancing plague by hiring a band. | a city tried to stop a dancing plague by hiring a band. | A city tried to stop a dancing plague by hiring a band. | IDENTICAL | [0.99] / [0.99] / [0.99] |
+| plague | 1.95-5.42 | A city tried to stop a dancing plague by hiring a band. | a city tried to stop a dancing plague by hiring a band. | A city tried to stop a dancing plague by hiring a band. | IDENTICAL | [0.91] / [0.97] / [0.68] |
+| band | 4.16-7.64 | by hiring a band. It started in July in Strasbourg. | by hiring a band. It started in July in Strasbourg. | by hiring a band. It started in July in Strasbourg. | IDENTICAL | [1.0] / [0.99] / [1.0] |
+| strasbourg | 5.42-9.97 | It started in July in Strasbourg when a woman named Frau Trofeus | It started in July in Strasbourg when a woman named Frau Trofeus | It started in July in Strasbourg, when a woman named Frau Trofeus | IDENTICAL | [0.81] / [0.81] / [0.77] |
+| frau | 7.92-10.99 | when a woman named Frau Trofea stepped into the street. | when a woman named Frau Trofea stepped into the street. | when a woman named Frau Troffea stepped into the street. | word OK, context differs | [0.81] / [0.81] / [0.75] |
+| troffea | 7.92-12.19 | when a woman named Frau Trofea stepped into the street and began to dance. | when a woman named Frau Trofea stepped into the street and began to dance. | when a woman named Frau Trofea stepped into the street and began to dance. | IDENTICAL | [] / [] / [] |
+| hundreds | 15.49-18.14 | By some accounts, hundreds. City Council | By some accounts, hundreds. City Council | by some accounts hundreds. City Council | IDENTICAL | [0.95] / [0.94] / [0.78] |
+| council | 15.49-19.63 | By some accounts, hundreds. City Council asked the doctors what to do. | By some accounts, hundreds. City Council asked the doctors what to do. | by some accounts hundreds. City Council asked the doctors what to do. | IDENTICAL | [0.93] / [0.92] / [0.89] |
+| doctors | 17.00-19.67 | City Council asked the doctors what to do. | City Council asked the doctors what to do. | The City Council asked the doctors what to do. | word OK, context differs | [0.89] / [0.83] / [0.79] |
+| doctors | 18.14-21.08 | Ask the doctors what to do. The doctors had a theory. | Ask the doctors what to do. The doctors had a theory. | Ask the doctors what to do. The doctors had a theory. | IDENTICAL | [0.93, 0.99] / [0.93, 0.98] / [0.93, 0.98] |
+| luckily | 21.08-24.33 | Let them dance it out. Luckily, the city had a plan. | Let them dance it out. Luckily, the city had a plan. | Let them dance it out. Luckily, the city had a plan. | IDENTICAL | [1.0] / [1.0] / [0.99] |
+| unluckily | 22.45-26.36 | Luckily, the city had a plan. Unluckily, the plan was more dancing. | Luckily, the city had a plan. Unluckily, the plan was more dancing. | Luckily, the city had a plan. Unluckily, the plan was more dancing. | IDENTICAL | [0.97] / [0.97] / [0.97] |
+| dancing | 24.33-28.14 | Unluckily, the plan was more dancing. Officials opened the guild halls. | Unluckily, the plan was more dancing. Officials opened the guild halls. | Unluckily, the plan was more dancing. Officials opened the guild halls. | IDENTICAL | [0.95] / [0.95] / [0.94] |
+| guildhalls | 26.36-29.04 | Officials opened the guild halls, built a stage. | Officials opened the guild halls, built a stage. | Officials opened the guild halls, built a stage. | IDENTICAL | [] / [] / [] |
+| stage | 26.36-30.85 | Officials opened the guild halls, built a stage, and hired musicians and professionals. | Officials opened the guild halls, built a stage, and hired musicians and professionals. | Officials opened the guild halls, built a stage, and hired musicians and professionals. | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| musicians | 28.14-31.65 | built a stage, and hired musicians and professional dancers. | built a stage, and hired musicians and professional dancers. | built a stage, and hired musicians and professional dancers. | IDENTICAL | [1.0] / [1.0] / [0.99] |
+| dancers | 28.62-33.05 | stage, and hired musicians and professional dancers. It made things worse. | stage, and hired musicians and professional dancers. It made things worse. | stage and hired musicians and professional dancers. It made things worse. | IDENTICAL | [1.0] / [1.0] / [0.99] |
+| worse | 31.65-35.00 | It made things worse. Some dancers collapsed from heart attack. | It made things worse. Some dancers collapsed from heart attack. | It made things worse. Some dancers collapsed from heart attack. | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| dancers | 31.65-35.21 | It made things worse. Some dancers collapsed from heart attacks. | It made things worse. Some dancers collapsed from heart attacks. | It made things worse. Some dancers collapsed from heart attacks. | IDENTICAL | [0.98] / [0.98] / [0.98] |
+| collapsed | 31.65-36.45 | It made things worse. Some dancers collapsed from heart attacks, strokes and exhaustion. | It made things worse. Some dancers collapsed from heart attacks, strokes, and exhaustion. | It made things worse. Some dancers collapsed from heart attacks, strokes, and exhaustion. | IDENTICAL | [0.62] / [0.61] / [0.57] |
+| exhaustion | 35.00-37.44 | strokes, and exhaustion. After a while... | strokes, and exhaustion. After a while... | strokes, and exhaustion. After a while, | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| banned | 37.44-42.16 | the authorities changed their minds. They banned the music, tore down the stage, and restricted | the authorities changed their minds. They banned the music, tore down the stage, and restricted | the authorities changed their minds. They banned the music, tore down the stage, and restricted | IDENTICAL | [0.95] / [0.94] / [0.95] |
+| stage | 39.19-43.27 | They banned the music, tore down the stage, and restricted public dancing. | They banned the music, tore down the stage and restricted public dancing. | They banned the music, tore down the stage, and restricted public dancing. | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| restricted | 40.57-43.27 | tore down the stage and restricted public dancing. | tore down the stage and restricted public dancing. | tore down the stage and restricted public dancing. | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| dancing | 40.57-43.98 | tore down the stage and restricted public dancing. The worst... | tore down the stage and restricted public dancing. | tore down the stage and restricted public dancing. | IDENTICAL | [0.99] / [0.99] / [0.99] |
+| shrine | 43.27-46.06 | The worst cases were sent to a shrine to pray. | The worst cases were sent to a shrine to pray. | The worst cases were sent to a shrine to pray. | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| psychogenic | 45.80-48.99 | Historians think it was mass psychogenic illness. | Historians think it was mass psychogenic illness. | Historians think it was mass psychogenic illness. | IDENTICAL | [0.99] / [0.99] / [0.99] |
+| famine | 47.79-51.69 | illness caused by famine, disease, and enormous stress. | illness caused by famine, disease, and enormous stress. | illness caused by famine, disease, and enormous stress. | IDENTICAL | [0.99] / [0.98] / [0.99] |
+| stress | 48.99-53.36 | caused by famine, disease, and enormous stress. So if a crowd ever can't st - | caused by famine, disease, and enormous stress. So if a crowd ever can't sta - | caused by famine, disease, and enormous stress. So if a crowd ever can't stop. | word OK, context differs | [1.0] / [1.0] / [1.0] |
+| dancing | 51.69-54.69 | So if a crowd ever can't stop dancing, remember. | So if a crowd ever can't stop dancing, remember. | So if a crowd ever can't stop dancing, remember. | IDENTICAL | [1.0] / [0.99] / [1.0] |
+| strasbourg | 53.36-56.47 | Stop dancing, remember. Strasburg tried the band first. | Stop dancing, remember. Strasburg tried the band first. | Stop dancing, remember. Strasburg tried the band first. | IDENTICAL | [] / [] / [] |
+| band | 54.62-56.73 | Strasburg tried the band first. | Strasburg tried the band first. | Strasburg tried the band first. | IDENTICAL | [0.99] / [0.99] / [0.98] |
+| first | 54.62-57.00 | Strasburg tried the band first. | Strasburg tried the band first. | Strasburg tried the band first. | IDENTICAL | [0.99] / [0.99] / [0.99] |

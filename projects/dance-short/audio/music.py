@@ -417,13 +417,13 @@ def build():
     cut(b, 33.28, 0.05)
     b.add("fiddle", I.fiddle(F(74), 0.95, 0.5, _r(), slide=lambda t: -1100 * np.clip(t / 0.9, 0, 1) ** 1.6), 33.30, 0.1)
     groove(b, 33.62, 36.62, ["Dm7", "Gm7", "Dm7", "Am7"], layers=("gtr", "bass", "piano"), vel=0.55, honky=18.0, wobble=22.0, half=True, bpm=76)
-    for tm in (33.93, 34.62, 35.32):
-        glock(b, tm, [93, 96, 100], 0.14, 0.09, 0.3)
+    for tm in (34.05, 34.72, 35.40):
+        glock(b, tm, [93, 96, 100], 0.11, 0.09, 0.3)
     for tm, m in ((34.28, 34), (35.05, 31), (35.62, 36)):
         bwomp(b, tm, m, 0.42, 0.3, 1.6, 0.0)
     b.cue(c0, "FRANTIC @958: the band plays faster (152 bpm) - fiddle, recorder an octave up, cornett, drone, drum, lute (manic but soft)")
     b.cue(33.28, "WOBBLE @999: the band winds down - the music stops, a fiddle slides down a 6th (D5 -> F4); a woozy half-time loop (76 bpm, detuned piano, Dm7 Gm7 Dm7 Am7)")
-    b.cue(33.93, "FLOPS @1015-1075: glockenspiel star chimes (A6 C7 E7) and soft tuba 'bwomps' (D2 G1 C2) as the dancers flop onto benches")
+    b.cue(34.05, "FLOPS @1015-1075: glockenspiel star chimes (A6 C7 E7) and soft tuba 'bwomps' (D2 G1 C2) as the dancers flop onto benches")
 
     # 8 BAN 36.67 - 43.0: dusk; a gentle slow loop; a sigh 'wah'; the music STOPS on the red X; hush while the stage is torn down
     groove(b, 36.82, 39.86, SOLEMN, layers=("gtr", "bass", "piano"), vel=0.55, half=True, bpm=80)

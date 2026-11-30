@@ -100,12 +100,12 @@ export const buildLibrary = (): SetRig => {
   for (const [x, z] of [[-4.6, 2], [4.6, 2]]) { b.add(rod(V(x, 0, z), V(x, 3, z), 0.06, 0.04, 6), woodM("#2a2a30")); b.add(cached("lamS", () => new THREE.SphereGeometry(0.3, 10, 8)), glow("#ffd890", 1.5), M4(x, 3.2, z)); }
   chandelier(b, 0, H - 1.6, -4, 1.0, 1.8); chandelier(b, 0, H - 1.6, 1, 0.8, 1.7);
   // the chart easel (the historian's pictograms are cards in front of it): a big cream board on a wooden frame
-  const ex = 1.6, ez = -7.8;
+  const ex = 1.1, ez = -7.8;
   rb(b, woodM("#6a4026"), ex - 1.8, ex + 1.8, 0.9, 3.8, ez - 0.1, ez + 0.0, 0.04); rb(b, col("#f6ecd0"), ex - 1.64, ex + 1.64, 1.06, 3.64, ez, ez + 0.05, 0.02);
   for (const sx of [-1.5, 1.5]) rb(b, woodM("#6a4026"), ex + sx - 0.08, ex + sx + 0.08, 0, 1.0, ez - 0.3, ez - 0.1, 0.03);
   sh.build(rig.group, false); b.build(rig.group, true);
   return rig;
 };
 const archWinLib = (b: Batch, x: number, y: number, z: number) => archWin(b, x, y, z, 1.4, 3.2, 0, "#ffe2a0", 1.5);
-export const EASEL = [1.6, 2.35, -7.7] as [number, number, number];
+export const EASEL = [1.1, 2.35, -7.7] as [number, number, number];
 void lam;

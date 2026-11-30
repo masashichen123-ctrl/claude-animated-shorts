@@ -188,12 +188,12 @@ def cues():
        lambda r: D.wobble(r, 0.8), -21, p=-0.3, lpf=900, send=0.15, frame=999)
     ev(33.0, "star_chimes0", "@999 little star chimes start in the gap 32.97-33.28 (comic)", lambda r: D.star_chimes(r, 3, 0.07), -19, p=0.3, send=0.3, frame=f30(33.0))
     ev(fr(1015), "flop1", "@1015 a dancer flops onto a bench ('collapsed'): a soft dark thud",
-       lambda r: D.flops(r, [0.0], 1.0), -21, p=-0.4, lpf=700, send=0.1, frame=1015)
+       lambda r: D.flops(r, [0.0], 1.0), -26, p=-0.4, lpf=700, send=0.1, frame=1015)
     ev(fr(1034), "flop2", "@1034-1062 two more dancers flop onto the ground (soft, dark; under 'heart attacks, strokes')",
-       lambda r: D.flops(r, [0.0, 0.42], 0.9), -22, p=0.4, lpf=700, send=0.1, frame=1034)
+       lambda r: D.flops(r, [0.0, 0.42], 0.9), -26, p=0.4, lpf=700, send=0.1, frame=1034)
     ev(34.56, "star_chimes1", "@1039 tiny star chimes circling a fallen dancer (quiet)", lambda r: D.star_chimes(r, 3, 0.08), -26, p=-0.3, send=0.3, lpf=6500, frame=f30(34.56))
     ev(fr(1062), "flop3", "@1062 a baker spread-eagles on the ground, loaf on his chest (a soft dark thud + a loaf 'bop')",
-       lambda r: D.flops(r, [0.0, 0.2], 1.1), -21, p=0.0, lpf=700, send=0.1, frame=1062)
+       lambda r: D.flops(r, [0.0, 0.2], 1.1), -25, p=0.0, lpf=700, send=0.1, frame=1062)
     ev(fr(1075), "drum_sleep", "@1075 a child falls asleep on a drum: one soft low drum thud (dark; under 'exhaustion')",
        lambda r: np.asarray(I_bass(r), float), -22, p=0.3, lpf=500, send=0.15, frame=1075)
     ev(36.40, "star_chimes2", "@1075 the last star chimes, in the gap after 'exhaustion.' (36.34-36.78)", lambda r: D.star_chimes(r, 4, 0.1), -17, p=0.25, send=0.35, frame=f30(36.4))
