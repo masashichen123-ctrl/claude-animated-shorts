@@ -197,7 +197,7 @@ const roadPos = (s: number): V3 => {
 };
 export const wagonS = (f: number) => Math.max(0, Math.min(0.78, 0.1 + (f - 1290) * 0.0058));
 const S9 = (f: number): Shot => {
-  const w = roadPos(wagonS(f)), TOP = C([7.0, 16.6, -45.0], [7.0, 16.0, -51.5], 46, -0.012);
+  const w = roadPos(wagonS(f)), TOP = C([7.0, 16.5, -43.0], [7.0, 15.9, -51.5], 52, -0.012);
   if (f >= EV.PRAY9 - 3) return P(TOP, f, EV.PRAY9 - 3, 0.0018, 0.004, 12, EV.PRAY9 - 3);
   const ux = 7 - w[0], uz = -56 - w[2], L = Math.hypot(ux, uz), px = ux / L, pz = uz / L, d = 5.7 - 0.0012 * (f - 1290);
   return { pos: [w[0] - px * d, w[1] + 2.2, w[2] - pz * d], look: [7, w[1] + 2.2 + 0.06 * L, -56], fov: 52, roll: 0.012 * (1 - 2 * glide((f - 1320) / 60)) };
