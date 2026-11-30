@@ -9,7 +9,7 @@ import * as Q from "./paint2";
 import { rng } from "./paint";
 import { Batch, M4, rbox, rb, col, texM, glow, rod, cached, V, addVeg, hillRing, SetRig, shiny, woodM, slab, uvFrom, groundM, terrain } from "./build";
 import { SPOT, FPS, EV, SHOTS, farmY, valleyY, islandY, inTrench, smooth, glide, windAmp, fuseK, SEASON } from "./story";
-import { groundVC, lerpC, forest, fir, peak, Cloth, pole, tent, barrel, crateAt, sandbags, balls, cannon, campfire, rock, log, tufts, picket, potatoRows, logCabin, blanketStack, furBundle, scarecrow, bunting, blanketM, monument, soilM, marbleM } from "./props3d";
+import { groundVC, lerpC, forest, fir, peak, massif, Cloth, pole, tent, barrel, crateAt, sandbags, balls, cannon, campfire, rock, log, tufts, picket, potatoRows, logCabin, blanketStack, furBundle, scarecrow, bunting, blanketM, monument, soilM, marbleM } from "./props3d";
 
 const sst = (a: number, b: number, x: number) => smooth((x - a) / (b - a));
 const GRASS_A = "#62b044", GRASS_B = "#4c9a3c", SOIL = "#6a4228";
@@ -64,7 +64,7 @@ export const buildFarm = (): SetRig => {
   rock(b, 12, 0, 9, 1.4, 0.9, 1.1, 5, 0.6); rock(b, -12.5, 0, 6.5, 1.0, 0.7, 0.8, 6, 0.2);
   b.build(group, true);
   const far = new Batch(); hillRing(far, 20, 0, 230, 8, 20, 12, "#2f6a48"); far.build(group, false);
-  for (const [x, z, R, H, s] of [[-40, -240, 140, 140, 3], [100, -250, 120, 110, 5], [-170, -200, 100, 90, 7], [220, -200, 100, 90, 11]] as number[][]) peak(group, x, z, R, H, s, -6);
+  for (const [x, z, W, H, s] of [[0, -250, 560, 120, 3], [-330, -200, 300, 90, 7], [320, -190, 300, 85, 11]] as number[][]) massif(group, x, z, W, 90, H, s);
   // ---- the HBC flag (waving) ----
   const hbc = new Cloth("hbc", 2.7, 1.7); hbc.mesh.position.set(53, 8.25, 2); group.add(hbc.mesh);
   const tick = (t: number, id: number) => { const f = Math.round(t * FPS); hbc.update(t, windAmp(f) * 0.9, 0.5); void id; };
@@ -131,7 +131,7 @@ export const buildValley = (): SetRig => {
   tufts(b, 0, -2, 1, 11, 140, 9, hv, 1.1, ["#9cc060", "#c8c870", "#7fb04e"]);
   b.build(group, true);
   const far = new Batch(); hillRing(far, 0, 0, 220, 10, 24, 14, "#3a6a4a"); far.build(group, false);
-  for (const [x, z, R, H, s] of [[-60, -250, 140, 130, 3], [120, -260, 120, 110, 5], [-190, -190, 100, 90, 7]] as number[][]) peak(group, x, z, R, H, s, -6);
+  for (const [x, z, W, H, s] of [[0, -250, 560, 120, 3], [-330, -200, 300, 90, 7], [320, -190, 300, 85, 11]] as number[][]) massif(group, x, z, W, 90, H, s);
   // ---- animated: two cannons (swing round from 785 to 825), the flags, the fuse segments + the draped flag on the coffin ----
   const cUS = cannon(group, 1.45), cBR = cannon(group, 1.45);
   cUS.root.position.set(0.0, valleyY(0, 6.6) + 0.0, 6.6); cBR.root.position.set(0.0, valleyY(0, -12.4), -12.4);
@@ -211,14 +211,14 @@ export const buildIsland = (): SetRig => {
   for (const [dx, dz, s] of [[-5, 2.5, 1.3], [4.8, 3.2, 1.0], [-2.5, -4, 0.8]] as number[][]) rock(b, H[0] + dx, hf(H[0] + dx, H[2] + dz) - 0.1, H[2] + dz, 1.3 * s, 0.9 * s, 1.1 * s, Math.round(dx * 3 + 5), 0.4, 1);
   tufts(b, H[0], H[2], 1, 9, 40, 8, hf, 1.0);
   // ---- shore rocks, forests, far peaks ----
-  const sk = (x: number, z: number) => onPath(x, z) || (Math.abs(x) < 16 && Math.abs(z) > 17 && Math.abs(z) < 42) || (Math.abs(x) < 12 && Math.abs(z) < 8) || Math.hypot(x - SPOT.MONUMENT[0], z - SPOT.MONUMENT[2]) < 13 || Math.hypot(x - H[0], z - H[2]) < 9
+  const sk = (x: number, z: number) => onPath(x, z) || (Math.abs(x) < 16 && Math.abs(z) > 17 && Math.abs(z) < 42) || (Math.abs(x) < 12 && Math.abs(z) < 8) || Math.hypot(x - SPOT.MONUMENT[0], z - SPOT.MONUMENT[2]) < 13 || Math.hypot(x - H[0], z - H[2]) < 22
     || Math.hypot(x - SPOT.SEASON_TREE[0], z - SPOT.SEASON_TREE[2]) < 4 || islandY(x, z) < 0.4;
   forest(b, -105, 105, -70, 70, 190, 72, hf, 8, 15, sk);
   for (let i = 0; i < 34; i++) { const a = r() * 6.28, rr = 0.97 + 0.04 * r(), x = Math.cos(a) * 112 * rr, z = Math.sin(a) * 74 * rr; if (hf(x, z) > -0.3) rock(b, x, Math.max(hf(x, z), -0.3) - 0.1, z, 2.2 + 1.5 * r(), 1.2 + r(), 1.8 + r(), i, r() * 3, 2); }
   tufts(b, 0, 0, 3, 40, 160, 12, hf, 1.0);
   b.build(group, true);
   const far = new Batch(); hillRing(far, 0, 0, 250, 10, 26, 16, "#2f6a48"); far.build(group, false);
-  for (const [x, z, R, H2, s] of [[-60, -260, 150, 150, 3], [120, -270, 130, 120, 5], [-200, -200, 120, 100, 7], [-40, 280, 140, 130, 9], [180, 220, 110, 100, 13]] as number[][]) peak(group, x, z, R, H2, s, -6);
+  for (const [x, z, W, H2, s] of [[0, -250, 560, 120, 3], [-330, -200, 300, 90, 7], [320, -190, 300, 85, 11]] as number[][]) massif(group, x, z, W, 90, H2, s);
   // ---- seasons: the tree + the tent at the corner of the American camp (four tree variants, a snow cap, flowers, fallen leaves) ----
   const TT = SPOT.SEASON_TREE, tty = hf(TT[0], TT[2]);
   const trees: THREE.Group[] = [];
@@ -240,14 +240,14 @@ export const buildIsland = (): SetRig => {
   for (let i = 0; i < 120; i++) { const x = TT[0] + (r() - 0.5) * 12, z = TT[2] + (r() - 0.5) * 12; fb3.add(new THREE.CircleGeometry(0.2, 5).rotateX(-Math.PI / 2), col(["#e8862a", "#c8452a", "#e8b030"][i % 3]), M4(x, hf(x, z) + 0.06, z, r() * 6)); }
   fb3.build(fall, false); group.add(fall);
   // ---- the monument at golden hour ----
-  const MO = SPOT.MONUMENT; monument(group, MO[0], hf(MO[0], MO[2]), MO[2], -0.55, 1.0);
+  const MO = SPOT.MONUMENT; monument(group, MO[0], hf(MO[0], MO[2]), MO[2], -0.55, 1.3);
   const mf = new Batch(); pole(mf, MO[0] - 0.4, hf(MO[0], MO[2] - 4.6), MO[2] - 4.6, 5.2); pole(mf, MO[0] - 0.4, hf(MO[0], MO[2] + 4.6), MO[2] + 4.6, 5.2); mf.build(group, false);
   const mUS = new Cloth("us", 2.2, 1.4), mJ = new Cloth("jack", 2.2, 1.1);
   mUS.mesh.position.set(MO[0] - 0.4, hf(MO[0], MO[2] - 4.6) + 4.9, MO[2] - 4.6); mJ.mesh.position.set(MO[0] - 0.4, hf(MO[0], MO[2] + 4.6) + 4.9, MO[2] + 4.6); mUS.mesh.rotation.y = Math.PI / 2; mJ.mesh.rotation.y = Math.PI / 2; group.add(mUS.mesh, mJ.mesh);
   // gravel apron around the monument
   const gm = new Batch(); gm.add(new THREE.CircleGeometry(7, 36).rotateX(-Math.PI / 2), groundM("gravel", () => P.dirtRoadHD()), M4(MO[0], hf(MO[0], MO[2]) + 0.03, MO[2])); gm.build(group, false);
   // ---- animated flags ----
-  const flUS = new Cloth("us", 3.0, 1.9), flBR = new Cloth("jack", 3.0, 1.5), flH1 = new Cloth("us", 3.0, 1.9), flH2 = new Cloth("jack", 3.0, 1.5);
+  const flUS = new Cloth("us", 3.0, 1.9), flBR = new Cloth("jack", 3.0, 1.5), flH1 = new Cloth("us", 4.2, 2.6), flH2 = new Cloth("jack", 4.2, 2.1);
   flUS.mesh.position.set(0, hf(0, 34) + 8.2, 34); flBR.mesh.position.set(0, hf(0, -34) + 8.2, -34);
   flH1.mesh.position.set(H[0] - 1.35, hf(H[0] - 1.35, H[2]) + 6.2, H[2]); flH2.mesh.position.set(H[0] + 1.35, hf(H[0] + 1.35, H[2]) + 6.2, H[2]);
   group.add(flUS.mesh, flBR.mesh, flH1.mesh, flH2.mesh);

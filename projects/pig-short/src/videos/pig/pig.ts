@@ -239,7 +239,9 @@ export const birdDraw = (p: Pen, o: { beak: number }) => {
 export const warCloud = (p: Pen, o: { t: number }) => {
   const g = p.g, a0 = o.t * Math.PI * 2;
   const lobes: [number, number, number, string][] = [[300, 300, 190, "#8a8290"], [170, 230, 120, "#9a92a2"], [430, 220, 130, "#9a92a2"], [160, 400, 120, "#7a7284"], [440, 410, 130, "#7a7284"], [300, 130, 110, "#a8a0b0"], [300, 470, 110, "#6e667a"]];
-  for (const [x, y, r, c] of lobes) { const x2 = 300 + (x - 300) * Math.cos(a0 * 0.3) - (y - 300) * Math.sin(a0 * 0.3), y2 = 300 + (x - 300) * Math.sin(a0 * 0.3) + (y - 300) * Math.cos(a0 * 0.3); p.ell(x2, y2, r, r * 0.92, c, 12); }
+  const lp = lobes.map(([x, y, r, c]) => ({ x: 300 + (x - 300) * Math.cos(a0 * 0.3) - (y - 300) * Math.sin(a0 * 0.3), y: 300 + (x - 300) * Math.sin(a0 * 0.3) + (y - 300) * Math.cos(a0 * 0.3), r, c }));
+  for (const l of lp) p.ell(l.x, l.y, l.r + 7, l.r * 0.92 + 7, INK, 0);
+  for (const l of lp) p.ell(l.x, l.y, l.r, l.r * 0.92, l.c, 0);
   for (let r = 70; r <= 210; r += 70) p.arc(300, 300, r, r * 0.8, a0 * 57.3 + r, a0 * 57.3 + r + 250, 12, "rgba(40,30,50,0.6)");
   // crossed sabers
   for (const sd of [-1, 1]) {
@@ -309,4 +311,14 @@ export const driftDraw = (p: Pen, o: { kind: number; v: number }) => {
 /** a golden spark ring used as a puff-of-dust accent: a ring of small stars (300 x 300) */
 export const starsRing = (p: Pen, o: { k: number }) => {
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + o.k, r = 60 + 70 * o.k; p.poly(Array.from({ length: 8 }, (_, j) => { const b = (j * Math.PI) / 4, rr = j % 2 ? 6 : 16; return [150 + Math.cos(a) * r + Math.cos(b) * rr, 150 + Math.sin(a) * r + Math.sin(b) * rr] as P2; }), "#ffe03a", 3); }
+};
+
+/** an opaque cartoon smoke puff (ink outline round a cluster of lobes, hard cut-out so it hides the world's lines), k = growth 0..1 */
+export const smokeToon = (p: Pen, o: { k: number; seed: number }) => {
+  const n = 9, lobes: [number, number, number][] = [];
+  for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + o.seed, rr = 80 * (0.5 + 0.5 * o.k), j = 0.8 + 0.4 * Math.sin(i * 2.3 + o.seed); lobes.push([300 + Math.cos(a) * rr * j, 300 + Math.sin(a) * rr * j * 0.9, 120 + 30 * o.k]); }
+  lobes.push([300, 300, 170 * (0.6 + 0.4 * o.k)]);
+  for (const [x, y, r] of lobes) p.ell(x, y, r + 9, r + 9, INK, 0);
+  lobes.forEach(([x, y, r], i) => p.ell(x, y, r, r, i % 2 ? "#ffffff" : "#f0eef4", 0));
+  for (const [x, y, r] of lobes.slice(0, 5)) p.arc(x, y, r * 0.7, r * 0.7, 200, 300, 7, "rgba(150,145,170,0.5)");
 };

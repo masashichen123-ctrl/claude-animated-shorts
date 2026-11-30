@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { Outfit, Expr, FrontOpts, SKINS, SKIN, fxNote, fxBurst, fxStars, fxPoof, fxDustCloud } from "./toon";
 import { Stage, CamInfo, person, blob, stand, lidAt, q, hh, W_, puff, sparkle, poof, stars, fxc, item, bigCloud, setLight, findSun, SUNV, light2D, Place, steam, act, Beat, tier } from "./cast";
 import { V3, SPOT, SHOTS, EV, smooth, glide, lerp, clamp01, easeOut, bayY, farmY, valleyY, islandY, shipPose, boatPose, marineBoat, deckPt, DECK_Y2, fuseK, stampK } from "./story";
-import { pigDraw, pigFace, PigOpts, fxSpud, ribbonDraw, questionDraw, leafDraw, calendarDraw, mapSheetDraw, tumbleDraw, birdDraw, warCloud, shovelDraw, jugDraw, loafItem, stampItem, leafFlip, driftDraw, cardDraw } from "./pig";
+import { smokeToon, pigDraw, pigFace, PigOpts, fxSpud, ribbonDraw, questionDraw, leafDraw, calendarDraw, mapSheetDraw, tumbleDraw, birdDraw, warCloud, shovelDraw, jugDraw, loafItem, stampItem, leafFlip, driftDraw, cardDraw } from "./pig";
 import { fusePt, FUSE_N } from "./s_land";
 
 // ---------------- outfits ----------------
@@ -110,7 +110,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       smokeUp(out, L, (g) => deckPt(0, g, 1.3, DECK_Y2 + 3.6, 0), 6, 1.4, "#d8d4d8", 6, 1.2, [-0.5, 0, 0.3], 3);
       smokeUp(out, L, (g) => [-4.9, bayY(-4.9, -9.2) + 0.5, -9.2], 6, 1.0, "#bdb6b8", 6, 1.3, [0.3, 0, -0.2], 7);
       // the pig trots in from the right along the shore and stops in the exact middle
-      const u1 = smooth((L - 100) / 34), px = 0.35 + 9.4 * (1 - u1), pz = 6.0 + 5.2 * smooth((L - 100) / 48);
+      const u1 = smooth((L - 100) / 34), px = 0.35 + 9.4 * (1 - u1), pz = 4.6 + 3.6 * smooth((L - 100) / 48);
       if (L >= 98) pig(c, [px, bayY(px, pz), pz], [-1, 0, 0.1], { pose: L < 134 ? "trot" : "chew", phase: (f / 7) % 1, potato: true }, 1.75, 0);
       break;
     }
@@ -123,8 +123,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 3: case 4: break;
     // ---------------------------------------------------------------- 5: two officers tug the island map
     case 5: {
-      const H = SPOT.HILL, y = islandY(H[0], H[2] - 4), tug = 0.14 * Math.sin(f * 0.8);
-      const ox = tug, z = H[2] - 5.4;
+      const H = SPOT.HILL, y = islandY(H[0], -37), tug = 0.14 * Math.sin(f * 0.8);
+      const ox = tug, z = -37.2;
       A(c, 80, US_OFFICER, "uso", [H[0] - 1.18 + ox, y, z], [{ f: 270, expr: "stern", armF: "pull" }, { f: EV.PULL2, expr: "annoyed", lean: 6 + 4 * Math.sin(f * 0.8) }], 1, (fo) => ({ ...fo, armR: "pull", lean: 6 + 6 * Math.sin(f * 0.8) }), 1.12);
       A(c, 81, BR_OFFICER, "bro", [H[0] + 1.18 + ox, y, z], [{ f: 270, expr: "stern" }, { f: EV.PULL2, expr: "annoyed", lean: 6 }], -1, (fo) => ({ ...fo, armR: "pull", lean: 6 - 6 * Math.sin(f * 0.8) }), 1.12);
       item(out, "mapsheet" + Math.round(4 * Math.sin(f * 0.8)), (pn) => mapSheetDraw(pn, { wob: Math.round(4 * Math.sin(f * 0.8)) / 4 }), [H[0] + ox, y + 1.25, z + 0.12], 1.15, 0, 512);
@@ -160,8 +160,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (L < EV.BANG3 + 5) pig(c, P9, [1, 0, 0], { pose: bang ? "startled" : "root", phase: (f / 6) % 1, potato: false }, 1.5, 0);
       if (bang) { // the white puff of gun smoke fills the frame, then clears
         const M: V3 = [0.5, 1.45, 0.4];
-        bigCloud(out, [0.2, 1.5, -0.2], 5.2, f, EV.BANG3, 0.55, 1, "#f6f4f8", 0.4); bigCloud(out, [0.9, 1.35, -0.8], 4.2, f, EV.BANG3 + 1, 0.55, 2, "#ffffff", 0.3);
-        bigCloud(out, [-0.5, 1.6, -0.5], 4.6, f, EV.BANG3 + 1, 0.5, 3, "#ece8ee", 0.5); puff(out, M, (L - EV.BANG3) / 30, 2.2, 0.5, 4, "#ffffff");
+        const bk = clamp01((L - EV.BANG3) / 4), fade = 1 - clamp01((L - (EV.BANG3 + 4)) / 8);
+        if (fade > 0) for (const [dx, dy, dz, sz, sd] of [[0.2, 1.5, 2.2, 4.6, 1], [-0.4, 1.7, 2.6, 4.0, 2], [0.9, 1.3, 2.4, 3.8, 3]] as number[][]) {
+          const kq = Math.round(bk * 4) / 4;
+          fxc(out, `toon${sd}_${kq}`, 600, 600, (pn) => smokeToon(pn, { k: kq, seed: sd }), [M[0] + dx - 0.3, dy, dz], sz * fade * (0.5 + 0.5 * bk), sz * fade * (0.5 + 0.5 * bk), {});
+        }
         if (L >= EV.TUMBLE3 - 1) { // the pig tumbles away over the fence, swirl eyes, the spud still in its mouth
           const u = (L - (EV.TUMBLE3 - 2)) / 12, pp: V3 = [1.7 + 2.6 * u, farmY(1.7, -2.4) + 0.4 + 1.6 * Math.sin(Math.min(1, u) * Math.PI), -2.4 - 0.4 * u];
           pig(c, pp, [1, 0, 0], { pose: "tumble", phase: 0, potato: true }, 1.45, -f * 0.55, "pigT", 0);
@@ -173,7 +176,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // ---------------------------------------------------------------- 10-14: the Hudson's Bay trading post
     case 10: case 11: case 12: case 13: case 14: {
       const G = SPOT.GRIFFIN, red = L >= EV.RED4 + 5 ? 3 : L >= EV.RED4 + 2 ? 2 : L >= EV.RED4 - 1 ? 1 : 0, steamOn = L >= EV.RED4;
-      let gp: V3 = [G[0], 0, G[2]]; if (id === 12) gp = [60.8, 0, 4.4]; if (id === 13) gp = [65.2, 0, 1.2]; if (id === 10) gp = [60.0, 0, 2.6];
+      let gp: V3 = [G[0], 0, G[2]]; if (id === 12) gp = [62.4, 0, 8.4]; if (id === 13) gp = [65.2, 0, 3.0]; if (id === 10) gp = [60.0, 0, 3.6];
       const stomp = id === 14 && L >= EV.STOMP4 - 1 ? Math.max(0, 1 - (L - EV.STOMP4) / 6) : 0, lift = id === 14 && L >= EV.STOMP4 - 8 && L < EV.STOMP4 ? 0.14 * ((L - (EV.STOMP4 - 8)) / 8) : 0;
       const exprG = L < EV.RIBBON4 - 2 ? "proud" : L < EV.RED4 - 2 ? "shock" : L < EV.RED4 + 8 ? "annoyed" : "yell";
       const gbeats: Beat[] = [{ f: 475, expr: "proud" }, { f: 494, expr: "shock", armF: "up" }, { f: 507, expr: "annoyed" }, { f: EV.RED4, expr: "yell", armF: "hip", armB: "hip" }, { f: 547, expr: "proud", armF: "point", armB: "hip" }, { f: 560, expr: "annoyed", armF: "hip" }, { f: EV.STOMP4, expr: "yell", armF: "hip" }];
@@ -234,11 +237,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const hop = (g: number) => { const k = L - g; return k >= 0 && k < 6 ? 0.1 * Math.sin((k / 6) * Math.PI) : 0; };
       const hopA = hop(EV.STAMP5) + hop(EV.STAMP5 + 7) + hop(EV.STAMP5 + 14) + hop(769);
       for (let r = 0; r < 8; r++) for (let cc = 0; cc < 4; cc++) {
-        const lx = 2.0 - r * 1.15, lz = -1.45 + cc * 0.97, k = r * 4 + cc, p = deckPt(0, L, lx, DECK_Y2 + 0.02, lz);
+        const lx = 0.4 - r * 1.15, lz = -1.45 + cc * 0.97, k = r * 4 + cc, p = deckPt(0, L, lx, DECK_Y2 + 0.02, lz);
         const fo: FrontOpts = { mode: "stand", expr: L >= EV.STAMP5 ? "stern" : "neutral", facing: 1, armR: undefined };
         S(c, 200 + k, MAR(k), "mar" + (k % 8), [p[0], p[1] + hopA, p[2]], fo, 1.1);
       }
-      { const p = deckPt(0, L, 3.2, DECK_Y2 + 0.02, 0.0); S(c, 240, BR_OFFICER, "bro", p, { expr: "annoyed", facing: -1, armR: "hip" }, 1.15); }
+      { const p = deckPt(0, L, 1.8, DECK_Y2 + 0.02, 0.0); S(c, 240, BR_OFFICER, "bro", p, { expr: "annoyed", facing: -1, armR: "hip" }, 1.15); }
       smokeUp(out, L, (g) => deckPt(0, g, 1.3, DECK_Y2 + 3.6, 0), 5, 1.4, "#d4d0d4", 6, 1.4, [-0.8, 0, 0.2], 3);
       break;
     }
@@ -302,10 +305,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     // ---------------------------------------------------------------- 23: the surveyor's table
     case 23: {
-      const TB = SPOT.TABLE, z = TB[2] - 1.7, lookm = L >= EV.MARK7;
+      const TB = SPOT.TABLE, z = TB[2] - 1.7, lookm = L >= EV.QUEST7 - 3;
       A(c, 440, US_OFFICER, "uso", [TB[0] - 1.3, valleyY(TB[0], z), z], [{ f: 952, expr: "neutral", armF: "point", look: 0.2 }, { f: EV.MARK7 - 3, expr: "nervous", armF: "palm", headTilt: -6 }, { f: 1000, expr: "sheepish", armF: "palm" }], 1, (fo) => ({ ...fo }), 1.15);
       A(c, 441, BR_OFFICER, "bro", [TB[0] + 1.3, valleyY(TB[0], z), z], [{ f: 952, expr: "annoyed", armF: "point" }, { f: EV.MARK7 - 1, expr: "nervous", armF: "palm", headTilt: 6 }, { f: 1000, expr: "sheepish", armF: "palm" }], -1, (fo) => ({ ...fo }), 1.15);
-      if (lookm) { const k = clamp01((L - EV.MARK7) / 10), bounce = 1 + 0.18 * Math.sin(Math.min(1, k) * Math.PI * 2) * (1 - k); item(out, "quest", (pn) => questionDraw(pn, { k: 1 }), [TB[0], valleyY(TB[0], TB[2]) + 3.2 + 0.1 * Math.sin(f * 0.15), TB[2] + 0.2], 1.7 * Math.min(1, easeOut(k * 1.3)) * bounce, 0, 512); }
+      if (lookm) { const k = clamp01((L - (EV.QUEST7 - 3)) / 10), bounce = 1 + 0.18 * Math.sin(Math.min(1, k) * Math.PI * 2) * (1 - k); item(out, "quest", (pn) => questionDraw(pn, { k: 1 }), [TB[0], valleyY(TB[0], TB[2]) + 3.2 + 0.1 * Math.sin(f * 0.15), TB[2] + 0.2], 1.7 * Math.min(1, easeOut(k * 1.3)) * bounce, 0, 512); }
       break;
     }
     // ---------------------------------------------------------------- 24-27: the seasons turn behind the flying calendar leaves
@@ -313,7 +316,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const season = id - 24, CAL: V3 = [-1.5, islandY(-1.5, 28.4) + 1.85, 28.4];
       item(out, "cal" + Math.min(4, Math.floor((L - 1030) / 14)), (pn) => calendarDraw(pn, { n: 4 - Math.min(3, Math.floor((L - 1030) / 14)) }), CAL, 1.5, 0, 512);
       for (let k = 0; k < 9; k++) {
-        const f0 = EV.CAL8 + k * 3.6; if (L < f0) continue; const s2 = (L - f0) / 30; if (s2 > 1.6) continue;
+        const f0 = EV.CAL8 - 6 + k * 4; if (L < f0) continue; const s2 = (L - f0) / 30; if (s2 > 1.6) continue;
         const dir = k % 2 ? 1 : -1, p: V3 = [CAL[0] + (0.9 + 2.4 * s2) * 1.0 + 0.4 * Math.sin(s2 * 7 + k), CAL[1] + 0.4 - 0.5 * s2 + 1.6 * s2 * (k % 3) * 0.4 + 0.3 * Math.sin(s2 * 9 + k), CAL[2] - 1.5 * s2 - 0.3 * k * 0.05];
         item(out, "leaf" + (k % 2), (pn) => leafDraw(pn, { s: k % 2 }), p, 0.42, dir * (0.6 + s2 * 6 + k), 256);
       }
@@ -425,9 +428,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // ---------------------------------------------------------------- 39-40: the monument at golden hour; the real pig winks
     case 39: case 40: {
       const MO = SPOT.MONUMENT, hf = islandY, wink = L >= EV.WINK10 - 6;
-      const side: [number, number, number][] = [[-29.4, -3.0, 0], [-29.2, -1.6, 1], [-29.0, -0.2, 0], [-29.4, 1.2, 1], [-29.2, 2.6, 0], [-29.0, 4.0, 1]];
+      const side: [number, number, number][] = [[-29.4, -5.6, 0], [-29.2, -4.2, 1], [-29.0, -2.8, 0], [-29.4, 2.8, 1], [-29.2, 4.2, 0], [-29.0, 5.6, 1]];
       side.forEach(([x, z, br], k) => S(c, 760 + k, br ? MAR(k) : US(k), (br ? "mar" : "us") + k % 8, [x, hf(x, z), z], { expr: "proud", facing: -1, salute: true, mode: "stand" }, 1.18));
-      const px = id === 40 ? -30.5 : -29.8, pz = id === 40 ? 2.4 : 5.4;
+      const px = id === 40 ? -30.5 : -29.8, pz = id === 40 ? 2.4 : 1.6;
       pig(c, [px, hf(px, pz), pz], [1, 0, -0.5], { pose: wink ? "wink" : "chew", phase: (f / 16) % 1, potato: true, medal: true }, id === 40 ? 1.7 : 1.3, 0);
       void MO;
       break;

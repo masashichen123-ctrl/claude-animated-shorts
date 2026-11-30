@@ -11,9 +11,9 @@ Voice = `voice/voice.wav`, gain only (no EQ, no compression, no pitch, no time c
 | `audio/check.py` | verification: whisper transcription of voice.wav vs the mix (faster-whisper small.en), sample count |
 
 ## Master loudness (own BS.1770-4 meter)
-- Integrated **-14.01 LUFS**, true peak **-1.30 dBTP**, LRA 1.7 LU, max momentary -8.4 LUFS, max short-term -12.9 LUFS; 0 samples at full scale
-- Stems at mix gain: voice -13.9 LUFS (peak -0.6 dBFS, max momentary -8.4 LUFS), music -30.3 LUFS, sfx -31.8 LUFS (master gain +7.56 dB and the limiter gain curve, the same on every stem)
-- Master limiter (4x oversampled look-ahead, ceiling -1.3 dBTP): max gain reduction 7.72 dB, active (>0.1 dB) on 29.68 % of samples; inside speech: max 7.72 dB, 90th / 99th percentile 1.16 / 4.09 dB, active on 36.4 % of speech samples. This peak limiting is the only processing besides gain that reaches the narration (same approach as the emu and bat mixes): the TTS voice's true-peak-to-loudness ratio is too high to reach -14 LUFS at <= -1 dBTP with gain alone.
+- Integrated **-14.01 LUFS**, true peak **-1.30 dBTP**, LRA 1.6 LU, max momentary -8.7 LUFS, max short-term -12.9 LUFS; 0 samples at full scale
+- Stems at mix gain: voice -13.9 LUFS (peak -0.6 dBFS, max momentary -8.7 LUFS), music -30.3 LUFS, sfx -31.8 LUFS (master gain +7.57 dB and the limiter gain curve, the same on every stem)
+- Master limiter (4x oversampled look-ahead, ceiling -1.3 dBTP): max gain reduction 7.72 dB, active (>0.1 dB) on 29.53 % of samples; inside speech: max 7.72 dB, 90th / 99th percentile 1.16 / 4.09 dB, active on 36.1 % of speech samples. This peak limiting is the only processing besides gain that reaches the narration (same approach as the emu and bat mixes): the TTS voice's true-peak-to-loudness ratio is too high to reach -14 LUFS at <= -1 dBTP with gain alone.
 - Discontinuity check: 235 boundaries (start + end of every placed SFX event, every music cut / re-entry) checked on the SFX and music stems, 0 suspicious.
 
 ffmpeg ebur128 cross-check:
@@ -23,9 +23,9 @@ Summary:
     I:         -14.0 LUFS
     Threshold: -24.4 LUFS
   Loudness range:
-    LRA:         1.7 LU
+    LRA:         1.6 LU
     Threshold: -34.3 LUFS
-    LRA low:   -15.2 LUFS
+    LRA low:   -15.1 LUFS
     LRA high:  -13.5 LUFS
   True peak:
     Peak:       -1.3 dBFS
@@ -39,7 +39,7 @@ Columns: integrated LUFS per stem at mix gain; then over 400 ms windows centred 
 |---|---|---|---|---|---|---|---|---|
 | hook | 0.00-4.90 | -14.1 | -31.4 | -32.5 | 16.3 | 16.1 | 12.9 | -0.8 |
 | pig | 4.90-6.47 | -13.6 | -26.3 | -26.5 | 17.9 | 17.5 | 13.2 | 4.9 |
-| island | 6.47-10.33 | -13.5 | -32.4 | -36.5 | 18.9 | 18.4 | 13.9 | 2.6 |
+| island | 6.47-10.33 | -13.4 | -32.5 | -37.0 | 18.8 | 18.1 | 14.0 | 2.9 |
 | garden | 10.33-15.26 | -14.7 | -32.3 | -34.1 | 17.8 | 17.4 | 13.6 | 1.8 |
 | bang | 15.26-15.88 | -12.8 | -39.9 | -27.6 | 23.3 | 14.6 | 8.8 | 3.6 |
 | post | 15.88-19.67 | -12.9 | -30.0 | -33.7 | 16.4 | 16.1 | 13.0 | -0.2 |
@@ -48,7 +48,7 @@ Columns: integrated LUFS per stem at mix gain; then over 400 ms windows centred 
 | fuse | 27.38-28.90 | -12.8 | -30.5 | -41.3 | 17.8 | 17.3 | 16.5 | 1.2 |
 | funeral | 28.90-31.73 | -14.0 | -31.8 | -36.4 | 17.0 | 16.6 | 12.8 | -1.5 |
 | surveyor | 31.73-34.33 | -13.7 | -31.1 | -33.3 | 16.0 | 15.8 | 10.0 | 1.1 |
-| years | 34.33-40.33 | -13.9 | -31.0 | -34.0 | 17.8 | 17.8 | 14.2 | 1.9 |
+| years | 34.33-40.33 | -13.8 | -31.0 | -34.0 | 17.8 | 17.8 | 14.2 | 1.9 |
 | kaiser | 40.33-45.40 | -14.1 | -31.8 | -31.4 | 18.2 | 17.2 | 13.2 | 0.1 |
 | goodbye | 45.40-47.40 | -13.5 | -32.3 | -34.4 | 18.7 | 17.8 | 16.5 | -3.6 |
 | finale | 47.40-51.60 | -13.4 | -29.7 | -35.9 | 17.0 | 16.7 | 11.5 | -1.4 |
@@ -58,7 +58,7 @@ Music under the voice: median over the sections' speech windows **17.8 LU**; in 
 
 Applied section gains (dB): hook -17.8, pig -13.0, island -20.3, garden -18.9, bang -0.3, post -16.7, landing -18.4, standoff -19.1, fuse -12.5, funeral -17.2, surveyor -18.4, years -18.3, kaiser -17.9, goodbye -16.8, finale -15.2, monument -19.9. Music rides: 16.05-16.40 s -9.0 dB, 6.85-7.50 s -5.0 dB, 9.30-10.30 s -4.0 dB, 11.45-11.90 s -3.0 dB, 23.25-23.80 s -3.0 dB, 26.90-27.20 s -6.0 dB, 29.80-29.95 s -6.0 dB, 30.05-30.35 s -3.0 dB, 34.66-34.98 s -6.0 dB, 35.20-35.62 s -5.0 dB, 36.85-37.30 s -3.0 dB, 46.20-46.55 s -3.0 dB, 47.45-47.62 s -3.0 dB, 52.70-52.95 s -6.0 dB, 53.00-53.20 s -6.0 dB
 
-Narration gaps (measured on voice.wav), where the louder hits and the music blooms go: 1.96-2.41, 4.78-5.12, 5.78-6.43, 7.77-8.08, 10.20-10.67, 14.74-15.02, 17.89-18.21, 19.42-20.01, 22.38-22.66, 25.76-26.16, 27.20-27.50, 31.39-31.73, 34.28-34.74, 35.65-35.95, 38.20-38.56, 40.37-40.79, 43.18-43.44, 45.24-45.50, 46.88-47.46, 48.36-48.67, 49.24-49.57, 50.20-50.54, 51.29-51.54.
+Narration gaps (measured on voice.wav), where the louder hits and the music blooms go: 1.96-2.41, 4.78-5.12, 5.78-6.43, 7.85-8.08, 10.21-10.67, 14.74-15.02, 17.89-18.21, 19.42-20.01, 22.38-22.66, 25.76-26.16, 27.20-27.50, 31.39-31.73, 34.28-34.74, 35.65-35.95, 38.20-38.56, 40.37-40.79, 43.18-43.44, 45.24-45.50, 46.88-47.46, 48.36-48.67, 49.24-49.57, 50.20-50.54, 51.29-51.54.
 
 ## Music map (chill acoustic bed with a light military-farce wink, 88 bpm, swung eighths, D major)
 Fingerpicked nylon guitar, warm Rhodes, round upright bass, brushes + shaker + soft kick, vibes sparkles, with a farce wink: a very soft muted snare 'tattoo', a muted-trumpet call and a little fife. Themes: a tongue-in-cheek HEROIC theme (A D F#-- E D E F#) for the standoff that loses its nerve at the foot stamp, a slow gently comic B-minor FUNERAL tread that turns major on the ghost's thumbs-up, and the heroic theme made sincere over a Dmaj9 resolve with a celesta 'ting' on the wink. All composed here (no existing melodies; no anthems, no famous marches).
@@ -103,7 +103,7 @@ Fingerpicked nylon guitar, warm Rhodes, round upright bass, brushes + shaker + s
 | 53.67 | 1610 | THE WINK @1610: warm resolve on Dmaj9 (rolled guitar, Rhodes, low D) with a celesta 'ting' (D6 - A7); the trumpet sings the theme's first notes |
 
 ## SFX events
-naive = the event's level vs the voice stem (max momentary, LU); applied = naive - 8 dB + offsets; beds are integrated loudness. 'mix LUFS' = the event's max momentary at mix gain, before the -3 dB speech duck (compare: voice max momentary -8.4 LUFS, integrated -13.9 LUFS). Events SHOTS.md pins to a frame are placed on it unless the description says 'moved'; events SHOTS.md does not pin (ghost ting, taps, extra flag snaps, bells) are chosen inside measured narration gaps.
+naive = the event's level vs the voice stem (max momentary, LU); applied = naive - 8 dB + offsets; beds are integrated loudness. 'mix LUFS' = the event's max momentary at mix gain, before the -3 dB speech duck (compare: voice max momentary -8.7 LUFS, integrated -13.9 LUFS). Events SHOTS.md pins to a frame are placed on it unless the description says 'moved'; events SHOTS.md does not pin (ghost ting, taps, extra flag snaps, bells) are chosen inside measured narration gaps.
 
 ## Speech-band masking check (key words)
 For every word of words.json (window = word start .. end + 0.10 s): voice level minus SFX / music / bed (music + sfx) level, both band-passed 300-5000 Hz (the consonant / formant band), at mix gain after duck and limiter. 'worst 50 ms' = the smallest voice-minus-SFX margin over 50 ms frames inside the word. Rule from the bat short: SFX >= 12 dB under the voice in this band on every word (low sub content below 300 Hz is allowed, it does not mask consonants).
@@ -115,9 +115,9 @@ For every word of words.json (window = word start .. end + 0.10 s): voice level 
 | nearly | 3.68-4.04 | 24.5 | 15.2 | 10.9 | 10.7 |
 | war | 4.44-4.78 | 18.8 | 13.3 | 15.1 | 13.4 |
 | pig | 5.46-5.64 | 30.8 | 22.3 | 21.5 | 20.9 |
-| Island | 7.38-7.74 | 34.0 | 33.4 | 18.5 | 18.4 |
-| island | 8.56-8.96 | 45.9 | 37.4 | 22.7 | 22.6 |
-| claimed | 9.78-10.20 | 37.6 | 32.4 | 14.5 | 14.5 |
+| Island | 7.38-7.74 | 35.6 | 33.5 | 20.1 | 20.0 |
+| island | 8.56-8.96 | 49.1 | 40.5 | 25.8 | 25.8 |
+| claimed | 9.78-10.20 | 38.0 | 26.8 | 14.9 | 14.9 |
 | Cutlar | 12.32-12.72 | 35.3 | 39.8 | 19.5 | 19.4 |
 | pig | 13.36-13.58 | 32.8 | 21.2 | 23.0 | 22.5 |
 | potato | 13.88-14.26 | 26.7 | 12.7 | 19.8 | 19.0 |
@@ -129,7 +129,7 @@ For every word of words.json (window = word start .. end + 0.10 s): voice level 
 | warships | 23.74-24.12 | 34.9 | 22.7 | 20.6 | 20.4 |
 | Marines | 25.22-25.48 | 33.4 | 26.7 | 16.5 | 16.4 |
 | single | 27.88-28.08 | 34.6 | 31.0 | 15.1 | 15.0 |
-| shot | 28.08-28.36 | 33.3 | 24.6 | 18.0 | 17.9 |
+| shot | 28.08-28.36 | 33.4 | 24.6 | 18.0 | 17.8 |
 | fired | 28.54-28.88 | 32.2 | 19.7 | 15.5 | 15.4 |
 | Luckily | 28.88-29.62 | 15.8 | 26.7 | 17.8 | 13.7 |
 | pig | 29.90-30.10 | 41.9 | 34.5 | 23.4 | 23.4 |
@@ -300,39 +300,39 @@ Everything not listed here sits on its SHOTS.md frame (within 1-2 f), dark and l
 ## Verification
 - Mix stream: `stream|sample_rate=48000|channels=2|bits_per_sample=24|duration_ts=2640000`
 - exact length 2,640,000 samples, stereo: OK; voice/mix_final.wav identical to public/pig/mix.wav: OK
-- whisper small.en (int8, cpu) on voice.wav: "In 1859, the United States and Britain nearly went to war. Over a pig. It happened once in Juan Island, a small island that both countries claimed. American farmer named Lyman Cutler found a pig in his potato garden, so he shot it. The pig belonged to a British company, the Hudson's Bay Company. Soon, American soldiers arrived on the island. The British answered with three warships and hundreds of Marines. Both sides dug in, and not a single shot was fired. Luckily the pig was the only casualty. Unluckily nobody had decided who owned the island. So for 12 years soldiers from both countries shared one island in separate camps at opposite ends. Finally they asked the German Emperor to settle it. In 1872 the British Marines went home. Two great powers, warships, soldiers, a whole war and the only casualty was the pig."
-- whisper small.en on the mix: "In 1859, the United States and Britain nearly went to war. Over a pig, it happened on Sinhuan Island, a small island that both countries claimed. American farmer named Lyman Cutler found a pig in his potato garden, so he shot it. The pig belonged to a British company, the Hudson's Bay Company. Soon, American soldiers arrived on the island. The British answered with three warships and hundreds of Marines. Both sides dug in, and not a single shot was fired. Luckily, the pig was the only casualty. Unluckily, nobody had decided who owned the island. So for 12 years, soldiers from both countries shared one island, in separate camps at opposite ends. Finally, they asked the German emperor to settle it. In 1872, the British marines went home. Two great powers, warships, soldiers, a whole war, and the only casualty was the pig."
-- word-level diff voice.wav -> mix: + on + sinhuan - once - in - juan
+- whisper small.en (int8, cpu) on voice.wav: "In 1859, the United States and Britain nearly went to war. Over a pig, it happened on San Juan Island, a small island that both countries claimed. American farmer named Lyman Cutler found a pig in his potato garden, so he shot it. The pig belonged to a British company, the Hudson's Bay Company. Soon, American soldiers arrived on the island. The British answered with three warships and hundreds of Marines. Both sides dug in, and not a single shot was fired. Luckily the pig was the only casualty. Unluckily nobody had decided who owned the island. So for 12 years soldiers from both countries shared one island in separate camps at opposite ends. Finally they asked the German Emperor to settle it. In 1872 the British Marines went home. Two great powers, warships, soldiers, a whole war and the only casualty was the pig."
+- whisper small.en on the mix: "In 1859, the United States and Britain nearly went to war. Over a pig, it happened on San Juan Island, a small island that both countries claimed. American farmer named Lyman Cutler found a pig in his potato garden, so he shot it. The pig belonged to a British company, the Hudson's Bay Company. Soon, American soldiers arrived on the island. The British answered with three warships and hundreds of Marines. Both sides dug in, and not a single shot was fired. Luckily, the pig was the only casualty. Unluckily, nobody had decided who owned the island. So for 12 years, soldiers from both countries shared one island, in separate camps at opposite ends. Finally, they asked the German emperor to settle it. In 1872, the British marines went home. Two great powers, warships, soldiers, a whole war, and the only casualty was the pig."
+- word-level diff voice.wav -> mix: IDENTICAL
 - word-level diff voice.wav -> voice stem alone (same voice, +master gain and limiter, no music / SFX): IDENTICAL
-- word-level diff voice stem alone -> mix (what the music + SFX change): + on + sinhuan - once - in - juan
-- SCRIPT.md words not literally in the voice-only transcript (whisper writes numbers as digits): ['san', 'an', 'cutlar', 'twelve']
-- SCRIPT.md words not literally in the mix transcript: ['san', 'juan', 'an', 'cutlar', 'twelve']
+- word-level diff voice stem alone -> mix (what the music + SFX change): IDENTICAL
+- SCRIPT.md words not literally in the voice-only transcript (whisper writes numbers as digits): ['an', 'cutlar', 'twelve']
+- SCRIPT.md words not literally in the mix transcript: ['an', 'cutlar', 'twelve']
 - 'united': voice-only probs [0.99], mix probs [0.99]
 - 'states': voice-only probs [1.0], mix probs [1.0]
 - 'britain': voice-only probs [1.0], mix probs [1.0]
-- 'nearly': voice-only probs [1.0], mix probs [0.99]
+- 'nearly': voice-only probs [1.0], mix probs [1.0]
 - 'war': voice-only probs [1.0, 1.0], mix probs [1.0, 1.0]
 - 'pig': voice-only probs [0.99, 1.0, 0.99, 0.88, 0.98], mix probs [0.99, 1.0, 0.98, 0.89, 0.99]
-- 'island': voice-only probs [0.92, 0.95, 0.98, 0.95, 0.9], mix probs [0.84, 0.97, 0.98, 0.96, 0.97]
-- 'claimed': voice-only probs [1.0], mix probs [0.99]
-- 'lyman': voice-only probs [0.97], mix probs [0.96]
+- 'island': voice-only probs [0.84, 0.98, 0.99, 0.95, 0.9], mix probs [0.79, 0.98, 0.98, 0.96, 0.97]
+- 'claimed': voice-only probs [1.0], mix probs [0.9]
+- 'lyman': voice-only probs [0.96], mix probs [0.95]
 - 'cutlar': voice-only probs [], mix probs []
-- 'potato': voice-only probs [0.96], mix probs [0.96]
+- 'potato': voice-only probs [0.97], mix probs [0.96]
 - 'shot': voice-only probs [1.0, 1.0], mix probs [1.0, 1.0]
 - 'hudson's': voice-only probs [0.98], mix probs [0.98]
-- 'company': voice-only probs [0.99, 0.9], mix probs [1.0, 0.9]
+- 'company': voice-only probs [0.99, 0.91], mix probs [1.0, 0.89]
 - 'soldiers': voice-only probs [1.0, 0.61, 0.99], mix probs [1.0, 0.96, 1.0]
 - 'warships': voice-only probs [1.0, 0.95], mix probs [1.0, 0.94]
-- 'marines': voice-only probs [0.63, 0.9], mix probs [0.56, 0.48]
+- 'marines': voice-only probs [0.64, 0.9], mix probs [0.62, 0.48]
 - 'single': voice-only probs [1.0], mix probs [1.0]
-- 'luckily': voice-only probs [0.85], mix probs [0.74]
+- 'luckily': voice-only probs [0.85], mix probs [0.72]
 - 'casualty': voice-only probs [1.0, 1.0], mix probs [1.0, 1.0]
-- 'unluckily': voice-only probs [0.98], mix probs [0.97]
+- 'unluckily': voice-only probs [0.98], mix probs [0.96]
 - 'nobody': voice-only probs [0.43], mix probs [0.98]
 - 'decided': voice-only probs [1.0], mix probs [1.0]
 - 'owned': voice-only probs [0.99], mix probs [0.99]
 - 'years': voice-only probs [0.99], mix probs [0.99]
-- 'emperor': voice-only probs [0.53], mix probs [0.63]
+- 'emperor': voice-only probs [0.53], mix probs [0.62]
 - 'settle': voice-only probs [1.0], mix probs [1.0]
 - '1872': voice-only probs [0.97], mix probs [0.98]
 - 'whole': voice-only probs [1.0], mix probs [1.0]
@@ -345,46 +345,46 @@ Key-word windows (~3.5 s around each word, voice.wav vs the voice stem alone vs 
 | united | 0.07-4.87 | In 1859, the United States and Britain nearly went to war. | In 1859, the United States and Britain nearly went to war. | In 1859, the United States and Britain nearly went to war. | IDENTICAL | [1.0] / [1.0] / [0.99] |
 | states | 1.57-4.87 | The United States and Britain nearly went to war. | The United States and Britain nearly went to war. | The United States and Britain nearly went to war. | IDENTICAL | [1.0] / [1.0] / [1.0] |
 | britain | 2.07-4.87 | The United States and Britain nearly went to war. | The United States and Britain nearly went to war. | The United States and Britain nearly went to war. | IDENTICAL | [1.0] / [1.0] / [0.99] |
-| nearly | 2.07-4.87 | The United States and Britain nearly went to war. | The United States and Britain nearly went to war. | The United States and Britain nearly went to war. | IDENTICAL | [1.0] / [1.0] / [0.99] |
+| nearly | 2.07-4.87 | The United States and Britain nearly went to war. | The United States and Britain nearly went to war. | The United States and Britain nearly went to war. | IDENTICAL | [1.0] / [1.0] / [1.0] |
 | war | 2.07-5.87 | The United States and Britain nearly went to war. Over a pig. | The United States and Britain nearly went to war. Over a pig. | The United States and Britain nearly went to war over a pig. | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| pig | 3.05-7.86 | States and Britain nearly went to war. Over a pig. It happened on Sinhuan Island. | States and Britain nearly went to war. Over a pig. It happened once in one island. | States and Britain nearly went to war. Over a pig. It happened once in one island. | IDENTICAL | [0.98] / [0.98] / [0.98] |
-| island | 5.01-8.65 | over a pig. It happened once in Juan Island, a small... | over a pig. It happened once in Wan Island, a small | over a pig. It happened once in Juan Island, a small... | word OK, context differs | [0.91] / [0.72] / [0.92] |
-| island | 6.21-10.34 | It happened on Senhuan Island, a small island that both countries claimed. | It happened on San Juan Island, a small island that both countries claimed. | It happened on San Juan Island, a small island that both countries claimed. | IDENTICAL | [0.8, 0.99] / [0.74, 0.99] / [0.76, 0.99] |
-| claimed | 7.86-11.00 | a small island that both countries claimed. | a small island that both countries claimed. | A small island that both countries claimed. | IDENTICAL | [0.98] / [0.99] / [0.82] |
-| lyman | 10.34-13.89 | American farmer named Lyman Cutler found a pig in his... | American farmer named Lyman Cutler found a pig in his... | American farmer named Lyman Cutler found a pig in his | IDENTICAL | [0.95] / [0.93] / [0.94] |
-| cutlar | 10.34-14.83 | American farmer named Lyman Cutler found a pig in his potato garden. | American farmer named Lyman Cutler found a pig in his potato garden. | American farmer named Lyman Cutler found a pig in his potato garden. | IDENTICAL | [] / [] / [] |
-| pig | 11.00-14.83 | farmer named Lyman Cutler found a pig in his potato garden. | farmer named Lyman Cutler found a pig in his potato garden. | An American farmer named Lyman Cutler found a pig in his potato garden. | word OK, context differs | [1.0] / [0.99] / [1.0] |
+| pig | 3.05-7.93 | States and Britain nearly went to war. Over a pig, it happened on San Juan Island. | States and Britain nearly went to war. Over a pig. It happened on San Juan Island. | States and Britain nearly went to war. Over a pig. It happened on San Juan Island. | IDENTICAL | [0.99] / [0.98] / [0.98] |
+| island | 5.01-8.72 | over a pig. It happened on San Juan Island, a small... | over a pig. It happened on San Juan Island, a small | over a pig. It happened on San Juan Island, a small... | IDENTICAL | [0.81] / [0.81] / [0.78] |
+| island | 6.21-10.41 | It happened on San Juan Island, a small island that both countries claimed. | It happened on San Juan Island, a small island that both countries claimed. | It happened on San Juan Island, a small island that both countries claimed. | IDENTICAL | [0.82, 0.99] / [0.77, 0.99] / [0.78, 0.98] |
+| claimed | 7.93-11.00 | a small island that both countries claimed. | a small island that both countries claimed. | A small island that both countries claim. | KEY WORD MISSING | [0.99] / [0.99] / [] |
+| lyman | 10.41-13.89 | American farmer named Lyman Cutler found a pig in his... | American farmer named Lyman Cutler found a pig in his... | American farmer named Lyman Cutler found a pig in his... | IDENTICAL | [0.94] / [0.94] / [0.93] |
+| cutlar | 10.41-14.83 | American farmer named Lyman Cutler found a pig in his potato garden. | American farmer named Lyman Cutler found a pig in his potato garden. | American farmer named Lyman Cutler found a pig in his potato garden. | IDENTICAL | [] / [] / [] |
+| pig | 11.00-14.83 | farmer named Lyman Cutler found a pig in his potato garden. | farmer named Lyman Cutler found a pig in his potato garden. | A Mexican farmer named Lyman Cutler found a pig in his potato garden. | word OK, context differs | [1.0] / [0.99] / [0.99] |
 | potato | 13.01-15.02 | found a pig in his potato garden. | found a pig in his potato garden. | found a pig in his potato garden. | IDENTICAL | [0.96] / [0.96] / [0.95] |
 | shot | 13.89-17.98 | potato garden. So he shot it. The pig belonged to a British company. | potato garden. So he shot it. The pig belonged to a British company. | potato garden. So he shot it. The pig belonged to a British company. | IDENTICAL | [0.99] / [0.99] / [0.99] |
-| pig | 14.83-17.98 | So he shot it. The pig belonged to a British company. | So he shot it. The pig belonged to a British company. | So he shot it. The pig belonged to a British company. | IDENTICAL | [0.94] / [0.95] / [0.93] |
+| pig | 14.83-17.98 | So he shot it. The pig belonged to a British company. | So he shot it. The pig belonged to a British company. | So he shot it. The pig belonged to a British company. | IDENTICAL | [0.94] / [0.94] / [0.93] |
 | company | 15.84-19.49 | The pig belonged to a British company, the Hudson's Bay Company. | The pig belonged to a British company, the Hudson's Bay Company. | The pig belonged to a British company, the Hudson's Bay Company. | IDENTICAL | [0.99, 0.89] / [0.99, 0.89] / [0.99, 0.84] |
-| hudson's | 15.95-19.49 | The pig belonged to a British company, the Hudson's Bay Company. | The pig belonged to a British company, the Hudson's Bay Company. | The pig belonged to a British company, the Hudson's Bay Company. | IDENTICAL | [0.98] / [0.97] / [0.98] |
-| company | 17.98-20.72 | The Hudson's Bay Company. Soon, America... | The Hudson's Bay Company. Soon, America... | The Hudson's Bay Company. Soon, Ameri - | word OK, context differs | [0.89] / [0.89] / [0.8] |
-| soldiers | 19.49-22.45 | Soon, American soldiers arrived on the island. | Soon, American soldiers arrived on the island. | Soon, American soldiers arrived on the island. | IDENTICAL | [0.99] / [0.99] / [0.98] |
-| island | 19.66-24.18 | Soon, American soldiers arrived on the island. The British answered with three warships. | Soon, American soldiers arrived on the island. The British answered with three warships. | Soon American soldiers arrived on the island. The British answered with three warships | IDENTICAL | [0.97] / [0.97] / [0.93] |
+| hudson's | 15.95-19.49 | The pig belonged to a British company, the Hudson's Bay Company. | The pig belonged to a British company, the Hudson's Bay Company. | The pig belonged to a British company, the Hudson's Bay Company. | IDENTICAL | [0.98] / [0.98] / [0.97] |
+| company | 17.98-20.72 | The Hudson's Bay Company. Soon, America... | The Hudson's Bay Company. Soon, America... | The Hudson's Bay Company. Soon, Ameri - | word OK, context differs | [0.89] / [0.89] / [0.83] |
+| soldiers | 19.49-22.45 | Soon, American soldiers arrived on the island. | Soon, American soldiers arrived on the island. | Soon, American soldiers arrived on the island. | IDENTICAL | [0.99] / [0.98] / [0.98] |
+| island | 19.66-24.18 | Soon, American soldiers arrived on the island. The British answered with three warships. | Soon, American soldiers arrived on the island. The British answered with three warships. | Soon American soldiers arrived on the island. The British answered with three warships. | IDENTICAL | [0.97] / [0.97] / [0.93] |
 | warships | 22.45-25.83 | The British answered with three warships and hundreds of Marines. | The British answered with three warships and hundreds of Marines. | The British answered with three warships and hundreds of Marines. | IDENTICAL | [0.99] / [0.99] / [0.99] |
-| marines | 24.18-27.29 | and hundreds of Marines. Both sides dug in. | ships, and hundreds of Marines. Both sides dug in. | and hundreds of Marines. Both sides dug in. | word OK, context differs | [0.75] / [0.5] / [0.68] |
+| marines | 24.18-27.29 | and hundreds of Marines. Both sides dug in. | ships, and hundreds of Marines. Both sides dug in. | and hundreds of Marines. Both sides dug in. | word OK, context differs | [0.75] / [0.53] / [0.7] |
 | single | 25.83-29.06 | Both sides dug in, and not a single shot was fired. | Both sides dug in, and not a single shot was fired. | Both sides dug in, and not a single shot was fired. | IDENTICAL | [1.0] / [1.0] / [1.0] |
 | shot | 25.83-29.17 | Both sides dug in, and not a single shot was fired. | Both sides dug in, and not a single shot was fired. | Both sides dug in, and not a single shot was fired. | IDENTICAL | [0.98] / [0.99] / [0.99] |
 | fired | 27.29-30.53 | and not a single shot was fired. Luckily, the pig was the... | and not a single shot was fired. Luckily, the pig was the... | and not a single shot was fired. Luckily, the pig was the... | IDENTICAL | [1.0] / [1.0] / [1.0] |
-| luckily | 27.29-31.50 | and not a single shot was fired. Luckily, the pig was the only casualty. | and not a single shot was fired. Luckily, the pig was the only casualty. | and not a single shot was fired. Luckily the pig was the only casualty. | IDENTICAL | [0.99] / [0.99] / [0.99] |
+| luckily | 27.29-31.50 | and not a single shot was fired. Luckily, the pig was the only casualty. | and not a single shot was fired. Luckily, the pig was the only casualty. | and not a single shot was fired. Luckily, the pig was the only casualty. | IDENTICAL | [0.99] / [0.99] / [0.99] |
 | pig | 27.45-31.50 | and not a single shot was fired. Luckily, the pig was the only casualty. | and not a single shot was fired. Luckily, the pig was the only casualty. | and not a single shot was fired. Luckily, the pig was the only casualty. | IDENTICAL | [0.93] / [0.92] / [0.94] |
-| casualty | 29.06-32.38 | Luckily, the pig was the only casualty. Unluckily, | Luckily, the pig was the only casualty. Unluckily, | Luckily, the pig was the only casualty. Unluckily, | IDENTICAL | [0.99] / [0.98] / [0.95] |
+| casualty | 29.06-32.38 | Luckily, the pig was the only casualty. Unluckily, | Luckily, the pig was the only casualty. Unluckily, | Luckily, the pig was the only casualty. Unluckily, | IDENTICAL | [0.99] / [0.98] / [0.93] |
 | unluckily | 30.53-34.42 | only casually. Unluckily, nobody had decided who owned the island. | only casually. Unluckily, nobody had decided who owned the island. | only casually. Unluckily, nobody had decided who owned the island. | IDENTICAL | [0.97] / [0.97] / [0.97] |
 | nobody | 31.50-34.42 | Unluckily, nobody had decided who owned the island. | Unluckily, nobody had decided who owned the island. | Unluckily, nobody had decided who owned the island. | IDENTICAL | [0.99] / [0.99] / [0.98] |
 | decided | 31.50-34.42 | Unluckily, nobody had decided who owned the island. | Unluckily, nobody had decided who owned the island. | Unluckily, nobody had decided who owned the island. | IDENTICAL | [1.0] / [0.99] / [0.99] |
 | owned | 31.50-34.65 | Unluckily, nobody had decided who owned the island. | Unluckily, nobody had decided who owned the island. | Unluckily, nobody had decided who owned the island. | IDENTICAL | [0.99] / [0.99] / [0.98] |
 | island | 31.57-35.91 | Unluckily, nobody had decided who owned the island, so for 12 years, | Unluckily, nobody had decided who owned the island, so for 12 years, | Unluckily, nobody had decided who owned the island, so for 12 years, | IDENTICAL | [0.96] / [0.96] / [0.96] |
 | years | 34.42-36.95 | So for 12 years, soldiers from both | So for 12 years, soldiers from both | So for 12 years, soldiers from both | IDENTICAL | [0.99] / [0.99] / [0.99] |
-| soldiers | 34.42-38.35 | So for 12 years, soldiers from both countries shared one island. | So for 12 years, soldiers from both countries shared one island. | So for 12 years, soldiers from both countries shared one island. | IDENTICAL | [0.98] / [0.98] / [0.95] |
+| soldiers | 34.42-38.35 | So for 12 years, soldiers from both countries shared one island. | So for 12 years, soldiers from both countries shared one island. | So for 12 years, soldiers from both countries shared one island. | IDENTICAL | [0.98] / [0.98] / [0.96] |
 | island | 36.95-40.45 | countries shared one island in separate camps at opposite ends. | countries shared one island in separate camps at opposite ends. | countries shared one island in separate camps at opposite ends. | IDENTICAL | [0.96] / [0.97] / [0.94] |
 | emperor | 40.45-43.27 | Finally, they asked the German emperor to settle it. | Finally, they asked the German emperor to settle it. | Finally, they asked the German emperor to settle it. | IDENTICAL | [0.7] / [0.62] / [0.6] |
 | settle | 40.45-44.95 | Finally, they asked the German emperor to settle it. | Finally, they asked the German emperor to settle it in 1872. | Finally, they asked the German emperor to settle it. | word OK, context differs | [1.0] / [1.0] / [1.0] |
-| 1872 | 43.21-45.52 | in 1 ,872. | In 1872, | in 1 ,872. | KEY WORD MISSING | [] / [0.96] / [] |
-| marines | 44.95-47.00 | too. The British Marines went home. | too. The British Marines went home. | The British Marines went home. | word OK, context differs | [0.92] / [0.9] / [0.91] |
-| warships | 47.00-50.28 | Two great powers. Warships. Soldiers. | Two great powers. Warships. Soldiers. | Two great powers. Warships. Soldiers. | IDENTICAL | [0.93] / [0.94] / [0.93] |
-| soldiers | 47.43-51.36 | to great powers, warships, soldiers, a whole war. | to great powers, warships, soldiers, a whole war. | Two great powers. Warships. Soldiers. A whole war. | word OK, context differs | [0.99] / [0.99] / [0.96] |
+| 1872 | 43.21-45.52 | in 1 ,872. | in 1 ,872. | in 1 ,872. | IDENTICAL | [] / [] / [] |
+| marines | 44.95-47.00 | too. The British Marines went home. | too. The British Marines went home. | The British Marines went home. | word OK, context differs | [0.92] / [0.89] / [0.91] |
+| warships | 47.00-50.28 | Two great powers. Warships. Soldiers. | Two great powers. Warships. Soldiers. | Two great powers. Warships. Soldiers. | IDENTICAL | [0.93] / [0.93] / [0.93] |
+| soldiers | 47.43-51.36 | to great powers, warships, soldiers, a whole war. | Two great powers. Warships. Soldiers. A whole war. | two great powers. Warships. Soldiers. A whole war. | IDENTICAL | [0.99] / [0.96] / [0.96] |
 | whole | 48.43-53.28 | Warships, soldiers, a whole war, and the only casualty was the pig. | Warships, soldiers, a whole war, and the only casualty was the pig. | warships, soldiers, a whole war, and the only casualty was the pick. | word OK, context differs | [1.0] / [1.0] / [1.0] |
-| war | 48.51-53.28 | Warships, soldiers, a whole war, and the only casualty was the pig. | Warships, soldiers, a whole war, and the only casualty was the pig. | Warships, soldiers, a whole war, and the only casualty was the pick. | word OK, context differs | [1.0] / [1.0] / [1.0] |
+| war | 48.51-53.28 | Warships, soldiers, a whole war, and the only casualty was the pig. | Warships, soldiers, a whole war, and the only casualty was the pig. | warships, soldiers, a whole war, and the only casualty was the pick. | word OK, context differs | [1.0] / [1.0] / [1.0] |
 | casualty | 50.28-53.28 | A whole war, and the only casualty was the pig. | A whole war, and the only casualty was the pig. | A whole war, and the only casualty was the pick. | word OK, context differs | [0.98] / [0.99] / [0.98] |
-| pig | 50.48-53.98 | a whole war, and the only casualty was the pig. | a whole war, and the only casualty was the pig. | a whole war, and the only casualty was the pick. | KEY WORD MISSING | [0.88] / [0.88] / [] |
+| pig | 50.48-53.98 | a whole war, and the only casualty was the pig. | a whole war, and the only casualty was the pig. | a whole war, and the only casualty was the pick. | KEY WORD MISSING | [0.88] / [0.9] / [] |

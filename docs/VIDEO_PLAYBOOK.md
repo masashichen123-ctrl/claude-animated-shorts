@@ -173,6 +173,7 @@ It concatenates all `final/shot_XX.mp4`, upscales to 1080x1920 (`scale=1080:1920
 |---|---|---|
 | Whisper hears "and luckily" for "Unluckily" | TTS stress | phoneme `FIX` in gen_voice.py |
 | "St. Louis" misread | abbreviation | write "Saint Louis" |
+| "San Juan" read as "San Joo-an" | Spanish name in the English TTS | respell the single line phonetically ("San Wan"), regenerate that line only, and SPLICE it into voice.wav in the pause after it (keeps every later frame in place), then re-run `bash audio/build.sh` |
 | A sound effect turned "car" into "cause" | SFX on a key word | low-pass/lower/move SFX; check key-word windows |
 | Hook frame is flat blue/orange | no colour separation | add warm/cool contrast, hero colour, big subject |
 | Cliffs look like a striped cake | texture banding | natural rock with ledges, scrub, cave mouth |

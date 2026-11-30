@@ -121,7 +121,7 @@ export const SPOT = {
   ISLE_MAP: [-2.2, 0.05, -2.7] as V3,
   // farm
   GARDEN: [0, 0, 0] as V3, CUTLAR: [-3.4, 0, -0.6] as V3, PIG_ROOT: [2.8, 0, -2.0] as V3, FENCE_Z: 4.6, CABIN: [-10, 0, -9] as V3,
-  POST: [60, 0, -4] as V3, GRIFFIN: [60.5, 0, 3.4] as V3, POST_FENCE_Z: 7.2, HOLE_X: 64.2,
+  POST: [60, 0, -4] as V3, GRIFFIN: [60.5, 0, 5.2] as V3, POST_FENCE_Z: 12.5, HOLE_X: 64.2,
   // valley
   US_LINE_Z: 9, BR_LINE_Z: -15, COFFIN: [0, 0, -3] as V3, TABLE: [0, 0, -6] as V3,
   // island
@@ -178,7 +178,7 @@ export const swingK = (f: number) => glide((f - EV.SWING1) / (EV.SWING1E - EV.SW
 /** warship poses: group centre (x, z), yaw (local +x = bow -> world (cos ry, -sin ry)), steaming speed for the wake */
 export type ShipPose = { x: number; z: number; ry: number; vis: boolean; s: number };
 export const shipPose = (k: number, f: number): ShipPose => {
-  const hook = (_f: number): ShipPose => (k === 0 ? { x: 3.2, z: -17, ry: -2.55, vis: true, s: 0.82 } : { x: 0, z: 0, ry: 0, vis: false, s: 1 });
+  const hook = (_f: number): ShipPose => (k === 0 ? { x: 1.4, z: -17, ry: -2.55, vis: true, s: 0.76 } : { x: 0, z: 0, ry: 0, vis: false, s: 1 });
   if (f < 190) return hook(f);
   if (f >= 683 && f < 770) { // three warships steaming in an echelon across the bay, bow to screen right
     const s = f - 683, base: [number, number][] = [[1.0, -19], [-12, -32], [-25, -45]];
@@ -246,29 +246,29 @@ const cam = (id: number, d: CamDef) => { CAMS[id] = d; };
 
 // ---- per-segment cameras (positions are set-local) ----
 // 1 hook: the bay, the camp on the hill at the left, the warship at the right; a creeping push; the pig trots in at the end
-cam(1, { A: C([0.4, 2.2, 15.5], [-1.2, 3.6, -10], 66, 0.012), B: C([0.2, 2.0, 13.5], [-0.8, 3.0, -9], 64, -0.01), g0: 78, gd: 66, rate: 0.0006 });
+cam(1, { A: C([0.4, 2.0, 12.5], [-1.0, 3.4, -10], 58, 0.012), B: C([0.2, 1.8, 11.2], [-0.6, 2.8, -9], 56, -0.01), g0: 78, gd: 66, rate: 0.0006 });
 // 2 pig CU: the face fills the lower frame, the bay blurred behind
 cam(2, { A: C([0.1, 1.15, 11.4], [0.0, 1.2, 8.6], 40, 0.0), rate: 0.0016 });
 // 3 map zoom: from the coast overview down to the island, fir trees and the snowy mountain beyond
 cam(3, { A: C([6, 17, 15], [3, 0, 3], 44, 0.012), B: C([-1.4, 3.4, 1.9], [-2.2, 0.8, -3.2], 42, -0.01), g0: 0, gd: 30, rate: 0.0016 });
 // 4 the hilltop flags
-cam(4, { A: C([69.2, 1.5, -31.5], [70.1, 5.4, -40], 56, 0.012), rate: 0.0016 });
+cam(4, { A: C([69.4, 0, -26.5], [70.1, 0, -40], 58, 0.012), rate: 0.0016, fn: () => { const y = islandY(69.4, -33.5) + 1.8; return C([69.4, y, -33.5], [70.1, islandY(70, -40) + 6.2, -40], 56, 0.012); } });
 // 5 two officers tug the map
-cam(5, { A: C([70, 1.7, -32.2], [70, 1.7, -39.5], 40, -0.008), rate: 0.0022 });
+cam(5, { A: C([70, 0, -32], [70, 0, -37.5], 42, -0.008), rate: 0.0022, fn: () => { const y = islandY(70, -36); return C([70, y + 1.7, -31.5], [70, y + 1.6, -37.2], 42, -0.008); } });
 // 6 Cutlar in the potato patch
-cam(6, { A: C([-8.4, 1.5, 8.3], [-1.6, 1.5, -1.6], 46, 0.012), rate: 0.0012 });
+cam(6, { A: C([-6.6, 1.5, 3.4], [-2.2, 1.4, -1.2], 46, 0.012), rate: 0.0012 });
 // 7 Cutlar proud CU
 cam(7, { A: C([-3.0, 1.55, 4.2], [-3.4, 1.55, -0.6], 38, -0.01), rate: 0.002 });
 // 8 the pig rooting: spuds fly
-cam(8, { A: C([7.5, 1.3, 6.2], [2.8, 0.9, -1.6], 44, 0.012), B: C([6.8, 1.2, 5.2], [2.8, 0.9, -1.8], 42, -0.01), g0: 30, gd: 36, rate: 0.0016 });
+cam(8, { A: C([6.4, 1.3, 3.8], [2.2, 0.9, -1.4], 46, 0.012), B: C([5.4, 1.2, 3.2], [2.4, 0.9, -1.6], 44, -0.01), g0: 30, gd: 36, rate: 0.0016 });
 // 9 aim, BANG, tumble
-cam(9, { A: C([-0.2, 1.5, 5.6], [-0.4, 1.4, -1.0], 48, 0.012), rate: 0.0016, punch: [[EV.BANG3 - 1, 0.012, 10]] });
+cam(9, { A: C([0.5, 1.5, 4.4], [0.1, 1.35, -1.0], 48, 0.012), rate: 0.0016, punch: [[EV.BANG3 - 1, 0.012, 10]] });
 // 10 the trading post
-cam(10, { A: C([57.6, 2.0, 15.5], [60.5, 2.6, -2], 50, 0.012), rate: 0.0018 });
+cam(10, { A: C([58.0, 2.4, 19.5], [60.5, 2.6, -2], 50, 0.012), rate: 0.0018 });
 // 11 Griffin with the ribbon
 cam(11, { A: C([60.6, 1.7, 9.6], [60.5, 1.55, 3.4], 38, -0.01), rate: 0.0022 });
 // 12 the pig hole + the steam
-cam(12, { A: C([62.4, 1.2, 11.4], [62.4, 1.4, 5.4], 42, 0.012), B: C([61.2, 1.5, 10.2], [60.8, 1.6, 4.4], 40, -0.01), g0: 6, gd: 24, rate: 0.0018 });
+cam(12, { A: C([63.6, 1.2, 16.6], [63.0, 1.5, 9], 42, 0.012), B: C([63.0, 1.4, 15.6], [62.7, 1.7, 8], 40, -0.01), g0: 6, gd: 24, rate: 0.0018 });
 // 13 the blankets and furs
 cam(13, { A: C([66, 1.7, 9.4], [66.5, 1.1, 0.4], 42, 0.012), rate: 0.002 });
 // 14 the stamp
@@ -281,11 +281,11 @@ cam(16, { A: C([2.4, 1.5, 9.6], [4.4, 1.6, 3.0], 42, -0.01), rate: 0.0022 });
 cam(17, { A: C([1.0, 2.2, 12.5], [-5, 4.2, -30], 56, 0.012), B: C([2.4, 2.4, 11.5], [-3, 4.4, -30], 54, -0.01), g0: 0, gd: 41, rate: 0.0012 });
 // 18 the deck of the nearest warship: from the bow end, looking back along the ranks to the stern cabin and the Union Jack
 cam(18, { A: C([0, 0, 0], [0, 0, 1], 56, 0.012), rate: 0, fn: (f) => {
-  const a = deckPt(0, f, 4.2, DECK_Y2 + 2.45, 0.35), b = deckPt(0, f, -5.2, DECK_Y2 + 1.7, 0);
+  const a = deckPt(0, f, 3.6, DECK_Y2 + 2.6, 0.35), b = deckPt(0, f, -5.2, DECK_Y2 + 1.5, 0);
   return C(a, b, 58, 0.012);
 } });
 // 19 the standoff: trenches going up, shovels flying
-cam(19, { A: C([8.5, 3.2, 22], [0.6, 1.4, -4], 54, 0.014), B: C([7.2, 2.9, 20], [0.4, 1.4, -4], 52, -0.01), g0: 6, gd: 46, rate: 0.0012 });
+cam(19, { A: C([6.0, 2.6, 17.5], [0.4, 1.4, -2], 52, 0.014), B: C([4.8, 2.4, 16], [0.2, 1.4, -2], 50, -0.01), g0: 6, gd: 46, rate: 0.0012 });
 // 20 the cannons face each other; the fuse; the stamp-out; the relief
 cam(20, { A: C([5.6, 2.0, 17], [-2.5, 1.5, 4], 46, 0.012), B: C([-1.8, 2.4, 20], [0.4, 1.6, -3], 52, -0.01), g0: 24, gd: 18, rate: 0.0016 });
 // 21 the funeral
@@ -303,7 +303,7 @@ cam(29, { A: C([5.4, 1.5, 7.2], [0.4, 1.3, 0.2], 46, 0.012), rate: 0.0016 });
 // 30 the slow pan from the American camp to the British camp, the garden in the middle of the path
 cam(30, { A: C([-6.5, 2.6, 24], [-2, 1.7, 8], 54, 0.01), B: C([5.5, 2.6, -14], [0, 1.9, -28], 56, -0.012), g0: 0, gd: 53, rate: 0 });
 // 31 the Kaiser studies the map
-cam(31, { A: C([1.4, 3.5, 2.0], [0.1, 1.55, -3.9], 46, 0.012), rate: 0.0014 });
+cam(31, { A: C([1.0, 3.0, 0.4], [0.15, 1.65, -4.2], 42, 0.012), rate: 0.0014 });
 // 32 the stamp
 cam(32, { A: C([0.9, 2.9, -0.2], [0.45, 1.25, -3.8], 40, -0.01), rate: 0.0016, punch: [[EV.STAMP9 - 1, 0.01, 10]] });
 // 33 the calendar leaf
@@ -319,7 +319,7 @@ cam(37, { A: C([2.4, 1.1, 8.6], [-0.6, 1.5, 2.6], 52, 0.012), rate: 0.0014 });
 // 38 the war cloud
 cam(38, { A: C([0, 3.0, 14], [0, 4.6, -4], 54, 0.0), rate: 0.002 });
 // 39 the monument at golden hour
-cam(39, { A: C([-22, 1.7, 9], [-33.5, 3.0, -0.4], 46, 0.012), B: C([-24, 1.6, 7.5], [-33.4, 3.0, 0], 46, -0.01), g0: 0, gd: 54, rate: 0.0012 });
+cam(39, { A: C([-19.5, 3.0, 3.8], [-33.5, 3.9, 0.2], 48, 0.012), B: C([-21.5, 3.0, 2.0], [-33.6, 4.1, 0.1], 46, -0.01), g0: 0, gd: 54, rate: 0.0012 });
 // 40 the pig sits beside the statue and winks; push-in to the end
 cam(40, { A: C([-26.5, 1.0, 5.2], [-32.4, 1.1, 0.4], 42, -0.01), rate: 0.0016 });
 

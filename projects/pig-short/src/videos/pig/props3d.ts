@@ -230,7 +230,7 @@ export const hullHalf = (x: number) => {
 export const DECK_Y = 2.8;
 /** the 1850s wooden warship (bow +x, waterline y = 0, deck at DECK_Y = 2.8): returns the group with its flags for waving */
 export const warship = (parent: THREE.Object3D, o: { flagJack?: boolean; sails?: boolean; funnel?: boolean } = {}) => {
-  const root = new THREE.Group(), b = new Batch(), cloths: Cloth[] = [];
+  const root = new THREE.Group(), b = new Batch(), fb = new Batch(), cloths: Cloth[] = [];
   const half = HULL.map(([x, z]) => [x, z] as [number, number]);
   const pts: [number, number][] = [...half, ...half.slice().reverse().map(([x, z]) => [x, -z] as [number, number])];
   const hullG = slab(pts, -1.0, 3.9, 0.12);
@@ -281,9 +281,9 @@ export const warship = (parent: THREE.Object3D, o: { flagJack?: boolean; sails?:
   b.add(rod(V(-0.8, DECK_Y + 14.0, 0), V(-7.2, DECK_Y + 2.0, 0), 0.025, 0.025, 3), col("#3a2c24"));
   // funnel, stern cabin, wheel house
   if (o.funnel !== false) {
-    b.add(cached("funnel", () => new THREE.CylinderGeometry(0.62, 0.78, 3.4, 14)), col("#23222c"), M4(1.3, DECK_Y + 1.7, 0));
-    b.add(cached("funnelBand", () => new THREE.CylinderGeometry(0.66, 0.66, 0.4, 14)), col("#c8323a"), M4(1.3, DECK_Y + 3.0, 0));
-    b.add(cached("funnelTop", () => new THREE.CylinderGeometry(0.7, 0.62, 0.18, 14)), col("#23222c"), M4(1.3, DECK_Y + 3.45, 0));
+    fb.add(cached("funnel", () => new THREE.CylinderGeometry(0.62, 0.78, 3.4, 14)), col("#23222c"), M4(1.3, DECK_Y + 1.7, 0));
+    fb.add(cached("funnelBand", () => new THREE.CylinderGeometry(0.66, 0.66, 0.4, 14)), col("#c8323a"), M4(1.3, DECK_Y + 3.0, 0));
+    fb.add(cached("funnelTop", () => new THREE.CylinderGeometry(0.7, 0.62, 0.18, 14)), col("#23222c"), M4(1.3, DECK_Y + 3.45, 0));
   }
   rb(b, col("#ecdcb8"), -7.2, -4.9, DECK_Y, DECK_Y + 1.6, -1.5, 1.5, 0.08);
   rb(b, col("#6a3a28"), -7.3, -4.8, DECK_Y + 1.55, DECK_Y + 1.78, -1.6, 1.6, 0.05);
@@ -291,11 +291,12 @@ export const warship = (parent: THREE.Object3D, o: { flagJack?: boolean; sails?:
   // stern flag staff + Union Jack, masthead jack
   b.add(rod(V(-7.1, DECK_Y + 1.7, 0), V(-7.1, DECK_Y + 5.2, 0), 0.07, 0.05, 5), col("#e8e0cc"));
   b.build(root, true);
+  const funG = new THREE.Group(); fb.build(funG, true); root.add(funG);
   const stern = new Cloth("jack", 2.6, 1.3); stern.mesh.position.set(-7.1, DECK_Y + 4.55, 0); root.add(stern.mesh); cloths.push(stern);
   const top = new Cloth("jack", 2.0, 1.0); top.mesh.position.set(-0.8, DECK_Y + 13.3, 0); root.add(top.mesh); cloths.push(top);
   if (o.flagJack) { const j = new Cloth("jack", 1.4, 0.7); j.mesh.position.set(11.3, DECK_Y + 2.3, 0); root.add(j.mesh); cloths.push(j); }
   parent.add(root);
-  return { root, cloths };
+  return { root, cloths, funG };
 };
 /** a rowboat (bow +x): planked hull, inner floor, three thwarts, two oars on pivots (returned for rowing animation) */
 export const rowboat = (parent: THREE.Object3D, c = "#8a5a34") => {

@@ -59,7 +59,7 @@ export const buildBay = (): SetRig => {
   const flagUS = new Cloth("us", 2.5, 1.5); flagUS.mesh.position.set(SPOT.FLAG_US[0], camp(SPOT.FLAG_US[0], SPOT.FLAG_US[2]) + 6.3, SPOT.FLAG_US[2]); group.add(flagUS.mesh);
   const can = cannon(group, 1.5); can.root.position.set(SPOT.CANNON_US[0], camp(SPOT.CANNON_US[0], SPOT.CANNON_US[2]), SPOT.CANNON_US[2]);
   const ships = [0, 1, 2].map(() => warship(group, { flagJack: true }));
-  const bowGuns = ships.map((s) => { const c = cannon(s.root, 1.3); c.root.position.set(5.0, DECK_Y, 0); return c; });
+  const bowGuns = ships.map((s) => { const c = cannon(s.root, 1.3); c.root.position.set(6.4, DECK_Y, 0); return c; });
   const boats = [0, 1, 2, 3].map((k) => rowboat(group, k === 3 ? "#8a5a34" : "#7a4e2c"));
   // Pickett's flag, planted at PLANT5; the two finale flags
   const planted = new THREE.Group(), pb = new Batch(); pole(pb, 0, 0, 0, 3.3); pb.build(planted, false);
@@ -87,6 +87,7 @@ export const buildBay = (): SetRig => {
       if (!p.vis) return;
       const bob = 0.05 * Math.sin(t * 1.6 + i * 2), pitch = 0.012 * Math.sin(t * 1.2 + i);
       s.root.position.set(p.x, bob, p.z); s.root.rotation.set(0, p.ry, pitch, "YXZ"); s.root.scale.setScalar(p.s);
+      s.funG.visible = !(id === 18 && i === 0);
       s.cloths.forEach((c, j) => c.update(t, windAmp(f), i + j * 1.3));
     });
     // flags
