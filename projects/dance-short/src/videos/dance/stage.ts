@@ -7,7 +7,7 @@ import { Outfit, Expr, FrontOpts, SKIN, fxNote, fxBoater, fxBurst, fxStars, fxPl
 import { Stage, CamInfo, person, blob, stand, lidAt, q, hh, W_, puff, sparkle, poof, stars, zzz, fxc, item, bigCloud, setLight, findSun, SUNV, SHOTS, EV, clamp01, Place } from "./cast";
 import { V3, SPOT, smooth, glide, lerp, wagonS } from "./story";
 import { calSunDraw, scrollDraw, chartDraw, drumXDraw, signDraw, histDraw, loafDraw, wagonDraw, bootDraw } from "./props";
-import { roadAt } from "./town";
+import { roadAt, hillH } from "./town";
 import { EASEL } from "./rooms";
 import { horseDraw } from "./toon";
 
@@ -108,7 +108,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 1: { // HOOK: hundreds dancing in the square; the chief on the podium wipes his brow @119, hands the purse @134, the band strikes up @149
       const fast = F >= EV.BAND1;
       const ff = fast ? EV.BAND1 * 1 + (F - EV.BAND1) * 2 : F;
-      crowd(out, cam, ff, t, 800, -24, 24, -12, 28, { avoid: POD_BOX, maxD: 70, seed: 0, wild: fast, minD: F >= 84 ? 9.5 : 6 });
+      crowd(out, cam, ff, t, 800, -24, 24, -12, 28, { avoid: POD_BOX, maxD: 70, seed: 0, wild: fast, minD: F >= 84 ? 9.5 : 11 });
       const pp = SPOT.PODIUM, py = pp[1];
       // the chief
       const wipe = F >= EV.WIPE1 - 2 && F < EV.PURSE1 - 2, give = F >= EV.PURSE1 - 2;
@@ -213,7 +213,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         S(81, CHIEF, "chief", [0, 0, -8.6], { expr: close ? "proud" : beam ? "laugh" : "smile", armR: close ? "point" : beam ? "offer" : "hip", armL: close ? "hip" : beam ? "offer" : "hip", facing: 0, lean: 4, headTilt: 3 * Math.sin(f * 0.2) }, 1.0);
         if (F >= EV.UNROLL5 - 2) {
           const k = q(open, 12), pict = F >= EV.UNROLL5 + 12 ? 1 : 0;
-          if (!close) fxc(out, `scr${k}${pict}`, 900, 620, (p) => scrollDraw(p, { open: k, pict }), [0, 1.3, -7.0], 2.2, 1.52, {});
+          if (!close) fxc(out, `scr${k}${pict}`, 900, 620, (p) => scrollDraw(p, { open: k, pict }), [0, 0.62, -6.6], 1.7, 1.17, {});
           else if (F < EV.PICT5 + 3) fxc(out, "scrFull", 900, 620, (p) => scrollDraw(p, { open: 1, pict: 1 }), [0, 1.15, -5.4], 2.5, 1.72, {});
         }
       }
@@ -269,7 +269,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         mus.forEach(([o, k, pr, fo], j) => S(150 + j, o, k, [sp[0] - 4.4 + j * 1.6, H + 0.05 * Math.abs(Math.sin(f * 0.9 + j)), sp[2] + 0.2], { expr: "yell", facing: j % 2 ? -1 : 1, prop: pr as FrontOpts["prop"], ...fo, lean: 6 * Math.sin(f * 0.9 + j) }, 1.0));
         for (let k = 0; k < 4; k++) { const pph = (f / 4 + k * 0.3) % 1; stand(out, cam, 160 + k, PRO(k), "pro" + k, [sp[0] - 3 + k * 2, H + 0.25 * Math.abs(Math.sin(f * 0.6 + k)), sp[2] + 1.4], { mode: "stroll", phase: q(pph, 6), lift: 54, expr: "laugh", facing: (Math.floor(f / 3) + k) % 2 ? 1 : -1, armR: "up", armL: "up", lean: 4 }, t, 1.0); }
         if (F >= EV.FAST7) for (let k = 0; k < 14; k++) note(out, [sp[0] - 4 + hh(k, 1) * 8, H + 1.8, sp[2] + 0.5], F, EV.FAST7 + (k % 7) * 4 + Math.floor((F - EV.FAST7) / 30) * 30, k + 9, 1.1);
-        if (chaos) for (let k = 0; k < 16; k++) { const u = ((f - EV.CHAOS7 + k * 6) % 40) / 40, ox = -14 + 28 * hh(k, 3), oz = 2 + 14 * hh(k, 4); item(out, "hat" + k % 4, (p) => fxBoater(p, ["#c0352e", "#2f6ab5", "#e8b030", "#3a8a4e"][k % 4]), [ox + 3 * u, 1.8 + 5.5 * u * (1 - u) * 2.2, oz], 0.8, 6 * u * (k % 2 ? 1 : -1), 400); }
+        if (chaos) for (let k = 0; k < 16; k++) { const u = ((f - EV.CHAOS7 + k * 6) % 40) / 40, ox = -14 + 28 * hh(k, 3), oz = -8 + 8 * hh(k, 4); item(out, "hat" + k % 4, (p) => fxBoater(p, ["#c0352e", "#2f6ab5", "#e8b030", "#3a8a4e"][k % 4]), [ox + 3 * u, 1.8 + 5.5 * u * (1 - u) * 2.2, oz], 0.8, 6 * u * (k % 2 ? 1 : -1), 400); }
       } else {
         // close-ups: dancers wobble, eyes swirl, sweat flies, they flop onto benches and the ground with stars circling
         const flopT = (k: number) => [1015, 1024, 1034, 1048, 1062, 1075][k];
@@ -357,10 +357,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         puff(out, [w[0] - dir.x * 3.4, w[1] + 0.3, w[2] - dir.z * 3.4], (F % 18) / 18, 1.2, 1.0, 3, "#e8c890");
         puff(out, [w[0] - dir.x * 4.6, w[1] + 0.3, w[2] - dir.z * 4.6], ((F + 9) % 18) / 18, 1.4, 1.0, 1, "#e8c890");
       } else {
-        const cx = 7, cz = -50.4, cy = roadAt(0.84)[1];
+        const cx = 7, cz = -50.4, cy = hillH(7, -50.4) + 0.15;
         for (let k = 0; k < 5; k++) {
           const x = cx - 2.4 + k * 1.2, still = F >= EV.PRAY9;
-          sit(out, cam, 210 + k, folk(k * 3 + 4), "wg" + k, [x, cy - 0.15 + 0.0, cz + 0.3 * (k % 2)], { expr: still ? "relief" : "dazed", facing: 1, armR: still ? "hold" : "up", armL: still ? "hold" : undefined, headTilt: -6, lean: 4 }, t, 0.95);
+          sit(out, cam, 210 + k, folk(k * 3 + 4), "wg" + k, [x, hillH(x, cz) - 0.05, cz + 0.3 * (k % 2)], { expr: still ? "relief" : "dazed", facing: 1, armR: still ? "hold" : "up", armL: still ? "hold" : undefined, headTilt: -6, lean: 4 }, t, 0.95);
         }
         const tap = Math.sin(f * 0.9) > 0 ? 0.35 : 0;
         item(out, "boot" + q(tap, 4), bootDraw, [cx - 3.5, cy + 0.2, cz + 1.7], 0.7, -tap, 300);
@@ -371,7 +371,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 10: { // the library: a historian, his big book and pointer, four pictograms
       const hx = -1.35, hz = -6.0, n = F >= EV.NOD10 - 2;
       const point = F >= EV.CROWD10 - 3 && F < EV.NOD10 - 2;
-      S(220, HISTORIAN, "hist", [hx, 0, hz], { expr: n ? "stern" : point ? "speak" : "neutral", armR: point ? "point" : "hold", prop: point ? "pointer" : "book", facing: 1, headTilt: n ? 6 * Math.sin((f - EV.NOD10) / 3) : 2 * Math.sin(f * 0.1), lean: 3, look: 0.5, gaze: n ? 0.5 : 0 }, 1.0);
+      S(220, HISTORIAN, "hist", [hx - 0.1, 0, hz + 0.3], { expr: n ? "stern" : point ? "speak" : "neutral", armR: point ? "point" : "hold", prop: point ? "pointer" : "book", facing: 1, headTilt: n ? 6 * Math.sin((f - EV.NOD10) / 3) : 2 * Math.sin(f * 0.1), lean: 3, look: 0.5, gaze: n ? 0.5 : 0 }, 1.25);
       const kinds: [number, number][] = [[0, EV.CROWD10], [1, EV.BOWL10], [2, EV.SICK10], [3, EV.STRESS10]];
       let cur = -1; for (const [kd, f0] of kinds) if (F >= f0 - 3) cur = kd;
       if (cur >= 0) {
@@ -385,12 +385,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (!mini) {
         // lone figure
         const tapT = F >= EV.LONE11 - 2, tap = tapT ? Math.abs(Math.sin(f * 0.5)) * 0.04 : 0;
-        const pl = person(cam, W_(230, folk(7), "lone"), 14, tap, 6, { side: false, mirror: false }, { mode: "stand", expr: tapT ? "smile_closed" : "neutral", facing: 1, lean: tapT ? 3 + 2 * Math.sin(f * 0.5) : 0, armR: tapT ? "wave" : undefined, wave: q(0.5 + 0.5 * Math.sin(f * 0.5), 6), look: 0.4 }, {}, 1.0) as Place;
-        pl.roll = tapT ? 0.04 * Math.sin(f * 0.5) : 0; out.places.push(pl); blob(out, 14, 0, 6, 1.0);
+        const pl = person(cam, W_(230, folk(7), "lone"), 13.2, tap, -1, { side: false, mirror: false }, { mode: "stand", expr: tapT ? "smile_closed" : "neutral", facing: 1, lean: tapT ? 3 + 2 * Math.sin(f * 0.5) : 0, armR: tapT ? "wave" : undefined, wave: q(0.5 + 0.5 * Math.sin(f * 0.5), 6), look: 0.4 }, {}, 1.0) as Place;
+        pl.roll = tapT ? 0.04 * Math.sin(f * 0.5) : 0; out.places.push(pl); blob(out, 13.2, 0, -1, 1.0);
         // tiny silhouette crowd begins to sway
         const sway = F >= EV.SWAY11 - 3;
         if (F >= EV.LONE11) for (let k = 0; k < 14; k++) {
-          const x = 12 + 8 * hh(k + 60, 1), z = -8 + 8 * hh(k + 60, 2), ph = (f / 24 + k * 0.17) % 1;
+          const x = 11 + 11 * hh(k + 60, 1), z = -14 + 8 * hh(k + 60, 2), ph = (f / 24 + k * 0.17) % 1;
           const pl2 = person(cam, W_(100 + k, dark(k * 3), "sil" + k % 6), x, 0, z, { side: false, mirror: false }, { mode: "stand", expr: "neutral", facing: k % 2 ? 1 : -1, lean: sway ? 8 * Math.sin(ph * 6.28) : 0, armR: sway && k % 2 ? "up" : undefined }, {}, 1.0) as Place;
           pl2.roll = sway ? 0.09 * Math.sin(ph * 6.28 + k) : 0; pl2.mirror = k % 3 === 0; out.places.push(pl2);
         }

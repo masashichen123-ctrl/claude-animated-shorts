@@ -214,8 +214,10 @@ export const buildSquare = (): SetRig => {
   for (let i = 0; i < 4; i++) { const wx = g0 + 2.2 + i * 4.2; rb(b, col("#f3e8cc"), wx - 0.7, wx + 0.7, 7.1, 9.3, gz + 0.52, gz + 0.62, 0.02); rb(b, GLASSM(), wx - 0.6, wx + 0.6, 7.2, 9.2, gz + 0.62, gz + 0.68, 0.01); }
   b.add(plate([[-8.6, 0], [8.6, 0], [0, 5.2]], 11, 0.06), roofM("#a8452c"), M4(gx, gh, gz - 5));
   rb(b, plasterM("#cdb68a"), gx - 3.1, gx + 3.1, 0, 6.9, gz - 0.1, gz + 0.9, 0.1);                           // doorway surround
-  b.add(gothicFlat(2.8, 4.6), col("#3a2a2a"), M4(gx, 0, gz + 0.88));
-  b.add(gothicFlat(2.6, 4.5), glow("#ffd58a", 1.25), M4(gx, 0, gz + 0.9));                                   // the lit hall behind the doors
+  b.add(gothicFlat(2.8, 4.6), col("#3a2a2a"), M4(gx, 0, gz + 0.92));
+  b.add(gothicFlat(2.6, 4.5), glow("#ffd58a", 1.25), M4(gx, 0, gz + 0.95));
+  for (const px2 of [-1.5, 0, 1.5]) rb(b, col("#6a3a22"), gx + px2 - 0.12, gx + px2 + 0.12, 0, 4.2, gz + 0.96, gz + 1.04, 0.02);
+  rb(b, col("#6a3a22"), gx - 2.5, gx + 2.5, 3.0, 3.2, gz + 0.96, gz + 1.04, 0.02);                                   // the lit hall behind the doors
   for (let k = 0; k < 4; k++) rb(b, plasterM("#cdb68a"), gx - 4.6 - k * 0.2, gx + 4.6 + k * 0.2, k * 0.22, k * 0.22 + 0.22, gz + 0.9 + (3 - k) * 0.5, gz + 1.0 + (4 - k) * 0.5, 0.03); // steps
   for (const sx of [-1, 1]) { rb(b, col("#c0352e"), gx + sx * 5.0 - 0.6, gx + sx * 5.0 + 0.6, 2.2, 5.2, gz + 0.9, gz + 0.96, 0.02); b.add(cached("crest", () => new THREE.CircleGeometry(0.34, 10)), col("#f2c23a"), M4(gx + sx * 5.0, 3.9, gz + 0.98)); }
   // the podium (council platform) with steps, red cloth and a banner pole
@@ -240,7 +242,8 @@ export const buildSquare = (): SetRig => {
   const mb = new Batch(), [mx, , mz] = SPOT.MINI;
   rb(mb, woodM("#b07a46"), mx - 2.6, mx + 2.6, 0, 0.5, mz - 1.3, mz + 1.3, 0.04, 1.2);
   for (let k = 0; k < 2; k++) rb(mb, woodM("#b07a46"), mx - 0.7, mx + 0.7, 0.25 * k, 0.25 * k + 0.25, mz + 1.3 + (1 - k) * 0.4, mz + 1.7 + (1 - k) * 0.4, 0.02, 1.2);
-  rb(mb, woodM("#c08a50"), mx - 2.6, mx + 2.6, 0.5, 3.2, mz - 1.3, mz - 1.15, 0.03, 1.2);
+  rb(mb, col("#2f78b8"), mx - 2.6, mx + 2.6, 0.5, 3.2, mz - 1.3, mz - 1.15, 0.03);
+  for (let k = 0; k < 3; k++) rb(mb, col("#f2c23a"), mx - 2.0 + k * 1.7, mx - 1.6 + k * 1.7, 0.7, 2.1, mz - 1.14, mz - 1.1, 0.02);
   rb(mb, col("#c0352e"), mx - 2.4, mx + 2.4, 2.3, 3.0, mz - 1.15, mz - 1.08, 0.02);
   for (const sx of [-2.6, 2.6]) rb(mb, woodM("#6a4226"), mx + sx - 0.1, mx + sx + 0.1, 0, 3.6, mz - 1.4, mz - 1.2, 0.03);
   bunting(mb, [mx - 2.6, 3.5, mz - 1.3], [mx + 2.6, 3.5, mz - 1.3], 0.5, 81, 9); bunting(mb, [mx - 2.6, 3.5, mz - 1.3], [mx - 2.6, 1.0, mz + 1.3], 0.3, 82, 5); bunting(mb, [mx + 2.6, 3.5, mz - 1.3], [mx + 2.6, 1.0, mz + 1.3], 0.3, 83, 5);
@@ -252,14 +255,14 @@ export const buildSquare = (): SetRig => {
     for (const yy of [0.8, 2.0, 3.2]) rb(doorB[i], col("#2a2a30"), sx < 0 ? 0.1 : -2.5, sx < 0 ? 2.5 : -0.1, yy, yy + 0.18, 0.06, 0.12, 0.02);
     doorB[i].add(cached("dk", () => new THREE.SphereGeometry(0.12, 8, 6)), shiny("#e0b040", 60), M4(sx < 0 ? 2.2 : -2.2, 1.9, 0.14));
   }
-  const doors = [0, 1].map((i) => { const g = new THREE.Group(); doorB[i].build(g, true); g.position.set(gx + (i === 0 ? -2.6 : 2.6), 0, gz + 0.92); rig.group.add(g); return g; });
+  const doors = [0, 1].map((i) => { const g = new THREE.Group(); doorB[i].build(g, true); g.position.set(gx + (i === 0 ? -2.6 : 2.6), 0, gz + 1.0); rig.group.add(g); return g; });
   // the stage (built / torn down by tick) + bunting
   const sp = stageParts(), sg = { frame: new THREE.Group(), deck: new THREE.Group(), back: new THREE.Group(), flags: new THREE.Group() };
   (Object.keys(sg) as (keyof typeof sg)[]).forEach((k) => { sp[k].build(sg[k], true); rig.group.add(sg[k]); });
   rig.tick = (t, id) => {
     const f = Math.round(t * 30);
     // doors (shot 6): closed until 809, swing open over 18 f with a boom
-    const u = id === 6 ? glide((f - EV.DOORS6) / 18) : id === 8 || id === 7 || id === 11 ? 1 : 0, ang = u * 1.75;
+    const u = id === 6 ? glide((f - EV.DOORS6) / 18) : id === 8 || id === 7 || id === 11 ? 1 : 0, ang = u * 1.35;
     doors[0].rotation.y = ang; doors[1].rotation.y = -ang;
     let fr = false, dk = false, bk = false, fl = false;
     if (id === 6) { fr = f >= EV.CUT6; dk = f >= EV.CUT6 + 4; bk = f >= EV.CUT6 + 7; fl = f >= EV.BUNT6; }
@@ -335,7 +338,7 @@ export const buildCountry = (): SetRig => {
   rb(C, wall, -3.0, 3.0, 0, 4.4, -4.5, 3.5, 0.08, 2); C.add(plate([[-3.5, 0], [3.5, 0], [0, 3.0]], 8.6, 0.06), roofM("#b8502e"), M4(0, 4.4, -0.5));
   rb(C, wall, -1.1, 1.1, 4.4, 9.0, -4.4, -2.2, 0.06, 2); C.add(cached("bellroof", () => new THREE.ConeGeometry(1.7, 2.6, 4).rotateY(Math.PI / 4)), roofM("#b8502e"), M4(0, 10.3, -3.3));
   C.add(gothicFlat(0.5, 1.2), col("#1c2740"), M4(0, 5.6, -2.18)); C.add(gothicFlat(0.5, 1.2), col("#1c2740"), M4(0, 5.6, -2.18));
-  C.add(gothicFlat(0.95, 2.2), col("#4a2a1c"), M4(0, 0, 3.52)); C.add(cached("rnd", () => new THREE.CircleGeometry(0.55, 14)), glow("#ffd890", 1.1), M4(0, 3.3, 3.52));
+  C.add(gothicFlat(0.95, 2.2), glow("#ffb85a", 1.1), M4(0, 0, 3.52)); 
   for (const sx of [-1.8, 1.8]) C.add(gothicFlat(0.35, 1.4), glow("#ffd890", 1.05), M4(sx, 1.4, 3.52));
   rb(C, woodM("#8a5a34"), -0.1, 0.1, 11.6, 13.0, -3.4, -3.2, 0.02); rb(C, woodM("#8a5a34"), -0.5, 0.5, 12.2, 12.4, -3.4, -3.2, 0.02);
   // fence and stones, trees, haystacks, a far village on a blue-hazed ridge
