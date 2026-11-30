@@ -75,7 +75,7 @@ WINK = 1610
 # 39.75-39.96 42.14-42.71 44.14-44.35 45.53-45.86 47.48-47.79 50.25-50.87 52.80-53.12 54.03-55.0
 GAVEL_CRACK = 4.31         # the gavel's bright 'tok' in the gap after 'act.' (frame 118 = 3.93: a dark thump sits on the frame)
 FLASH_T = fr(FLASH)        # 4.367 inside the 4.29-4.93 gap, on frame
-PEG_FISH = 9.00            # the tiny peg 'snap' on the fish in the gap after 'it.'
+PEG_FISH = 9.29            # the tiny peg 'snap' on the fish in the gap after 'it.'
 THERMO_TING = 10.43        # the thermometer's glass 'ting' in the gap after 'wave,' (the dark 'pop' sits on 299)
 CAULDRON_BLORP = 11.90     # the ladle's big blorp in the gap after 'cook.'
 SNIFF_T = 16.14            # the MP's sniff + run-off in the gap after 'in.' (frame 473 = 15.77)
@@ -84,7 +84,7 @@ HAT_LAND = 21.06           # the hat landing + boing in the gap after 'much.'
 CLINK_T = 23.95            # the lantern clink in the gap after 'pool,' (frame 706 = 23.53)
 GASP_T = 26.08             # the MPs' gasp in the gap after 'horrors.'
 FLIP_T = 26.14             # the calendar page flips begin in the gap before 'five'
-TUT_T = 30.16              # the doctor's tut in the gap after 'Londoners.'
+TUT_T = 30.22              # the doctor's tut in the gap after 'Londoners.'
 FLAP_T = 31.26             # the newspaper flap in the gap after 'rushed,'
 STAMPEDE_TAIL = 32.69      # the hats flapping + boots tail in the gap after 'Parliament.'
 RIFFLE_T = 32.72           # the calendar riffle runs through the gap before 'Within weeks' (frame 994 = 33.13)

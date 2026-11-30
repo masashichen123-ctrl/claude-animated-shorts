@@ -205,6 +205,14 @@ const rrect = (x0: number, y0: number, x1: number, y1: number, r: number, n = 8)
   return pts;
 };
 
+/** a wooden clothes peg pinching the nose: two jaws with a coil spring, pointing down-forward */
+const pegOnNose = (p: Pen, x: number, y: number, u: number, f: number) => {
+  const w = 5.2 * u, l = 17 * u;
+  p.poly([[x - w, y - l * 0.55], [x + w, y - l * 0.55], [x + w * 0.75, y + l * 0.5], [x - w * 0.75, y + l * 0.5]], "#d6a05a", 2.6 * u);
+  p.stroke([[x, y - l * 0.1], [x, y + l * 0.5]], 1.6 * u, INK);
+  p.ell(x, y - l * 0.22, w * 0.8, w * 0.8, "#9aa0a8", 2.2 * u);
+  p.dot(x + f * 0.4 * u, y - l * 0.22, 1.2 * u, INK);
+};
 /** tapered stroke, thick end at a: brows, moustache halves */
 const taper = (p: Pen, a: P2, b: P2, wa: number, wb: number, col = INK) => {
   const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
@@ -719,6 +727,8 @@ export type FrontOpts = {
   armR?: ArmSpec; armL?: ArmSpec; lean?: number; sweat?: number; shrug?: number;
   /** hat lifted off the head (head units) / knocked askew (rad) */
   hatLift?: number; hatTilt?: number;
+  /** a wooden clothes peg clipped on the nose (the Great Stink) */
+  peg?: boolean;
 };
 
 const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
@@ -1258,6 +1268,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   HAT.lift = opts.hatLift ?? 0; HAT.tilt = opts.hatTilt ?? 0;
   drawHead(p, o, hd, light, thick, seed, false, () => {
     faceFront(p, hd.cx, hd.wy, W, expr, f, look, lid, brim, skin, o.moustache, o.build === "stout", opts.gaze ?? 0, !!o.glasses, !!o.soot);
+    if (opts.peg) pegOnNose(p, hd.cx + f * 7 * u, hd.wy + 6 * u, u, f);
     if (sweat !== undefined && sweat > 0 && sweat < 1) {
       // teardrop at the back temple, sliding 30 u down, fading out at the end
       const [dx, dy] = hu(hd, -0.78, -0.62 + 0.3 * sweat), al = Math.min(1, (1 - sweat) * 4);

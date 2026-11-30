@@ -1,4 +1,4 @@
-// "Chicago Lifts a Hotel" (the raising of the Tremont House, 1861): 59 s vertical short in the flat-characters-in-a-3D-toon-world style,
+// "The Great Stink" (London, summer 1858): 55 s vertical short in the flat-characters-in-a-3D-toon-world style,
 // on the marathon / whale / emu / bat shorts' look stack (owner: post, with ink.ts / lensblur.ts / grade.ts).
 // One three.js world (world.ts) posed per frame from the story timeline (story.ts). Post chain:
 //   InkPass (world ink lines, own pass) -> lens blur pre + main (thin-lens DOF per shot from dofAt) ->
@@ -61,7 +61,7 @@ const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
 /** waits for loadKit() (procedural world: resolves at once; kept so async assets can be added without touching the comp) */
 const useKit = () => {
   const [kit, setKit] = useState<boolean | null>(null);
-  const [handle] = useState(() => delayRender("chicago kit"));
+  const [handle] = useState(() => delayRender("stink kit"));
   useEffect(() => { loadKit().then((k) => { setKit(k); continueRender(handle); }); }, [handle]);
   return kit;
 };
@@ -140,12 +140,7 @@ const ShotView: React.FC<{ id: number; kit: boolean; alpha: number }> = ({ id, k
 
 /** The white flash IS the hook's transition: from the frame after the flash peak, show only the next shot (a cut
  *  under the white). Dissolves elsewhere are untouched. */
-const layersFlash = (f: number) => {
-  const L = layersAt(f);
-  const nxt = SHOTS.find((s) => s.a > FLASH_AT);
-  if (!nxt || f <= FLASH_AT || f >= nxt.a + 3) return L;
-  return [{ id: nxt.id, alpha: 1 }];
-};
+const layersFlash = (f: number) => layersAt(f); // segment 3 starts on the flash frame itself: the white hides the cut
 
 export const StinkShort: React.FC = () => {
   const f = useCurrentFrame();

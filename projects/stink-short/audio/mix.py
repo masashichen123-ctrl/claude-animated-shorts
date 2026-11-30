@@ -1,9 +1,9 @@
-# Final mix of "Chicago Lifts a Hotel": voice (gain only) + original score (ducked under speech, per-section level
+# Final mix of "The Great Stink": voice (gain only) + original score (ducked under speech, per-section level
 # automation relative to the voice) + synthesized SFX stem (lightly ducked under speech). Keying = words.json spans,
 # widened by the voice's own measured activity (analysis only: the voice itself is never processed beyond gain).
 # Master gain to -14 LUFS integrated; own 4x-oversampled look-ahead limiter for <= -1 dBTP;
-# exactly 56.000 s = 2,688,000 samples / 48 kHz / stereo / 24-bit.
-# Writes public/chicago/mix.wav + voice/mix_final.wav (same file), audio/out/stem_*.wav, audio/cues.md.
+# exactly 55.000 s = 2,640,000 samples / 48 kHz / stereo / 24-bit.
+# Writes public/stink/mix.wav + voice/mix_final.wav (same file), audio/out/stem_*.wav, audio/cues.md.
 # One command:  python3 audio/mix.py      (music cached in audio/out/_cache/; --fresh re-renders everything)
 import os
 import sys
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "out")
 CACHE = os.path.join(OUT, "_cache")
-N = ns(T.DUR)                    # 2,832,000 samples = 59.000 s
+N = ns(T.DUR)                    # 2,640,000 samples = 55.000 s
 TARGET_LUFS = -14.0
 CEIL_DBTP = -1.3                 # limiter ceiling (spec: true peak <= -1.0 dBTP)
 DUCK_DB = -3.0                   # gentle music dip while the voice speaks (slow attack / release, no pumping)
@@ -30,10 +30,10 @@ GAP_BLOOM_DB = 4.5               # extra lift in narration gaps >= GAP_MIN s (wi
 GAP_MIN = 0.55
 
 # per-section offsets (dB) on top of MUSIC_UNDER
-SEC_OFFSET = {"window": -2.5, "board": -1.0}      # the lullaby section is quiet, so its computed gain also lifts the soured-piano tail under "so he lay"
+SEC_OFFSET = {"ward": -2.0, "clean": -1.0}      # the ward lullaby is gentle
 # rides on the music only (start, end, dB)
-RIDES = [(48.65, 49.05, -6.0), (24.6, 25.0, -3.0)]
-SFX_RIDES = [(14.2, 14.65, -7.0), (46.9, 47.3, -14.0), (48.65, 49.05, -8.0), (24.6, 25.0, -3.0)]
+RIDES = []
+SFX_RIDES = []
 SFX_RIDE_RAMP = 0.06
 
 
@@ -147,7 +147,7 @@ def section_curve(m_d, v, mask):
         else:
             Lm, Lv = integrated(m_d[:, seg]), integrated(v[:, seg]) if np.any(v[:, seg]) else -99
         g = (Lv + MUSIC_UNDER + SEC_OFFSET.get(name, 0.0) - Lm) if (np.isfinite(Lm) and Lv > -90) else prev
-        if name in ("end",):       # music drops out / holds one quiet chord: keep the previous level
+        if name in ("end",):       # music holds one quiet chord: keep the previous level
             g = prev
         gains[name] = float(np.clip(g, -30, 30))
         prev = gains[name]
@@ -290,7 +290,7 @@ def word_margins(gv, gm, gs):
     return rows
 
 
-KEY_WORDS = ["lifted", "guests", "swamp", "sewage", "cholera", "wild", "sewers", "Tremont", "Pullman", "jackscrews", "signal", "another", "six", "closed", "window", "railway", "beneath", "mud", "hotel", "rose", "inch"]
+KEY_WORDS = ["smell", "Parliament", "Thames", "toilet", "drained", "cook", "curtains", "chemicals", "Disraeli", "Stygian", "reeking", "horrors", "cholera", "15", ",000", "Londoners", "rushed", "bill", "three", "million", "Luckily", "Unluckily", "sewer", "Bazalgette", "engineer", "sewers", "politicians", "act"]
 
 
 # ================================================================ main
@@ -348,7 +348,7 @@ def main():
     # stems carry the master gain AND the limiter's gain curve (+ the end fade), so voice + music + sfx = mix exactly
     endf = fades(np.ones((1, N)), 0.002, 0.03)[0]
     gv, gm, gs = (x_ * dbg(G) * (g3 * endf)[None, :] for x_ in (v, m, s_st))
-    mix_path = os.path.join(ROOT, "public", "chicago", "mix.wav")
+    mix_path = os.path.join(ROOT, "public", "stink", "mix.wav")
     os.makedirs(os.path.dirname(mix_path), exist_ok=True)
     write_wav(mix_path, y)
     shutil.copyfile(mix_path, os.path.join(ROOT, "voice", "mix_final.wav"))
@@ -405,21 +405,21 @@ def write_cues(C, b, st_, rows, eb, spans, v):
     vI = st_["voice_I"]
     L = []
     w = L.append
-    w("# Chicago Lifts a Hotel - soundtrack cue sheet")
+    w("# The Great Stink - soundtrack cue sheet")
     w("")
-    w("All sound is original and synthesized in numpy/scipy: instruments in `instruments.py` (guitar pluck, upright bass, "
-      "brushes, shaker, soft kick, banjo, vibes, celesta, pizzicato from the shared kit) + a soft honky-tonk upright piano added in `music.py`; SFX in "
-      "`sfx_chicago.py` (hook timber groan, swamp, mud, puddle, coughs, gavel, council gasp, shovels, carriages, paper, handshakes, jackscrew clunk, "
-      "marching boots, pea whistle, ratchet clicks + creaks, board ticks + chime, sign flip, lift hum, soup / snore / desk bell, glass tap, steam, coin, rails, train whistle) "
-      "with helpers from `sfx_marathon.py` / `sfx_gen.py` / `sfx_emu.py` / `sfx_bat.py`; placed by `music.py` / `sfx.py` from `timeline.py` "
+    w("All sound is original and synthesized in numpy/scipy: instruments in `instruments.py` (guitar pluck, upright bass, brushes, shaker, soft kick, "
+      "banjo, vibes, glockenspiel, celesta, pizzicato, tuba, bassoon, Rhodes from the shared kit) + a soft honky-tonk upright piano added in `music.py`; SFX in "
+      "`sfx_stink.py` (stink drone, squelch swells, pegs, despatch box, river, flushes, pipes, sun, thermometer, cauldron, ladle, curtains, ferry, squeaks, "
+      "calendar, ward, yawn, newspaper, stampede, stamp, coins, till, map, tunnel, pickaxe, footsteps, beam engine, countryside, teacup) "
+      "with helpers from `sfx_chicago.py` / `sfx_marathon.py` / `sfx_gen.py` / `sfx_emu.py` / `sfx_bat.py` / `sfx_whale.py` / `sfx_pigeon.py` / `sfx_vault.py`; placed by `music.py` / `sfx.py` from `timeline.py` "
       "(frames from SHOTS.md), mixed by `mix.py`.")
     w("Voice = `voice/voice.wav`, gain only (no EQ, no compression, no pitch, no time change). Rebuild everything + verify: "
-      "`bash audio/build.sh` (about 3 min with the whisper checks; mix only: `python3 audio/mix.py --fresh`, about 1 min).")
+      "`bash audio/build.sh` (mix only: `python3 audio/mix.py --fresh`).")
     w("")
     w("## Files")
     w("| file | content |")
     w("|---|---|")
-    w(f"| `public/chicago/mix.wav` = `voice/mix_final.wav` | final mix, 48 kHz, stereo, 24-bit, {st_['samples']:,} samples = {st_['samples'] / SR:.3f} s |")
+    w(f"| `public/stink/mix.wav` = `voice/mix_final.wav` | final mix, 48 kHz, stereo, 24-bit, {st_['samples']:,} samples = {st_['samples'] / SR:.3f} s |")
     w("| `audio/out/stem_voice.wav` / `stem_music.wav` / `stem_sfx.wav` | stems at mix gain, after the master limiter's gain curve: voice + music + sfx = mix.wav |")
     w("| `audio/check.py` | verification: whisper transcription of voice.wav vs the mix (faster-whisper small.en), sample count |")
     w("")
@@ -467,10 +467,11 @@ def write_cues(C, b, st_, rows, eb, spans, v):
     w("Narration gaps (measured on voice.wav), where the louder hits and the music blooms go: " +
       ", ".join(f"{spans[i][1]:.2f}-{spans[i + 1][0]:.2f}" for i in range(len(spans) - 1)) + ".")
     w("")
-    w(f"## Music map (chill score with a ragtime-period wink: laid-back acoustic bed, {music.BPM:.0f} bpm, swung eighths, F major)")
-    w("Soft honky-tonk upright piano (own additive model) comping lazy after-beats and playing a little tune and short answers only inside narration gaps; "
-      "fingerpicked nylon guitar, round upright bass in two (walking for the work shots), brushes + shaker + soft kick, a light banjo plink, celesta / vibes / pizz "
-      "for the soft comedy beats; a rocking 6/8 (bar 1.5 s, rails pulse 0.75 s) for the sleeping car, a warm G6/9 resolve after 'them.' All composed here (no existing melodies).")
+    w(f"## Music map (chill score with a Victorian music-hall wink: laid-back acoustic bed, {music.BPM:.0f} bpm, swung eighths, F major)")
+    w("Soft honky-tonk upright piano (own additive model) comping lazy after-beats and playing little answers only inside narration gaps; "
+      "fingerpicked nylon guitar, round upright bass (walking for the rush and the sewer work), brushes + shaker + soft kick, a light banjo plink, "
+      "a warm Rhodes for the ward, vibes / glockenspiel / pizz for the sparkle, a soft tuba 'bwomp' for the stink and a soft bassoon 'wah' for the sour jokes; "
+      "a major F6/9 resolve with the wink 'ting'. All composed here (no existing melodies).")
     w("")
     w("| time s | frame | music |")
     w("|---|---|---|")
@@ -478,12 +479,14 @@ def write_cues(C, b, st_, rows, eb, spans, v):
         w(f"| {t:.2f} | {t * T.FPS:.0f} | {d} |")
     w("")
     w("## SFX events")
-    w("naive = the event's level vs the voice stem (max momentary, LU); applied = naive - 8 dB + offsets; beds are integrated loudness. "
+    w("naive = the event's level vs the voice stem (max momentary, LU); applied = naive - 4 dB + offsets; beds are integrated loudness. "
       "'mix LUFS' = the event's max momentary at mix gain, before the -3 dB speech duck (compare: voice max momentary "
-      f"{st_['voice_Mmax']:.1f} LUFS, integrated {vI:.1f} LUFS). Frames not pinned in SHOTS.md, chosen here (mostly inside measured gaps): "
-      f"flash {T.FLASH_T}, droplets {T.FROG_RING}, schlorp {T.SCHLORP}, snort {T.SNORT_T}, tut {T.TUT_T}, gavel {T.GAVEL_T}, gasps {T.GASP_T} / {T.GASP2_T}, gravel {T.GRAVEL_T}, bonk stars {T.BONK_STARS}, iron ring {T.RING_T}, whistle {T.WHISTLE_T}, chime {T.CHIME_T}, desk bell {T.DING_T}, wink {T.WINK_T}, train whistle {T.TWHISTLE_T} s "
-      "(each moved off a key word into the measured gap next to its locked frame; the frame stays the visual sync point and a dark or "
-      "above-band part of the sound - or the cut itself, for the cheer @752 - sits on the frame).")
+      f"{st_['voice_Mmax']:.1f} LUFS, integrated {vI:.1f} LUFS). Events moved off their locked frame (bright / sustained part into the measured gap next to the word; "
+      "a dark short part of most of them stays on the frame): "
+      f"gavel crack {T.GAVEL_CRACK} (frame 118 = 3.93), fish peg {T.PEG_FISH}, thermometer ting {T.THERMO_TING} (299 = 9.97), cauldron blorp {T.CAULDRON_BLORP} (348 = 11.60), sniff + run-off {T.SNIFF_T} (473 = 15.77), "
+      f"hat landing {T.HAT_LAND} (612 = 20.40), lantern clink {T.CLINK_T} (706 = 23.53), gasp {T.GASP_T} (761 = 25.37), calendar flip {T.FLIP_T} (798 = 26.60), doctor's tut {T.TUT_T} (853 = 28.43), newspaper flap {T.FLAP_T} (940 = 31.33), "
+      f"stampede tail {T.STAMPEDE_TAIL} (967 = 32.23), riffle {T.RIFFLE_T} (994 = 33.13), coin chinks {T.CHINKS_T} (1060 = 35.33), till 'ching' {T.KACHING_T} (1127 = 37.57), map {T.MAP_T} (1195 = 39.83), gulp {T.GULP_T} (1253 = 41.77), "
+      f"tunnel drip {T.DRIP_T} (1375 = 45.83), birds {T.BIRD_T} (1499 = 49.97), teacup {T.TEA_T} (1554 = 51.8), wink 'ting' {T.WINK_T} (1610 = 53.67) s.")
     w("")
     w("## Speech-band masking check (key words)")
     w("For every word of words.json (window = word start .. end + 0.10 s): voice level minus SFX / music / bed (music + sfx) "

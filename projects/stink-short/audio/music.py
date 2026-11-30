@@ -1,16 +1,15 @@
-# Chill score for "Chicago Lifts a Hotel" (1861) (same approved chill style as the marathon / emu / bat / whale re-scores, new
-# material, new key and feel). A laid-back, warm, sparse acoustic bed at 88 bpm with swung eighths and a light 1860s parlour
-# flavour: a soft honky-tonk upright piano (two slightly detuned strings per note, felt-soft hammers) playing lazy offbeat
-# comping and a little syncopated tune, fingerpicked nylon guitar, round upright bass (two-beat, walking for the work shots),
-# brushes + shaker + a soft kick (no snare cracks, no crashes, no rolls) and a light banjo plink. G major, parlour loops
-# (G6 E7 A7 D7, G6 C6 G6 D7, G6 Em7 Am7 D9sus ...), and a rocking 6/8 (80 dotted-quarter bpm, one bar = 1.5 s, the rails'
-# "ta-dak" every 0.75 s) for the sleeping car. All composed here (no existing melodies).
-# Comedy beats are soft: a rising 3-note lift in the hook gap and a reversed vibes shimmer into the flash @196, a frog-plop pizz and
-# a banjo 'plink-plink' @250, pizz bloops for the puddle, a sad 3-note pizz for the doctor @427, a low piano 'dun' for the gavel @496
-# and the gasp @541, a dull low piano 'plonk' for the head bonk @685, an ascending pizz chain for the handshakes, a low bass
-# accent for the jackscrew @974, three rising piano steps (one per turn) in the gaps @1142 / 1168 / 1194, a fanfare chord + celesta
-# run @1276, a celesta lullaby for the sleeper @1385, a bright chord at the desk bell @1409, a pizz 'ting' for the wink @1550, a
-# rocking 6/8 for the sleeping car and a warm resolve on G6/9 after 'them.'
+# Chill score for "The Great Stink" (London 1858) (same approved chill style as the earlier re-scores, new material, new key and
+# feel). A laid-back, warm, sparse acoustic bed at 88 bpm with swung eighths and a light Victorian music-hall wink: fingerpicked
+# nylon guitar, round upright bass (two-beat; walking for the rush and the sewer work), brushes + shaker + a soft kick (no snare
+# cracks, no crashes), a soft honky-tonk upright piano (own additive model) for the lazy after-beats and little answers, a warm
+# Rhodes for the ward, vibes + glockenspiel for the sparkle, a soft tuba "bwomp" for every whiff of the stink and a soft bassoon
+# "wah" for the sour jokes; F major (tonic F6, F6/9 resolve). All composed here (no existing melodies).
+# Comedy beats are soft: a tuba bwomp when the green cloud rolls in @68 and into the swell @426, a low piano "dun" for the despatch
+# box @118, a reversed-vibes shimmer into the flash @131, a pizz chain for the bubbling cauldron, a glockenspiel "ta-da" for the
+# curtains, a bassoon "wah" on the sniff-and-run, a slow bassoon orator's cadence + vibes for Disraeli's Stygian pool, a gentle
+# Rhodes lullaby for the ward (no jokes), a lazy slump then a bouncy rush for the stampede, a stamp "dun" + glock cascade for the
+# money, a bright till chord @1127 that sours into a bassoon "wah" on "Unluckily", a pizz tiptoe for the tunnel, a confident
+# walking groove for Bazalgette, a spacious vibes tunnel, a countryside glock run and a warm F6/9 resolve with the "ting" on the wink.
 import numpy as np
 from dsp import SR, TAU, ns, tt, rng, pan, place, dbg, make_ir, convolve_st, integrated, lp, hp, fades
 import instruments as I
@@ -23,9 +22,9 @@ SW = 2 / 3                # swung eighth
 F = I.m2f
 fr = T.fr
 
-# chord: (bass root, piano comp voicing, guitar picking notes [thumb, thumb 2, finger, finger]); defined in F then moved up a tone to G
-_F = {
-    "6": (41, [57, 60, 62, 65], [41, 48, 57, 62]),        # F6
+# chord: (bass root, piano comp voicing, guitar picking notes [thumb, thumb 2, finger, finger]) in F major
+CH = {
+    "F6": (41, [57, 60, 62, 65], [41, 48, 57, 62]),
     "D7": (38, [54, 57, 60, 62], [38, 45, 54, 60]),
     "G7": (43, [53, 55, 59, 62], [43, 50, 53, 59]),
     "C7": (36, [52, 55, 58, 62], [48, 55, 58, 64]),
@@ -37,24 +36,18 @@ _F = {
     "Am7": (45, [55, 57, 60, 64], [45, 52, 55, 60]),
     "F69": (41, [57, 62, 65, 67], [41, 48, 57, 67]),
     "Fmaj9": (41, [57, 60, 64, 67], [41, 48, 57, 64]),
+    "Bbm7": (46, [56, 58, 61, 65], [46, 53, 56, 61]),
+    "Cmaj7": (36, [55, 59, 62, 64], [48, 55, 59, 64]),
 }
-_MAP = {"G6": "6", "E7": "D7", "A7": "G7", "D7": "C7", "C6": "Bb6", "Cdim7": "Bdim7", "Em7": "Dm7", "Am7": "Gm7",
-        "D9sus": "C9sus", "Bm7": "Am7", "G69": "F69", "Gmaj9": "Fmaj9"}
-CH = {k: (v[0] + 2, [m + 2 for m in v[1]], [m + 2 for m in v[2]]) for k, v in ((nm, _F[src]) for nm, src in _MAP.items())}
-CH["B7"] = (47, [54, 57, 59, 63], [47, 54, 57, 63])
-CH["Cmaj7"] = (36, [55, 59, 62, 64], [48, 55, 59, 64])
+LAZY = ["F6", "Bb6", "F6", "C7"]
+RAG = ["F6", "D7", "G7", "C7"]
+WOOZY = ["Gm7", "C7", "F6", "Bdim7"]
+SOLEMN = ["Dm7", "Gm7", "Bb6", "C9sus"]
 
-RAG = ["G6", "E7", "A7", "D7"]                 # the parlour circle I - VI7 - II7 - V7
-LAZY = ["G6", "C6", "G6", "D7"]
-SUN = ["G6", "Em7", "Am7", "D9sus"]
-SWAMP = ["Em7", "Am7", "B7", "Em7"]
-WOOZY = ["Am7", "D7", "G6", "Cdim7"]
+ANSWER = [(0.0, 0.3, 77), (SW, 0.3, 74), (1.0, 0.9, 72)]            # F D C answer
+LIFT = [(0, 0.3, 65), (0.5, 0.3, 69), (1.0, 0.5, 72)]               # F A C
 
-# the TUNE (piano right hand): a lazy syncopated 'G A B . D . C B A' (offset beats, length, midi)
-MOTIF = [(0.0, 0.4, 67), (SW, 0.3, 69), (1.0, 0.4, 71), (2.0, 0.9, 74), (3 + SW, 0.3, 72), (4.0, 0.3, 71), (4 + SW, 1.2, 69)]
-ANSWER = [(0.0, 0.3, 79), (SW, 0.3, 76), (1.0, 0.9, 74)]
-
-R = rng(1861)
+R = rng(1858)
 
 
 def _r():
@@ -205,43 +198,38 @@ def chord_hit(b, t, name, vel=0.4, strum=0.05, bass=True, dur=1.8, honky=7.0):
 
 
 
-B68 = 0.75                # one dotted-quarter beat of the 6/8 (bar = 1.5 s)
-
-
-def groove68(b, t0, t1, chords, layers=("gtr", "bass", "piano", "brush", "shaker"), vel=1.0, honky=6.0):
-    """the rocking 6/8 of the railway: one chord per bar (1.5 s), fingerpicked arpeggio in eighths (0.25 s), bass on 1 and 4
-    ('da-dum' = the rails' 'ta-dak', 0.75 s), brushes on 1 and 4, a soft shaker on the eighths, piano sustaining the chord"""
-    seq = [(c, 1) if isinstance(c, str) else c for c in chords]
-    tb, i = t0, 0
-    E8 = B68 / 3
-    while tb < t1 - 0.05:
-        name = seq[i % len(seq)][0]
-        root, pv, gt = CH[name]
-        pat = [gt[0], gt[2], gt[3], gt[1], gt[2], gt[3]]
-        for k in range(6):
-            t = tb + k * E8
-            if t >= t1 - 0.02:
-                break
-            if "gtr" in layers:
-                b.add("gtr", I.pluck(F(pat[k]), (0.5 if k in (0, 3) else 0.36) * vel * R.uniform(0.9, 1.05), _r(), dur=0.9, bright=0.22, pos=0.22),
-                      t + R.normal(0, 0.005), -0.3)
-            if "bass" in layers and k in (0, 3):
-                m = root if k == 0 else root + 7
-                m = m - 12 if m > 47 else m
-                b.add("bass", lp(I.pluck(F(m), 0.75 * vel, _r(), dur=1.0, bright=0.05, pos=0.35), 900, 2), t + 0.01, 0.0)
-            if "brush" in layers and k in (0, 3):
-                b.add("brush", I.brush(0.36 * vel, _r(), dur=0.45, swish=True), t - 0.05, 0.15)
-            if "shaker" in layers:
-                b.add("shaker", I.shaker((0.2 if k in (0, 3) else 0.12) * vel, _r()), t, 0.4)
-            if "piano" in layers and k == 3:
-                for j, m in enumerate(pv):
-                    b.add("piano", piano(F(m), 0.2 * vel * R.uniform(0.85, 1.0), _r(), 1.0, honky), t + 0.02 + 0.01 * j, 0.3 - 0.12 * j)
-        tb += 2 * B68
-        i += 1
-
-
 def bass_note(b, t, m, vel=0.7, dur=1.0):
     b.add("bass", lp(I.pluck(F(m), vel, _r(), dur=dur, bright=0.05, pos=0.35), 900, 2), t, 0.0)
+
+
+
+
+def bwomp(b, t, m=34, vel=0.55, dur=0.34, fall=1.6, p=0.0):
+    """a soft tuba 'bwomp' (music-hall wink for the stink): a low note that scoops in flat and sags"""
+    b.add("tuba", I.brass(F(m), dur, vel, _r(), kind="tuba", scoop=-45.0, rel=0.09, fall=fall), t, p)
+
+
+def wah(b, t, m=53, vel=0.5, steps=(0, -1, -3), gap=0.2, dur=0.2):
+    """a soft bassoon 'wah-wah-waaah' sliding down"""
+    for k, d in enumerate(steps):
+        b.add("reed", I.reed(F(m + d), dur * (2.4 if k == len(steps) - 1 else 1.0), vel * (1 - 0.1 * k), _r(), 0.09), t + k * gap, -0.1)
+
+
+def rh(b, t, name, dur=1.8, vel=0.3, p=0.2):
+    """a warm Rhodes chord (the ward's lullaby)"""
+    root, pv, gt = CH[name]
+    for k, m in enumerate(pv):
+        b.add("rhodes", I.rhodes(F(m), dur, vel * (0.9 + 0.1 * (k % 2)), _r(), 0.3, trem=0.15), t + 0.015 * k, p - 0.15 * k)
+
+
+def glock(b, t, notes, vel=0.3, gap=0.07, p=0.3):
+    for k, m in enumerate(notes):
+        b.add("glock", I.glock(F(m), vel, _r(), 1.5), t + k * gap, p - 0.1 * k)
+
+
+def vib_chord(b, t, notes, vel=0.22, dur=1.6, p=0.2, gap=0.03):
+    for k, m in enumerate(notes):
+        b.add("vibes", I.vibes(F(m), vel, _r(), dur=dur, trem_depth=0.18), t + k * gap, p - 0.1 * k)
 
 
 def build():
@@ -249,149 +237,143 @@ def build():
     s = lambda i: T.shot_t(i)[0]
     tf = fr(T.FLASH)
 
-    # 1 HOOK 0 - 6.53: guitar + soft piano after-beats + bass, no drums; a rising 3-note lift, a tiny answer, a shimmer into the flash
-    groove(b, 0.0, tf - 0.03, [("G6", 4), ("E7", 2), ("C6", 2)], layers=("gtr", "piano", "bass"), vel=0.72)
-    b.cue(0.0, "HOOK: fingerpicked guitar + soft upright piano after-beats + upright bass (G6 - E7 - C6), no drums; the hotel starts to rise @100")
-    line(b, 2.02, ANSWER, 0.34, beat=0.12)
-    b.cue(2.02, "a tiny 3-note piano answer (G E D) in the gap after '1861,' (1.99-2.37)")
-    line(b, 5.04, [(0, 0.3, 67), (0.5, 0.3, 71), (1.0, 0.5, 74)], 0.3, beat=0.14)
-    b.cue(5.04, "a rising 3-note lift (G B D) in the gap after 'air,' (5.01-5.35): the building goes up")
-    for m in [79, 83, 86, 91]:
+    # 1 HOOK 0 - 4.37: guitar + soft piano after-beats + bass, no drums; a tuba bwomp for the green cloud, a dun for the despatch box,
+    # a reversed-vibes shimmer into the flash
+    groove(b, 0.0, tf - 0.03, [("F6", 4), ("D7", 2), ("Bb6", 2)], layers=("gtr", "piano", "bass"), vel=0.72)
+    line(b, 1.84, ANSWER, 0.3, beat=0.12)
+    bwomp(b, 2.27, 34, 0.55, 0.4, 1.8, -0.1)
+    bwomp(b, 3.32, 29, 0.5, 0.3, 1.0, 0.1)
+    b.add("piano", piano(F(29), 0.4, _r(), 0.8, 6.0) + piano(F(41), 0.3, _r(), 0.8, 6.0), fr(T.GAVEL) + 0.01, 0.0)
+    for m in [77, 81, 84, 89]:
         x = I.vibes(F(m), 0.22, _r(), dur=0.5, trem_depth=0.1)[::-1]
         b.add("vibes", fades(x, 0.15, 0.02), tf - len(x) / SR, 0.2)
     cut(b, tf, 0.04)
-    b.cue(tf, "FLASH @196: a soft reversed-vibes shimmer swells into the frame; the band stops on it")
+    b.cue(0.0, "HOOK: fingerpicked guitar + soft upright piano after-beats + upright bass (F6 - D7 - Bb6), no drums; the green cloud rolls in")
+    b.cue(1.84, "a tiny 3-note piano answer (F D C) in the gap after '1858,' (1.80-2.15)")
+    b.cue(2.27, "CLOUD @68: a soft tuba 'bwomp' (Bb1, sags) as the stink cloud rolls in; another low one (F1) as the pegs snap @99")
+    b.cue(fr(T.GAVEL), "DESPATCH BOX @118: a low piano 'dun' (F1 + F2)")
+    b.cue(tf, "FLASH @131: a soft reversed-vibes shimmer swells into the frame; the band stops on it")
 
-    # 2 SWAMP 6.6 - 10.0: half-time, a little woozy; the frog plop + a banjo plink-plink
-    groove(b, s(2) + 0.04, s(3), SWAMP, layers=("gtr", "bass", "piano", "shaker"), vel=0.7, honky=12.0, wobble=8.0, half=True)
-    b.cue(s(2), "SWAMP-EDGE STREETS: a half-time, slightly woozy loop - guitar, bass, piano, shaker (Em7 Am7 B7 Em7)")
-    line(b, 6.66, ANSWER, 0.3, beat=0.15)
-    b.cue(6.66, "the 3-note piano answer in the gap after 'inside.' (6.59-7.23)")
-    b.add("pizz", I.pizz(F(55), 0.34, _r(), 0.4), fr(T.FROG) + 0.02, -0.2)
-    for k, m in enumerate([86, 83]):
-        b.add("banjo", I.banjo(F(m), 0.3, _r(), 0.45, 0.4), T.FROG_RING + 0.02 + 0.15 * k, 0.35)
-    b.cue(fr(T.FROG), "FROG @250: a soft low pizz 'bloop' (G3); a banjo 'plink-plink' (D6 B5) in the gap after 'swamp.' (8.73-9.04)")
+    # 2 RIVER 4.37 - 9.33: a lazy, slightly sour riverside loop; a lift in the gap, a pizz bloop under the pipes
+    groove(b, 4.46, s(3), ["F6", "Dm7", "Gm7", "C7"], layers=("gtr", "bass", "piano", "brush", "shaker"), vel=0.78, honky=9.0, wobble=4.0)
+    line(b, 6.50, LIFT, 0.28, beat=0.12)
+    for tm, m in ((fr(233), 53), (fr(257), 50)):
+        b.add("pizz", I.pizz(F(m), 0.34, _r(), 0.4), tm + 0.02, -0.2)
+    bwomp(b, 8.57, 29, 0.45, 0.34, 1.4)
+    b.add("pizz", I.pizz(F(84), 0.26, _r(), 0.3), T.PEG_FISH + 0.02, 0.3)
+    b.cue(4.46, "THE THAMES: a lazy riverside loop - guitar, bass, piano after-beats, brushes, shaker (F6 Dm7 Gm7 C7)")
+    b.cue(6.50, "a rising 3-note lift (F A C) in the gap before 'Every' (6.47-6.78)")
+    b.cue(fr(233), "PIPES @233 / 257: two low pizz 'bloops' (A2 D2... F3 / D3) and a tuba bwomp (F1) as the pipes empty; a tiny high pizz for the fish's peg @270")
 
-    # 3 MUD 10.0 - 12.97: a slouching walk (walking bass, brushes), blips for the burps and a pizz 'uh-oh' for the snort
-    groove(b, s(3), s(4), [("Em7", 4), ("B7", 4)], layers=("gtr", "bass", "piano", "brush"), vel=0.72, honky=14.0, wobble=12.0, walk=True)
-    b.cue(s(3), "MUDDY STREET: a slouching walk - the bass walks, brushes, woozy piano after-beats (Em7 - B7)")
-    for tm, m in ((10.99, 52), (11.56, 55), (12.06, 50)):
-        b.add("pizz", I.pizz(F(m), 0.3, _r(), 0.35), tm + 0.02, 0.2)
-    b.cue(10.99, "@328 the puddle bubbles: three soft low pizz 'bloops' (E3 G3 D3) with the burps (11.0, 11.56, 12.06)")
-    pizz_run(b, 12.32, [64, 62], 0.14, 0.34, -0.1)
-    b.cue(12.32, "@358 the dog snorts: a two-note pizz 'uh-oh' (E4 D4) in the gap after 'go.' (12.26-12.66)")
+    # 3 HEAT 9.33 - 12.27: half-time, woozy; a vibes shimmer rises with the sun; the cauldron burbles in pizz; a bwomp for the blorp
+    groove(b, s(3), s(4) - 0.02, WOOZY, layers=("gtr", "bass", "piano", "shaker"), vel=0.7, honky=14.0, wobble=14.0, half=True)
+    for k, m in enumerate([72, 76, 79, 84]):
+        x = I.vibes(F(m), 0.2, _r(), dur=0.6, trem_depth=0.12)[::-1]
+        b.add("vibes", fades(x, 0.2, 0.02), 9.40 + 0.15 * k + 0.12, 0.25)
+    glock(b, T.THERMO_TING, [96, 101], 0.2, 0.09, 0.3)
+    for tm, m in ((10.9, 50), (11.22, 53), (11.52, 48)):
+        b.add("pizz", I.pizz(F(m), 0.3, _r(), 0.35), tm, 0.2)
+    bwomp(b, 11.90, 36, 0.5, 0.4, 2.0, 0.1)
+    b.cue(s(3), "THE HEAT WAVE: a half-time, woozy loop - guitar, bass, detuned piano, shaker (Gm7 C7 F6 Bdim7); a reversed-vibes rise with the sun @280")
+    b.cue(T.THERMO_TING, "THERMOMETER @299: a tiny glockenspiel 'ting' (C7 F7?) in the gap after 'wave,' (10.41-10.66)")
+    b.cue(10.9, "CAULDRON @326: three soft low pizz 'bloops' (D3 F3 C3) and a tuba bwomp (C2) for the ladle's blorp in the gap after 'cook.' (11.87-12.28)")
 
-    # 4 SICKROOM 12.97 - 15.63: woozy half-time, detuned piano; a sad 3-note pizz for the doctor
-    groove(b, s(4), s(5) - 0.02, WOOZY, layers=("gtr", "bass", "piano", "brush"), vel=0.8, honky=18.0, wobble=24.0, half=True)
-    b.cue(s(4), "SICKROOM: woozy half-time - piano out of tune with a slow pitch sway (Am7 D7 G6 Cdim7)")
-    pizz_run(b, 14.62, [64, 62, 59], 0.14, 0.34, -0.1)
-    b.cue(14.62, "@427 the doctor shakes his head: a falling 3-note pizz (E D B) in the gap after 'out,' (14.55-14.96)")
+    # 4 BANK 12.27 - 16.7: stately Parliament loop; a tuba bwomp as the smell moves in; a bassoon 'wah-wah' after the MP runs
+    groove(b, s(4) + 0.02, 15.70, [("F6", 2), ("C7", 2), ("F6", 2), ("Bb6", 2)], layers=("gtr", "bass", "piano", "brush"), vel=0.75)
+    bwomp(b, 14.24, 31, 0.45, 0.5, 1.2)
+    bwomp(b, 15.82, 34, 0.55, 0.45, 2.0)
+    wah(b, 16.14, 60, 0.5, (0, -1, -3), 0.17, 0.16)
+    b.cue(s(4), "PARLIAMENT'S RIVERBANK: a stately loop (F6 C7 F6 Bb6), guitar + bass + piano + brushes")
+    b.cue(14.24, "SWELL @426: a long soft tuba bwomp (C2) as the stink swell drifts in; a bigger sagging one (Bb1) at 'moved in' @473")
+    b.cue(16.14, "SNIFF @473: a soft bassoon 'wah-wah-waaah' (C4 B3 A3) in the gap after 'in.' (16.12-16.72)")
 
-    # 5 COUNCIL 15.63 - 20.6: parlour dignity: a stately loop, a low 'dun' for the gavel and the gasp, a resolve in the gap
-    groove(b, s(5), 16.50, [("G6", 2), ("D7", 2)], layers=("gtr", "bass", "piano"), vel=0.7)
-    chord_hit(b, 16.58, "D7", 0.3, 0.03, dur=1.0)
-    b.add("piano", piano(F(38), 0.4, _r(), 0.8, 6.0) + piano(F(50), 0.3, _r(), 0.8, 6.0), 16.58, 0.0)
-    groove(b, 16.88, 18.30, [("C6", 2), ("D7", 2)], layers=("gtr", "bass", "piano", "brush"), vel=0.75)
-    b.add("piano", piano(F(38), 0.5, _r(), 0.9, 6.0) + piano(F(50), 0.35, _r(), 0.9, 6.0), T.GASP_T, 0.0)
-    groove(b, 18.70, 20.08, [("Em7", 2), ("A7", 2)], layers=("gtr", "bass", "piano"), vel=0.6, half=True)
-    chord_hit(b, T.GASP2_T + 0.02, "G69", 0.26, 0.04, dur=1.3)
-    b.cue(s(5), "COUNCIL HALL: a stately loop under 'so the city made a wild decision' (G6 D7), guitar + bass + piano")
-    b.cue(16.58, "GAVEL @496: a soft D7 stab with a low D 'dun' (D2 + D3) in the gap after 'decision,' (16.55-16.86)")
-    b.cue(T.GASP_T, "THE EASEL @541: a low piano octave 'dun' (D2 + D3) as the council gasps (gap after 'feet,' 18.35-18.66)")
-    b.cue(T.GASP2_T + 0.02, "a warm resolve on G6/9 (rolled guitar, piano, low G) in the gap after 'underneath.' (20.09-20.69)")
+    # 5 CURTAINS 16.7 - 21.53: plucky; a glockenspiel 'ta-da' for the hanging; a bwomp when the hat lands
+    groove(b, 16.76, T.TADA_T - 0.04, RAG, layers=("gtr", "bass", "piano", "brush", "shaker", "banjo"), vel=0.85, walk=True)
+    glock(b, T.TADA_T, [89, 93, 96], 0.3, 0.075, 0.2)
+    chord_hit(b, T.TADA_T - 0.01, "F69", 0.24, 0.025, dur=0.8, bass=False)
+    groove(b, 20.04, T.HAT_LAND - 0.02, ["Bb6", "F6"], layers=("gtr", "bass", "piano"), vel=0.7)
+    bwomp(b, T.HAT_LAND + 0.02, 38, 0.5, 0.36, 1.8)
+    groove(b, 21.46, s(6), ["Gm7", "C7"], layers=("gtr", "bass", "piano"), vel=0.65, half=True)
+    b.cue(16.76, "THE CURTAINS: a plucky walk with a light banjo (F6 D7 G7 C7)")
+    b.cue(T.TADA_T, "TA-DA @563-577: a 3-note glockenspiel 'ta-da' (F6 A6 C7) + F6/9 in the gap after 'block it.' (19.69-19.99)")
+    b.cue(T.HAT_LAND, "HAT @612: a tuba bwomp (D2) as the top hat lands in the gap after 'much.' (21.04-21.45)")
 
-    # 6 DIG 20.6 - 23.83: the work groove (banjo plinks), a dull 'plonk' for the bonk
-    groove(b, s(6), s(7), RAG, layers=("gtr", "bass", "piano", "brush", "shaker", "kick", "banjo"), vel=0.95)
-    b.add("piano", piano(F(40), 0.42, _r(), 0.7, 6.0) + piano(F(52), 0.3, _r(), 0.7, 6.0), fr(T.BONK) + 0.01, 0.0)
-    b.add("pizz", I.pizz(F(46), 0.3, _r(), 0.3), fr(T.BONK) + 0.2, -0.2)
-    line(b, 23.50, ANSWER, 0.3, beat=0.11)
-    b.cue(s(6), "RAISING THE STREET: the work groove - guitar, bass, piano after-beats, brushes, shaker, soft kick + a light banjo plink (G6 E7 A7 D7)")
-    b.cue(fr(T.BONK), "BONK @685: a dull low piano 'plonk' (E2 + E3) and a falling pizz")
-    b.cue(23.50, "the 3-note answer (G E D) in the gap after 'up too.' (23.46-23.86)")
+    # 6 DISRAELI 21.53 - 25.83: dramatic orator's cadence: low piano + bass, a slow bassoon phrase under Disraeli, vibes for the Styx
+    groove(b, s(6) + 0.02, T.CLINK_T - 0.05, ["Dm7", "Gm7", "Dm7", "A7" if False else "C7"], layers=("gtr", "bass", "piano"), vel=0.62, half=True, honky=10.0)
+    for tm, m, d in ((21.62, 50, 0.4), (22.14, 53, 0.4), (22.55, 57, 1.05)):
+        b.add("reed", I.reed(F(m), d, 0.5, _r(), 0.1), tm, -0.15)
+    vib_chord(b, 23.93, [57, 60, 64], 0.2, 1.7, 0.15)
+    glock(b, T.CLINK_T, [93], 0.2, 0.0, 0.4)
+    for tm, m in ((24.85, 84), (25.0, 88), (25.12, 86), (25.24, 91)):
+        b.add("pizz", I.pizz(F(m), 0.2, _r(), 0.2), tm, 0.3)
+    bwomp(b, T.GASP_T, 38, 0.5, 0.5, 2.0)
+    b.cue(s(6), "DISRAELI: a dramatic half-time loop (Dm7 Gm7 Dm7 C7), a slow bassoon orator's cadence (D3 F3 A3 held) under his speech")
+    b.cue(23.14, "STYX @694: a dark vibes chord (A3 C4 E4) swells in the gap after 'pool,' as the underworld opens (not on 'Stygian'); one glockenspiel 'ting' on the lantern in the gap after 'pool,'")
+    b.cue(24.85, "MONSTERS @743: four tiny high pizz 'eeps' (C6 E6 D6 G6)")
+    b.cue(T.GASP_T, "GASP: a tuba bwomp (D2) as the MPs gasp in the gap after 'horrors.' (26.07-26.48)")
 
-    # 7 HOTEL FRONT 23.83 - 27.23: bright, grand but soft: full groove, a carriage-trot feel
-    groove(b, s(7), s(8), [("G6", 2), ("C6", 2), ("G6", 2), ("D7", 2)], vel=1.0)
-    line(b, 26.80, MOTIF[:4], 0.34, beat=0.1)
-    b.cue(s(7), "THE TREMONT HOUSE (XF @715): the full groove brightens - guitar, bass, piano, brushes, shaker, soft kick (G6 C6 G6 D7)")
-    b.cue(26.80, "the TUNE's opening (G A B D) in the gap after 'hotel.' (26.77-27.17)")
+    # 7 WARD 25.83 - 30.5: gentle, no jokes: a warm Rhodes lullaby with a slow guitar arpeggio and a soft low bass
+    groove(b, 26.55, T.TUT_T - 0.02, SOLEMN, layers=("gtr", "bass"), vel=0.45, half=True)
+    for i, nm in enumerate(["Dm7", "Gm7", "Bb6", "C9sus", "Dm7"]):
+        rh(b, 26.62 + i * 2.73, nm, 2.4, 0.26)
+    b.add("vibes", I.vibes(F(81), 0.14, _r(), dur=1.4, trem_depth=0.15), 27.6, 0.2)
+    chord_hit(b, T.TUT_T + 0.02, "F6", 0.2, 0.05, dur=1.0, bass=False)
+    b.cue(s(7), "THE WARD: no jokes - a warm Rhodes lullaby over a slow guitar arpeggio + low bass (Dm7 Gm7 Bb6 C9sus), no drums")
+    b.cue(T.TUT_T, "a soft F6 in the gap after 'Londoners.' (30.14-30.44)")
 
-    # 8 OFFICE 27.23 - 31.23: plucky: walking bass, banjo, a pizz handshake chain
-    groove(b, s(8), 30.70, RAG, layers=("gtr", "bass", "piano", "brush", "shaker", "banjo"), vel=0.85, walk=True)
-    for k, (tm, m) in enumerate(((29.73, 67), (29.94, 71), (30.15, 74), (30.35, 79))):
-        b.add("pizz", I.pizz(F(m), 0.3, _r(), 0.35), tm + 0.02, 0.25)
-    chord_hit(b, 30.78, "G6", 0.26, 0.03, dur=1.0, bass=False)
-    b.cue(s(8), "THE CONTRACTORS' OFFICE: a plucky walk with a light banjo (G6 E7 A7 D7)")
-    b.cue(29.73, "HANDSHAKES @890-912: a rising pizz chain (G B D G) as the partners shake hands, then a soft G6 in the gap after 'job.' (30.72-31.23)")
+    # 8 RUSH 30.5 - 37.03: a lazy slump, a bouncy stampede, the bill passes: a stamp dun, a glock cascade
+    groove(b, 30.52, 31.72, ["F6"], layers=("gtr", "bass", "piano"), vel=0.5, half=True)
+    b.add("pizz", I.pizz(F(65), 0.2, _r(), 0.3), 30.55, 0.1)
+    groove(b, 31.78, T.STAMPEDE_TAIL + 0.02, RAG, layers=("gtr", "bass", "piano", "brush", "shaker", "kick"), vel=1.0, walk=True)
+    groove(b, 33.14, 36.56, RAG, layers=("gtr", "bass", "piano", "brush", "shaker", "banjo", "kick"), vel=0.9, walk=True)
+    b.add("piano", piano(F(29), 0.42, _r(), 0.7, 6.0) + piano(F(41), 0.3, _r(), 0.7, 6.0), fr(T.STAMP) + 0.01, 0.0)
+    for k, m in enumerate([84, 88, 91, 96]):
+        b.add("glock", I.glock(F(m), 0.18, _r(), 1.2), T.CHINKS_T + 0.05 + k * 0.11, 0.3)
+    chord_hit(b, T.CHINKS_T + 0.02, "F69", 0.3, 0.04, dur=1.4)
+    b.cue(30.52, "NOBODY RUSHED @915: a slow lazy slump (F6, half-time guitar + bass + piano)")
+    b.cue(31.78, "STAMPEDE @954: the groove bounces up - walking bass, soft kick, brushes, shaker (F6 D7 G7 C7); a banjo plink from 'within weeks'")
+    b.cue(fr(T.STAMP), "STAMP @1023: a low piano 'dun' (F1 + F2); COINS: a four-note glockenspiel cascade (C6 E6 G6 C7) in the gap after 'river.' with the chinks")
+    b.cue(T.CHINKS_T, "a warm F6/9 in the gap after 'river.' (36.58-37.01)")
 
-    # 9 JACKSCREWS 31.23 - 35.9: purposeful; a low accent on the clunk; the march from @1033
-    groove(b, s(9), fr(T.MARCH), [("C6", 4), ("D7", 4)], layers=("gtr", "bass", "piano", "brush"), vel=0.85)
-    bass_note(b, fr(T.CLUNK) + 0.01, 31, 0.8, 1.2)
-    b.add("piano", piano(F(43), 0.4, _r(), 0.8, 6.0), fr(T.CLUNK) + 0.01, 0.0)
-    b.cue(s(9), "UNDER THE HOTEL: a purposeful loop (C6 D7), guitar + bass + piano + brushes")
-    b.cue(fr(T.CLUNK), "CLUNK @974: a low G bass accent + a low piano G")
-    groove(b, fr(T.MARCH), s(10), [("G6", 4), ("D7", 4)], layers=("gtr", "bass", "piano", "brush", "shaker", "kick"), vel=1.0, walk=True)
-    b.cue(fr(T.MARCH), "MARCH @1033: the workers march in - a steady walking bass, soft kick and brushes on every beat at 88 bpm, in step with the boots (G6 D7)")
+    # 9 TREASURY 37.03 - 42.63: bright and cheerful; the 'ka-ching' chord; sours on 'Unluckily'; a pizz tiptoe; a bwomp for the gulp
+    groove(b, s(9) + 0.02, T.KACHING_T - 0.02, [("F6", 4), ("Bb6", 4), ("F6", 4), ("C7", 4)], layers=("gtr", "bass", "piano", "brush", "shaker"), vel=0.95)
+    chord_hit(b, T.KACHING_T + 0.0, "F69", 0.32, 0.03, dur=0.9)
+    glock(b, T.KACHING_T + 0.03, [96, 100], 0.2, 0.1, 0.3)
+    wah(b, 39.04, 53, 0.45, (0, -1, -2), 0.1, 0.1)
+    groove(b, 39.80, T.GULP_T - 0.04, [("Dm7", 4), ("Gm7", 4)], layers=("gtr", "bass"), vel=0.5, half=True)
+    for k, m in enumerate((60, 63, 62, 65, 64, 67)):
+        b.add("pizz", I.pizz(F(m), 0.22, _r(), 0.25), 40.0 + 0.36 * k, 0.15 - 0.06 * k)
+    bwomp(b, T.GULP_T + 0.03, 36, 0.5, 0.5, 2.0)
+    b.cue(s(9), "LUCKILY: bright and cheerful - guitar, bass, piano, brushes, shaker (F6 Bb6 F6 C7)")
+    b.cue(T.KACHING_T, "KA-CHING @1127: an F6/9 chord with two glockenspiel 'ting's (C7 E7) on the till bell in the gap after 'money.' (38.95-39.29)")
+    b.cue(39.04, "UNLUCKILY: the band stops; a small bassoon 'wah-wah-waaah' (F3 E3 D3 slide)")
+    b.cue(40.0, "THE TUNNEL: a half-time pizz tiptoe over a thin Dm7 / Gm7 guitar + bass; a tuba bwomp for the worker's gulp in the gap after 'city.' (42.14-42.71)")
 
-    # 10 SIGNAL 35.9 - 40.77: sparse and tense; three rising piano steps, one per turn, in the gaps
-    groove(b, s(10), s(11) - 0.05, [("Em7", 4), ("A7", 4), ("Em7", 4), ("D7", 4)], layers=("gtr", "bass"), vel=0.5, half=True)
-    for tm, ms in ((38.47, [71]), (39.47, [74]), (40.30, [79, 83])):
-        for k, m in enumerate(ms):
-            b.add("piano", piano(F(m), 0.34, _r(), 0.5, 5.0), tm + 0.18 * k, 0.2)
-    b.cue(s(10), "THE SIGNAL: sparse and a little tense - half-time guitar + bass (Em7 A7 Em7 D7)")
-    b.cue(38.47, "@1142 / 1168 / 1194 each turn lifts the music a step: piano B4, D5, then G5 + B5 in the gaps after 'turn.' / 'another,' / 'another.'")
+    # 10 BAZALGETTE 42.63 - 51.0: a confident walking groove; a spacious vibes tunnel; the engine; a countryside glock run
+    groove(b, 42.76, fr(T.TUNNEL) - 0.03, [("F6", 4), ("Bb6", 4), ("F6", 4), ("C7", 4)], layers=("gtr", "bass", "piano", "brush", "shaker", "kick"), vel=0.92, walk=True)
+    chord_hit(b, 45.80, "Bb6", 0.2, 0.03, dur=0.9, bass=False)
+    groove(b, fr(T.TUNNEL), 48.80, [("F6", 4), ("Dm7", 4), ("Gm7", 4), ("C7", 4)], layers=("gtr", "bass"), vel=0.55, half=True, honky=5.0)
+    for i, nm in enumerate(["F6", "Dm7", "Gm7", "C7"]):
+        root, pv, gt = CH[nm]
+        vib_chord(b, fr(T.TUNNEL) + 0.1 + i * 2.73, pv[:3], 0.16, 2.6, 0.15 * (-1) ** i, 0.02)
+    groove(b, 48.87, 50.18, [("F6", 4), ("C7", 4)], layers=("gtr", "bass", "piano", "brush", "shaker", "kick"), vel=0.95, walk=True)
+    chord_hit(b, 50.30, "F69", 0.3, 0.04, dur=1.6)
+    glock(b, 50.32, [84, 88, 91, 96], 0.2, 0.09, 0.3)
+    b.cue(42.76, "BAZALGETTE @1284: a confident walking groove, soft kick + brushes (F6 Bb6 F6 C7), in step with his footsteps")
+    b.cue(fr(T.TUNNEL), "THE GREAT SEWER @1375: spacious - half-time guitar + bass with sustained vibes chords ringing in the cathedral (F6 Dm7 Gm7 C7)")
+    b.cue(48.87, "THE PUMPING STATION @1466: the groove returns, driving but soft (F6 C7)")
+    b.cue(50.30, "THE EDGE OF LONDON @1487-1499: an F6/9 with a rising glockenspiel run (F6 A6 C7 F7) in the gap after 'London.' (50.25-50.87)")
 
-    # 11 THE BOARD 40.77 - 43.37: the groove builds, a fanfare resolve in the gap
-    groove(b, s(11), 41.55, [("G6", 4)], layers=("gtr", "bass"), vel=0.65)
-    groove(b, 41.55, 42.85, [("G6", 4)], layers=("gtr", "bass", "piano", "brush"), vel=0.85)
-    tc = T.CHIME_T - 0.02
-    chord_hit(b, tc, "G69", 0.34, 0.035, dur=1.8)
-    sparkle(b, tc + 0.03, [91, 95, 98], 0.2, 0.3, 0.08)
-    b.cue(s(11), "HOTEL WIDE: the groove builds as the board flag climbs - guitar + bass, then piano + brushes")
-    b.cue(tc, "FANFARE @1276: a warm G6/9 chord with a rising celesta run (G B D) in the gap after 'six feet,' (42.88-43.46)")
-
-    # 12 HOTEL INTERIOR 43.37 - 49.63: warm lazy loop, a lullaby for the sleeper, a bright chord at the bell, a rise to the pull-back
-    groove(b, 43.50, fr(T.SNORE) - 0.02, LAZY, layers=("gtr", "bass", "piano", "brush", "shaker"), vel=0.8)
-    groove(b, fr(T.SNORE), fr(T.BELL) - 0.02, [("G6", 2), ("C6", 2)], layers=("gtr", "bass"), vel=0.5, half=True)
-    for k, m in enumerate([86, 83, 79]):
-        b.add("celesta", I.celesta(F(m), 0.14, _r(), 1.0), fr(T.SNORE) + 0.1 + 0.35 * k, 0.3 - 0.2 * k)
-    groove(b, fr(T.BELL), fr(1442), [("G6", 2), ("D7", 2)], vel=0.85)
-    chord_hit(b, fr(T.BELL) + 0.3, "G69", 0.22, 0.03, dur=1.2, bass=False)
-    groove(b, fr(1442), 49.0, [("C6", 4), ("D7", 4)], vel=0.95)
-    chord_hit(b, 49.18, "G69", 0.3, 0.035, dur=1.6)
-    sparkle(b, 49.22, [79, 83, 86, 91], 0.18, 0.3, 0.09)
-    b.cue(43.50, "THE HOTEL NEVER CLOSED: a warm lazy loop (G6 C6 G6 D7) - guitar, bass, piano after-beats, brushes, shaker")
-    b.cue(fr(T.SNORE), "SLEEPER @1385: a half-time lullaby (guitar + bass, G6 C6) with three falling celesta 'Z's (G5 B... D G)")
-    b.cue(fr(T.BELL), "CLERK @1409: the groove pops back, a warm G6/9 chord on the bell frame (G6 D7)")
-    b.cue(fr(1442), "PULL BACK @1442: all three scenes rising together - fuller groove (C6 D7)")
-    b.cue(49.05, "G6/9 + a rising celesta run (G B D G) in the gap after 'them.' (49.03-49.61)")
-
-    # 13 WINDOW 49.63 - 52.33: delicate; the wink gets a pizz 'ting' and a G6/9
-    groove(b, s(13), T.WINK_T - 0.04, [("G69", 4), ("Cmaj7", 4)], layers=("gtr", "bass"), vel=0.5, half=True)
-    sparkle(b, 50.30, [86, 91], 0.12, 0.3, 0.12)
-    b.add("pizz", I.pizz(F(91), 0.26, _r(), 0.3), fr(T.TAP) + 0.02, 0.3)
-    chord_hit(b, T.WINK_T - 0.02, "G69", 0.3, 0.04, dur=1.4)
-    b.add("pizz", I.pizz(F(86), 0.3, _r(), 0.4), T.WINK_T + 0.0, 0.25)
-    b.cue(s(13), "THE WINDOW: delicate - half-time guitar + bass (G6/9 Cmaj7), a celesta glint")
-    b.cue(fr(T.TAP), "TAP @1526: a tiny high pizz 'tick' (G6)")
-    b.cue(T.WINK_T - 0.02, "WINK @1550: a warm G6/9 chord with a pizz 'ting' (D6), in the gap after 'broke.' (51.59-52.18)")
-
-    # 14 THE TRAIN 52.33 - 59.0: rocking 6/8 (bar 1.5 s), settling down to a lullaby; a warm resolve after 'them.'
-    groove68(b, s(14), fr(T.RAILS), ["G6", "Em7", "C6", "D7"], layers=("gtr", "bass", "piano"), vel=0.8)
-    groove68(b, fr(T.RAILS), 55.9, ["G6", "C6", "G6", "D7", "Em7", "C6", "G6", "D7"], vel=0.7)
-    groove68(b, 55.9, T.TWHISTLE_T - 0.06, ["Em7", "C6", "G6", "D9sus"], layers=("gtr", "bass", "piano", "brush", "shaker"), vel=0.55)
-    sparkle(b, 54.95, [79, 83, 86], 0.14, 0.3, 0.1)
-    sparkle(b, 56.22, [86, 83, 79], 0.13, 0.3, 0.1)
-    tw = 57.9
-    chord_hit(b, tw, "G69", 0.3, 0.045, dur=1.7)
-    bass_note(b, tw, 31, 0.6, 1.4)
-    for k, m in enumerate([91, 95]):
-        b.add("celesta", I.celesta(F(m), 0.26, _r(), 1.6), tw + 0.04 + 0.1 * k, 0.25)
-    b.cue(s(14), "THE PLATFORM (XF @1570): the 6/8 begins - a rocking fingerpicked arpeggio, bass on 1 and 4, soft piano chords (G6 Em7 C6 D7), 80 dotted-quarter bpm")
-    b.cue(fr(T.RAILS), "SLEEPING CAR @1619: the rails' 'ta-dak' joins - brushes + shaker on the 0.75 s pulse; the loop lulls (G6 C6 G6 D7 Em7 C6 G6 D7), lowering with every bar")
-    b.cue(54.95, "celesta lullaby glints (G5 B5 D6) / (D6 B5 G5) in the gaps after 'cars,' (54.91-55.22) and 'sleep,' (56.19-56.49)")
-    b.cue(tw, "RESOLVE: a warm G6/9 (rolled guitar, piano, low G) with a celesta 'ting' (G7 B7) after 'them.' (57.89), under the far train whistle")
+    # 11 CLEAN RIVER 51.0 - 55: warm and fresh; the resolve with the 'ting' on the wink
+    groove(b, 51.05, T.WINK_T - 0.04, [("F6", 4), ("Bb6", 4), ("F6", 4), ("C9sus", 4)], layers=("gtr", "bass", "piano", "brush", "shaker"), vel=0.78)
+    sparkle(b, 52.82, [84, 88], 0.12, 0.3, 0.1, inst="vibes")
+    chord_hit(b, T.WINK_T - 0.02, "F69", 0.32, 0.045, dur=1.8)
+    b.add("pizz", I.pizz(F(88), 0.3, _r(), 0.4), T.WINK_T + 0.0, 0.25)
+    glock(b, T.WINK_T + 0.02, [96, 100], 0.22, 0.12, 0.3)
+    b.cue(51.05, "THE CLEAN THAMES (XF @1530): warm and fresh - guitar, bass, piano, brushes, shaker (F6 Bb6 F6 C9sus), major and light")
+    b.cue(T.WINK_T - 0.02, "WINK @1610: a warm F6/9 (rolled guitar, piano, low F) with a pizz 'ting' (A6) + glockenspiel (C7 E7), in the gap after 'could.' (54.03)")
     end = np.ones(N)
-    a = ns(58.0)
+    a = ns(54.35)
     end[a:] = np.linspace(1, 0, N - a) ** 1.3
     for k in b.tr:
         b.tr[k] *= end[None, :]
@@ -399,9 +381,9 @@ def build():
 
 
 TARGET = {"gtr": 0.0, "piano": -3.0, "lead": -4.0, "bass": -2.0, "kick": -9.0, "brush": -14.0, "shaker": -16.0, "pizz": -5.0,
-          "celesta": -8.0, "vibes": -8.0, "banjo": -9.0}
+          "celesta": -8.0, "vibes": -8.0, "banjo": -9.0, "tuba": -6.0, "reed": -7.0, "rhodes": -5.0, "glock": -9.0}
 SEND = {"gtr": 0.12, "piano": 0.18, "lead": 0.2, "bass": 0.05, "kick": 0.03, "brush": 0.1, "shaker": 0.1, "pizz": 0.15,
-        "celesta": 0.3, "vibes": 0.25, "banjo": 0.15}
+        "celesta": 0.3, "vibes": 0.28, "banjo": 0.15, "tuba": 0.08, "reed": 0.12, "rhodes": 0.22, "glock": 0.3}
 
 
 def render(b, ref=-20.0):
@@ -423,11 +405,8 @@ def render(b, ref=-20.0):
     return out, levels
 
 
-
-
 SECTIONS = [  # (name, start, end) for the level automation in mix.py
-    ("hook", 0.0, fr(T.FLASH)), ("swamp", fr(T.FLASH), fr(300)), ("mud", fr(300), fr(389)), ("sick", fr(389), fr(469)),
-    ("council", fr(469), fr(618)), ("dig", fr(618), fr(715)), ("hotel", fr(715), fr(817)), ("office", fr(817), fr(937)),
-    ("jack", fr(937), fr(1072)), ("signal", fr(1072), fr(1223)), ("board", fr(1223), fr(1301)), ("lobby", fr(1301), fr(1489)),
-    ("window", fr(1489), fr(1570)), ("train", fr(1570), fr(1619)), ("sleeper", fr(1619), 57.88), ("end", 57.88, T.DUR),
+    ("hook", 0.0, fr(131)), ("river", fr(131), fr(280)), ("heat", fr(280), fr(368)), ("bank", fr(368), fr(501)),
+    ("curtains", fr(501), fr(646)), ("dis", fr(646), fr(775)), ("ward", fr(775), fr(915)), ("rush", fr(915), fr(1111)),
+    ("treasury", fr(1111), fr(1279)), ("baz", fr(1279), fr(1530)), ("clean", fr(1530), T.WINK_T - 0.1), ("end", T.WINK_T - 0.1, T.DUR),
 ]

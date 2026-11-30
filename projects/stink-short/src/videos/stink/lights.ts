@@ -110,21 +110,29 @@ export const LIGHTS: Record<LightName, LightPreset> = {
 
 /** which preset each shot uses (story.ts SHOTS[].light is the source; this table may refine it) */
 export const SHOT_LIGHT: Record<number, LightName> = {};
-/** per-shot sun (camera-relative az / el, degrees): a warm key from behind the lens' shoulder; the wides side-lit */
+/** per-segment sun (camera-relative az / el, degrees): a warm key from behind the lens' shoulder; the wides side-lit */
 export const SHOT_SUN: Record<number, { az: number; el: number }> = {
-  1: { az: 128, el: 46 }, 2: { az: 125, el: 52 }, 3: { az: 130, el: 54 }, 4: { az: 125, el: 52 }, 5: { az: 120, el: 40 },
-  6: { az: 125, el: 46 }, 7: { az: 128, el: 44 }, 8: { az: 125, el: 38 }, 9: { az: 140, el: 50 }, 10: { az: 135, el: 48 },
-  11: { az: 135, el: 46 }, 12: { az: 128, el: 44 }, 13: { az: 125, el: 44 }, 14: { az: 150, el: 12 },
+  1: { az: 128, el: 50 }, 2: { az: 118, el: 40 }, 3: { az: 130, el: 52 }, 4: { az: 128, el: 44 }, 5: { az: 150, el: 60 }, 6: { az: 135, el: 55 },
+  7: { az: 128, el: 50 }, 8: { az: 70, el: 38 }, 9: { az: 120, el: 40 }, 10: { az: 110, el: 40 }, 11: { az: 120, el: 42 }, 12: { az: 118, el: 38 },
+  13: { az: 130, el: 46 }, 14: { az: 115, el: 36 }, 15: { az: 130, el: 60 }, 16: { az: 115, el: 50 }, 17: { az: 140, el: 40 }, 18: { az: 130, el: 52 }, 19: { az: 140, el: 50 },
 };
-/** a second, later sun for a shot: from frame [0] on (a cut to another set / a reverse angle) the sun is re-frozen
- *  camera-relative */
-export const SHOT_SUN_FROM: Record<number, [number, { az: number; el: number }]> = {
-  14: [1619, { az: 110, el: 16 }],
-};
+/** a second, later sun for a shot (unused here) */
+export const SHOT_SUN_FROM: Record<number, [number, { az: number; el: number }]> = {};
 /** absolute world direction TOWARD the sun for a shot (overrides SHOT_SUN) */
 export const SHOT_SUN_DIR: Record<number, [number, number, number]> = {};
-/** per-shot sky stops overriding LOOK[light].sky */
-export const SHOT_SKY: Record<number, { c: string[]; e: number[] }> = {};
+/** per-segment sky stops overriding LOOK[light].sky: the hot hazy hook, the blazing heat wave, the clean sunny ending */
+export const SHOT_SKY: Record<number, { c: string[]; e: number[] }> = {
+  1: { c: ["#f0e6a8", "#dcdc9c", "#8ab0d8", "#4a82d0", "#2f6fd0"], e: [0, 4, 12, 22, 45] },
+  3: { c: ["#f0e6a8", "#d6dca8", "#86b3e4", "#4f8cdc", "#2f6fd0"], e: [0, 3, 9, 18, 40] },
+  5: { c: ["#fff8c8", "#fff0a8", "#b8d0ea", "#5a96e0", "#3a7ad4"], e: [0, 6, 16, 30, 55] },
+  6: { c: ["#fff4c0", "#f4ecb0", "#a8c8ea", "#5a96e0", "#3a7ad4"], e: [0, 6, 16, 30, 55] },
+  7: { c: ["#e8e4a8", "#d0d8a0", "#86b3e4", "#4f8cdc", "#2f6fd0"], e: [0, 3, 9, 18, 40] },
+};
+/** per-segment haze override (hot hazy yellow-green air for the stink shots) */
+export const SHOT_HAZE: Record<number, Haze> = {
+  1: H("#d8d890", 40, 170, 40, 0.5, 0.7), 3: H("#d4d690", 40, 190, 40, 0.5, 0.7), 5: H("#f6efb0", 50, 220, 60, 0.45, 0.7), 6: H("#efe8a8", 40, 200, 50, 0.5, 0.7),
+  7: H("#d4d890", 50, 200, 50, 0.5, 0.7), 13: H("#d8cfa0", 60, 240, 60, 0.4, 0.6),
+};
 /** the shot world.ts posed last (read by grade.ts gradeFor, which is called right after world.update for the same layer) */
 export const CUR = { id: 0 };
 export const lightOf = (id: number): LightName => SHOT_LIGHT[id] ?? SHOTS[id - 1].light;
