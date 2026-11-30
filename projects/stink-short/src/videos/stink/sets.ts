@@ -77,7 +77,7 @@ const cityRows = (b: Batch) => {
   for (const x of [-120, -60, 130, 190]) rb(b, brickM("#9a4a36"), x, x + 3.2, TY, 38, -78, -74.8, 0.1, 3);
 };
 /** the five Thames barges: [x0, z, speed sign, length, sail] (the tick moves them; stage.ts puts the captains on them) */
-export const BARGES: [number, number, number, number, string][] = [[-14, 14, 0.9, 15, "#c86a3a"], [22, 18, -0.5, 13, "#d0a858"], [-40, 24, 0.7, 14, "#b8503a"], [44, 17, -0.8, 12, "#c86a3a"], [-8, 42, 0.5, 14, "#d0a858"]];
+export const BARGES: [number, number, number, number, string][] = [[-14, 14, 0.9, 15, "#d09a58"], [22, 18, -0.5, 13, "#d0a858"], [-40, 24, 0.7, 14, "#c88a50"], [44, 17, -0.8, 12, "#d09a58"], [-8, 42, 0.5, 14, "#d0a858"]];
 /** segment start frame + the barges' x at that frame, per segment that shows the open river */
 export const BP: Record<number, [number, number[]]> = {
   1: [0, [-12, 14, -40, 44, 0]], 3: [131, [-6, 12, -30, 40, 0]], 5: [280, [2, 20, -24, 36, 0]], 18: [1530, [16, 40, -40, 60, 0]], 19: [1593, [16, 40, -40, 60, 0]],
@@ -127,7 +127,7 @@ const buildRiver = (): SetRig => {
   const bargeGroups: { g: THREE.Group; x0: number; z: number; v: number; ph: number }[] = [];
   BARGES.forEach(([x0, z, v, L, sail], i) => {
     const bb = new Batch(), g = new THREE.Group(); bargeGeo(bb, L, i % 2 ? "#4a3a2c" : "#2f2824", sail, i !== 1); bb.build(g, true);
-    g.position.set(x0, 0, z); g.rotation.y = v < 0 ? Math.PI : 0; rig.group.add(g); bargeGroups.push({ g, x0, z, v, ph: i * 1.7 });
+    g.scale.setScalar(0.8); g.position.set(x0, 0, z); g.rotation.y = v < 0 ? Math.PI : 0; rig.group.add(g); bargeGroups.push({ g, x0, z, v, ph: i * 1.7 });
   });
   // the giant thermometer (shot 5)
   const th = new THREE.Group(), tb = new Batch(), TH = 15;

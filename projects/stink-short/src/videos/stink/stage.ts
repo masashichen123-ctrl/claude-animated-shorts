@@ -114,7 +114,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 3: { // the Thames: barges with captains, stink lines rising @150-181, the fish clips a peg on its fin
       BARGES.forEach(([x0, z, v, L], i) => {
         const bx = bargeX(i, F, 3), dir = v > 0 ? 1 : -1;
-        if (z > 36) return;
+        if (z > 26) return;
         pl(out, cam, 300 + i, manTown(i + 1), "cap" + i, [bx + dir * (-L / 2 + 4.6), 1.0, z], { expr: F > EV.STINK2 ? "sick" : "annoyed", facing: dir as -1 | 1, armR: F > EV.STINK2 + 6 ? "pinch" : "hold", peg: F > EV.STINK2 + 10 }, t, 1.2);
       });
       if (F >= EV.STINK2 - 4) for (let k = 0; k < 9; k++) { const u = (F - (EV.STINK2 - 4) - k * 3); if (u < 0) continue; wavy(out, [-6 + 3.8 * k + 2 * Math.sin(k), 1.2 + 2.5 * Math.min(1, u / 30), 6 + 6 * (k % 4)], 3.0, F, k); }
@@ -156,7 +156,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       BARGES.forEach(([x0, z, v, L], i) => { if (z > 36 || i > 3) return; const bx = bargeX(i, F, 5), dir = v > 0 ? 1 : -1;
         pl(out, cam, 320 + i, manTown(i + 3), "cap5" + i, [bx + dir * (-L / 2 + 4.6), 1.0, z], { expr: "pant", facing: dir as -1 | 1, armR: "wave", wave: pulse(F, i, 6), sweat: SW(F, i + 3) }, t, 1.25); });
       const TP: V3 = [SPOT.THERMO[0], 18.6, SPOT.THERMO[2] + 0.2];
-      stampBurst(out, TP, F, EV.THERMO, 8, "#ff6a4a"); if (F >= EV.THERMO && F < EV.THERMO + 16) sparkle(out, [TP[0], TP[1] + 1, TP[2]], F, EV.THERMO, 5, 1.5);
+      stampBurst(out, TP, F, EV.THERMO, 8, "#ff6a4a"); if (F >= 310 && F < 326) sparkle(out, [TP[0] + 1.2, TP[1] + 2.5, TP[2]], F, 310, 3.2, 1.6); if (F >= EV.THERMO && F < EV.THERMO + 16) sparkle(out, [TP[0], TP[1] + 1, TP[2]], F, EV.THERMO, 5, 1.5);
       break;
     }
     case 6: { // the river cauldron: bubbles, steam, flames, barge captains fanning
@@ -179,9 +179,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       pl(out, cam, 362, mpO(5, 0), "terraceMP2", [18.5, TY + 0.14, -11.6], { expr: F > EV.INSIDE4 + 4 ? "pained" : "neutral", facing: -1, armR: F > EV.INSIDE4 ? "pinch" : undefined, peg: F > EV.INSIDE4 + 4 }, t, 1.2);
       const dr = glide((F - 410) / 48), inn = glide((F - 458) / 14);
       if (F >= 410) {
-        cloud(out, [lerp(30, 14, dr) - 4 * inn, lerp(2.5, 6.4, dr) + 2 * inn, lerp(-2, -11, dr) - 3 * inn], lerp(11, 7, inn), F, 0, "d");
-        cloud(out, [lerp(36, 18, dr) - 6 * inn, lerp(3.0, 7.6, dr) + 2 * inn, lerp(-1, -10, dr) - 3 * inn], lerp(9, 5, inn), F, 1, "d");
-        cloud(out, [lerp(26, 9, dr) - 3 * inn, lerp(2, 5.4, dr) + 2 * inn, lerp(-3, -11, dr) - 3 * inn], lerp(8, 5, inn), F, 2, "d");
+        cloud(out, [lerp(30, 14, dr) - 4 * inn, lerp(2.5, 6.4, dr) + 2 * inn, lerp(-5, -12, dr) - 2 * inn], lerp(7, 5, inn), F, 0, "d");
+        cloud(out, [lerp(36, 18, dr) - 6 * inn, lerp(3.0, 7.6, dr) + 2 * inn, lerp(-4, -11, dr) - 2 * inn], lerp(6, 4, inn), F, 1, "d");
+        cloud(out, [lerp(26, 9, dr) - 3 * inn, lerp(2, 5.4, dr) + 2 * inn, lerp(-6, -12, dr) - 2 * inn], lerp(6, 4, inn), F, 2, "d");
         for (let k = 0; k < 5; k++) wavy(out, [lerp(30, 12, dr) + 2.5 * k - 4 * inn, 4 + 2 * (k % 3) + 3 * dr, lerp(-1, -10, dr)], 2.4, F, k);
       }
       if (F >= 380) for (let k = 0; k < 5; k++) wavy(out, [2 + 6 * k, 1.2 + 1.5 * (k % 2), 4], 3.4, F + 5 * k, k);
@@ -220,6 +220,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const op = clamp01((F - EV.STYX6) / 14), boat = clamp01((F - EV.STYX6) / 70), m1 = clamp01((F - EV.MON6) / 14), m2 = clamp01((F - EV.MON6B) / 14), m3 = clamp01((F - 758) / 14), ph = q(((F / 40) % 1), 8);
       if (F >= EV.STYX6 - 2) { const key = `styx|${q(op, 12)}|${q(boat, 14)}|${q(m1, 8)}|${q(m2, 8)}|${q(m3, 8)}|${ph}`; fxc(out, key, 700, 640, (p) => styxBubble(p, { open: q(op, 12), boat: q(boat, 14), m1: q(m1, 8), m2: q(m2, 8), m3: q(m3, 8), ph }), [D[0] + 0.5, 5.7, D[2] - 0.6], 5.4, 4.9); out.lights.push({ p: [D[0] + 1, 5.4, D[2] + 1], I: 10, col: "#9ad0ff", d: 8 }); }
       const gasp = F >= EV.GASP6 - 2;
+      if (F >= 705 && F < 722) sparkle(out, [D[0] + 2.0 + 0.5 * glide((F - EV.STYX6) / 70), 5.0, D[2] + 0.5], F, 705, 1.2, 1.6);
       mpSeats(out, cam, t, F, { tiers: 3, js: 7, exprOf: (i, j) => (gasp ? "jawdrop" : F >= EV.MON6 ? "shock" : "stern"), peg: true, green: 1, extra: (i) => ({ armR: gasp ? "pinch" : i % 4 === 0 ? "pinch" : undefined }) });
       for (let k = 0; k < 4; k++) wavy(out, [-5 + 3.3 * k, 3.6, -9 - 2 * (k % 2)], 3.4, F, k);
       break;
@@ -255,14 +256,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (F < EV.CALRIF8 - 2) {
         const lunge = F >= EV.LEAP8, leapT = (k: number) => F - EV.LEAP8 - (k % 4) * 3;
         for (const side of [-1, 1]) for (let k = 0; k < 3; k++) for (let j = 0; j < 6; j++) {
-          const i = BCOL(side, k, j), z = -11.6 + 1.7 * j, base = seatP(side, k, z), lt = leapT(i);
+          const i = BCOL(side, k, j), z = -12.6 + 1.5 * j, base = seatP(side, k, z), lt = leapT(i);
           const o = mpO(i, 0), sleepy = F < EV.WHIFF8;
           if (!lunge || lt < 0) {
             const yawn = F >= 925 && F < 945 && i % 5 === 0, read = i % 7 === 3, whiff = F >= EV.WHIFF8 - 2;
             sit(out, cam, i, o, "mpl" + i, base, { expr: whiff ? "shock" : yawn ? "jawdrop" : sleepy ? (i % 3 ? "relief" : "smile_closed") : "nervous", facing: -side as -1 | 1, armR: yawn ? "up" : read ? "hold" : undefined, armL: yawn ? "up" : undefined, lean: -5, headTilt: 5 * Math.sin(F * 0.05 + i), look: -side * 0.3, peg: F >= EV.WHIFF8 + 2 + (i % 3), blink: undefined }, t, 1.12);
             if (read && F < EV.WHIFF8) item(out, "paper", paperDraw, [base[0] - side * 0.1, base[1] + 0.9, base[2] + 0.1], 0.9, 0.05 * side, 256);
           } else {
-            const u = clamp01(lt / 18), run = lt >= 13 ? (lt - 13) : 0, x1 = lerp(base[0], side * 1.3, glide(lt / 14)), zz = base[2] + 0.42 * Math.max(0, lt - 13);
+            const u = clamp01(lt / 18), run = lt >= 13 ? (lt - 13) : 0, x1 = lerp(base[0], 2.8, glide(lt / 14)), zz = base[2] + 0.42 * Math.max(0, lt - 13);
             const y = base[1] * (1 - glide(lt / 12)) + 1.4 * Math.sin(Math.PI * clamp01(lt / 14)) * (lt < 14 ? 1 : 0);
             const ph = q((lt / 8) % 1, 6);
             if (zz > 12) continue;
@@ -283,7 +284,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       } else if (F < EV.POINT8) {
         const landings: [number, number, number, number][] = [[-1.7, 0.5, -3.2, 1043], [-0.55, 0.5, -3.4, 1046], [0.6, 0.5, -3.1, 1048], [1.75, 0.5, -3.5, 1050], [-1.1, 1.4, -3.3, 1052], [0.05, 1.4, -3.2, 1054], [1.2, 1.4, -3.4, 1056], [-0.5, 2.3, -3.3, 1058], [0.6, 2.3, -3.3, 1059], [0.05, 3.2, -3.3, EV.CRASH8]];
         landings.forEach(([x, y, z, lf], k) => { const fall = (lf - F) / 10; if (F < lf - 10) return; const yy = fall > 0 ? y + 9 * fall * fall : y; const a = q(0.3 * Math.sin(k * 2.1), 20); item(out, `bag${k % 2}`, (p) => sackDraw(p, { tone: k % 2 }), [x, yy + 0.5, z], 1.7 * (k === 9 ? 1.25 : 1), a, 400); });
-        if (F >= EV.CRASH8 && F < EV.CRASH8 + 18) { stampBurst(out, [0, 2.2, -3.0], F, EV.CRASH8, 3.0, "#ffe27a"); puff(out, [0, 0.5, -3.0], (F - EV.CRASH8) / 30, 5, 0.6, 1, "#d8c8a0"); for (let k = 0; k < 5; k++) { const ph = q((((F / 6) + k * 0.2) % 1), 8); fxc(out, `coin${ph}`, 300, 300, (p) => fxCoin(p, ph), [-1.5 + 0.8 * k, 3.4 + 1.5 * Math.sin((F - EV.CRASH8) * 0.3 + k), -2.8], 0.7, 0.7, { glow: 1.2 }); } }
+        if (F >= EV.CRASH8 && F < EV.CRASH8 + 18) { puff(out, [0, 0.5, -3.0], (F - EV.CRASH8) / 30, 5, 0.6, 1, "#d8c8a0"); for (let k = 0; k < 5; k++) { const ph = q((((F / 6) + k * 0.2) % 1), 8); fxc(out, `coin${ph}`, 300, 300, (p) => fxCoin(p, ph), [-1.5 + 0.8 * k, 3.4 + 1.5 * Math.sin((F - EV.CRASH8) * 0.3 + k), -2.8], 0.7, 0.7, { glow: 1.2 }); } }
         if (F >= EV.CRASH8 && F < EV.CRASH8 + 40) for (let k = 0; k < 4; k++) puff(out, [-2.2 + 1.5 * k, 0.4, -2.6], (F - EV.CRASH8) / 30 + 0.05 * k, 2.6, 0.9, k, "#e0cfa8");
       } else {
         pl(out, cam, 480, mpO(9, 0), "mpoint", [-8.6, 2.62, -3.4], { expr: F < EV.POINT8 + 10 ? "proud" : "grin", facing: 1, armR: "up", peg: false, lean: 4 }, t, 1.3);
@@ -299,6 +300,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       item(out, "tsack", (p) => sackDraw(p, {}), [-0.4, 1.0, Tz + 0.4], 1.4, 0.0, 400);
       if (cheque) item(out, "cheque", chequeDraw, [0.95, 2.0 + 0.1 * Math.sin(F * 0.5), Tz + 0.3], 1.4, 0.3 * Math.sin(F * 0.5), 400);
       if (F >= EV.TREAS9 && F < EV.TREAS9 + 16) sparkle(out, [0.9, 2.2, Tz + 0.2], F, EV.TREAS9, 2, 1.4);
+      if (F >= 1160 && F < 1180) sparkle(out, [1.3, 2.5, Tz + 0.3], F, 1160, 2.4, 1.7);
       for (let k = 0; k < 4; k++) { const ph = q((((F / 10) + k * 0.25) % 1), 8); fxc(out, `tcoin${ph}`, 300, 300, (p) => fxCoin(p, ph), [-1.8 + 1.2 * k, 2.8 + 0.2 * Math.sin(F * 0.2 + k), Tz - 0.4], 0.45, 0.45, { glow: 1.2 }); }
       out.lights.push({ p: [0, 5, -3], I: 20, col: "#ffe6b0", d: 20 });
       break;
@@ -357,6 +359,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         if (breathe && F < EV.BREATH11 + 24 && side > 0) { const u = q((F - EV.BREATH11 + 2) / 24, 10); fxc(out, `breath${u}`, 400, 300, (p) => breathDraw(p, u), [x - 0.6, TY + 2.2, -12.6], 1.6, 1.2, { soft: true }); }
       } });
       for (let k = 0; k < 14; k++) { const ph = q((((F / 26) + k * 0.13) % 1), 10); fxc(out, `gl18${k % 4}|${ph}`, 200, 200, (p) => glintDraw(p, ph), [8 + 2.6 * k + 3 * hh(k, 1), 0.2, 2 + 14 * hh(k, 2)], 1.1, 1.1, { glow: 1.6 }); }
+      if (F >= 1583 && F < 1600) sparkle(out, [9.4, TY + 1.5, -12.6], F, 1583, 1.1, 1.6);
       pl(out, cam, 620, bonnetLady(4), "lady18", [14.4, TY + 0.14, -11.0], { expr: "smile", facing: -1, prop: "parasol" }, t, 1.15);
       break;
     }

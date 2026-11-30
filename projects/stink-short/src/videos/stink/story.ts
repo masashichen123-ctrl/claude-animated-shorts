@@ -71,7 +71,7 @@ export const layersAt = (f: number): { id: number; alpha: number }[] => {
 
 // ---------------- event frames (SHOTS.md, locked: the sound is timed to them) ----------------
 export const EV = {
-  CLOUD1: 68, PEG1: 99, CUT1B: 108, GAVEL1: 118, FLASH: 131,
+  CLOUD1: 68, PEG1: 99, CUT1B: 108, GAVEL1: 127, FLASH: 131,
   STINK2: 150, STINK2B: 181, CUTAWAY: 203, FLUSH1: 209, FLUSH2: 225, DRAIN: 233, BLOOP2: 246, POUR: 257,
   SUN3: 280, THERMO: 299, CAULDRON: 316, BOIL: 326, LADLE: 340, COOK: 348,
   LOW4: 371, DRIFT4: 426, INSIDE4: 465, RUN4: 473,
@@ -160,10 +160,10 @@ export const eyes = (p: V3, s = 1): V3 => [p[0], p[1] + 1.52 * s, p[2]];
 // ---- per-segment cameras ----
 const S1 = (f: number): Shot => P(between(C([-3, 4.5, 62], [-2, 19.5, -20], 40, 0.01), C([9.5, 7.2, 24], [9.5, 9.6, -16], 38, -0.01), gl(f, 10, 92)) as Cam, f, 0, 0.0016);
 const S2 = (f: number): Shot => P({ pos: [-1.6, 1.8, 0.6], look: [2.4, 1.9, -7.5], fov: 52, roll: 0.02 }, f, 108, 0.004, 0.006, 12, EV.GAVEL1 - 3);
-const S3 = (f: number): Shot => P(between(C([12, 1.7, 40], [0, 5.5, 0], 46, 0.015), C([8, 1.6, 33], [-1, 5, -2], 44, -0.01), gl(f, 131, 70)) as Cam, f, 131, 0.0018);
+const S3 = (f: number): Shot => P(between(C([10, 4.4, 40], [2, 3.8, 0], 46, 0.015), C([8, 4.0, 33], [1, 3.4, -2], 44, -0.01), gl(f, 131, 70)) as Cam, f, 131, 0.0018);
 const S4 = (f: number): Shot => {
   const a0 = C([-8.9, 5.6, 12.0], [-8.7, 4.7, -2], 38, 0.015), a = C([-8.8, 5.6, 8.0], [-8.8, 5.3, -2], 32, -0.01), b = C([-4.0, 1.4, 9.0], [-4.5, 0.2, 0], 44, -0.02), c = C([22.5, -0.6, 0.0], [17.4, -1.9, -2.2], 38, 0.02), d = C([4, 6.5, 40], [2, 3.5, -1], 46, -0.01);
-  const x = between(between(between(a0, a, gl(f, 203, 12)) as Cam, b, gl(f, EV.FLUSH2 + 4, 20)) as Cam, c, gl(f, EV.DRAIN - 8, 14)) as Cam;
+  const x = f < EV.DRAIN - 4 ? between(between(a0, a, gl(f, 203, 12)) as Cam, b, gl(f, EV.FLUSH2 + 2, 18)) as Cam : c;
   return P(between(x, d, gl(f, EV.POUR + 6, 22)) as Cam, f, 203, 0.0016, 0.006, 12, EV.DRAIN - 3);
 };
 const S5 = (f: number): Shot => P(between(C([12, 2.2, 28], [10, 11, -8], 54, 0.02), C([12, 2.2, 28], [11, 15, -8], 54, -0.01), gl(f, EV.THERMO - 12, 22)) as Cam, f, 280, 0.0016, 0.006, 12, EV.THERMO - 3);
@@ -187,7 +187,7 @@ const S11 = (f: number): Shot => {
   if (f >= EV.POINT8) return P(C([-3.0, 3.0, 2.0], [-10.4, 5.2, -8.0], 42, 0.02), f, EV.POINT8, 0.002, 0.005, 12, EV.POINT8 - 2);
   if (f >= EV.BAGS8) return P(C([0.2, 1.5, 0.5], [0, 1.6, -7], 54, -0.015), f, EV.BAGS8, 0.0018, 0.008, 12, EV.CRASH8 - 3);
   if (f >= EV.CALRIF8 - 2) return P(C([0.2, 2.7, -2.0], [0, 1.1, -7.6], 40, 0.02), f, EV.CALRIF8 - 2, 0.002, 0.008, 12, EV.STAMP8 - 3);
-  return P(between(C([-0.8, 1.9, -2.5], [4.0, 1.8, -9.5], 50, 0.02), C([-1.9, 1.9, 1.8], [2.8, 1.9, -7], 50, -0.02), gl(f, 946, 36)) as Cam, f, 915, 0.0012, 0.006, 12, EV.LEAP8 - 3);
+  return P(between(C([-0.8, 1.9, 0.8], [4.0, 1.8, -9.5], 50, 0.02), C([-1.9, 1.9, 1.8], [2.8, 1.9, -7], 50, -0.02), gl(f, 946, 36)) as Cam, f, 915, 0.0012, 0.006, 12, EV.LEAP8 - 3);
 };
 const S12 = (f: number): Shot => {
   if (f >= EV.SMILE9 - 2) return P(C([0.4, 2.0, 1.6], [0, 1.9, -4], 34, 0.02), f, EV.SMILE9 - 2, 0.0018, 0.005, 12, EV.MAP9 - 3);
@@ -199,9 +199,9 @@ const S15 = (f: number): Shot => {
   const k = glide((f - EV.CARRY10 + 6) / 40);
   return P(C([0.25, 1.95, 10 - 16 * k], [0, 3.2, -30 - 16 * k], 58 - 8 * k, 0.012 - 0.025 * k), f, EV.SEWER10, 0.0012, 0.005, 12, EV.FLOW10 - 3);
 };
-const S16 = (f: number): Shot => P(C([1.0, 1.8, 11.5], [0.2, 8.8, -8], 62, 0.02), f, EV.PUMP10, 0.0018, 0.005, 12, EV.PUMP10 - 3);
+const S16 = (f: number): Shot => P(C([1.0, 1.6, 11.5], [0.2, 9.6, -8], 62, 0.02), f, EV.PUMP10, 0.0018, 0.005, 12, EV.PUMP10 - 3);
 const S17 = (f: number): Shot => P(between(C([-16, 5.0, 34], [-6, 7.0, -22], 52, 0.02), C([10, 5.0, 28], [30, 3.0, -18], 50, -0.015), gl(f, 1487, 42)) as Cam, f, 1487, 0.0008);
-const S18 = (f: number): Shot => P(between(C([9, 6.0, 30], [6, 8.0, -12], 46, 0.015), C([8, 6.6, 14], [8.4, 4.4, -12], 42, -0.01), gl(f, 1534, 58)) as Cam, f, 1530, 0.0012, 0.006, 12, EV.TIP11 - 3);
+const S18 = (f: number): Shot => P(between(C([9, 6.0, 30], [6, 8.0, -12], 46, 0.015), C([8, 5.6, 8], [8.4, 4.2, -12], 38, -0.01), gl(f, 1534, 58)) as Cam, f, 1530, 0.0012, 0.006, 12, EV.TIP11 - 3);
 const S19 = (f: number): Shot => P(C([7.6, 0.55, 9.0], [7.2, 0.75, 4.0], 30, 0.01), f, EV.FISH11, 0.0018, 0.006, 12, EV.WINK11 - 3);
 
 const CAMS: Record<number, Key[]> = {
@@ -260,7 +260,8 @@ export const DOF: Dof[] = [
   { f: 108, cInf: 7, focus: () => [0.5, 1.9, -7] },
   { f: 131, cInf: 3, focus: () => [0, 2.5, 8] },
   { f: 203, cInf: 4, focus: () => [-8.8, 4.8, -1.5] },
-  { f: 225, dur: 24, cInf: 3, focus: () => [-4.5, 0.2, 0] },
+  { f: 225, dur: 24, cInf: 2, focus: () => [-4.5, 0.2, 0] },
+  { f: 232, cInf: 1, focus: () => [17.4, -1.8, -2.2] },
   { f: 280, cInf: 0 },
   { f: 316, cInf: 5, focus: () => [0, 5, -4] },
   { f: 368, cInf: 0 },

@@ -166,7 +166,7 @@ export const bargeGeo = (b: Batch, L = 14, hullCol = "#3a2c24", sail = "#c86a3a"
   b.add(rod(V(L * 0.08, 1.0, 0), V(L * 0.08, 10.6, 0), 0.13, 0.08, 7), woodM("#5a3a22"));                // mast
   b.add(rod(V(L * 0.08 - 0.3, 3.6, 0), V(L * 0.08 - 0.3 + 6.2, 3.6, 0), 0.07, 0.07, 6), woodM("#5a3a22")); // boom
   const sg = new THREE.PlaneGeometry(1, 1, 6, 4); const p = sg.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5; p.setXYZ(i, u * 6.0, 3.6 + v * 6.4 * (1 - 0.55 * u), 0.4 * Math.sin(u * 3) * (0.4 + v)); }
+  for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5; p.setXYZ(i, u * 4.4, 3.6 + v * 5.0 * (1 - 0.55 * u), 0.4 * Math.sin(u * 3) * (0.4 + v)); }
   sg.computeVertexNormals();
   b.add(sg, lam("sail" + sail, () => ({ color: sail, side: THREE.DoubleSide })), M4(L * 0.08 - 0.2, 0, 0));
 };
