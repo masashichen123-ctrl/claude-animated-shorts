@@ -303,7 +303,7 @@ export class World {
       if (p.billboard) { a.mesh.quaternion.copy(cam.quaternion); a.mesh.rotateZ(p.roll ?? 0); }
       else a.mesh.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);
       a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2, sc2);
-      a.mesh.castShadow = L.actorShadow;
+      a.mesh.castShadow = L.actorShadow && !(id === 11 && f >= 1633);
       used.push(a);
     }
     for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;

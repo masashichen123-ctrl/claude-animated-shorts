@@ -48,18 +48,19 @@ const dark = (c: number): Outfit => memo("silh" + c, () => ({ ...folk(c), jacket
 
 // ---------------- dancing ----------------
 const EX: Expr[] = ["blank", "dazed", "pant", "grin", "blank", "yell", "dazed", "laugh"];
+const EXW: Expr[] = ["yell", "laugh", "grin", "yell"];
 const ARM = ["up", "raise", "flail", "wave", "up", "out"] as const;
 type Dop = { rate?: number; hopK?: number; roll?: number; scale?: number; expr?: Expr; wild?: boolean; cap?: boolean; lowres?: boolean; shadow?: boolean };
 /** one dancer: 6 body phases x 32 variants (shared canvases), hop / sway / mirror on the card itself */
 const dancer = (out: Stage, cam: CamInfo, i: number, c: number, p: V3, f: number, t: number, o: Dop = {}) => {
   const rate = o.rate ?? 1, ph = (f * rate / 14 + hh(i, 3) * 6) % 1, s = Math.floor(ph * 6), sc = o.scale ?? 1;
   const outfit = c >= 100 ? dark(c - 100) : folk(c % 32), ci = c % 32;
-  const fo: FrontOpts = { mode: "stroll", phase: q(s / 6, 6), lift: 52, lean: o.wild ? 10 : 4, expr: o.expr ?? EX[ci % 8], facing: hh(i, 5) > 0.5 ? 1 : -1, armR: ARM[(s + ci) % 6], armL: ARM[(s + ci + 3) % 6], wave: q(0.5 + 0.5 * Math.sin((s / 6) * 6.28 + ci), 4), look: 0.3 };
+  const fo: FrontOpts = { mode: "stroll", phase: q(s / 6, 6), lift: o.wild ? 60 : 52, lean: o.wild ? 12 : 4, expr: o.expr ?? (o.wild ? EXW[ci % 4] : EX[ci % 8]), facing: hh(i, 5) > 0.5 ? 1 : -1, armR: ARM[(s + ci) % 6], armL: ARM[(s + ci + 3) % 6], wave: q(0.5 + 0.5 * Math.sin((s / 6) * 6.28 + ci), 4), look: 0.3 };
   const pl = person(cam, W_(ci, outfit, "f" + (c >= 100 ? "d" : "") + ci), p[0], p[1], p[2], { side: false, mirror: false }, fo, {}, sc) as Place;
   if (pl.size && pl.size[0] > 1080) pl.size = [1080, 1800, 1.8];
   const jump = Math.abs(Math.sin(ph * Math.PI * 2)), k = o.hopK ?? 1;
   pl.y += 0.2 * k * jump * sc; pl.roll = (o.roll ?? 0.1) * Math.sin(ph * Math.PI * 2 + hh(i, 7) * 6);
-  pl.mirror = hh(i, 9) > 0.5;
+  pl.mirror = o.wild ? (Math.floor(f * rate / 2.2) + i) % 2 === 0 : hh(i, 9) > 0.5;
   out.places.push(pl);
   if (o.shadow !== false) { const d = cam.pos.distanceTo(new THREE.Vector3(p[0], p[1], p[2])); if (d < 16) blob(out, p[0], p[1], p[2], sc); }
   void t;
@@ -109,6 +110,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const fast = F >= EV.BAND1;
       const ff = fast ? EV.BAND1 * 1 + (F - EV.BAND1) * 2 : F;
       crowd(out, cam, ff, t, 800, -24, 24, -12, 28, { avoid: POD_BOX, maxD: 70, seed: 0, wild: fast, minD: F >= 84 ? 9.5 : 11 });
+      if (F < 90) [[-4.6, 25.6, 1], [-2.5, 24.7, 6], [-4.7, 23.4, 10], [-1.1, 22.3, 15], [-3.0, 20.8, 20], [-3.1, 26.0, 27]].forEach(([hx, hz, c], k) => dancer(out, cam, 700 + k, c, [hx, 0, hz], f, t, { rate: 1.5, wild: true, hopK: 1.5, roll: 0.2, scale: 1.0, expr: (["laugh", "grin", "yell", "laugh", "grin", "yell"] as Expr[])[k] }));
       const pp = SPOT.PODIUM, py = pp[1];
       // the chief
       const wipe = F >= EV.WIPE1 - 2 && F < EV.PURSE1 - 2, give = F >= EV.PURSE1 - 2;
@@ -265,11 +267,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         const rate = F < EV.FAST7 ? 1.2 : F < EV.CHAOS7 ? 2 : 2.8;
         crowd(out, cam, f * rate / 1.2, t, 760, -22, 22, -9.2, 24, { avoid: STAGE_BOX, maxD: 80, minD: 9, seed: 500, wild: chaos, roll: chaos ? 0.25 : 0.12, hopK: chaos ? 1.6 : 1.1 });
         for (let k = 0; k < 4; k++) { const pro = [PRO(k), FIDDLER, PIPER, DRUMMER, CORNETT][0]; void pro; }
+        [[-2.0, 5.0, 2], [0.2, 4.2, 7], [2.2, 5.4, 12], [-0.9, 2.2, 17], [1.5, 1.6, 22], [-2.4, 0.6, 25]].forEach(([hx, hz, c], k) => dancer(out, cam, 740 + k, c, [hx, 0, hz], F < EV.FAST7 ? f : f * 2, t, { rate: chaos ? 1.9 : 1.3, wild: F >= EV.FAST7 - 4, hopK: 1.8, roll: 0.35, expr: (["yell", "laugh", "grin", "yell", "laugh", "grin"] as Expr[])[k] }));
         const mus: [Outfit, string, string, FrontOpts][] = [[FIDDLER, "fid", "fiddle", { armR: "drink", armL: "point" }], [PIPER, "pip", "bagpipe", { armR: "hold" }], [DRUMMER, "drm", "drum", { armR: "raise" }], [CORNETT, "cor", "cornett", { armR: "drink" }]];
         mus.forEach(([o, k, pr, fo], j) => S(150 + j, o, k, [sp[0] - 4.4 + j * 1.6, H + 0.05 * Math.abs(Math.sin(f * 0.9 + j)), sp[2] + 0.2], { expr: "yell", facing: j % 2 ? -1 : 1, prop: pr as FrontOpts["prop"], ...fo, lean: 6 * Math.sin(f * 0.9 + j) }, 1.0));
         for (let k = 0; k < 4; k++) { const pph = (f / 4 + k * 0.3) % 1; stand(out, cam, 160 + k, PRO(k), "pro" + k, [sp[0] - 3 + k * 2, H + 0.25 * Math.abs(Math.sin(f * 0.6 + k)), sp[2] + 1.4], { mode: "stroll", phase: q(pph, 6), lift: 54, expr: "laugh", facing: (Math.floor(f / 3) + k) % 2 ? 1 : -1, armR: "up", armL: "up", lean: 4 }, t, 1.0); }
         if (F >= EV.FAST7) for (let k = 0; k < 14; k++) note(out, [sp[0] - 4 + hh(k, 1) * 8, H + 1.8, sp[2] + 0.5], F, EV.FAST7 + (k % 7) * 4 + Math.floor((F - EV.FAST7) / 30) * 30, k + 9, 1.1);
-        if (chaos) for (let k = 0; k < 16; k++) { const u = ((f - EV.CHAOS7 + k * 6) % 40) / 40, ox = -14 + 28 * hh(k, 3), oz = -8 + 8 * hh(k, 4); item(out, "hat" + k % 4, (p) => fxBoater(p, ["#c0352e", "#2f6ab5", "#e8b030", "#3a8a4e"][k % 4]), [ox + 3 * u, 1.8 + 5.5 * u * (1 - u) * 2.2, oz], 0.8, 6 * u * (k % 2 ? 1 : -1), 400); }
+        if (F >= EV.FAST7 - 2) for (let k = 0; k < 22; k++) { const u = ((f - EV.CHAOS7 + k * 6) % 40) / 40, ox = -10 + 20 * hh(k, 3), oz = k < 12 ? 3 + 5 * hh(k, 4) : -8 + 8 * hh(k, 4); item(out, "hat" + k % 4, (p) => fxBoater(p, ["#c0352e", "#2f6ab5", "#e8b030", "#3a8a4e"][k % 4]), [ox + 3 * u, 1.8 + 5.5 * u * (1 - u) * 2.2, oz], 0.8, 6 * u * (k % 2 ? 1 : -1), 400); }
       } else {
         // close-ups: dancers wobble, eyes swirl, sweat flies, they flop onto benches and the ground with stars circling
         const flopT = (k: number) => [1015, 1024, 1034, 1048, 1062, 1075][k];
@@ -341,15 +344,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const mirror = dir.x * cam.right.x + dir.z * cam.right.z < 0;
       const atChapel = F >= EV.PRAY9 - 3;
       if (!atChapel) {
-        const wy = w[1] + 0.2;
-        item(out, "wagon" + q(((F / 14) % 1), 8), (p) => wagonDraw(p, { ph: q(((F / 14) % 1), 8) }), [w[0], wy + 1.4, w[2]], 4.6, 0, 1024);
+        const wy = w[1] + 0.1;
+        item(out, "wagon" + q(((F / 14) % 1), 8), (p) => wagonDraw(p, { ph: q(((F / 14) % 1), 8) }), [w[0], wy + 0.3, w[2]], 3.7, 0, 1024);
         out.places[out.places.length - 1].mirror = mirror;
         const sgn = mirror ? -1 : 1;
-        const base: V3 = [w[0], wy + 1.15, w[2]];
+        const base: V3 = [w[0], wy - 0.12, w[2]];
         for (let k = 0; k < 5; k++) {
           const tw = Math.sin(f * 0.7 + k * 2.1) > 0.8, off = (k - 2) * 0.62 * sgn;
-          sit(out, cam, 210 + k, folk(k * 3 + 4), "wg" + k, [base[0] + off * cam.right.x * 1.0, base[1], base[2] + off * cam.right.z * 1.0], { expr: k % 2 ? "dazed" : "blank", facing: k % 2 ? 1 : -1, armR: tw ? "up" : undefined, armL: tw && k % 3 === 0 ? "raise" : undefined, headTilt: 5 * Math.sin(f * 0.3 + k), lean: tw ? 6 : 2 }, t, 0.82);
+          sit(out, cam, 210 + k, folk(k * 3 + 4), "wg" + k, [base[0] + off * cam.right.x * 1.0, base[1], base[2] + off * cam.right.z * 1.0], { expr: k % 3 === 2 ? "blank" : "dazed", facing: k % 2 ? 1 : -1, armR: tw ? "up" : "hang", armL: tw && k % 3 === 0 ? "raise" : "hang", headTilt: 9 * Math.sin(f * 0.25 + k * 1.3), lean: 7 + (tw ? 4 : 0) }, t, 0.95);
         }
+        { const tp = Math.sin(f * 0.9) > 0 ? 0.35 : 0, bx = w[0] + cam.right.x * 1.75 * sgn, bz = w[2] + cam.right.z * 1.75 * sgn; item(out, "boot" + q(tp, 4), bootDraw, [bx, wy - 0.1, bz], 0.5, -tp, 300); }
         // the horse in front
         const hx = w[0] + dir.x * 3.6, hz = w[2] + dir.z * 3.6, hy = roadAt(s0 + 0.04)[1];
         const ph = q((F / 24) % 1, 10);
@@ -369,14 +373,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 10: { // the library: a historian, his big book and pointer, four pictograms
-      const hx = -1.35, hz = -6.0, n = F >= EV.NOD10 - 2;
+      const hx = -0.25, hz = -5.7, n = F >= EV.NOD10 - 2;
       const point = F >= EV.CROWD10 - 3 && F < EV.NOD10 - 2;
-      S(220, HISTORIAN, "hist", [hx - 0.1, 0, hz + 0.3], { expr: n ? "stern" : point ? "speak" : "neutral", armR: point ? "point" : "hold", prop: point ? "pointer" : "book", facing: 1, headTilt: n ? 6 * Math.sin((f - EV.NOD10) / 3) : 2 * Math.sin(f * 0.1), lean: 3, look: 0.5, gaze: n ? 0.5 : 0 }, 1.25);
+      S(220, HISTORIAN, "hist", [hx - 0.1, 0, hz + 0.3], { expr: n ? "stern" : point ? "speak" : "neutral", armR: point ? "point" : "hold", prop: point ? "pointer" : "book", facing: 1, headTilt: n ? 6 * Math.sin((f - EV.NOD10) / 3) : 2 * Math.sin(f * 0.1), lean: 3, look: 0.5, gaze: n ? 0.5 : 0 }, 1.3);
       const kinds: [number, number][] = [[0, EV.CROWD10], [1, EV.BOWL10], [2, EV.SICK10], [3, EV.STRESS10]];
       let cur = -1; for (const [kd, f0] of kinds) if (F >= f0 - 3) cur = kd;
       if (cur >= 0) {
         const f0 = kinds[cur][1], u = clamp01((F - f0 + 3) / 7), pop = 1 + 0.14 * Math.sin(u * Math.PI) * (u < 1 ? 1 : 0), tt = q((f / 30) % 1, 10);
-        fxc(out, `hist${cur}${cur === 0 || cur === 3 ? tt : 0}`, 560, 560, (p) => histDraw(p, { kind: cur, t: tt }), [EASEL[0], EASEL[1], EASEL[2] + 0.3], 2.2 * pop * u, 2.2 * pop * u, {});
+        fxc(out, `hist${cur}${cur === 0 || cur === 3 ? tt : 0}`, 560, 560, (p) => histDraw(p, { kind: cur, t: tt }), [EASEL[0], EASEL[1], EASEL[2] + 0.3], 2.75 * pop * u, 2.75 * pop * u, {});
       }
       break;
     }

@@ -32,7 +32,7 @@ export type Light = "day" | "overcast" | "interior" | "warm" | "golden";
 export type ShotDef = { id: number; a: number; b: number; set: SetName; light: Light; shot: number };
 export const SHOTS: ShotDef[] = [
   { id: 1, a: 0, b: 165, set: "square", light: "day", shot: 1 },
-  { id: 2, a: 165, b: 370, set: "street", light: "day", shot: 2 },
+  { id: 2, a: 165, b: 370, set: "street", light: "warm", shot: 2 },
   { id: 3, a: 370, b: 518, set: "square", light: "day", shot: 3 },
   { id: 4, a: 518, b: 662, set: "chamber", light: "interior", shot: 4 },
   { id: 5, a: 662, b: 808, set: "chamber", light: "interior", shot: 5 },
@@ -142,7 +142,7 @@ export const eyes = (p: V3, s = 1): V3 => [p[0], p[1] + 1.52 * s, p[2]];
 
 // ---- per-segment cameras ----
 const S1 = (f: number): Shot => {
-  const a = C([-5, 3.0, 31], [8, 14.3, -24], 50, 0.012), b = C([10.4, 2.5, -1.4], [13.1, 2.9, -8], 38, -0.01), c = C([11.5, 3.0, 3.0], [14.6, 3.4, -8], 40, 0.01);
+  const a = C([-5, 1.9, 31], [8, 9.5, -24], 56, 0.012), b = C([10.4, 2.5, -1.4], [13.1, 2.9, -8], 38, -0.01), c = C([11.5, 3.0, 3.0], [14.6, 3.4, -8], 40, 0.01);
   if (f >= EV.BAND1 - 6) return P(between(b, c, gl(f, EV.BAND1 - 6, 24)) as Cam, f, 0, 0.0004, 0.004, 10, EV.BAND1 - 3);
   const x = between(a, b, gl(f, 84, 46)) as Cam;
   return f < 84 ? P(a, f, 0, 0.0018) : P(x, f, 84, 0.0012);
@@ -183,7 +183,7 @@ const S6 = (f: number): Shot => {
 };
 const S7 = (f: number): Shot => {
   if (f >= EV.CUT7 - 2) return P(between(C([-1.8, 1.7, 7.0], [0.2, 1.0, -0.8], 46, 0.015), C([1.8, 1.6, 7.4], [-0.2, 1.0, -0.6], 44, -0.015), gl(f, 1030, 44)) as Cam, f, EV.CUT7 - 2, 0.0012, 0.004, 12, EV.FLOP7 - 3);
-  return P(between(C([-1.0, 3.4, 14.0], [1.0, 1.6, -8.0], 50, 0.012), C([0.6, 3.0, 11.0], [0.4, 1.8, -8.5], 46, -0.02), gl(f, 962, 30)) as Cam, f, 940, 0.0016, 0.006, 12, EV.FAST7 - 3);
+  return P(between(C([-1.0, 2.5, 13.5], [1.0, 1.9, -8.0], 54, 0.012), C([0.6, 2.4, 12.5], [0.4, 1.9, -8.5], 52, -0.02), gl(f, 962, 30)) as Cam, f, 940, 0.0016, 0.006, 12, EV.FAST7 - 3);
 };
 const S8 = (f: number): Shot => {
   if (f >= EV.CRIER8 - 3) return P(C([-3.4, 2.3, 4.4], [0.8, 1.9, -1.0], 44, 0.012), f, EV.CRIER8 - 3, 0.0018, 0.005, 12, EV.CRIER8 - 3);
@@ -197,14 +197,14 @@ const roadPos = (s: number): V3 => {
 };
 export const wagonS = (f: number) => Math.max(0, Math.min(0.78, 0.1 + (f - 1290) * 0.0058));
 const S9 = (f: number): Shot => {
-  const w = roadPos(wagonS(f));
-  if (f >= EV.PRAY9 - 3) return P(C([5.0, 16.9, -42.0], [7.0, 15.8, -51.5], 46, -0.012), f, EV.PRAY9 - 3, 0.002, 0.004, 12, EV.PRAY9 - 3);
-  if (f >= EV.SENT9 - 4) return P(between(C([-9, 6.5, 6.5], [-2, 5.0, -14], 46, 0.012), C([-3, 11.5, -26], [5, 14.5, -50], 46, -0.012), gl(f, EV.SENT9, 40)) as Cam, f, EV.SENT9 - 4, 0.0006);
-  return P(between(C([w[0] + 7.6, w[1] + 2.4, w[2] + 8.6], [w[0] - 2, w[1] + 1.5, w[2] - 4], 46, 0.015), C([w[0] + 7.0, w[1] + 2.6, w[2] + 8.0], [w[0] - 1.5, w[1] + 1.5, w[2] - 4], 44, -0.01), gl(f, 1320, 26)) as Cam, f, 1290, 0.0008, 0.005, 12, EV.WAGON9 - 3);
+  const w = roadPos(wagonS(f)), TOP = C([7.0, 16.6, -45.0], [7.0, 16.0, -51.5], 46, -0.012);
+  if (f >= EV.PRAY9 - 3) return P(TOP, f, EV.PRAY9 - 3, 0.0018, 0.004, 12, EV.PRAY9 - 3);
+  const ux = 7 - w[0], uz = -56 - w[2], L = Math.hypot(ux, uz), px = ux / L, pz = uz / L, d = 5.7 - 0.0012 * (f - 1290);
+  return { pos: [w[0] - px * d, w[1] + 2.2, w[2] - pz * d], look: [7, w[1] + 2.2 + 0.06 * L, -56], fov: 52, roll: 0.012 * (1 - 2 * glide((f - 1320) / 60)) };
 };
 const S10 = (f: number): Shot => {
-  if (f >= EV.STRESS10 - 4) return P(C([0.0, 2.0, 3.6], [0.1, 1.8, -6], 46, 0.012), f, EV.STRESS10 - 4, 0.002, 0.004, 12, EV.STRESS10 - 3);
-  return P(between(C([-0.9, 2.1, 3.0], [0.1, 1.8, -6], 48, 0.012), C([-0.2, 2.0, 2.4], [0.1, 1.8, -6], 46, -0.01), gl(f, 1420, 40)) as Cam, f, 1385, 0.0014, 0.004, 12, EV.CROWD10 - 3);
+  if (f >= EV.STRESS10 - 4) return P(C([0.6, 2.0, 0.6], [0.6, 1.95, -7.5], 44, 0.012), f, EV.STRESS10 - 4, 0.002, 0.004, 12, EV.STRESS10 - 3);
+  return P(between(C([0.2, 2.0, 1.6], [0.6, 1.95, -7.5], 46, 0.012), C([0.5, 2.0, 1.0], [0.7, 1.95, -7.5], 45, -0.01), gl(f, 1420, 40)) as Cam, f, 1385, 0.0014, 0.004, 12, EV.CROWD10 - 3);
 };
 const S11 = (f: number): Shot => {
   if (f >= EV.HAND11 - 6) return P(C([-4.1, 1.7, 14.6], [-4.2, 1.5, 9.0], 46, 0.01), f, EV.HAND11 - 6, 0.0018, 0.004, 12, EV.WINK11 - 3);
@@ -220,7 +220,7 @@ const CAMS: Record<number, Key[]> = {
   6: [{ f: 808, s: S6 }, { f: EV.CUT6 - 2, cut: true, s: S6 }, { f: EV.MUS6 - 4, cut: true, s: S6 }, { f: EV.PRO6 - 3, cut: true, s: S6 }],
   7: [{ f: 940, s: S7 }, { f: EV.CUT7 - 2, cut: true, s: S7 }],
   8: [{ f: 1100, s: S8 }, { f: EV.SLAP8 - 3, cut: true, s: S8 }, { f: EV.TEAR8 - 4, cut: true, s: S8 }, { f: EV.CRIER8 - 3, cut: true, s: S8 }],
-  9: [{ f: 1290, s: S9 }, { f: EV.SENT9 - 4, cut: true, s: S9 }, { f: EV.PRAY9 - 3, cut: true, s: S9 }],
+  9: [{ f: 1290, s: S9 }, { f: EV.PRAY9 - 3, cut: true, s: S9 }],
   10: [{ f: 1385, s: S10 }, { f: EV.STRESS10 - 4, cut: true, s: S10 }],
   11: [{ f: 1540, s: S11 }, { f: EV.CUTSTAGE11 - 2, cut: true, s: S11 }, { f: EV.HAND11 - 6, cut: true, s: S11 }],
 };
@@ -259,8 +259,8 @@ export const FOREGROUND: Fg[] = [];
 // ---------------- lens: depth of field ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
-  { f: 0, cInf: 3, focus: () => [0, 2, -4] },
-  { f: 100, cInf: 5, focus: () => [14, 3.0, -8] },
+  { f: 0, cInf: 0 },
+  { f: 92, cInf: 5, focus: () => [14, 3.0, -8] },
   { f: 165, cInf: 4, focus: () => [-2, 3, -8] },
   { f: 195, cInf: 4, focus: () => [0, 2.9, 0] },
   { f: 217, cInf: 0 },
@@ -280,13 +280,13 @@ export const DOF: Dof[] = [
   { f: 846, cInf: 6, focus: () => [0.2, 2.4, -14] },
   { f: 879, cInf: 6, focus: () => [2.2, 2.1, -13] },
   { f: 911, cInf: 6, focus: () => [0.4, 3.0, -14] },
-  { f: 940, cInf: 3, focus: () => [0.4, 1.8, -8.5] },
+  { f: 940, cInf: 4, focus: () => [0, 1.4, 4.0] },
   { f: 997, cInf: 6, focus: () => [0.2, 1.1, -1.0] },
   { f: 1100, cInf: 3, focus: () => [11, 2.5, -8] },
   { f: 1179, cInf: 8, focus: () => [-0.4, 1.4, -1.0] },
   { f: 1212, cInf: 3, focus: () => [0.4, 2.6, -14] },
   { f: 1246, cInf: 6, focus: () => [0.8, 1.9, -1.0] },
-  { f: 1290, cInf: 3, focus: () => [0, 2, -3] },
+  { f: 1290, cInf: 0 },
   { f: 1346, cInf: 0 },
   { f: 1385, cInf: 7, focus: () => [0.8, 1.8, -6] },
   { f: 1516, cInf: 7, focus: () => [0.5, 1.8, -6] },

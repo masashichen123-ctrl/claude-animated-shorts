@@ -22,9 +22,10 @@ const through = (b: Batch, base: THREE.Matrix4): Batch => ({ add: (g: THREE.Buff
 const put = (b: Batch, g: THREE.BufferGeometry, m: THREE.Material, base: THREE.Matrix4, lm: THREE.Matrix4) => b.add(g, m, base.clone().multiply(lm));
 
 /** one half-timbered house, front face on local z = 0 facing +z, centred on x = 0, depth d behind; placed at (x, 0, z) yawed ry */
-export const house = (b: Batch, x: number, z: number, ry: number, w: number, d: number, n: number, seed: number, o: { shop?: boolean } = {}) => {
+const WARM = ["#f2b450", "#ea8a58", "#f6d27a", "#ee9a84", "#f0c48a", "#e7a05a", "#f4e09a", "#e98f6a"];
+export const house = (b: Batch, x: number, z: number, ry: number, w: number, d: number, n: number, seed: number, o: { shop?: boolean; warm?: boolean } = {}) => {
   const r = rng(seed * 13 + 5), base = M4(x, 0, z, ry), B = through(b, base);
-  const wallC = PLASTER[Math.floor(r() * PLASTER.length)], wall = plasterM(wallC), beam = beamM(), roofC = ROOFS[Math.floor(r() * ROOFS.length)];
+  const wallC = o.warm ? WARM[Math.floor(r() * WARM.length)] : PLASTER[Math.floor(r() * PLASTER.length)], wall = plasterM(wallC), beam = beamM(), roofC = ROOFS[Math.floor(r() * ROOFS.length)];
   const shutC = SHUT[Math.floor(r() * SHUT.length)];
   const hs = [3.3, 2.8, 2.7, 2.4];
   let y = 0, ov = 0;
@@ -50,13 +51,13 @@ export const house = (b: Batch, x: number, z: number, ry: number, w: number, d: 
       } else { // window: glass pane, cream frame, two shutters
         const wy = y + h * 0.58, ww = Math.min(0.46, bw * 0.24), wh = Math.min(0.66, h * 0.24);
         rb(B, col("#f3e8cc"), cx - ww - 0.06, cx + ww + 0.06, wy - wh - 0.06, wy + wh + 0.06, zf + 0.02, zf + 0.09, 0.02);
-        rb(B, GLASSM(), cx - ww, cx + ww, wy - wh, wy + wh, zf + 0.06, zf + 0.12, 0.01);
+        rb(B, o.warm ? col("#7fa4d2") : GLASSM(), cx - ww, cx + ww, wy - wh, wy + wh, zf + 0.06, zf + 0.12, 0.01);
         rb(B, col("#f3e8cc"), cx - 0.03, cx + 0.03, wy - wh, wy + wh, zf + 0.09, zf + 0.14, 0.01);
         rb(B, col("#f3e8cc"), cx - ww, cx + ww, wy - 0.03, wy + 0.03, zf + 0.09, zf + 0.14, 0.01);
         const sc = col(SHUT[(Math.floor(seed) + i + k) % SHUT.length]);
-        if (r() > 0.25) for (const s of [-1, 1]) rb(B, sc, cx + s * (ww + 0.07 + 0.3) - 0.3, cx + s * (ww + 0.07 + 0.3) + 0.3, wy - wh, wy + wh, zf + 0.04, zf + 0.1, 0.02);
-        if (k > 0 && r() > 0.5) rb(B, woodM("#6a4226"), cx - ww - 0.15, cx + ww + 0.15, wy - wh - 0.28, wy - wh - 0.1, zf + 0.06, zf + 0.5, 0.03); // flower box
-        if (k > 0 && r() > 0.5) for (let q = 0; q < 4; q++) B.add(cached("fl", () => new THREE.SphereGeometry(0.1, 6, 5)), col(["#e8455a", "#f2b234", "#ffffff", "#e8455a"][q]), M4(cx - ww + (q + 0.5) * (ww / 2), wy - wh - 0.1, zf + 0.42));
+        if (o.warm || r() > 0.25) for (const s of [-1, 1]) rb(B, sc, cx + s * (ww + 0.07 + 0.3) - 0.3, cx + s * (ww + 0.07 + 0.3) + 0.3, wy - wh, wy + wh, zf + 0.04, zf + 0.1, 0.02);
+        if (k > 0 && (o.warm || r() > 0.5)) rb(B, woodM("#6a4226"), cx - ww - 0.15, cx + ww + 0.15, wy - wh - 0.28, wy - wh - 0.1, zf + 0.06, zf + 0.5, 0.03); // flower box
+        if (k > 0 && (o.warm || r() > 0.5)) for (let q = 0; q < 4; q++) B.add(cached("fl", () => new THREE.SphereGeometry(0.1, 6, 5)), col(["#e8455a", "#f2b234", "#ffffff", "#e8455a"][q]), M4(cx - ww + (q + 0.5) * (ww / 2), wy - wh - 0.1, zf + 0.42));
       }
     }
     y += h;
@@ -284,9 +285,9 @@ export const buildStreet = (): SetRig => {
   const LH = [[-8, 6.0, 4], [-1.5, 6.4, 3], [5.5, 5.6, 4], [-14, 6, 3], [-20, 6.5, 4], [14, 6, 3], [-28, 6, 3], [-35, 6, 4], [-42, 6.4, 3]];
   // left side (x = -4.5, front facing +x: ry = +90), the door of house at z = -6 is the hero
   let z = 30, i = 0;
-  while (z > -62) { const w = 5.0 + 1.9 * r(), n = 3 + Math.floor(r() * 2); house(b, -4.5, z - w / 2, Math.PI / 2, w, 8, n, 300 + i, { shop: Math.abs(z - w / 2 + 6) > 3 }); z -= w + 0.1; i++; }
+  while (z > -62) { const w = 5.0 + 1.9 * r(), n = 3 + Math.floor(r() * 2); house(b, -4.5, z - w / 2, Math.PI / 2, w, 8, n, 300 + i, { shop: Math.abs(z - w / 2 + 6) > 3, warm: true }); z -= w + 0.1; i++; }
   z = 30; i = 0;
-  while (z > -62) { const w = 5.0 + 1.9 * r(), n = 3 + Math.floor(r() * 2); house(b, 4.5, z - w / 2, -Math.PI / 2, w, 8, n, 400 + i, { shop: true }); z -= w + 0.1; i++; }
+  while (z > -62) { const w = 5.0 + 1.9 * r(), n = 3 + Math.floor(r() * 2); house(b, 4.5, z - w / 2, -Math.PI / 2, w, 8, n, 400 + i, { shop: true, warm: true }); z -= w + 0.1; i++; }
   void LH;
   // Frau Troffea's door: a bigger, proper door with a step, in the left wall at z = -6 (houses were laid with a gap check above, so cut a doorway slab over it)
   const dz = SPOT.DOOR[2];
