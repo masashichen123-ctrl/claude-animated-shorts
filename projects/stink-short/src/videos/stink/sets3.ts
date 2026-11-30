@@ -24,20 +24,26 @@ export const buildXsection = (): SetRig => {
     const cols = ["#8a8a92", "#7a5a3a", "#9a7a4a", "#6a4a30", "#b09660", "#7a6a60", "#5a5260", "#46404e"], ys = [0, 40, 130, 280, 420, 560, 740, 900, 1024];
     for (let k = 0; k < 8; k++) { g.fillStyle = cols[k]; g.beginPath(); g.moveTo(0, ys[k]); for (let x = 0; x <= 1024; x += 64) g.lineTo(x, ys[k] + 10 * Math.sin(x * 0.01 + k * 2) + 4 * r()); g.lineTo(1024, ys[k + 1]); g.lineTo(0, ys[k + 1]); g.fill(); }
     for (let i = 0; i < 520; i++) { g.fillStyle = r() < 0.5 ? "rgba(30,20,12,0.5)" : "rgba(230,205,160,0.45)"; g.beginPath(); g.arc(r() * 1024, 50 + r() * 970, 3 + r() * 11, 0, 7); g.fill(); }
+    for (let i = 0; i < 16; i++) { let x = 40 + r() * 940, y = 20; g.strokeStyle = "#4a3020"; g.lineWidth = 5 + 4 * r(); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 9; k++) { x += (r() - 0.5) * 60; y += 40 + r() * 40; g.lineTo(x, y); } g.stroke(); }
     for (let i = 0; i < 12; i++) { const x = r() * 900, y = 60 + r() * 600; g.fillStyle = "#c9b890"; g.beginPath(); g.ellipse(x, y, 30, 12, 0.4, 0, 7); g.ellipse(x + 40, y + 8, 14, 7, 0, 0, 7); g.fill(); }
   }));
   rb(b, strata, -W, W, B, 0, -D, 0, 0.03, [34, 15]);
   // the street surface: cobbles, kerbs
   b.add(plane(2 * W, D - 0.2, 4).rotateX(-Math.PI / 2).translate(0, 0.02, -D / 2), texM("xsCobble", () => P.cobbleHD()));
   rb(b, stoneM("#b7a98e"), -W, W, -0.05, 0.28, -0.4, 0.0, 0.03, 3);
-  // the big dark void under the whole city: a rounded cavity, a ledge on its left, a rim of brick
-  const holeShape = new THREE.Shape(); holeShape.moveTo(-12.4, -5.4); holeShape.lineTo(12.4, -5.4); holeShape.lineTo(12.4, -11.5); holeShape.quadraticCurveTo(12.4, -13.4, 10.4, -13.4); holeShape.lineTo(-10.4, -13.4); holeShape.quadraticCurveTo(-12.4, -13.4, -12.4, -11.5); holeShape.lineTo(-12.4, -5.4);
-  const hg = new THREE.ShapeGeometry(holeShape, 8);
-  const voidM = new THREE.MeshBasicMaterial({ map: ctex("xsVoid", 256, 256, (g) => { const gr = g.createRadialGradient(40, 80, 10, 128, 140, 200); gr.addColorStop(0, "#4a3a52"); gr.addColorStop(0.35, "#1c1626"); gr.addColorStop(1, "#07050c"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }) });
-  uvFrom(hg, (x, y) => [(x + 12.4) / 24.8, (y + 13.4) / 8]);
+  // a dark brick tunnel mouth at the bottom (warm lantern light falls in), a ledge on its left for the worker, cellars + roots + stones above
+  const holeShape = new THREE.Shape(); holeShape.moveTo(-2.5, -13.6); holeShape.lineTo(-2.5, -9.4); holeShape.absellipse(3.5, -9.4, 6.0, 2.8, Math.PI, 0, true); holeShape.lineTo(9.5, -13.6); holeShape.lineTo(-2.5, -13.6);
+  const hg = new THREE.ShapeGeometry(holeShape, 16);
+  const voidM = new THREE.MeshBasicMaterial({ map: ctex("xsVoid2", 256, 256, (g) => { const gr = g.createRadialGradient(20, 120, 6, 130, 150, 190); gr.addColorStop(0, "#9a6a40"); gr.addColorStop(0.3, "#4a3040"); gr.addColorStop(1, "#150f1c"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }) });
+  uvFrom(hg, (x, y) => [(x + 2.5) / 12, (y + 13.6) / 7]);
   b.add(hg, voidM, M4(0, 0, 0.03));
-  rb(b, brickM("#6a3a2a"), -12.8, -12.4, -13.6, -5.2, -0.1, 0.12, 0.02, 2); rb(b, brickM("#6a3a2a"), 12.4, 12.8, -13.6, -5.2, -0.1, 0.12, 0.02, 2); rb(b, brickM("#6a3a2a"), -12.8, 12.8, -5.6, -5.2, -0.1, 0.12, 0.02, 2);
-  rb(b, stoneM("#8a8a92"), -12.4, -9.0, -5.9, -5.4, -0.1, 1.6, 0.04, 2);                                                           // the ledge the worker stands on
+  b.add(cached("xsArch", () => new THREE.TorusGeometry(1, 0.1, 6, 40, Math.PI).scale(6.3, 2.95, 1)), brickM("#8a4a38"), M4(3.5, -9.4, 0.1));
+  rb(b, brickM("#8a4a38"), -2.9, -2.1, -13.8, -9.4, -0.1, 0.16, 0.02, 2); rb(b, brickM("#8a4a38"), 9.1, 9.9, -13.8, -9.4, -0.1, 0.16, 0.02, 2); rb(b, brickM("#8a4a38"), -2.9, 9.9, -14.2, -13.6, -0.1, 0.16, 0.02, 2);
+  rb(b, stoneM("#8a8a92"), -8.4, -2.4, -7.9, -7.4, -0.1, 1.8, 0.04, 2);                                                       // the ledge the worker stands on
+  rb(b, stoneM("#8a8a92"), -8.2, -7.8, -9.2, -7.9, -0.1, 0.5, 0.04, 2);
+  rb(b, brickM("#7a4332"), -14.5, -9.5, -6.2, -3.4, -0.1, 0.12, 0.02, 2); b.add(new THREE.PlaneGeometry(2.6, 2.2), col("#1c1420"), M4(-12, -4.9, 0.14));   // an old cellar
+  rb(b, brickM("#7a4332"), 11.5, 16.5, -7.2, -4.2, -0.1, 0.12, 0.02, 2); b.add(new THREE.PlaneGeometry(2.6, 2.2), col("#1c1420"), M4(14, -5.8, 0.14));
+  b.add(new THREE.PlaneGeometry(8, 8), new THREE.MeshBasicMaterial({ map: ctex("xsLantGlow", 128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,210,120,0.8)"); gr.addColorStop(1, "rgba(255,170,60,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), M4(-3.6, -6.2, 0.5));
   // an iron gas main and a water main with collars across the strata
   b.add(rod(V(-W, -2.6, 0.05), V(W, -2.6, 0.05), 0.28, 0.28, 10), ironM("#2f343c")); for (let x = -15; x < W; x += 4) b.add(cached("xcol", () => new THREE.CylinderGeometry(0.36, 0.36, 0.2, 10).rotateZ(Math.PI / 2)), shiny("#5a606c", 40), M4(x, -2.6, 0.05));
   b.add(rod(V(-W, -4.0, 0.05), V(W, -4.0, 0.05), 0.18, 0.18, 10), col("#5a8a9a"));

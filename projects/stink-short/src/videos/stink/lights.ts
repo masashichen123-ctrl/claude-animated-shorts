@@ -117,7 +117,7 @@ export const SHOT_SUN: Record<number, { az: number; el: number }> = {
   13: { az: 130, el: 46 }, 14: { az: 115, el: 36 }, 15: { az: 130, el: 60 }, 16: { az: 115, el: 50 }, 17: { az: 140, el: 40 }, 18: { az: 165, el: 52 }, 19: { az: 160, el: 50 },
 };
 /** a second, later sun for a shot (unused here) */
-export const SHOT_SUN_FROM: Record<number, [number, { az: number; el: number }]> = {};
+export const SHOT_SUN_FROM: Record<number, [number, { az: number; el: number }]> = { 18: [1566, { az: 70, el: 46 }] };
 /** absolute world direction TOWARD the sun for a shot (overrides SHOT_SUN) */
 export const SHOT_SUN_DIR: Record<number, [number, number, number]> = {};
 /** per-segment sky stops overriding LOOK[light].sky: the hot hazy hook, the blazing heat wave, the clean sunny ending */

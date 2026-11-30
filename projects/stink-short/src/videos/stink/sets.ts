@@ -109,24 +109,25 @@ const buildRiver = (): SetRig => {
   // the wooden tea-terrace deck + tables, lamps
   rb(b, woodM("#b88a58"), -2, 40, TY, TY + 0.14, -15.3, -10.8, 0.02, 2);
   for (let k = 0; k < 5; k++) {
-    const x = 2 + k * 7.2;
-    b.add(lathe("tpole", [[0.04, 0], [0.05, 0.75], [0.5, 0.78], [0.5, 0.84], [0, 0.84]], 16), woodM("#d8c8a0"), M4(x, TY + 0.14, -13));
-    b.add(rod(V(x, TY + 0.14, -13), V(x, TY + 0.8, -13), 0.06, 0.06, 6), ironM("#222"));
-    for (const [dx, dz] of [[-0.9, 0], [0.9, 0], [0, 0.9]]) { rb(b, woodM("#8a5a34"), x + dx - 0.25, x + dx + 0.25, TY + 0.14, TY + 0.56, -13 + dz - 0.25, -13 + dz + 0.25, 0.03); }
+    const x = 2 + k * 6;
+    b.add(lathe("tpole", [[0.04, 0], [0.05, 0.75], [0.5, 0.78], [0.5, 0.84], [0, 0.84]], 16), woodM("#d8c8a0"), M4(x, TY + 0.14, -11.6));
+    b.add(rod(V(x, TY + 0.14, -11.6), V(x, TY + 0.8, -11.6), 0.06, 0.06, 6), ironM("#222"));
+    for (const [dx, dz] of [[-0.9, 0], [0.9, 0], [0, 0.9]]) { rb(b, woodM("#8a5a34"), x + dx - 0.25, x + dx + 0.25, TY + 0.14, TY + 0.56, -11.6 + dz - 0.25, -11.6 + dz + 0.25, 0.03); }
     b.add(cached("tcup", () => new THREE.CylinderGeometry(0.1, 0.07, 0.1, 10)), col("#f8f4ea"), M4(x - 0.22, TY + 0.9, -13 + 0.1));
     b.add(cached("tpot", () => new THREE.SphereGeometry(0.17, 10, 8)), col("#f8f4ea"), M4(x + 0.22, TY + 0.98, -13 - 0.1));
-    if (k % 2 === 0) { b.add(cached("parasolC", () => new THREE.ConeGeometry(2.0, 0.7, 12)), col(["#e8e0c8", "#a32a34"][k % 4 / 2]), M4(x, TY + 3.2, -13.0)); b.add(rod(V(x, TY + 0.14, -13.4), V(x, TY + 3.2, -13.4), 0.05, 0.05, 6), woodM("#7a5a3a")); }
+    if (k % 2 === 0) { b.add(cached("parasolC", () => new THREE.ConeGeometry(2.0, 0.7, 12)), col(["#e8e0c8", "#a32a34"][k % 4 / 2]), M4(x, TY + 3.2, -11.6)); b.add(rod(V(x, TY + 0.14, -12.0), V(x, TY + 3.2, -12.0), 0.05, 0.05, 6), woodM("#7a5a3a")); }
   }
   for (const x of [-30, -6, 12, 30, 50]) gasLamp(b, x, -10.8, 4.2, 1.4);
   palace(b);
   clockTower(b, 0, -15, TY);
   cityRows(b);
+  { const fr = rng(41); let x = -260; while (x < 300) { const w = 9 + 6 * fr(), h = 9 + 9 * fr(); rb(b, brickM(["#b4513a", "#c8884a", "#a8603e", "#d2a566"][Math.floor(fr() * 4)]), x, x + w - 0.5, 0, h, 170, 182, 0.05, 3); b.add(plate([[-6, 0], [6, 0], [0, 2.6]], w - 0.6, 0.03).rotateY(Math.PI / 2), slateM("#5a5c70"), M4(x + w / 2 - 0.25, h, 176)); if (fr() < 0.5) rb(b, brickM("#8a3f2e"), x + 1.2, x + 2.0, h, h + 2.6, 174, 175, 0.04); x += w; } for (let i = 0; i < 30; i++) addVeg(b, "round", -250 + 520 * fr(), 0, 160 + 8 * fr(), 8 + 4 * fr(), 1200 + i, 1); }
   for (let i = 0; i < 24; i++) { const x = -150 + 330 * r(); if (x > -30 && x < 90) continue; addVeg(b, "round", x, TY, -45 - 30 * r(), 8 + 3 * r(), 700 + i, 1); }
   b.build(rig.group, true);
   // the barges
   const bargeGroups: { g: THREE.Group; x0: number; z: number; v: number; ph: number }[] = [];
   BARGES.forEach(([x0, z, v, L, sail], i) => {
-    const bb = new Batch(), g = new THREE.Group(); bargeGeo(bb, L, i % 2 ? "#4a3a2c" : "#2f2824", sail, i !== 1); bb.build(g, true);
+    const bb = new Batch(), g = new THREE.Group(); bargeGeo(bb, L, i % 2 ? "#2e5a8a" : "#7a3a2a", sail, i !== 1); bb.build(g, true);
     g.scale.setScalar(0.8); g.position.set(x0, 0, z); g.rotation.y = v < 0 ? Math.PI : 0; rig.group.add(g); bargeGroups.push({ g, x0, z, v, ph: i * 1.7 });
   });
   // the giant thermometer (shot 5)

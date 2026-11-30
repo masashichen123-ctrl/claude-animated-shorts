@@ -21,11 +21,11 @@ const plane = (w: number, h: number, tile: number) => { const g = new THREE.Plan
 export const cutPath = (i: number): [number, number, number][] => { const x = SPOT.CUT_X[i]; return [[x, 4.75, -2.2], [x, -1.4, -2.2], [15.6, -1.4, -2.2]]; };
 export const buildCutaway = (): SetRig => {
   const b = new Batch(), rig: SetRig = { name: "cutaway", group: new THREE.Group() }; rig.group.name = "cutaway";
-  const iron = ironM("#2f343c"), porcelain = col("#f8f4ea");
-  const walls = ["#c85a4e", "#4f8a9a", "#d8a040"];
+  const iron = ironM("#2f343c"), porcelain = glow("#f6f8ff", 0.92);
+  const walls = ["#e0a040", "#e07a4a", "#d8a040"];
   SPOT.CUT_X.forEach((cx, i) => {
     const x0 = cx - 4.5, x1 = cx + 4.5;
-    rb(b, texM("cutPaperU" + i, () => P.wallpaperHD("cu" + i, "#f2e2c0", walls[i])), x0, x1, 4.4, 8.8, -3.2, -3.0, 0.01, 2);       // upper back wall
+    rb(b, texM("cutPaperU" + i, () => P.wallpaperHD("cu" + i, "#f8dc90", walls[i])), x0, x1, 4.4, 8.8, -3.2, -3.0, 0.01, 2);       // upper back wall
     rb(b, texM("cutPaperL" + i, () => P.wallpaperHD("cl" + i, walls[(i + 1) % 3], "#f0e0b0")), x0, x1, 0, 4.2, -3.2, -3.0, 0.01, 2); // lower back wall
     rb(b, woodM("#a8784a"), x0, x1, 4.2, 4.4, -3.2, 3.0, 0.03, 1.5);                                                               // the upper floor
     rb(b, woodM("#a8784a"), x0, x1, -0.12, 0.1, -3.2, 3.0, 0.03, 1.5);
@@ -36,18 +36,24 @@ export const buildCutaway = (): SetRig => {
     // window + curtains (upper), window (lower)
     for (const [y0, y1] of [[5.9, 8.2], [1.7, 3.9]]) { b.add(new THREE.PlaneGeometry(1.5, y1 - y0), glow("#bfe0ff", 1.25), M4(cx - 2.3, (y0 + y1) / 2, -3.0)); rb(b, col(CREAM), cx - 3.1, cx - 1.5, y1, y1 + 0.12, -3.05, -2.95, 0.01); rb(b, col(CREAM), cx - 3.1, cx - 1.5, y0 - 0.1, y0, -3.1, -2.85, 0.01); }
     rb(b, col("#a32a34"), cx - 3.3, cx - 3.0, 5.7, 8.3, -3.0, -2.7, 0.04); rb(b, col("#a32a34"), cx - 1.6, cx - 1.3, 5.7, 8.3, -3.0, -2.7, 0.04);
-    // the toilet: pedestal bowl, seat, high cistern with a pull chain
-    b.add(lathe("bowl", [[0.001, 0], [0.22, 0.0], [0.24, 0.12], [0.34, 0.34], [0.4, 0.5], [0.36, 0.5], [0.3, 0.36], [0.001, 0.2]], 18), porcelain, M4(cx + 0.4, 4.4, -2.0));
-    b.add(cached("seat", () => new THREE.TorusGeometry(0.36, 0.045, 6, 20).rotateX(Math.PI / 2)), woodM("#8a5a34"), M4(cx + 0.4, 4.93, -2.0));
-    rb(b, porcelain, cx + 0.05, cx + 0.75, 6.0, 6.55, -3.0, -2.62, 0.06);                                                           // cistern
-    b.add(rod(V(cx + 0.4, 6.0, -2.8), V(cx + 0.4, 5.0, -2.5), 0.05, 0.05, 6), iron);
-    b.add(rod(V(cx + 0.62, 6.5, -2.55), V(cx + 0.62, 5.5, -2.55), 0.012, 0.012, 4), col("#8a8f98")); b.add(cached("chainH", () => new THREE.SphereGeometry(0.06, 8, 6)), shiny(GOLD, 60), M4(cx + 0.62, 5.47, -2.55));
-    // the soil pipe: down the wall behind (z -2.2), collars
-    b.add(rod(V(cx + 0.4, 4.75, -2.2), V(cx + 0.4, -1.4, -2.2), 0.22, 0.22, 10), iron);
-    for (let k = 0; k < 6; k++) b.add(cached("collar", () => new THREE.CylinderGeometry(0.3, 0.3, 0.14, 10)), shiny("#5a606c", 40), M4(cx + 0.4, 3.6 - k * 0.95, -2.2));
-    b.add(cached("elbow", () => new THREE.SphereGeometry(0.32, 10, 8)), iron, M4(cx + 0.4, -1.4, -2.2));
+    // the HERO toilet (scaled 1.7 about the back wall): white porcelain with cobalt bands, a high cistern, a brass pull chain + brass pipes
+    const S = 1.7, O0 = cx + 0.4, TM = (x: number, y: number, z: number, sc = 1) => M4(O0 + x * S, 4.4 + y * S, -3.0 + z * S, 0, 0, 0, [S * sc, S * sc, S * sc]);
+    const blue = col("#2a5cc0"), brass = shiny("#e0b040", 70);
+    b.add(lathe("bowl", [[0.001, 0], [0.22, 0.0], [0.24, 0.12], [0.34, 0.34], [0.4, 0.5], [0.36, 0.5], [0.3, 0.36], [0.001, 0.2]], 18), porcelain, TM(0, 0, 1.0));
+    b.add(cached("bowlBand", () => new THREE.TorusGeometry(0.325, 0.035, 6, 24).rotateX(Math.PI / 2)), blue, TM(0, 0.28, 1.0));
+    b.add(cached("bowlBand2", () => new THREE.TorusGeometry(0.255, 0.03, 6, 24).rotateX(Math.PI / 2)), blue, TM(0, 0.12, 1.0));
+    b.add(cached("seat", () => new THREE.TorusGeometry(0.36, 0.045, 6, 20).rotateX(Math.PI / 2)), woodM("#8a5a34"), TM(0, 0.53, 1.0));
+    b.add(rbox(0.7, 0.55, 0.38, 0.07), porcelain, TM(0, 1.88, 0.19));                                                         // the high cistern
+    b.add(rbox(0.74, 0.1, 0.4, 0.03), blue, TM(0, 1.62, 0.19)); b.add(rbox(0.74, 0.08, 0.4, 0.03), blue, TM(0, 2.12, 0.19));
+    b.add(rod(V(O0, 4.4 + 1.6 * S, -3.0 + 0.2 * S), V(O0, 4.4 + 0.55 * S, -3.0 + 0.75 * S), 0.09, 0.09, 8), brass);          // flush pipe
+    b.add(rod(V(O0 + 0.2 * S, 4.4 + 1.6 * S, -3.0 + 0.4 * S), V(O0 + 0.2 * S, 4.4 + 0.9 * S, -3.0 + 0.4 * S), 0.02, 0.02, 4), col("#8a8f98"));
+    b.add(cached("chainH", () => new THREE.SphereGeometry(0.1, 8, 6)), brass, M4(O0 + 0.2 * S, 4.4 + 0.88 * S, -3.0 + 0.4 * S));
+    // the soil pipe: brass, down the wall behind (z -2.2), collars
+    b.add(rod(V(O0, 4.75, -2.2), V(O0, -1.4, -2.2), 0.26, 0.26, 10), brass);
+    for (let k = 0; k < 6; k++) b.add(cached("collar", () => new THREE.CylinderGeometry(0.36, 0.36, 0.16, 10)), shiny("#b8862a", 60), M4(O0, 3.6 - k * 0.95, -2.2));
+    b.add(cached("elbow", () => new THREE.SphereGeometry(0.36, 10, 8)), brass, M4(O0, -1.4, -2.2));
     // furnishing: a basin + tub upstairs, a sofa + clock + fireplace downstairs
-    rb(b, porcelain, cx - 0.7, cx - 0.1, 4.4 + 0.65, 4.4 + 0.9, -3.0, -2.5, 0.08); b.add(rod(V(cx - 0.4, 4.4, -2.75), V(cx - 0.4, 5.05, -2.75), 0.08, 0.08, 6), porcelain);
+    rb(b, porcelain, cx - 2.9, cx - 2.3, 4.4 + 0.65, 4.4 + 0.9, -3.0, -2.5, 0.08); b.add(rod(V(cx - 2.6, 4.4, -2.75), V(cx - 2.6, 5.05, -2.75), 0.08, 0.08, 6), porcelain);
     rb(b, col("#4a7ac0"), cx + 2.2, cx + 4.0, 0.1, 1.0, -2.6, -1.0, 0.18); rb(b, col("#c8a050"), cx + 2.4, cx + 3.8, 1.0, 1.3, -2.4, -1.2, 0.1);
     rb(b, col("#5a3a2a"), cx + 2.0, cx + 4.2, 1.3, 3.0, -3.0, -2.7, 0.03); rb(b, col("#1a1210"), cx + 2.4, cx + 3.8, 1.5, 2.7, -2.75, -2.69, 0.01); b.add(new THREE.PlaneGeometry(1.0, 0.9), glow("#ff9a3a", 1.6), M4(cx + 3.1, 1.9, -2.66));
   });
@@ -64,6 +70,7 @@ export const buildCutaway = (): SetRig => {
   b.add(rod(V(-14.5, -1.4, -2.2), V(17.0, -1.4, -2.2), 0.46, 0.46, 12), iron);                                                       // the main drain pipe
   for (let x = -12; x < 16; x += 3.2) b.add(cached("dcollar", () => new THREE.CylinderGeometry(0.56, 0.56, 0.2, 12).rotateZ(Math.PI / 2)), shiny("#5a606c", 40), M4(x, -1.4, -2.2));
   b.add(cached("mouth", () => new THREE.CylinderGeometry(0.62, 0.62, 0.3, 14).rotateZ(Math.PI / 2)), shiny("#6a707c", 40), M4(17.0, -1.4, -2.2));
+  b.add(rod(V(15.6, -0.9, -4.6), V(17.4, -0.9, -4.6), 0.34, 0.34, 12), shiny("#e0b040", 70)); b.add(cached("mouth2", () => new THREE.CylinderGeometry(0.46, 0.46, 0.26, 14).rotateZ(Math.PI / 2)), shiny("#b8862a", 60), M4(17.4, -0.9, -4.6));
   // the quay + the river
   rb(b, texM("quayStone", () => P.stoneHD()), 15.6, 16.6, -5, 0.9, -8, 6, 0.03, 3); rb(b, stoneM("#d8c8a0"), 15.4, 16.8, 0.9, 1.2, -8, 6, 0.03, 3);
   const wt = waterTex("cutWater", "murk"); const water = new THREE.Mesh(plane(300, 120, 12).rotateX(-Math.PI / 2).translate(166, -3.0, -10), wt.m); water.userData.inkId = 1200; rig.group.add(water);

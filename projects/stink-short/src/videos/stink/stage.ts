@@ -144,8 +144,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       });
       const MX = 17.0;
       const pours = AR.filter((a) => F >= a);
-      if (pours.length) { const ph = q(((F / 18) % 1), 8); fxc(out, `pour${ph}`, 240, 520, (p) => pourDraw(p, ph), [MX + 0.3, -2.5, -2.0], 1.3 + 0.35 * pours.length, 2.6); }
-      AR.forEach((a) => { if (F >= a && F < a + 14) { const u = q((F - a) / 14, 14); fxc(out, `bloop${u}`, 400, 400, (p) => fxBubble(p, u), [MX + 0.4, -2.6, -1.6], 1.2 + 1.6 * u, 1.2 + 1.6 * u, { glow: 1.05 }); poof(out, [MX + 0.3, -2.4, -1.8], 2.4, F, a, 10); } });
+      if (pours.length) { const ph = q(((F / 18) % 1), 8); fxc(out, `pour${ph}`, 240, 520, (p) => pourDraw(p, ph), [MX + 0.4, -2.5, -2.0], 1.5, 2.8); if (F >= EV.BLOOP2) fxc(out, `pourB${ph}`, 240, 520, (p) => pourDraw(p, q((ph + 0.4) % 1, 8)), [MX + 0.5, -2.2, -4.6], 1.3, 2.4); }
+      AR.forEach((a) => { if (F >= a && F < a + 14) { const u = q((F - a) / 14, 14); fxc(out, `bloop${u}`, 400, 400, (p) => fxBubble(p, u), [MX + 0.6, -2.6, -1.4], 1.4 + 1.8 * u, 1.4 + 1.8 * u, { glow: 1.05 }); poof(out, [MX + 0.5, -2.4, -1.6], 2.6, F, a, 10); } });
       if (F >= EV.DRAIN) { for (let k = 0; k < 3; k++) wavy(out, [MX + 2 + 1.6 * k, -1.0, -6 + 1.5 * k], 1.8, F, k); const fk = q(((F / 40) % 1), 8); fxc(out, `fish4|${fk}`, 600, 600, (p) => fishDraw(p, { peg: true, wink: 0, sniff: 0, flick: fk }), [MX + 4.6, -2.7, -1.0], 2.4, 2.4); }
       break;
     }
@@ -235,13 +235,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
           const i = 410 + bi * 2 + (sd > 0 ? 1 : 0), x = sd * 4.9, shake = F >= EV.SHAKE7;
           sit(out, cam, i, sick(i), "wsick" + i, [x, 0.95, bz], { expr: (["sick", "pained", "nervous", "sick"] as Expr[])[i % 4], facing: -sd as -1 | 1, armR: "raise", prop: i % 3 === 0 ? "thermo" : null, headTilt: 3 * Math.sin(f * 0.15 + i), sweat: SW(F, i), look: 0.3 * Math.sin(i) }, t, 1.12);
           void shake; } });
-        const dx = 0.3, dsh = F >= EV.SHAKE7 - 2 ? 10 * Math.sin((F - EV.SHAKE7) * 0.9) * Math.exp(-(F - EV.SHAKE7) / 24) : 0;
-        pl(out, cam, 440, DOCTOR, "doc", [dx, 0, -7.0], { expr: F < EV.SHAKE7 - 2 ? "stern" : "nervous", prop: "chart", armR: "hold", headTilt: dsh, facing: -1, look: 0.4 }, t, 1.15);
+        const dx = 1.3, dsh = F >= EV.SHAKE7 - 2 ? 10 * Math.sin((F - EV.SHAKE7) * 0.9) * Math.exp(-(F - EV.SHAKE7) / 24) : 0;
+        pl(out, cam, 440, DOCTOR, "doc", [dx, 0, -6.2], { expr: F < EV.SHAKE7 - 2 ? "stern" : "nervous", prop: "chart", armR: "hold", headTilt: dsh, facing: -1, look: 0.4 }, t, 1.15);
         item(out, "dbag", (p) => { p.poly([[100, 280], [500, 280], [520, 440], [80, 440]], "#3a2a26", 16); p.stroke([[220, 280], [260, 200], [340, 200], [380, 280]], 22, "#5a463c"); }, [dx + 0.9, 0.3, -6.9], 0.45, 0, 256);
         if (F >= EV.CART7 - 6 && F < EV.CART7 + 52) { const u = (F - EV.CART7 + 6) / 58, ph = q(((F / 12) % 1), 6); fxc(out, `hearse${ph}`, 700, 420, (p) => hearseDraw(p, ph), [-9.6, 1.5, lerp(-1.5, -26, u)], 4.2, 2.5, { }); }
         if (F >= EV.WAVE7 - 18) {
           for (let k = 0; k < 8; k++) {
-            const zt = -3.0 - 0.9 * (k % 3) - 0.5 * Math.floor(k / 3), xt = -1.7 + 1.1 * (k % 4) + 0.3 * (k % 2), wk2 = F < EV.WAVE7 - 2, zz = wk2 ? zt - (EV.WAVE7 - 2 - F) * 0.28 : zt;
+            const zt = -6.5 - 0.9 * (k % 3) - 0.5 * Math.floor(k / 3), xt = 0.2 + 0.9 * (k % 4) + 0.25 * (k % 2), wk2 = F < EV.WAVE7 - 2, zz = wk2 ? zt - (EV.WAVE7 - 2 - F) * 0.28 : zt;
             const o = sick(20 + k), ph2 = q(((-zz * 0.9) % 1 + 1) % 1, 12);
             if (wk2 && zz < -13) continue;
             out.places.push(person(cam, W_(450 + k, o, "wcrowd" + k), xt, 0, zz, { side: false, mirror: false }, wk2 ? { mode: "stroll", phase: ph2, lift: 36, expr: "sick", facing: 1, blink: lidAt(t, 450 + k) } : { mode: "stand", expr: (["sick", "pained", "relief"] as Expr[])[k % 3], facing: k % 2 ? 1 : -1, armR: "wave", wave: pulse(F * 0.5, k, 14), prop: k % 3 === 0 ? "thermo" : null, blink: lidAt(t, 450 + k), look: 0.3 * Math.sin(k) }, {}, 1.12));
@@ -312,7 +312,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         out.places.push(person(cam, W_(520 + k, o, "xs" + k), x, 0.3, -1.6 - 0.6 * (k % 3), { side: false, mirror: false }, { mode: "stroll", phase: q(((x * 0.7) % 1 + 1) % 1, 12), lift: 36, expr: "smile", facing: k % 2 ? -1 : 1, prop: k % 3 === 0 ? "parasol" : null, blink: lidAt(t, 520 + k) }, {}, 1.35));
         blob(out, x, 0.3, -1.6 - 0.6 * (k % 3), 1.35);
       }
-      const hp: V3 = [-9.6, -5.4, 0.9];
+      const hp: V3 = [-5.4, -7.4, 0.9];
       pl(out, cam, 530, NAVVY(2), "xsworker", hp, { expr: gulp ? "gulp" : F >= EV.PEER9 ? "nervous" : "neutral", facing: 1, armR: "pull", prop: "candle", lean: 6 * peer, look: 0.5, gaze: 0.1, sweat: SW(F, 9), shrug: gulp ? 0.5 : 0 }, t, 1.7);
       item(out, "pick", pickDraw, [hp[0] - 0.9, hp[1] + 1.2, hp[2] + 0.1], 2.0, 0.15, 256);
       out.lights.push({ p: [hp[0] + 1.2, hp[1] + 2.2, hp[2] + 1.6], I: 26, col: "#ffc060", d: 18 });
@@ -352,14 +352,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 18: { // the clean sunny Thames: MPs take tea and breathe deeply @1554; one tips his hat to the camera @1568
-      const tables = [2, 9.2, 16.4, 23.6, 30.8];
+      const tables = [2, 8, 14, 20, 26];
       tables.slice(0, 3).forEach((tx, k) => { for (const side of [-1, 1]) {
-        const i = 600 + k * 2 + (side > 0 ? 1 : 0), x = tx + side * 0.9, breathe = F >= EV.BREATH11 - 2, tip = i === 603 && F >= EV.TIP11 - 3;
-        sit(out, cam, i, mpO(i % 9, 0), "tea" + i, [x, TY + 0.14 + 0.56, -13 + (side > 0 ? 0.15 : 0)], { expr: tip ? "grin" : breathe ? "relief_open" : "smile", facing: tip ? 1 : -side as -1 | 1, armR: tip ? "salute" : breathe ? "out" : "drink", armL: breathe && !tip ? "up" : undefined, headTilt: breathe ? -6 : 2 * Math.sin(f * 0.1 + i), gaze: breathe ? -0.5 : 0, hatLift: tip ? 0.6 * Math.sin(clamp01((F - EV.TIP11 + 3) / 14) * Math.PI) : 0, look: tip ? 0 : 0.2 }, t, 1.15);
-        if (breathe && F < EV.BREATH11 + 24 && side > 0) { const u = q((F - EV.BREATH11 + 2) / 24, 10); fxc(out, `breath${u}`, 400, 300, (p) => breathDraw(p, u), [x - 0.6, TY + 2.2, -12.6], 1.6, 1.2, { soft: true }); }
+        const i = 600 + k * 2 + (side > 0 ? 1 : 0), x = tx + side * 0.95, breathe = F >= EV.BREATH11 - 2, tip = i === 603 && F >= EV.TIP11 - 3;
+        sit(out, cam, i, mpO(i % 9, 0), "tea" + i, [x, TY + 0.14 + 0.56, -11.6 + (side > 0 ? 0.1 : 0)], { expr: tip ? "grin" : breathe ? "relief_open" : "smile", facing: tip ? 1 : -side as -1 | 1, armR: tip ? "salute" : breathe ? "out" : "drink", armL: breathe && !tip ? "up" : undefined, headTilt: breathe ? -6 : 2 * Math.sin(f * 0.1 + i), gaze: breathe ? -0.5 : 0, hatLift: tip ? 0.6 * Math.sin(clamp01((F - EV.TIP11 + 3) / 14) * Math.PI) : 0, look: tip ? 0 : 0.2 }, t, 1.3);
+        if (breathe && F < EV.BREATH11 + 24 && side > 0) { const u = q((F - EV.BREATH11 + 2) / 24, 10); fxc(out, `breath${u}`, 400, 300, (p) => breathDraw(p, u), [x - 0.7, TY + 2.6, -11.2], 1.8, 1.3, { soft: true }); }
       } });
-      for (let k = 0; k < 14; k++) { const ph = q((((F / 26) + k * 0.13) % 1), 10); fxc(out, `gl18${k % 4}|${ph}`, 200, 200, (p) => glintDraw(p, ph), [8 + 2.6 * k + 3 * hh(k, 1), 0.2, 2 + 14 * hh(k, 2)], 1.1, 1.1, { glow: 1.6 }); }
-      if (F >= 1583 && F < 1600) sparkle(out, [9.4, TY + 1.5, -12.6], F, 1583, 1.1, 1.6);
+      for (let k = 0; k < 24; k++) { const ph = q((((F / 26) + k * 0.13) % 1), 10); fxc(out, `gl18${k % 4}|${ph}`, 200, 200, (p) => glintDraw(p, ph), [-10 + 4.4 * k + 3 * hh(k, 1), 0.2, 8 + 70 * hh(k, 2)], 2.2, 2.2, { glow: 1.6 }); }
+      if (F >= 1583 && F < 1600) sparkle(out, [8.0, TY + 1.9, -11.2], F, 1583, 1.1, 1.6);
       pl(out, cam, 620, bonnetLady(4), "lady18", [14.4, TY + 0.14, -11.0], { expr: "smile", facing: -1, prop: "parasol" }, t, 1.15);
       break;
     }
