@@ -109,22 +109,22 @@ export const acacia = (b: Batch, x: number, y: number, z: number, h: number, see
 
 // ---------------------------------------------------------------- the Moon, its halo, stars
 /** a painted cartoon Moon disc (square canvas): warm yellow with a lit rim, craters with soft shading, a few bright marks */
-export const moonTex = (key = "moonDisc", base = "#ffd96a") => ctex(key, 1024, 1024, (g, r) => {
+export const moonTex = (key = "moonDisc", base = "#ffe27a") => ctex(key, 1024, 1024, (g, r) => {
   const S = 1024, c = S / 2;
   const gr = g.createRadialGradient(c - 70, c - 80, 20, c, c, c);
-  gr.addColorStop(0, "#fff0a8"); gr.addColorStop(0.55, base); gr.addColorStop(1, "#f0b840");
+  gr.addColorStop(0, "#fffbd8"); gr.addColorStop(0.55, base); gr.addColorStop(1, "#f4c85a");
   g.fillStyle = gr; g.beginPath(); g.arc(c, c, c - 2, 0, 6.283); g.fill();
   g.save(); g.beginPath(); g.arc(c, c, c - 2, 0, 6.283); g.clip();
   const crater = (x: number, y: number, rad: number) => {
-    g.fillStyle = "rgba(205,150,50,0.55)"; g.beginPath(); g.ellipse(x, y, rad, rad * 0.92, 0, 0, 6.283); g.fill();
-    g.fillStyle = "rgba(255,244,190,0.7)"; g.beginPath(); g.ellipse(x - rad * 0.18, y - rad * 0.2, rad * 0.78, rad * 0.7, 0, 0, 6.283); g.fill();
-    g.strokeStyle = "rgba(190,130,40,0.7)"; g.lineWidth = 7; g.beginPath(); g.ellipse(x, y, rad, rad * 0.92, 0, 0.7, 3.5); g.stroke();
+    g.fillStyle = "rgba(214,170,72,0.42)"; g.beginPath(); g.ellipse(x, y, rad, rad * 0.92, 0, 0, 6.283); g.fill();
+    g.fillStyle = "rgba(255,250,222,0.7)"; g.beginPath(); g.ellipse(x - rad * 0.18, y - rad * 0.2, rad * 0.78, rad * 0.7, 0, 0, 6.283); g.fill();
+    g.strokeStyle = "rgba(196,142,50,0.55)"; g.lineWidth = 6; g.beginPath(); g.ellipse(x, y, rad, rad * 0.92, 0, 0.7, 3.5); g.stroke();
   };
   for (const [x, y, rad] of [[360, 330, 110], [640, 300, 70], [700, 560, 130], [380, 650, 80], [520, 480, 52], [250, 520, 46], [610, 780, 74], [800, 400, 40], [470, 860, 44], [300, 220, 40], [830, 700, 52]] as number[][]) crater(x, y, rad);
   for (let i = 0; i < 40; i++) { g.fillStyle = "rgba(255,255,255,0.25)"; g.beginPath(); g.arc(r() * S, r() * S, 4 + r() * 8, 0, 6.283); g.fill(); }
   // a soft shaded limb on the lower right
-  const sh = g.createRadialGradient(c - 160, c - 180, c * 0.75, c, c, c);
-  sh.addColorStop(0, "rgba(220,150,40,0)"); sh.addColorStop(1, "rgba(220,140,40,0.55)");
+  const sh = g.createRadialGradient(c - 150, c - 170, c * 0.5, c - 150, c - 170, c * 1.55);
+  sh.addColorStop(0, "rgba(220,160,50,0)"); sh.addColorStop(1, "rgba(220,150,50,0.38)");
   g.fillStyle = sh; g.fillRect(0, 0, S, S);
   g.restore();
 });
@@ -132,7 +132,7 @@ const haloTexM = () => ctex("moonHalo", 256, 256, (g) => {
   const im = g.createImageData(256, 256);
   for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
     const u = Math.hypot(x - 127.5, y - 127.5) / 128, a = (0.5 * Math.exp(-((u / 0.62) ** 2)) + 0.3 * Math.exp(-((u / 0.9) ** 2))) * (1 - Math.min(1, Math.max(0, (u - 0.85) / 0.15)));
-    const i = (y * 256 + x) * 4; im.data[i] = 255; im.data[i + 1] = 240; im.data[i + 2] = 190; im.data[i + 3] = Math.round(255 * Math.min(1, a));
+    const i = (y * 256 + x) * 4; im.data[i] = 255; im.data[i + 1] = 226; im.data[i + 2] = 150; im.data[i + 3] = Math.round(255 * Math.min(1, a));
   }
   g.putImageData(im, 0, 0);
 });
@@ -142,8 +142,8 @@ export const moon = (R: number, key = "moonDisc", base = "#ffd96a", k = 1.15) =>
   const disc = new THREE.Mesh(new THREE.CircleGeometry(R, 64), new THREE.MeshBasicMaterial({ map: moonTex(key, base), color: new THREE.Color(k, k, k), transparent: false, alphaTest: 0.5, side: THREE.DoubleSide, fog: false }));
   disc.userData.inkId = 3300;
   grp.add(disc);
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTexM(), color: new THREE.Color(1, 1, 1), fog: false, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending, opacity: 0.8 }));
-  halo.scale.set(R * 3.6, R * 3.6, 1); halo.position.z = -0.5; halo.layers.set(NOINK); halo.renderOrder = 5;
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(R * 3.2, R * 3.2), new THREE.MeshBasicMaterial({ map: haloTexM(), fog: false, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending, opacity: 0.55, side: THREE.DoubleSide }));
+  halo.position.z = -2.5; halo.layers.set(NOINK); halo.renderOrder = 5;
   grp.add(halo);
   return { group: grp, disc, halo };
 };
@@ -170,19 +170,19 @@ export const stars = (parent: THREE.Object3D, n: number, R: number, seed: number
 };
 
 // ---------------------------------------------------------------- lunar fantasy
-const CRYSTAL = ["#ff5fa8", "#3fd2e8", "#8a5cf0", "#ffc83a", "#5fe0a0"];
+const CRYSTAL = ["#d4287c", "#12a6c8", "#6a38d8", "#dc9a10", "#18b070"];
 /** a cluster of faceted crystal spires (bright glossy colours, a pale glow tip) */
 export const crystals = (b: Batch, x: number, y: number, z: number, s: number, seed: number, n = 5) => {
   const r = rng(seed);
   const spire = cached("spire", () => { const g = new THREE.ConeGeometry(0.5, 1, 6, 1).translate(0, 0.5, 0); const base = new THREE.CylinderGeometry(0.5, 0.5, 0.6, 6).translate(0, 0.3, 0); const top = new THREE.ConeGeometry(0.5, 0.7, 6).translate(0, 0.95, 0); void g; return mergeGeometries([base.toNonIndexed(), top.toNonIndexed()], false); });
   for (let i = 0; i < n; i++) {
     const h = s * (0.8 + r() * 1.6) * (i === 0 ? 1.5 : 1), w = s * (0.3 + r() * 0.3), a = r() * 6.28, d = i ? s * (0.5 + r() * 0.8) : 0, tilt = (r() - 0.5) * 0.5;
-    b.add(spire, shiny(CRYSTAL[(i + seed) % 5], 90), M4(x + Math.cos(a) * d, y, z + Math.sin(a) * d, r() * 6.28, tilt, (r() - 0.5) * 0.4, [w * 2.2, h / 1.3, w * 2.2]));
+    b.add(spire, col(CRYSTAL[(((i + seed) % 5) + 5) % 5]), M4(x + Math.cos(a) * d, y, z + Math.sin(a) * d, r() * 6.28, tilt, (r() - 0.5) * 0.4, [w * 2.2, h / 1.3, w * 2.2]));
   }
 };
 /** a big fantasy flower: stem, leaves, petals around a bright centre */
 export const flower = (b: Batch, x: number, y: number, z: number, h: number, seed: number) => {
-  const r = rng(seed * 5 + 1), petals = ["#ff6fa8", "#ffd23a", "#ff8a3a", "#a878ff", "#ffffff"][seed % 5], centre = seed % 5 === 1 ? "#ff7a3a" : "#ffe03a";
+  const r = rng(seed * 5 + 1), petals = ["#e8508a", "#e8b020", "#e8702a", "#8a58e8", "#f2eef8"][((seed % 5) + 5) % 5], centre = ((seed % 5) + 5) % 5 === 1 ? "#e8582a" : "#f0c020";
   const lean = (r() - 0.5) * 0.2;
   b.add(rod(V(x, y, z), V(x + lean * h, y + h, z), 0.035 * h, 0.03 * h, 5), col("#4aa04e"));
   for (const sd of [-1, 1]) b.add(cached("leafF", () => new THREE.SphereGeometry(1, 8, 5)), col("#58b458"), M4(x + sd * 0.14 * h, y + h * 0.35, z, 0, sd * 0.7, 0, [0.16 * h, 0.04 * h, 0.07 * h]));

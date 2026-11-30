@@ -98,12 +98,12 @@ export const EV = {
 // lunar: the ground at y = 0 with craters, crystals, flowers; the unicorn on the crater at UNI; Earth hangs in the sky.
 // office: the room x -7..7, z -9..5; the desk at DESK; study: x -7..7, z -10..6; park: bench at BENCH, path along x.
 export const SPOT = {
-  STAND: [-4.7, 0, 3.4] as V3, LAMP: [3.7, 0, -1.6] as V3, BOY_STOP: 3.6, MOON_STREET: [4, 60, -122] as V3, R_MOON_STREET: 36,
+  STAND: [-4.7, 0, 3.4] as V3, LAMP: [3.7, 0, -5.5] as V3, BOY_STOP: 3.6, MOON_STREET: [4, 60, -122] as V3, R_MOON_STREET: 36,
   MOON_SKY: [0, 14, -84] as V3, R_MOON_SKY: 15,
   PRESS: [0, 0, -6.2] as V3, STACK: [5.3, 0, -4.6] as V3, DELIVERY: [3.0, 1.7, -5.0] as V3,
   TELE_A: [5.2, 2.5, 9.6] as V3, TELE_B: [8.6, 14.2, -10.0] as V3, EYEPIECE: [3.7, 2.55, 9.9] as V3, MOON_CAPE: [27, 118, -158] as V3, R_MOON_CAPE: 26,
   OBS_DOOR: [-12.5, 1.1, -13.2] as V3,
-  UNI: [-1.4, 0, -7.4] as V3, EARTH: [-30, 40, -90] as V3,
+  UNI: [-1.4, 0, -7.4] as V3, EARTH: [-14, 36, -95] as V3,
   DESK: [0, 0, -3.2] as V3, LOCKE: [0, 0, -4.5] as V3,
   DESK_S: [-3.9, 0, -6.4] as V3, ARMCHAIR: [3.5, 0, -5.4] as V3, TELE_S: [-5.4, 0, -1.8] as V3,
   BENCH: [0, 0, -3] as V3,
@@ -152,9 +152,9 @@ const cam = (id: number, d: CamDef) => { CAMS[id] = d; };
 
 // ---- per-segment cameras (positions are set-local) ----
 // 1 hook: the street, the newsboy sprints at the lens; a creeping push
-cam(1, { A: C([0.5, 1.15, 9.0], [0.0, 1.55, -3], 46, 0.012), rate: 0.0008 });
+cam(1, { A: C([0.5, 1.0, 7.6], [0.0, 1.45, 0.0], 46, 0.012), rate: 0.0008 });
 // 2 the huge Moon rising over the rooftops: a tilt and a push; the man-bat waves over the rim
-cam(2, { A: C([0, 1.6, 0], [0, 8, -84], 52, 0.0), B: C([0, 2.0, -9], [0, 16.5, -84], 40, 0.0), g0: 0, gd: 105, rate: 0.0004 });
+cam(2, { A: C([0, 1.6, 0], [0, 13, -84], 42, 0.0), B: C([0, 2.0, -9], [0, 22, -84], 38, 0.0), g0: 0, gd: 105, rate: 0.0004 });
 // 3 the press room wide: the masthead is stamped
 cam(3, { A: C([-0.4, 2.4, 6.4], [0.3, 2.3, -6], 46, 0.01), rate: 0.0016 });
 // 4 the six papers fly into the stack
@@ -162,33 +162,33 @@ cam(4, { A: C([4.4, 1.9, 3.0], [4.2, 1.5, -4.6], 44, -0.01), rate: 0.0016 });
 // 5 the calendar leaf flips beside the stack
 cam(5, { A: C([2.4, 2.2, 3.4], [2.6, 2.1, -4.6], 46, 0.01), rate: 0.0014 });
 // 6 the observatory at dusk, Herschel steps out
-cam(6, { A: C([-2.4, 1.7, 8.0], [-10.8, 3.4, -16], 48, 0.012), B: C([-3.4, 1.8, 6.6], [-11.4, 2.4, -16], 46, -0.01), g0: 0, gd: 80, rate: 0.0008 });
+cam(6, { A: C([-4.0, 1.8, 11.0], [-12.5, 3.6, -14.0], 46, 0.012), B: C([-5.6, 2.0, 9.0], [-12.5, 3.0, -14.0], 44, -0.01), g0: 0, gd: 80, rate: 0.0008 });
 // 7 workers hoist the giant telescope
-cam(7, { A: C([2.0, 1.3, 14.4], [6.8, 6.6, 2.0], 56, 0.012), rate: 0.0016 });
+cam(7, { A: C([8.4, 1.3, 16.5], [8.6, 5.6, 3.0], 58, 0.012), rate: 0.0016 });
 // 8 the pan along the telescope up to the Moon
 cam(8, { A: C([3.0, 1.9, 14.0], [3.4, 2.2, 10.2], 38, 0.0), B: C([3.6, 2.4, 13.4], [34.8, 104.7, -161.6], 52, 0.0), g0: 6, gd: 30, rate: 0.0 });
 // 9 CU of Herschel's eye at the eyepiece
-cam(9, { A: C([3.2, 2.55, 13.0], [3.2, 2.55, 10.3], 26, 0.0), rate: 0.002 });
+cam(9, { A: C([3.2, 2.55, 13.4], [3.2, 2.55, 11.2], 38, 0.0), rate: 0.002 });
 // 10 the eyepiece view: the unicorn grazes on its crater
-cam(10, { A: C([0.4, 1.7, 1.6], [-0.9, 1.6, -7.4], 54, 0.0), rate: 0.0016 });
+cam(10, { A: C([0.6, 1.0, 0.2], [-0.9, 0.45, -7.4], 50, 0.0), rate: 0.0016 });
 // 11 the flock of man-bats across the sky
 cam(11, { A: C([0, 1.5, 0.5], [0.5, 6.5, -16], 66, 0.0), B: C([0.4, 1.6, -1.0], [1.2, 7.5, -16], 62, 0.0), g0: 0, gd: 66, rate: 0.0008 });
 // 12 Locke reveals at his desk
-cam(12, { A: C([0.9, 1.75, 2.6], [0.1, 1.5, -4.2], 40, 0.01), rate: 0.0018 });
+cam(12, { A: C([0.9, 2.3, 2.6], [0.1, 1.6, -4.2], 40, 0.01), rate: 0.0018 });
 // 13 the wink, the pages pile up
-cam(13, { A: C([0.5, 1.7, 1.4], [0.0, 1.55, -4.3], 36, -0.01), rate: 0.0018 });
+cam(13, { A: C([0.5, 2.2, 1.4], [0.0, 2.0, -4.3], 40, -0.01), rate: 0.0016 });
 // 14 the crowd at the newspaper stand
 cam(14, { A: C([2.6, 1.5, 11.0], [-3.6, 1.7, 2.6], 44, 0.012), rate: 0.0012 });
 // 15 reactions: the woman, the man, the child
 cam(15, { A: C([-0.4, 1.4, 9.0], [-3.4, 1.8, 2.2], 40, -0.01), rate: 0.0016 });
 // 16 the stack grows up past the ceiling
-cam(16, { A: C([1.2, 2.0, 8.4], [4.6, 2.4, -4.6], 52, 0.01), B: C([1.6, 2.4, 8.4], [4.9, 6.6, -4.6], 58, -0.01), g0: 4, gd: 38, rate: 0.0006 });
+cam(16, { A: C([1.2, 2.0, 8.4], [4.6, 2.4, -4.6], 52, 0.01), B: C([1.2, 2.4, 9.4], [4.9, 8.6, -4.6], 62, -0.01), g0: 4, gd: 38, rate: 0.0006 });
 // 17 Herschel with his tea reads the paper
-cam(17, { A: C([-1.0, 2.0, 0.6], [-3.8, 1.5, -6.2], 44, 0.01), rate: 0.0016 });
+cam(17, { A: C([-1.4, 1.9, -2.2], [-3.9, 1.6, -7.2], 38, 0.01), rate: 0.0016 });
 // 18 the eyepiece view of the plain Moon
 cam(18, { A: C([0, 1.5, 5.0], [0, 1.2, -10], 50, 0.0), rate: 0.0016 });
 // 19 Herschel shrugs by his telescope, the cricket chirps
-cam(19, { A: C([-1.4, 1.5, 2.8], [-5.0, 1.4, -1.8], 46, -0.01), rate: 0.0016 });
+cam(19, { A: C([-1.0, 1.6, 3.0], [-4.7, 1.5, -1.8], 46, -0.01), rate: 0.0016 });
 // 20 the armchair: he chuckles, then laughs out loud
 cam(20, { A: C([1.4, 1.9, 0.0], [3.5, 1.5, -5.4], 40, 0.01), B: C([2.0, 1.6, -0.6], [3.5, 1.5, -5.4], 34, -0.01), g0: 20, gd: 40, rate: 0.0012 });
 // 21 the newspaper office: the calendar, the sheepish hand
@@ -196,9 +196,9 @@ cam(21, { A: C([0.7, 1.8, 2.6], [0.1, 1.5, -4.2], 40, 0.01), rate: 0.0016 });
 // 22 the stamp, the thought bubble pops
 cam(22, { A: C([-0.6, 2.2, 2.2], [0.0, 1.6, -4.0], 44, -0.01), rate: 0.0016 });
 // 23 a person scrolls a phone on a park bench
-cam(23, { A: C([1.0, 1.3, 3.8], [0.1, 1.0, -3.0], 44, 0.01), rate: 0.0014 });
+cam(23, { A: C([0.8, 1.4, 3.6], [0.3, 1.2, -3.0], 42, 0.01), rate: 0.0014 });
 // 24 the wild post: a man-bat on a unicorn; an eyebrow goes up
-cam(24, { A: C([0.5, 1.35, 1.2], [0.0, 1.15, -3.0], 36, -0.01), rate: 0.002 });
+cam(24, { A: C([0.5, 1.4, 2.2], [0.35, 1.3, -3.0], 40, -0.01), rate: 0.0016 });
 // 25 1835: crowds nod at a paper and tip their hats to the Moon
 cam(25, { A: C([0.8, 0.9, 9.2], [-0.4, 3.4, -4], 52, 0.012), B: C([0.4, 1.0, 8.6], [-0.6, 4.6, -4], 50, -0.01), g0: 20, gd: 70, rate: 0.0006 });
 // 26 the big Moon fills the sky, a man-bat over the rim
@@ -254,7 +254,7 @@ export const DOF: Dof[] = [
   { f: 365, cInf: 3, focus: () => [-11, 2.4, -14] },
   { f: 451, cInf: 4, focus: () => [6.8, 6.6, 2] },
   { f: 496, cInf: 2, focus: () => [6, 4, 2] },
-  { f: 530, cInf: 14, focus: () => [3.2, 2.55, 10.3] },
+  { f: 530, cInf: 12, focus: () => [3.2, 2.55, 11.2] },
   { f: 547, cInf: 3, focus: () => [-1.0, 1.4, -7.4] },
   { f: 594, cInf: 2, focus: () => [0.5, 6.5, -16] },
   { f: 660, cInf: 7, focus: () => [0, 1.55, -4.4] },

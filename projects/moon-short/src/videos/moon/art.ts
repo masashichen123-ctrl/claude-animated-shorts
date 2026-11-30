@@ -19,7 +19,7 @@ const quad = (a: P2, c: P2, b: P2, n = 8): P2[] => { // quadratic curve a -> b b
 };
 
 // ---------------------------------------------------------------- the man-bat
-export const FUR = "#9a7ec4", FUR_D = "#7358a6", BELLY = "#f4e6fa", EAR_IN = "#ff9fc0", WING = "#ffb08c", WING_D = "#ec7a62", BONE = "#7a5a9a";
+export const FUR = "#8666bc", FUR_D = "#6446a0", BELLY = "#f2e2fa", EAR_IN = "#ff9fc0", WING = "#ffb08c", WING_D = "#ec7a62", BONE = "#7a5a9a";
 export type MbArm = "down" | "wave" | "thumb" | "hold" | "cheer";
 export type MbOpts = {
   armR?: MbArm; armL?: MbArm; wing?: number; flap?: number; eyes?: "open" | "wink" | "happy" | "up"; mouth?: "smile" | "open" | "grin"; paper?: boolean; wave?: number;
@@ -241,7 +241,7 @@ export const bagDraw = (p: Pen) => {
 export const inventionMark = (p: Pen) => {
   const red = "#d22a3a";
   p.ell(200, 200, 168, 168, null, 0); p.arc(200, 200, 172, 172, 0, 360, 14, red); p.arc(200, 200, 140, 140, 0, 360, 6, red);
-  for (const s of [-1, 1]) p.poly([[200 + s * 50, 190], [200 + s * 150, 120], [200 + s * 128, 170], [200 + s * 160, 190], [200 + s * 120, 210], [200 + s * 130, 246], [200 + s * 50, 230]], red, 0);
+  for (const s of [-1, 1]) p.poly([[200 + s * 50, 180], [200 + s * 100, 120], [200 + s * 160, 110], [200 + s * 140, 150], [200 + s * 170, 170], [200 + s * 128, 186], [200 + s * 146, 224], [200 + s * 100, 206], [200 + s * 52, 236]], red, 0);
   p.ell(200, 170, 56, 62, "#fbe9ea", 11);
   p.poly([[176, 220], [224, 220], [218, 262], [182, 262]], "#d9a8a8", 8);
   p.stroke([[184, 232], [216, 232]], 5, red); p.stroke([[186, 246], [214, 246]], 5, red);

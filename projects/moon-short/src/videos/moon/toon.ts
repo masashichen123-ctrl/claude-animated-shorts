@@ -1,8 +1,7 @@
 // Our own flat 2D cartoon cast + 2D effects, drawn on a canvas (owner: characters, with cast.ts / stage.ts / cardshade.ts).
-// "Chicago Lifts a Hotel" cast (outfits in stage.ts): George Pullman (young: derby, emerald waistcoat; old: top hat, watch chain),
-// partners and workers (flat caps, braces), the mayor and council (frock coats, top hats), townsfolk (bonnets, bowlers), the sick
-// (green faces, thermometers), the doctor, hotel guests and staff, a carthorse, dogs, frogs. Props: blueprint, gavel, whistle,
-// signal flag, magnifier, desk bell, spoon, trunk, gold coin, thermometer, doctor's bag, candle, crossbar, tray, key, watch, chart.
+// "The Great Moon Hoax" cast (outfits in stage.ts): newsboys (flat caps, braces), New Yorkers (top hats, frock coats, bonnets, long dresses), Sir John Herschel
+// (wild white hair, spectacles), Richard Adams Locke (green eyeshade, quill behind the ear), pressmen and cape workers, a modern person with a phone.
+// Props: newspaper, teacup, phone, pen, stamp, desk bell, book, scroll, pointer, spoon. The man-bats and the unicorn live in art.ts.
 // Effects: mud, bubbles, cough puffs, swirls, steam, stink lines, sparkles, bursts.
 // Construction v2 (characters.md, our own cast): superellipse heads (pointed crown 1.75 / full jaw 2.3, chin taper,
 // seeded side bulge + tilt), bean torsos, single-stroke limbs with ink-dot hands, a thick-thin plum outline weighted
@@ -39,7 +38,7 @@ export type Outfit = {
   /** marathon: sleeveless singlet (scoop neck), baggy knee shorts colour, bib pattern ink colour (dots / stripes, no
    *  digits), waistcoat colour, a floor-length dress, a diagonal sash stripe on the singlet */
   chain?: string; singlet?: boolean; shorts?: string; bib?: string; waistcoat?: string; longDress?: boolean; stripe?: string;
-  /** pig war: beard style (full / mutton chops / goatee; colour = beard), a monocle, a chest of medals, a diagonal grand sash colour,
+  /** beard style (full / mutton chops / goatee; colour = beard), a monocle, a chest of medals, a diagonal grand sash colour,
    *  denim overalls colour (bib + straps), hat plume colour */
   quill?: boolean; beardStyle?: "full" | "chops" | "goatee"; monocle?: boolean; medals?: boolean; bigSash?: string; overall?: string; plume?: string;
 };
@@ -959,8 +958,12 @@ const drawHead = (p: Pen, o: Outfit, hd: Head, light: number, thick: number, see
     hatOn(p, o, hd, light, thick, seed, side);
     g.restore();
   } else hatOn(p, o, hd, light, thick, seed, side);
-  if (o.quill) { const u = hd.W / 100, [qx, qy] = hu(hd, -0.7, -0.2), [tx, ty] = hu(hd, -1.3, -1.5), [ax, ay] = hu(hd, -1.7, -2.1), [bx, by] = hu(hd, -0.95, -1.9);
-    p.band([[qx, qy], [tx, ty]], "#f6f0e0", 5 * u, 1.4 * u, "round"); p.poly([[tx, ty], [ax, ay], [bx, by]], "#f6f0e0", 2 * u); }
+  if (o.quill) { // a long goose quill tucked behind the ear: a shaft and a feathered vane with a centre rib
+    const u = hd.W / 100, [qx, qy] = hu(hd, -0.7, -0.2), [tx, ty] = hu(hd, -1.45, -1.85), dx = tx - qx, dy = ty - qy, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    const at = (t: number, w: number): P2 => [qx + dx * t + nx * w * u, qy + dy * t + ny * w * u];
+    p.band([[qx, qy], [tx, ty]], "#f6f0e0", 4 * u, 1.3 * u, "round");
+    p.poly([at(0.35, 0), at(0.5, 15), at(0.78, 17), at(1.08, 5), at(1.12, 0), at(0.8, -9), at(0.5, -8)], "#fbf6ea", 2 * u);
+    p.stroke([at(0.38, 0), at(1.08, 1)], 1.6 * u, "#c8bea4"); }
   face();
 };
 
@@ -1425,11 +1428,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.band([[hx, hy + 30 * u], [hx + f * 6 * u, hy - 34 * u]], "#8a5a34", 4 * u, 1.2 * u, "round");
       p.ell(hx + f * 6 * u, hy - 56 * u, 20 * u, 22 * u, "#f2d870", 2.6 * u); p.ell(hx + f * 6 * u, hy - 76 * u, 7 * u, 8 * u, "#dff2f4", 2.2 * u); p.dot(hx, hy, 5.5 * u);
     } else if (prop === "paper") { // a newspaper held open: cream sheet, a sun-pictogram masthead, squiggle columns
-      const x0 = hx - 54 * u, x1 = hx + 54 * u, y0 = hy - 104 * u, y1 = hy + 22 * u;
+      const x0 = hx - 50 * u, x1 = hx + 50 * u, y0 = hy - 64 * u, y1 = hy + 34 * u;
       p.poly(rrect(x0, y0, x1, y1, 3 * u), "#f7f1de", 2.8 * u);
       p.stroke([[hx, y0 + 4 * u], [hx, y1 - 4 * u]], 1.4 * u, "#b8ae92");
-      p.ell(hx, y0 + 16 * u, 8 * u, 8 * u, "#ffb82e", 1.8 * u);
-      for (const sd of [-1, 1]) for (let k = 0; k < 5; k++) p.stroke([[hx + sd * 6 * u, y0 + (34 + 14 * k) * u], [hx + sd * 20 * u, y0 + (38 + 14 * k) * u], [hx + sd * 34 * u, y0 + (33 + 14 * k) * u], [hx + sd * 46 * u, y0 + (38 + 14 * k) * u]], 2 * u, "#8a8272");
+      p.ell(hx, y0 + 12 * u, 7 * u, 7 * u, "#ffb82e", 1.8 * u);
+      for (const sd of [-1, 1]) for (let k = 0; k < 4; k++) p.stroke([[hx + sd * 6 * u, y0 + (28 + 14 * k) * u], [hx + sd * 20 * u, y0 + (32 + 14 * k) * u], [hx + sd * 34 * u, y0 + (27 + 14 * k) * u], [hx + sd * 46 * u, y0 + (32 + 14 * k) * u]], 2 * u, "#8a8272");
       p.dot(hx, hy, 5.5 * u);
     } else if (prop === "cup") { // a teacup on a saucer
       p.ell(hx, hy + 18 * u, 26 * u, 6 * u, "#f4eee0", 2 * u);

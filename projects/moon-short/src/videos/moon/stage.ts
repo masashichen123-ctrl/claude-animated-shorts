@@ -72,10 +72,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 1: {
       const bz = boyZ(f), brake = L >= 80, yell = L >= EV.BOY1 - 3;
       const bx = -0.3 + 0.35 * Math.sin(f * 0.12) * (brake ? 0 : 1);
-      S(c, 1, NEWSBOY(0), "boy", [bx, 0, bz], { mode: brake ? "stand" : "run", phase: q((f / 9) % 1, 12), expr: yell ? "yell" : "grin", prop: "paper", armR: "up", armL: brake ? "up" : undefined, wave: brake ? q(0.5 + 0.5 * Math.sin(f * 0.9), 6) : undefined, facing: 0,
-        lean: brake ? 0 : -4, headTilt: brake ? 0 : 3 }, 0.92);
+      S(c, 1, NEWSBOY(0), "boy", [bx, 0, bz], { mode: brake ? "stand" : "run", phase: q((f / 9) % 1, 12), expr: "grin", prop: "paper", armR: "up", armL: brake ? "up" : undefined, wave: brake ? q(0.5 + 0.5 * Math.sin(f * 0.9), 6) : undefined, facing: 0,
+        lean: brake ? 0 : -4, headTilt: brake ? 0 : 3 }, 1.3);
       // second boy far behind, chasing
-      S(c, 2, NEWSBOY(1), "boy2", [0.9, 0, boyZ(Math.max(0, f - 14)) - 5], { mode: L >= 94 ? "stand" : "run", phase: q(((f + 4) / 9) % 1, 12), expr: "yell", prop: "paper", armR: "up", facing: 0 }, 0.9);
+      S(c, 2, NEWSBOY(1), "boy2", [0.9, 0, boyZ(Math.max(0, f - 14)) - 5], { mode: L >= 94 ? "stand" : "run", phase: q(((f + 4) / 9) % 1, 12), expr: "yell", prop: "paper", armR: "up", facing: 0 }, 1.15);
       // the crowd spills out of the doors, the New Yorkers crowd round, and look at the boy
       const picks = [[-1, 3, 0], [1, 3, 8], [-1, 4, 16], [1, 4, 6], [-1, 2, 12], [1, 5, 20], [-1, 5, 4], [1, 2, 18]];
       picks.forEach(([sd, di, dly], k) => {
@@ -86,13 +86,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         const shock = L >= EV.BOY1;
         S(c, 10 + k, o, (m ? "nym" : "nyw") + k, [x, 0, z], { mode: "stand", expr: shock ? "awe" : u < 1 ? "neutral" : "smile", facing: FT(c, [x, 0, z], [0, 0, bz]), armR: shock && k % 3 === 0 ? "up" : undefined, shrug: shock && k % 2 ? 0.6 : 0 }, 1.0);
       });
-      for (let k = 0; k < 4; k++) puff(out, [bx + (k - 1.5) * 0.2, 0.2, bz + 0.2 * k], (f % 20 + k * 6) / 30, 0.9, 0.7, k + 1, "#d8b890");
+      if (!brake) for (let k = 0; k < 3; k++) puff(out, [bx + (k - 1) * 0.15, 0.1, bz - 0.4 * k - 0.3], (f % 18 + k * 6) / 30, 0.45, 0.6, k + 1, "#e8d4b0");
       void sparkle;
       break;
     }
     // ---------------------------------------------------------------- 2: the huge Moon rises over the rooftops; a cute man-bat pops over its rim and waves
     case 2: {
-      const cy = moonSkyY(f), R = SPOT.R_MOON_SKY, size = 7.2, bx = 2.6, rimY = cy + Math.sqrt(R * R - bx * bx);
+      const cy = moonSkyY(f), R = SPOT.R_MOON_SKY, size = 15, bx = 2.8, rimY = cy + Math.sqrt(R * R - bx * bx);
       const pop = glide((L - EV.BAT1) / 12), settle = glide((L - EV.BAT1 - 12) / 8);
       if (L >= EV.BAT1 - 1) {
         const feetY = rimY - 0.98 * size + 0.5 * size * pop + 0.04 * size * settle;
@@ -139,21 +139,21 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (id === 6) {
         // Herschel steps out proudly from the portico (412-423), hands on hips
         if (L >= 404) {
-          const u = glide((L - 404) / 30), z = lerp(-13.6, -9.4, u), x = lerp(-14, -12.8, u), y = z < -11.0 ? 0.75 : lerp(0.75, 0.0, clamp01((z + 11.0) / 1.6));
-          A(c, 40, HERSCHEL, "her", [x, y, z], [{ f: 404, expr: "proud", armF: "hip", armB: "hip" }, { f: 430, expr: "smile_closed", lean: 2 }], 1, undefined, 1.05);
+          const u = glide((L - 404) / 32), z = lerp(-13.6, -3.4, u), x = lerp(-14, -11.0, u), y = z < -11.0 ? 0.75 : lerp(0.75, 0.0, clamp01((z + 11.0) / 1.8));
+          A(c, 40, HERSCHEL, "her", [x, y, z], [{ f: 404, expr: "proud", armF: "hip", armB: "hip" }, { f: 430, expr: "smile_closed", lean: 2 }], 1, undefined, 1.2);
         }
         S(c, 41, WORKER(2), "wk2", [-6.2, 0, -8.0], { expr: "smile_closed", facing: -1, armR: "hip" }, 1.0);
         void D;
       }
       if (id === 7) {
         // workers heave on the ropes while the giant telescope is hoisted; the foreman points
-        const ropeFoot: V3 = [11.8, 0, 4.8];
+        const ropeFoot: V3 = [10.0, 0, 7.6];
         for (let k = 0; k < 5; k++) {
-          const x = ropeFoot[0] + 0.5 + 0.95 * k, z = ropeFoot[2] + 0.55 * k - 0.4, hv = Math.sin(f * 0.42 + k * 0.6);
+          const x = ropeFoot[0] + 0.5 + 0.95 * k, z = ropeFoot[2] + 0.35 * k - 0.4, hv = Math.sin(f * 0.42 + k * 0.6);
           A(c, 50 + k, WORKER(k), "wk" + k, [x, capeY(x, z), z], [{ f: 451, expr: "yell", armF: "pull", armB: "pull" }], -1, (fo) => ({ ...fo, lean: 7 + 6 * hv, expr: L >= EV.TELE3 ? "grin" : "yell" }), 1.0);
           if (k % 2 === 0) puff(out, [x - 0.4, 0.2, z + 0.2], ((f + k * 5) % 24) / 30, 0.8, 0.8, k, "#d8b86a");
         }
-        A(c, 56, WORKER(1), "wk1", [9.6, capeY(9.6, 6.2), 6.2], [{ f: 451, expr: "proud", armF: "point" }, { f: EV.TELE3, expr: "shock", armF: "up" }], 1, undefined, 1.05);
+        A(c, 56, WORKER(1), "wk1", [8.0, capeY(8.0, 8.0), 8.0], [{ f: 451, expr: "proud", armF: "point" }, { f: EV.TELE3, expr: "shock", armF: "up" }], 1, undefined, 1.05);
       }
       if (id === 8 || id === 9) {
         // Herschel at the side eyepiece, leaning in
@@ -161,7 +161,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         A(c, 40, HERSCHEL, "her", [3.2, 0.9, 10.5], [{ f: 496, expr: "proud", look: 0.4 }, { f: 505, expr: "awe", lean, look: 0.9 }], 1, (fo) => ({ ...fo, facing: 1, prop: id === 8 ? undefined : undefined, armR: "hip" }), 1.0);
         if (id === 9) {
           const open = clamp01(0.45 + 0.55 * glide((L - 534) / 8));
-          item(out, "eye" + Math.round(open * 8), (pn) => eyeDraw(pn, { open, look: 0.5 }), [3.1, 2.55, 10.45], 1.55, 0, 512);
+          item(out, "eye" + Math.round(open * 8), (pn) => eyeDraw(pn, { open, look: 0.5 }), [3.2, 2.55, 11.2], 1.6, 0, 512);
         }
       }
       break;
@@ -174,11 +174,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         break;
       }
       const U = SPOT.UNI, uph = (f / 40) % 1;
-      unicorn(c, [U[0], lunarY(U[0], U[2]) + 0.05, U[2]], 3.9, { pose: "graze", phase: q(uph, 10), blink: 0 }, false);
+      unicorn(c, [U[0], lunarY(U[0], U[2]) + 0.05, U[2]], 2.7, { pose: "graze", phase: q(uph, 10), blink: 0 }, false);
       if (id === 10) {
         // a few friendly man-bats already about: one perched on a crystal waving, two gliding far off
-        bat(c, [6.2, 0, -12.5], 3.0, { armR: "wave", wave: q(0.5 + 0.5 * Math.sin(f * 0.5), 8), wing: 0.3, mouth: "smile", blink: lidAt(t, 9) });
-        for (let k = 0; k < 2; k++) bat(c, [-11 + 22 * ((f * 0.011 + 0.4 * k) % 1), 7.5 + 1.6 * k + 0.5 * Math.sin(f * 0.2 + k), -18 - 3 * k], 3.6, { wing: 0.9, flap: q(Math.sin(f * 0.55 + k * 2), 6), armR: "down", mouth: "smile" }, 0.1 * Math.sin(f * 0.2));
+        bat(c, [2.2, lunarY(2.2, -6.6) + 0.1, -6.6], 1.7, { armR: "wave", wave: q(0.5 + 0.5 * Math.sin(f * 0.5), 8), wing: 0.3, mouth: "smile", blink: lidAt(t, 9) });
+        for (let k = 0; k < 2; k++) bat(c, [-11 + 22 * ((f * 0.011 + 0.4 * k) % 1), 7.5 + 1.6 * k + 0.5 * Math.sin(f * 0.2 + k), -14 - 3 * k], 2.4, { wing: 0.9, flap: q(Math.sin(f * 0.55 + k * 2), 6), armR: "down", mouth: "smile" }, 0.1 * Math.sin(f * 0.2));
         for (const [x, z] of [[-2.4, -6.2], [1.5, -8.6], [0.4, -5.4]] as number[][]) sparkle(out, [x, 2.0 + 0.4 * Math.sin(f * 0.3 + x), z], f, Math.floor(f / 18) * 18, 0.7, 1.3);
       }
       if (id === 11) {
@@ -186,11 +186,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         for (let k = 0; k < 7; k++) {
           const u = clamp01((L - EV.BATS4 + 12 + k * 3) / 60) , x = lerp(-9, 9, u) + 1.6 * Math.sin(k * 2.3), y = 5.6 + 1.9 * Math.sin(k * 1.7) + 0.7 * Math.sin(f * 0.14 + k), z = -9 - 1.3 * k;
           if (k === 0) continue;
-          bat(c, [x, y, z], 3.4 - 0.1 * k, { wing: 0.9, flap: q(Math.sin(f * 0.6 + k * 1.9), 6), armR: k % 2 ? "wave" : "down", wave: q(0.5 + 0.5 * Math.sin(f * 0.5 + k), 8), mouth: k % 2 ? "open" : "smile" }, 0.12 * Math.sin(f * 0.17 + k));
+          bat(c, [x, y, z], 2.6 - 0.1 * k, { wing: 0.9, flap: q(Math.sin(f * 0.6 + k * 1.9), 6), armR: k % 2 ? "wave" : "down", wave: q(0.5 + 0.5 * Math.sin(f * 0.5 + k), 8), mouth: k % 2 ? "open" : "smile" }, 0.12 * Math.sin(f * 0.17 + k));
         }
         // the show-off in front: loop-de-loop @608-622, a wave afterwards
         const u0 = clamp01((L - 586) / 62), lp = glide((L - EV.LOOP4) / 14), bx = lerp(-6.5, 4.5, u0), by = 4.4 + 1.4 * Math.sin(u0 * 3) + 1.6 * Math.sin(lp * Math.PI), bz = -6.0;
-        bat(c, [bx, by, bz], 4.4, { wing: 0.95, flap: q(Math.sin(f * 0.6), 6), armR: lp > 0.95 || L < EV.LOOP4 ? "wave" : "down", wave: q(0.5 + 0.5 * Math.sin(f * 0.6), 8), mouth: "grin", eyes: lp > 0 && lp < 1 ? "happy" : "open" }, -Math.PI * 2 * lp);
+        bat(c, [bx, by, bz], 3.2, { wing: 0.95, flap: q(Math.sin(f * 0.6), 6), armR: lp > 0.95 || L < EV.LOOP4 ? "wave" : "down", wave: q(0.5 + 0.5 * Math.sin(f * 0.6), 8), mouth: "grin", eyes: lp > 0 && lp < 1 ? "happy" : "open" }, -Math.PI * 2 * lp);
         if (lp > 0 && lp < 1) sparkle(out, [bx - 1.4, by + 1.6, bz], f, EV.LOOP4, 2.2, 1.4);
       }
       break;
@@ -198,37 +198,37 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // ---------------------------------------------------------------- 12-13 and 21-22: the editor's office
     case 12: case 13: case 21: case 22: {
       out.lights.push({ p: [-1.4, 1.9, -3.7], I: 5, col: "#ffe09a", d: 7 }, { p: [1.0, 3.8, -1.0], I: 4, col: "#fff0d0", d: 10 });
-      const LK = SPOT.LOCKE, seat: V3 = [LK[0], 0.42, LK[2]];
+      const LK = SPOT.LOCKE, seat: V3 = [LK[0], 0.5, LK[2] + 0.1];
       if (id === 12) {
         const scrib = L >= EV.SCRIBBLE5 && L < 700, wink = L >= EV.WINK5 - 3;
         SIT(c, 60, LOCKE, "lock", seat, [{ f: 660, expr: "smile_closed" }, { f: EV.SCRIBBLE5, expr: "grin" }, { f: EV.THOUGHT5, expr: "laugh", look: 0.5 }, { f: EV.WINK5, expr: "wink" }], 1,
-          (fo) => ({ ...fo, prop: "pen", armR: "hold", lean: scrib ? 3 + 5 * Math.sin(f * 1.7) : 0, headTilt: scrib ? 3 * Math.sin(f * 0.9) : 0 }), 1.0);
+          (fo) => ({ ...fo, prop: "pen", armR: "hold", lean: scrib ? 3 + 5 * Math.sin(f * 1.7) : 0, headTilt: scrib ? 3 * Math.sin(f * 0.9) : 0 }), 1.25);
         void wink;
         if (L >= EV.THOUGHT5) { const k = glide((L - EV.THOUGHT5) / 10); item(out, "thought" + Math.round(k * 8), (pn) => thoughtDraw(pn, { k }), [0.9, 3.15, -3.9], 3.2, 0.04 * Math.sin(f * 0.1), 1024); }
         if (L >= EV.SCRIBBLE5 && L < EV.THOUGHT5 + 4) for (let k = 0; k < 3; k++) { const g = Math.floor(L / 6) * 6 - k * 6, u = (L - g) / 24; if (u > 0 && u < 1) item(out, "inkd", (pn) => inkSplat(pn, { k: 0.45 }), [0.9 + 0.3 * k, 1.5 + 1.2 * u, -3.2], 0.34, 0, 128); }
       }
       if (id === 13) {
-        SIT(c, 60, LOCKE, "lock", seat, [{ f: 700, expr: "wink" }, { f: 712, expr: "grin" }, { f: EV.PAGES5, expr: "laugh" }], 1, (fo) => ({ ...fo, prop: "pen", armR: L < 708 ? "up" : "hold", lean: L >= EV.PAGES5 ? 3 * Math.sin(f * 1.5) : 0 }), 1.0);
+        SIT(c, 60, LOCKE, "lock", seat, [{ f: 700, expr: "wink" }, { f: 712, expr: "grin" }, { f: EV.PAGES5, expr: "laugh" }], 1, (fo) => ({ ...fo, prop: "pen", armR: L < 708 ? "up" : "hold", lean: L >= EV.PAGES5 ? 3 * Math.sin(f * 1.5) : 0 }), 1.25);
         if (L < 742) { const k = 1 - glide((L - 722) / 18); if (k > 0.02) item(out, "thought" + Math.round(k * 8), (pn) => thoughtDraw(pn, { k }), [0.9, 3.15, -3.9], 3.2 * (0.6 + 0.4 * k), 0, 1024); }
         // pages and ink splatters pile up around him
         for (let k = 0; k < 11; k++) {
           const t0 = EV.PAGES5 + k * 2.4; if (L < t0) continue;
-          const u = clamp01((L - t0) / 8), rest: V3 = [-1.8 + 0.36 * k + 0.2 * Math.sin(k * 2.7), 1.25 + 0.05 * (k % 3), -2.9 + 0.5 * Math.sin(k * 1.3)];
+          const u = clamp01((L - t0) / 8), rest: V3 = [(k % 2 ? 1 : -1) * (0.85 + 0.2 * Math.floor(k / 2)) + 0.08 * Math.sin(k * 2.7), 1.05 + 0.05 * (k % 3), -2.9 + 0.4 * Math.sin(k * 1.3)];
           paper(c, [rest[0], lerp(rest[1] + 3.2, rest[1], easeOut(u)), rest[2]], 0.95, 0.5 * Math.sin(k * 2.1) + 0.5 * (1 - u), k % 2);
         }
-        for (let k = 0; k < 4; k++) { const t0 = EV.PAGES5 + 6 + k * 6; if (L >= t0 && L < t0 + 22) item(out, "splat" + k, (pn) => inkSplat(pn, { k: 1 }), [-1.1 + 0.8 * k, 1.9 + 0.3 * (k % 2), -2.6], 0.7 * (1 - (L - t0) / 40), 0.5 * k, 256); }
+        for (let k = 0; k < 4; k++) { const t0 = EV.PAGES5 + 6 + k * 6; if (L >= t0 && L < t0 + 22) item(out, "splat" + k, (pn) => inkSplat(pn, { k: 1 }), [(k % 2 ? 1 : -1) * (0.8 + 0.4 * (k >> 1)), 1.7 + 0.3 * (k % 2), -2.6], 0.7 * (1 - (L - t0) / 40), 0.5 * k, 256); }
       }
       if (id === 21) {
         const sheep = L >= EV.HAND9 - 3;
-        SIT(c, 60, LOCKE, "lock", seat, [{ f: 1085, expr: "neutral" }, { f: 1100, expr: "nervous" }, { f: EV.HAND9, expr: "sheepish" }], 1, (fo) => ({ ...fo, prop: "paper", armR: sheep ? "raise" : "hold", armL: sheep ? undefined : "hold", lean: 0 }), 1.0);
+        SIT(c, 60, LOCKE, "lock", seat, [{ f: 1085, expr: "neutral" }, { f: 1100, expr: "nervous" }, { f: EV.HAND9, expr: "sheepish" }], 1, (fo) => ({ ...fo, prop: "paper", armR: sheep ? "raise" : "hold", armL: sheep ? undefined : "hold", lean: 0 }), 1.25);
         const k = clamp01((L - 1085) / 12), g = clamp01((L - 1088) / 14);
         item(out, "leaf" + Math.round(g * 6), (pn) => leafFlip(pn, { k: g }), [-2.3, 3.0, -4.0], 2.7 * (0.5 + 0.5 * glide(k)), 0.06 * Math.sin(f * 0.1), 512);
       }
       if (id === 22) {
         const hit = L >= EV.STAMP9, down = glide((L - (EV.STAMP9 - 8)) / 8) * (L < EV.STAMP9 + 6 ? 1 : 1 - glide((L - EV.STAMP9 - 6) / 10));
         SIT(c, 60, LOCKE, "lock", seat, [{ f: 1144, expr: "proud", armF: "raise" }, { f: EV.THOUGHT9 - 6, expr: "grin" }, { f: EV.THOUGHT9 + 14, expr: "sheepish", shrug: 1, armF: "shrug", armB: "shrug" }], 1,
-          (fo) => ({ ...fo, prop: L < EV.THOUGHT9 - 4 ? "stamp" : null, armR: L < EV.THOUGHT9 - 4 ? (down > 0.5 ? "out" : "raise") : fo.armR, lean: L < EV.THOUGHT9 - 4 ? 5 * down : 0 }), 1.0);
-        if (hit) { const k = glide((L - EV.STAMP9) / 8); item(out, "mark", (pn) => inventionMark(pn), [0.2, 1.75, -2.4], 2.7 * (0.55 + 0.45 * k), 0.12, 512); if (L < EV.STAMP9 + 12) puff(out, [0.2, 1.3, -2.6], (L - EV.STAMP9) / 30, 2.2, 0.45, 2, "#f4e8d0"); }
+          (fo) => ({ ...fo, prop: L < EV.THOUGHT9 - 4 ? "stamp" : null, armR: L < EV.THOUGHT9 - 4 ? (down > 0.5 ? "out" : "raise") : fo.armR, lean: L < EV.THOUGHT9 - 4 ? 5 * down : 0 }), 1.25);
+        if (hit) { const k = glide((L - EV.STAMP9) / 8); item(out, "mark", (pn) => inventionMark(pn), [0.75, 1.3, -2.4], 1.4 * (0.55 + 0.45 * k), 0.12, 512); if (L < EV.STAMP9 + 12) puff(out, [0.75, 1.0, -2.6], (L - EV.STAMP9) / 30, 2.2, 0.45, 2, "#f4e8d0"); }
         if (L >= EV.THOUGHT9) { const k = glide((L - EV.THOUGHT9) / 10); item(out, "thought" + Math.round(k * 8), (pn) => thoughtDraw(pn, { k }), [-0.9, 3.15, -3.9], 3.4, 0.04 * Math.sin(f * 0.1), 1024); }
       }
       break;
@@ -238,7 +238,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const ST = SPOT.STAND, gasp = L >= EV.GASP6, k0 = L >= EV.HEARTS6;
       // vendor boy at the stand, the crowd round it reading
       S(c, 70, NEWSBOY(1), "boyv", [ST[0] + 1.5, 0, ST[2] + 2.3], { expr: "yell", prop: "paper", armR: "up", facing: -1, lean: 2 * Math.sin(f * 0.5) }, 0.92);
-      const ppl: [string, number, number, number, number][] = [["M", 0, -3.3, 1.8, 0], ["W", 0, -2.2, 3.2, 1], ["M", 1, -3.2, 4.2, 2], ["W", 1, -1.2, 2.4, 3], ["M", 2, -1.4, 4.6, 4], ["K", 0, -2.5, 5.6, 5], ["W", 2, -0.6, 3.8, 6], ["M", 3, -0.4, 1.2, 7]];
+      const ppl: [string, number, number, number, number][] = [["M", 0, -3.4, 1.4, 0], ["W", 0, -2.5, 3.0, 1], ["M", 1, -3.3, 4.6, 2], ["W", 1, -1.6, 1.8, 3], ["M", 2, -1.7, 4.4, 4], ["K", 0, -2.6, 5.6, 5], ["W", 2, -1.0, 3.2, 6], ["M", 3, -0.6, 0.6, 7]];
       ppl.forEach(([kind, v, x, z, i]) => {
         const o = kind === "M" ? NYM(v + 2) : kind === "W" ? NYW(v + 1) : KID, sc = kind === "K" ? 0.78 : 1.0, fc = FT(c, [x, 0, z], [ST[0], 0, ST[2]]);
         const gp = L >= EV.GASP6 + i;
@@ -258,7 +258,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 25: {
       // 1835 again: the crowd nods over a paper; hats lifted to the Moon one after another
-      const row: [string, number, number, number][] = [["M", 0, -2.2, 3.2], ["W", 0, -0.8, 4.4], ["M", 1, 0.6, 2.8], ["W", 1, 1.8, 4.2], ["M", 2, -3.2, 6.0], ["K", 0, 0.2, 6.4], ["M", 3, 2.6, 6.4], ["W", 2, -1.6, 7.0]];
+      const row: [string, number, number, number][] = [["M", 0, -2.0, 1.4], ["W", 0, -0.6, 2.6], ["M", 1, 0.8, 0.8], ["W", 1, 2.0, 2.4], ["M", 2, -3.0, 3.6], ["K", 0, 0.4, 3.8], ["M", 3, 2.8, 3.8], ["W", 2, -1.6, 4.6]];
       row.forEach(([kind, v, x, z], i) => {
         const o = kind === "M" ? NYM(v + 4) : kind === "W" ? NYW(v + 2) : KID, sc = kind === "K" ? 0.78 : 1.0, tip0 = EV.HATS10 + i * 8;
         const nod = L < EV.HATS10 ? 3 * Math.sin(f * 0.35 + i) : 0, up = kind === "M" ? clamp01(glide((L - tip0) / 8)) * (L < 1394 ? 1 : 1 - glide((L - 1394 - i * 2) / 8)) : 0;
@@ -301,7 +301,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 20: {
       out.lights.push({ p: [3.0, 1.0, -8.6], I: 6, col: "#ff9a4a", d: 8 }, { p: [3.5, 2.6, -3.2], I: 3, col: "#ffe0a0", d: 8 });
       const AR = SPOT.ARMCHAIR, ch = L >= EV.CHUCKLE8, lau = L >= EV.LAUGH8, shake = lau ? 4 * Math.sin(f * 1.7) : ch ? 1.8 * Math.sin(f * 1.4) : 0;
-      SIT(c, 112, HERSCHEL, "her", [AR[0], 0.5, AR[2] + 0.1], [{ f: 1017, expr: "neutral", look: 0.3 }, { f: EV.CHUCKLE8, expr: "grin" }, { f: EV.LAUGH8, expr: "laugh", shrug: 0.6 }], 1,
+      SIT(c, 112, HERSCHEL, "her", [AR[0], 0.62, AR[2] + 0.2], [{ f: 1017, expr: "neutral", look: 0.3 }, { f: EV.CHUCKLE8, expr: "grin" }, { f: EV.LAUGH8, expr: "laugh", shrug: 0.6 }], 1,
         (fo) => ({ ...fo, prop: lau ? null : "paper", armR: lau ? "hip" : "hold", armL: lau ? "hip" : undefined, lean: shake, headTilt: lau ? -5 : 1 }), 1.0);
       if (lau) { paper(c, [AR[0] + 0.6, 1.05 + 0.05 * Math.sin(f * 1.7), AR[2] + 0.8], 1.2, 0.2 * Math.sin(f * 1.7), 0); for (const sd of [-1, 1]) { const u = ((L - EV.LAUGH8 + (sd > 0 ? 3 : 0)) % 12) / 12; item(out, "tear" + sd, (pn) => fxDrop(pn), [AR[0] + sd * (0.34 + 0.4 * u), 1.7 - 0.3 * u * u, AR[2] + 0.9], 0.22, 0, 128); } }
       break;
@@ -310,13 +310,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 23: case 24: {
       const B = SPOT.BENCH, raise = L >= EV.WILD10 + 6;
       SIT(c, 120, MODERN, "mod", [B[0] - 0.3, 0.36, B[2] + 0.12], [{ f: 1198, expr: "neutral", gaze: 0.7 }, { f: EV.PHONE10, expr: "smile_closed", gaze: 0.7 }, { f: EV.WILD10 + 6, expr: "stern", gaze: 0.2, headTilt: 5 }, { f: EV.QUEST10 - 2, expr: "annoyed", look: 0.2 }], 1,
-        (fo) => ({ ...fo, prop: "phone", armR: "hold" }), 1.0);
+        (fo) => ({ ...fo, prop: "phone", armR: "hold" }), 1.3);
       const sc = (f - 1198) / 16, wild = L >= EV.WILD10, slide = glide((L - EV.WILD10) / 10);
-      if (id === 23) item(out, "phoneCard" + Math.round(sc * 4) + (wild ? "w" + Math.round(slide * 6) : ""), (pn) => phoneDraw(pn, { sc: Math.round(sc * 4) / 4, wild: wild && slide > 0.02 }), [1.5, 1.7, -2.2], 2.7, -0.05, 1024);
+      if (id === 23) item(out, "phoneCard" + Math.round(sc * 4) + (wild ? "w" + Math.round(slide * 6) : ""), (pn) => phoneDraw(pn, { sc: Math.round(sc * 4) / 4, wild: wild && slide > 0.02 }), [0.95, 1.65, -2.2], 1.5, -0.05, 1024);
       if (id === 24) {
-        item(out, "phoneCard2" + Math.round(sc * 4), (pn) => phoneDraw(pn, { sc: Math.round(sc * 4) / 4, wild: true }), [1.05, 1.75, -2.2], 2.9, -0.04, 1024);
+        item(out, "phoneCard2" + Math.round(sc * 4), (pn) => phoneDraw(pn, { sc: Math.round(sc * 4) / 4, wild: true }), [0.9, 1.6, -2.2], 1.45, -0.04, 1024);
         const k = glide((L - EV.QUEST10) / 10);
-        if (L >= EV.QUEST10 - 2) item(out, "q" + Math.round(k * 8), (pn) => questionDraw(pn, { k }), [-0.45, 2.7, -2.6], 2.2 * (0.3 + 0.7 * k), 0.06 * Math.sin(f * 0.2), 512);
+        if (L >= EV.QUEST10 - 2) item(out, "q" + Math.round(k * 8), (pn) => questionDraw(pn, { k }), [-0.25, 2.55, -2.6], 1.5 * (0.3 + 0.7 * k), 0.06 * Math.sin(f * 0.2), 512);
       }
       void raise;
       break;
@@ -325,7 +325,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 26: case 27: {
       const M = SPOT.MOON_SKY, R = SPOT.R_MOON_SKY;
       if (id === 26) {
-        const size = 8.4, bx = 1.6, rimY = M[1] + Math.sqrt(R * R - bx * bx), pop = glide((L - EV.BATUP10) / 12);
+        const size = 18, bx = 1.4, rimY = M[1] + Math.sqrt(R * R - bx * bx), pop = glide((L - EV.BATUP10) / 12);
         const feetY = rimY - 0.98 * size + 0.55 * size * pop;
         if (L >= EV.BATUP10 - 1) {
           bat(c, [bx, feetY, M[2] - 0.8], size, { armR: "wave", armL: "down", wave: q(0.5 + 0.5 * Math.sin((L - EV.BATUP10) * 0.55), 8), wing: 0.25, mouth: "open", blink: lidAt(t, 6) });
@@ -333,7 +333,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         }
       } else {
         // the newspaper floats up toward the Moon; the man-bat flies out from behind the rim, catches it @1488, reads, thumbs-up and winks @1500
-        const size = 11, fly = glide((L - 1466) / 20), catchK = glide((L - EV.CATCH10) / 6);
+        const size = 18, fly = glide((L - 1466) / 20), catchK = glide((L - EV.CATCH10) / 6);
         const bx = lerp(1.6, 0.0, fly), feetY = lerp(M[1] + R - 0.45 * size, M[1] - 0.95, fly);
         const reading = L >= EV.CATCH10 + 4, thumb = L >= 1494, wink = L >= EV.WINK10 - 2 && L < EV.WINK10 + 10;
         bat(c, [bx, feetY, lerp(M[2] - 0.8, M[2] + 2.0, fly)], size, { armR: thumb ? "thumb" : reading ? "hold" : "wave", armL: reading && !thumb ? "hold" : "down", paper: reading && !thumb, wave: q(0.5 + 0.5 * Math.sin(f * 0.55), 8), wing: reading ? 0.12 : 0.55, flap: q(fly < 1 ? Math.sin(f * 0.6) : 0, 6), mouth: thumb ? "grin" : "smile", eyes: wink ? "wink" : "open", blink: lidAt(t, 7) }, 0.03 * Math.sin(f * 0.1));

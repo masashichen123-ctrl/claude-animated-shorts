@@ -88,9 +88,9 @@ export const buildStreet = (): SetRig => {
     b.add(cached("lampCap", () => new THREE.ConeGeometry(0.42, 0.34, 4)), ironM("#2a2a30"), M4(x, 5.05, zz, Math.PI / 4));
     b.add(cached("lampBall", () => new THREE.SphereGeometry(0.07, 6, 5)), ironM("#2a2a30"), M4(x, 5.28, zz));
   };
-  lamp(SPOT.LAMP[0], SPOT.LAMP[2]); lamp(-3.7, -13); lamp(3.7, -26); lamp(-3.7, -38);
+  lamp(SPOT.LAMP[0], SPOT.LAMP[2]); lamp(-3.7, -9); lamp(3.7, -26); lamp(-3.7, -38);
   // street trees (green against the brick)
-  for (const [x, zz, h] of [[3.9, -9, 6.5], [-3.9, -18.5, 6.8], [3.9, -20, 6.2], [-3.9, 7.5, 6.2]] as number[][]) { b.add(cached("tub", () => new THREE.CylinderGeometry(0.4, 0.34, 0.5, 8)), woodM("#6a4226"), M4(x, 0.25, zz)); roundTree(b, x, 0.3, zz, h, Math.round(x * 3 + zz), 0); }
+  for (const [x, zz, h] of [[3.9, -12.5, 6.5], [-3.9, -18.5, 6.8], [3.9, -20, 6.2], [-3.9, 13, 6.2]] as number[][]) { b.add(cached("tub", () => new THREE.CylinderGeometry(0.4, 0.34, 0.5, 8)), woodM("#6a4226"), M4(x, 0.25, zz)); roundTree(b, x, 0.3, zz, h, Math.round(x * 3 + zz), 0); }
   // barber pole, hanging signs (pictograms), barrels, crates, a handcart, a carriage
   b.add(cached("barber", () => new THREE.CylinderGeometry(0.17, 0.17, 2.2, 14)), texM("barberM", barberTex), M4(-5.6, 1.5, -7.2));
   b.add(cached("barberCap", () => new THREE.SphereGeometry(0.2, 8, 6)), shiny("#e8c040", 80), M4(-5.6, 2.7, -7.2)); b.add(cached("barberFoot", () => new THREE.CylinderGeometry(0.22, 0.22, 0.2, 8)), shiny("#e8c040", 80), M4(-5.6, 0.35, -7.2));
@@ -121,7 +121,7 @@ export const buildStreet = (): SetRig => {
   for (let k = 0; k < 6; k++) sb.add(new THREE.PlaneGeometry(0.42, 0.55), texM("paperSquig", squiggleTex), M4(sx + 0.72, 2.12, sz - 1.2 + k * 0.48, Math.PI / 2 + 0.18 * Math.sin(k * 2)));
   sb.build(group, true);
   // ---- the Moon in the sky above the street (faces +z) ----
-  const mn = moon(SPOT.R_MOON_STREET, "moonDisc", "#ffd96a", 1.08); mn.group.position.set(...SPOT.MOON_STREET); group.add(mn.group);
+  const mn = moon(SPOT.R_MOON_STREET, "moonDisc", "#ffe27a", 1.08); mn.group.position.set(...SPOT.MOON_STREET); group.add(mn.group);
   return { name: "street", group, tick: (_t: number, id: number) => { mn.group.visible = id === 25 || id === 14 || id === 15; } };
 };
 
@@ -131,20 +131,26 @@ export const buildStreet = (): SetRig => {
 export const buildSky = (): SetRig => {
   const group = new THREE.Group(); group.name = "sky";
   const b = new Batch(), r = rng(77);
-  // a dark town: rows of roofs with chimneys, lit windows, a church steeple, in blue-violet shade
-  const roofC = ["#3a3f72", "#44487e", "#34386a", "#4a4a82"], wallC = ["#2f3566", "#383c70", "#2a3060"];
-  for (let row = 0; row < 3; row++) for (let x = -90; x < 90; x += 7 + 4 * r()) {
-    const z = -40 - row * 9 - 4 * r(), w = 6 + 4 * r(), h = 6 + 8 * r() - row * 1.2, d = 8;
-    b.add(rbox(w, h, d, 0.1), col(wallC[(row + Math.round(x)) % 3 < 0 ? 0 : Math.abs(Math.round(x)) % 3]), M4(x, h / 2 - 1, z));
-    b.add(cached("roofPrism", () => { const g = new THREE.CylinderGeometry(0.72, 0.72, 1, 3, 1).rotateZ(Math.PI / 2).rotateY(0); return g; }), col(roofC[Math.abs(Math.round(x * 3)) % 4]), M4(x, h - 1 + w * 0.17, z, 0, 0, 0, [d + 1, w, w * 0.62]).multiply(M4(0, 0, 0, Math.PI / 2)));
-    if (r() > 0.45) b.add(rbox(0.7, 2.2, 0.7, 0.05), col("#2a2f5a"), M4(x + w * 0.25, h + 1.4, z - 1));
-    if (r() > 0.4) for (let q = 0; q < 2; q++) b.add(new THREE.PlaneGeometry(0.9, 1.3), glow(r() > 0.5 ? "#ffd070" : "#ffb860", 1.5), M4(x - w * 0.22 + q * w * 0.4, h * 0.45 - 1 + r() * 2, z + d / 2 + 0.02));
+  // a dark town: rows of low gabled roofs with chimneys and lit windows, in blue-violet shade
+  const roofC = ["#4a4a86", "#54508e", "#3e3e78", "#5a5494"], wallC = ["#34396c", "#3d4278", "#2e3466"];
+  const triGeo = (w: number, rh: number) => cached(`gtri${w.toFixed(1)}_${rh.toFixed(1)}`, () => new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-w / 2 - 0.2, 0), new THREE.Vector2(w / 2 + 0.2, 0), new THREE.Vector2(0, rh)])));
+  const gable = (bb: Batch, mat: THREE.Material, x: number, y: number, z: number, w: number, rh: number, d: number) => {
+    const half = Math.hypot(w / 2 + 0.4, rh), ang = Math.atan2(rh, w / 2 + 0.4);
+    for (const sd of [-1, 1]) bb.add(rbox(half, 0.22, d, 0.04), mat, M4(x + sd * (w / 4 + 0.1), y + rh / 2 + 0.05, z, 0, -sd * ang));
+    bb.add(triGeo(w, rh), mat, M4(x, y, z + d / 2 - 0.1)); bb.add(triGeo(w, rh), mat, M4(x, y, z - d / 2 + 0.1));
+  };
+  for (let row = 0; row < 3; row++) for (let x = -120; x < 120; x += 7 + 5 * r()) {
+    const z = -62 - row * 11 - 5 * r(), w = 5.5 + 4 * r(), h = 3.2 + 4.5 * r() - row * 0.4, d = 9, rh = 1.8 + 2.2 * r(), ix = Math.abs(Math.round(x * 3));
+    b.add(rbox(w, h, d, 0.1), col(wallC[ix % 3]), M4(x, h / 2 - 1, z));
+    gable(b, col(roofC[ix % 4], THREE.DoubleSide), x, h - 1, z, w, rh, d + 0.6);
+    if (r() > 0.4) b.add(rbox(0.8, 2.6, 0.8, 0.05), col("#2e3466"), M4(x + w * 0.25, h + rh * 0.5 + 0.6, z - 1));
+    if (r() > 0.3) for (let q = 0; q < 2; q++) b.add(new THREE.PlaneGeometry(0.8, 1.1), glow(r() > 0.5 ? "#ffd070" : "#ffb860", 1.5), M4(x - w * 0.2 + q * w * 0.4, h * 0.45 - 1 + r() * 0.8, z + d / 2 + 0.02));
   }
-  b.add(cached("spire", () => new THREE.ConeGeometry(2.4, 14, 4)), col("#3a3f72"), M4(-26, 24, -52, Math.PI / 4)); rb(b, col("#2f3566"), -28.5, -23.5, -1, 16, -54.5, -49.5, 0.1);
+  b.add(cached("spire", () => new THREE.ConeGeometry(2.6, 14, 4)), col("#4a4a86"), M4(-30, 17, -70, Math.PI / 4)); rb(b, col("#34396c"), -32.5, -27.5, -1, 10, -72.5, -67.5, 0.1);
   b.add(new THREE.PlaneGeometry(500, 300).rotateX(-Math.PI / 2), (() => { const m = col("#2a2f5a"); m.userData.inkId = 1100; return m; })(), M4(0, -1.2, -80));
   b.build(group, true);
-  const mn = moon(SPOT.R_MOON_SKY, "moonDisc", "#ffd96a", 1.18); mn.group.position.set(...SPOT.MOON_SKY); group.add(mn.group);
-  const st = stars(group, 160, 420, 5, 1.0, 1.7);
+  const mn = moon(SPOT.R_MOON_SKY, "moonDisc", "#ffe27a", 1.18); mn.group.position.set(...SPOT.MOON_SKY); group.add(mn.group);
+  const st = stars(group, 700, 420, 5, 1.5, 1.8);
   return {
     name: "sky", group, tick: (t: number, id: number) => {
       const f = Math.round(t * FPS);

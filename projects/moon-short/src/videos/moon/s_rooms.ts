@@ -21,9 +21,10 @@ const spineTex = (seed: number) => texM("spinesM" + seed, () => ctex("spinesMT" 
 const sunTex = () => ctex("sunFaceTex", 400, 400, (g) => { g.fillStyle = "#f4ecd2"; g.fillRect(0, 0, 400, 400); sunFaceDraw(new Pen(g)); });
 const mastTex = () => ctex("mastheadTex", 600, 300, (g) => { mastheadDraw(new Pen(g)); });
 const stackTex = () => ctex("stackPaperTex", 128, 128, (g) => {
-  g.fillStyle = "#f7f1de"; g.fillRect(0, 0, 128, 128);
-  for (let y = 0; y < 128; y += 8) { g.fillStyle = y % 16 ? "#e6dcc0" : "#d8cca8"; g.fillRect(0, y + 5, 128, 3); }
-  g.fillStyle = "#b8ae92"; g.fillRect(0, 0, 3, 128); g.fillRect(125, 0, 3, 128);
+  g.fillStyle = "#f6f8ff"; g.fillRect(0, 0, 128, 128);
+  for (let y = 0; y < 112; y += 7) { g.fillStyle = y % 14 ? "#dfe5f4" : "#c8d2ea"; g.fillRect(0, y + 4, 128, 3); }
+  g.fillStyle = "#d8323a"; g.fillRect(0, 112, 128, 11); g.fillStyle = "#a82028"; g.fillRect(0, 121, 128, 3);
+  g.fillStyle = "#a8b2cc"; g.fillRect(0, 0, 3, 128); g.fillRect(125, 0, 3, 128);
 });
 const typeTex = () => ctex("typeBlock", 256, 128, (g) => {
   g.fillStyle = "#2a2a34"; g.fillRect(0, 0, 256, 128); g.strokeStyle = "#c0c4cc"; g.lineWidth = 3;
@@ -46,13 +47,11 @@ export const buildPress = (): SetRig => {
     sh.add(quad(V(X, 0, Z1), V(-X, 0, Z1), V(-X, H, Z1), V(X, H, Z1), (2 * X) / tl, H / tl), wallM);
     sh.add(quad(V(-X, 0, Z1), V(-X, 0, Z0), V(-X, H, Z0), V(-X, H, Z1), (Z1 - Z0) / tl, H / tl), wallM);
     sh.add(quad(V(X, 0, Z0), V(X, 0, Z1), V(X, H, Z1), V(X, H, Z0), (Z1 - Z0) / tl, H / tl), wallM); }
-  // ceiling: four slabs round a 2.8 x 2.8 m hole above the stack, dark beams
-  const hx0 = SPOT.STACK[0] - 1.4, hx1 = SPOT.STACK[0] + 1.4, hz0 = SPOT.STACK[2] - 1.4, hz1 = SPOT.STACK[2] + 1.4;
-  const ceil = woodM("#5a3a24");
-  rb(b, ceil, -X, hx0, H, H + 0.4, Z0, Z1, 0.02, 2); rb(b, ceil, hx1, X, H, H + 0.4, Z0, Z1, 0.02, 2); rb(b, ceil, hx0, hx1, H, H + 0.4, Z0, hz0, 0.02, 2); rb(b, ceil, hx0, hx1, H, H + 0.4, hz1, Z1, 0.02, 2);
-  for (let z = -10; z < 6; z += 3.4) rb(b, woodM("#3a2414"), -X, X, H - 0.5, H, z, z + 0.4, 0.03, 2);
+  // an open timber roof: dark beams across, no ceiling, so the stack can climb out into the sky
+  for (let z = -11.4; z < 6; z += 2.4) rb(b, woodM("#3a2414"), -X, X, H - 0.5, H, z, z + 0.4, 0.03, 2);
+  for (const x of [-6, -2, 2, 6]) rb(b, woodM("#3a2414"), x - 0.2, x + 0.2, H - 0.9, H - 0.5, Z0, Z1, 0.03, 2);
   // the open sky above the hole: a bright pale-blue glow plane high up so the crown reads against it
-  b.add(new THREE.PlaneGeometry(40, 40).rotateX(Math.PI / 2), glow("#bfe2ff", 1.35), M4(SPOT.STACK[0], 16, SPOT.STACK[2]));
+  b.add(new THREE.PlaneGeometry(120, 120).rotateX(Math.PI / 2), glow("#a8d4ff", 1.3), M4(SPOT.STACK[0], 22, SPOT.STACK[2]));
   // wainscot + big windows on the back wall (warm daylight), pilasters
   rb(b, woodM("#6a4226"), -X, X, 0, 1.3, Z0, Z0 + 0.16, 0.02, 2);
   for (const x of [-6, -2.2, 6.4]) {
@@ -144,16 +143,16 @@ export const buildOffice = (): SetRig => {
   b.add(new THREE.PlaneGeometry(1.7, 1.7), texM("sunPlaque", sunTex), M4(-4.6, 3.5, Z0 + 0.03)); rb(b, shiny(GOLD, 60), -5.5, -3.7, 2.6, 2.7, Z0, Z0 + 0.1, 0.02); rb(b, shiny(GOLD, 60), -5.5, -3.7, 4.3, 4.4, Z0, Z0 + 0.1, 0.02); rb(b, shiny(GOLD, 60), -5.5, -5.4, 2.6, 4.4, Z0, Z0 + 0.1, 0.02); rb(b, shiny(GOLD, 60), -3.8, -3.7, 2.6, 4.4, Z0, Z0 + 0.1, 0.02);
   rb(b, woodM("#4a2c1a"), 4.2, 6.8, 0, 5.2, Z0, Z0 + 0.55, 0.03, 1); b.add(new THREE.PlaneGeometry(2.4, 4.8), spineTex(5), M4(5.5, 2.6, Z0 + 0.58));
   rb(b, woodM("#4a2c1a"), -X, -X + 0.55, 0, 4.8, -5.5, -1.5, 0.03, 1); b.add(new THREE.PlaneGeometry(3.8, 4.4), spineTex(6), M4(-X + 0.58, 2.4, -3.5, Math.PI / 2));
-  // the desk: big, dark, a green-shaded lamp, ink pots, scattered pages, a paper spike
-  const D = SPOT.DESK;
-  rb(b, shiny("#5a3420", 40), D[0] - 1.9, D[0] + 1.9, 0.0, 0.95, D[2] - 0.8, D[2] + 0.8, 0.04); rb(b, shiny("#6a4228", 40), D[0] - 2.05, D[0] + 2.05, 0.95, 1.03, D[2] - 0.95, D[2] + 0.95, 0.03);
-  rb(b, shiny("#3a2012", 40), D[0] - 1.2, D[0] + 1.2, 0.15, 0.85, D[2] + 0.8, D[2] + 0.84, 0.01);
-  for (let k = 0; k < 7; k++) rb(b, texM("stackPaper", stackTex), D[0] - 1.5 + 0.45 * k + 0.1 * (k % 2), D[0] - 1.0 + 0.45 * k, 1.03 + 0.012 * k, 1.05 + 0.012 * k, D[2] + 0.1 - 0.15 * (k % 3), D[2] + 0.55 - 0.15 * (k % 3), 0.005, 0.5, 0.2 * (k - 3));
-  b.add(rod(V(D[0] - 1.5, 1.03, D[2] - 0.5), V(D[0] - 1.5, 1.4, D[2] - 0.5), 0.1, 0.1, 8), shiny(GOLD, 70)); b.add(cached("shade", () => new THREE.CylinderGeometry(0.2, 0.46, 0.34, 12, 1, true)), col("#2f9a58", THREE.DoubleSide), M4(D[0] - 1.5, 1.6, D[2] - 0.5)); b.add(cached("lamp", () => new THREE.SphereGeometry(0.14, 8, 6)), glow("#ffe08a", 2.4), M4(D[0] - 1.5, 1.5, D[2] - 0.5));
-  for (const dx of [1.2, 1.55]) { b.add(cached("ink", () => new THREE.CylinderGeometry(0.1, 0.12, 0.16, 10)), col("#2a2430"), M4(D[0] + dx, 1.11, D[2] - 0.45)); }
-  b.add(rod(V(D[0] + 1.2, 1.2, D[2] - 0.45), V(D[0] + 1.35, 1.65, D[2] - 0.5), 0.012, 0.008, 4), col("#f6f0e0"));
+  // the desk: big, dark (low enough that the writer shows to the waist), a green-shaded lamp, ink pots, scattered pages
+  const D = SPOT.DESK, dh = 0.78;
+  rb(b, shiny("#5a3420", 40), D[0] - 1.9, D[0] + 1.9, 0.0, dh - 0.08, D[2] - 0.7, D[2] + 0.7, 0.04); rb(b, shiny("#6a4228", 40), D[0] - 2.05, D[0] + 2.05, dh - 0.08, dh, D[2] - 0.85, D[2] + 0.85, 0.03);
+  for (const sx of [-1, 1]) rb(b, shiny("#3a2012", 40), D[0] + sx * 1.0 - 0.45, D[0] + sx * 1.0 + 0.45, 0.12, dh - 0.16, D[2] + 0.7, D[2] + 0.74, 0.01);
+  for (let k = 0; k < 7; k++) rb(b, texM("stackPaper", stackTex), D[0] - 1.5 + 0.45 * k + 0.1 * (k % 2), D[0] - 1.0 + 0.45 * k, dh + 0.012 * k, dh + 0.02 + 0.012 * k, D[2] + 0.1 - 0.15 * (k % 3), D[2] + 0.55 - 0.15 * (k % 3), 0.005, 0.5, 0.2 * (k - 3));
+  b.add(rod(V(D[0] - 1.5, dh, D[2] - 0.5), V(D[0] - 1.5, dh + 0.37, D[2] - 0.5), 0.1, 0.1, 8), shiny(GOLD, 70)); b.add(cached("shade", () => new THREE.CylinderGeometry(0.2, 0.46, 0.34, 12, 1, true)), col("#2f9a58", THREE.DoubleSide), M4(D[0] - 1.5, dh + 0.57, D[2] - 0.5)); b.add(cached("lamp", () => new THREE.SphereGeometry(0.14, 8, 6)), glow("#ffe08a", 2.4), M4(D[0] - 1.5, dh + 0.47, D[2] - 0.5));
+  for (const dx of [1.2, 1.55]) { b.add(cached("ink", () => new THREE.CylinderGeometry(0.1, 0.12, 0.16, 10)), col("#2a2430"), M4(D[0] + dx, dh + 0.08, D[2] - 0.45)); }
+  b.add(rod(V(D[0] + 1.2, dh + 0.17, D[2] - 0.45), V(D[0] + 1.35, dh + 0.62, D[2] - 0.5), 0.012, 0.008, 4), col("#f6f0e0"));
   // the chair behind the desk (Locke sits on it), a rug, a wastebasket with crumpled paper, a coat stand
-  rb(b, woodM("#3a2012"), D[0] - 0.6, D[0] + 0.6, 0.0, 0.5, SPOT.LOCKE[2] - 0.45, SPOT.LOCKE[2] + 0.45, 0.04); rb(b, woodM("#3a2012"), D[0] - 0.6, D[0] + 0.6, 0.5, 1.9, SPOT.LOCKE[2] - 0.62, SPOT.LOCKE[2] - 0.5, 0.04);
+  rb(b, woodM("#3a2012"), D[0] - 0.6, D[0] + 0.6, 0.0, 0.42, SPOT.LOCKE[2] - 0.45, SPOT.LOCKE[2] + 0.45, 0.04); rb(b, woodM("#3a2012"), D[0] - 0.6, D[0] + 0.6, 0.42, 1.8, SPOT.LOCKE[2] - 0.62, SPOT.LOCKE[2] - 0.5, 0.04);
   rb(b, texM("officeRug", () => P.carpetHD("#2f6a7a", "#e0b050")), -3.2, 3.2, 0, 0.03, -7.2, 1.0, 0.005, 2);
   b.add(cached("bin", () => new THREE.CylinderGeometry(0.36, 0.3, 0.7, 12, 1, true)), woodM("#8a5a34"), M4(2.6, 0.35, -4.9)); for (let k = 0; k < 6; k++) b.add(cached("crum", () => new THREE.IcosahedronGeometry(0.14, 1)), col("#f7f1de"), M4(2.6 + 0.12 * Math.cos(k * 2.1), 0.72 + 0.04 * (k % 2), -4.9 + 0.12 * Math.sin(k * 2.1)));
   b.add(rod(V(-6.0, 0, 3.4), V(-6.0, 3.2, 3.4), 0.05, 0.05, 6), woodM("#3a2012"));
@@ -201,9 +200,9 @@ export const buildStudy = (): SetRig => {
   rb(b, woodM("#3a2012"), D[0] - 0.55, D[0] + 0.55, 0.0, 0.5, D[2] - 1.9, D[2] - 1.1, 0.04); rb(b, woodM("#3a2012"), D[0] - 0.55, D[0] + 0.55, 0.5, 1.8, D[2] - 2.0, D[2] - 1.9, 0.04);
   // the armchair (red wingback) by the fireplace, a footstool, a round table with the tea, a floor lamp; the rug
   const A = SPOT.ARMCHAIR;
-  rb(b, col("#a8302a"), A[0] - 0.85, A[0] + 0.85, 0.25, 0.7, A[2] - 0.8, A[2] + 0.8, 0.14); rb(b, col("#a8302a"), A[0] - 0.85, A[0] + 0.85, 0.4, 1.9, A[2] - 0.95, A[2] - 0.6, 0.14); for (const s of [-1, 1]) rb(b, col("#8a2424"), A[0] + s * 0.85 - 0.14, A[0] + s * 0.85 + 0.14, 0.3, 1.2, A[2] - 0.85, A[2] + 0.8, 0.1);
+  rb(b, col("#7a2a2e"), A[0] - 0.85, A[0] + 0.85, 0.25, 0.6, A[2] - 0.8, A[2] + 0.8, 0.14); rb(b, col("#7a2a2e"), A[0] - 0.85, A[0] + 0.85, 0.4, 1.9, A[2] - 0.95, A[2] - 0.6, 0.14); for (const s of [-1, 1]) rb(b, col("#662226"), A[0] + s * 0.85 - 0.14, A[0] + s * 0.85 + 0.14, 0.3, 1.2, A[2] - 0.85, A[2] + 0.8, 0.1);
   for (const [dx, dz] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]) rb(b, woodM("#3a2012"), A[0] + dx - 0.05, A[0] + dx + 0.05, 0, 0.27, A[2] + dz - 0.05, A[2] + dz + 0.05, 0.01);
-  rb(b, col("#8a2424"), A[0] - 0.5, A[0] + 0.5, 0.0, 0.4, A[2] + 1.4, A[2] + 2.1, 0.12);
+  rb(b, col("#662226"), A[0] - 0.5, A[0] + 0.5, 0.0, 0.4, A[2] + 1.4, A[2] + 2.1, 0.12);
   b.add(cached("rt", () => new THREE.CylinderGeometry(0.5, 0.5, 0.06, 18)), woodM("#5a3420"), M4(5.4, 0.78, -3.6)); b.add(rod(V(5.4, 0, -3.6), V(5.4, 0.78, -3.6), 0.07, 0.05, 6), woodM("#3a2012"));
   b.add(cached("cupT", () => new THREE.CylinderGeometry(0.1, 0.07, 0.11, 10)), col("#f8f4ea"), M4(5.3, 0.87, -3.55)); b.add(cached("potT", () => new THREE.SphereGeometry(0.15, 10, 8)), col("#e8e0d0"), M4(5.6, 0.92, -3.7));
   b.add(rod(V(6.3, 0, -1.2), V(6.3, 3.0, -1.2), 0.04, 0.04, 6), woodM("#3a2012")); b.add(cached("flamp", () => new THREE.CylinderGeometry(0.2, 0.34, 0.4, 12, 1, true)), glow("#ffe0a0", 1.6), M4(6.3, 3.1, -1.2));

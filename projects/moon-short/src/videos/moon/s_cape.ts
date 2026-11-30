@@ -25,23 +25,27 @@ export const buildCape = (): SetRig => {
   // savanna ground: golden dry grass, green patches, a dusty path from the observatory door to the front
   groundVC(group, -150, 150, -200, 60, capeY, (x, z, y) => {
     const n = Math.sin(x * 0.22) * Math.cos(z * 0.17), path = sst(2.4, 1.2, Math.abs(x + 14)) * sst(-12, -4, z) * (1 - sst(12, 30, z));
-    const gold = lerpC("#d9b84e", "#c8a640", 0.5 + 0.5 * n), green = lerpC("#7fae48", "#6a9a3c", 0.5 + 0.5 * n);
+    const gold = lerpC("#a98c38", "#977c30", 0.5 + 0.5 * n), green = lerpC("#5a8a34", "#4c7a2c", 0.5 + 0.5 * n);
     const gr = gold.clone().lerp(green, sst(0.2, 0.9, vnoise(x * 0.05, z * 0.05, 8)) * 0.55);
-    void y; return gr.lerp(new THREE.Color("#d8a870"), path);
+    void y; return gr.lerp(new THREE.Color("#b58a58"), path);
   }, 2, 7);
-  tufts(b, 0, 4, 4, 40, 90, 6, capeY, 1.2, ["#a8a850", "#c8b658", "#8aa848"]);
+  tufts(b, 0, 4, 4, 40, 90, 6, capeY, 1.2, ["#8a8a3c", "#a89a48", "#6a8a38"]);
   // ---- the observatory: white domed building, columned portico, terracotta side pavilions ----
-  const OX = -14, OZ = -20, W = 14, Dp = 12, Hh = 6.6, wall = plasterM("#f6eedc"), trim = col("#fff8ea"), roof = slateM("#c8603a");
+  const OX = -14, OZ = -20, W = 14, Dp = 12, Hh = 6.6, wall = plasterM("#cdbb98"), trim = col("#e2d6b8"), roof = slateM("#c8603a");
   b.add(rbox(W, Hh, Dp, 0.12, 2), wall, M4(OX, Hh / 2, OZ));
-  b.add(rbox(W + 0.6, 0.5, Dp + 0.6, 0.08), trim, M4(OX, Hh + 0.1, OZ)); b.add(rbox(W + 1, 0.3, Dp + 1, 0.06), stoneM("#d9cdb2"), M4(OX, 0.15, OZ));
+  b.add(rbox(W + 0.6, 0.5, Dp + 0.6, 0.08), trim, M4(OX, Hh + 0.1, OZ)); b.add(rbox(W + 1, 0.3, Dp + 1, 0.06), stoneM("#b8aa8a"), M4(OX, 0.15, OZ));
   for (const s of [-1, 1]) { b.add(rbox(4.4, 4.6, 8, 0.12, 2), wall, M4(OX + s * (W / 2 + 2.0), 2.3, OZ + 1.4)); b.add(cached("pavRoof", () => new THREE.ConeGeometry(3.6, 2.2, 4)), roof, M4(OX + s * (W / 2 + 2.0), 5.7, OZ + 1.4, Math.PI / 4)); }
   // portico: six columns, a pediment, steps
   const fz = OZ + Dp / 2 + 1.8;
-  b.add(rbox(10.4, 0.5, 2.6, 0.05), stoneM("#d9cdb2"), M4(OX, 0.5, fz - 0.4));
-  for (let k = 0; k < 6; k++) { const x = OX - 4.6 + k * 1.84; b.add(cached("col", () => new THREE.CylinderGeometry(0.38, 0.44, 5.0, 12)), col("#fff6e4"), M4(x, 3.3, fz)); b.add(rbox(1.0, 0.3, 1.0, 0.05), trim, M4(x, 0.95, fz)); b.add(rbox(1.0, 0.3, 1.0, 0.05), trim, M4(x, 5.9, fz)); }
+  b.add(rbox(10.4, 0.5, 2.6, 0.05), stoneM("#b8aa8a"), M4(OX, 0.5, fz - 0.4));
+  for (let k = 0; k < 6; k++) { const x = OX - 4.6 + k * 1.84; b.add(cached("col", () => new THREE.CylinderGeometry(0.38, 0.44, 5.0, 12)), col("#e2d6b8"), M4(x, 3.3, fz)); b.add(rbox(1.0, 0.3, 1.0, 0.05), trim, M4(x, 0.95, fz)); b.add(rbox(1.0, 0.3, 1.0, 0.05), trim, M4(x, 5.9, fz)); }
   b.add(rbox(10.8, 0.5, 2.4, 0.05), trim, M4(OX, 6.2, fz - 0.2));
-  b.add(cached("pedim", () => new THREE.ConeGeometry(5.6, 1.8, 3).rotateX(Math.PI / 2).rotateZ(Math.PI / 2 * 0)), trim, M4(OX, 7.3, fz - 0.2, 0, 0, 0, [1, 1, 0.3]));
-  for (let k = 0; k < 3; k++) b.add(rbox(5.4 + 0.5 * k, 0.2, 1.2 - 0.0 * k, 0.03), stoneM("#cfc3a8"), M4(OX, 0.1 + 0.2 * (2 - k) * 0 + 0.0, fz + 1.2 + 0.35 * (2 - k)));
+  { // the pediment: a flat triangle with two raking cornices
+    const pw = 11.0, ph = 1.9, py = 6.45, pz = fz + 0.9, tri2 = cached("pedTri", () => new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-pw / 2, 0), new THREE.Vector2(pw / 2, 0), new THREE.Vector2(0, ph)])));
+    b.add(tri2, col("#d8ccae", THREE.DoubleSide), M4(OX, py, pz)); const hl = Math.hypot(pw / 2, ph), an = Math.atan2(ph, pw / 2);
+    for (const sd of [-1, 1]) b.add(rbox(hl, 0.26, 0.5, 0.04), trim, M4(OX + sd * pw / 4, py + ph / 2 + 0.05, pz + 0.05, 0, -sd * an));
+  }
+  for (let k = 0; k < 3; k++) b.add(rbox(5.4 + 0.5 * k, 0.2, 1.2 - 0.0 * k, 0.03), stoneM("#b0a283"), M4(OX, 0.1 + 0.2 * (2 - k) * 0 + 0.0, fz + 1.2 + 0.35 * (2 - k)));
   // the big door and the lit arched windows
   b.add(rbox(1.8, 3.4, 0.2, 0.05), woodM("#5a3420"), M4(OX, 2.3, OZ + Dp / 2 + 0.12)); b.add(rbox(2.2, 0.22, 0.3, 0.04), trim, M4(OX, 4.1, OZ + Dp / 2 + 0.14));
   for (const x of [-5.4, -3.2, 3.2, 5.4]) { b.add(rbox(1.0, 2.2, 0.14, 0.04), trim, M4(OX + x, 3.6, OZ + Dp / 2 + 0.06)); b.add(new THREE.PlaneGeometry(0.8, 2.0), glow("#ffd890", 1.6), M4(OX + x, 3.6, OZ + Dp / 2 + 0.15)); b.add(cached("arch", () => new THREE.CircleGeometry(0.4, 12, 0, Math.PI)), glow("#ffd890", 1.6), M4(OX + x, 4.6, OZ + Dp / 2 + 0.15)); }
@@ -53,7 +57,7 @@ export const buildCape = (): SetRig => {
   // palms + acacias + a flat-topped mountain + protea bushes
   for (const [x, z, h] of [[-26, -8, 9], [-4, -9, 10], [-22, -14, 8], [8, -22, 9.5], [-31, -24, 8.5], [4, -4, 7.5], [-3, -34, 9]] as number[][]) palm(b, x, capeY(x, z), z, h, Math.round(x + z * 3));
   for (let i = 0; i < 16; i++) { const x = -70 + r() * 140, z = -34 - r() * 120; acacia(b, x, capeY(x, z), z, 5 + 4 * r(), i + 3); }
-  for (let i = 0; i < 26; i++) { const x = -40 + r() * 80, z = -2 - r() * 40; if (Math.abs(x + 14) < 5 && z > -16) continue; addVeg(b, "bush", x, capeY(x, z), z, 1.2 + 0.9 * r(), i * 7, 1, [5, 7, 4][i % 3]); }
+  for (let i = 0; i < 26; i++) { const x = -40 + r() * 80, z = -2 - r() * 40; if (Math.abs(x + 14) < 5 && z > -16) continue; addVeg(b, "bush", x, capeY(x, z), z, 1.2 + 0.9 * r(), i * 7, 1, [5, 6, 4][i % 3]); }
   for (let i = 0; i < 14; i++) { const x = -34 + r() * 76, z = 4 + r() * 24; rock(b, x, capeY(x, z) - 0.1, z, 0.8 + r(), 0.5 + 0.5 * r(), 0.8 + r(), i, r() * 3, rockM("#a09078", "cape")); }
   // ---- the giant telescope: a brass tube as long as a ship, bands, an open objective, an eyepiece ----
   const dir = TELE.B.clone().sub(TELE.A).normalize(), brass = shiny("#d9a83a", 80), dark = shiny("#8a6a1e", 60);
@@ -69,16 +73,16 @@ export const buildCape = (): SetRig => {
   // timber scaffold: two A-frames under the tube with cross-braces, the cradle beams
   for (const t of [0.34, 0.68]) {
     const p = telePt(t), pad = 2.4;
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.add(rod(V(p.x + sx * pad, 0, p.z + sz * 1.6), V(p.x + sx * 0.7, p.y - 0.6, p.z + sz * 0.5), 0.2, 0.17, 6), woodM("#8a5a34"));
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.add(rod(V(p.x + sx * pad, 0, p.z + sz * 1.6), V(p.x + sx * 0.7, p.y - 0.6, p.z + sz * 0.5), 0.34, 0.28, 7), woodM("#6a4a32"));
     b.add(rbox(3.4, 0.4, 0.4, 0.05), woodM("#6a4226"), M4(p.x, p.y - 1.05, p.z)); b.add(rbox(0.4, 0.4, 3.0, 0.05), woodM("#6a4226"), M4(p.x, p.y - 1.05, p.z));
-    for (const sz of [-1, 1]) b.add(rod(V(p.x - pad, 0.3, p.z + sz * 1.6), V(p.x + pad, p.y * 0.6, p.z + sz * 1.6), 0.07, 0.07, 5), woodM("#6a4226"));
+    for (const sz of [-1, 1]) b.add(rod(V(p.x - pad, 0.3, p.z + sz * 1.6), V(p.x + pad, p.y * 0.6, p.z + sz * 1.6), 0.13, 0.13, 5), woodM("#5a3a24"));
   }
   // the tall hoisting mast beside the tube, a crossbeam, a pulley; ropes to the tube and down to the ground
   const MX = 12.2, MZ = -3.6, MY = 17;
   b.add(rod(V(MX, 0, MZ), V(MX, MY, MZ), 0.28, 0.2, 8), woodM("#8a5a34")); b.add(rod(V(MX - 3.2, MY - 0.6, MZ), V(MX + 0.6, MY, MZ), 0.14, 0.14, 6), woodM("#6a4226"));
   for (const sz of [-1, 1]) b.add(rod(V(MX, 0, MZ + sz * 2.4), V(MX, MY * 0.6, MZ), 0.12, 0.1, 6), woodM("#6a4226"));
   b.add(cached("pulley", () => new THREE.TorusGeometry(0.45, 0.12, 6, 14)), ironM("#2a2a30"), M4(MX - 3.0, MY - 0.9, MZ));
-  const tip = telePt(0.9), top = V(MX - 3.0, MY - 0.9, MZ), foot = V(11.8, 0.7, 4.8);
+  const tip = telePt(0.9), top = V(MX - 3.0, MY - 0.9, MZ), foot = V(10.0, 0.7, 7.6);
   b.add(rod(top, tip, 0.05, 0.05, 5), col("#d9c08a")); b.add(rod(top, foot, 0.05, 0.05, 5), col("#d9c08a"));
   // the eyepiece platform with steps
   b.add(rbox(4.2, 0.9, 3.6, 0.05), woodM("#a8743c"), M4(4.6, 0.45, 11.4)); for (let k = 0; k < 3; k++) b.add(rbox(2.4, 0.3, 0.5, 0.03), woodM("#8a5a34"), M4(4.6, 0.15 + 0.3 * k, 13.6 + 0.4 * (2 - k) * 0.6));
@@ -90,7 +94,7 @@ export const buildCape = (): SetRig => {
   hillRing(far, 0, 0, 250, 6, 20, 3, "#6a8a4a");
   far.build(group, false);
   // the Moon in the sky along the telescope's line
-  const mn = moon(SPOT.R_MOON_CAPE, "moonDisc", "#ffe08a", 1.0); mn.group.position.set(...SPOT.MOON_CAPE); group.add(mn.group);
+  const mn = moon(SPOT.R_MOON_CAPE, "moonDisc", "#ffe27a", 1.0); mn.group.position.set(...SPOT.MOON_CAPE); group.add(mn.group);
   return { name: "cape", group, tick: () => undefined };
 };
 
@@ -125,8 +129,8 @@ export const buildLunar = (): SetRig => {
   // crystals: big colourful clusters
   for (const [x, z, s] of [[-8, -12, 1.5], [7, -13, 1.9], [-5, -19, 2.4], [11, -22, 2.2], [-15, -24, 2.8], [15, -8, 1.2], [-11, -6, 1.0], [3, -29, 3.2], [-20, -15, 2.2], [20, -20, 2.6], [-2, -40, 4], [24, -32, 3.4]] as number[][]) crystals(fb, x, lunarY(x, z) - 0.1, z, s, Math.round(x * 3 + z), 5 + (s > 2 ? 2 : 0));
   // giant flowers + mushrooms scattered, clear of the unicorn's crater
-  for (let i = 0; i < 46; i++) { const x = -26 + r() * 52, z = 4 - r() * 44; if (Math.hypot(x - SPOT.UNI[0], z - SPOT.UNI[2]) < 5.2) continue; flower(fb, x, lunarY(x, z) - 0.05, z, 1.3 + 1.6 * r(), i); }
-  for (let i = 0; i < 14; i++) { const x = -22 + r() * 44, z = 2 - r() * 34; if (Math.hypot(x - SPOT.UNI[0], z - SPOT.UNI[2]) < 5.0) continue; mushroom(fb, x, lunarY(x, z) - 0.05, z, 1.2 + 1.2 * r(), ["#ff6f9c", "#58c8e8", "#ffb03a", "#9a78f0"][i % 4]); }
+  for (let i = 0; i < 46; i++) { const x = -26 + r() * 52, z = 4 - r() * 44; if (Math.hypot(x - SPOT.UNI[0], z - SPOT.UNI[2]) < 5.2 || (Math.abs(x) < 4.5 && z > -3.5)) continue; flower(fb, x, lunarY(x, z) - 0.05, z, 1.3 + 1.6 * r(), i); }
+  for (let i = 0; i < 14; i++) { const x = -22 + r() * 44, z = 2 - r() * 34; if (Math.hypot(x - SPOT.UNI[0], z - SPOT.UNI[2]) < 5.0 || (Math.abs(x) < 4.5 && z > -3.5)) continue; mushroom(fb, x, lunarY(x, z) - 0.05, z, 1.2 + 1.2 * r(), ["#ff6f9c", "#58c8e8", "#ffb03a", "#9a78f0"][i % 4]); }
   for (let i = 0; i < 12; i++) { const x = -26 + r() * 52, z = 0 - r() * 36; rock(fb, x, lunarY(x, z) - 0.1, z, 0.6 + 0.8 * r(), 0.5 + 0.5 * r(), 0.6 + 0.8 * r(), i, r() * 3, col(["#fbd0ea", "#d0e8fb", "#e6d0fb"][i % 3])); }
   // the plain Moon: grey rocks only
   for (let i = 0; i < 26; i++) { const x = -40 + r() * 80, z = 6 - r() * 70; rock(pb, x, lunarY(x, z) - 0.1, z, 0.4 + 1.1 * r(), 0.3 + 0.6 * r(), 0.4 + 1.1 * r(), i + 40, r() * 3, rockM("#8a8680", "pl")); }
@@ -134,7 +138,7 @@ export const buildLunar = (): SetRig => {
   // Earth in the sky
   const E = new THREE.Mesh(new THREE.CircleGeometry(15, 40), new THREE.MeshBasicMaterial({ map: earthTex(), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, fog: false })); E.position.set(...SPOT.EARTH); E.rotation.y = 0.2; group.add(E);
   E.userData.inkId = 3402;
-  const st = stars(group, 220, 420, 9, 1.0, 1.9);
+  const st = stars(group, 600, 420, 9, 1.5, 1.9);
   return { name: "lunar", group, tick: (_t: number, id: number) => { const pl = id === 18; fancy.visible = !pl; plain.visible = pl; st.visible = true; } };
 };
 void rbox; void rb; void ironM; void stoneM;
