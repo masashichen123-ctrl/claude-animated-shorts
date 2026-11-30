@@ -101,7 +101,7 @@ export const SPOT = {
   STAND: [-4.7, 0, 3.4] as V3, LAMP: [3.7, 0, -1.6] as V3, BOY_STOP: 3.6, MOON_STREET: [4, 60, -122] as V3, R_MOON_STREET: 36,
   MOON_SKY: [0, 14, -84] as V3, R_MOON_SKY: 15,
   PRESS: [0, 0, -6.2] as V3, STACK: [5.3, 0, -4.6] as V3, DELIVERY: [3.0, 1.7, -5.0] as V3,
-  TELE_A: [5.2, 2.5, 9.6] as V3, TELE_B: [8.6, 14.2, -10.0] as V3, EYEPIECE: [5.0, 2.55, 9.9] as V3, MOON_CAPE: [27, 118, -158] as V3, R_MOON_CAPE: 26,
+  TELE_A: [5.2, 2.5, 9.6] as V3, TELE_B: [8.6, 14.2, -10.0] as V3, EYEPIECE: [3.7, 2.55, 9.9] as V3, MOON_CAPE: [27, 118, -158] as V3, R_MOON_CAPE: 26,
   OBS_DOOR: [-12.5, 1.1, -13.2] as V3,
   UNI: [-1.4, 0, -7.4] as V3, EARTH: [-30, 40, -90] as V3,
   DESK: [0, 0, -3.2] as V3, LOCKE: [0, 0, -4.5] as V3,
@@ -110,7 +110,7 @@ export const SPOT = {
 };
 
 /** the newsboy's run toward the lens: z from far down the street to the stand, braking by BOY1 */
-export const boyZ = (f: number) => lerp(-24, SPOT.BOY_STOP, smooth(f / 84));
+export const boyZ = (f: number) => lerp(-24, SPOT.BOY_STOP, 1 - (1 - clamp01(f / 84)) ** 1.7);
 /** the Moon rises behind the rooftops (segment 2) */
 export const moonSkyY = (f: number) => lerp(3.0, 15.5, glide((f - 122) / 96));
 /** the six papers flying from the press to the stack: start frames, 11 f flights */
@@ -166,9 +166,9 @@ cam(6, { A: C([-2.4, 1.7, 8.0], [-10.8, 3.4, -16], 48, 0.012), B: C([-3.4, 1.8, 
 // 7 workers hoist the giant telescope
 cam(7, { A: C([2.0, 1.3, 14.4], [6.8, 6.6, 2.0], 56, 0.012), rate: 0.0016 });
 // 8 the pan along the telescope up to the Moon
-cam(8, { A: C([3.6, 2.2, 14.4], [5.2, 3.0, 9.6], 42, 0.0), B: C([3.8, 2.4, 14.0], [14.0, 36, -50], 56, 0.0), g0: 0, gd: 30, rate: 0.0 });
+cam(8, { A: C([3.0, 1.9, 14.0], [3.4, 2.2, 10.2], 38, 0.0), B: C([3.6, 2.4, 13.4], [34.8, 104.7, -161.6], 52, 0.0), g0: 6, gd: 30, rate: 0.0 });
 // 9 CU of Herschel's eye at the eyepiece
-cam(9, { A: C([4.9, 2.55, 13.0], [4.9, 2.55, 9.9], 26, 0.0), rate: 0.002 });
+cam(9, { A: C([3.2, 2.55, 13.0], [3.2, 2.55, 10.3], 26, 0.0), rate: 0.002 });
 // 10 the eyepiece view: the unicorn grazes on its crater
 cam(10, { A: C([0.4, 1.7, 1.6], [-0.9, 1.6, -7.4], 54, 0.0), rate: 0.0016 });
 // 11 the flock of man-bats across the sky
@@ -254,7 +254,7 @@ export const DOF: Dof[] = [
   { f: 365, cInf: 3, focus: () => [-11, 2.4, -14] },
   { f: 451, cInf: 4, focus: () => [6.8, 6.6, 2] },
   { f: 496, cInf: 2, focus: () => [6, 4, 2] },
-  { f: 530, cInf: 14, focus: () => [4.9, 2.55, 11.4] },
+  { f: 530, cInf: 14, focus: () => [3.2, 2.55, 10.3] },
   { f: 547, cInf: 3, focus: () => [-1.0, 1.4, -7.4] },
   { f: 594, cInf: 2, focus: () => [0.5, 6.5, -16] },
   { f: 660, cInf: 7, focus: () => [0, 1.55, -4.4] },

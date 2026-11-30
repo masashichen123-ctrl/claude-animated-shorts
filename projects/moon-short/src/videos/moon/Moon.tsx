@@ -1,13 +1,14 @@
-// "The Pig War" (San Juan Island, 1859): 55 s vertical short in the flat-characters-in-a-3D-toon-world style,
-// on the dance / whale / emu / bat shorts' look stack (owner: post, with ink.ts / lensblur.ts / grade.ts).
+// "The Great Moon Hoax" (New York + the Cape of Good Hope, 1835): 51 s vertical short in the flat-characters-in-a-3D-toon-world style,
+// on the pig / dance / stink shorts' look stack (owner: post, with ink.ts / lensblur.ts / grade.ts).
 // One three.js world (world.ts) posed per frame from the story timeline (story.ts). Post chain:
 //   InkPass (world ink lines, own pass) -> lens blur pre + main (thin-lens DOF per shot from dofAt) ->
 //   [bloom (emissive only) + NEUTRAL tone mapping + colour grade] (one merged EffectPass), MSAA 4.
 // Ink runs before the DOF so lines blur with what they belong to; bloom after the DOF so glows defocus with their
 // source; the grade is display-referred, so it comes after tone mapping. Every pixel-sized parameter is specified at
 // 1080x1920 and scaled with the output size, so stills at --scale 0.5 and the 1440x2560 final match.
-// Place changes crossfade by stacking a second canvas for the fade frames; the hook ends on a 4-frame white flash that
-// hides a straight cut to shot 2 (layersFlash).
+// Place changes crossfade by stacking a second canvas for the fade frames; the hook ends on a white flash (peak at FLASH_AT, held
+// until the cut to shot 2 at 227, then fading) that hides the straight cut (layersFlash). Shots 4 and 7 look through the round brass eyepiece
+// (EYEPIECE frames: a dark mask with a brass ring over the picture).
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, Audio, continueRender, delayRender, getInputProps, staticFile, useCurrentFrame } from "remotion";
@@ -19,7 +20,7 @@ import { World, loadKit } from "./world";
 import { InkPass, noInkFallback, InkOptions } from "./ink";
 import { LensBlur, GrainEffect, OpaqueEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
-import { TOTAL, FLASH_AT, SHOTS, layersAt, dofAt } from "./story";
+import { TOTAL, FLASH_AT, SHOTS, layersAt, dofAt, EYEPIECE } from "./story";
 import * as LXM from "./lights";
 /** lights.ts seen loosely: lightOf / bloomI / bloomR arrive with the light owner's merge */
 const LX = LXM as unknown as { LIGHTS: Record<string, unknown>; lightOf?: (id: number) => string };
@@ -61,7 +62,7 @@ const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
 /** waits for loadKit() (procedural world: resolves at once; kept so async assets can be added without touching the comp) */
 const useKit = () => {
   const [kit, setKit] = useState<boolean | null>(null);
-  const [handle] = useState(() => delayRender("pig kit"));
+  const [handle] = useState(() => delayRender("moon kit"));
   useEffect(() => { loadKit().then((k) => { setKit(k); continueRender(handle); }); }, [handle]);
   return kit;
 };
@@ -146,11 +147,15 @@ export const MoonShort: React.FC = () => {
   const f = useCurrentFrame();
   const kit = useKit();
   if (!kit) return null;
-  const flash = f >= FLASH_AT && f < FLASH_AT + 4 ? [1, 0.75, 0.45, 0.2][f - FLASH_AT] : 0;
+  const FL = [1, 1, 1, 0.8, 0.5, 0.25, 0.1];
+  const flash = f >= FLASH_AT && f < FLASH_AT + FL.length ? FL[f - FLASH_AT] : 0;
+  const ep = EYEPIECE.find(([a, b]) => f >= a && f < b);
+  const epK = ep ? Math.min(1, (f - ep[0] + 1) / 3) * Math.min(1, (ep[1] - f) / 2 + 0.01) : 0;
   return (
     <AbsoluteFill style={{ background: "#cfe3f2" }}>
       <Audio src={staticFile("moon/mix.wav")} />
       {layersFlash(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} />)}
+      {ep && <AbsoluteFill style={{ opacity: Math.min(1, Math.max(0, epK)), background: "radial-gradient(circle at 50% 48%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 41%, #9a6a1c 41.4%, #e8c050 42.3%, #7a4e10 43.6%, #1a1018 44.4%, #0c0810 100%)" }} />}
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
     </AbsoluteFill>
   );

@@ -59,6 +59,8 @@ const house = (b: Batch, s: number, zc: number, w: number, n: number, ci: number
   if (r() > 0.4) b.add(rbox(0.6, 1.4, 0.6, 0.05), brickM("#9a4a36"), L(w * 0.3, H + 1.0, -2.6));
   if (r() > 0.55) b.add(rbox(0.6, 1.2, 0.6, 0.05), brickM("#b4513a"), L(-w * 0.28, H + 0.9, -3.2));
 };
+/** the z of every house door (both sides share the layout), replaying buildStreet's rng(31) sequence */
+export const STREET_DOORS: number[] = (() => { const r = rng(31), out: number[] = []; let z = 14; while (z > -78) { const w = 4.6 + 0.8 * r(); r(); out.push(z - w / 2); z -= w + 0.05; } return out; })();
 export const buildStreet = (): SetRig => {
   const group = new THREE.Group(); group.name = "street";
   const b = new Batch(), r = rng(31);

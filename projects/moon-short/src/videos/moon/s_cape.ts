@@ -63,6 +63,7 @@ export const buildCape = (): SetRig => {
   b.add(rod(TELE.B.clone().addScaledVector(dir, -2.0), TELE.B.clone().addScaledVector(dir, 1.6), 1.18, 1.2, 24), dark);
   b.add(cached("objective", () => new THREE.CircleGeometry(1.08, 24)), glow("#9fd0ff", 1.2), new THREE.Matrix4().compose(lensP.clone().addScaledVector(dir, 1.45), new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), dir), V(1, 1, 1)));
   const E = V(...SPOT.EYEPIECE);
+  b.add(rod(V(TELE.A.x - 0.2, E.y, E.z), V(E.x, E.y, E.z), 0.3, 0.2, 12), brass); b.add(cached('diag', () => new THREE.SphereGeometry(0.34, 10, 8)), dark, M4(TELE.A.x - 0.1, E.y, E.z)); b.add(rod(V(E.x + 0.1, E.y, E.z), V(E.x - 0.12, E.y, E.z), 0.26, 0.26, 12), dark);
   b.add(rod(TELE.A.clone().addScaledVector(dir, -0.6), TELE.A.clone().addScaledVector(dir, 0.3), 0.3, 0.42, 14), dark); b.add(rod(TELE.A.clone().addScaledVector(dir, -1.2), TELE.A.clone().addScaledVector(dir, -0.5), 0.2, 0.3, 12), brass);
   void E;
   // timber scaffold: two A-frames under the tube with cross-braces, the cradle beams
