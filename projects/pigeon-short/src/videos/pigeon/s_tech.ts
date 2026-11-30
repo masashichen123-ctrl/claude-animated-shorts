@@ -25,7 +25,7 @@ const knob = (b: Batch, x: number, y: number, z: number, r: number, c = "#222") 
 type RadarRig = SetRig & { scope: Live };
 export const buildRadar = (): RadarRig => {
   const group = new THREE.Group(), sh = new Batch(), cb = new Batch(), b = new Batch();
-  const X0 = -4.5, X1 = 4.5, Z0 = -5.0, Z1 = 3.5, H = 3.4, S = SPOT.SCOPE;
+  const X0 = -4.5, X1 = 4.5, Z0 = -5.0, Z1 = 6.0, H = 3.4, S = SPOT.SCOPE;
   room(sh, cb, { X0, X1, Z0, Z1, H, back: plasterM("#5a6a54"), left: plasterM("#52624c"), right: plasterM("#52624c"), front: plasterM("#52624c"), floor: texM("radarFloor", () => P.tileHD("#6a7a6a", "#586858")), ceil: plasterM("#3a4638") });
   rb(sh, panelM("#2a3a2c"), X0, X1, 0, 1.1, Z0, Z0 + 0.1, 0.02, 2); rb(sh, panelM("#2a3a2c"), X0, X0 + 0.1, 0, 1.1, Z0, Z1, 0.02, 2); rb(sh, panelM("#2a3a2c"), X1 - 0.1, X1, 0, 1.1, Z0, Z1, 0.02, 2);
   // the console: a low steel desk with a raised slanted panel carrying the scope

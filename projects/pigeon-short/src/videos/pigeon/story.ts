@@ -75,7 +75,7 @@ export const EV = {
   TARGET3: 309, PECK3: [312, 324, 336] as number[],                                  // the training box: three pecks, three pellets, three pings
   SCREENS4: 406, HOP4: [440, 454, 468] as number[], LOOK4: 482,                      // the cutaway: screens glow, three hops, all look up
   SCREEN5: 503, SCROLL5: [508, 538] as [number, number], PECK5: 563, DING5: 566, CUT5: 600, BANK5: [607, 632] as [number, number],
-  CLOUD6: 676, WORM6: 684, PALM6: 692, RULE6: 728, AYE6: [751, 756] as number[], TILT6: 763, JOIN6: 782, CUT6B: 725, CUT6C: 746,
+  CLOUD6: 676, WORM6: 684, PALM6: 690, RULE6: 735, AYE6: [751, 756] as number[], TILT6: 763, JOIN6: 782, CUT6B: 725, CUT6C: 746,
   VOTE7: [818, 827, 836] as number[],
   SLIDE8: 866, COIN8: 874, WIDE8: 920,
   LOFT9: 943, FLUTTER9: [959, 984] as [number, number], CUT9: 996, STAMP9: 1002, CALCUT9: 1014, CAL9: 1021,
@@ -242,7 +242,7 @@ const S6a = (f: number): Shot => P({ pos: [1.35, 1.05, 1.4], look: [1.35, 1.35, 
 const S6b = (f: number): Shot => P({ pos: [0.35, 1.6, -1.6], look: [0.35, 1.75, -6.8], fov: 42, roll: -0.015 }, f, EV.CUT6B, 0.0022);
 const S6c = (f: number): Shot => P({ pos: [1.1, 1.1, 0.2], look: [1.1, 1.4, SPOT.TABLE[2]], fov: 40, roll: 0.02 }, f, EV.CUT6C, 0.002, 0.006, 12, EV.AYE6[0] - 3);
 // 7 (803-855): the ballot box with the toy missile above it
-const S7 = (f: number): Shot => P({ pos: [BL[0], 1.8, 3.6], look: [BL[0], 1.98, BL[2]], fov: 44, roll: 0.012 }, f, 803, 0.0024, 0.006, 12, EV.VOTE7[0] - 3);
+const S7 = (f: number): Shot => P({ pos: [BL[0], 1.9, 3.0], look: [BL[0], 2.05, BL[2]], fov: 42, roll: 0.012 }, f, 803, 0.0024, 0.006, 12, EV.VOTE7[0] - 3);
 // 8 (856-942): the funding office: the desk, the cash sliding to Skinner
 const S8 = (f: number): Shot => {
   const a = C([0.0, 1.55, 3.9], [0.0, 1.45, -1.6], 44, 0.02), b = C([0.0, 1.5, 3.1], [0.0, 1.3, -1.3], 42, -0.015);
@@ -261,14 +261,14 @@ const S10 = (f: number): Shot => {
 };
 // 11 (1184-1374): the Navy office: wide, the folder, the drawing, the stamp, the nod
 const S11 = (f: number): Shot => {
-  const a = C([0.7, 1.5, 1.0], [0.7, 1.45, -2.6], 44, 0.02), b = C([0.0, 1.9, -0.1], [0.0, 1.0, -1.95], 38, -0.012), c = C([0.4, 1.6, 0.5], [0.4, 1.5, -2.8], 40, 0.012);
-  return P(between(between(a, b, gl(f, EV.FOLDER11 - 8, 26)) as Cam, c, gl(f, EV.NOD11 - 14, 22)), f, 1184, 0.0012, 0.005, 12, EV.FOLDER11 - 3);
+  const a = C([0.7, 1.5, 0.6], [0.7, 1.45, -2.6], 44, 0.02), b = C([0.0, 1.9, -0.1], [0.0, 1.0, -1.95], 38, -0.012), c = C([0.4, 1.6, 0.5], [0.4, 1.5, -2.8], 40, 0.012);
+  return P(between(between(a, b, gl(f, EV.FOLDER11 - 8, 26)) as Cam, c, gl(f, EV.NOD11 + 8, 22)), f, 1184, 0.0012, 0.005, 12, EV.FOLDER11 - 3);
 };
 // 12a (1375-1480): the drawer + the calendar; 12b (1481-1569): the electronics rack and the steering toy missile
 const S12a = (f: number): Shot => P({ pos: [-2.5, 1.65, 1.2], look: [-2.5, 1.75, -3.5], fov: 44, roll: 0.02 }, f, 1375, 0.0016, 0.005, 12, EV.CAL12[0] - 3);
 const S12b = (f: number): Shot => {
-  const a = C([3.0, 1.7, 3.0], [3.0, 1.6, -3.3], 46, -0.02), b = C([3.0, 1.5, 2.4], [3.05, 1.4, -2.3], 46, 0.015);
-  return P(between(a, b, gl(f, EV.HANG12 - 18, 40)), f, EV.CUT12, 0.0016, 0.005, 12, EV.STEER12[0] - 3);
+  const a = C([3.0, 1.7, 3.0], [3.0, 1.6, -3.3], 46, -0.02), b = C([3.0, 1.5, 2.6], [3.05, 1.45, -2.0], 42, 0.015);
+  return P(between(a, b, gl(f, EV.HANG12 - 28, 40)), f, EV.CUT12, 0.0016, 0.005, 12, EV.STEER12[0] - 3);
 };
 // 13a (1570-1648): the modern office: the tease; 13b (1649-1769): the ledge, the proud pigeon, the wink
 const S13a = (f: number): Shot => P({ pos: [0.8, 1.55, 2.4], look: [0.0, 1.35, -2.0], fov: 46, roll: -0.02 }, f, 1570, 0.0016, 0.005, 12, EV.TEASE13[0] - 3);
@@ -296,7 +296,7 @@ const CAMS: Record<number, Key[]> = {
 // impact kicks: the image offset flips sign every frame (~3 px at 720p per unit), decays to 0 in 7 f, roll +-0.23 deg
 // per unit; they start on the first frame at/after the event. No hand-held float.
 export const KICKS: [number, number][] = [[EV.HATCH1 / FPS, 0.6], [EV.PECK3[0] / FPS, 0.3], [EV.PECK3[1] / FPS, 0.3], [EV.PECK3[2] / FPS, 0.3], [EV.PECK5 / FPS, 0.4], [EV.VOTE7[0] / FPS, 0.3],
-  [EV.VOTE7[1] / FPS, 0.3], [EV.VOTE7[2] / FPS, 0.3], [EV.COIN8 / FPS, 0.4], [EV.STAMP9 / FPS, 1.4], [EV.PALM6 / FPS, 0.3], [EV.STAMP11[0] / FPS, 0.5]];
+  [EV.VOTE7[1] / FPS, 0.3], [EV.VOTE7[2] / FPS, 0.3], [EV.COIN8 / FPS, 0.4], [EV.STAMP9 / FPS, 1.4], [EV.PALM6 / FPS, 0.3], [EV.STAMP11[1] / FPS, 0.9]];
 export const kickAt = (t: number) => {
   let a = 0;
   for (const [t0, g] of KICKS) {

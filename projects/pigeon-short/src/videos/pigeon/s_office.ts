@@ -128,7 +128,7 @@ export const buildNavy = (): NavyRig => {
   flagPole(b, -2.6, Z0 + 0.5, 0.95); flagPole(b, -1.5, Z0 + 0.5, 0.95);
   const pm = new THREE.MeshBasicMaterial({ map: eagleTex("navy", "#f2eee2"), color: new THREE.Color(0.9, 0.9, 0.9) }); pm.userData.bloom = false;
   const pic = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), pm); pic.position.set(-3.4, 2.5, Z0 + 0.1); group.add(pic); rb(b, brassM(), -3.4 - 0.5, -3.4 + 0.5, 2.0, 3.0, Z0, Z0 + 0.07, 0.03);
-  execDesk(b, ND[0], ND[2], 3.0, 1.2, ND[1], woodM("#5a3220"), woodM("#6a3a24")); officeChair(b, 0, -3.6, 0, "#1f3a6a", 1.2);
+  execDesk(b, ND[0], ND[2], 3.0, 1.2, ND[1], woodM("#5a3220"), woodM("#6a3a24")); rb(b, col("#1a1a2a"), 0.3, 0.55, ND[1], ND[1] + 0.035, -2.0, -1.78, 0.01); rb(b, col("#c8372e"), 0.32, 0.53, ND[1] + 0.035, ND[1] + 0.045, -1.98, -1.8, 0.004); officeChair(b, 0, -3.6, 0, "#1f3a6a", 1.2);
   deskLamp(b, ND[0] + 1.1, ND[1], ND[2] - 0.3, 0);
   b.add(cached("shipHull", () => new THREE.CylinderGeometry(0.1, 0.06, 0.8, 8).rotateZ(Math.PI / 2)), col("#2a3a5a"), M4(ND[0] - 1.1, ND[1] + 0.12, ND[2] - 0.3)); rb(b, col("#f4f0e6"), ND[0] - 1.2, ND[0] - 1.0, ND[1] + 0.16, ND[1] + 0.32, ND[2] - 0.34, ND[2] - 0.26, 0.01);
   // the folder: a navy base, a cover that swings open on the spine (x = -0.4), the drawing paper inside (live)
@@ -147,7 +147,7 @@ export const buildNavy = (): NavyRig => {
   return { name: "navy", group, cover, paper, ledge, tick: (t, id, f) => {
     const o = id === 11 ? glide((f - EV.FOLDER11 + 4) / 10) : 0;
     cover.rotation.z = -Math.PI * 0.985 * o; // lifts about the spine (z axis) and lies flat on the left
-    const sh2 = id === 11 && f >= EV.STAMP11[0] + 10 ? Math.min(1, (f - EV.STAMP11[0] - 10) / 3) : 0, shown = id === 11 && f >= EV.DRAWING11 ? 1 : 0;
+    const sh2 = id === 11 && f >= EV.STAMP11[1] ? Math.min(1, (f - EV.STAMP11[1] + 1) / 3) : 0, shown = id === 11 && f >= EV.DRAWING11 ? 1 : 0;
     redraw(paper, `p${shown}${Math.round(sh2 * 4)}`, (g, w, h) => {
       g.fillStyle = "#f6f0dc"; g.fillRect(0, 0, w, h);
       if (shown) { g.save(); g.translate(w * 0.5, h * 0.42); const s = w / 1024 * 0.78; g.scale(s, s); g.translate(-512, -384); blueprint(g, 1024, 768, 0); g.restore(); }

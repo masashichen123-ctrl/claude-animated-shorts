@@ -155,7 +155,7 @@ export const buildBench = (): BenchRig => {
         if (flash > 0) { g.fillStyle = `rgba(255,255,255,${0.5 * flash})`; g.fillRect(0, 0, w, h); }
       });
       const kk = 0.72 + 0.28 * lit + 0.45 * flash; keyMat.color.setRGB(kk, kk, kk);
-      let pulse = 0; for (const v of EV.VOTE7) if (id === 7 && f >= v + 4 && f < v + 12) pulse = Math.sin(((f - v - 4) / 8) * Math.PI);
+      let pulse = 0; if (id === 7 && f >= 844 && f < 853) pulse = Math.sin(((f - 844) / 9) * Math.PI);
       lampM.color.setRGB(0.1 + 0.5 * pulse, 0.45 + 1.7 * pulse, 0.15 + 0.4 * pulse);
       toy.rotation.set(0, id === 7 ? swerve(f) : 0, id === 7 ? 0.12 * Math.sin(f * 0.35) : 0);
       void t;

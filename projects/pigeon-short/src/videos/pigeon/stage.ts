@@ -61,7 +61,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       A(out, cam, 1, SKINNER, "skin", [0.2, 0, -2.4], t, -1, {
         expr: F < EV.PAT1 - 3 ? "smile" : pop ? "grin" : "proud", armL: patting ? (ph ? "lift" : "out") : pop ? "up" : undefined, armR: pop ? "up" : undefined, lean: pop ? -4 : patting ? -3 : 0, gaze: 0,
       });
-      if (pop && F < EV.HATCH1 + 16) poof(out, [HT[0] + 0.45, HT[1] + 0.55, HT[2] + 0.5], 0.55, F, EV.HATCH1 - 1, 12);
+      if (pop && F < EV.HATCH1 + 14) puff(out, [HT[0] + 0.5, HT[1] + 0.5, HT[2] + 0.5], (F - EV.HATCH1 + 1) / FPS, 0.7, 0.45, 5, "#f4f0ea");
       for (let k = 0; k < 3; k++) {
         const t0 = EV.PEEK1[k] - 4, u = easeOut((F - t0) / 9);
         if (F < t0) continue;
@@ -80,7 +80,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         expr: nm ? "grin" : F < EV.PLAN2[0] - 6 ? (talk ? "speak" : "smile") : "smile", prop: "pen", facing: nm ? 0 : 1,
         armR: nm ? "point" : writing ? (sway > 0 ? "lift" : "point") : "hang", lean: nm ? -2 : writing ? 3 : 0, gaze: nm ? 0 : 0.2,
       });
-      for (const f0 of [EV.NAME2 - 2, EV.PLAN2[0], EV.PLAN2[2], EV.PLAN2[4]]) if (F >= f0 && F < f0 + 12) puff(out, [0.3, 1.7, -6.7], (F - f0) / FPS, 0.5, 0.4, f0, "#f4f4ee");
+      for (const f0 of [184, 208, 236, 250, 265, 276]) if (F >= f0 && F < f0 + 12) puff(out, [0.3, 1.7, -6.7], (F - f0) / FPS, 0.5, 0.4, f0, "#f4f4ee");
       break;
     }
     // ------------------------------------------------------------------------------------------------------------
@@ -111,8 +111,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         const land = F - h0 - 11;
         const goggles = flight ? "up" : land < 6 ? "up" : "down";
         const wing = flight ? 0.8 * Math.sin(F * 1.7 + k) : look ? (k === 1 ? 0.0 : 0) : 0;
-        if (look) pig(out, cam, t, k, { view: "front", goggles: "down", harness: true, sit: true, puff: 0.35 * clamp01((F - EV.LOOK4) / 8), eye: "open", look: 0, wing: k === 2 ? 0.9 * tri(F, EV.LOOK4 + 2, EV.LOOK4 + 20) : 0, tilt: k === 0 ? -0.1 : k === 2 ? 0.1 : 0 }, [x + 0.02, y, S[2]], 1.05, false, false);
-        else pig(out, cam, t, k, { view: "side", goggles, harness: !flight, sit: !flight, feet: flight ? 1 : 0, wing, look: 0.9, beak: 0 }, [x, y + (flight ? 0 : 0), S[2]], 1.05, false, false);
+        if (look) pig(out, cam, t, k, { view: "front", goggles: "down", harness: true, sit: true, puff: 0.35 * clamp01((F - EV.LOOK4) / 8), eye: "open", look: 0, wing: k === 2 ? 0.9 * tri(F, EV.LOOK4 + 2, EV.LOOK4 + 20) : 0, tilt: k === 0 ? -0.1 : k === 2 ? 0.1 : 0 }, [x + 0.02, y, S[2]], 1.2, false, false);
+        else pig(out, cam, t, k, { view: "side", goggles, harness: !flight, sit: !flight, feet: flight ? 1 : 0, wing, look: 0.9, beak: 0 }, [x, y + (flight ? 0 : 0), S[2]], 1.2, false, false);
         if (land >= 5 && land < 25) sparkle(out, [x + 0.12, S[1] + 0.35, S[2] + 0.2], F, h0 + 16, 0.5, 1.4);
       }
       break;
@@ -148,7 +148,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       } else if (F < EV.CUT6C) {
         const w = qq(clamp01((F - EV.RULE6 + 2) / 20), 10);
         A(out, cam, 1, SKINNER, "skin", [-0.35, 0, -6.0], t, 1, { expr: Math.floor(F / 4) % 3 !== 2 ? "speak" : "smile", prop: "pen", armR: w < 1 && F >= EV.RULE6 - 2 ? (Math.sin(F * 0.6) > 0 ? "lift" : "point") : "point", lean: 3 });
-        if (F >= EV.RULE6 && F < EV.RULE6 + 14) puff(out, [0.3, 1.8, -6.7], (F - EV.RULE6) / FPS, 0.5, 0.4, 4, "#f4f4ee");
+        for (const f0 of [EV.RULE6, EV.RULE6 + 10]) if (F >= f0 && F < f0 + 12) puff(out, [0.3, 1.8, -6.7], (F - f0) / FPS, 0.5, 0.4, f0, "#f4f4ee");
       } else {
         // three pigeons in a row: two raise a wing ("aye"), the third tilts its head, shrugs and joins
         const y0 = TB[1];
@@ -184,6 +184,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         item(out, "cheque", fxCheque, [lerp(0.3, -0.5, u), D[1] + 0.12, D[2] - 0.05], 0.48, 0.06, 512);
       } else item(out, "cash", fxCash, [-0.5, 1.05, -0.1], 0.5, 0.1, 512);
       if (F >= EV.COIN8 - 2 && F < EV.COIN8 + 20) sparkle(out, [lerp(0.55, -0.35, u), D[1] + 0.5, D[2] + 0.1], F, EV.COIN8 - 1, 1.0, 1.5);
+      if (F >= 934 && F < 956) sparkle(out, [-0.5, 1.35, -0.1], F, 934, 1.3, 1.7);
       if (F >= EV.COIN8 + 8 && F < EV.COIN8 + 28) sparkle(out, [-0.4, D[1] + 0.55, D[2] + 0.1], F, EV.COIN8 + 8, 0.8, 1.5);
       break;
     }
@@ -217,7 +218,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const S = SPOT.SKIN10, slump = clamp01((F - EV.SLUMP10 + 2) / 10), sweep = F >= EV.RADAR10[0] - 2;
       A(out, cam, 1, SKINNER, "skin", S, t, 1, { expr: F < EV.SLUMP10 - 2 ? "pained" : "sheepish", lean: -2 - 7 * slump, headTilt: 10 * slump, gaze: 0.8, shrug: 0.3 * slump, armL: "hang" });
       item(out, "pbox" + (F >= EV.SIDEEYE10 - 2 ? 1 : 0), (p) => fxPigeonBox(p, F >= EV.SIDEEYE10 - 2 ? 1 : 0), [S[0] + 0.5 * cam.right.x, 0.9, S[2] + 0.5 * cam.right.z], 0.85, 0, 512);
-      const sal = F >= EV.SALUTE10 - 2 && F < EV.RADAR10[1] + 40;
+      const sal = F >= EV.SALUTE10 - 2 && F < 1186;
       A(out, cam, 21, army(0), "army0", [-0.8, 0, -1.7], t, 1, { expr: sweep ? "awe" : "stern", gaze: -0.3, lean: 2, facing: 1 });
       A(out, cam, 22, army(1), "army1", [0.8, 0, -1.7], t, -1, { expr: sal ? "proud" : sweep ? "awe" : "stern", armR: sal ? "salute" : undefined, salute: sal, lean: sal ? -3 : 0, facing: -1 });
       void sweep;
@@ -226,13 +227,21 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // ------------------------------------------------------------------------------------------------------------
     case 11: { // the 1948 Navy office: the officer opens the eagle folder, stamps a solemn emblem, nods; a pigeon raises an eyebrow
       const W = SPOT.NWIN, ND = SPOT.NDESK, FZ = -1.95;
-      const stamping = F >= EV.STAMP11[0] - 2 && F < EV.STAMP11[1] - 6, nod = F >= EV.NOD11 - 2;
+      const stamping = false, nod = F >= EV.NOD11 - 2;
       A(out, cam, 23, NAVY, "navy", [0.4, 0, -2.95], t, -1, { expr: nod ? "proud" : F >= EV.FOLDER11 - 3 ? "stern" : "stern", lean: nod ? 7 : 0, headTilt: nod ? 4 : 0, gaze: F >= EV.FOLDER11 - 3 ? 0.6 : 0, facing: 0 });
       pig(out, cam, t, 5, { view: "front", brow: F >= EV.NOD11 - 4 ? 1 : 0, look: -0.3, tilt: F >= EV.NOD11 - 4 ? -0.1 : 0, puff: 0.15 }, [W[0], 1.22, -5.42], 0.7, false, false);
-      if (F >= EV.STAMP11[0] - 8 && F < EV.STAMP11[1] - 4) {
-        const dn = F < EV.STAMP11[0] + 8 ? easeOut((F - EV.STAMP11[0] + 8) / 16) : F < EV.STAMP11[0] + 34 ? 1 : 1 - easeOut((F - EV.STAMP11[0] - 34) / 10);
-        item(out, "stamp11", (p) => fxStamp(p, "#f6f4ee", "#e2b340"), [0.0, ND[1] + 0.07 + 0.4 * 0.55 + lerp(0.7, 0, dn), FZ + 0.25], 0.55, 0, 512);
-        if (F >= EV.STAMP11[0] + 8 && F < EV.STAMP11[0] + 20) puff(out, [-0.35, ND[1] + 0.1, FZ + 0.45], (F - EV.STAMP11[0] - 8) / FPS, 0.45, 0.35, 3, "#e8e4dc");
+      {
+        const t0 = EV.STAMP11[0], t1 = EV.STAMP11[1];
+        if (F >= t0 - 6 && F < t1 + 28) {
+          let x = 0.0, hy = 0.0;
+          if (F < t0 + 8) { const u = (F - (t0 - 6)) / 14; x = lerp(0.15, 0.42, easeOut(u)); hy = u < 0.5 ? lerp(0.8, 0.0, u * 2) : lerp(0.0, 0.35, (u - 0.5) * 2); }   // dips to the ink pad
+          else if (F < t1 - 8) { const u = (F - t0 - 8) / (t1 - 8 - t0 - 8); x = lerp(0.42, 0.0, glide(u)); hy = 0.35 + 0.1 * Math.sin(Math.PI * u); }              // travels over the paper
+          else if (F < t1) { x = 0.0; hy = lerp(0.4, 0.0, ((F - (t1 - 8)) / 8) ** 2); }                                                                        // the slam
+          else if (F < t1 + 14) { x = 0.0; hy = 0.0; }
+          else { x = 0.0; hy = lerp(0.0, 0.9, easeOut((F - t1 - 14) / 14)); }
+          item(out, "stamp11", (p) => fxStamp(p, "#f6f4ee", "#e2b340"), [x, ND[1] + 0.07 + 0.4 * 0.55 + hy, FZ + 0.25], 0.55, 0, 512);
+          if (F >= t1 && F < t1 + 12) puff(out, [-0.35, ND[1] + 0.1, FZ + 0.45], (F - t1) / FPS, 0.45, 0.35, 3, "#e8e4dc");
+        }
       }
       void stamping;
       break;
@@ -259,7 +268,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 13: { // the modern office tease; then the window ledge: the proud pigeon in the tiny cap, a wink
       if (set === "modern") {
         const M = SPOT.MWORK, bub = F >= EV.TEASE13[0] - 2, hurt = F >= EV.TEASE13[1] - 4;
-        A(out, cam, 30, COWORKER, "cow", [-0.7, 0, -1.55], t, 1, { expr: bub ? "grin" : "smile_closed", armR: bub ? "point" : "hip", lean: 4, gaze: 0, facing: 1 });
+        A(out, cam, 30, COWORKER, "cow", [-0.7, 0, -1.55], t, 1, { expr: F >= 1637 ? "awe" : bub ? "grin" : "smile_closed", armR: bub ? "point" : "hip", lean: 4, gaze: 0, facing: 1 });
         sit(out, cam, 31, WORKER, "work", [M[0] + 0.0, 0.5, M[2] - 0.75], { expr: hurt ? "pained" : bub ? "blank" : "smile", headTilt: hurt ? 6 : 0, gaze: hurt ? 0.7 : 0, facing: 0 }, t, 1);
         if (bub) { const u = easeOut((F - EV.TEASE13[0] + 2) / 8); if (u > 0) item(out, "bubble", fxSpeechPig, [-0.1 + 0.0, 2.35, -1.55], 1.25 * u, 0, 512); }
         if (hurt && F < EV.TEASE13[1] + 14) puff(out, [M[0] + 0.1, 1.3, M[2] - 0.5], (F - EV.TEASE13[1] + 4) / FPS, 0.4, 0.4, 8, "#d8d8e0");

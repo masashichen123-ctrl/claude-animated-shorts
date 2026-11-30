@@ -127,9 +127,9 @@ export const blueprint = (g: CanvasRenderingContext2D, w: number, h: number, x: 
   g.beginPath(); g.moveTo(cx - hw, base + 36); g.lineTo(cx + hw, base + 36); g.moveTo(cx - hw, base + 20); g.lineTo(cx - hw, base + 52); g.moveTo(cx + hw, base + 20); g.lineTo(cx + hw, base + 52); g.stroke();
   if (x > 0) { // the CANCEL stamp: a red X in a rough rounded frame (no word)
     g.save(); g.translate(cx, h * 0.5); g.rotate(-0.16); g.globalAlpha = Math.min(1, x * 1.4);
-    g.strokeStyle = "#d8222a"; g.fillStyle = "rgba(216,34,42,0.1)"; g.lineWidth = 30; g.lineCap = "butt";
+    g.strokeStyle = "#d8222a"; g.fillStyle = "rgba(216,34,42,0.1)"; g.lineWidth = 58; g.lineCap = "butt";
     g.beginPath(); g.moveTo(-w * 0.3, -h * 0.28); g.lineTo(w * 0.3, h * 0.28); g.moveTo(w * 0.3, -h * 0.28); g.lineTo(-w * 0.3, h * 0.28); g.stroke();
-    g.lineWidth = 22; g.strokeRect(-w * 0.4, -h * 0.4, w * 0.8, h * 0.8);
+    g.lineWidth = 34; g.strokeRect(-w * 0.4, -h * 0.4, w * 0.8, h * 0.8);
     for (let k = 0; k < 140; k++) { g.fillStyle = "rgba(60,20,40,0.12)"; g.fillRect((rnd(k) - 0.5) * w * 0.84, (rnd(k + 9) - 0.5) * h * 0.84, 3 + 9 * rnd(k + 4), 3 + 6 * rnd(k + 5)); }
     g.restore();
   }
