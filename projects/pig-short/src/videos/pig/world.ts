@@ -1,27 +1,28 @@
-// The whole film as one three.js scene graph (owner: world, with lights.ts): sky dome, clouds, the light rig, the sea
-// (shader water from the missile short: depression-angle gradient + drifting painted crests, one big plane raised /
-// lowered per set), the three sets (build.ts, one visible at a time; their ticks pose the whale, dynamite, crates,
-// truck, bulldozer, mound), the cast cards (people: tall cards; seagulls + items: square cards), the effect cards and
-// the practical lights (the blast's glow). update(id, f, camera, scene) poses everything for shot `id` at frame f (a
+// The whole film as one three.js scene graph (owner: world, with lights.ts): sky dome, clouds, the light rig, the three
+// sets (build.ts, one visible at a time, switched per shot and at in-shot cuts by story.ts setOf; their ticks pose the
+// 1904 cars, the finish tapes, the well bucket, the sign arrow, the hay wagon), the cast cards (people: tall cards; dogs
+// + items: square cards), the effect cards and the practical lights. update(id, f, camera, scene) poses everything for shot `id` at frame f (a
 // pure function of id + f) and returns the camera's look point.
 import * as THREE from "three";
 import { ctex, cloudHD } from "./paint";
 import * as PAINT from "./paint";
-import { buildSets, SET_META, SetRig, CLOCK } from "./build";
-import * as B from "./build";
-import { LIGHTS, LOOK, LightPreset, LightName, lightOf, SHOT_SUN, SHOT_SUN_FROM, SHOT_SUN_DIR, SHOT_SKY, CUR } from "./lights";
+import { buildSets, SET_META, CLOCK } from "./sets";
+import type { SetRig } from "./build";
+import * as B from "./sets";
+import { LIGHTS, LOOK, LightPreset, LightName, lightOf, SHOT_SUN, SHOT_SUN_FROM, SHOT_SUN_DIR, SHOT_SKY, SHOT_HAZE, CUR } from "./lights";
 import { TONE, CHAR, HAZE, untone, LFB, hazeShader } from "./shade";
 import { NOINK } from "./ink";
-import { Pool, Actor, Fx, stage } from "./cast";
+import { Pool, Actor, Fx } from "./cast";
+import { stage } from "./stage";
 import { CARD_K } from "./cardshade";
 import { cardShade } from "./cardshade";
-import { FPS, SHOTS, ShotDef, SetName, camAt } from "./story";
+import { FPS, SHOTS, ShotDef, SetName, camAt, setOf } from "./story";
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-/** square card geometry (seagulls, small lit items): 1 x 1 m, centred */
+/** square card geometry (dogs, small lit items): 1 x 1 m, centred */
 const SQ = new THREE.PlaneGeometry(1, 1);
 /** shots whose sky gets the 4 view-placed hero clouds, and their [azimuth offset, elevation (rad), width m, aspect] */
-const HERO_CLOUD_SHOTS = new Set([1, 3, 5, 8, 10, 11, 13, 14, 15, 16]);
+const HERO_CLOUD_SHOTS = { has: (_id: number) => true };
 const HERO_CLOUDS: [number, number, number, number][] = [[-0.14, 0.075, 220, 3.2], [0.13, 0.11, 250, 2.8], [0.0, 0.045, 320, 6], [-0.3, 0.05, 200, 5]];
 /** camera-relative sun azimuth actually used for a shot (sun disc only when it is roughly ahead of the lens) */
 const o2 = (id: number) => Math.abs(SHOT_SUN[id]?.az ?? 90);
@@ -239,7 +240,7 @@ export class World {
   }
 
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
-    const t = f / FPS, s = SHOTS[id - 1], ln = lightOf(id), L = LIGHTS[ln], K = LOOK[ln], meta = SET_META[s.set];
+    const t = f / FPS, s = SHOTS[id - 1], ln = lightOf(id), L = LIGHTS[ln], K = LOOK[ln], setName = setOf(id, f), meta = SET_META[setName];
     CLOCK.uTime.value = t;
     CUR.id = id;
     // ---- camera ----
@@ -281,7 +282,7 @@ export class World {
     su.sunDirW.value.copy(sunDir); untone(L.glowCol, su.glowCol.value); su.glowK.value = L.glowK; su.tex.value = K.skyTex;
     this.sky.position.copy(cam.position);
     // haze (depth.md 3.2): the open wheat belt sees far, so the e-fold length is stretched per set
-    const HZ = L.haze, hk = meta.hazeK;
+    const HZ = SHOT_HAZE[id] ?? L.haze, hk = meta.hazeK;
     untone(HZ.col, this.fog.color);
     HAZE.uHaze.value.set(HZ.start * hk, HZ.len * hk, HZ.h * hk, HZ.max); HAZE.uHazeSat.value = HZ.sat; HAZE.uHazeY0.value = 0;
     // ink reads scene.fog linearly: near = haze start, far ~ where the haze reaches ~90 %
@@ -298,7 +299,7 @@ export class World {
       const u = k + 1 < st.length ? THREE.MathUtils.smoothstep(elR, st[k], st[k + 1]) : 0;
       return untone(new THREE.Color(SK.c[k]).lerp(new THREE.Color(SK.c[Math.min(k + 1, 4)]), u), out);
     };
-    const heroSky = HERO_CLOUD_SHOTS.has(id);
+    const heroSky = outdoors && HERO_CLOUD_SHOTS.has(id);
     cam.getWorldDirection(this.v); const hx = this.v.x, hz = this.v.z, hn = Math.hypot(hx, hz) || 1;
     for (let i = 0; i < this.clouds.length; i++) {
       const m = this.clouds[i], mat = m.material as THREE.ShaderMaterial;
@@ -324,8 +325,8 @@ export class World {
     this.water.visible = meta.water !== null;
     this.water.position.set(cam.position.x, meta.water ?? 0, cam.position.z);
     // ---- sets: only the active one ----
-    for (const k of Object.keys(this.sets) as SetName[]) this.sets[k].group.visible = k === s.set;
-    this.sets[s.set].tick?.(t, id);
+    for (const k of Object.keys(this.sets) as SetName[]) this.sets[k].group.visible = k === setName;
+    this.sets[setName].tick?.(t, id);
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 1);
     const st = stage(id, t, { pos: cam.position, right, up, sun: sunDir });
@@ -344,7 +345,7 @@ export class World {
       if (p.billboard) { a.mesh.quaternion.copy(cam.quaternion); a.mesh.rotateZ(p.roll ?? 0); }
       else a.mesh.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);
       a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2, sc2);
-      a.mesh.castShadow = L.actorShadow;
+      a.mesh.castShadow = L.actorShadow && !(id === 11 && f >= 1633);
       used.push(a);
     }
     for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;

@@ -1,12 +1,10 @@
-# Every sound effect + ambience bed of "The Exploding Whale" as a cue list locked to the picture (timeline.py),
-# rendered into one stereo SFX stem. Level convention (same as the emu and bat shorts): each EVENT has a "naive"
-# level (LU relative to the voice stem's integrated loudness, measured as the event's max momentary loudness) and
-# is placed SFX_DB = -8 dB under it, plus per-cue offsets; ambience BEDS are integrated loudness and not reduced.
-# Lesson from the bat short ('car' heard as 'cause'): an SFX on a key word must stay >= 12 dB under the voice in the
-# speech band, be dark (low-passed), or move into a gap. So the hits that land under words here are built low and
-# round (rope snap, plop, splats, car crunch, face-palm, bulldozer live below ~1-2 kHz), the BOOM is split into a
-# short sub-only transient @960 under 'whale exploded' and the big tail after 'exploded' ends (32.75 s), and the
-# bright details (tumble, doors, fork clinks, glass, hubcap, gull calls, shovels) are placed inside measured gaps.
+# Every sound effect + ambience bed of "The Pig War" as a cue list locked to the picture (timeline.py), rendered into one
+# stereo SFX stem. Level convention (same as the earlier shorts): each EVENT has a "naive" level (LU relative to the voice
+# stem's integrated loudness, measured as the event's max momentary loudness) and is placed SFX_DB = -8 dB under it, plus
+# per-cue offsets; ambience BEDS are integrated loudness and not reduced.
+# WORD MASKING (the 'car' -> 'cause' lesson): every effect that falls on a spoken word is built dark (low-passed) and low,
+# the bright / tonal details (gasp, oinks, kettle whistle, musket cock, bugle, ting, bells, plinks, stamp dust, calendar
+# leaves) are moved into the measured narration gaps; cues.md lists each event that was moved off its frame.
 import numpy as np
 from dsp import (SR, ns, tt, rng, dbg, lp, hp, bp, pan, st, place, fades, widen, make_ir, convolve_st,
                  momentary_max, integrated)
@@ -14,12 +12,12 @@ import sfx_gen as G
 import sfx_emu as E
 import sfx_bat as B
 import sfx_whale as W
+import sfx_pig as P
 import timeline as T
 
 N = ns(T.DUR)
 SFX_DB = -8.0                      # chill style: SFX tamed; key hits get their level back via `naive`
 fr = T.fr
-BOOM_TAIL_T = 32.76                # 'exploded' ends at 32.75 s (measured on voice.wav), 'Unluckily' starts at 33.06
 
 
 class Cue:
@@ -62,192 +60,276 @@ def grass(level=1.0):
     return lambda d, r: W.grass_rustle(d, r, level)
 
 
-def smoke(level=0.3):
-    return lambda d, r: widen(B.crackle(d, r, 8, 0.25, 0.5), r, 9, 1.0) * level + lp(B.fire_bed(d, r, 0.5, 4), 500, 2) * level * 0.5
+def crick(level=1.0, voices=3):
+    return lambda d, r: widen(G.crickets(d, r, voices), r, 9, 1.0) * level
 
 
-def chatter(people=14, level=1.0):
+def birds(level=1.0, density=0.5, kind="sparrow"):
+    return lambda d, r: widen(G.bird_chirps(d, r, density, kind), r, 9, 1.0) * level
+
+
+def chatter(people=8, level=1.0):
     return lambda d, r: W.crowd(d, r, people, level)
+
+
+def room(warm=500, level=1.0):
+    return lambda d, r: B.room(d, r, warm, level)
+
+
+def clock(rate=1.0, level=0.15):
+    return lambda d, r: B.wall_clock(d, r, rate, level, 0.4)
 
 
 def park():
     return lambda d, r: W.park_bed(d, r)
 
 
+# events moved off their SHOTS.md frame (picture frame -> placed time / frame) to keep them out of spoken words
+MOVED = [
+    ("flags snap (hook)", "74-103", "2.28 / 2.37 s (f68 / f71), the gap after '1859,'", -6, "tonal / bright cloth snap on 'the United States'"),
+    ("pig oink", "154-164", "5.82 s (f175), the gap after 'pig,'", 11, "voiced sound on 'Over a pig'; the chewing stays on the frame, dark and low"),
+    ("flag snaps (hilltop)", "247-269", "7.88 / 8.02 s (f236 / f241), the gap after 'Island,'", -11, "bright cloth snap on 'a small island'"),
+    ("hoe scrapes", "320-344", "10.42 / 10.54 s (f313 / f316), the gap after 'claimed.'", -4, "noisy scrape on 'American farmer'; a dark third scrape stays under 'named'"),
+    ("musket cock", "~451", "14.80 s (f444), the gap before 'so he shot it'", -7, "metal clicks on 'so'"),
+    ("squealing oink", "467", "15.80 s (f474), the gap after 'it.'", 7, "voiced squeal on 'it.'; the tumble thuds stay on 467, dark"),
+    ("kettle steam whistle", "515-521", "17.91 s (f537), the gap after 'company,'", 16, "tonal whistle on 'British company'; the steam hiss stays on the frame, dark"),
+    ("ship's horn toot", "683", "22.40 s (f672), the gap before 'The British'", -11, "brass-like tone on 'British'; a very dark long horn stays under 'answered with three'"),
+    ("big Marines stamp (extra)", "739-757", "25.62 s (f769), the gap after 'Marines.'", 12, "the three unison stamps on 744 / 751 / 758 stay on frame, dark and low"),
+    ("fuse sizzle (loud part)", "836-842", "27.23 s (f817), the gap before 'and not a single shot'", -19, "crackle on 'single shot'; a dark soft sizzle continues under the words"),
+    ("bugle call", "896-923", "29.00 s (f870), the gap after 'Luckily,' (the muffled drum roll stays on 896-923)", -26, "brass on 'the pig was the only casualty'"),
+    ("pencil tap", "973", "32.30 s (f969), the gap before 'nobody'", -4, "woody tap on 'nobody'"),
+    ("question-mark 'huh?' pop", "1019", "34.30 s (f1029), the gap after 'island.'", 10, "tonal pop on 'island'"),
+    ("calendar leaves", "1042-1065", "34.43 s (f1033) + 35.69 s (f1071) in the gaps; dark leaves under 'So for 12 years'", -9, "paper noise on 'So for 12'"),
+    ("monocle plink", "1238-1265", "41.16 s (f1235), the micro-gap before 'they asked'", -3, "glassy ping on 'they asked'"),
+    ("dust puff off the map", "1282", "43.20 s (f1296), the gap after 'it.' (the stamp THUD itself stays on 1282, nothing above ~420 Hz)", 14, "noise on 'settle it'"),
+    ("calendar leaf flip", "1303", "43.27 s (f1298), the gap before '1872'", -5, "paper noise on 'In 1872'"),
+    ("ship's bell", "1365-1396", "45.25 s (f1357) and 46.90 s (f1407), the gaps around 'the British Marines went home.'", -8, "bell partials on the words"),
+    ("flag snaps (finale)", "1424", "47.33 / 47.41 s (f1420 / f1422), the gap before 'Two'", -4, "cloth snap on 'Two'"),
+    ("brass fanfare", "1560-1588", "53.30 s (f1599), after 'pig.'", 11, "brass on 'casualty was the pig' (the music's muted trumpet plays the theme under it)"),
+]
+
+
 def cues():
     C = []
-    R = rng(1970)
+    R = rng(1859)
     rr = lambda: rng(int(R.integers(1 << 30)))
     add = C.append
+    F = lambda t: int(round(t * T.FPS))
 
     # ------------------------------------------------ ambience beds (integrated loudness vs the voice stem)
     beds = [
-        (0.0, 4.52, "amb_beach_overcast", "Oregon beach, overcast: Pacific surf + a steady sea wind (shot 1)", [surf(1.0), wind(0.8)], -40),
-        (4.40, 6.66, "amb_beach_after", "the same beach after the flash: surf, wind, the whale smoking (soft sizzle) (shot 2)", [surf(0.9), wind(0.7), smoke(0.25)], -41),
-        (6.55, 11.20, "amb_coast_wide", "the coast wide: bigger grey-green surf, wind over the dunes and beach grass (shot 3)", [surf(1.2), wind(0.9), grass(0.6)], -38),
-        (11.10, 14.12, "amb_beach_rope", "on the beach by the tail: surf, wind (shot 4)", [surf(1.0), wind(0.8)], -40),
-        (14.02, 16.58, "amb_car_park", "beach car park: wind, the surf further off (shot 5)", [surf(0.5, 0.7), wind(0.9, 600)], -42),
-        (16.48, 21.65, "amb_beach_plan", "beach: surf + wind (shot 6)", [surf(1.0), wind(0.8)], -41),
-        (21.55, 25.65, "amb_beach_easel", "beach: surf + wind (shot 7)", [surf(0.9), wind(0.8)], -41),
-        (25.55, 29.75, "amb_dunes", "dune top: wind in the beach grass, the surf below (shot 8)", [surf(0.6, 0.8), wind(0.9), grass(1.0)], -40),
-        (29.65, 31.32, "amb_plunger_hush", "plunger close-up: a hushed wind, the sea far off - the held breath (shot 9)", [surf(0.4, 0.6), wind(0.5, 500)], -46),
-        (31.22, 33.05, "amb_beach_wide", "beach wide before the blast: surf, wind (shot 10)", [surf(0.9), wind(0.7)], -43),
-        (32.95, 35.40, "amb_dunes_panic", "dunes: wind, grass (shot 11)", [wind(0.9), grass(0.8), surf(0.5, 0.6)], -42),
-        (35.30, 38.05, "amb_dunes_reporter", "dunes: wind (shot 12)", [wind(0.9), grass(0.7)], -43),
-        (37.95, 40.98, "amb_far_lot", "the distant parking lot: open wind, a faint far sea (shot 13)", [wind(1.0, 600), surf(0.3, 0.5)], -43),
-        (40.88, 44.12, "amb_beach_smoke", "beach, smoke clearing: surf, wind, a little smoulder (shot 14)", [surf(1.0), wind(0.8), smoke(0.2)], -40),
-        (44.02, 48.68, "amb_beach_buried", "beach: surf + wind (shot 15)", [surf(1.0), wind(0.8)], -41),
-        (48.50, T.DUR, "amb_park_sunny", "the sunny beach park today: birds, soft breeze, far surf, kids playing far off (shot 16)", [park()], -38),
-        (fr(T.CROWD) - 0.3, fr(T.HOLD[0]) + 0.05, "crowd_chatter", "@790 a cheerful crowd chatting on the dune top (far, dark); hushes for the hold @898", [chatter(14, 1.0)], -39),
+        (0.0, 4.95, "amb_bay_hook", "San Juan Island bay on a bright day: gentle surf, a steady wind over the headland (shot 1)", [surf(0.8), wind(1.0)], -38),
+        (4.85, 6.50, "amb_pig_cu", "the pig close-up: a hushed breeze, the bay far off (shot 2)", [surf(0.3, 0.6), wind(0.5, 500)], -44),
+        (6.40, 8.20, "amb_island_map", "the map zooms into the island: water, a breath of sea wind (shot 2)", [surf(1.1), wind(0.8)], -39),
+        (8.05, 10.45, "amb_flagpoles", "the hilltop with two flagpoles: wind, cloth flutter (shot 2)", [wind(1.0, 800), lambda d, r: pan(G.flag_flutter(d, r) * 0.25, 0.0)], -40),
+        (10.30, 15.95, "amb_garden", "Cutlar's potato garden at morning: a soft breeze, sparrows, a few crickets (shot 3)", [wind(0.5, 600), birds(0.9, 0.5), crick(0.35, 2)], -40),
+        (15.80, 19.95, "amb_post", "the Hudson's Bay trading post: breeze through the logs, far chatter (shot 4)", [wind(0.7, 600), chatter(5, 0.25)], -42),
+        (19.85, 22.75, "amb_beach", "the beach: gentle surf, wind, far gulls (shot 5)", [surf(1.0), wind(0.8)], -39),
+        (22.60, 24.65, "amb_bay_ships", "the bay: open water slosh, wind over the three warships (shot 5)", [surf(1.1), wind(0.9)], -39),
+        (24.45, 26.25, "amb_deck", "the Marines' deck: water lapping, rigging wind (shot 5)", [surf(0.5, 0.7), wind(0.9, 600)], -42),
+        (26.05, 28.95, "amb_standoff", "the standoff valley: wind in the grass, very quiet (shot 6)", [wind(0.8, 600), grass(0.5)], -42),
+        (28.85, 31.85, "amb_funeral", "the quiet funeral: a still breeze, a bird or two (shot 7)", [wind(0.5, 500), birds(0.5, 0.25)], -42),
+        (31.70, 34.45, "amb_surveyor", "the surveyor's table: room tone, one soft far bird (shot 7)", [room(450, 1.0), birds(0.2, 0.2)], -44),
+        (34.25, 36.30, "amb_seasons", "seasons turning: spring birdsong into summer breeze (shot 8)", [wind(0.6, 700), birds(1.0, 0.7)], -39),
+        (36.00, 38.70, "amb_camps_play", "the two camps: far friendly chatter, a light breeze (shot 8)", [chatter(8, 0.5), wind(0.5, 700)], -42),
+        (38.45, 40.50, "amb_pan_crickets", "the slow pan across the island at dusk: crickets, a warm breeze (shot 8)", [crick(1.0, 3), wind(0.4, 600)], -42),
+        (40.30, 45.35, "amb_kaiser_study", "the Kaiser's study: room tone and a slow wall clock tick (shot 9)", [room(550, 1.0), clock(1.0, 0.7)], -40),
+        (45.20, 47.15, "amb_bay_goodbye", "the bay at morning: surf, wind, a gull or two (shot 9)", [surf(1.0), wind(0.8)], -39),
+        (47.00, 51.60, "amb_flags_cloud", "the flags, warships, soldiers and the war cloud: a rising wind (shot 10)", [wind(1.1, 800), surf(0.4, 0.6)], -39),
+        (51.45, T.DUR, "amb_monument", "the monument at golden hour: birds, soft breeze, far surf (shot 10)", [park()], -38),
     ]
     for i, (a, b, name, desc, parts, lvl) in enumerate(beds):
-        fo = 0.35 if name == "crowd_chatter" else (0.12 if b < T.DUR - 0.01 else 0.8)
-        g = _bed(b - a, 0.6 if name == "crowd_chatter" else (0.08 if a > 0 else 0.4), fo, parts)
+        g = _bed(b - a, 0.35 if a > 0 else 0.4, 0.35 if b < T.DUR - 0.01 else 0.8, parts)
         add(Cue(a, name, desc, (lambda g=g, sd=100 + i: g(sd)), lvl, "bed", send=0.0))
-
-    # ------------------------------------------------ picture kicks: soft round low thumps (nothing to mask a word)
-    for f in T.KICKS:
-        add(Cue(fr(f), "kick", f"KICK @{f}: soft round low thump under the picture kick", (lambda r=rr(): (B.kick_thump(r), 0.0)),
-                -2 if f != T.BOOM else -6, send=0.02, frame=f))
 
     # ------------------------------------------------ XF air swells
     for f in T.XF:
-        add(Cue(fr(f), "xf_air", f"soft sea-air swell through the dissolve @{f}",
+        add(Cue(fr(f), "xf_air", f"soft air swell through the dissolve @{f}",
                 (lambda r=rr(): (G.whoosh(0.7, r, 0.3, 300, 1500, 0.9, 0.2, 0.08), 0.3)), -18, send=0.15, frame=f))
 
-    # ------------------------------------------------ far gull calls (subtle), each inside a narration gap
-    for k, f in enumerate(T.GULL_CALLS):
-        add(Cue(fr(f), "gull_far", f"a far seagull call in the gap (@{f})", (lambda r=rr(), k=k: (W.gull(r, k=[2, 1, 3, 2][k], far=0.35), 0.0)),
-                -15, p=[-0.6, 0.5, -0.3, 0.6][k], send=0.3, frame=f))
-
     # ------------------------------------------------ shot 1: the hook
-    td = fr(T.DYNAMITE)
-    add(Cue(td, "dynamite_pops", "@114 sticks of dynamite pop up along the whale's back (five soft cork 'thup's, L to R)",
-            lambda: (widen(W.stick_pops(rng(114), 5, 0.055), rng(1140), 7, 1.0), 0.0),
-            -13, lpf=1500, send=0.1, frame=T.DYNAMITE))
-    add(Cue(td + 0.05, "fuse_sparkle", "the lit fuses fizz and sparkle until the flash (kept low under 'dynamite')",
-            lambda: (W.fuse_sparkle(fr(T.FLASH) - td - 0.05, rng(115), 5, 0.7), 0.0), -23, frame=T.DYNAMITE))
-    add(Cue(fr(T.FLASH), "flash_swell", "reverse air swell into the white FLASH @134 (peaks on the frame, in the gap)",
-            lambda: (G.whoosh(0.5, rng(134), 0.42, 500, 3500, 0.9, 0.04, 0.3), 0.42), -9, frame=T.FLASH))
+    add(Cue(2.28, "flag_snap", "the first flag snaps taut in the gust (gap after '1859,'; picture @74-103)",
+            lambda: (P.flag_snap(rng(74), 1.0), 0.0), -6, p=-0.5, frame=F(2.28)))
+    add(Cue(2.37, "flag_snap", "the second flag snaps (still in the gap)",
+            lambda: (P.flag_snap(rng(75), 0.8), 0.0), -7, p=0.5, frame=F(2.37)))
+    add(Cue(fr(98), "flag_snap_soft", "@98 a third soft snap, dark, under 'and'",
+            lambda: (P.flag_snap(rng(98), 0.7), 0.0), -21, p=0.0, lpf=800, frame=98))
+    add(Cue(fr(110), "cannon_wheels", "@110-122 the two cannon barrels swing round on creaky wooden wheels (dark, under 'nearly went')",
+            lambda: (P.cannon_wheels(0.55, rng(110), 1.0), 0.0), -14, lpf=700, send=0.1, frame=110))
+    add(Cue(fr(133), "pig_trot", "@133 the pig's little hooves trot into the frame (dark, soft, under 'war')",
+            lambda: (P.trot(rng(133), 0.6, 7.5, 0.4), 0.0), -21, lpf=800, frame=133))
+    add(Cue(fr(133) + 0.10, "pig_chew_hook", "@133 happy chewing as he trots in (dark, low, under 'war')",
+            lambda: (P.chew(rng(134), 0.5, 4.2, 1.0), 0.0), -24, lpf=700, p=0.0, frame=133))
+    add(Cue(4.80, "gasp_both", "@137-147 both sides gasp (two breathy intakes, L and R) in the gap after 'war.'",
+            lambda: (ssum(pan(P.gasp(rng(141), 0.26, 1.0), -0.5), pan(P.gasp(rng(142), 0.24, 1.15), 0.55) * 0.9), 0.0), -9, lpf=3500, send=0.15, frame=F(4.80)))
+    add(Cue(fr(T.FLASH), "flash_swell", "reverse air swell into the white FLASH @147 (peaks on the frame, in the gap)",
+            lambda: (G.whoosh(0.5, rng(147), 0.42, 500, 3500, 0.9, 0.04, 0.3), 0.42), -9, frame=T.FLASH))
     add(Cue(fr(T.FLASH) + 0.02, "flash_pff", "on the flash: a soft muffled 'pfoomf' (sub + dark air), not a bang",
-            lambda: (np.pad(B.kick_thump(rng(135), 1.0), (0, ns(0.2))) + lp(B.poof(rng(136)), 900, 2) * 0.5, 0.0), -6, frame=T.FLASH))
+            lambda: (np.pad(B.kick_thump(rng(148), 1.0), (0, ns(0.2))) + lp(B.poof(rng(149)), 900, 2) * 0.5, 0.0), -7, frame=T.FLASH))
 
-    # ------------------------------------------------ shot 2: after
-    add(Cue(fr(T.PLOP), "blubber_plop", "@169 a blubber chunk plops onto the Engineer's hat (wet round 'blop', dark - under 'whale.')",
-            lambda: (W.plop(rng(169)), 0.0), -9, p=0.05, lpf=1200, send=0.1, frame=T.PLOP))
-    add(Cue(6.10, "hat_crack", "the cracked hard hat gives a little creak in the gap after 'whale.'",
-            lambda: (G.creak(0.18, rng(183), 260, 180, G.WOOD, None, 0.1, 0.02, 1.6) * 0.5, 0.0), -16, p=0.05, frame=183))
+    # ------------------------------------------------ shot 2: the pig CU, the map, the flags
+    add(Cue(fr(154), "pig_chew", "@154-164 the pig chews its potato in close-up (soft wet munches, dark, under 'Over a pig')",
+            lambda: (P.chew(rng(154), 0.75, 3.8, 1.0), 0.0), -17, lpf=900, frame=154))
+    add(Cue(5.82, "pig_oink", "the pig's deadpan oink (moved off @154-164 into the gap after 'pig,')",
+            lambda: (P.oink(rng(175), 1.0), 0.0), -1, p=0.0, send=0.12, frame=F(5.82)))
+    add(Cue(6.40, "map_whoosh", "@194 the map zooms into the island: a whoosh rising in the gap, its tail dark under 'it happened on'",
+            lambda: (G.whoosh(1.3, rng(194), 0.55, 350, 2200, 0.9, 0.35, 0.1), 0.55), -15, lpf=700, send=0.15, frame=192))
+    add(Cue(7.80, "gull_far", "a far gull over the water (gap after 'Island,')",
+            lambda: (W.gull(rng(235), k=2, far=0.35), 0.0), -15, p=-0.5, send=0.3, frame=F(7.80)))
+    add(Cue(7.88, "flag_snap", "@242-247 the US flag snaps on the hilltop (moved into the gap after 'Island,')",
+            lambda: (P.flag_snap(rng(236), 0.9), 0.0), -11, p=-0.35, frame=F(7.88)))
+    add(Cue(8.02, "flag_snap", "@247 the Union Jack snaps beside it (gap)",
+            lambda: (P.flag_snap(rng(237), 0.9), 0.0), -11, p=0.35, frame=F(8.02)))
+    add(Cue(fr(276), "rope_pull", "@276-293 the two officers tug the map: a rope-pull creak (dark, low, under 'both countries claimed')",
+            lambda: (G.creak(0.7, rng(276), 45, 80, G.WOOD, None, 0.2, 0.03, 1.0), 0.0), -24, lpf=500, p=0.0, send=0.08, frame=276))
 
-    # ------------------------------------------------ shot 4: the rope, the smell
-    add(Cue(fr(T.ROPE_SNAP), "rope_snap", "@366 the rope strains and SNAPS (dark thwack + whip; the strain creak leads in) - under 'move'",
-            lambda: W.rope_snap(rng(366)), -11, p=0.15, lpf=1300, send=0.12, frame=T.ROPE_SNAP))
-    for k, f in enumerate(T.TUMBLE):
-        add(Cue(fr(f), "tumble", f"the locals tumble onto the sand ({k + 1}/3, gap after 'move it,')", (lambda r=rr(): (W.sand_thud(r, 1.0), 0.0)),
-                -9 if k < 2 else -14, p=[-0.4, 0.3, -0.1][k], lpf=1800, frame=f))
-    add(Cue(fr(T.SMELL), "stink_wobble", "@403 green stink lines rise: a queasy low 'wah-wah' wobble (dark, under 'smell')",
-            lambda: (W.stink_wobble(rng(403), 1.1), 0.0), -14, p=0.0, send=0.15, frame=T.SMELL))
-    add(Cue(13.84, "gull_faint", "a seagull faints off its post: weak falling 'kyo-oww' + feathers (gap after 'smell.')",
-            lambda: (W.gull_faint(rng(404)), 0.0), -13, p=0.45, send=0.2, frame=T.SMELL))
-    add(Cue(fr(T.FAINT_THUD), "gull_thud", "...and lands softly on the sand", lambda: (W.sand_thud(rng(419), 0.6), 0.0),
-            -15, p=0.45, lpf=1500, frame=T.FAINT_THUD))
+    # ------------------------------------------------ shot 3: the garden
+    add(Cue(10.42, "hoe_scrape", "@320 the hoe scrapes the soil (gap after 'claimed.')",
+            lambda: (W.shovel_scrape(rng(312), 0.3), 0.0), -13, p=-0.2, lpf=3000, frame=F(10.42)))
+    add(Cue(10.54, "hoe_scrape", "...a second scrape in the gap", lambda: (W.shovel_scrape(rng(316), 0.28), 0.0),
+            -17, p=0.1, lpf=3000, frame=F(10.54)))
+    add(Cue(fr(338), "hoe_scrape", "@338 one more scrape, dark, under 'named'", lambda: (W.shovel_scrape(rng(338), 0.3), 0.0),
+            -21, p=0.0, lpf=900, frame=338))
+    add(Cue(fr(320), "crickets", "@320-344 a few crickets in the potato rows (very high, very soft)",
+            lambda: (widen(G.crickets(1.4, rng(321), 3), rng(322), 8, 1.0), 0.0), -26, kind="event", frame=320, send=0.0))
+    add(Cue(12.76, "pig_snuffle", "@382 the pig snuffles in the dirt (starts in the gap after 'found'; dark under the words)",
+            lambda: (P.snuffle(rng(383), 1.6, 5.5, 1.0), 0.0), -21, lpf=1000, p=0.2, frame=F(12.76)))
+    for k, tm in enumerate([13.36, 13.62, 13.90, 14.07, 14.32, 14.50]):
+        add(Cue(tm, "spud_fly", f"@396-428 a potato flies out of the soil ({k + 1}/6; dark 'thup', under 'a pig in his potato garden')",
+                (lambda r=rr(): (W.stick_pop(r), 0.0)), -28, p=[-0.5, 0.4, -0.2, 0.5, 0.0, -0.4][k], lpf=500, frame=F(tm)))
+    add(Cue(14.72, "spud_land", "a last spud lands in the dirt (gap after 'garden,')",
+            lambda: (W.sand_thud(rng(441), 0.5), 0.0), -13, p=0.3, lpf=1500, frame=F(14.72)))
+    add(Cue(14.80, "musket_cock", "@451 the musket is cocked: click-click-clack (moved 6 f early into the gap before 'so he shot')",
+            lambda: (P.musket_cock(rng(444)), 0.0), -3, p=0.15, send=0.12, frame=F(14.80)))
+    add(Cue(fr(460), "musket_pop", "@460 the BANG: a friendly low 'pomp' (everything above ~450 Hz rolled off), short; the crack is left out",
+            lambda: (P.musket_pop(rng(460)), 0.0), -2, lpf=350, send=0.08, frame=460))
+    add(Cue(fr(460) + 0.03, "smoke_puff", "@460 the big white smoke puff: a soft dark 'fwoomf' bloom",
+            lambda: (P.smoke_puff(rng(461), 1.0, 1.0), 0.0), -12, lpf=650, send=0.1, frame=460))
+    add(Cue(fr(467), "pig_tumble", "@467 the pig tumbles away over the fence: soft bouncing thuds (dark, under 'it.')",
+            lambda: (P.pig_tumble(rng(467)), 0.0), -24, lpf=700, p=0.4, frame=467))
+    add(Cue(15.80, "pig_squeal", "@467 the pig's surprised squealing 'oink' (moved +10 f into the gap after 'it.')",
+            lambda: (P.squeal(rng(473), 0.34), 0.0), -2, p=0.45, send=0.15, frame=F(15.80)))
 
-    # ------------------------------------------------ shot 5: the highway truck
-    add(Cue(fr(T.TRUCK) - 0.8, "truck_arrive", "@440 the orange 1970s highway truck pulls up: V8 coming down, brakes + gravel at the stop, idle (dark)",
-            lambda: (W.truck_arrive(rng(440), 0.8, fr(T.TRUCK_DOORS[-1]) - fr(T.TRUCK) + 0.15), 0.0), -10, lpf=2000, send=0.1, frame=T.TRUCK))
-    for k, f in enumerate(T.TRUCK_DOORS):
-        add(Cue(fr(f), "truck_door", f"the crew hop out: truck door slams ({k + 1}/2, gap after 'Department.')", (lambda r=rr(): (W.door_slam(r), 0.0)),
-                -10 if k == 0 else -13, p=[0.35, -0.25][k], send=0.12, frame=f))
+    # ------------------------------------------------ shot 4: the trading post
+    add(Cue(fr(494), "fence_creak", "@494 the pig-sized hole in the fence: a woody creak (dark, low, under 'belonged')",
+            lambda: (P.fence_creak(rng(494), 0.4), 0.0), -20, lpf=650, p=-0.3, frame=494))
+    add(Cue(fr(515), "steam_puffs", "@515-521 Griffin goes red, steam puffs from his ears (soft dark hiss, under 'British company')",
+            lambda: (P.steam_hiss(0.85, rng(515), 1.0), 0.0), -19, lpf=1100, p=0.0, frame=515))
+    add(Cue(17.91, "kettle_whistle", "@521 Griffin's steam whistle, kettle-like (moved +16 f into the gap after 'company,')",
+            lambda: (P.steam_whistle(rng(537), 0.27), 0.0), -5, p=0.0, send=0.1, frame=F(17.91)))
+    add(Cue(fr(566), "foot_stomp", "@566 Griffin stamps his foot (dark round thump, under 'Company')",
+            lambda: (P.stomp(rng(566), 1.0), 0.0), -13, lpf=450, p=-0.1, frame=566))
 
-    # ------------------------------------------------ shot 6: the plan, the crates
-    add(Cue(fr(T.BLOOP), "bubble_bloop", "@558 the thought bubble appears: a short round 'bloop'", lambda: (W.bloop(rng(558)), 0.0),
-            -16, p=0.3, send=0.15, frame=T.BLOOP))
-    add(Cue(19.08, "boulder_clonk", "the whale in the bubble turns to stone: a dry stone 'clonk' (gap after 'boulder')",
-            lambda: (W.stone_clonk(rng(572)), 0.0), -11, p=0.3, send=0.1, frame=572))
-    for k, f in enumerate(T.CRATE_TIMES):
-        in_gap = k == 0
-        add(Cue(fr(f), "crate", f"a dynamite crate stacked on the pile ({k + 1}/{len(T.CRATE_TIMES)}, @580-625)", (lambda r=rr(), k=k: (W.crate_stack(r, 1.0), 0.0)),
-                -11 if in_gap else -17, p=[-0.3, 0.2, -0.1, 0.3, -0.25, 0.1, 0.0][k], lpf=1500, send=0.08, frame=f))
+    # ------------------------------------------------ shot 5: the landing, the warships, the Marines
+    add(Cue(19.45, "rowing", "@602-662 the rowboat of American soldiers pulls in: oarlocks creak, oars dip (starts in the gap before 'Soon'; dark)",
+            lambda: (P.rowing(2.2, rng(602), 0.95), 0.0), -22, lpf=1300, p=0.0, send=0.1, frame=F(19.45)))
+    add(Cue(20.10, "boat_landing", "@602 the boat's keel grinds up the sand (dark, under 'Soon')",
+            lambda: (P.boat_landing(rng(603)), 0.0), -18, lpf=800, send=0.08, frame=F(20.10)))
+    add(Cue(fr(620), "boots_sand", "@615-662 boots on the sand as the soldiers leap out (dark thuds)",
+            lambda: (P.boots_on_sand(1.1, rng(620), 5), 0.0), -22, lpf=700, frame=620))
+    add(Cue(fr(645), "flag_plant", "@~640 Pickett plants the Stars and Stripes: a soft pole thunk (dark)",
+            lambda: (W.sand_thud(rng(645), 0.9), 0.0), -17, lpf=500, p=0.0, frame=645))
+    add(Cue(22.40, "ship_horn_toot", "@683 a short ship's horn toot as the warships appear (moved 11 f early into the gap before 'The British')",
+            lambda: (P.ship_horn(rng(671), 0.26, 130.0), 0.0), -5, lpf=1000, p=0.0, send=0.15, frame=F(22.40)))
+    add(Cue(fr(690), "ship_horn_long", "@690-712 a long low horn from the line of warships (very dark, under 'answered with three')",
+            lambda: (P.ship_horn(rng(690), 1.2, 82.0), 0.0), -18, lpf=360, p=0.0, send=0.15, frame=690))
+    add(Cue(fr(683), "funnel_chuffs", "@683-712 the three warships' steam funnels chuff in a line (soft, dark, L-C-R)",
+            lambda: (P.funnel_chuffs(2.0, rng(683), 3, 2.4), 0.0), -24, lpf=700, send=0.1, frame=683))
+    for k, tm in enumerate([24.80, 25.03, 25.27]):
+        add(Cue(tm, "marines_stomp", f"@{[744, 751, 758][k]} the Marines stamp to attention in unison ({k + 1}/3, dark, under 'hundreds of Marines')",
+                (lambda r=rr(): G.column_stomp(r, 0.9, 0, 26, 0.006, 0.7, 1.0)), -17 - k * 0.5, lpf=420, send=0.1, frame=F(tm)))
+    add(Cue(25.62, "marines_stomp_big", "@769 the final big unison stamp in the gap after 'Marines.'",
+            lambda: G.column_stomp(rng(769), 1.1, 1, 30, 0.006, 0.8, 1.0), -4, lpf=1800, send=0.12, frame=F(25.62)))
 
-    # ------------------------------------------------ shot 7: easel + bibbed gulls
-    add(Cue(fr(T.EASEL), "easel_tap", "@655 the Engineer taps the easel (dry wooden tok-tok, dark, the 2nd one after 'plan?')",
-            lambda: (W.easel_tap(rng(655)), 0.0), -20, p=-0.15, lpf=1200, frame=T.EASEL))
-    add(Cue(fr(T.GULL_LICK), "beak_lick", "@744 the gulls in bibs lick their beaks (tiny wet smacks, kept low under 'seagulls')",
-            lambda: (ssum(pan(W.beak_lick(rng(744), 3), -0.3), pan(W.beak_lick(rng(745), 2), 0.35) * 0.7), 0.0), -19, lpf=2200, frame=T.GULL_LICK))
-    add(Cue(25.86, "fork_clink", "forks tapped on the log, eager (gap after 'rest.')", lambda: (ssum(pan(W.fork_clink(rng(776)), 0.3), pan(W.fork_clink(rng(777)), -0.4) * 0.7), 0.0),
-            -15, send=0.15, frame=776))
+    # ------------------------------------------------ shot 6: the standoff
+    for k, tm in enumerate([26.33, 26.55, 26.76]):
+        add(Cue(tm, "shovel", f"@799-808 a shovel digs in ({k + 1}/3; dark, under 'dug in')",
+                (lambda r=rr(): (W.shovel_scrape(r, 0.3), 0.0)), -26, p=[-0.5, 0.4, -0.1][k], lpf=700, frame=F(tm)))
+    for k, tm in enumerate([26.62, 26.84, 27.02, 27.22]):
+        add(Cue(tm, "sandbag", f"@785-816 a sandbag thuds onto the wall ({k + 1}/4; the last one in the gap)",
+                (lambda r=rr(): (P.sandbag(r), 0.0)), -18 if k < 3 else -9, p=[-0.4, 0.45, -0.2, 0.35][k], lpf=450 if k < 3 else 900, frame=F(tm)))
+    add(Cue(27.23, "fuse_sizzle1", "@836 the long fuse sputters on the American cannon, loud only in the gap before 'and not a single shot'",
+            lambda: (P.fuse_sizzle(0.23, rng(816)), 0.0), -9, p=-0.4, send=0.05, frame=F(27.23)))
+    add(Cue(27.55, "fuse_sizzle2", "@828-851 ...the sizzle carries on, dark and low, under 'not a single shot was'",
+            lambda: (P.fuse_sizzle(0.82, rng(828)), 0.0), -25, lpf=1800, p=-0.4, send=0.05, frame=F(27.55)))
+    add(Cue(fr(851), "fuse_stomp", "@851 a soldier calmly stamps the fuse out (dark thump, under 'was')",
+            lambda: (P.stomp(rng(851), 0.8), 0.0), -14, lpf=450, p=-0.4, frame=851))
+    add(Cue(28.36, "tumbleweed", "@856 a tumbleweed rolls across no-man's-land (dry rustle, very dark under 'was fired')",
+            lambda: (P.tumbleweed(1.5, rng(856)), 0.0), -25, lpf=1200, p=0.2, frame=F(28.36)))
+    add(Cue(28.62, "bird_tweet", "@856 a bird chirps (tiny, soft, under the tail of 'fired')",
+            lambda: (P.bird_tweet(rng(857)), 0.0), -23, p=0.45, lpf=3500, frame=F(28.62)))
 
-    # ------------------------------------------------ shot 8: the TV crew
-    add(Cue(fr(T.CAMERA), "film_camera", "@845 the 16 mm news camera starts whirring (motor + 24 fps claw), runs through the hold until the BOOM",
-            lambda: (W.film_camera(fr(T.BOOM) - fr(T.CAMERA), rng(845)), 0.0), -25, p=0.35, lpf=2500, frame=T.CAMERA))
-    add(Cue(fr(T.CAMERA) + 0.35, "lens_glint", "the camera lens catches a glint (tiny high shimmer)", lambda: (lp(W.wink_ting(rng(856)), 9000, 1) * 0.3, 0.0),
-            -24, p=0.35, frame=856))
+    # ------------------------------------------------ shot 7: the funeral and the surveyor
+    add(Cue(29.00, "bugle_call", "@896 the funeral bugle's comic call (moved into the gap after 'Luckily,'): three notes and a droop",
+            lambda: (P.bugle([(0.0, 0.08, 67), (0.10, 0.08, 67), (0.20, 0.13, 72)], rng(896), 0.55, "soft"), 0.0), -8, p=-0.1, send=0.2, frame=F(29.0)))
+    add(Cue(29.46, "drum_roll", "@896-923 a muffled ceremonial drum roll under 'the pig was the only casualty' (dark, crescendo)",
+            lambda: (P.drum_roll(1.7, rng(897), 0.25, 0.7), 0.0), -20, lpf=900, p=0.15, send=0.1, frame=F(29.46)))
+    add(Cue(31.41, "drum_tap", "@923 a last soft drum tap after 'casualty.'",
+            lambda: (P.drum_tap(rng(923), 0.7), 0.0), -12, p=0.15, lpf=2500, frame=F(31.40)))
+    add(Cue(31.42, "halo_ting", "the halo-and-wings ghost: a tiny angelic 'ting' (gap after 'casualty.')",
+            lambda: (P.halo_ting(rng(932)), 0.0), -9, p=0.3, send=0.3, frame=F(31.46)))
+    add(Cue(31.45, "wing_flap", "...and a soft wing flap (gap)",
+            lambda: (P.wing_flap(rng(933))[: ns(0.24)], 0.0), -17, p=-0.2, lpf=2500, frame=F(31.55)))
+    add(Cue(32.30, "pencil_tap", "@973 the officers' pencil taps the table (moved +4 f into the gap before 'nobody')",
+            lambda: (W.easel_tap(rng(968))[: ns(0.2)], 0.0), -7, p=-0.2, lpf=2500, frame=F(32.30)))
+    add(Cue(34.30, "question_pop", "@1019 the big question mark pops up over the island: a rising 'huh?' + bubble (moved +10 f into the gap after 'island.')",
+            lambda: (P.question_pop(rng(1029)), 0.0), -5, p=0.0, send=0.2, frame=F(34.30)))
 
-    # ------------------------------------------------ shot 9: the plunger
-    add(Cue(fr(T.PLUNGER), "plunger", "@914 the plunger is pushed down: short rod slide into a solid box clunk (dark)",
-            lambda: W.plunger(rng(914)), -14, p=0.0, lpf=1600, send=0.1, frame=T.PLUNGER))
+    # ------------------------------------------------ shot 8: twelve years
+    add(Cue(34.43, "leaves_a", "@1042 calendar leaves start flying off the wall (a first flurry in the gap before 'So for')",
+            lambda: (P.leaf_flurry(0.15, rng(1042), 3), 0.0), -10, p=0.0, send=0.1, frame=F(34.49)))
+    add(Cue(35.02, "leaves_b", "@1042-1065 more leaves flip off the wall (dark, low, under 'So for 12 years')",
+            lambda: (P.leaf_flurry(0.55, rng(1044), 5), 0.0), -26, lpf=1800, send=0.05, frame=F(34.80)))
+    add(Cue(35.69, "leaves_c", "@1065 the last leaves in the gap after 'years,'",
+            lambda: (P.leaf_flurry(0.26, rng(1066), 5), 0.0), -9, p=0.0, send=0.1, frame=F(35.66)))
+    add(Cue(37.30, "cards_shuffle", "@1118 soldiers shuffle cards (dark and low, under 'shared one')",
+            lambda: (P.card_shuffle(rng(1118), 0.5), 0.0), -22, lpf=2200, p=-0.3, frame=F(37.30)))
+    add(Cue(38.24, "cards_shuffle2", "@1135 one more shuffle in the gap after 'island,'",
+            lambda: (P.card_shuffle(rng(1135), 0.3), 0.0), -12, lpf=4000, p=0.3, frame=F(38.24)))
+    add(Cue(36.45, "friendly_laugh_far", "@1118-1135 a bit of trading and friendly chatter: a far 'hey!' (dark, under 'from both countries')",
+            lambda: (lp(G.hurrah(rng(1090), 150, 1.0), 1600, 2) * 0.5, 0.0), -26, p=0.5, lpf=1500, send=0.2, frame=F(36.45)))
 
-    # ------------------------------------------------ shot 10: the BOOM
-    add(Cue(fr(T.BOOM), "boom_hit", "@960 BOOM transient: a short low-passed sub punch only (under 'whale exploded')",
-            lambda: (W.boom_hit(rng(960)), 0.0), -4, send=0.05, frame=T.BOOM))
-    add(Cue(BOOM_TAIL_T, "boom_tail", "...the big BOOM body after 'exploded' ends (32.75 s): blast 'whoomph', sand + debris roar, rolling rumble decaying dark",
-            lambda: (W.boom_tail(rng(961), 3.4), 0.0), +6, send=0.2, frame=int(round(BOOM_TAIL_T * 30))))
+    # ------------------------------------------------ shot 9: the Kaiser
+    add(Cue(41.16, "monocle_plink", "@1238-1265 the monocle glints: a tiny glassy 'plink' (moved into the micro-gap before 'they asked')",
+            lambda: (P.monocle_plink(rng(1234)), 0.0), -13, p=0.25, send=0.2, frame=F(41.12)))
+    add(Cue(fr(1282), "stamp_thud", "@1282 the Kaiser's big red STAMP: a dark round THUD (sub + desk; nothing above ~420 Hz), under 'settle'",
+            lambda: (P.stamp_thud(rng(1282)), 0.0), -2, lpf=420, send=0.1, frame=1282))
+    add(Cue(43.20, "dust_puff", "@1282 the dust puff off the map (moved into the gap after 'it.')",
+            lambda: (P.dust_poof(rng(1283), 1.0), 0.0), -12, p=0.0, lpf=1500, frame=F(43.14)))
+    add(Cue(43.27, "leaf_flip", "@1303 a calendar leaf flips (gap before '1872')",
+            lambda: (P.leaf_flip(rng(1298), 1.0), 0.0), -11, p=0.1, frame=F(43.27)))
+    add(Cue(45.25, "ship_bell_a", "@1365 a ship's bell rings (gap before 'the British Marines')",
+            lambda: (fades(P.ship_bell(rng(1357), 2, 0.2)[: ns(0.3)], 0.0, 0.12), 0.0), -10, p=-0.3, send=0.2, frame=F(45.25)))
+    add(Cue(45.20, "rowing_out", "@1365-1396 the Marines row away: oars creaking and dipping (dark, under 'the British Marines went home')",
+            lambda: (P.rowing(1.9, rng(1365), 1.0), 0.0), -23, lpf=1100, p=0.0, send=0.1, frame=F(45.2)))
+    add(Cue(45.95, "waves_goodbye", "@1376-1396 shakos wave goodbye (soft cloth swishes, dark, under 'Marines went home')",
+            lambda: (P.flap_cloth(rng(1376), 0.8, 4), 0.0), -25, lpf=1100, p=0.3, frame=F(45.95)))
+    add(Cue(46.90, "ship_bell_b", "@1396 the ships' bells clang farewell (gap after 'home.')",
+            lambda: (fades(P.ship_bell(rng(1407), 2, 0.34, 880.0)[: ns(0.5)], 0.0, 0.2), 0.0), -9, p=0.35, send=0.25, frame=F(46.90)))
+    add(Cue(46.92, "waves_goodbye2", "the Americans wave back from the shore (gap after 'home.')",
+            lambda: (P.flap_cloth(rng(1408), 0.4, 3), 0.0), -15, lpf=3000, p=-0.4, frame=F(46.92)))
 
-    # ------------------------------------------------ shot 11: falling blubber, panic
-    tw = fr(T.WHISTLE_DOWN)
-    for k, (dt, f0, f1, p) in enumerate([(0.0, 1500, 700, -0.3), (0.12, 1350, 620, 0.35), (0.25, 1650, 760, 0.0)]):
-        add(Cue(tw + dt - 0.9, "fall_whistle", f"@1020 blubber chunks whistle down ({k + 1}/3)", (lambda r=rr(), a=f0, b=f1: (W.fall_whistle(r, 0.95, a, b), 0.0)),
-                -19, p=p, lpf=2000, send=0.15, frame=T.WHISTLE_DOWN))
-    tp = fr(T.PANIC)
-    add(Cue(tp, "panic_scatter", "@1034 the crowd scatters in panic: running feet in soft sand in all directions (dark)",
-            lambda: (W.scatter(1.9, rng(1034), 8, 0.9), 0.0), -17, lpf=2000, frame=T.PANIC))
-    for k, dt in enumerate([0.02, 0.52, 0.64]):
-        add(Cue(tp + dt, "umbrella_pop", f"an umbrella pops open ({k + 1}/3; the 2nd and 3rd in the gap after 'everyone.')", (lambda r=rr(): (W.umbrella_pop(r), 0.0)), [-19, -14, -15][k], p=[-0.5, 0.45, 0.1][k],
-                lpf=2500, frame=int(round((tp + dt) * 30))))
-    add(Cue(35.05, "whoa_far", "a couple of far 'whoa!'s from the fleeing crowd (gap after 'everyone.')",
-            lambda: (ssum(pan(lp(G.whoa(rng(1051), 140, 0.4), 2200, 2), -0.6), pan(lp(G.whoa(rng(1052), 210, 0.35), 2200, 2), 0.55) * 0.8), 0.0),
-            -19, send=0.2, frame=1051))
-    add(Cue(35.22, "basket_splat", "the picnic basket gets splatted (gap after 'everyone.')", lambda: (W.basket_crunch(rng(1057)), 0.0),
-            -8, p=0.25, send=0.12, frame=1057))
-
-    # ------------------------------------------------ shot 12: splats around the reporter
-    for k, f in enumerate(T.SPLATS):
-        dark = [700, 500, 800][k]
-        add(Cue(fr(f), "splat", f"@{f} a blubber chunk splats {['beside the reporter', 'behind him', 'on his head'][k]} (dark, under the words)",
-                (lambda r=rr(), d=dark: (W.splat(r, 1.0, d), 0.0)), [-9, -15, -12][k], p=[-0.45, 0.4, 0.0][k], send=0.1, frame=f))
-    add(Cue(37.72, "head_squish", "the chunk on the reporter's head settles: a slow wet squish (gap after 'crowd.')",
-            lambda: (lp(W.splat(rng(1132), 0.5, 1600), 1600, 2), 0.0), -14, p=0.0, frame=1132))
-
-    # ------------------------------------------------ shot 13: the car
-    add(Cue(fr(T.CAR_CRUNCH), "car_crunch", "@1158 the sedan is flattened: deep dark body crunch (lp 700 Hz) - kept low under 'car'",
-            lambda: (W.car_crunch(rng(1158)), 0.0), -11, p=0.1, send=0.12, frame=T.CAR_CRUNCH))
-    add(Cue(fr(T.HUBCAP[0]) - 0.03, "glass_tinkle", "a little glass tinkles down (gap after 'away.')", lambda: (W.glass_tinkle(rng(1215), 0.3), 0.0),
-            -24, p=0.2, send=0.15, frame=T.HUBCAP[0]))
-    add(Cue(fr(T.HUBCAP[0]), "hubcap_roll", "@1216 a hubcap rolls away wobbling and settles (gap after 'away.')", lambda: (W.hubcap_roll(rng(1216), 0.45), 0.0),
-            -19, p=-0.2, send=0.15, frame=T.HUBCAP[0]))
-
-    # ------------------------------------------------ shot 14: still there
-    add(Cue(fr(T.GULLS_FLEE) - 0.1, "gulls_flee", "@1255 the seagulls flee in the background (heavy wingbeats, dark, far)",
-            lambda: (W.wings_flee(1.4, rng(1255), 6), 0.0), -16, lpf=2000, send=0.2, frame=T.GULLS_FLEE))
-    add(Cue(fr(T.BLINK), "blink", "@1300 the sooty Engineer blinks (tiny plip-plip)", lambda: (E.blink(rng(1300)) * 0.5, 0.0), -22, p=0.1, lpf=4000, frame=T.BLINK))
-
-    # ------------------------------------------------ shot 15: buried
-    add(Cue(fr(T.FACEPALM), "face_palm", "@1406 the Engineer face-palms (soft dark slap, under 'avoid')", lambda: (W.face_palm(rng(1406)), 0.0),
-            -12, p=0.05, send=0.1, frame=T.FACEPALM))
-    add(Cue(fr(T.DOZER[0]) - 0.12, "bulldozer", "@1424-1444 a bulldozer pushes sand over the whale (low diesel chug, track clank; dark under 'buried')",
-            lambda: (W.bulldozer(fr(T.DOZER[1]) - fr(T.DOZER[0]) + 0.85, rng(1424)), 0.0), -13, lpf=1200, send=0.08, frame=T.DOZER[0]))
-    for k, tm in enumerate([47.33, 48.42, 48.66]):
-        add(Cue(tm, "shovel", f"a shovel of sand thrown on the mound ({k + 1}/3, in the gaps)", (lambda r=rr(): (W.shovel_scrape(r, 0.3), 0.0)),
-                -14, p=[-0.4, 0.35, -0.2][k], lpf=3500, frame=int(round(tm * 30))))
-    add(Cue(fr(T.DOZER[1]) + 0.25, "flag_pop", "the little sand-castle flag pops up on the mound (tiny fwip)",
-            lambda: (G.whoosh(0.2, rng(1444), 0.05, 900, 3000, 0.7, 0.05, 0.2), 0.0), -18, p=0.2, lpf=4000, frame=1451))
-
-    # ------------------------------------------------ shot 16: the park and the wink
-    add(Cue(fr(T.GULL_LAND), "gull_land", "@1547 a seagull lands on the park sign (wingbeats braking + claw tap, dark)",
-            lambda: (W.gull_land(rng(1547)), 0.0), -20, p=0.3, lpf=1500, frame=T.GULL_LAND))
-    add(Cue(fr(T.WINK), "wink_ting", "@1556 the seagull WINKS: a small, very high 'ting' (E8 over a soft E7: above the speech band, it sits on the final Gmaj9 as the 13th)", lambda: (W.wink_ting(rng(1556)), 0.0),
-            -6, p=0.3, send=0.25, frame=T.WINK))
-    add(Cue(52.35, "gull_happy", "a happy little gull 'kyow' after the wink", lambda: (W.gull(rng(1571), 900, 1, far=0.5), 0.0),
-            -17, p=0.35, send=0.25, frame=1571))
+    # ------------------------------------------------ shot 10: the finale
+    add(Cue(47.33, "flag_snap", "@1424 the American flag snaps (gap before 'Two'; 4 f early)",
+            lambda: (P.flag_snap(rng(1419), 1.1), 0.0), -9, p=-0.45, frame=F(47.33)))
+    add(Cue(47.41, "flag_snap", "@1424 and the Union Jack, right behind (gap, 2 f early)",
+            lambda: (P.flag_snap(rng(1421), 1.1), 0.0), -9, p=0.45, frame=F(47.41)))
+    add(Cue(48.40, "ship_horn_toot", "@1462 a line of warships: a short horn toot in the gap after 'powers,'",
+            lambda: (P.ship_horn(rng(1452), 0.26, 110.0), 0.0), -6, lpf=1000, send=0.15, frame=F(48.40)))
+    add(Cue(48.68, "funnel_chuffs", "@1462 warships steaming past (soft dark chuffs, under 'warships')",
+            lambda: (P.funnel_chuffs(1.4, rng(1462), 3, 2.2), 0.0), -22, lpf=800, frame=F(48.68)))
+    add(Cue(49.25, "marching", "@1499 a line of soldiers marches (first steps in the gap before 'soldiers', then dark and low under the words)",
+            lambda: (P.marching(1.4, rng(1499), 2.1, 18), 0.0), -15, lpf=700, send=0.1, frame=F(49.25)))
+    add(Cue(50.22, "war_swirl", "@1516-1526 the giant war cloud swirls: wind roar, low rumble, far thunder (dark, under 'a whole war')",
+            lambda: (P.war_swirl(1.3, rng(1516)), 0.0), -14, lpf=650, send=0.12, frame=F(50.22)))
+    add(Cue(53.30, "fanfare", "@1560-1588 the ceremonial fanfare for the pig monument, brass (in the gap after 'pig.')",
+            lambda: (P.fanfare([(0.0, 0.18, 74), (0.2, 0.18, 78), (0.4, 0.7, 81)], rng(1595), 0.6), 0.0), -9, p=0.0, send=0.3, frame=F(53.16)))
+    add(Cue(53.45, "applause_soft", "@1560-1588 a soft ripple of applause for the monument (after 'pig.')",
+            lambda: (lp(G.applause(1.6, rng(1596), 16), 2800, 2) * np.hanning(ns(1.6))[None, :] ** 0.5, 0.0), -22, send=0.2, frame=F(53.25)))
+    add(Cue(fr(1610), "wink_ting", "@1610 the real pig winks at the camera: a small, very high 'ting' (E8 over a soft E7)",
+            lambda: (W.wink_ting(rng(1610)), 0.0), -3, p=0.3, send=0.25, frame=1610))
+    add(Cue(53.90, "pig_oink_happy", "a tiny happy oink after the wink",
+            lambda: (P.oink(rng(1617), 1.1, 0.34), 0.0), -10, p=0.1, send=0.2, frame=F(53.90)))
     return C
 
 

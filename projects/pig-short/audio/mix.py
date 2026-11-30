@@ -1,9 +1,9 @@
-# Final mix of "The Exploding Whale": voice (gain only) + original score (ducked under speech, per-section level
+# Final mix of "The Pig War": voice (gain only) + original score (ducked under speech, per-section level
 # automation relative to the voice) + synthesized SFX stem (lightly ducked under speech). Keying = words.json spans,
 # widened by the voice's own measured activity (analysis only: the voice itself is never processed beyond gain).
 # Master gain to -14 LUFS integrated; own 4x-oversampled look-ahead limiter for <= -1 dBTP;
-# exactly 53.000 s = 2,544,000 samples / 48 kHz / stereo / 24-bit.
-# Writes public/whale/mix.wav + voice/mix_final.wav (same file), audio/out/stem_*.wav, audio/cues.md.
+# exactly 55.000 s = 2,640,000 samples / 48 kHz / stereo / 24-bit.
+# Writes public/pig/mix.wav + voice/mix_final.wav (same file), audio/out/stem_*.wav, audio/cues.md.
 # One command:  python3 audio/mix.py      (music cached in audio/out/_cache/; --fresh re-renders everything)
 import os
 import sys
@@ -20,24 +20,25 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "out")
 CACHE = os.path.join(OUT, "_cache")
-N = ns(T.DUR)                    # 2,544,000 samples = 53.000 s
+N = ns(T.DUR)                    # 2,640,000 samples = 55.000 s
 TARGET_LUFS = -14.0
 CEIL_DBTP = -1.3                 # limiter ceiling (spec: true peak <= -1.0 dBTP)
 DUCK_DB = -3.0                   # gentle music dip while the voice speaks (slow attack / release, no pumping)
 SFX_DUCK_DB = -3.0               # SFX dip while the voice speaks
 MUSIC_UNDER = -18.0              # music vs voice, LU, over the spoken parts of each section (after the duck)
-GAP_BLOOM_DB = 6.5               # extra lift in narration gaps >= GAP_MIN s (with the duck release: ~ -11 LU under the voice)
+GAP_BLOOM_DB = 5.5               # extra lift in narration gaps >= GAP_MIN s (with the duck release: ~ -11 LU under the voice)
 GAP_MIN = 0.55
 
 # per-section offsets (dB) on top of MUSIC_UNDER
-SEC_OFFSET = {}
+SEC_OFFSET = {"bang": -6.0}
 # rides on the music only (start, end, dB)
-RIDES = [(21.42, 22.24, -24.0),   # a breath of silence for the very soft 'The plan?' (any bed there made whisper hear 'A plan')
-         (40.86, 41.24, -24.0)]  # the weak 'And' (41.12-41.2): the returning groove fades up under 'most' instead (whisper dropped 'And' at -6 dB)
-# rides on the SFX only (start, end, dB): the BOOM tail steps back for 'Unluckily,' (33.06-33.55) after peaking in the gap
-SFX_RIDES = [(21.60, 21.80, -6.0),    # the beds' crossfade into shot 7 stays out of the very soft 'The' of 'The plan?'
-             (33.02, 33.60, -6.0),
-             (40.80, 41.24, -15.0)]   # the soft 'And' after the hubcap: the shot-14 surf comes up under 'most' 
+RIDES = [(16.05, 16.40, -9.0),    # the quiet 'The' after the BANG: the returning groove stays out of its way
+         (6.85, 7.50, -5.0),      # 'San Juan' (already shaky in the TTS)
+         (9.30, 10.30, -4.0), (11.45, 11.90, -3.0), (23.25, 23.80, -3.0), (26.90, 27.20, -6.0), (29.80, 29.95, -6.0),
+         (30.05, 30.35, -3.0), (34.66, 34.98, -6.0), (35.20, 35.62, -5.0), (36.85, 37.30, -3.0), (46.20, 46.55, -3.0),
+         (47.45, 47.62, -3.0), (52.70, 52.95, -6.0), (53.0, 53.2, -6.0)]
+# rides on the SFX only (start, end, dB)
+SFX_RIDES = []
 SFX_RIDE_RAMP = 0.06
 
 
@@ -151,8 +152,6 @@ def section_curve(m_d, v, mask):
         else:
             Lm, Lv = integrated(m_d[:, seg]), integrated(v[:, seg]) if np.any(v[:, seg]) else -99
         g = (Lv + MUSIC_UNDER + SEC_OFFSET.get(name, 0.0) - Lm) if (np.isfinite(Lm) and Lv > -90) else prev
-        if name == "hold":                      # music stops for the tense hold and the BOOM: keep the previous level
-            g = prev
         gains[name] = float(np.clip(g, -30, 30))
         prev = gains[name]
     t = np.arange(N) / SR
@@ -161,7 +160,7 @@ def section_curve(m_d, v, mask):
         curve[t >= a] = gains[name]
     sm = ndimage.uniform_filter1d(curve, ns(0.12), mode="nearest")      # 120 ms crossfade between section levels
     hard = np.zeros(N, bool)
-    for tb in (T.fr(T.FLASH), T.fr(T.HOLD[0])):                             # silent / hit boundaries switch instantly
+    for tb in (T.fr(T.FLASH),):                                # silent / hit boundaries switch instantly
         hard[ns(tb - 0.1): ns(tb + 0.1)] = True
     curve = np.where(hard, curve, sm)
     for a, b, db in RIDES:
@@ -294,8 +293,9 @@ def word_margins(gv, gm, gs):
     return rows
 
 
-KEY_WORDS = ["dynamite", "whale", "move", "smell", "Highway", "boulder", "plan", "seagulls", "filming", "plunger", "exploded",
-             "everyone", "blubber", "crowd", "car", "beach", "avoid", "buried", "park"]
+KEY_WORDS = ["States", "Britain", "nearly", "war", "pig", "Island", "claimed", "Cutlar", "potato", "shot", "Company", "soldiers",
+             "warships", "Marines", "single", "Luckily", "casualty", "Unluckily", "nobody", "decided", "owned", "years", "emperor",
+             "settle", "1872", "whole", "fired", "island"]
 
 
 # ================================================================ main
@@ -353,7 +353,7 @@ def main():
     # stems carry the master gain AND the limiter's gain curve (+ the end fade), so voice + music + sfx = mix exactly
     endf = fades(np.ones((1, N)), 0.002, 0.03)[0]
     gv, gm, gs = (x_ * dbg(G) * (g3 * endf)[None, :] for x_ in (v, m, s_st))
-    mix_path = os.path.join(ROOT, "public", "whale", "mix.wav")
+    mix_path = os.path.join(ROOT, "public", "pig", "mix.wav")
     os.makedirs(os.path.dirname(mix_path), exist_ok=True)
     write_wav(mix_path, y)
     shutil.copyfile(mix_path, os.path.join(ROOT, "voice", "mix_final.wav"))
@@ -381,7 +381,7 @@ def main():
     lg |= tc_ >= spans[-1][1] + 0.2
     gap_under = float(lufs(gv) - np.median(Mm_[lg]))
     sp_ = np.array([r[7] for r in rows if np.isfinite(r[7])])
-    music_cuts = [T.fr(T.FLASH), 4.70, T.fr(T.HOLD[0]) - 0.04, T.fr(T.OOPS), 35.45, 40.45, 40.95, 22.27, T.fr(T.WINK)]
+    music_cuts = [T.fr(T.FLASH), 15.26, 15.88, 27.38, 42.66, 43.30, 50.50, 51.60, T.fr(1610)]
     n_chk, bad = click_check(y, gs, gm, [(e[0], e[1], e[2], e[3] * dbg(G)) for e in events], music_cuts)
     clip = int((np.abs(y) >= 0.9999).sum())
     mrows = word_margins(gv, gm, gs)
@@ -410,20 +410,21 @@ def write_cues(C, b, st_, rows, eb, spans, v):
     vI = st_["voice_I"]
     L = []
     w = L.append
-    w("# The Exploding Whale - soundtrack cue sheet")
+    w("# The Pig War - soundtrack cue sheet")
     w("")
     w("All sound is original and synthesized in numpy/scipy: instruments in `instruments.py` (guitar pluck, Rhodes, upright bass, "
-      "brushes, shaker, soft kick, vibes, celesta, pizzicato, whistle from the shared kit + a ukulele added in `music.py`), SFX in "
-      "`sfx_whale.py` (surf, gulls, dynamite, rope, truck, crates, camera, plunger, BOOM, splats, car crunch, bulldozer, park...) "
-      "with helpers from `sfx_gen.py` / `sfx_emu.py` / `sfx_bat.py`; placed by `music.py` / `sfx.py` from `timeline.py` "
-      "(frames from SHOTS.md), mixed by `mix.py`.")
+      "brushes, shaker, soft kick, vibes, celesta, pizzicato, fife, snare, timpani, brass from the shared kit; a muted trumpet and ukulele in `music.py`), "
+      "SFX in `sfx_pig.py` (pig oink / squeal / snuffle / chewing / hooves, flags, cannon wheels, the friendly musket pop + smoke puff, kettle "
+      "steam whistle, stomps, rowboat, funnel chuffs, ship horn + bell, fuse, tumbleweed, bugle, drum roll, halo ting, calendar leaves, "
+      "card shuffle, monocle plink, stamp thud, war swirl, fanfare) with helpers from `sfx_gen.py` / `sfx_emu.py` / `sfx_bat.py` / `sfx_whale.py`; "
+      "placed by `music.py` / `sfx.py` from `timeline.py` (frames from SHOTS.md), mixed by `mix.py`.")
     w("Voice = `voice/voice.wav`, gain only (no EQ, no compression, no pitch, no time change). Rebuild everything + verify: "
-      "`bash audio/build.sh` (about 1.5 min; mix only: `python3 audio/mix.py --fresh`).")
+      "`bash audio/build.sh` (mix only: `python3 audio/mix.py --fresh`).")
     w("")
     w("## Files")
     w("| file | content |")
     w("|---|---|")
-    w(f"| `public/whale/mix.wav` = `voice/mix_final.wav` | final mix, 48 kHz, stereo, 24-bit, {st_['samples']:,} samples = {st_['samples'] / SR:.3f} s |")
+    w(f"| `public/pig/mix.wav` = `voice/mix_final.wav` | final mix, 48 kHz, stereo, 24-bit, {st_['samples']:,} samples = {st_['samples'] / SR:.3f} s |")
     w("| `audio/out/stem_voice.wav` / `stem_music.wav` / `stem_sfx.wav` | stems at mix gain, after the master limiter's gain curve: voice + music + sfx = mix.wav |")
     w("| `audio/check.py` | verification: whisper transcription of voice.wav vs the mix (faster-whisper small.en), sample count |")
     w("")
@@ -466,17 +467,17 @@ def write_cues(C, b, st_, rows, eb, spans, v):
     w("")
     w("Applied section gains (dB): " + ", ".join(f"{k} {v_:+.1f}" for k, v_ in st_["sec_gains"].items()) + "." +
       ((" Music rides: " + ", ".join(f"{a:.2f}-{b_:.2f} s {db:+.1f} dB" for a, b_, db in RIDES)) if RIDES else "") +
-      ((" SFX rides: " + ", ".join(f"{a:.2f}-{b_:.2f} s {db:+.1f} dB" for a, b_, db in SFX_RIDES) + " (60 ms ramps): the BOOM tail steps back for 'Unluckily,', and the beds dip for the soft 'And'.") if SFX_RIDES else ""))
+      ((" SFX rides: " + ", ".join(f"{a:.2f}-{b_:.2f} s {db:+.1f} dB" for a, b_, db in SFX_RIDES) + " (60 ms ramps).") if SFX_RIDES else ""))
     w("")
     w("Narration gaps (measured on voice.wav), where the louder hits and the music blooms go: " +
       ", ".join(f"{spans[i][1]:.2f}-{spans[i + 1][0]:.2f}" for i in range(len(spans) - 1)) + ".")
     w("")
-    w(f"## Music map (chill seaside score: laid-back acoustic bed, {music.BPM:.0f} bpm, swung eighths, G major)")
-    w("Fingerpicked nylon guitar, warm Rhodes, round upright bass, brushes + shaker + soft kick (no snare, no crashes, no rolls), "
-      "vibes sparkles; seaside colour: a light ukulele chopping the & of 2 and 4, and a soft whistled WHALE motif "
-      "(D5 E5 A5 . G5 E5 D5, swung; only ever inside narration gaps). Loops: day Gmaj7 Em9 Cmaj9 D9sus, dunes Cmaj9 Bm7 Em9 D9sus, "
-      "soft Am7 Fmaj7 Cadd9; held D7 before the hold; resolve on Gmaj9 at the wink. All composed here (no existing melodies). "
-      "The emu short's brass march stays in `music_march.py` for reference (not used).")
+    w(f"## Music map (chill acoustic bed with a light military-farce wink, {music.BPM:.0f} bpm, swung eighths, D major)")
+    w("Fingerpicked nylon guitar, warm Rhodes, round upright bass, brushes + shaker + soft kick, vibes sparkles, with a farce wink: "
+      "a very soft muted snare 'tattoo', a muted-trumpet call and a little fife. Themes: a tongue-in-cheek HEROIC theme (A D F#-- E D E F#) "
+      "for the standoff that loses its nerve at the foot stamp, a slow gently comic B-minor FUNERAL tread that turns major on the "
+      "ghost's thumbs-up, and the heroic theme made sincere over a Dmaj9 resolve with a celesta 'ting' on the wink. All composed here "
+      "(no existing melodies; no anthems, no famous marches).")
     w("")
     w("| time s | frame | music |")
     w("|---|---|---|")
@@ -486,9 +487,8 @@ def write_cues(C, b, st_, rows, eb, spans, v):
     w("## SFX events")
     w("naive = the event's level vs the voice stem (max momentary, LU); applied = naive - 8 dB + offsets; beds are integrated loudness. "
       "'mix LUFS' = the event's max momentary at mix gain, before the -3 dB speech duck (compare: voice max momentary "
-      f"{st_['voice_Mmax']:.1f} LUFS, integrated {vI:.1f} LUFS). Frames not pinned in SHOTS.md, chosen here (mostly inside measured gaps): "
-      f"tumble {T.TUMBLE}, gull thud {T.FAINT_THUD}, truck doors {T.TRUCK_DOORS}, crates {T.CRATE_TIMES}, oops {T.OOPS}, hubcap {T.HUBCAP}, "
-      f"far gull calls {T.GULL_CALLS}, plus the shovels, whoas and squishes listed below.")
+      f"{st_['voice_Mmax']:.1f} LUFS, integrated {vI:.1f} LUFS). Events SHOTS.md pins to a frame are placed on it unless the description "
+      f"says 'moved'; events SHOTS.md does not pin (ghost ting, taps, extra flag snaps, bells) are chosen inside measured narration gaps.")
     w("")
     w("## Speech-band masking check (key words)")
     w("For every word of words.json (window = word start .. end + 0.10 s): voice level minus SFX / music / bed (music + sfx) "
@@ -513,6 +513,16 @@ def write_cues(C, b, st_, rows, eb, spans, v):
         meas = c.measured if c.measured is not None else c.applied
         fr_ = f"{c.frame}" if c.frame is not None else f"{c.t * T.FPS:.0f}"
         w(f"| {i + 1} | {c.t:.3f} | {fr_} | {c.name}{kind} | {c.desc} | {c.naive:+.0f} | {c.applied:+.1f} | {vI + meas:.1f} | {c.p:+.2f} |")
+    w("")
+    w("## Events moved off their frame")
+    w("Everything not listed here sits on its SHOTS.md frame (within 1-2 f), dark and low where it falls on a spoken word. "
+      "Moved (picture frame -> placed time; negative = early):")
+    w("")
+    w("| event | picture frames | placed | shift (f) | why |")
+    w("|---|---|---|---|---|")
+    import sfx as _sfx
+    for ev, pf, pl, sh, why in _sfx.MOVED:
+        w(f"| {ev} | {pf} | {pl} | {sh:+d} | {why} |")
     w("")
     w("## Verification")
     w("See the end of this file (appended by `check.py`).")

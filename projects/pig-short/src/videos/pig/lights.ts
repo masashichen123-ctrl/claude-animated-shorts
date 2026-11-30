@@ -3,9 +3,9 @@
 // 180 = behind camera), el = elevation. lit/shade/lift are LINEAR RGB multipliers for shade.ts (may exceed 1).
 // Look values from the missile / bridge / emu / bat look passes (look_reports/lighting.md, grade.md, depth.md): warm lit
 // side, low-chroma cool shade, albedo floor, sun cookie, corner AO, exponential key-tinted haze, painted sky with sun glow.
-// The whale short: the Oregon coast kept BRIGHT (lead's rule: deep blue sky top #3e7fd2 -> pale horizon, white clouds)
-//   1-15 "day": bright coast day, warm key from behind the lens' shoulder, grey-green Pacific
-//   16   "sunny": the present-day park, warmer and a touch more saturated
+// The marathon short (lead's rule: real colour separation, deep blue sky top -> pale horizon, white clouds):
+//   1-14 "day": St. Louis, 30 Aug 1904, a HOT 90-degree day: warm key from behind the lens' shoulder, warm dusty haze
+//   15   "spring": Boston 1905, a fresh spring day, a touch cooler and greener
 import type { Light } from "./story";
 import { SHOTS } from "./story";
 type C3 = [number, number, number];
@@ -28,8 +28,8 @@ export type LightPreset = {
   ao: number; aoR: number; // corner AO depth (fraction) and reach (m) near floor / ceiling lines
   prac: number;      // multiplier on point / spot "practical" lights inside the two-tone shader
   pracCol: string;   // colour of the practical lamps world.ts adds for this mood
-  bloomI: number; bloomR: number; // bloom intensity / radius (Whale.tsx reads them per shot)
-  bloomT?: number;   // bloom MAX-channel threshold for this mood (Whale.tsx default 1.45)
+  bloomI: number; bloomR: number; // bloom intensity / radius (Marathon.tsx reads them per shot)
+  bloomT?: number;   // bloom MAX-channel threshold for this mood (Marathon.tsx default 1.45)
   softM: number;     // shadow penumbra in world metres (world.ts sizes the PCF-soft shadow map from it)
   haze: Haze;        // exponential, height-pooled, saturation-keeping haze (replaces the linear fog in shade.ts)
   glowCol: string; glowK: number; // sky glow toward the sun (painted sky, world.ts)
@@ -43,78 +43,92 @@ const H = (col: string, start: number, len: number, h: number, max: number, sat 
 export const LIGHTS: Record<LightName, LightPreset> = {
   day: {
     // warm key (lit neutrals hue 60-85 deg), low-chroma blue-violet shade, from behind the camera's right shoulder
-    az: 122, el: 46,
-    lit: [1.42, 1.26, 1.0], shade: [0.3, 0.29, 0.37], lift: [0.04, 0.045, 0.075], lambert: 0.35, sideK: 0.84, term: 0.2,
+    az: 122, el: 50,
+    lit: [1.46, 1.27, 0.96], shade: [0.3, 0.29, 0.37], lift: [0.04, 0.045, 0.075], lambert: 0.35, sideK: 0.84, term: 0.2,
     charTint: [1.0, 0.95, 0.88], charShade: 0.86, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.92, 0.90, 0.96],
     blob: [0.62, 0.58, 0.6], actorShadow: false,
     top: "#3e7fd2", hor: "#dfe8ee", skyCurve: [0.0, 0.5, 0.6], fog: "#d9e4ec", fogNear: 25, fogFar: 300, sunDisc: "#000000",
     sunCol: "#fff3e0", sunI: 2.8, sky: "#dcecff", ground: "#c9a070", hemiI: 0.4,
     bias: -0.00025, normalBias: 0.015,
-    albFloor: [0.03, 0.03, 0.042], gobo: 0.45, goboScale: 6, rim: [0, 0, 0], ao: 0.1, aoR: 0.7, prac: 1, pracCol: "#ffb048",
+    albFloor: [0.03, 0.03, 0.042], gobo: 0.3, goboScale: 6, rim: [0, 0, 0], ao: 0.1, aoR: 0.7, prac: 1, pracCol: "#ffb048",
     bloomI: 0.7, bloomR: 0.65, softM: 0.16,
-    haze: H("#dfe6ec", 40, 230, 60, 0.65), glowCol: "#fff6e0", glowK: 0.22,
+    haze: H("#e4e4dc", 60, 260, 60, 0.55), glowCol: "#fff2d0", glowK: 0.26,
   },
-  sunny: {
-    // warm key (lit neutrals hue 60-85 deg), low-chroma blue-violet shade, from behind the camera's right shoulder
-    az: 120, el: 50,
-    lit: [1.5, 1.3, 1.0], shade: [0.3, 0.29, 0.37], lift: [0.04, 0.045, 0.075], lambert: 0.35, sideK: 0.84, term: 0.2,
-    charTint: [1.0, 0.95, 0.88], charShade: 0.86, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.92, 0.90, 0.96],
-    blob: [0.62, 0.58, 0.6], actorShadow: false,
-    top: "#3e7fd2", hor: "#dfe8ee", skyCurve: [0.0, 0.5, 0.6], fog: "#d9e4ec", fogNear: 25, fogFar: 300, sunDisc: "#000000",
-    sunCol: "#fff3e0", sunI: 2.8, sky: "#dcecff", ground: "#c9a070", hemiI: 0.4,
-    bias: -0.00025, normalBias: 0.015,
-    albFloor: [0.03, 0.03, 0.042], gobo: 0.45, goboScale: 6, rim: [0, 0, 0], ao: 0.1, aoR: 0.7, prac: 1, pracCol: "#ffb048",
-    bloomI: 0.7, bloomR: 0.65, softM: 0.16,
-    haze: H("#dfe6ec", 40, 230, 60, 0.65), glowCol: "#fff6e0", glowK: 0.22,
+  interior: {
+    // warm hall / office: a sunny window key from screen right, lamps, warm walls, cool-grey shade (not brown)
+    az: 118, el: 38,
+    lit: [1.5, 1.26, 0.92], shade: [0.42, 0.39, 0.46], lift: [0.06, 0.06, 0.09], lambert: 0.4, sideK: 0.86, term: 0.25,
+    charTint: [1.0, 0.92, 0.82], charShade: 0.88, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.88, 0.88, 0.98],
+    blob: [0.6, 0.58, 0.64], actorShadow: true,
+    top: "#3a2a24", hor: "#3a2a24", skyCurve: [0, 0.5, 0.6], fog: "#4a3a34", fogNear: 40, fogFar: 300, sunDisc: "#000000",
+    sunCol: "#ffe2b8", sunI: 2.6, sky: "#f0d8b8", ground: "#6a4a3a", hemiI: 0.5,
+    bias: -0.0004, normalBias: 0.012,
+    albFloor: [0.035, 0.03, 0.035], gobo: 0, goboScale: 4, rim: [0, 0, 0], ao: 0.22, aoR: 0.8, prac: 1.6, pracCol: "#ffc878",
+    bloomI: 0.75, bloomR: 0.65, softM: 0.06,
+    haze: H("#5a4438", 30, 200, 40, 0), glowCol: "#ffe0b0", glowK: 0, bg: "#2e221e",
+  },
+  golden: {
+    // golden dusk: low amber key from behind the train, peach haze, BLUE shade (no rose), warm rim on the cards
+    az: 30, el: 9,
+    lit: [1.7, 1.2, 0.68], shade: [0.2, 0.25, 0.42], lift: [0.03, 0.06, 0.12], lambert: 0.35, sideK: 0.82, term: 0.08,
+    charTint: [1.0, 0.84, 0.66], charShade: 0.86, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.8, 0.84, 1.0],
+    blob: [0.7, 0.74, 0.92], actorShadow: true,
+    top: "#3d5ca0", hor: "#ffc46e", skyCurve: [0.05, 0.6, 1.0], fog: "#f2b882", fogNear: 40, fogFar: 380, sunDisc: "#ffd49a",
+    sunCol: "#ffab5e", sunI: 5.5, sky: "#a8b4d0", ground: "#7a6050", hemiI: 0.5,
+    bias: -0.0006, normalBias: 0.03,
+    albFloor: [0.03, 0.03, 0.05], gobo: 0, goboScale: 9, rim: [1.0, 0.62, 0.32], ao: 0.12, aoR: 0.8, prac: 1.8, pracCol: "#ffa040",
+    bloomI: 0.85, bloomR: 0.7, softM: 0.26,
+    haze: H("#f0b886", 40, 220, 40, 0.45), glowCol: "#ffd890", glowK: 0.45, bg: "#3a2630",
   },
 };
 
 /** which preset each shot uses (story.ts SHOTS[].light is the source; this table may refine it) */
 export const SHOT_LIGHT: Record<number, LightName> = {};
-/** per-shot sun (camera-relative az / el, degrees): a warm key from behind the lens' shoulder; the wides side-lit */
-export const SHOT_SUN: Record<number, { az: number; el: number }> = {
-  1: { az: 128, el: 40 }, 2: { az: 125, el: 44 }, 3: { az: 105, el: 34 }, 4: { az: 125, el: 44 }, 5: { az: 120, el: 46 },
-  6: { az: 125, el: 45 }, 7: { az: 125, el: 45 }, 8: { az: 130, el: 42 }, 9: { az: 120, el: 50 }, 10: { az: 115, el: 40 },
-  11: { az: 130, el: 42 }, 12: { az: 128, el: 44 }, 13: { az: 120, el: 44 }, 14: { az: 120, el: 42 }, 15: { az: 125, el: 45 }, 16: { az: 122, el: 50 },
-};
-/** a second, later sun for a shot: from frame [0] on (a reverse-angle key) the sun is re-frozen camera-relative */
-export const SHOT_SUN_FROM: Record<number, [number, { az: number; el: number }]> = { 6: [580, { az: 125, el: 45 }], 7: [744, { az: 120, el: 46 }], 15: [1424, { az: 118, el: 44 }] };
-/** absolute world direction TOWARD the sun for a shot (overrides SHOT_SUN) */
+/** per-segment sun (camera-relative az / el, degrees): story.ts SHOTS[].sun */
+export const SHOT_SUN: Record<number, { az: number; el: number }> = Object.fromEntries(SHOTS.map((s) => [s.id, s.sun ?? { az: 125, el: 45 }]));
+export const SHOT_SUN_FROM: Record<number, [number, { az: number; el: number }]> = {};
 export const SHOT_SUN_DIR: Record<number, [number, number, number]> = {};
-/** per-shot sky stops overriding LOOK[light].sky */
-export const SHOT_SKY: Record<number, { c: string[]; e: number[] }> = {};
+/** per-segment sky stops overriding LOOK[light].sky: the winter sky (segment 27) is a paler, cooler blue */
+export const SHOT_SKY: Record<number, { c: string[]; e: number[] }> = {
+  27: { c: ["#e6eef4", "#cfdeee", "#9cbde6", "#6c9ee0", "#4a84d4"], e: [0, 3, 9, 18, 40] },
+  26: { c: ["#fbe4b8", "#d6e2ee", "#8cb4e2", "#528edc", "#3474d2"], e: [0, 3, 9, 18, 40] },
+};
+export const SHOT_HAZE: Record<number, Haze> = {};
 /** the shot world.ts posed last (read by grade.ts gradeFor, which is called right after world.update for the same layer) */
 export const CUR = { id: 0 };
 export const lightOf = (id: number): LightName => SHOT_LIGHT[id] ?? SHOTS[id - 1].light;
 
-/** world-only look per light (sky stops by elevation in degrees, sea colours, cloud palette). All colours are
+/** world-only look per light (sky stops by elevation in degrees, cloud palette). All colours are
  *  ON-SCREEN targets under the current PBR-Neutral tone map; world.ts pre-inverts the tone map (shade.ts untone). */
-export type Sea = { near: string; mid: string; far: string; crest: string; trough: string; glint: string; shade: C3 };
 export type WorldLook = {
   sky: { c: string[]; e: number[] };                         // 5 stops: c[i] at elevation e[i] (deg), smoothstep between
   bounce: C3;                                                 // shade.ts uBounce: albedo x bounce on shaded faces turned to the lens
   sat: number;                                                // shade.ts uSat: world albedo saturation (1 = as painted)
   cloud: { lit: string; mid: string; shade: string };
   skyTex: number;                                             // painted sky noise amplitude (depth.md 3.3)
-  water: Sea;                                                 // the Pacific: grey-green, kept clean (world.ts water shader)
+  water: Sea;                                                 // the strait: rich blue, kept clean (world.ts water shader)
 };
-/** grey-green Pacific with teal depth (not slate), white surf marks */
-const SEA_DAY: Sea = { near: "#2f7476", mid: "#4a8f8a", far: "#8ab8b4", crest: "#e6f2ea", trough: "#22585e", glint: "#ffffff", shade: [0.55, 0.6, 0.72] };
+export type Sea = { near: string; mid: string; far: string; crest: string; trough: string; glint: string; shade: C3 };
+const SEA_DAY: Sea = { near: "#1b66b8", mid: "#2f86d0", far: "#8cc2ea", crest: "#e9f4fb", trough: "#134f96", glint: "#ffffff", shade: [0.55, 0.62, 0.78] };
+const SEA_GOLD: Sea = { near: "#2a5aa0", mid: "#4a78b4", far: "#f0b27e", crest: "#ffe2b8", trough: "#1c3e7c", glint: "#ffe6b0", shade: [0.5, 0.58, 0.8] };
 export const LOOK: Record<LightName, WorldLook> = {
   day: {
-    sky: { c: ["#e4eef2", "#c2d9ee", "#86b3e4", "#5a95dc", "#3e7fd2"], e: [0, 3, 9, 18, 40] }, // pale horizon -> deep blue top
-    cloud: { lit: "#fbf8f1", mid: "#e1e7f3", shade: "#b9c6ee" },
-    bounce: [0.03, 0.018, 0],
-    sat: 1.0,
+    // warm cream horizon -> deep blue top
+    sky: { c: ["#f2ead8", "#cfe0ee", "#86b3e4", "#4f8cdc", "#2f6fd0"], e: [0, 3, 9, 18, 40] },
+    cloud: { lit: "#fffcf4", mid: "#e6e9f3", shade: "#bcc6ea" },
+    bounce: [0.04, 0.022, 0],
+    sat: 1.06,
     skyTex: 0.05,
     water: SEA_DAY,
   },
-  sunny: {
-    sky: { c: ["#eef2ec", "#c6dcef", "#82b0e6", "#5592de", "#3a7bd4"], e: [0, 3, 9, 18, 40] },
-    cloud: { lit: "#fffaf0", mid: "#e6eaf4", shade: "#bcc8ee" },
-    bounce: [0.04, 0.025, 0],
-    sat: 1.05,
-    skyTex: 0.05,
-    water: { ...SEA_DAY, near: "#2b7a80", mid: "#46969a", far: "#92c4c4" },
+  interior: { sky: { c: ["#3a2a24", "#3a2a24", "#3a2a24", "#3a2a24", "#3a2a24"], e: [0, 3, 9, 18, 40] }, cloud: { lit: "#ffffff", mid: "#ffffff", shade: "#ffffff" }, bounce: [0.04, 0.025, 0.01], sat: 1.06, skyTex: 0, water: SEA_DAY },
+  golden: {
+    // amber horizon, peach band, then straight into clean blue (no rose / lilac stop)
+    sky: { c: ["#ffc27c", "#f4a878", "#a88ab8", "#4a5aa0", "#1f2f78"], e: [0, 5, 14, 28, 55] },
+    cloud: { lit: "#ffd49a", mid: "#e8a874", shade: "#6f7eae" },
+    bounce: [0.05, 0.025, 0.0],
+    sat: 1.06,
+    skyTex: 0.07,
+    water: SEA_GOLD,
   },
 };

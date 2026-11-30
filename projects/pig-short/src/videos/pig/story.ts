@@ -1,16 +1,15 @@
-// Timeline of "The Exploding Whale" (Florence, Oregon, 1970): 16 shots locked to the voice (voice/words.json, SHOTS.md),
-// the event frames the sound is timed to, the set anchors shared by sets / cast / cameras, the props that move or grow
-// (dynamite, crates, the highway truck, the plunger, the bulldozer, the sand mound, the falling blubber), the camera
-// grammar of the template (continuous slow push-ins; symmetric smootherstep glides 18-40 f; big reframes are cuts;
-// impacts are 7-frame flip kicks; no hand-held float) and the per-shot depth of field.
+// Timeline of "The Pig War" (San Juan Island, 1859): 10 story shots = 40 camera SEGMENTS (a cut inside a story shot is a new segment),
+// locked to the voice (voice/words.json, SHOTS.md). Also the event frames the sound is timed to, the set anchors shared by sets / cast
+// / cameras, the terrain height functions, the prop timelines (ships, rowboat, cannons, fuse, stamp, flags), the camera grammar of the
+// template (continuous slow push-ins; symmetric smootherstep glides; every reframe is a cut; impacts are 7-frame flip kicks) and the
+// per-segment depth of field.
 //
 // CONTRACTS (other owners import these; change them only together with the readers):
-//   SetName, Light, ShotDef, SHOTS, XFADE, FLASH_AT, layersAt          -> Whale.tsx, world.ts, cast.ts, build.ts
-//   SPOT (set anchors in each set's own local frame; every set sits at the world origin, only one is visible)
-//   beachY / lotY / parkY (ground heights), EV (event frames), prop timelines (sticksK, cratesN, truckAt, ...)
-//   camAt, keyEnd, kickAt, dofAt, focusAt, FOREGROUND                  -> world.ts, Whale.tsx, build.ts
+//   SetName, Light, ShotDef, SHOTS, XFADE, FLASH_AT, layersAt, setOf       -> Pig.tsx, world.ts, stage.ts, sets
+//   SPOT, EV, terrain fns, prop timelines                                   -> sets + stage
+//   camAt, keyEnd, kickAt, dofAt, focusAt, FOREGROUND                       -> world.ts, Pig.tsx, sets
 export const FPS = 30;
-export const TOTAL = 1590;
+export const TOTAL = 1650;
 export type V3 = [number, number, number];
 
 export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
@@ -23,37 +22,66 @@ export const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
 export const lerp3 = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 
 // ---------------- shots ----------------
-/** one THREE.Group per set in build.ts (buildSets); only the active shot's set is visible */
-export type SetName = "beach" | "lot" | "park";
-/** light presets (lights.ts LIGHTS / LOOK, grade.ts GRADES): bright Oregon-coast day (blue sky, white clouds) for the
- *  1970 story, a warmer full-sun "sunny" for the present-day park */
-export type Light = "day" | "sunny";
-export type ShotDef = { id: number; a: number; b: number; set: SetName; light: Light };
-// frame ranges from SHOTS.md (b = exclusive end)
+/** one THREE.Group per set (sets.ts buildSets); only the active segment's set is visible.
+ *  bay: the San Juan bay (beach, the American headland camp, warships, the sea, the snowy mountains); map: the relief map on a table;
+ *  farm: Cutlar's potato garden + the Hudson's Bay trading post; valley: the standoff trenches / funeral / surveyor's table;
+ *  island: the hilltop with two flagpoles, the seasons vignette, the two camps with the garden between them, the monument;
+ *  study: the Kaiser's study */
+export type SetName = "bay" | "map" | "farm" | "valley" | "island" | "study";
+export type Light = "day" | "interior" | "golden";
+export type ShotDef = { id: number; a: number; b: number; set: SetName; light: Light; shot: number; sun?: { az: number; el: number } };
+const D = { az: 126, el: 46 }, Dm = { az: 112, el: 34 }, G = { az: 140, el: 15 }, I = { az: 118, el: 40 };
+/** each segment is one camera setup: id, frames [a, b), set, light, the story shot (1..10) it belongs to */
 export const SHOTS: ShotDef[] = [
-  { id: 1, a: 0, b: 136, set: "beach", light: "day" },      // HOOK: the whale, the Engineer, the plunger, dynamite
-  { id: 2, a: 136, b: 198, set: "beach", light: "day" },    // after: the whale still there, the sooty Engineer
-  { id: 3, a: 198, b: 334, set: "beach", light: "day" },    // establishing: the coast, crane down to the whale
-  { id: 4, a: 334, b: 422, set: "beach", light: "day" },    // the rope snaps; the smell
-  { id: 5, a: 422, b: 496, set: "beach", light: "day" },    // the highway truck in the car park
-  { id: 6, a: 496, b: 648, set: "beach", light: "day" },    // the boulder idea; stacking the dynamite
-  { id: 7, a: 648, b: 768, set: "beach", light: "day" },    // the easel plan; the seagulls in bibs
-  { id: 8, a: 768, b: 890, set: "beach", light: "day" },    // the crowd on the dunes; the TV crew
-  { id: 9, a: 890, b: 938, set: "beach", light: "day" },    // the plunger
-  { id: 10, a: 938, b: 988, set: "beach", light: "day" },   // BOOM
-  { id: 11, a: 988, b: 1062, set: "beach", light: "day" },  // it comes down on everyone
-  { id: 12, a: 1062, b: 1140, set: "beach", light: "day" }, // the deadpan reporter
-  { id: 13, a: 1140, b: 1228, set: "lot", light: "day" },   // the car a quarter mile away
-  { id: 14, a: 1228, b: 1322, set: "beach", light: "day" }, // most of the whale is still there
-  { id: 15, a: 1322, b: 1458, set: "beach", light: "day" }, // they buried it
-  { id: 16, a: 1458, b: TOTAL, set: "park", light: "sunny" }, // today: the park, the wink
+  { id: 1, a: 0, b: 147, set: "bay", light: "day", shot: 1, sun: D },
+  { id: 2, a: 147, b: 194, set: "bay", light: "day", shot: 2, sun: { az: 130, el: 42 } },
+  { id: 3, a: 194, b: 242, set: "map", light: "day", shot: 2, sun: { az: 120, el: 48 } },
+  { id: 4, a: 242, b: 276, set: "island", light: "day", shot: 2, sun: { az: 110, el: 40 } },
+  { id: 5, a: 276, b: 310, set: "island", light: "day", shot: 2, sun: { az: 120, el: 40 } },
+  { id: 6, a: 310, b: 356, set: "farm", light: "day", shot: 3, sun: Dm },
+  { id: 7, a: 356, b: 382, set: "farm", light: "day", shot: 3, sun: Dm },
+  { id: 8, a: 382, b: 451, set: "farm", light: "day", shot: 3, sun: Dm },
+  { id: 9, a: 451, b: 475, set: "farm", light: "day", shot: 3, sun: Dm },
+  { id: 10, a: 475, b: 494, set: "farm", light: "day", shot: 4, sun: { az: 118, el: 36 } },
+  { id: 11, a: 494, b: 515, set: "farm", light: "day", shot: 4, sun: { az: 118, el: 36 } },
+  { id: 12, a: 515, b: 547, set: "farm", light: "day", shot: 4, sun: { az: 122, el: 36 } },
+  { id: 13, a: 547, b: 566, set: "farm", light: "day", shot: 4, sun: { az: 122, el: 36 } },
+  { id: 14, a: 566, b: 590, set: "farm", light: "day", shot: 4, sun: { az: 122, el: 36 } },
+  { id: 15, a: 590, b: 640, set: "bay", light: "day", shot: 5, sun: D },
+  { id: 16, a: 640, b: 683, set: "bay", light: "day", shot: 5, sun: D },
+  { id: 17, a: 683, b: 724, set: "bay", light: "day", shot: 5, sun: { az: 130, el: 44 } },
+  { id: 18, a: 724, b: 770, set: "bay", light: "day", shot: 5, sun: { az: 120, el: 44 } },
+  { id: 19, a: 770, b: 825, set: "valley", light: "golden", shot: 6, sun: G },
+  { id: 20, a: 825, b: 866, set: "valley", light: "golden", shot: 6, sun: G },
+  { id: 21, a: 866, b: 896, set: "valley", light: "golden", shot: 7, sun: G },
+  { id: 22, a: 896, b: 952, set: "valley", light: "golden", shot: 7, sun: G },
+  { id: 23, a: 952, b: 1030, set: "valley", light: "golden", shot: 7, sun: { az: 130, el: 14 } },
+  { id: 24, a: 1030, b: 1042, set: "island", light: "day", shot: 8, sun: D },
+  { id: 25, a: 1042, b: 1054, set: "island", light: "day", shot: 8, sun: D },
+  { id: 26, a: 1054, b: 1066, set: "island", light: "day", shot: 8, sun: D },
+  { id: 27, a: 1066, b: 1082, set: "island", light: "day", shot: 8, sun: D },
+  { id: 28, a: 1082, b: 1118, set: "island", light: "day", shot: 8, sun: { az: 118, el: 30 } },
+  { id: 29, a: 1118, b: 1157, set: "island", light: "day", shot: 8, sun: { az: 118, el: 30 } },
+  { id: 30, a: 1157, b: 1210, set: "island", light: "day", shot: 8, sun: { az: 100, el: 24 } },
+  { id: 31, a: 1210, b: 1262, set: "study", light: "interior", shot: 9, sun: I },
+  { id: 32, a: 1262, b: 1303, set: "study", light: "interior", shot: 9, sun: I },
+  { id: 33, a: 1303, b: 1365, set: "study", light: "interior", shot: 9, sun: I },
+  { id: 34, a: 1365, b: 1410, set: "bay", light: "day", shot: 9, sun: { az: 125, el: 30 } },
+  { id: 35, a: 1410, b: 1462, set: "bay", light: "golden", shot: 10, sun: G },
+  { id: 36, a: 1462, b: 1499, set: "bay", light: "golden", shot: 10, sun: G },
+  { id: 37, a: 1499, b: 1516, set: "bay", light: "golden", shot: 10, sun: G },
+  { id: 38, a: 1516, b: 1546, set: "bay", light: "golden", shot: 10, sun: G },
+  { id: 39, a: 1546, b: 1600, set: "island", light: "golden", shot: 10, sun: G },
+  { id: 40, a: 1600, b: TOTAL, set: "island", light: "golden", shot: 10, sun: G },
 ];
-/** 5-frame anchored dissolves (place / time changes); a white flash after the hook */
-export const XFADE: Record<number, number> = { 3: 5, 16: 5 };
-export const FLASH_AT = 134;
+/** 5-frame anchored dissolves into segments 6 (310), 15 (590), 24 (1030), 31 (1210); a white flash after the hook at 147 */
+export const XFADE: Record<number, number> = { 6: 5, 15: 5, 24: 5, 31: 5 };
+export const FLASH_AT = 147;
+/** the 10 story shots (contact sheet / stills) */
+export const SHOT_RANGES: [number, number][] = [[0, 147], [147, 310], [310, 475], [475, 590], [590, 770], [770, 866], [866, 1030], [1030, 1210], [1210, 1410], [1410, 1650]];
 
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
-/** layers to draw at frame f: base shot, plus the next shot fading in during a crossfade */
+export const setOf = (id: number, _f: number): SetName => SHOTS[id - 1].set;
 export const layersAt = (f: number): { id: number; alpha: number }[] => {
   for (const s of SHOTS) {
     const x = XFADE[s.id];
@@ -64,122 +92,140 @@ export const layersAt = (f: number): { id: number; alpha: number }[] => {
 
 // ---------------- event frames (SHOTS.md, locked: the sound is timed to them) ----------------
 export const EV = {
-  DYN1: 114,        // "dynamite": the sticks pop up along the whale's back, fuses sparkle
-  PLOP2: 169,       // a blubber chunk plops onto the Engineer's hat
-  KICK2: 171,
-  PEOPLE3: 260,     // "whale": the crane lands on the whale with the tiny people
-  SNAP4: 366,       // the rope snaps, the locals tumble
-  SMELL4: 403,      // stink lines, pinched noses, the gull faints
-  TRUCK5: 440,      // the orange truck pulls up
-  CONF5: 466,       // "department": the Engineer steps forward
-  BUBBLE6: 558,     // the thought bubble: whale -> boulder
-  CUT6: 580,        // the crates of dynamite
-  CRATES6: 625,     // 20 crates by "dynamite"
-  CUT7: 744,        // the seagulls in bibs
-  TV8: 845,         // the reporter + cameraman
-  HOLD9: 898,       // the breath-held insert 898-910
-  INSERT9: [900, 911] as [number, number],
-  PUSH9: 914,       // the plunger goes down
-  BOOM10: 960,
-  DOWN11: 1020,     // blubber coming DOWN
-  SCATTER11: 1034,
-  SPLAT12: [1090, 1105] as number[],
-  HEAD12: 1118,
-  CRUSH13: 1158,
-  KICK13: 1160,
-  FLEE14: 1255,
-  BLINK14: 1300,
-  PALM15: 1406,
-  CUT15: 1424,
-  MOUND15: 1444,
-  LAND16: 1547,
-  WINK16: 1556,
+  FLAGS1: 74, SWING1: 110, SWING1E: 122, PIG1: 133, FLASH: 147,
+  CU2: 154, LOOK2: 164, MAP2: 194, ISLE2: 211, HILL2: 242, FLAGS2: 247, PULL2: 276,
+  GARDEN3: 310, PROUD3: 356, TURN3: 382, ROOT3: 396, AIM3: 451, BANG3: 460, TUMBLE3: 467,
+  POST4: 475, RIBBON4: 494, HOLE4: 505, RED4: 515, WHISTLE4: 537, BLANK4: 547, STOMP4: 566,
+  LAND5: 602, PICK5: 615, PLANT5: 640, SHIPS5: 683, WARS5: 705, DECK5: 724, STAMP5: 744,
+  DIG6: 785, CANN6: 825, FUSE6: 836, OUT6: 851, BIRD6: 856,
+  FUN7: 866, COFF7: 896, GHOST7: 923, TABLE7: 952, MARK7: 973, QUEST7: 1019,
+  CAL8: 1042, LEAF8: 1065, SPLIT8: 1082, CARDS8: 1118, PAN8: 1157,
+  STUDY9: 1224, MAP9: 1238, STAMP9: 1282, CALF9: 1303, BAY9: 1365, WAVE9: 1376,
+  FLAGS10: 1424, SHIPS10: 1462, SOLD10: 1499, CLOUD10: 1516, MON10: 1546, MON10B: 1560, WINK10: 1610,
 };
 
 // ---------------- set anchors (each set's local frame = world frame) ----------------
-// beach: the shore runs along x; the Pacific is toward -z (waterline z ~ -13), the dunes rise toward +z (crest z ~ 44),
-// spruce hills behind them; the rocky headland with the white lighthouse sits up the coast at -x. The whale lies on the
-// sand at the origin along x, head toward +x. The beach car park is at +x where the dunes fall away.
+// bay: the shore runs along x; the strait is toward -z (water edge z ~ -3), the beach z -3..22, the American headland hill at the left
+//   (x -16..-2, top y ~ 3.6), firs behind the camera, snowy peaks far across the water.
+// map: the relief map on a table: 20 x 20 m centred on the origin, the island at about (-2.2, 0, -2.7).
+// farm: the potato garden at the origin (rows along z, the picket fence round it, the cabin at the back left); the trading post at x = 60.
+// valley: the standoff valley: the American trench line at z = +9, the British line at z = -15, the clearing between them.
+// island: the camps along z (the American camp at z +28, the British at z -28, the path along x = 0 with the garden between them), the
+//   hilltop with two flagpoles at (70, -40), the season vignette at the American camp, the monument at (-34, 0).
+// study: the room x -7..7, z -10..6; the desk at (0, 0, -3.2).
 export const SPOT = {
-  WHALE: [0, 0, 0] as V3, WHALE_L: 14.5, HEAD_H: 4.3,
-  PLUNGER: [10.2, 0, 6.9] as V3,            // the plunger box, a safe way off the whale's head (hook + shot 9)
-  ENG1: [11.0, 0, 6.4] as V3,               // the Engineer beside it
-  ROPE_TAIL: [-7.9, 2.0, 0.3] as V3,        // where the rope is tied (the tail stock, curled up)
-  POST4: [-15.2, 0, 2.6] as V3,             // the post the gull faints off
-  TRUCK5: [60, 0, 19] as V3,                // where the truck stops (nose toward -x)
-  ENG6: [-0.6, 0, 6.6] as V3,               // the Engineer studying the whale
-  CRATES: [-0.6, 0, 2.6] as V3,             // centre of the crate pile against the whale's belly
-  EASEL: [5.2, 0, 7.4] as V3, ENG7: [3.85, 0, 7.75] as V3,
-  LOG7: [-4.5, 0, 12.5] as V3,              // driftwood log with the seagulls in bibs
-  CROWD: [-6, 0, 41] as V3,                 // centre of the crowd on the dune crest (y from beachY)
-  REPORTER: [14, 0, 40.5] as V3, CAMERAMAN: [12.0, 0, 38.6] as V3,
-  LIGHTHOUSE: [-125, 0, -38] as V3,
-  // lot: the distant parking lot, the sedan nose toward +x, the coast + the smoke cloud far off toward -z
-  CAR: [0, 0, 0] as V3,
-  // park: the pictogram sign, a picnic table, the family
-  SIGN: [0.75, 0, 0] as V3, TABLE16: [-3.6, 0, 0.6] as V3, KID16: [-0.3, 0, 2.9] as V3, PARENT16: [-0.95, 0, 2.0] as V3,
+  // bay
+  CAMP: [-6.2, 0, -9] as V3, FLAG_US: [-1.9, 0, -7.2] as V3, CANNON_US: [-1.4, 0, -4.4] as V3, BEACH_Z: -3,
+  LAND: [2.6, 0, -3.6] as V3, PLANT: [4.6, 0, 3.2] as V3,
+  // map
+  ISLE_MAP: [-2.2, 0.05, -2.7] as V3,
+  // farm
+  GARDEN: [0, 0, 0] as V3, CUTLAR: [-3.4, 0, -0.6] as V3, PIG_ROOT: [2.8, 0, -2.0] as V3, FENCE_Z: 4.6, CABIN: [-10, 0, -9] as V3,
+  POST: [60, 0, -4] as V3, GRIFFIN: [60.5, 0, 3.4] as V3, POST_FENCE_Z: 7.2, HOLE_X: 64.2,
+  // valley
+  US_LINE_Z: 9, BR_LINE_Z: -15, COFFIN: [0, 0, -3] as V3, TABLE: [0, 0, -6] as V3,
+  // island
+  HILL: [70, 0, -40] as V3, US_CAMP: [0, 0, 28] as V3, BR_CAMP: [0, 0, -28] as V3, GARDEN8: [-9, 0, 0] as V3, MIDLINE_Z: 0, MONUMENT: [-34, 0, 0] as V3,
+  SEASON_TENT: [3.5, 0, 18] as V3, SEASON_TREE: [-3.5, 0, 20.5] as V3,
+  // study
+  DESK: [0, 0, -3.2] as V3, KAISER: [0.2, 0, -4.4] as V3,
 };
 
-// ---------------- ground heights shared by build.ts (the terrain) and cast.ts ----------------
-const wv = (x: number) => Math.sin(x / 9.1) * 1.1 + Math.sin(x / 4.3 + 1.7) * 0.55 + Math.sin(x / 17 + 0.4) * 0.9;
-/** the beach: flat sand (y .3) from z -7 up to the dune foot, sloping under the sea below; dune ridge to y ~7 at z ~44,
- *  falling away at x > 40 for the car park, lower back dunes behind */
-export const beachY = (x: number, z: number) => {
-  let y = z > -7 ? 0.3 : 0.3 - 0.055 * (-7 - z);
-  const ridge = smooth((z - 22) / 20) * (1 - 0.55 * smooth((z - 52) / 14)), keep = 1 - smooth((x - 34) / 12);
-  y += ridge * keep * (6.2 + wv(x)) * (0.6 + 0.4 * smooth((z - 22) / 22));
-  y += 0.12 * Math.sin(x * 0.7 + z * 0.4) * smooth((z - 4) / 10);  // wind ripples on the upper beach
+// ---------------- terrain ----------------
+const sstep = (a: number, b: number, x: number) => smooth((x - a) / (b - a));
+const vnoise = (x: number, z: number, s = 0) => { const h = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7 + s * 17.3) * 43758.5453; return v - Math.floor(v); }; const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz, u = fx * fx * (3 - 2 * fx), w = fz * fz * (3 - 2 * fz); return (h(ix, iz) * (1 - u) + h(ix + 1, iz) * u) * (1 - w) + (h(ix, iz + 1) * (1 - u) + h(ix + 1, iz + 1) * u) * w; };
+/** bay: sand beach, the strait floor sloping away, the American headland hill, a low wooded rise behind the camera */
+export const bayShore = (x: number) => -3 + 1.4 * Math.sin(x * 0.18) + 0.8 * Math.sin(x * 0.07 + 1);
+export const bayY = (x: number, z: number) => {
+  const sz = bayShore(x);
+  let y = z > sz ? 0.3 : 0.3 - 0.07 * (sz - z);
+  y = Math.max(y, -3.5);
+  const dx = (x + 6.2) / 7.8, dz = (z + 9) / 8.8, d = dx * dx + dz * dz;
+  if (d < 1) y += 4.2 * sstep(0, 0.5, 1 - d) * (0.92 + 0.08 * vnoise(x * 0.4, z * 0.4));
+  y += 0.5 * sstep(14, 40, z) * (1 + 0.5 * vnoise(x * 0.12, z * 0.12)) + 0.18 * (vnoise(x * 0.5, z * 0.5) - 0.5) * sstep(0, 6, z - sz);
   return y;
 };
-/** top of the crowd's dune crest at x (people stand at z ~ 39-43) */
-export const crestY = (x: number, z = 41) => beachY(x, z);
-export const lotY = (_x: number, _z: number) => 0;
-export const parkY = (_x: number, _z: number) => 0;
-
-/** shot 4: the rope runs from the tail toward the lens-left, the locals strung along it in depth */
-export const ROPE_DIR: V3 = [-0.42, 0, 0.91];
-export const ropeAt = (d: number): V3 => [SPOT.ROPE_TAIL[0] + ROPE_DIR[0] * d, 0, SPOT.ROPE_TAIL[2] + ROPE_DIR[2] * d];
-// ---------------- prop timelines ----------------
-/** dynamite sticks on the whale's back (hook): 0 hidden .. 1 up (staggered pops from DYN1) */
-export const sticksK = (f: number, k: number) => easeOut((f - EV.DYN1 + 2 - k * 1.2) / 5);
-/** how many crates stand against the whale at frame f (shot 6 stacking: 20 by CRATES6; 20 from then until the blast) */
-export const cratesN = (id: number, f: number) => {
-  if (id === 6) return f < EV.CUT6 ? 0 : Math.min(20, 3 + Math.floor((f - EV.CUT6) / ((EV.CRATES6 - EV.CUT6) / 17)));
-  if (id === 1) return 6;
-  return id >= 7 && id <= 10 ? 20 : 0;
+export const farmY = (x: number, z: number) => 0.25 * (vnoise(x * 0.12, z * 0.12) - 0.4) + 0.15 * sstep(14, 40, z) + 0.12 * (vnoise(x * 0.6, z * 0.6, 4) - 0.5) * 0;
+/** the standoff valley: gentle rolling meadow rising to wooded ridges, with two trench lines cut in */
+export const TRENCH_W = 1.25;
+export const inTrench = (x: number, z: number, zc: number) => Math.abs(z - zc) < TRENCH_W && Math.abs(x) < 9.5;
+export const valleyY = (x: number, z: number) => {
+  let y = 0.3 + 0.22 * (vnoise(x * 0.09, z * 0.09, 2) - 0.5) + 0.2 * (vnoise(x * 0.5, z * 0.5, 5) - 0.5) * 0.5 + 2.4 * sstep(18, 46, Math.abs(x)) + 1.0 * sstep(26, 60, z);
+  for (const zc of [SPOT.US_LINE_Z, SPOT.BR_LINE_Z]) {
+    const dz = Math.abs(z - zc), ax = Math.abs(x), lim = 1 - sstep(8.8, 10.6, ax);
+    // earth parapet either side of the ditch, the ditch floor 0.8 m down
+    y += lim * (0.36 * Math.exp(-(((dz - 2.3) / 0.75) ** 2)) - 1.0 * (1 - sstep(TRENCH_W - 0.3, TRENCH_W + 0.25, dz)));
+  }
+  return y;
 };
-/** the highway truck (shot 5): x of its centre, nose toward -x, stops at SPOT.TRUCK5 at TRUCK5 */
-export const truckX = (f: number) => SPOT.TRUCK5[0] + 26 * (1 - easeOut((f - 410) / 30)) ** 1.6;
-/** the plunger's T-handle: 0 up .. 1 pushed down */
-export const plungerK = (id: number, f: number) => (id === 9 ? easeOut((f - EV.PUSH9 + 2) / 4) : id === 10 ? 1 : 0);
-/** whale state per shot: intact, bitten (after the blast), buried */
-export const whaleState = (id: number, f: number) => (id === 2 || (id === 10 && f >= EV.BOOM10) || id >= 14 ? "bitten" : "intact");
-/** the sand mound (shot 15): 0 .. 1 grown over the whale by MOUND15 */
-export const moundK = (id: number, f: number) => (id === 15 ? smooth((f - EV.CUT15 - 2) / (EV.MOUND15 - EV.CUT15 - 2)) : 0);
-/** the bulldozer (shot 15) pushing sand at the whale from +z: its centre */
-export const dozerAt = (f: number): V3 => { const u = smooth((f - EV.CUT15) / 30); return [3.6, 0.3, lerp(11.5, 6.0, u) + 0.4 * Math.sin(f * 0.4) * (1 - u)]; };
-/** the sedan (shot 13) flattened from CRUSH13; the falling chunk's height above the roof */
-export const carFlat = (f: number) => (f >= EV.CRUSH13 ? 1 : 0);
-export const chunk13Y = (f: number) => (f < EV.CRUSH13 ? 1.2 + 44 * ((EV.CRUSH13 - f) / 14) ** 1.7 : 1.05 - 0.15 * Math.exp(-(f - EV.CRUSH13) / 3) * Math.cos((f - EV.CRUSH13) * 1.3));
+export const islandY = (x: number, z: number) => {
+  const dx = x / 112, dz = z / 74, d = dx * dx + dz * dz;
+  let y = d < 1 ? 0.9 * sstep(1.0, 0.7, d) + 0.25 * sstep(0.8, 0.0, d) : -2.0 * Math.min(1, (d - 1) * 3.5);
+  y = Math.max(y, -3);
+  if (y > 0) y += 0.18 * (vnoise(x * 0.18, z * 0.18, 8) - 0.5) + 0.06 * (vnoise(x * 0.9, z * 0.9, 9) - 0.5);
+  const hx = (x - SPOT.HILL[0]) / 13, hz = (z - SPOT.HILL[2]) / 13, hd = hx * hx + hz * hz;
+  if (hd < 1) y += 5.2 * sstep(0, 0.9, 1 - hd);
+  return y;
+};
+
+// ---------------- prop / actor timelines ----------------
+export const step = (f: number, f0: number, dur = 8) => glide((f - f0) / dur);
+
+/** wind in the flags: calm breeze, a gust snapping both flags in the hook, a stiff breeze in the finale */
+export const windAmp = (f: number) => 0.7 + 1.6 * smooth((f - 70) / 6) * (1 - smooth((f - 108) / 14));
+/** the cannons swing round to face each other (hook): 0 before SWING1 .. 1 by SWING1E */
+export const swingK = (f: number) => glide((f - EV.SWING1) / (EV.SWING1E - EV.SWING1));
+/** warship poses: group centre (x, z), yaw (local +x = bow -> world (cos ry, -sin ry)), steaming speed for the wake */
+export type ShipPose = { x: number; z: number; ry: number; vis: boolean; s: number };
+export const shipPose = (k: number, f: number): ShipPose => {
+  const hook = (_f: number): ShipPose => (k === 0 ? { x: 3.2, z: -17, ry: -2.55, vis: true, s: 0.82 } : { x: 0, z: 0, ry: 0, vis: false, s: 1 });
+  if (f < 190) return hook(f);
+  if (f >= 683 && f < 770) { // three warships steaming in an echelon across the bay, bow to screen right
+    const s = f - 683, base: [number, number][] = [[1.0, -19], [-12, -32], [-25, -45]];
+    return { x: base[k][0] + 0.17 * s, z: base[k][1], ry: -0.28, vis: true, s: 1 };
+  }
+  if (f >= 1365 && f < 1410) { // anchored, the Marines climbing aboard
+    const base: [number, number, number][] = [[6, -22, -2.2], [-8, -34, -2.5], [-24, -26, -2.0]];
+    return { x: base[k][0], z: base[k][1], ry: base[k][2] + 0.02 * Math.sin(f * 0.1 + k), vis: true, s: 1 };
+  }
+  if (f >= 1410 && f < 1546) { // the finale line of warships steaming across the golden bay
+    const base: [number, number][] = [[-4, -22], [-26, -33], [-48, -44]], s = f - 1462;
+    return { x: base[k][0] + 0.2 * s, z: base[k][1], ry: -0.3, vis: true, s: 1 };
+  }
+  return { x: 0, z: -80, ry: 0, vis: false, s: 1 };
+};
+/** the landing rowboat (segments 15-16): approaching from the strait, grounding at LAND at LAND5, the soldiers leap out after */
+export const boatPose = (f: number): { x: number; z: number; ry: number; row: number } => {
+  const L = SPOT.LAND, u = glide((f - 566) / (EV.LAND5 - 566));
+  return { x: L[0] + 1.0 * (1 - u), z: lerp(L[2] - 15, L[2], u), ry: -Math.PI / 2 - 0.1 + 0.06 * Math.sin(f * 0.2), row: f * 0.32 };
+};
+/** the rowboats that carry the Marines away (segment 34) */
+export const marineBoat = (k: number, f: number) => {
+  const from: [number, number][] = [[3.0, -2.2], [7.5, -2.6], [-1.0, -2.0]], to: [number, number][] = [[6, -17], [-8, -29], [-24, -22]];
+  const u = glide((f - (EV.BAY9 + 8 + k * 6)) / 40);
+  return { x: lerp(from[k][0], to[k][0], u), z: lerp(from[k][1], to[k][1], u), ry: Math.atan2(-(to[k][1] - from[k][1]), to[k][0] - from[k][0]) * 1.0, u, row: f * 0.3 };
+};
+/** the fuse on the American cannon: burning 836 -> 851 (0 = out, 1 = full length), stamped out at OUT6 */
+export const fuseK = (f: number) => (f < EV.FUSE6 - 4 ? 1 : f >= EV.OUT6 ? 0 : 1 - 0.75 * ((f - (EV.FUSE6 - 4)) / (EV.OUT6 - EV.FUSE6 + 4)));
+/** the Kaiser's stamp: 0 raised .. 1 down on the map (STAMP9), then it lifts */
+export const stampK = (f: number) => (f < EV.STAMP9 - 14 ? 0 : f < EV.STAMP9 ? glide((f - (EV.STAMP9 - 14)) / 14) : 1 - glide((f - EV.STAMP9 - 8) / 14));
+export const SEASON = (id: number) => (id <= 24 ? 0 : id === 25 ? 1 : id === 26 ? 2 : id === 27 ? 3 : -1);
+
+/** world point of a ship-local point (lx, ly, lz): the ship k at frame f */
+export const DECK_Y2 = 2.8;
+export const deckPt = (k: number, f: number, lx: number, ly: number, lz: number): V3 => {
+  const p = shipPose(k, f), c = Math.cos(p.ry), s = Math.sin(p.ry);
+  return [p.x + p.s * (lx * c + lz * s), p.s * ly, p.z + p.s * (-lx * s + lz * c)];
+};
 
 // ---------------- camera ----------------
 export type Cam = { pos: V3; look: V3; fov: number; roll: number };
 type Shot = Partial<Cam> & { pos: V3; look: V3 };
-type Key = { f: number; dur?: number; cut?: boolean; s: (f: number) => Shot };
 const mix = (a: Cam, b: Cam, k: number): Cam => ({
   pos: a.pos.map((v, i) => v + (b.pos[i] - v) * k) as V3, look: a.look.map((v, i) => v + (b.look[i] - v) * k) as V3,
   fov: a.fov + (b.fov - a.fov) * k, roll: a.roll + (b.roll - a.roll) * k,
 });
 const full = (c: Shot): Cam => ({ fov: 40, roll: 0, ...c });
-const run = (keys: Key[], f: number) => {
-  let cur = full(keys[0].s(f));
-  for (let i = 1; i < keys.length; i++) {
-    const k = keys[i];
-    if (f < k.f) break;
-    cur = k.cut ? full(k.s(f)) : mix(cur, full(k.s(f)), glide((f - k.f) / (k.dur ?? 24)));
-  }
-  return cur;
-};
 const T = (f: number) => f / FPS;
 /** push-in factor since f0: the subject grows ~rate per frame; `punch` raises it (8 f soft edges) for the first n frames */
 const pushK = (f: number, f0: number, rate: number, punch = 0, n = 35) => {
@@ -188,143 +234,98 @@ const pushK = (f: number, f0: number, rate: number, punch = 0, n = 35) => {
   if (punch > rate) for (let i = 0; i < Math.min(x, n); i++) s += (punch - rate) * Math.max(0, Math.min(1, (i + 0.5) / 8, (n - i - 0.5) / 8));
   return Math.exp(-s);
 };
-/** dolly push: camera slides toward the look point by factor k */
 const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
   ({ pos: [look[0] + (pos[0] - look[0]) * k, look[1] + (pos[1] - look[1]) * k, look[2] + (pos[2] - look[2]) * k], look, ...rest });
-/** zoom push (camera stays put, for long lenses): tan(fov/2) shrinks by k */
-const zoom = (pos: V3, look: V3, fov: number, k: number, rest: Partial<Cam> = {}): Shot =>
-  ({ pos, look, fov: (360 / Math.PI) * Math.atan(Math.tan((fov * Math.PI) / 360) * k), ...rest });
-/** push a shot in from frame f0 at `rate` (punch as in pushK, starting at punchAt) */
-const P = (s: Shot, f: number, f0: number, rate = 0.0025, punch = 0, n = 35, punchAt = f0): Shot =>
-  dolly(s.pos, s.look, pushK(f, f0, rate) * (punch ? pushK(f, punchAt, 0, punch, n) : 1), { fov: s.fov, roll: s.roll });
-const gl = (f: number, f0: number, dur: number) => glide((f - f0) / dur);
-/** shot between two camera setups, blended by u (pos / look / fov / roll) */
-const between = (a: Cam, b: Cam, u: number): Shot => mix(a, b, u);
 const C = (pos: V3, look: V3, fov: number, roll = 0): Cam => ({ pos, look, fov, roll });
+const gl = (f: number, f0: number, dur: number) => glide((f - f0) / dur);
+/** a camera segment: setup A, optional setup B reached by a glide (g0 frames after the start, over gd frames), a creeping push-in of
+ *  `rate` per frame from the start, and optional punches [frame, strength, frames] */
+type CamDef = { A: Cam; B?: Cam; g0?: number; gd?: number; rate?: number; punch?: [number, number, number][]; fn?: (f: number) => Cam };
+const CAMS: Record<number, CamDef> = {};
+const cam = (id: number, d: CamDef) => { CAMS[id] = d; };
 
-/** card heights (cast.ts design: an adult's head top stands ~1.75 m, the head blob is ~0.48 m) */
-export const HEAD_TOP = 1.75, HEAD_H = 0.48;
-/** eye point of a card standing at p (DOF focus) */
-export const eyes = (p: V3, s = 1): V3 => [p[0], p[1] + 1.52 * s, p[2]];
-/** ground point on the beach */
-export const onB = (x: number, z: number): V3 => [x, beachY(x, z), z];
-const by = (x: number, z: number, h: number) => beachY(x, z) + h;
+// ---- per-segment cameras (positions are set-local) ----
+// 1 hook: the bay, the camp on the hill at the left, the warship at the right; a creeping push; the pig trots in at the end
+cam(1, { A: C([0.4, 2.2, 15.5], [-1.2, 3.6, -10], 66, 0.012), B: C([0.2, 2.0, 13.5], [-0.8, 3.0, -9], 64, -0.01), g0: 78, gd: 66, rate: 0.0006 });
+// 2 pig CU: the face fills the lower frame, the bay blurred behind
+cam(2, { A: C([0.1, 1.15, 11.4], [0.0, 1.2, 8.6], 40, 0.0), rate: 0.0016 });
+// 3 map zoom: from the coast overview down to the island, fir trees and the snowy mountain beyond
+cam(3, { A: C([6, 17, 15], [3, 0, 3], 44, 0.012), B: C([-1.4, 3.4, 1.9], [-2.2, 0.8, -3.2], 42, -0.01), g0: 0, gd: 30, rate: 0.0016 });
+// 4 the hilltop flags
+cam(4, { A: C([69.2, 1.5, -31.5], [70.1, 5.4, -40], 56, 0.012), rate: 0.0016 });
+// 5 two officers tug the map
+cam(5, { A: C([70, 1.7, -32.2], [70, 1.7, -39.5], 40, -0.008), rate: 0.0022 });
+// 6 Cutlar in the potato patch
+cam(6, { A: C([-8.4, 1.5, 8.3], [-1.6, 1.5, -1.6], 46, 0.012), rate: 0.0012 });
+// 7 Cutlar proud CU
+cam(7, { A: C([-3.0, 1.55, 4.2], [-3.4, 1.55, -0.6], 38, -0.01), rate: 0.002 });
+// 8 the pig rooting: spuds fly
+cam(8, { A: C([7.5, 1.3, 6.2], [2.8, 0.9, -1.6], 44, 0.012), B: C([6.8, 1.2, 5.2], [2.8, 0.9, -1.8], 42, -0.01), g0: 30, gd: 36, rate: 0.0016 });
+// 9 aim, BANG, tumble
+cam(9, { A: C([-0.2, 1.5, 5.6], [-0.4, 1.4, -1.0], 48, 0.012), rate: 0.0016, punch: [[EV.BANG3 - 1, 0.012, 10]] });
+// 10 the trading post
+cam(10, { A: C([57.6, 2.0, 15.5], [60.5, 2.6, -2], 50, 0.012), rate: 0.0018 });
+// 11 Griffin with the ribbon
+cam(11, { A: C([60.6, 1.7, 9.6], [60.5, 1.55, 3.4], 38, -0.01), rate: 0.0022 });
+// 12 the pig hole + the steam
+cam(12, { A: C([62.4, 1.2, 11.4], [62.4, 1.4, 5.4], 42, 0.012), B: C([61.2, 1.5, 10.2], [60.8, 1.6, 4.4], 40, -0.01), g0: 6, gd: 24, rate: 0.0018 });
+// 13 the blankets and furs
+cam(13, { A: C([66, 1.7, 9.4], [66.5, 1.1, 0.4], 42, 0.012), rate: 0.002 });
+// 14 the stamp
+cam(14, { A: C([60.6, 1.2, 8.2], [60.5, 1.2, 3.4], 38, -0.01), rate: 0.0026 });
+// 15 the rowboat lands
+cam(15, { A: C([-1.4, 1.5, 7.6], [3.4, 1.4, -4.4], 54, 0.012), rate: 0.0012 });
+// 16 Pickett plants the flag
+cam(16, { A: C([2.4, 1.5, 9.6], [4.4, 1.6, 3.0], 42, -0.01), rate: 0.0022 });
+// 17 three warships in an echelon
+cam(17, { A: C([1.0, 2.2, 12.5], [-5, 4.2, -30], 56, 0.012), B: C([2.4, 2.4, 11.5], [-3, 4.4, -30], 54, -0.01), g0: 0, gd: 41, rate: 0.0012 });
+// 18 the deck of the nearest warship: from the bow end, looking back along the ranks to the stern cabin and the Union Jack
+cam(18, { A: C([0, 0, 0], [0, 0, 1], 56, 0.012), rate: 0, fn: (f) => {
+  const a = deckPt(0, f, 4.2, DECK_Y2 + 2.45, 0.35), b = deckPt(0, f, -5.2, DECK_Y2 + 1.7, 0);
+  return C(a, b, 58, 0.012);
+} });
+// 19 the standoff: trenches going up, shovels flying
+cam(19, { A: C([8.5, 3.2, 22], [0.6, 1.4, -4], 54, 0.014), B: C([7.2, 2.9, 20], [0.4, 1.4, -4], 52, -0.01), g0: 6, gd: 46, rate: 0.0012 });
+// 20 the cannons face each other; the fuse; the stamp-out; the relief
+cam(20, { A: C([5.6, 2.0, 17], [-2.5, 1.5, 4], 46, 0.012), B: C([-1.8, 2.4, 20], [0.4, 1.6, -3], 52, -0.01), g0: 24, gd: 18, rate: 0.0016 });
+// 21 the funeral
+cam(21, { A: C([4.2, 1.5, 6.0], [0, 1.3, -3], 50, 0.012), rate: 0.0016 });
+// 22 the coffin + the ghost
+cam(22, { A: C([1.2, 1.2, 2.2], [0.0, 1.2, -3], 44, -0.01), rate: 0.0016 });
+// 23 the surveyor's table
+cam(23, { A: C([1.5, 1.9, 0.6], [0.0, 1.2, -6], 46, 0.012), rate: 0.0014 });
+// 24-27 the seasons turn behind the calendar leaves (the American camp corner)
+for (const id of [24, 25, 26, 27]) cam(id, { A: C([-1.0, 1.9, 33], [0.4, 2.0, 19], 50, 0.012), rate: 0.0016 });
+// 28 the island split in two: the American camp at the near end, the British far away
+cam(28, { A: C([4.5, 4.0, 41.5], [0, 1.6, 0], 56, 0.012), B: C([3.2, 3.6, 37.5], [0, 1.6, -2], 54, -0.01), g0: 0, gd: 36, rate: 0.001 });
+// 29 the middle line: cards, trading, waving
+cam(29, { A: C([5.4, 1.5, 7.2], [0.4, 1.3, 0.2], 46, 0.012), rate: 0.0016 });
+// 30 the slow pan from the American camp to the British camp, the garden in the middle of the path
+cam(30, { A: C([-6.5, 2.6, 24], [-2, 1.7, 8], 54, 0.01), B: C([5.5, 2.6, -14], [0, 1.9, -28], 56, -0.012), g0: 0, gd: 53, rate: 0 });
+// 31 the Kaiser studies the map
+cam(31, { A: C([1.4, 3.5, 2.0], [0.1, 1.55, -3.9], 46, 0.012), rate: 0.0014 });
+// 32 the stamp
+cam(32, { A: C([0.9, 2.9, -0.2], [0.45, 1.25, -3.8], 40, -0.01), rate: 0.0016, punch: [[EV.STAMP9 - 1, 0.01, 10]] });
+// 33 the calendar leaf
+cam(33, { A: C([-0.9, 2.7, 0.2], [-0.9, 1.45, -3.7], 44, 0.01), rate: 0.0016 });
+// 34 the bay at morning: the Marines row away
+cam(34, { A: C([-3.6, 1.8, 7.8], [1.4, 1.6, -9], 54, 0.012), B: C([-2.4, 1.9, 7.2], [1.0, 1.9, -12], 52, -0.01), g0: 0, gd: 45, rate: 0.001 });
+// 35 two huge flags side by side
+cam(35, { A: C([-0.6, 1.2, 12], [-0.4, 5.6, 0], 62, 0.012), rate: 0.0012 });
+// 36 a line of warships
+cam(36, { A: C([1.0, 2.2, 12.5], [-5, 4.2, -30], 56, -0.012), rate: 0.0012 });
+// 37 a line of soldiers
+cam(37, { A: C([2.4, 1.1, 8.6], [-0.6, 1.5, 2.6], 52, 0.012), rate: 0.0014 });
+// 38 the war cloud
+cam(38, { A: C([0, 3.0, 14], [0, 4.6, -4], 54, 0.0), rate: 0.002 });
+// 39 the monument at golden hour
+cam(39, { A: C([-22, 1.7, 9], [-33.5, 3.0, -0.4], 46, 0.012), B: C([-24, 1.6, 7.5], [-33.4, 3.0, 0], 46, -0.01), g0: 0, gd: 54, rate: 0.0012 });
+// 40 the pig sits beside the statue and winks; push-in to the end
+cam(40, { A: C([-26.5, 1.0, 5.2], [-32.4, 1.1, 0.4], 42, -0.01), rate: 0.0016 });
 
-// ---- per-shot cameras ----
-// 1 (0-135): low on the sand off the whale's head: the carcass fills the frame, the Engineer + plunger box in front;
-// slow push, a punch on "dynamite" as the sticks pop up
-const S1 = (f: number): Shot => {
-  // the Engineer ~35 % tall in the right third; the whole whale behind him, head + X-eye + jaw + flipper + flukes in frame
-  const a = C([15.5, 0.9, 10.5], [0.0, 3.4, -0.5], 50, 0.03), b = C([15.1, 0.9, 10.1], [0.2, 3.3, -0.5], 49, -0.02);
-  // a zoom push (the lens stays put, so it never dollies past the Engineer), a punch on "dynamite"
-  const c = between(a, b, gl(f, 0, 110));
-  return zoom(c.pos, c.look, c.fov!, pushK(f, 0, 0.0012) * pushK(f, EV.DYN1 - 2, 0, 0.004, 12), { roll: c.roll });
-};
-// 2 (136-197): after: the sooty Engineer in MS, the smoking whale behind; push on the plop
-const S2 = (f: number): Shot => P({ pos: [15.4, 1.5, 9.4], look: [6.0, 2.4, 3.0], fov: 46, roll: -0.025 }, f, 136, 0.0024, 0.007, 12, EV.PLOP2);
-// 3 (198-333): establishing wide down the coast to the headland + lighthouse; crane down onto the whale by "whale"
-const S3 = (f: number): Shot => {
-  const a = C([48, 24, 40], [-70, 6, -30], 52, 0.02), b = C([16, 4.2, 19], [-1.5, 1.6, -1.5], 46, -0.02);
-  return P(between(a, b, gl(f, 210, 48)), f, 198, 0.0024, 0, 16);
-};
-// 4 (334-421): the tug of war at the tail; the snap; the smell
-const S4 = (f: number): Shot => {
-  const a = C([-14.6, 1.45, 11.2], [-10.6, 1.3, 5.0], 46, 0.02), b = C([-14.3, 1.4, 10.6], [-10.6, 1.25, 5.2], 46, -0.02);
-  return P(between(a, b, gl(f, 380, 24)), f, 334, 0.0018, 0.007, 14, EV.SNAP4 - 2);
-};
-// 5 (422-495): the car park: the orange truck pulls up, the crew + the Engineer
-const S5 = (f: number): Shot => {
-  const T = SPOT.TRUCK5, a = C([T[0] - 11, 1.7, T[2] + 11.5], [T[0] - 1.5, 1.7, T[2] - 1], 48, -0.02), b = C([T[0] - 9.5, 1.6, T[2] + 9.0], [T[0] - 3.2, 1.55, T[2] + 0.5], 44, 0.02);
-  return P(between(a, b, gl(f, 446, 26)), f, 422, 0.0018, 0.007, 12, EV.CONF5 - 2);
-};
-// 6a (496-579): over the Engineer's shoulder at the whale, the thought bubble; 6b (580-647): the crates stack up
-const S6a = (f: number): Shot => {
-  const E = SPOT.ENG6;
-  return P({ pos: [E[0] + 2.4, by(E[0] + 2.4, E[2] + 4.6, 1.75), E[2] + 4.6], look: [E[0] - 0.3, by(E[0], E[2], 2.05), E[2] - 1.2], fov: 46, roll: 0.02 }, f, 496, 0.0018, 0.006, 14, EV.BUBBLE6 - 2);
-};
-const S6b = (f: number): Shot => {
-  const Cr = SPOT.CRATES;
-  return P({ pos: [Cr[0] + 4.2, 2.3, Cr[2] + 8.4], look: [Cr[0] - 0.2, 1.5, Cr[2] - 0.6], fov: 46, roll: -0.02 }, f, EV.CUT6, 0.0022, 0.006, 12, EV.CRATES6 - 2);
-};
-// 7a (648-743): the easel presentation; 7b (744-767): the seagulls on the log in bibs
-const S7a = (f: number): Shot => {
-  const E = SPOT.EASEL, a = C([E[0] - 0.2, 1.6, E[2] + 7.4], [E[0] - 0.75, 1.45, E[2] - 0.2], 46, 0.02), b = C([E[0] - 0.3, 1.6, E[2] + 6.4], [E[0] - 0.7, 1.5, E[2] - 0.2], 46, -0.02);
-  return P(between(a, b, gl(f, 690, 30)), f, 648, 0.0018, 0.006, 14, 708);
-};
-const S7b = (f: number): Shot => {
-  const L = SPOT.LOG7, y = beachY(L[0], L[2]);
-  return P({ pos: [L[0] + 0.3, y + 0.75, L[2] + 2.9], look: [L[0], y + 0.72, L[2]], fov: 44, roll: 0.02 }, f, EV.CUT7, 0.003);
-};
-// 8 (768-889): the crowd on the dune crest, from the seaward slope (sky behind them); glide right to the TV crew
-const S8 = (f: number): Shot => {
-  const Cw = SPOT.CROWD, R = SPOT.REPORTER;
-  const a = C([Cw[0] + 11, by(Cw[0] + 11, 38.6, 1.3), 38.6], [Cw[0] - 3, by(Cw[0] - 3, 41.5, 1.45), 41.5], 46, 0.02);
-  const b = C([R[0] - 1.1, by(R[0] - 1.1, 33.4, 1.5), 33.4], [R[0] - 1.0, by(R[0] - 1, 39.6, 1.25), 39.6], 50, -0.02);
-  return P(between(a, b, gl(f, EV.TV8 - 22, 20)), f, 768, 0.0018, 0.006, 14, 868);
-};
-// 9 (890-937): the plunger close-up; an insert of the crowd holding its breath; the push
-const S9 = (f: number): Shot => {
-  const Pl = SPOT.PLUNGER, y = beachY(Pl[0], Pl[2]);
-  return P({ pos: [Pl[0] + 2.1, y + 1.25, Pl[2] + 1.25], look: [Pl[0] + 0.05, y + 0.85, Pl[2] - 0.05], fov: 42, roll: 0.03 }, f, 890, 0.003, 0.009, 10, EV.PUSH9 - 2);
-};
-const S9i = (f: number): Shot => {
-  const Cw = SPOT.CROWD;
-  return P({ pos: [Cw[0] + 7.5, by(Cw[0] + 7.5, 38.2, 1.65), 38.2], look: [Cw[0] - 2, by(Cw[0] - 2, 40.6, 1.5), 40.6], fov: 40, roll: -0.02 }, f, EV.INSERT9[0], 0.004);
-};
-// 10 (938-987): the beach wide from the dune slope; BOOM: the column goes up the frame
-const S10 = (f: number): Shot => P({ pos: [6.5, 1.8, 15.5], look: [-0.3, 8.0, -0.5], fov: 62, roll: 0.02 }, f, 938, 0.0025, 0.006, 14, EV.BOOM10);
-// 11 (988-1061): the crowd from below on the seaward slope, the sky above them where the chunks come down
-const S11 = (f: number): Shot => {
-  const Cw = SPOT.CROWD, a = C([Cw[0] + 15, by(Cw[0] + 15, 38.0, 1.4), 38.0], [Cw[0] - 2, by(Cw[0] - 2, 41.4, 3.2), 41.4], 54, -0.02);
-  const b = C([Cw[0] + 14, by(Cw[0] + 14, 38.2, 1.5), 38.2], [Cw[0] - 2, by(Cw[0] - 2, 41.4, 1.8), 41.4], 52, 0.02);
-  return P(between(a, b, gl(f, 1026, 18)), f, 988, 0.0018, 0.006, 12, EV.SCATTER11 - 2);
-};
-// 12 (1062-1139): the reporter to camera, chunks thudding all round him
-const S12 = (f: number): Shot => {
-  const R = SPOT.REPORTER;
-  return P({ pos: [R[0] + 0.5, by(R[0] + 0.5, R[2] - 4.2, 1.7), R[2] - 4.2], look: [R[0] - 0.2, by(R[0], R[2], 1.15), R[2]], fov: 46, roll: -0.02 }, f, 1062, 0.002, 0.006, 12, EV.HEAD12 - 2);
-};
-// 13 (1140-1227): the lonely sedan in the distant lot, the smoke cloud small on the horizon; the chunk; KICK
-const S13 = (f: number): Shot => P({ pos: [7.4, 1.6, 9.6], look: [-0.4, 2.2, -1.2], fov: 50, roll: 0.025 }, f, 1140, 0.0018, 0.007, 12, EV.CRUSH13 - 1);
-// 14 (1228-1321): the smoke clears off the whale; the sooty Engineer blinks in the foreground
-const S14 = (f: number): Shot => {
-  const a = C([9.4, 2.0, 15.6], [-0.6, 2.6, 0], 52, 0.02), b = C([8.6, 1.8, 14.0], [-0.4, 2.4, 0.5], 50, -0.02);
-  return P(between(a, b, gl(f, 1236, 40)), f, 1228, 0.0018, 0.006, 12, EV.BLINK14 - 2);
-};
-// 15a (1322-1423): the crew sigh, the Engineer face-palms; 15b (1424-1457): bulldozer + shovels bury it
-const S15a = (f: number): Shot => P({ pos: [5.8, 1.6, 13.4], look: [2.0, 1.5, 7.0], fov: 46, roll: 0.02 }, f, 1322, 0.0018, 0.007, 12, EV.PALM15 - 2);
-const S15b = (f: number): Shot => P({ pos: [14, 4.6, 20], look: [0.5, 1.6, 1.5], fov: 48, roll: -0.02 }, f, EV.CUT15, 0.0025, 0.007, 10, EV.MOUND15 - 2);
-// 16 (1458-1589): the sunny park; creeping push-in to the sign and the winking gull
-const S16 = (f: number): Shot => {
-  const a = C([0.7, 1.5, 10.0], [0.1, 1.45, 0.4], 52, 0.02), b = C([0.75, 1.55, 8.6], [0.25, 1.65, 0.0], 50, -0.015);
-  // creep in, then glide onto the gull on the sign for its wink (it lands at the sign's top-right)
-  const c = C([1.55, 2.55, 4.6], [1.2, 2.55, 0.1], 42, 0.0);
-  return P(between(mix(a, b, gl(f, 1470, 60)), c, gl(f, EV.LAND16 - 14, 22)), f, 1458, 0.0022);
-};
-
-const CAMS: Record<number, Key[]> = {
-  1: [{ f: 0, s: S1 }],
-  2: [{ f: 136, s: S2 }],
-  3: [{ f: 198, s: S3 }],
-  4: [{ f: 334, s: S4 }],
-  5: [{ f: 422, s: S5 }],
-  6: [{ f: 496, s: S6a }, { f: EV.CUT6, cut: true, s: S6b }],
-  7: [{ f: 648, s: S7a }, { f: EV.CUT7, cut: true, s: S7b }],
-  8: [{ f: 768, s: S8 }],
-  9: [{ f: 890, s: S9 }, { f: EV.INSERT9[0], cut: true, s: S9i }, { f: EV.INSERT9[1], cut: true, s: S9 }],
-  10: [{ f: 938, s: S10 }],
-  11: [{ f: 988, s: S11 }],
-  12: [{ f: 1062, s: S12 }],
-  13: [{ f: 1140, s: S13 }],
-  14: [{ f: 1228, s: S14 }],
-  15: [{ f: 1322, s: S15a }, { f: EV.CUT15, cut: true, s: S15b }],
-  16: [{ f: 1458, s: S16 }],
-};
-
-// impact kicks: the image offset flips sign every frame (~3 px at 720p per unit), decays to 0 in 7 f, roll +-0.23 deg
-// per unit; they start on the first frame at/after the event. No hand-held float.
-export const KICKS: [number, number][] = [[EV.KICK2 / FPS, 1.0], [EV.PUSH9 / FPS, 0.4], [EV.BOOM10 / FPS, 1.6], [EV.SCATTER11 / FPS, 0.5],
-  [EV.HEAD12 / FPS, 0.6], [EV.KICK13 / FPS, 1.3], [EV.MOUND15 / FPS, 0.4]];
+// impact kicks: the image offset flips sign every frame (~3 px at 720p per unit), decays to 0 in 7 f, roll +-0.23 deg per unit
+export const KICKS: [number, number][] = [[EV.PIG1 / FPS, 0.3], [EV.STAMP5 / FPS, 0.3], [(EV.BANG3 + 1) / FPS, 1.5], [EV.FLASH / FPS, 0.0], [EV.STOMP4 / FPS, 0.5],
+  [769 / FPS, 0.6], [EV.OUT6 / FPS, 0.4], [EV.STAMP9 / FPS, 1.2], [EV.MON10B / FPS, 0.0]];
 export const kickAt = (t: number) => {
   let a = 0;
   for (const [t0, g] of KICKS) {
@@ -334,60 +335,71 @@ export const kickAt = (t: number) => {
   return a;
 };
 export const camAt = (id: number, f: number): Cam => {
-  const c = run(CAMS[id], f), a = kickAt(T(f));
+  const S = SHOTS[id - 1], d = CAMS[id];
+  let c = full(d.fn ? d.fn(f) : d.A);
+  if (d.B) c = mix(full(d.A), full(d.B), gl(f, S.a + (d.g0 ?? 0), d.gd ?? 24));
+  const rate = d.rate ?? 0.0016;
+  let k = pushK(f, S.a, rate);
+  for (const [at, rt, n] of d.punch ?? []) k *= pushK(f, at, 0, rt, n);
+  const pp = dolly(c.pos, c.look, k, { fov: c.fov, roll: c.roll });
+  c = { pos: pp.pos, look: pp.look, fov: c.fov, roll: c.roll };
+  const a = kickAt(T(f));
   if (!a) return c;
-  const d: V3 = [c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]];
-  const L = Math.hypot(...d), h = Math.hypot(d[0], d[2]) || 1;
-  const m = (3 / 640) * Math.tan((c.fov * Math.PI) / 360) * L * a; // metres at the look distance for 3 px x a
-  return { ...c, look: [c.look[0] - (d[2] / h) * m, c.look[1] + 0.6 * m, c.look[2] + (d[0] / h) * m], roll: c.roll + a * 0.004 };
+  const dd: V3 = [c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]];
+  const L = Math.hypot(...dd), h = Math.hypot(dd[0], dd[2]) || 1;
+  const m = (3 / 640) * Math.tan((c.fov * Math.PI) / 360) * L * a;
+  return { ...c, look: [c.look[0] - (dd[2] / h) * m, c.look[1] + 0.6 * m, c.look[2] + (dd[0] / h) * m], roll: c.roll + a * 0.004 };
 };
 /** frame at which the current key's move has finished (for picking billboard views per key, not per frame) */
-export const keyEnd = (id: number, f: number) => {
-  let e = 0;
-  for (const k of CAMS[id]) if (f >= k.f) e = k.f + (k.cut ? 0 : k.dur ?? 24);
-  return Math.max(f, e);
-};
+export const keyEnd = (id: number, f: number) => Math.max(f, SHOTS[id - 1].a + (CAMS[id].g0 ?? 0) + (CAMS[id].gd ?? 24));
 
-// ---------------- foreground layer (composition.md 3.3, depth.md 3.5.4) ----------------
-/** Near framing props, cut by a frame edge and blurred by the shot's DOF. space "cam": pos is in camera space (x right,
- *  y up, z forward, metres); "world": a world position. Drawn by build.ts fgUpdate from these kit names.
- *  Kits: grass (a beach-grass clump), driftwood, crate. */
+// ---------------- foreground layer ----------------
+/** Near framing props, cut by a frame edge and blurred by the shot's DOF. Kits: grass (a tuft of grass) */
 export type Fg = { a: number; b: number; kit: string; pos: V3; s?: number; yaw?: number; space?: "world" | "cam"; tilt?: number };
-export const FOREGROUND: Fg[] = [
-  { a: 768, b: 890, kit: "grass", pos: [-3.6, 0, 34.2], yaw: 0.2, s: 1.2 },
-  { a: 1062, b: 1140, kit: "grass", pos: [15.6, 0, 37.0], yaw: -0.3, s: 1.0 },
-];
+export const FOREGROUND: Fg[] = [];
 
 // ---------------- lens: depth of field ----------------
-/** Lens blur per beat (thin lens). cInf = blur-disc radius in px at 1080x1920 for things at infinity; 0 = all sharp.
- *  CU 12-16, MS 10-12, wides / aerials 0. Entries switch on cuts (no dur) or ramp with the camera move they share
- *  f / dur with. focus = world point (else the camera look point). */
+/** cInf = blur-disc radius in px at 1080x1920 for things at infinity; 0 = all sharp. CU 12-16, MS 10-12, wides 0-6. */
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
-const at = (p: V3, h: number): V3 => [p[0], beachY(p[0], p[2]) + h, p[2]];
 export const DOF: Dof[] = [
-  { f: 0, cInf: 6, focus: () => at(SPOT.ENG1, 1.5) },
-  { f: 136, cInf: 11, focus: () => at(SPOT.ENG1, 1.5) },
-  { f: 198, cInf: 0 },
-  { f: 334, cInf: 5, focus: () => at(ropeAt(5.5), 1.3) },
-  { f: 422, cInf: 7, focus: () => [SPOT.TRUCK5[0] - 3, 1.5, SPOT.TRUCK5[2] + 1.5] },
-  { f: 496, cInf: 9, focus: () => at(SPOT.ENG6, 1.6) },
-  { f: EV.CUT6, cInf: 6, focus: () => [SPOT.CRATES[0], 1.2, SPOT.CRATES[2] + 0.6] },
-  { f: 648, cInf: 9, focus: () => at(SPOT.EASEL, 1.5) },
-  { f: EV.CUT7, cInf: 13, focus: () => at(SPOT.LOG7, 0.75) },
-  { f: 768, cInf: 8, focus: () => at([SPOT.CROWD[0] + 4, 0, 40.5], 1.5) },
-  { f: EV.TV8 - 16, dur: 22, cInf: 10, focus: () => at(SPOT.REPORTER, 1.5) },
-  { f: 890, cInf: 13, focus: () => at(SPOT.PLUNGER, 0.9) },
-  { f: EV.INSERT9[0], cInf: 12, focus: () => at([SPOT.CROWD[0] + 3.5, 0, 40.2], 1.5) },
-  { f: EV.INSERT9[1], cInf: 13, focus: () => at(SPOT.PLUNGER, 0.9) },
-  { f: 938, cInf: 0 },
-  { f: 988, cInf: 6, focus: () => at([SPOT.CROWD[0] + 5, 0, 41], 1.6) },
-  { f: 1062, cInf: 11, focus: () => at(SPOT.REPORTER, 1.5) },
-  { f: 1140, cInf: 5, focus: () => [0, 1.2, 0] },
-  { f: 1228, cInf: 2.5, focus: () => at([6.4, 0, 9.2], 1.5) },
-  { f: 1322, cInf: 9, focus: () => [2.0, 1.5, 7.0] },
-  { f: EV.CUT15, cInf: 0 },
-  { f: 1458, cInf: 6, focus: () => [0.2, 1.5, 1.6] },
-  { f: EV.LAND16 - 14, dur: 22, cInf: 9, focus: () => [SPOT.SIGN[0] + 0.5, 2.65, 0.1] },
+  { f: 0, cInf: 2, focus: () => [0, 2.0, -4] },
+  { f: 96, cInf: 3, focus: () => [0.4, 0.9, 10] },
+  { f: 147, cInf: 12, focus: () => [0, 1.1, 8.6] },
+  { f: 194, cInf: 4, focus: () => [-2.2, 0.6, -2.7] },
+  { f: 242, cInf: 3, focus: () => [70, 5, -40] },
+  { f: 276, cInf: 7, focus: () => [70, 1.7, -37.5] },
+  { f: 310, cInf: 5, focus: () => [-2.4, 1.4, -1.0] },
+  { f: 356, cInf: 10, focus: () => [-3.4, 1.6, -0.6] },
+  { f: 382, cInf: 7, focus: () => [2.8, 0.8, -1.8] },
+  { f: 451, cInf: 6, focus: () => [-0.4, 1.3, -1.0] },
+  { f: 475, cInf: 3, focus: () => [60.5, 2.2, -2] },
+  { f: 494, cInf: 9, focus: () => [60.5, 1.55, 3.4] },
+  { f: 515, cInf: 8, focus: () => [62.2, 1.4, 5.4] },
+  { f: 547, cInf: 7, focus: () => [66.5, 1.0, 0.4] },
+  { f: 566, cInf: 9, focus: () => [60.5, 1.2, 3.4] },
+  { f: 590, cInf: 3, focus: () => [3.4, 1.4, -4.4] },
+  { f: 640, cInf: 7, focus: () => [4.4, 1.6, 3.0] },
+  { f: 683, cInf: 0 },
+  { f: 724, cInf: 4, focus: () => [0, 4.0, -9] },
+  { f: 770, cInf: 2, focus: () => [0.6, 1.4, -4] },
+  { f: 825, cInf: 4, focus: () => [-1, 1.6, 6] },
+  { f: 866, cInf: 5, focus: () => [0, 1.3, -3] },
+  { f: 896, cInf: 9, focus: () => [0, 1.2, -3] },
+  { f: 952, cInf: 6, focus: () => [0, 1.2, -6] },
+  { f: 1030, cInf: 6, focus: () => [0.4, 2.0, 19] },
+  { f: 1082, cInf: 1.5, focus: () => [0, 1.6, 0] },
+  { f: 1118, cInf: 6, focus: () => [0.4, 1.3, 0.2] },
+  { f: 1157, cInf: 2, focus: () => [0, 1.7, 0] },
+  { f: 1210, cInf: 6, focus: () => [0.1, 1.6, -3.8] },
+  { f: 1262, cInf: 8, focus: () => [0.0, 1.2, -3.2] },
+  { f: 1303, cInf: 8, focus: () => [-0.8, 1.55, -3.4] },
+  { f: 1365, cInf: 2, focus: () => [1.4, 1.6, -9] },
+  { f: 1410, cInf: 3, focus: () => [-0.4, 5.6, 0] },
+  { f: 1462, cInf: 0 },
+  { f: 1499, cInf: 5, focus: () => [-0.6, 1.5, 2.6] },
+  { f: 1516, cInf: 2, focus: () => [0, 4.6, -4] },
+  { f: 1546, cInf: 3, focus: () => [-33.5, 3.0, -0.4] },
+  { f: 1600, cInf: 8, focus: () => [-32.4, 1.1, 0.4] },
 ];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;
@@ -395,8 +407,11 @@ export const dofAt = (f: number) => {
   const k = d.dur ? Math.min(1, (f - d.f) / d.dur) : 1;
   return { cInf: p.cInf + (d.cInf - p.cInf) * k, focus: d.focus };
 };
-/** what the lens focuses on (DOF): the DOF table's focus point, else the camera look point */
 export const focusAt = (id: number, f: number): V3 => {
   const d = dofAt(f);
   return d.focus ? d.focus(f) : camAt(id, f).look;
 };
+/** card heights (stage.ts design: an adult's head top stands ~1.75 m) */
+export const HEAD_TOP = 1.75, HEAD_H = 0.48;
+/** eye point of a card standing at p (DOF focus) */
+export const eyes = (p: V3, s = 1): V3 => [p[0], p[1] + 1.52 * s, p[2]];
