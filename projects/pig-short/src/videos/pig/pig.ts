@@ -50,8 +50,8 @@ export const pigDraw = (p: Pen, o: PigOpts) => {
       p.poly(pts, c, 9); p.ell(x1, y1 - 14, 17, 13, HOOF, 7);
       return;
     }
-    const pts: P2[] = [[hx - 20, top], [hx + 20, top], [x1 + 17, fy - 14], [x1 - 17, fy - 14]];
-    p.poly(pts, c, 9); p.ell(x1, fy - 8, 21, 14, HOOF, 7);
+    const pts: P2[] = [[hx - 26, top], [hx + 26, top], [x1 + 22, fy - 14], [x1 - 22, fy - 14]];
+    p.poly(pts, c, 9); p.ell(x1, fy - 8, 26, 16, HOOF, 7);
   };
   const s1 = trot ? Math.sin(ph) : 0, s2 = trot ? -Math.sin(ph) : 0;
   const lift = (v: number) => (trot && v > 0 ? 0 : 0);

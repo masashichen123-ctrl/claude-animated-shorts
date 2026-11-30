@@ -87,7 +87,7 @@ export const buildBay = (): SetRig => {
       if (!p.vis) return;
       const bob = 0.05 * Math.sin(t * 1.6 + i * 2), pitch = 0.012 * Math.sin(t * 1.2 + i);
       s.root.position.set(p.x, bob, p.z); s.root.rotation.set(0, p.ry, pitch, "YXZ"); s.root.scale.setScalar(p.s);
-      s.funG.visible = !(id === 18 && i === 0);
+      s.funG.visible = !(id === 18 && i === 0); s.sailG.visible = !(id === 18 && i === 0);
       s.cloths.forEach((c, j) => c.update(t, windAmp(f), i + j * 1.3));
     });
     // flags

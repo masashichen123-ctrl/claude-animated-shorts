@@ -201,7 +201,6 @@ export const buildIsland = (): SetRig => {
   barrel(b, -2.4, hf(-2.4, 31.4), 31.4, 1.0); crateAt(b, -3.9, hf(-3.9, 31), 31.4, 1.0, 0.8, 0.8, 0.2); barrel(b, 3.0, hf(3.0, 33), 33, 0.9);
   barrel(b, -2.8, hf(-2.8, -24), -24, 1.0, "#8a5a34"); crateAt(b, 3.6, hf(3.6, -25), -25, 1.0, 0.8, 0.8, -0.2); balls(b, 4.4, hf(4.4, -22.5), -22.5, 1.0);
   pole(b, 0, hf(0, 34), 34, 8.6); pole(b, 0, hf(0, -34), -34, 8.6);
-  bunting(b, [-6.4, hf(-6.4, 30) + 3.6, 30], [0.2, hf(0.2, 38.5) + 3.8, 38.5], 0.5, 12, 12, ["#3a78d0", "#ffffff", "#c8232c"]); bunting(b, [0.2, hf(0.2, 38.5) + 3.8, 38.5], [5.6, hf(5.6, 36.6) + 3.6, 36.6], 0.5, 13, 10, ["#3a78d0", "#ffffff", "#c8232c"]);
   bunting(b, [-6.4, hf(-6.4, -30) + 3.6, -30], [0.2, hf(0.2, -38.5) + 3.8, -38.5], 0.5, 14, 12, ["#c8232c", "#ffffff", "#2a3f86"]); bunting(b, [0.2, hf(0.2, -38.5) + 3.8, -38.5], [5.6, hf(5.6, -36.6) + 3.6, -36.6], 0.5, 15, 10, ["#c8232c", "#ffffff", "#2a3f86"]);
   // a card table (a plank on two barrels) in each camp
   for (const [x, z] of [[-2.0, 24.0], [2.4, -23.4]]) { barrel(b, x - 0.8, hf(x, z), z, 0.7); barrel(b, x + 0.8, hf(x, z), z, 0.7); b.add(rbox(2.4, 0.1, 1.1, 0.03), woodM("#8a6a44"), M4(x, hf(x, z) + 0.72, z)); }
@@ -211,7 +210,7 @@ export const buildIsland = (): SetRig => {
   for (const [dx, dz, s] of [[-5, 2.5, 1.3], [4.8, 3.2, 1.0], [-2.5, -4, 0.8]] as number[][]) rock(b, H[0] + dx, hf(H[0] + dx, H[2] + dz) - 0.1, H[2] + dz, 1.3 * s, 0.9 * s, 1.1 * s, Math.round(dx * 3 + 5), 0.4, 1);
   tufts(b, H[0], H[2], 1, 9, 40, 8, hf, 1.0);
   // ---- shore rocks, forests, far peaks ----
-  const sk = (x: number, z: number) => onPath(x, z) || (Math.abs(x) < 16 && Math.abs(z) > 17 && Math.abs(z) < 42) || (Math.abs(x) < 12 && Math.abs(z) < 8) || Math.hypot(x - SPOT.MONUMENT[0], z - SPOT.MONUMENT[2]) < 13 || Math.hypot(x - H[0], z - H[2]) < 22
+  const sk = (x: number, z: number) => onPath(x, z) || (Math.abs(x) < 16 && Math.abs(z) > 17 && Math.abs(z) < 42) || (Math.abs(x) < 14 && Math.abs(z) < 44) || Math.hypot(x - SPOT.MONUMENT[0], z - SPOT.MONUMENT[2]) < 13 || Math.hypot(x - H[0], z - H[2]) < 22
     || Math.hypot(x - SPOT.SEASON_TREE[0], z - SPOT.SEASON_TREE[2]) < 4 || islandY(x, z) < 0.4;
   forest(b, -105, 105, -70, 70, 190, 72, hf, 8, 15, sk);
   for (let i = 0; i < 34; i++) { const a = r() * 6.28, rr = 0.97 + 0.04 * r(), x = Math.cos(a) * 112 * rr, z = Math.sin(a) * 74 * rr; if (hf(x, z) > -0.3) rock(b, x, Math.max(hf(x, z), -0.3) - 0.1, z, 2.2 + 1.5 * r(), 1.2 + r(), 1.8 + r(), i, r() * 3, 2); }

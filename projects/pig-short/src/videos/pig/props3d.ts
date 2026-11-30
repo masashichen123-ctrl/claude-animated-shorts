@@ -256,13 +256,14 @@ export const warship = (parent: THREE.Object3D, o: { flagJack?: boolean; sails?:
     b.add(rod(V(mx, DECK_Y, 0), V(mx, DECK_Y + mh, 0), 0.2, 0.1, 8), woodM("#6a4a2e"));
     b.add(cached("maststop", () => new THREE.CylinderGeometry(0.32, 0.32, 0.18, 8)), woodM("#4a3220"), M4(mx, DECK_Y + mh * 0.62, 0));
   }
+  const sb = new Batch();
   if (o.sails !== false) {
     const sail = (mx: number, y: number, w: number, h: number, yaw: number) => {
-      b.add(rod(V(mx, y + h * 0.5, -w / 2).applyAxisAngle(UP, 0), V(mx, y + h * 0.5, w / 2), 0.07, 0.07, 5), woodM("#4a3220"), M4(0, 0, 0));
+      sb.add(rod(V(mx, y + h * 0.5, -w / 2).applyAxisAngle(UP, 0), V(mx, y + h * 0.5, w / 2), 0.07, 0.07, 5), woodM("#4a3220"), M4(0, 0, 0));
       const g = new THREE.PlaneGeometry(w, h, 8, 4), p = g.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < p.count; i++) { const u = p.getX(i) / w + 0.5, v = p.getY(i) / h + 0.5; p.setZ(i, 0.55 * Math.sin(Math.PI * u) * (0.35 + 0.65 * Math.sin(Math.PI * v))); }
       g.computeVertexNormals();
-      b.add(uvFrom(g, (x, y) => [x / 3 + 0.5, y / 3 + 0.5]), sailM(), M4(mx + 0.12, y, 0, yaw + Math.PI / 2).clone().multiply(new THREE.Matrix4().identity()));
+      sb.add(uvFrom(g, (x, y) => [x / 3 + 0.5, y / 3 + 0.5]), sailM(), M4(mx + 0.12, y, 0, yaw + Math.PI / 2).clone().multiply(new THREE.Matrix4().identity()));
     };
     // the yards are drawn braced round ~35 degrees so the broadside shows the sails
     const ya = 0.62;
@@ -292,11 +293,12 @@ export const warship = (parent: THREE.Object3D, o: { flagJack?: boolean; sails?:
   b.add(rod(V(-7.1, DECK_Y + 1.7, 0), V(-7.1, DECK_Y + 5.2, 0), 0.07, 0.05, 5), col("#e8e0cc"));
   b.build(root, true);
   const funG = new THREE.Group(); fb.build(funG, true); root.add(funG);
+  const sailG = new THREE.Group(); sb.build(sailG, true); root.add(sailG);
   const stern = new Cloth("jack", 2.6, 1.3); stern.mesh.position.set(-7.1, DECK_Y + 4.55, 0); root.add(stern.mesh); cloths.push(stern);
   const top = new Cloth("jack", 2.0, 1.0); top.mesh.position.set(-0.8, DECK_Y + 13.3, 0); root.add(top.mesh); cloths.push(top);
   if (o.flagJack) { const j = new Cloth("jack", 1.4, 0.7); j.mesh.position.set(11.3, DECK_Y + 2.3, 0); root.add(j.mesh); cloths.push(j); }
   parent.add(root);
-  return { root, cloths, funG };
+  return { root, cloths, funG, sailG };
 };
 /** a rowboat (bow +x): planked hull, inner floor, three thwarts, two oars on pivots (returned for rowing animation) */
 export const rowboat = (parent: THREE.Object3D, c = "#8a5a34") => {
@@ -361,9 +363,9 @@ export const monument = (parent: THREE.Object3D, x: number, y: number, z: number
   // bronze pig on the plinth (faces +x): y base 2.7
   const bz2 = bronzeM(), Y = 2.7;
   bz.add(cached("pigBody", () => new THREE.SphereGeometry(1, 20, 14)), bz2, M4(0, Y + 1.0, 0, 0, 0, 0, [1.25, 0.88, 0.85]));
-  bz.add(cached("pigHead", () => new THREE.SphereGeometry(1, 16, 12)), bz2, M4(1.25, Y + 1.15, 0, 0, 0, 0, [0.65, 0.62, 0.62]));
+  bz.add(cached("pigHead", () => new THREE.SphereGeometry(1, 16, 12)), bz2, M4(1.25, Y + 1.15, 0, 0, 0, 0, [0.8, 0.76, 0.76]));
   bz.add(cached("pigSnout", () => new THREE.CylinderGeometry(0.28, 0.32, 0.4, 12).rotateZ(Math.PI / 2)), bz2, M4(1.86, Y + 1.05, 0));
-  for (const sz of [-0.3, 0.3]) bz.add(cached("pigEar", () => new THREE.ConeGeometry(0.22, 0.45, 8)), bz2, M4(1.05, Y + 1.7, sz, 0, sz * 1.1, 0.3));
+  for (const sz of [-0.3, 0.3]) bz.add(cached("pigEar", () => new THREE.ConeGeometry(0.3, 0.7, 8)), bz2, M4(1.05, Y + 1.8, sz, 0, sz * 1.1, 0.3));
   for (const [lx, lz] of [[0.7, 0.42], [0.7, -0.42], [-0.7, 0.42], [-0.7, -0.42]]) bz.add(cached("pigLeg", () => new THREE.CylinderGeometry(0.16, 0.2, 0.55, 8)), bz2, M4(lx, Y + 0.27, lz));
   bz.add(cached("pigTail", () => new THREE.TorusGeometry(0.2, 0.05, 6, 14, 5.0)), bz2, M4(-1.4, Y + 1.25, 0, Math.PI / 2));
   bz.add(cached("pigEyeL", () => new THREE.SphereGeometry(0.06, 6, 5)), col("#1a1418"), M4(1.62, Y + 1.32, 0.3));

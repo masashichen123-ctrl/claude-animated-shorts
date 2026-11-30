@@ -110,8 +110,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       smokeUp(out, L, (g) => deckPt(0, g, 1.3, DECK_Y2 + 3.6, 0), 6, 1.4, "#d8d4d8", 6, 1.2, [-0.5, 0, 0.3], 3);
       smokeUp(out, L, (g) => [-4.9, bayY(-4.9, -9.2) + 0.5, -9.2], 6, 1.0, "#bdb6b8", 6, 1.3, [0.3, 0, -0.2], 7);
       // the pig trots in from the right along the shore and stops in the exact middle
-      const u1 = smooth((L - 100) / 34), px = 0.35 + 9.4 * (1 - u1), pz = 4.6 + 3.6 * smooth((L - 100) / 48);
-      if (L >= 98) pig(c, [px, bayY(px, pz), pz], [-1, 0, 0.1], { pose: L < 134 ? "trot" : "chew", phase: (f / 7) % 1, potato: true }, 1.75, 0);
+      const u1 = smooth((L - 100) / 34), px = -0.7 + 9.4 * (1 - u1), pz = 2.6 + 3.0 * smooth((L - 100) / 48);
+      if (L >= 98) pig(c, [px, bayY(px, pz), pz], [-1, 0, 0.1], { pose: L < 134 ? "trot" : "chew", phase: (f / 7) % 1, potato: true }, 2.1, 0);
       break;
     }
     // ---------------------------------------------------------------- 2: the pig CU, chewing, a long deadpan look to camera @164
@@ -237,11 +237,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const hop = (g: number) => { const k = L - g; return k >= 0 && k < 6 ? 0.1 * Math.sin((k / 6) * Math.PI) : 0; };
       const hopA = hop(EV.STAMP5) + hop(EV.STAMP5 + 7) + hop(EV.STAMP5 + 14) + hop(769);
       for (let r = 0; r < 8; r++) for (let cc = 0; cc < 4; cc++) {
-        const lx = 0.4 - r * 1.15, lz = -1.45 + cc * 0.97, k = r * 4 + cc, p = deckPt(0, L, lx, DECK_Y2 + 0.02, lz);
+        const lx = -0.2 - r * 1.05, lz = -1.45 + cc * 0.97, k = r * 4 + cc, p = deckPt(0, L, lx, DECK_Y2 + 0.02, lz);
         const fo: FrontOpts = { mode: "stand", expr: L >= EV.STAMP5 ? "stern" : "neutral", facing: 1, armR: undefined };
         S(c, 200 + k, MAR(k), "mar" + (k % 8), [p[0], p[1] + hopA, p[2]], fo, 1.1);
       }
-      { const p = deckPt(0, L, 1.8, DECK_Y2 + 0.02, 0.0); S(c, 240, BR_OFFICER, "bro", p, { expr: "annoyed", facing: -1, armR: "hip" }, 1.15); }
+      { const p = deckPt(0, L, -5.2, DECK_Y2 + 0.02, 0.0); S(c, 240, BR_OFFICER, "bro", p, { expr: "annoyed", facing: -1, armR: "hip" }, 1.15); }
       smokeUp(out, L, (g) => deckPt(0, g, 1.3, DECK_Y2 + 3.6, 0), 5, 1.4, "#d4d0d4", 6, 1.4, [-0.8, 0, 0.2], 3);
       break;
     }
@@ -293,11 +293,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the bugler at the head of the coffin
       S(c, 420, US(30), "us6", [0.0, valleyY(0, -7.6), -7.6], { expr: "whistle", facing: 1, prop: "bugle", armR: "drink", lean: id === 21 ? 1.5 * Math.sin(f * 0.8) : 0 }, 1.15);
       if (id === 21 && L < 896) fxc(out, "bnote" + (L % 24 < 12 ? 0 : 1), 256, 256, (pn) => fxNote(pn, L % 24 < 12 ? 2 : 3, "#e8bf42"), [0.9, 2.5 + 0.2 * Math.sin(f * 0.3), -7.4], 0.7, 0.7, {});
-      S(c, 430, PICKETT, "pick", [-1.2, valleyY(-1.2, -0.4), -0.4], { expr: "stern", facing: 1, salute: sal }, 1.2);
-      S(c, 431, BR_OFFICER, "bro", [1.2, valleyY(1.2, -0.4), -0.4], { expr: "stern", facing: -1, salute: sal }, 1.2);
+      if (id === 21) { S(c, 430, PICKETT, "pick", [-1.2, valleyY(-1.2, -0.4), -0.4], { expr: "stern", facing: 1, salute: sal }, 1.2);
+      S(c, 431, BR_OFFICER, "bro", [1.2, valleyY(1.2, -0.4), -0.4], { expr: "stern", facing: -1, salute: sal }, 1.2); }
       // the pig's halo-and-wings ghost floats up over the coffin and gives a thumbs-up
       if (L >= 903) {
-        const u = smooth((L - 903) / 24), thumb = L >= 938, y = valleyY(CO[0], CO[2]) + 1.9 + 0.9 * u + 0.08 * Math.sin(f * 0.14);
+        const u = smooth((L - 903) / 24), thumb = L >= 938, y = valleyY(CO[0], CO[2]) + 1.7 + 0.35 * u + 0.08 * Math.sin(f * 0.14);
         pig(c, [CO[0], y - 0.55, CO[2]], [1, 0, 0], { pose: "angel", phase: (f / 20) % 1, potato: false, medal: true, thumb }, 1.3 * (0.4 + 0.6 * u), 0.04 * Math.sin(f * 0.1), "ghost", 0);
         if (L >= 944 && L < 962) { const k = (L - 944) / 18; fxc(out, "tingstars" + Math.round(k * 10), 300, 300, (pn) => { const g = pn.g; g.save(); g.scale(0.5, 0.5); fxBurst(pn, k, "#fff3b0", 8, 40, 180); g.restore(); }, [CO[0] + 0.1, y + 0.9, CO[2] + 0.1], 1.1, 1.1, { glow: 1.5 }); }
       }
@@ -429,8 +429,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 39: case 40: {
       const MO = SPOT.MONUMENT, hf = islandY, wink = L >= EV.WINK10 - 6;
       const side: [number, number, number][] = [[-29.4, -5.6, 0], [-29.2, -4.2, 1], [-29.0, -2.8, 0], [-29.4, 2.8, 1], [-29.2, 4.2, 0], [-29.0, 5.6, 1]];
-      side.forEach(([x, z, br], k) => S(c, 760 + k, br ? MAR(k) : US(k), (br ? "mar" : "us") + k % 8, [x, hf(x, z), z], { expr: "proud", facing: -1, salute: true, mode: "stand" }, 1.18));
-      const px = id === 40 ? -30.5 : -29.8, pz = id === 40 ? 2.4 : 1.6;
+      side.filter(([, z]) => id !== 40 || z < 0).forEach(([x, z, br], k) => S(c, 760 + k, br ? MAR(k) : US(k), (br ? "mar" : "us") + k % 8, [x, hf(x, z), z], { expr: "proud", facing: -1, salute: true, mode: "stand" }, 1.18));
+      const px = id === 40 ? -30.6 : -29.8, pz = id === 40 ? 1.0 : 1.6;
       pig(c, [px, hf(px, pz), pz], [1, 0, -0.5], { pose: wink ? "wink" : "chew", phase: (f / 16) % 1, potato: true, medal: true }, id === 40 ? 1.7 : 1.3, 0);
       void MO;
       break;
