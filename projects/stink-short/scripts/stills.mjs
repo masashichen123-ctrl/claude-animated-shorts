@@ -15,7 +15,7 @@ process.env.REMOTION_TMP = tmp; process.env.TMPDIR = tmp;
 const [prefix = "out/stink/s_", framesArg = "shots", scaleArg = "0.5", comp = "StinkShort"] = process.argv.slice(2);
 const scale = Number(scaleArg);
 // mid-frame of each shot (story.ts SHOTS / SHOTS.md)
-const SHOT_RANGES = [[0, 198], [198, 300], [300, 389], [389, 469], [469, 618], [618, 715], [715, 817], [817, 937], [937, 1072], [1072, 1223], [1223, 1301], [1301, 1489], [1489, 1570], [1570, 1770]];
+const SHOT_RANGES = [[0, 131], [131, 280], [280, 368], [368, 501], [501, 646], [646, 775], [775, 915], [915, 1111], [1111, 1279], [1279, 1530], [1530, 1650]];
 const frames = framesArg === "shots" ? SHOT_RANGES.map(([a, b]) => Math.floor((a + b) / 2)) : framesArg.split(",").map(Number);
 const inputProps = process.env.STILLS_PROPS ? JSON.parse(process.env.STILLS_PROPS) : { post: { dpr: scale } };
 const browserExecutable = process.env.STILLS_BROWSER ?? "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell";

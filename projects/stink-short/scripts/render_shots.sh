@@ -3,9 +3,9 @@
 # usage: scripts/render_shots.sh [shot numbers...]   (default: all missing)
 cd "$(dirname "$0")/.."
 export REMOTION_TMP=$PWD/.rtmp TMPDIR=$PWD/.rtmp
-R=(0 198 300 389 469 618 715 817 937 1072 1223 1301 1489 1570 1770)
+R=(0 131 280 368 501 646 775 915 1111 1279 1530 1650)
 mkdir -p out/stink/final
-SHOTS=${@:-$(seq 1 14)}
+SHOTS=${@:-$(seq 1 11)}
 for s in $SHOTS; do
   o=out/stink/final/shot_$(printf %02d $s).mp4
   [ -z "$*" ] && [ -f "$o" ] && continue
