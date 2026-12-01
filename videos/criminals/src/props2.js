@@ -15,7 +15,7 @@ export function makeGallery() {
   const fl = new THREE.Group(); fl.position.y = 0.7; g.add(fl);
   for (const [s, c, y] of [[1.0, '#ff7a1a', 0], [0.62, '#ffd23a', 0.15]]) { const f = mesh(new THREE.ConeGeometry(0.55 * s, 1.5 * s, 10), toon(c, { emissive: c, ei: 1.4 }), false, false); f.position.y = 0.6 * s + y; fl.add(f); }
   for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + 0.4; const ch = mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.4, 4), toon('#2b2a30')); ch.position.set(Math.cos(a) * 1.15, 1.15, Math.sin(a) * 1.15); ch.rotation.z = Math.cos(a) * 0.4; ch.rotation.x = -Math.sin(a) * 0.4; g.add(ch); }
-  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.2; const top = new THREE.Vector3(Math.cos(a) * 1.6, 1.6, Math.sin(a) * 1.6), bot = new THREE.Vector3(Math.cos(a) * 3.25, 1.05, Math.sin(a) * 3.25);
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.514; const top = new THREE.Vector3(Math.cos(a) * 1.6, 1.6, Math.sin(a) * 1.6), bot = new THREE.Vector3(Math.cos(a) * 3.25, 1.05, Math.sin(a) * 3.25);
     const r = mesh(new THREE.CylinderGeometry(0.025, 0.025, top.distanceTo(bot), 4), toon('#cfb27a'), true, false); r.position.copy(top).add(bot).multiplyScalar(0.5); r.lookAt(top); r.rotateX(Math.PI / 2); g.add(r); }
   const light = new THREE.PointLight('#ff9a3a', 3, 9, 2); light.position.y = 1.2; g.add(light);
   g.userData = { flame: fl, light };

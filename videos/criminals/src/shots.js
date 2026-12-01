@@ -229,8 +229,9 @@ export const SHOTS = [
   { a: w('scientist', S13) - 2, b: w('river', S13) - 2, run(c, f) {
     const b = c.PARIS.clone().add(SKY); const sn = w('snaps', S13);
     const o = flight(c, f, b, { rozier: { arms: f >= sn - 2 ? [2.4, 0.4] : [1.2, 1.2], mouth: f >= sn - 2 ? 'oh' : 'flat', eyeScale: f >= sn - 2 ? 1.3 : 1, hop: U.kick(f, sn - 2, 6) * 0.15 } });
-    burns(c, f, [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]); c.fork.visible = false;
-    const d = camAt(c, ring(b, AR + 0.12, 0.55, 5.2), o.rp.clone().add(v(0, 1.75, 0)), 44, -0.06);
+    burns(c, f, [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]); c.fork.visible = false; c.rozier.rotation.y += Math.PI;
+    const ca = AR + 0.08;
+    const d = camAt(c, b.clone().add(v(Math.cos(ca) * 5.6, 5.6, Math.sin(ca) * 5.6)), o.rp.clone().add(v(0, 1.75, 0)), 38, -0.06);
     return { set: 'paris', focus: d, aperture: 1.1, shadowAt: o.rp, shake: shake(f, sn, 7, 0.8) };
   } },
   // 13d "If you keep looking at the river, we'll soon be bathing in it." low over the Seine
