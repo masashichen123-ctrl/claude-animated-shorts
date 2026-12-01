@@ -174,7 +174,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         break;
       }
       const U = SPOT.UNI, uph = (f / 40) % 1;
-      unicorn(c, [U[0], lunarY(U[0], U[2]) + 0.05, U[2]], 2.7, { pose: "graze", phase: q(uph, 10), blink: 0 }, false);
+      unicorn(c, [U[0], lunarY(U[0], U[2]) + 0.05, U[2]], 3.2, { pose: "graze", phase: q(uph, 10), blink: 0 }, false);
       if (id === 10) {
         // a few friendly man-bats already about: one perched on a crystal waving, two gliding far off
         bat(c, [2.2, lunarY(2.2, -6.6) + 0.1, -6.6], 1.7, { armR: "wave", wave: q(0.5 + 0.5 * Math.sin(f * 0.5), 8), wing: 0.3, mouth: "smile", blink: lidAt(t, 9) });
@@ -229,7 +229,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         SIT(c, 60, LOCKE, "lock", seat, [{ f: 1144, expr: "proud", armF: "raise" }, { f: EV.THOUGHT9 - 6, expr: "grin" }, { f: EV.THOUGHT9 + 14, expr: "sheepish", shrug: 1, armF: "shrug", armB: "shrug" }], 1,
           (fo) => ({ ...fo, prop: L < EV.THOUGHT9 - 4 ? "stamp" : null, armR: L < EV.THOUGHT9 - 4 ? (down > 0.5 ? "out" : "raise") : fo.armR, lean: L < EV.THOUGHT9 - 4 ? 5 * down : 0 }), 1.25);
         if (hit) { const k = glide((L - EV.STAMP9) / 8); item(out, "mark", (pn) => inventionMark(pn), [0.75, 1.3, -2.4], 1.4 * (0.55 + 0.45 * k), 0.12, 512); if (L < EV.STAMP9 + 12) puff(out, [0.75, 1.0, -2.6], (L - EV.STAMP9) / 30, 2.2, 0.45, 2, "#f4e8d0"); }
-        if (L >= EV.THOUGHT9) { const k = glide((L - EV.THOUGHT9) / 10); item(out, "thought" + Math.round(k * 8), (pn) => thoughtDraw(pn, { k }), [-0.9, 3.15, -3.9], 3.4, 0.04 * Math.sin(f * 0.1), 1024); }
+        if (L >= EV.THOUGHT9) { const k = glide((L - EV.THOUGHT9) / 10); item(out, "thought" + Math.round(k * 8), (pn) => thoughtDraw(pn, { k }), [-0.5, 3.0, -3.9], 3.0, 0.04 * Math.sin(f * 0.1), 1024); }
       }
       break;
     }
@@ -238,7 +238,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const ST = SPOT.STAND, gasp = L >= EV.GASP6, k0 = L >= EV.HEARTS6;
       // vendor boy at the stand, the crowd round it reading
       S(c, 70, NEWSBOY(1), "boyv", [ST[0] + 1.5, 0, ST[2] + 2.3], { expr: "yell", prop: "paper", armR: "up", facing: -1, lean: 2 * Math.sin(f * 0.5) }, 0.92);
-      const ppl: [string, number, number, number, number][] = [["M", 0, -3.4, 1.4, 0], ["W", 0, -2.5, 3.0, 1], ["M", 1, -3.3, 4.6, 2], ["W", 1, -1.6, 1.8, 3], ["M", 2, -1.7, 4.4, 4], ["K", 0, -2.6, 5.6, 5], ["W", 2, -1.0, 3.2, 6], ["M", 3, -0.6, 0.6, 7]];
+      const ppl: [string, number, number, number, number][] = [["M", 0, -3.4, 1.2, 0], ["W", 0, -2.5, 2.6, 1], ["M", 1, -3.3, 4.0, 2], ["W", 1, -1.6, 1.4, 3], ["M", 2, -1.7, 3.8, 4], ["K", 0, -2.6, 4.6, 5], ["W", 2, -1.0, 2.8, 6], ["M", 3, -0.6, 0.0, 7]];
       ppl.forEach(([kind, v, x, z, i]) => {
         const o = kind === "M" ? NYM(v + 2) : kind === "W" ? NYW(v + 1) : KID, sc = kind === "K" ? 0.78 : 1.0, fc = FT(c, [x, 0, z], [ST[0], 0, ST[2]]);
         const gp = L >= EV.GASP6 + i;
@@ -293,8 +293,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const sh = L >= EV.SHRUG7 - 2;
       A(c, 111, HERSCHEL, "her", [-3.4, 0, -1.4], [{ f: 995, expr: "neutral" }, { f: 1001, expr: "sheepish", shrug: 1, armF: "shrug", armB: "shrug", dur: 6 }], 1, (fo) => ({ ...fo, facing: 1 }), 1.0);
       const ck = (f / 6) % 1;
-      item(out, "cricket" + Math.round(ck * 6), (pn) => cricketDraw(pn, { ph: Math.round(ck * 6) / 6 }), [-1.6, 0.34, 0.5], 0.62, 0, 256);
-      if (L >= 996) fxc(out, "note" + (Math.floor(f / 7) % 3), 200, 260, (pn) => fxNote(pn, Math.floor(f / 7) % 3), [-1.2 + 0.1 * Math.sin(f * 0.4), 0.95 + 0.1 * ((f % 14) / 14), 0.5], 0.4, 0.5);
+      item(out, "cricket" + Math.round(ck * 6), (pn) => cricketDraw(pn, { ph: Math.round(ck * 6) / 6 }), [-2.5, 0.3, -0.3], 0.85, 0, 256);
+      if (L >= 996) fxc(out, "note" + (Math.floor(f / 7) % 3), 200, 260, (pn) => fxNote(pn, Math.floor(f / 7) % 3), [-2.0 + 0.1 * Math.sin(f * 0.4), 0.95 + 0.15 * ((f % 14) / 14), -0.2], 0.5, 0.6);
       void sh;
       break;
     }
@@ -309,14 +309,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // ---------------------------------------------------------------- 23-24: the modern bench, the phone, the wild post
     case 23: case 24: {
       const B = SPOT.BENCH, raise = L >= EV.WILD10 + 6;
-      SIT(c, 120, MODERN, "mod", [B[0] - 0.3, 0.36, B[2] + 0.12], [{ f: 1198, expr: "neutral", gaze: 0.7 }, { f: EV.PHONE10, expr: "smile_closed", gaze: 0.7 }, { f: EV.WILD10 + 6, expr: "stern", gaze: 0.2, headTilt: 5 }, { f: EV.QUEST10 - 2, expr: "annoyed", look: 0.2 }], 1,
+      SIT(c, 120, MODERN, "mod", [B[0] - 0.02, 0.36, B[2] + 0.12], [{ f: 1198, expr: "neutral", gaze: 0.7 }, { f: EV.PHONE10, expr: "smile_closed", gaze: 0.7 }, { f: EV.WILD10 + 6, expr: "stern", gaze: 0.2, headTilt: 5 }, { f: EV.QUEST10 - 2, expr: "annoyed", look: 0.2 }], 1,
         (fo) => ({ ...fo, prop: "phone", armR: "hold" }), 1.3);
       const sc = (f - 1198) / 16, wild = L >= EV.WILD10, slide = glide((L - EV.WILD10) / 10);
       if (id === 23) item(out, "phoneCard" + Math.round(sc * 4) + (wild ? "w" + Math.round(slide * 6) : ""), (pn) => phoneDraw(pn, { sc: Math.round(sc * 4) / 4, wild: wild && slide > 0.02 }), [0.95, 1.65, -2.2], 1.5, -0.05, 1024);
       if (id === 24) {
         item(out, "phoneCard2" + Math.round(sc * 4), (pn) => phoneDraw(pn, { sc: Math.round(sc * 4) / 4, wild: true }), [0.9, 1.6, -2.2], 1.45, -0.04, 1024);
         const k = glide((L - EV.QUEST10) / 10);
-        if (L >= EV.QUEST10 - 2) item(out, "q" + Math.round(k * 8), (pn) => questionDraw(pn, { k }), [-0.25, 2.55, -2.6], 1.5 * (0.3 + 0.7 * k), 0.06 * Math.sin(f * 0.2), 512);
+        if (L >= EV.QUEST10 - 2) item(out, "q" + Math.round(k * 8), (pn) => questionDraw(pn, { k }), [0.0, 2.6, -2.6], 1.5 * (0.3 + 0.7 * k), 0.06 * Math.sin(f * 0.2), 512);
       }
       void raise;
       break;
@@ -335,7 +335,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         // the newspaper floats up toward the Moon; the man-bat flies out from behind the rim, catches it @1488, reads, thumbs-up and winks @1500
         const size = 18, fly = glide((L - 1466) / 20), catchK = glide((L - EV.CATCH10) / 6);
         const bx = lerp(1.6, 0.0, fly), feetY = lerp(M[1] + R - 0.45 * size, M[1] - 0.95, fly);
-        const reading = L >= EV.CATCH10 + 4, thumb = L >= 1494, wink = L >= EV.WINK10 - 2 && L < EV.WINK10 + 10;
+        const reading = L >= EV.CATCH10 + 2, thumb = L >= 1497, wink = L >= EV.WINK10 - 1 && L < EV.WINK10 + 12;
         bat(c, [bx, feetY, lerp(M[2] - 0.8, M[2] + 2.0, fly)], size, { armR: thumb ? "thumb" : reading ? "hold" : "wave", armL: reading && !thumb ? "hold" : "down", paper: reading && !thumb, wave: q(0.5 + 0.5 * Math.sin(f * 0.55), 8), wing: reading ? 0.12 : 0.55, flap: q(fly < 1 ? Math.sin(f * 0.6) : 0, 6), mouth: thumb ? "grin" : "smile", eyes: wink ? "wink" : "open", blink: lidAt(t, 7) }, 0.03 * Math.sin(f * 0.1));
         if (L >= 1470 && L < EV.CATCH10 + 4) {
           const u = clamp01((L - 1470) / 18), e = glide(u), pp: V3 = [lerp(3.0, bx, e), lerp(M[1] - 14, feetY + 0.42 * size, e), lerp(M[2] + 20, M[2] + 3, e)];

@@ -150,7 +150,7 @@ export const MoonShort: React.FC = () => {
   const FL = [1, 1, 1, 0.8, 0.5, 0.25, 0.1];
   const flash = f >= FLASH_AT && f < FLASH_AT + FL.length ? FL[f - FLASH_AT] : 0;
   const ep = EYEPIECE.find(([a, b]) => f >= a && f < b);
-  const epK = ep ? Math.min(1, (f - ep[0] + 1) / 3) * Math.min(1, (ep[1] - f) / 2 + 0.01) : 0;
+  const epK = ep ? 1 : 0;
   return (
     <AbsoluteFill style={{ background: "#cfe3f2" }}>
       <Audio src={staticFile("moon/mix.wav")} />

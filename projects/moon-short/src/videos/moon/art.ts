@@ -50,9 +50,10 @@ const armDraw = (p: Pen, s: number, pose: MbArm, wv: number, paper: boolean) => 
   if (pose === "down") { p.band([S, [S[0] + s * 26, 420], [S[0] + s * 24, 462]], FUR, 28, 6, "round"); handAt(p, S[0] + s * 24, 468, 17); return; }
   if (pose === "hold") { const hx = 300 + s * 100; p.band([S, [S[0] + s * 34, 420], [hx, 410]], FUR, 28, 6, "round"); handAt(p, hx, 408, 17); return; }
   if (pose === "thumb") {
-    const hx = S[0] + s * 92, hy = 330; p.band([S, [S[0] + s * 52, 390], [hx, hy]], FUR, 28, 6, "round");
-    p.ell(hx, hy, 24, 22, FUR, 8); p.poly([[hx - 10, hy - 6], [hx - 12, hy - 46], [hx + 4, hy - 50], [hx + 8, hy - 8]], FUR, 8);
-    for (const k of [0, 1, 2]) p.stroke([[hx - 14 + k * 14, hy + 6], [hx - 10 + k * 14, hy + 14]], 3, FUR_D);
+    const hx = S[0] + s * 88, hy = 336; p.band([S, [S[0] + s * 50, 392], [hx, hy + 6]], FUR, 28, 6, "round");
+    p.poly([[hx - 16, hy - 4], [hx - 12, hy - 52], [hx + 14, hy - 54], [hx + 18, hy - 4]], FUR, 8); // the thumb, thick and straight up
+    p.ell(hx, hy + 12, 29, 25, FUR, 8);
+    for (const k of [0, 1, 2]) p.stroke([[hx - 15 + k * 15, hy + 16], [hx - 15 + k * 15, hy + 28]], 3.5, FUR_D);
     return;
   }
   // wave / cheer: the arm up, the hand swinging side to side
@@ -119,51 +120,45 @@ const stripes = (p: Pen, path: P2[], w: number, off: P2) => { // parallel colour
 /** a white unicorn with a rainbow mane, side view facing screen right on a 600 x 600 canvas, hooves at y ~ 525 */
 export const unicornDraw = (p: Pen, o: UniOpts) => {
   const ph = o.phase, bob = o.pose === "prance" ? 12 * Math.abs(Math.sin(ph * Math.PI * 2)) : 0;
-  const WHITE = "#fffaf6", SHADE = "#dcd4ee", HOOF = "#ffc86a";
-  const graze = o.pose === "graze";
+  const WHITE = "#fffaf6", SHADE = "#d8cff0", HOOF = "#ffc86a", graze = o.pose === "graze";
   // tail (behind): a fat rainbow swoosh
-  const tail: P2[] = quad([118, 330 - bob], [40, 300 - bob], [60, 450 - bob], 10).concat(quad([60, 450 - bob], [90, 500], [150, 470], 8).slice(1));
-  p.stroke(tail, 70, INK); stripes(p, tail, 11, [5, 4]);
-  // legs: far pair darker, near pair white
-  const leg = (x: number, far: boolean, swing: number) => {
-    const top: P2 = [x, 410 - bob], bot: P2 = [x + swing, 508];
-    p.band([top, [x + swing * 0.4, 460], bot], far ? SHADE : WHITE, 32, 7, "round");
-    p.poly([[bot[0] - 17, 498], [bot[0] + 17, 498], [bot[0] + 19, 524], [bot[0] - 19, 524]], HOOF, 6);
-  };
+  const tail: P2[] = quad([112, 330 - bob], [34, 296 - bob], [60, 450 - bob], 10).concat(quad([60, 450 - bob], [86, 506], [150, 476], 8).slice(1));
+  p.stroke(tail, 74, INK); stripes(p, tail, 12, [5, 4]);
+  // legs: far pair lavender, near pair white; hooves gold
   const sw = o.pose === "prance" ? 22 * Math.sin(ph * Math.PI * 2) : 0;
-  leg(190, true, -sw); leg(352, true, sw); leg(150, false, sw); leg(396, false, -sw);
+  const leg = (x: number, far: boolean, swing: number) => {
+    const top: P2 = [x, 400 - bob], bot: P2 = [x + swing, 506];
+    p.band([top, [x + swing * 0.4, 456], bot], far ? SHADE : WHITE, 34, 7, "round");
+    p.poly([[bot[0] - 18, 496], [bot[0] + 18, 496], [bot[0] + 20, 526], [bot[0] - 20, 526]], HOOF, 7);
+  };
+  leg(196, true, -sw); leg(360, true, sw); leg(150, false, sw); leg(404, false, -sw);
+  // neck first (the body covers its root), then the mane along its back edge
+  const neck: P2[] = graze ? [[350, 330 - bob], [404, 368], [440, 420], [458, 462]] : [[350, 324 - bob], [398, 280], [436, 238], [462, 214]];
+  p.band(neck, WHITE, 96, 9, "round");
+  const mane: P2[] = neck.map(([x, y]) => [x - (graze ? 44 : 50), y - (graze ? 40 : 28)] as P2);
+  p.stroke(mane, 60, INK); stripes(p, mane, 11, [graze ? 5 : 3, graze ? -5 : 6]);
   // body
-  p.shadedFill(ellPts(270, 370 - bob, 170, 92), WHITE, SHADE, rad(-110), 170, 0.45);
-  p.poly(ellPts(270, 370 - bob, 170, 92), null, 11);
-  // neck + head
-  const nk: P2[] = graze
-    ? [[372, 330 - bob], [452, 330], [486, 420], [470, 486], [412, 470], [418, 410], [350, 400]]
-    : [[372, 330 - bob], [430, 270], [470, 226], [510, 252], [470, 330], [420, 400], [350, 400]];
-  p.poly(nk, WHITE, 11);
-  const hc: P2 = graze ? [468, 492] : [514, 236], hr = graze ? 62 : 56;
-  const hrot = graze ? 70 : -28;
-  // mane along the back of the neck
-  const mane: P2[] = graze ? quad([362, 316 - bob], [430, 290], [470, 360]).concat(quad([470, 360], [490, 400], [466, 456]).slice(1)) : quad([380, 312 - bob], [410, 230], [468, 186]);
-  p.stroke(mane, 56, INK); stripes(p, mane, 10, [graze ? 6 : 4, graze ? -4 : 5]);
+  p.shadedFill(ellPts(262, 366 - bob, 168, 94), WHITE, SHADE, rad(-110), 168, 0.45);
+  p.poly(ellPts(262, 366 - bob, 168, 94), null, 11);
+  p.poly(ellPts(240, 396 - bob, 110, 40, 0, 180), "rgba(216,207,240,0.55)", 0);
   // head
+  const hc: P2 = graze ? [476, 486] : [494, 204], hr = 56, hrot = graze ? 62 : -22;
   p.poly(ellPts(hc[0], hc[1], hr + 12, hr - 8, 0, 360, hrot), WHITE, 11);
-  const mz: P2 = graze ? [hc[0] + 6, hc[1] + 44] : [hc[0] + 44, hc[1] + 16];
+  const mz: P2 = graze ? [hc[0] + 4, hc[1] + 40] : [hc[0] + 40, hc[1] + 20];
   p.ell(mz[0], mz[1], 30, 22, "#ffe9f0", 7, 0, 360, hrot);
   p.dot(mz[0] + (graze ? 8 : 12), mz[1] + (graze ? 2 : -2), 4.5, INK);
-  // chewing mouth
   const ch = graze ? 4 * Math.sin(ph * Math.PI * 4) : 0;
   p.arc(mz[0] - 6, mz[1] + 10 + ch, 12, 6, 20, 160, 4.5);
-  // horn: golden spiral cone out of the forehead
-  const hb: P2 = graze ? [hc[0] + 32, hc[1] - 30] : [hc[0] + 4, hc[1] - 44];
-  const dir: P2 = graze ? [0.78, 0.63] : [0.35, -0.94];
-  const tip: P2 = [hb[0] + dir[0] * 120, hb[1] + dir[1] * 120];
-  const nx = -dir[1] * 17, ny = dir[0] * 17;
+  // horn
+  const hb: P2 = graze ? [hc[0] + 30, hc[1] - 36] : [hc[0] + 6, hc[1] - 46];
+  const dir: P2 = graze ? [0.7, 0.71] : [0.38, -0.92];
+  const tip: P2 = [hb[0] + dir[0] * 118, hb[1] + dir[1] * 118], nx = -dir[1] * 17, ny = dir[0] * 17;
   p.poly([[hb[0] + nx, hb[1] + ny], tip, [hb[0] - nx, hb[1] - ny]], "#ffd84a", 9);
-  for (let k = 1; k < 5; k++) { const t = k / 5.4, cx = hb[0] + dir[0] * 120 * t, cy = hb[1] + dir[1] * 120 * t, w = 1 - t; p.stroke([[cx + nx * w, cy + ny * w + 5], [cx - nx * w, cy - ny * w - 5]], 5, "#e8a020"); }
-  // ear + eye
-  const ear: P2 = graze ? [hc[0] - 36, hc[1] - 36] : [hc[0] - 34, hc[1] - 40];
+  for (let k = 1; k < 5; k++) { const t = k / 5.4, cx = hb[0] + dir[0] * 118 * t, cy = hb[1] + dir[1] * 118 * t, w = 1 - t; p.stroke([[cx + nx * w, cy + ny * w + 5], [cx - nx * w, cy - ny * w - 5]], 5, "#e8a020"); }
+  // ear + eye + cheek
+  const ear: P2 = [hc[0] - 34, hc[1] - 40];
   p.poly([[ear[0] - 14, ear[1] + 14], [ear[0] - 6, ear[1] - 34], [ear[0] + 16, ear[1] + 8]], WHITE, 8); p.poly([[ear[0] - 8, ear[1] + 8], [ear[0] - 4, ear[1] - 20], [ear[0] + 8, ear[1] + 6]], "#ffb6cc", 0);
-  const ex = hc[0] + (graze ? -4 : 14), ey = hc[1] - (graze ? 6 : 4);
+  const ex = hc[0] + (graze ? -4 : 14), ey = hc[1] - (graze ? 4 : 4);
   if (graze || (o.blink ?? 0) >= 1) { p.arc(ex, ey + 4, 14, 10, 200, 340, 6); p.stroke([[ex - 14, ey - 2], [ex - 20, ey - 8]], 3.5); }
   else { p.ell(ex, ey, 16, 20, "#ffffff", 6); p.ell(ex + 2, ey + 2, 10, 14, "#3a2a5a", 0); p.dot(ex - 2, ey - 6, 5, "#ffffff"); }
   p.ell(ex - 18, ey + 24, 12, 8, "rgba(255,130,170,0.5)", 0);

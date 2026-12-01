@@ -25,8 +25,8 @@ export const buildCape = (): SetRig => {
   // savanna ground: golden dry grass, green patches, a dusty path from the observatory door to the front
   groundVC(group, -150, 150, -200, 60, capeY, (x, z, y) => {
     const n = Math.sin(x * 0.22) * Math.cos(z * 0.17), path = sst(2.4, 1.2, Math.abs(x + 14)) * sst(-12, -4, z) * (1 - sst(12, 30, z));
-    const gold = lerpC("#a98c38", "#977c30", 0.5 + 0.5 * n), green = lerpC("#5a8a34", "#4c7a2c", 0.5 + 0.5 * n);
-    const gr = gold.clone().lerp(green, sst(0.2, 0.9, vnoise(x * 0.05, z * 0.05, 8)) * 0.55);
+    const gold = lerpC("#6a9a3a", "#58883a", 0.5 + 0.5 * n), green = lerpC("#3f8a48", "#36783f", 0.5 + 0.5 * n);
+    const gr = gold.clone().lerp(green, sst(0.2, 0.9, vnoise(x * 0.05, z * 0.05, 8)) * 0.75).lerp(new THREE.Color("#a8a040"), sst(0.62, 0.9, vnoise(x * 0.04, z * 0.04, 15)) * 0.4);
     void y; return gr.lerp(new THREE.Color("#b58a58"), path);
   }, 2, 7);
   tufts(b, 0, 4, 4, 40, 90, 6, capeY, 1.2, ["#8a8a3c", "#a89a48", "#6a8a38"]);
@@ -55,7 +55,7 @@ export const buildCape = (): SetRig => {
   b.add(rbox(1.3, 4.0, 0.3, 0.06), col("#1c2a34"), M4(OX, Hh + 5.0, OZ + 3.1, 0, 0, 0.62).multiply(M4(0, 0, 0)));
   b.add(cached("domeBall", () => new THREE.SphereGeometry(0.3, 8, 6)), shiny("#e8c040", 80), M4(OX, Hh + 7.15, OZ));
   // palms + acacias + a flat-topped mountain + protea bushes
-  for (const [x, z, h] of [[-26, -8, 9], [-4, -9, 10], [-22, -14, 8], [8, -22, 9.5], [-31, -24, 8.5], [4, -4, 7.5], [-3, -34, 9]] as number[][]) palm(b, x, capeY(x, z), z, h, Math.round(x + z * 3));
+  for (const [x, z, h] of [[-26, -8, 9], [-3, -9, 10], [-24, -5, 8.5], [8, -22, 9.5], [-31, -24, 8.5], [4, -2, 7.5], [-3, -34, 9], [-1, -16, 8]] as number[][]) palm(b, x, capeY(x, z), z, h, Math.round(x + z * 3));
   for (let i = 0; i < 16; i++) { const x = -70 + r() * 140, z = -34 - r() * 120; acacia(b, x, capeY(x, z), z, 5 + 4 * r(), i + 3); }
   for (let i = 0; i < 26; i++) { const x = -40 + r() * 80, z = -2 - r() * 40; if (Math.abs(x + 14) < 5 && z > -16) continue; addVeg(b, "bush", x, capeY(x, z), z, 1.2 + 0.9 * r(), i * 7, 1, [5, 6, 4][i % 3]); }
   for (let i = 0; i < 14; i++) { const x = -34 + r() * 76, z = 4 + r() * 24; rock(b, x, capeY(x, z) - 0.1, z, 0.8 + r(), 0.5 + 0.5 * r(), 0.8 + r(), i, r() * 3, rockM("#a09078", "cape")); }
@@ -127,7 +127,7 @@ export const buildLunar = (): SetRig => {
   const rim = col("#f6ecff"), bowl = col("#cdb6e6"), rimP = rockM("#8a8680", "pl"), bowlP = col("#8c8882");
   for (const [cx, cz, R] of CRATERS) { crater(fb, cx, lunarY(cx, cz + R * 0.2) - 0.0, cz, R * 0.98, rim, bowl); crater(pb, cx, lunarY(cx, cz) + 0.0, cz, R * 0.98, rimP, bowlP); }
   // crystals: big colourful clusters
-  for (const [x, z, s] of [[-8, -12, 1.5], [7, -13, 1.9], [-5, -19, 2.4], [11, -22, 2.2], [-15, -24, 2.8], [15, -8, 1.2], [-11, -6, 1.0], [3, -29, 3.2], [-20, -15, 2.2], [20, -20, 2.6], [-2, -40, 4], [24, -32, 3.4]] as number[][]) crystals(fb, x, lunarY(x, z) - 0.1, z, s, Math.round(x * 3 + z), 5 + (s > 2 ? 2 : 0));
+  for (const [x, z, s] of [[-9, -14, 1.1], [8, -15, 1.3], [-12, -22, 1.6], [13, -24, 1.7], [-18, -9, 1.0], [17, -11, 1.1], [-22, -28, 2.2], [23, -30, 2.2], [-30, -16, 1.8], [30, -18, 1.8], [-26, -42, 3.4], [26, -44, 3.2]] as number[][]) crystals(fb, x, lunarY(x, z) - 0.1, z, s, Math.round(x * 3 + z), 5 + (s > 2 ? 2 : 0));
   // giant flowers + mushrooms scattered, clear of the unicorn's crater
   for (let i = 0; i < 46; i++) { const x = -26 + r() * 52, z = 4 - r() * 44; if (Math.hypot(x - SPOT.UNI[0], z - SPOT.UNI[2]) < 5.2 || (Math.abs(x) < 4.5 && z > -3.5)) continue; flower(fb, x, lunarY(x, z) - 0.05, z, 1.3 + 1.6 * r(), i); }
   for (let i = 0; i < 14; i++) { const x = -22 + r() * 44, z = 2 - r() * 34; if (Math.hypot(x - SPOT.UNI[0], z - SPOT.UNI[2]) < 5.0 || (Math.abs(x) < 4.5 && z > -3.5)) continue; mushroom(fb, x, lunarY(x, z) - 0.05, z, 1.2 + 1.2 * r(), ["#ff6f9c", "#58c8e8", "#ffb03a", "#9a78f0"][i % 4]); }
@@ -136,7 +136,7 @@ export const buildLunar = (): SetRig => {
   for (let i = 0; i < 26; i++) { const x = -40 + r() * 80, z = 6 - r() * 70; rock(pb, x, lunarY(x, z) - 0.1, z, 0.4 + 1.1 * r(), 0.3 + 0.6 * r(), 0.4 + 1.1 * r(), i + 40, r() * 3, rockM("#8a8680", "pl")); }
   fb.build(fancy, true); pb.build(plain, true);
   // Earth in the sky
-  const E = new THREE.Mesh(new THREE.CircleGeometry(15, 40), new THREE.MeshBasicMaterial({ map: earthTex(), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, fog: false })); E.position.set(...SPOT.EARTH); E.rotation.y = 0.2; group.add(E);
+  const E = new THREE.Mesh(new THREE.CircleGeometry(9, 40), new THREE.MeshBasicMaterial({ map: earthTex(), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, fog: false })); E.position.set(...SPOT.EARTH); E.rotation.y = 0.2; group.add(E);
   E.userData.inkId = 3402;
   const st = stars(group, 600, 420, 9, 1.5, 1.9);
   return { name: "lunar", group, tick: (_t: number, id: number) => { const pl = id === 18; fancy.visible = !pl; plain.visible = pl; st.visible = true; } };

@@ -184,7 +184,7 @@ export const buildStudy = (): SetRig => {
   // the window in the left wall: a dusk sky with the Moon, drapes
   b.add(new THREE.PlaneGeometry(2.4, 3.2), new THREE.MeshBasicMaterial({ map: cityTex(), color: new THREE.Color(1.15, 1.15, 1.15) }), M4(-X + 0.03, 3.0, -2.2, Math.PI / 2));
   for (const dz of [-1.3, 1.3]) rb(b, woodM("#e8dcc0"), -X, -X + 0.2, 1.3, 4.7, -2.2 + dz - 0.08, -2.2 + dz + 0.08, 0.02); rb(b, woodM("#e8dcc0"), -X, -X + 0.2, 4.6, 4.75, -3.5, -0.9, 0.02); rb(b, woodM("#e8dcc0"), -X, -X + 0.2, 3.0, 3.1, -3.5, -0.9, 0.02);
-  for (const dz of [-2.0, 2.0]) rb(b, col("#8a1e26"), -X + 0.1, -X + 0.5, 0.3, 4.9, -2.2 + dz - 0.4, -2.2 + dz + 0.4, 0.05);
+  for (const dz of [-2.0, 2.0]) rb(b, col("#6a2430"), -X + 0.1, -X + 0.4, 0.3, 4.9, -2.2 + dz - 0.3, -2.2 + dz + 0.3, 0.05);
   // bookcases on the back wall (left) and the right wall
   rb(b, woodM("#3a2012"), -6.4, -2.6, 0, 4.8, Z0, Z0 + 0.5, 0.03, 1); b.add(new THREE.PlaneGeometry(3.6, 4.5), spineTex(8), M4(-4.5, 2.4, Z0 + 0.52));
   rb(b, woodM("#3a2012"), X - 0.5, X, 0, 4.6, -3.0, 2.0, 0.03, 1); b.add(new THREE.PlaneGeometry(4.8, 4.3), spineTex(9), M4(X - 0.52, 2.3, -0.5, -Math.PI / 2));
