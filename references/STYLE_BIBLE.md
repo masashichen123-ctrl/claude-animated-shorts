@@ -23,7 +23,8 @@ Private study only. Videos: vids/ (720p, original EN audio), transcripts: tx/, p
 - Sentences ~13.5 words median, plain spoken English, contractions, no jargon unless explained in the next clause.
 
 ## Picture
-- 2D flat cartoon characters (simple outlined faces, thin black outline, flat colors) standing in **3D toon environments**.
+- Fully 3D, toon-rendered: simple cartoon characters (outlined faces, thin black outline, near-flat colours) in **3D toon environments**.
+  They read as "flat" because of the toon shading and ink outlines, but they live, move and are lit in the 3D scene. Our stack: three.js.
 - 3D environments: hand-painted textures, saturated colors, **thin black ink outlines on 3D geometry** (edges + creases),
   soft depth of field on backgrounds, warm key light + blue/purple shadows, light pools (window light) that also tint the characters.
 - Characters receive scene light/shadow (they are lit, not pure emission), cast ground shadows.
@@ -41,7 +42,7 @@ Private study only. Videos: vids/ (720p, original EN audio), transcripts: tx/, p
 
 ## Effects
 - Muzzle fire, glow/aura bursts, sparkles on impact, splash sprites, speed lines, dust puffs, music notes, stars,
-  light shafts; all flat 2D cartoon sprites composited into the 3D scene.
+  light shafts; cartoon-styled effect elements placed in the 3D scene.
 
 ## 2026-12 update
 The latest 20 (10 new) were re-studied from transcripts and AI watch passes, with no new pixel data: see `STUDY_2026-12.md`.
