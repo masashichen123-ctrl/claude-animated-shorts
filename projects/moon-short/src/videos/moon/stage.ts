@@ -22,7 +22,7 @@ export const NYM = (v: number): Outfit => memo("nym" + v, () => ({ jacket: ["#2c
 /** a lady in a bonnet and a long dress */
 export const NYW = (v: number): Outfit => memo("nyw" + v, () => ({ jacket: ["#7a4a62", "#4a6a8a", "#6a8a52", "#a8604a"][v % 4], pants: "#3a3a48", boots: "#2a2024", hat: "bonnet", cap: ["#e9cf8f", "#f2c8d4", "#c8dcf0", "#f6f0e0"][v % 4],
   dress: ["#c25a7a", "#5a8fc2", "#d9a441", "#7a5ac9", "#5aa878"][v % 5], longDress: true, hair: HAIRC[(v + 1) % 5], headType: HEADS[(v + 1) % 3], build: "adult", skin: SKINS[(v + 1) % 4] }));
-const NEWSBOY = (v = 0): Outfit => memo("nb" + v, () => ({ jacket: ["#8a5a44", "#5a7a98"][v % 2], pants: "#6a5a46", boots: "#3a2a22", hat: "flatcap", cap: ["#b08a3a", "#5a6a7a"][v % 2], hair: "#8a4a22", collar: "open", braces: "#a0352e", build: "kid", skin: SKINS[1 + (v % 2)] }));
+const NEWSBOY = (v = 0): Outfit => memo("nb" + v, () => ({ jacket: ["#8a5a44", "#5a7a98"][v % 2], pants: "#6a5a46", boots: "#3a2a22", hat: "flatcap", cap: ["#b08a3a", "#5a6a7a"][v % 2], hair: "#8a4a22", collar: "open", braces: "#a0352e", build: "kid", shorts: "#6a5a46", skin: SKINS[1 + (v % 2)] }));
 const KID: Outfit = { jacket: "#d9a441", pants: "#4a5a7a", boots: "#3a2a22", hat: "hair", hairStyle: "spiky", hair: "#7a4a2a", build: "kid", skin: SKINS[2], collar: "open" };
 const HERSCHEL: Outfit = { jacket: "#2f4a5a", pants: "#3a3a48", boots: "#1e1a22", hat: "hair", hairStyle: "wild", hair: "#f6f2ea", glasses: true, waistcoat: "#d9c88a", collar: "shirt", tie: "#f6f0e0", beard: "#f6f2ea", beardStyle: "chops",
   headType: "standard", build: "stout", buttons: "#e8c45a", skin: SKIN };
@@ -73,7 +73,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const bz = boyZ(f), brake = L >= 80, yell = L >= EV.BOY1 - 3;
       const bx = -0.3 + 0.35 * Math.sin(f * 0.12) * (brake ? 0 : 1);
       S(c, 1, NEWSBOY(0), "boy", [bx, 0, bz], { mode: brake ? "stand" : "run", phase: q((f / 9) % 1, 12), expr: "grin", prop: "paper", armR: "up", armL: brake ? "up" : undefined, wave: brake ? q(0.5 + 0.5 * Math.sin(f * 0.9), 6) : undefined, facing: 0,
-        lean: brake ? 0 : -4, headTilt: brake ? 0 : 3 }, 1.3);
+        lean: brake ? 0 : -4, headTilt: brake ? 0 : 3 }, 1.15);
       // second boy far behind, chasing
       S(c, 2, NEWSBOY(1), "boy2", [0.9, 0, boyZ(Math.max(0, f - 14)) - 5], { mode: L >= 94 ? "stand" : "run", phase: q(((f + 4) / 9) % 1, 12), expr: "yell", prop: "paper", armR: "up", facing: 0 }, 1.15);
       // the crowd spills out of the doors, the New Yorkers crowd round, and look at the boy
@@ -121,7 +121,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
           const u = paperK(k, f); if (u <= 0 || u >= 1) continue;
           const st = stackH(PAPER_F[k] + 11), a: V3 = [SPOT.DELIVERY[0] + 0.2, SPOT.DELIVERY[1] + 0.5, SPOT.DELIVERY[2] + 0.9], b2: V3 = [SPOT.STACK[0], 0.3 + st + 0.4, SPOT.STACK[2] + 0.6];
           const e = glide(u), p: V3 = [lerp(a[0], b2[0], e), lerp(a[1], b2[1], e) + 1.5 * Math.sin(e * Math.PI), lerp(a[2], b2[2], e)];
-          paper(c, p, 1.25, 0.6 * (1 - e) - 0.25, k % 2);
+          paper(c, p, 1.7, 0.6 * (1 - e) - 0.25, k % 2);
         }
         for (let k = 0; k < 6; k++) { const u = (f - PAPER_F[k] - 10) / 12; if (u > 0 && u < 1) sparkle(out, [SPOT.STACK[0], 0.4 + stackH(PAPER_F[k] + 11), SPOT.STACK[2] + 0.7], f, PAPER_F[k] + 10, 1.0, 1.2); }
       }
@@ -184,12 +184,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (id === 11) {
         // the flock: seven man-bats flap across the sky, one waves and does a loop-de-loop
         for (let k = 0; k < 7; k++) {
-          const u = clamp01((L - EV.BATS4 + 12 + k * 3) / 60) , x = lerp(-9, 9, u) + 1.6 * Math.sin(k * 2.3), y = 5.6 + 1.9 * Math.sin(k * 1.7) + 0.7 * Math.sin(f * 0.14 + k), z = -9 - 1.3 * k;
+          const u = (((L - EV.BATS4 + 12 + k * 9) % 84) + 84) % 84 / 84, x = lerp(-9, 9, u) + 1.6 * Math.sin(k * 2.3), y = 5.6 + 1.9 * Math.sin(k * 1.7) + 0.7 * Math.sin(f * 0.14 + k), z = -9 - 1.3 * k;
           if (k === 0) continue;
           bat(c, [x, y, z], 2.6 - 0.1 * k, { wing: 0.9, flap: q(Math.sin(f * 0.6 + k * 1.9), 6), armR: k % 2 ? "wave" : "down", wave: q(0.5 + 0.5 * Math.sin(f * 0.5 + k), 8), mouth: k % 2 ? "open" : "smile" }, 0.12 * Math.sin(f * 0.17 + k));
         }
         // the show-off in front: loop-de-loop @608-622, a wave afterwards
-        const u0 = clamp01((L - 586) / 62), lp = glide((L - EV.LOOP4) / 14), bx = lerp(-6.5, 4.5, u0), by = 4.4 + 1.4 * Math.sin(u0 * 3) + 1.6 * Math.sin(lp * Math.PI), bz = -6.0;
+        const u0 = clamp01((L - 586) / 90), lp = glide((L - EV.LOOP4) / 14), bx = lerp(-6.5, 4.5, u0), by = 4.4 + 1.4 * Math.sin(u0 * 3) + 1.6 * Math.sin(lp * Math.PI), bz = -6.0;
         bat(c, [bx, by, bz], 3.2, { wing: 0.95, flap: q(Math.sin(f * 0.6), 6), armR: lp > 0.95 || L < EV.LOOP4 ? "wave" : "down", wave: q(0.5 + 0.5 * Math.sin(f * 0.6), 8), mouth: "grin", eyes: lp > 0 && lp < 1 ? "happy" : "open" }, -Math.PI * 2 * lp);
         if (lp > 0 && lp < 1) sparkle(out, [bx - 1.4, by + 1.6, bz], f, EV.LOOP4, 2.2, 1.4);
       }

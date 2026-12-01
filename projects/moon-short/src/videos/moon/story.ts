@@ -152,17 +152,17 @@ const cam = (id: number, d: CamDef) => { CAMS[id] = d; };
 
 // ---- per-segment cameras (positions are set-local) ----
 // 1 hook: the street, the newsboy sprints at the lens; a creeping push
-cam(1, { A: C([0.5, 1.0, 7.6], [0.0, 1.45, 0.0], 46, 0.012), rate: 0.0008 });
+cam(1, { A: C([0.5, 1.0, 6.8], [0.0, 1.4, 0.0], 46, 0.012), rate: 0.0008 });
 // 2 the huge Moon rising over the rooftops: a tilt and a push; the man-bat waves over the rim
 cam(2, { A: C([0, 1.6, 0], [0, 13, -84], 42, 0.0), B: C([0, 2.0, -9], [0, 22, -84], 38, 0.0), g0: 0, gd: 105, rate: 0.0004 });
 // 3 the press room wide: the masthead is stamped
-cam(3, { A: C([-0.4, 2.4, 6.4], [0.3, 2.3, -6], 46, 0.01), rate: 0.0016 });
+cam(3, { A: C([0.4, 2.5, 2.0], [0.4, 2.5, -6], 54, 0.01), rate: 0.0016 });
 // 4 the six papers fly into the stack
-cam(4, { A: C([4.2, 1.7, 1.0], [4.2, 1.6, -4.6], 46, -0.01), rate: 0.0014 });
+cam(4, { A: C([3.6, 2.2, 2.0], [3.9, 1.9, -4.8], 56, -0.01), rate: 0.0012 });
 // 5 the calendar leaf flips beside the stack
-cam(5, { A: C([2.4, 2.2, 3.4], [2.6, 2.1, -4.6], 46, 0.01), rate: 0.0014 });
+cam(5, { A: C([2.0, 2.3, 1.6], [2.4, 2.3, -4.6], 54, 0.01), rate: 0.0012 });
 // 6 the observatory at dusk, Herschel steps out
-cam(6, { A: C([-4.0, 1.8, 11.0], [-12.5, 3.6, -14.0], 46, 0.012), B: C([-5.6, 2.0, 9.0], [-12.5, 3.0, -14.0], 44, -0.01), g0: 0, gd: 80, rate: 0.0008 });
+cam(6, { A: C([-7.0, 1.6, 4.6], [-11.5, 2.4, -6.0], 46, 0.012), B: C([-7.4, 1.6, 3.6], [-11.4, 2.2, -6.0], 44, -0.01), g0: 0, gd: 80, rate: 0.0008 });
 // 7 workers hoist the giant telescope
 cam(7, { A: C([8.4, 1.3, 16.5], [8.6, 5.6, 3.0], 58, 0.012), rate: 0.0016 });
 // 8 the pan along the telescope up to the Moon
@@ -172,7 +172,7 @@ cam(9, { A: C([3.2, 2.55, 13.4], [3.2, 2.55, 11.2], 38, 0.0), rate: 0.002 });
 // 10 the eyepiece view: the unicorn grazes on its crater
 cam(10, { A: C([0.3, 0.9, 0.0], [-0.5, 0.15, -7.4], 50, 0.0), rate: 0.0016 });
 // 11 the flock of man-bats across the sky
-cam(11, { A: C([0, 1.2, 0.5], [0.5, 8.5, -16], 62, 0.0), B: C([0.4, 1.4, -1.0], [1.2, 9.0, -16], 58, 0.0), g0: 0, gd: 66, rate: 0.0008 });
+cam(11, { A: C([0, 1.2, 0.5], [0.5, 5.5, -16], 62, 0.0), B: C([0.4, 1.4, -1.0], [1.2, 5.8, -16], 58, 0.0), g0: 0, gd: 66, rate: 0.0008 });
 // 12 Locke reveals at his desk
 cam(12, { A: C([0.9, 2.3, 2.6], [0.1, 1.6, -4.2], 40, 0.01), rate: 0.0018 });
 // 13 the wink, the pages pile up
