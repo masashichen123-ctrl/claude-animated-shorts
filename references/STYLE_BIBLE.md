@@ -42,3 +42,9 @@ Private study only. Videos: vids/ (720p, original EN audio), transcripts: tx/, p
 ## Effects
 - Muzzle fire, glow/aura bursts, sparkles on impact, splash sprites, speed lines, dust puffs, music notes, stars,
   light shafts; all flat 2D cartoon sprites composited into the 3D scene.
+
+## 2026-12 update
+The latest 20 (10 new) were re-studied from transcripts and AI watch passes, with no new pixel data: see `STUDY_2026-12.md`.
+- The hook is now usually "He/They [did a strange thing to an object]", past tense, and "You see," often comes as sentence 2.
+- The mechanism is introduced with "Well, it's called X".
+- Night or rain marks the story's turn, with warm practical lights in a cool world.
