@@ -49,7 +49,11 @@ export function placeBurn(b, env, a, y, rad) { const p = new THREE.Vector3(Math.
 export const PARIS = new THREE.Vector3(0, 0, -5000);
 export function makeParis() {
   const g = new THREE.Group(); g.position.copy(PARIS); const r = rng(31);
-  const ground = mesh(new THREE.PlaneGeometry(3000, 3000), toon('#d9c7a2'), false, true); ground.rotation.x = -Math.PI / 2; g.add(ground);
+  const streetT = canvasTex(512, 512, (c, w, h) => { c.fillStyle = '#cdb994'; c.fillRect(0, 0, w, h); for (let i = 0; i < 1800; i++) { const l = 0.9 + r() * 0.18; c.fillStyle = `rgb(${205 * l | 0},${185 * l | 0},${148 * l | 0})`; c.fillRect(r() * w, r() * h, 6, 4); } }, { repeat: [120, 120] });
+  const ground = mesh(new THREE.PlaneGeometry(3000, 3000), toon('#ffffff', { map: streetT }), false, true); ground.rotation.x = -Math.PI / 2; g.add(ground);
+  // countryside beyond the city + distant hazy hills
+  const fields = mesh(new THREE.RingGeometry(620, 3000, 64), toon('#7cb85a'), false, true); fields.rotation.x = -Math.PI / 2; fields.position.y = 0.05; g.add(fields);
+  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, d = 1250 + r() * 300; const h = mesh(new THREE.SphereGeometry(160 + r() * 120, 16, 8), toon(i % 2 ? '#7aa7c9' : '#86b3c8'), false, false); h.position.set(Math.cos(a) * d, -40, Math.sin(a) * d); h.scale.y = 0.35 + r() * 0.2; g.add(h); }
   const riverZ = x => Math.sin(x / 90) * 40;
   // river ribbon
   const pts = []; for (let x = -1200; x <= 1200; x += 20) pts.push(new THREE.Vector3(x, 0.15, riverZ(x)));
@@ -57,11 +61,21 @@ export function makeParis() {
   pts.forEach((p, i) => { pos.push(p.x, p.y, p.z - 22, p.x, p.y, p.z + 22); if (i) { const k = i * 2; idx.push(k - 2, k, k - 1, k - 1, k, k + 1); } });
   shape.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); shape.setIndex(idx); shape.computeVertexNormals();
   const river = mesh(shape, toon('#2f7fd6', { emissive: '#103a80', ei: 0.25, side: THREE.DoubleSide }), false, true); g.add(river);
+  const quayM = toon('#e9dfc8'), leafM = [toon('#3f9440'), toon('#2f7d35'), toon('#57a843')];
+  for (const side of [-1, 1]) {
+    const qp = [], qi = []; pts.forEach((p, i) => { qp.push(p.x, 1.2, p.z + side * 22, p.x, 1.2, p.z + side * 27); if (i) { const k = i * 2; qi.push(k - 2, k, k - 1, k - 1, k, k + 1); } });
+    const qg = new THREE.BufferGeometry(); qg.setAttribute('position', new THREE.Float32BufferAttribute(qp, 3)); qg.setIndex(qi); qg.computeVertexNormals();
+    g.add(mesh(qg, toon('#e9dfc8', { side: THREE.DoubleSide }), false, true));
+    for (let x = -1180; x <= 1180; x += 16) { const t = mesh(new THREE.SphereGeometry(4.2, 8, 6), leafM[(x / 16 | 0) & 1 ? 0 : 1]); t.position.set(x, 6.5, riverZ(x) + side * 30); t.scale.y = 1.15; g.add(t); }
+  }
   for (const x of [-300, -120, 60, 240, 420]) { const b = mesh(new THREE.BoxGeometry(10, 2, 52), toon('#e8dcc0')); b.position.set(x, 1.2, riverZ(x)); g.add(b); }
   // houses
   const N = 2200; const wallG = new THREE.BoxGeometry(1, 1, 1); wallG.translate(0, 0.5, 0);
   const roofG = new THREE.CylinderGeometry(0.0, 0.75, 0.6, 4, 1); roofG.rotateY(Math.PI / 4); roofG.translate(0, 0.3, 0);
-  const walls = new THREE.InstancedMesh(wallG, toon('#ffffff'), N), roofs = new THREE.InstancedMesh(roofG, toon('#ffffff'), N);
+  const facade = canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.fillStyle = '#e3d6bc'; c.fillRect(0, 0, w, 10); c.fillRect(0, 62, w, 6);
+    for (const y of [18, 72]) for (const x of [14, 50, 86]) { c.fillStyle = '#2e3f66'; c.fillRect(x, y, 26, 34); c.fillStyle = '#7f97c4'; c.fillRect(x + 3, y + 3, 9, 28); c.fillStyle = '#3f6e4a'; c.fillRect(x - 5, y, 5, 34); c.fillRect(x + 26, y, 5, 34); } });
+  const walls = new THREE.InstancedMesh(wallG, toon('#ffffff', { map: facade }), N), roofs = new THREE.InstancedMesh(roofG, toon('#ffffff'), N);
+  const chim = new THREE.InstancedMesh(new THREE.BoxGeometry(1.4, 3, 1.4), toon('#b5523c'), N); let nc = 0;
   const M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), Q = new THREE.Quaternion(), WALL = ['#efe2c4', '#f4ead6', '#e8d4ae', '#f0dcc8'], ROOF = ['#3f4a70', '#4a5578', '#b35a3c', '#37415f'];
   let k = 0;
   for (let gx = -40; gx < 40 && k < N; gx++) for (let gz = -40; gz < 40 && k < N; gz++) {
@@ -69,11 +83,12 @@ export function makeParis() {
     const x = gx * 14 + (r() - 0.5) * 3, z = gz * 14 + (r() - 0.5) * 3;
     if (Math.abs(z - riverZ(x)) < 34) continue; if (Math.hypot(x, z) > 560 && r() < 0.6) continue;
     if (Math.hypot(x - 150, z + 160) < 60) continue; // park
-    const w = 9 + r() * 3, d = 9 + r() * 3, h = 8 + r() * 10;
+    const w = 11.2 + r() * 2.2, d = 11.2 + r() * 2.2, h = 9 + r() * 10;
     M.compose(new THREE.Vector3(x, 0, z), Q, new THREE.Vector3(w, h, d)); walls.setMatrixAt(k, M); walls.setColorAt(k, new THREE.Color(WALL[k % 4]));
-    M2.compose(new THREE.Vector3(x, h, z), Q, new THREE.Vector3(w, 6 + r() * 3, d)); roofs.setMatrixAt(k, M2); roofs.setColorAt(k, new THREE.Color(ROOF[(k * 7) % 4])); k++;
+    M2.compose(new THREE.Vector3(x, h, z), Q, new THREE.Vector3(w, 6 + r() * 3, d)); roofs.setMatrixAt(k, M2); roofs.setColorAt(k, new THREE.Color(ROOF[(k * 7) % 4]));
+    if (k % 2 === 0) { M2.compose(new THREE.Vector3(x + w * 0.25, h + 3.5, z), Q, new THREE.Vector3(1, 1, 1)); chim.setMatrixAt(nc++, M2); } k++;
   }
-  walls.count = roofs.count = k; for (const m of [walls, roofs]) { m.castShadow = m.receiveShadow = true; g.add(m); }
+  walls.count = roofs.count = k; chim.count = nc; for (const m of [walls, roofs, chim]) { m.castShadow = m.receiveShadow = true; g.add(m); }
   // park trees
   for (let i = 0; i < 60; i++) { const t = mesh(new THREE.SphereGeometry(4 + r() * 2, 8, 6), toon(i % 2 ? '#3f9440' : '#2f7d35')); t.position.set(150 + (r() - 0.5) * 100, 5, -160 + (r() - 0.5) * 100); g.add(t); }
   // a cathedral on an island

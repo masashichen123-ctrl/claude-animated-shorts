@@ -13,7 +13,7 @@ await p.goto(`http://127.0.0.1:${port}/index.html?h=${h}`);
 await p.waitForFunction(() => window.ready === true, null, { timeout: 120000 });
 const XF = await p.evaluate(() => window.XF);
 const plan = [];
-for (const [s, len] of XF) { const prev = await p.evaluate(f => window.shotIndexAt(f), s - 1); const a = s - Math.floor(len / 2);
+for (const [s, len] of XF.filter(([s]) => s >= +(process.env.XF_FROM || 800))) { const prev = await p.evaluate(f => window.shotIndexAt(f), s - 1); const a = s - Math.floor(len / 2);
   for (let k = 0; k < len; k++) plan.push({ f: a + k, prev, alpha: (k + 0.5) / len }); }
 for (const q of plan) {
   const data = await p.evaluate(([f, i]) => { window.renderFrame(f, i); return document.querySelector('canvas').toDataURL('image/png'); }, [q.f, q.prev]);

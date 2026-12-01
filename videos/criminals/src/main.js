@@ -137,7 +137,7 @@ window.renderFrame = (f, force) => {
   if (force !== undefined && force !== null) shot = SHOTS[force]; else for (const s of SHOTS) if (f >= s.a && f < s.b) { shot = s; break; }
   const look = shot.run(ctx, f, f - shot.a) || {};
   court.visible = look.set === 'court' || look.set === 'sky'; forest.visible = look.set === 'forest'; studio.visible = look.set === 'studio'; paris.visible = look.set === 'paris'; if (look.set === 'paris') court.visible = false;
-  clouds.visible = look.set !== 'studio';
+  clouds.visible = look.set !== 'studio'; clouds.position.copy(look.set === 'paris' ? PARIS : new THREE.Vector3());
   sky.position.copy(cam.position);
   // impact shake: sign flips every frame, decays over ~7 frames
   if (look.shake) { const k = look.shake; const s = (f % 2 ? 1 : -1) * k; cam.position.addScaledVector(new THREE.Vector3(1, 0.4, 0).applyQuaternion(cam.quaternion), s * 0.04 * (look.shakeScale ?? 1)); }
