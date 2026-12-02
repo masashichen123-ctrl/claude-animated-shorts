@@ -12,13 +12,19 @@ raw = [{"w": w.word.strip(), "s": round(w.start, 3), "e": round(w.end, 3)} for s
 json.dump(raw, open(out.replace(".json", "_raw.json"), "w"), indent=0)
 toks = open(txt).read().split()
 norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
-res, i = [], 0
-for x in raw:
-    if x["w"] == "300":
-        mid = (x["s"] + x["e"]) / 2
-        res += [{"w": toks[i], "s": x["s"], "e": mid}, {"w": toks[i+1], "s": mid, "e": x["e"]}]; i += 2; continue
-    if norm(toks[i]) != norm(x["w"]): print("fix:", x["w"], "->", toks[i], x["s"])
-    res.append({"w": toks[i], "s": x["s"], "e": x["e"]}); i += 1
-assert i == len(toks), (i, len(toks))
+import difflib
+A = [norm(t) for t in toks]; B = [norm(x["w"]) for x in raw]
+res = [None] * len(toks)
+for tag, a0, a1, b0, b1 in difflib.SequenceMatcher(None, A, B, autojunk=False).get_opcodes():
+    if tag == "equal":
+        for k in range(a1 - a0): res[a0+k] = {"w": toks[a0+k], "s": raw[b0+k]["s"], "e": raw[b0+k]["e"]}
+    elif b1 > b0:   # replace: spread the ASR span over the script words
+        s0, e0 = raw[b0]["s"], raw[b1-1]["e"]; n = a1 - a0
+        print("fix:", " ".join(x["w"] for x in raw[b0:b1]), "->", " ".join(toks[a0:a1]))
+        for k in range(n): res[a0+k] = {"w": toks[a0+k], "s": round(s0+(e0-s0)*k/n, 3), "e": round(s0+(e0-s0)*(k+1)/n, 3)}
+for k in range(len(res)):   # words the ASR missed entirely: squeeze between neighbours
+    if res[k] is None:
+        print("missing:", toks[k]); pe = res[k-1]["e"] if k else 0
+        res[k] = {"w": toks[k], "s": pe, "e": pe + 0.2}
 json.dump(res, open(out, "w"), indent=0)
 print(len(res), "words, last end", res[-1]["e"])
