@@ -1,8 +1,9 @@
 // Our own flat 2D cartoon cast + 2D effects, drawn on a canvas (owner: characters, with cast.ts / stage.ts / cardshade.ts).
-// "The War of the Bucket" cast (outfits in stage.ts): Bologna's red-tabard soldiers (steel round helmets, spears), the feathered captain with the long cape,
-// Modena's scrappy blue-green soldiers (golden bucket tabard) and the small sly captain, the poet Tassoni (beret, long cloak, quill), workers, tourists with phones,
-// the opera singer and crowd. Outfit extras: helm hat (+ plume), cape / capeLong, emblem (cross | bucket), spear.
-// Effects: mud, bubbles, cough puffs, swirls, steam, stink lines, sparkles, bursts.
+// "The Pastry War" cast (outfits in stage.ts): Remontel the plump French pastry cook (tall chef hat, apron, curly moustache), blue-coated Mexican
+// officers (tall plumed shakos, gold braid), the Mexican commander (plumed hat, medals), French sailors (striped shirts, round caps) and the admiral
+// (bicorne, sideburns, spyglass), the king (crown, ermine robe), ministers, the British diplomat (top hat, umbrella, tea) and a Mexican official with a
+// green-white-red sash. Outfit extras: apron, hoops (striped shirt), ermine collar, curl (waxed moustache). Props: pastry tray, coin bag, spyglass,
+// umbrella, letter, a cream puff with a bite. Effects: starburst booms, smoke puffs, bell / siren / exclamation / X / check / dove pictograms.
 // Construction v2 (characters.md, our own cast): superellipse heads (pointed crown 1.75 / full jaw 2.3, chin taper,
 // seeded side bulge + tilt), bean torsos, single-stroke limbs with ink-dot hands, a thick-thin plum outline weighted
 // away from the light, soft painted crescents, deadpan lidded eyes, no blush, no catchlights.
@@ -40,7 +41,7 @@ export type Outfit = {
   chain?: string; singlet?: boolean; shorts?: string; bib?: string; waistcoat?: string; longDress?: boolean; stripe?: string;
   /** beard style (full / mutton chops / goatee; colour = beard), a monocle, a chest of medals, a diagonal grand sash colour,
    *  denim overalls colour (bib + straps), hat plume colour */
-  cape?: string; capeLong?: boolean; emblem?: "cross" | "bucket"; spear?: boolean; quill?: boolean; beardStyle?: "full" | "chops" | "goatee"; monocle?: boolean; medals?: boolean; bigSash?: string; overall?: string; plume?: string;
+  cape?: string; capeLong?: boolean; spear?: boolean; quill?: boolean; apron?: string; hoops?: string; ermine?: boolean; curl?: boolean; beardStyle?: "full" | "chops" | "goatee"; monocle?: boolean; medals?: boolean; bigSash?: string; overall?: string; plume?: string;
 };
 /** the outfit being drawn (faceFront / hats read it) */
 let CURO: Outfit | null = null;
@@ -1212,18 +1213,6 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       }
       if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
       collarFront(p, o, tcx + 0.12 * T.a * f, chin, torsoBot, T.a, HH, u);
-      if (o.emblem) { // tabard pictogram: a white cross or a golden bucket
-        const ex = tcx + 0.1 * T.a * f, ey = chin + 0.6 * HH;
-        if (o.emblem === "cross") {
-          p.band([[ex, ey - 0.34 * HH], [ex, ey + 0.34 * HH]], "#fffaf0", 15 * u, 2 * u);
-          p.band([[ex - 0.5 * T.a, ey - 0.08 * HH], [ex + 0.5 * T.a, ey - 0.08 * HH]], "#fffaf0", 15 * u, 2 * u);
-        } else {
-          const bw = 0.42 * T.a;
-          p.arc(ex, ey - 0.14 * HH, bw * 0.9, 0.2 * HH, 180, 360, 3.2 * u, "#8a5a10");
-          p.poly([[ex - bw, ey - 0.12 * HH], [ex + bw, ey - 0.12 * HH], [ex + bw * 0.78, ey + 0.3 * HH], [ex - bw * 0.78, ey + 0.3 * HH]], "#f2b82a", 2.4 * u);
-          p.band([[ex - bw * 0.95, ey + 0.0], [ex + bw * 0.95, ey + 0.0]], "#b87a14", 4 * u, 0); p.band([[ex - bw * 0.86, ey + 0.2 * HH], [ex + bw * 0.86, ey + 0.2 * HH]], "#b87a14", 4 * u, 0);
-        }
-      }
       // cloth fold on the shadow side + a hem crease (verify_r1: volume, not a sticker)
       const fs = -(Math.sign(Math.cos(light)) || 1), fc = mul(o.jacket, [0.72, 0.72, 0.8]);
       p.stroke(curve([tcx + fs * 0.62 * T.a, chin + 0.5 * HH], [tcx + fs * 0.42 * T.a, torsoBot - 0.45 * HH], [tcx + fs * 0.55 * T.a, torsoBot - 0.12 * HH]), 1.6 * u, fc);
