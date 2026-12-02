@@ -1,0 +1,2 @@
+{ "name": "longitude-clock-short", "private": true, "type": "module",
+  "dependencies": { "three": "0.170.0" } }

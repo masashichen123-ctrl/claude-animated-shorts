@@ -1,0 +1,9 @@
+[curious] Three hundred years ago, a ship could cross an ocean, and the navigator could tell how far north he was. [puzzled] But how far east or west? Nobody aboard could truly say.
+[warmly] The answer was hiding in time. Compare noon above your ship with the time at a known home port. Every four minutes of difference means one degree of longitude.
+[wry] The catch? You need a clock that keeps home time on a pitching, rolling ship, through heat and cold.
+[warm] Enter John Harrison, a carpenter who taught himself to make clocks.
+[proud] His first sea clock, H1, sailed to Lisbon and back in 1736, and helped show the ship wasn't where the officers thought.
+[patient] H2 never went to sea; he found a flaw. H3 took nineteen years.
+[excited] Then came H4, small enough to look like a large pocket watch. It was tried on a voyage to Jamaica, then on a trial to Barbados, where it kept time within the strictest limits.
+[frustrated] But the Board wanted more tests, other makers, and his methods shared. The argument dragged on for years.
+[reflective] Parliament did reward him, though not with everything he felt he was owed. [warmly] And sailors gained a way to work out where they were.
