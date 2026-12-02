@@ -1,0 +1,207 @@
+1
+00:00:00,600 --> 00:00:02,320
+Three hundred years ago,
+
+2
+00:00:02,320 --> 00:00:03,220
+a ship could cross
+
+3
+00:00:03,220 --> 00:00:03,840
+an ocean,
+
+4
+00:00:03,840 --> 00:00:05,160
+and the navigator
+
+5
+00:00:05,160 --> 00:00:06,320
+could tell how far north
+
+6
+00:00:06,320 --> 00:00:07,080
+he was.
+
+7
+00:00:07,080 --> 00:00:09,440
+But how far east or west?
+
+8
+00:00:09,440 --> 00:00:11,540
+Nobody aboard could truly say.
+
+9
+00:00:11,540 --> 00:00:14,220
+The answer was hiding in time.
+
+10
+00:00:14,360 --> 00:00:15,440
+Compare noon above your
+
+11
+00:00:15,440 --> 00:00:16,620
+ship with the time
+
+12
+00:00:16,620 --> 00:00:18,480
+at a known home port.
+
+13
+00:00:18,480 --> 00:00:19,280
+Every four minutes
+
+14
+00:00:19,280 --> 00:00:20,800
+of difference means one
+
+15
+00:00:20,800 --> 00:00:22,320
+degree of longitude.
+
+16
+00:00:22,320 --> 00:00:23,240
+The catch?
+
+17
+00:00:23,240 --> 00:00:24,260
+You need a clock that
+
+18
+00:00:24,260 --> 00:00:25,160
+keeps home time
+
+19
+00:00:25,160 --> 00:00:25,880
+on a pitching,
+
+20
+00:00:25,880 --> 00:00:26,840
+rolling ship,
+
+21
+00:00:26,840 --> 00:00:28,960
+through heat and cold.
+
+22
+00:00:28,960 --> 00:00:30,660
+Enter John Harrison,
+
+23
+00:00:30,660 --> 00:00:31,680
+a carpenter who taught
+
+24
+00:00:31,680 --> 00:00:33,360
+himself to make clocks.
+
+25
+00:00:33,360 --> 00:00:34,760
+His first sea clock,
+
+26
+00:00:34,760 --> 00:00:36,340
+H1, sailed to Lisbon
+
+27
+00:00:36,340 --> 00:00:38,180
+and back in 1736,
+
+28
+00:00:38,180 --> 00:00:39,760
+and helped show the ship
+
+29
+00:00:39,760 --> 00:00:40,980
+wasn't where the officers
+
+30
+00:00:40,980 --> 00:00:42,040
+thought.
+
+31
+00:00:42,040 --> 00:00:43,960
+H2 never went to sea;
+
+32
+00:00:43,960 --> 00:00:45,420
+he found a flaw.
+
+33
+00:00:45,460 --> 00:00:47,900
+H3 took nineteen years.
+
+34
+00:00:47,900 --> 00:00:49,600
+Then came H4,
+
+35
+00:00:49,600 --> 00:00:50,620
+small enough to look like
+
+36
+00:00:50,620 --> 00:00:52,260
+a large pocket watch.
+
+37
+00:00:52,260 --> 00:00:53,400
+It was tried on a voyage
+
+38
+00:00:53,400 --> 00:00:54,080
+to Jamaica,
+
+39
+00:00:54,080 --> 00:00:55,460
+then on a trial
+
+40
+00:00:55,460 --> 00:00:56,560
+to Barbados,
+
+41
+00:00:56,560 --> 00:00:57,840
+where it kept time within
+
+42
+00:00:57,840 --> 00:00:59,420
+the strictest limits.
+
+43
+00:00:59,420 --> 00:01:00,740
+But the Board wanted more
+
+44
+00:01:00,740 --> 00:01:02,720
+tests, other makers,
+
+45
+00:01:02,720 --> 00:01:04,320
+and his methods shared.
+
+46
+00:01:04,320 --> 00:01:05,240
+The argument dragged
+
+47
+00:01:05,240 --> 00:01:06,860
+on for years.
+
+48
+00:01:06,940 --> 00:01:08,340
+Parliament did reward him,
+
+49
+00:01:08,340 --> 00:01:09,500
+though not with everything
+
+50
+00:01:09,500 --> 00:01:11,080
+he felt he was owed.
+
+51
+00:01:11,080 --> 00:01:12,300
+And sailors gained a way
+
+52
+00:01:12,300 --> 00:01:14,660
+to work out where they were.

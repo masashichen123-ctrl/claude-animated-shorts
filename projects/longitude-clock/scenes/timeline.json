@@ -1,0 +1,395 @@
+{
+ "fps": 30,
+ "vo": 0.6,
+ "duration": 76.16,
+ "shots": [
+  {
+   "id": "open",
+   "fn": "sea_open",
+   "t0": 0
+  },
+  {
+   "id": "north_beat",
+   "fn": "sea_north",
+   "t0": 3.79
+  },
+  {
+   "id": "puzzle",
+   "fn": "sea_puzzle",
+   "t0": 6.93
+  },
+  {
+   "id": "answer",
+   "fn": "sea_clocks",
+   "t0": 11.23
+  },
+  {
+   "id": "compare",
+   "fn": "sea_clocks",
+   "t0": 14.059999999999999
+  },
+  {
+   "id": "every",
+   "fn": "sea_clocks",
+   "t0": 18.23
+  },
+  {
+   "id": "catch",
+   "fn": "sea_catch",
+   "t0": 22.070000000000004
+  },
+  {
+   "id": "workshop",
+   "fn": "workshop_intro",
+   "t0": 28.61
+  },
+  {
+   "id": "h1",
+   "fn": "workshop_h1",
+   "t0": 33.11
+  },
+  {
+   "id": "lisbon",
+   "fn": "sea_h1",
+   "t0": 35.190000000000005
+  },
+  {
+   "id": "h2",
+   "fn": "workshop_h2h3",
+   "t0": 41.74
+  },
+  {
+   "id": "h4",
+   "fn": "workshop_h4",
+   "t0": 47.65
+  },
+  {
+   "id": "h4sea",
+   "fn": "sea_h4",
+   "t0": 52.17
+  },
+  {
+   "id": "board",
+   "fn": "board_dispute",
+   "t0": 59.190000000000005
+  },
+  {
+   "id": "reward",
+   "fn": "board_reward",
+   "t0": 66.49
+  },
+  {
+   "id": "end",
+   "fn": "sea_end",
+   "t0": 70.72999999999999
+  }
+ ],
+ "transitions": [
+  {
+   "from": "catch",
+   "to": "workshop",
+   "at": 28.61,
+   "dur": 0.6,
+   "type": "iris"
+  },
+  {
+   "from": "h1",
+   "to": "lisbon",
+   "at": 35.190000000000005,
+   "dur": 0.5,
+   "type": "whip",
+   "dir": 1
+  },
+  {
+   "from": "lisbon",
+   "to": "h2",
+   "at": 41.74,
+   "dur": 0.6,
+   "type": "paper"
+  },
+  {
+   "from": "h4",
+   "to": "h4sea",
+   "at": 52.17,
+   "dur": 0.6,
+   "type": "iris",
+   "cy": 0.42
+  },
+  {
+   "from": "h4sea",
+   "to": "board",
+   "at": 59.190000000000005,
+   "dur": 0.6,
+   "type": "paper"
+  },
+  {
+   "from": "reward",
+   "to": "end",
+   "at": 70.72999999999999,
+   "dur": 0.6,
+   "type": "paper"
+  }
+ ],
+ "captions": [
+  {
+   "s": 0.6,
+   "e": 2.32,
+   "text": "Three hundred years ago,"
+  },
+  {
+   "s": 2.32,
+   "e": 3.22,
+   "text": "a ship could cross"
+  },
+  {
+   "s": 3.22,
+   "e": 3.8400000000000003,
+   "text": "an ocean,"
+  },
+  {
+   "s": 3.8400000000000003,
+   "e": 5.159999999999999,
+   "text": "and the navigator"
+  },
+  {
+   "s": 5.159999999999999,
+   "e": 6.319999999999999,
+   "text": "could tell how far north"
+  },
+  {
+   "s": 6.319999999999999,
+   "e": 7.08,
+   "text": "he was."
+  },
+  {
+   "s": 7.08,
+   "e": 9.44,
+   "text": "But how far east or west?"
+  },
+  {
+   "s": 9.44,
+   "e": 11.54,
+   "text": "Nobody aboard could truly say."
+  },
+  {
+   "s": 11.54,
+   "e": 14.219999999999999,
+   "text": "The answer was hiding in time."
+  },
+  {
+   "s": 14.36,
+   "e": 15.44,
+   "text": "Compare noon above your"
+  },
+  {
+   "s": 15.44,
+   "e": 16.62,
+   "text": "ship with the time"
+  },
+  {
+   "s": 16.62,
+   "e": 18.48,
+   "text": "at a known home port."
+  },
+  {
+   "s": 18.48,
+   "e": 19.28,
+   "text": "Every four minutes"
+  },
+  {
+   "s": 19.28,
+   "e": 20.8,
+   "text": "of difference means one"
+  },
+  {
+   "s": 20.8,
+   "e": 22.32,
+   "text": "degree of longitude."
+  },
+  {
+   "s": 22.32,
+   "e": 23.240000000000002,
+   "text": "The catch?"
+  },
+  {
+   "s": 23.240000000000002,
+   "e": 24.26,
+   "text": "You need a clock that"
+  },
+  {
+   "s": 24.26,
+   "e": 25.16,
+   "text": "keeps home time"
+  },
+  {
+   "s": 25.16,
+   "e": 25.880000000000003,
+   "text": "on a pitching,"
+  },
+  {
+   "s": 25.880000000000003,
+   "e": 26.84,
+   "text": "rolling ship,"
+  },
+  {
+   "s": 26.84,
+   "e": 28.96,
+   "text": "through heat and cold."
+  },
+  {
+   "s": 28.96,
+   "e": 30.66,
+   "text": "Enter John Harrison,"
+  },
+  {
+   "s": 30.66,
+   "e": 31.68,
+   "text": "a carpenter who taught"
+  },
+  {
+   "s": 31.68,
+   "e": 33.36,
+   "text": "himself to make clocks."
+  },
+  {
+   "s": 33.36,
+   "e": 34.76,
+   "text": "His first sea clock,"
+  },
+  {
+   "s": 34.76,
+   "e": 36.34,
+   "text": "H1, sailed to Lisbon"
+  },
+  {
+   "s": 36.34,
+   "e": 38.18,
+   "text": "and back in 1736,"
+  },
+  {
+   "s": 38.18,
+   "e": 39.76,
+   "text": "and helped show the ship"
+  },
+  {
+   "s": 39.76,
+   "e": 40.980000000000004,
+   "text": "wasn't where the officers"
+  },
+  {
+   "s": 40.980000000000004,
+   "e": 42.04,
+   "text": "thought."
+  },
+  {
+   "s": 42.04,
+   "e": 43.96,
+   "text": "H2 never went to sea;"
+  },
+  {
+   "s": 43.96,
+   "e": 45.42,
+   "text": "he found a flaw."
+  },
+  {
+   "s": 45.46,
+   "e": 47.9,
+   "text": "H3 took nineteen years."
+  },
+  {
+   "s": 47.9,
+   "e": 49.6,
+   "text": "Then came H4,"
+  },
+  {
+   "s": 49.6,
+   "e": 50.620000000000005,
+   "text": "small enough to look like"
+  },
+  {
+   "s": 50.620000000000005,
+   "e": 52.26,
+   "text": "a large pocket watch."
+  },
+  {
+   "s": 52.26,
+   "e": 53.4,
+   "text": "It was tried on a voyage"
+  },
+  {
+   "s": 53.4,
+   "e": 54.08,
+   "text": "to Jamaica,"
+  },
+  {
+   "s": 54.08,
+   "e": 55.46,
+   "text": "then on a trial"
+  },
+  {
+   "s": 55.46,
+   "e": 56.56,
+   "text": "to Barbados,"
+  },
+  {
+   "s": 56.56,
+   "e": 57.84,
+   "text": "where it kept time within"
+  },
+  {
+   "s": 57.84,
+   "e": 59.42,
+   "text": "the strictest limits."
+  },
+  {
+   "s": 59.42,
+   "e": 60.74,
+   "text": "But the Board wanted more"
+  },
+  {
+   "s": 60.74,
+   "e": 62.72,
+   "text": "tests, other makers,"
+  },
+  {
+   "s": 62.72,
+   "e": 64.32,
+   "text": "and his methods shared."
+  },
+  {
+   "s": 64.32,
+   "e": 65.24,
+   "text": "The argument dragged"
+  },
+  {
+   "s": 65.24,
+   "e": 66.85999999999999,
+   "text": "on for years."
+  },
+  {
+   "s": 66.94,
+   "e": 68.33999999999999,
+   "text": "Parliament did reward him,"
+  },
+  {
+   "s": 68.33999999999999,
+   "e": 69.5,
+   "text": "though not with everything"
+  },
+  {
+   "s": 69.5,
+   "e": 71.08,
+   "text": "he felt he was owed."
+  },
+  {
+   "s": 71.08,
+   "e": 72.3,
+   "text": "And sailors gained a way"
+  },
+  {
+   "s": 72.3,
+   "e": 74.66,
+   "text": "to work out where they were."
+  }
+ ]
+}

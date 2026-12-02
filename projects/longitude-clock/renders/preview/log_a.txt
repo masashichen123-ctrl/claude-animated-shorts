@@ -1,0 +1,9 @@
+renders/preview/p1_a.mp4: frame 0/1143 799 ms/f
+renders/preview/p1_a.mp4: frame 150/1143 162 ms/f
+renders/preview/p1_a.mp4: frame 300/1143 216 ms/f
+renders/preview/p1_a.mp4: frame 450/1143 218 ms/f
+renders/preview/p1_a.mp4: frame 600/1143 240 ms/f
+renders/preview/p1_a.mp4: frame 750/1143 253 ms/f
+renders/preview/p1_a.mp4: frame 900/1143 262 ms/f
+renders/preview/p1_a.mp4: frame 1050/1143 266 ms/f
+done renders/preview/p1_a.mp4 316.499 s

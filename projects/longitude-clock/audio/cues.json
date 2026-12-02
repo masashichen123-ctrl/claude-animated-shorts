@@ -1,0 +1,27 @@
+{
+ "_note": "Sound cues. 'at' is a word ('w:word[#n]'), a shot start ('s:id'), or a transition ('x:to_shot'); 'off' adds seconds. Gains in dB. Edit and re-run python3 audio/mix.py.",
+ "beds": [
+  {"file": "sfx/waves_bow_wash.mp3", "sets": ["sea"], "gain": -17, "src_off": 10},
+  {"file": "sfx/rope_creak.mp3", "sets": ["sea"], "gain": -24, "src_off": 3},
+  {"file": "sfx/seagulls.mp3", "shots": ["open", "north_beat", "puzzle", "h4sea", "end"], "gain": -27, "src_off": 5},
+  {"file": "sfx/clock_tick.mp3", "shots": ["workshop", "h1", "h2", "h4"], "gain": -24, "src_off": 2},
+  {"file": "sfx/clock_tick.mp3", "shots": ["every"], "gain": -20, "src_off": 40},
+  {"file": "sfx/clock_tick.mp3", "shots": ["board", "reward"], "gain": -30, "src_off": 60}
+ ],
+ "hits": [
+  {"file": "sfx/whoosh_soft.mp3", "at": "x:workshop", "off": -0.35, "gain": -9},
+  {"file": "sfx/whoosh_soft.mp3", "at": "x:lisbon", "off": -0.3, "gain": -7},
+  {"file": "sfx/map_rustle.mp3", "at": "x:h2", "off": -0.35, "gain": -11, "len": 1.0},
+  {"file": "sfx/whoosh_soft.mp3", "at": "x:h4sea", "off": -0.35, "gain": -9},
+  {"file": "sfx/paper_rustle.mp3", "at": "x:board", "off": -0.35, "gain": -12, "len": 1.0},
+  {"file": "sfx/paper_rustle.mp3", "at": "x:end", "off": -0.35, "gain": -12, "len": 1.0},
+  {"file": "sfx/map_rustle.mp3", "at": "w:helped", "off": -0.6, "gain": -14, "len": 1.2},
+  {"file": "sfx/wood_rasp.mp3", "at": "w:carpenter", "off": -0.1, "gain": -16, "len": 1.4, "src_off": 2},
+  {"file": "sfx/spring_boing.mp3", "at": "w:flaw.", "off": -0.12, "gain": -11},
+  {"file": "sfx/chime_success.mp3", "at": "w:H4,", "off": -0.05, "gain": -16, "len": 2.2},
+  {"file": "sfx/chime_success.mp3", "at": "w:kept", "off": 0.0, "gain": -16, "len": 2.2},
+  {"file": "sfx/paper_rustle.mp3", "at": "w:argument", "off": 0.0, "gain": -15, "len": 2.2, "src_off": 3},
+  {"file": "sfx/paper_rustle.mp3", "at": "w:reward", "off": -0.6, "gain": -15, "len": 1.0, "src_off": 5}
+ ],
+ "music": {"file": "music/score_elevenlabs_music.mp3", "gain": -11, "duck_db": -7, "fade_out": 2.0}
+}
