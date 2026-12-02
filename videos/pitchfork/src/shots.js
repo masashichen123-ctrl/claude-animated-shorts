@@ -105,8 +105,8 @@ export const SHOTS = [
       person(c, p, f, pos, Math.PI + (i - 1.5) * 0.12, { b0: i * 9 + 5, tilt: up ? -0.6 : 0.2, look: up ? [0, 1] : [0, -0.4], mouth: f >= sm ? 'oh' : 'flat', eyeScale: f >= sm ? 1.3 : 1, arms: [0.6, 0.6] }); fork(c, i, p, 'up'); });
     const t = U.ramp(f, sm - 10, S4 + 30); silkAt(c, V.clone().add(v(Math.sin(f * 0.08) * 2, 60 - t * 50, -4)), 0.35, Math.sin(f * 0.2));
     if (f < sm - 6) { const d = camAt(c, V.clone().add(v(0.3, 1.5, 3.2)), V.clone().add(v(0, 1.9, 9.4)), 50); return { set: 'village', focus: d, aperture: 0.7, shadowAt: V.clone().add(v(0, 0, 9)) }; }
-    const pc = c.pathClouds; pc[0].position.copy(V).add(v(14, 70, -30)); pc[1].position.copy(V).add(v(-18, 52, -20)); pc[2].position.copy(V).add(v(4, 88, -50)); pc[3].position.copy(V).add(v(-30, 78, -60)); pc.forEach(p => { p.visible = true; p.lookAt(c.cam.position); });
-    const d = camAt(c, V.clone().add(v(0.4, 0.9, 16)), c.silk.position.clone().add(v(0, 2, 0)).lerp(V.clone().add(v(0, 6, -40)), 0.4), 56, -0.08);
+    const pc = c.pathClouds; pc[0].position.copy(V).add(v(30, 80, -60)); pc[1].position.copy(V).add(v(-38, 70, -70)); pc[2].position.copy(V).add(v(8, 110, -90)); pc[3].position.copy(V).add(v(-24, 95, -110)); pc.forEach(p => { p.visible = true; p.lookAt(c.cam.position); });
+    const d = camAt(c, V.clone().add(v(0.4, 0.9, 16)), c.silk.position.clone().add(v(0, 2, 0)).lerp(V.clone().add(v(0, 6, -40)), 0.22), 56, -0.08);
     return { set: 'village', focus: 30, aperture: 0.25, shadowAt: V.clone().add(v(0, 0, 9)), shake: shake(f, sky + 4, 5, 0.3) };
   } },
   // 4 "It's round, it's hissing, and it stinks."
@@ -141,7 +141,7 @@ export const SHOTS = [
     c.farmers.slice(1).forEach((q, i) => { const qp = V.clone().add(v(-9 - i * 1.3, 0, 3 + i * 1.6)); person(c, q, f, qp, Math.PI / 2 + 0.3, { b0: 40 + i * 13, mouth: 'flat', eyeScale: f >= gr ? 1.35 : 1.1, arms: [0.8, 0.8], hop: f >= gr ? Math.abs(Math.sin(f * 0.5 + i)) * 0.05 : 0 }); fork(c, i + 1, q, 'up'); });
     puffs(c.hiss, f, V.clone().add(v(-1.8, 1.4, 0.6)), f >= sb ? 1 - U.ramp(f, gr + 10, S7) * 0.6 : 0, 1.3, 1.6, 18, 0.55);
     starAt(c, f, sb, V.clone().add(v(-1.9, 1.2, 0.8)), 0.6);
-    const d = camAt(c, V.clone().add(v(-3.0, 1.7, 8.0)), V.clone().add(v(-2.2, 1.2, 0.5)), 48, 0.03);
+    const d = camAt(c, V.clone().add(v(-4.2, 1.9, 9.8)), V.clone().add(v(-3.8, 1.2, 0.5)), 52, 0.03);
     return { set: 'village', focus: d, aperture: 0.6, shadowAt: V, shake: shake(f, sb, 6, 0.6) };
   } },
   // 7 "So they stab it again, and again, until it stops moving."
@@ -173,9 +173,9 @@ export const SHOTS = [
   { a: S9, b: S10, run(c, f) {
     village(c, f); const bp = V.clone().add(v(16, 0, 20.5)); silkAt(c, bp, 0.98, 0); c.silk.rotation.y = 0.5;
     puffs(c.hiss, f, bp.clone().add(v(0.4, 0.4, 0.5)), U.ramp(f, S9 + 8, S9 + 14) * (1 - U.ramp(f, S9 + 30, S9 + 40)), 0.5, 1, 12, 0.3);
-    const p = c.farmers[0]; const pos = bp.clone().add(v(-3.2, 0, 2.6)); person(c, p, f, pos, faceTo(pos, bp), { tilt: 0.4, look: [0.4, -0.8], mouth: 'flat', eyeScale: f >= S9 + 10 ? 1.35 : 1 });
+    const p = c.farmers[0]; const pos = bp.clone().add(v(-2.0, 0, 3.4)); person(c, p, f, pos, faceTo(pos, bp), { tilt: 0.4, look: [0.4, -0.8], mouth: 'flat', eyeScale: f >= S9 + 10 ? 1.35 : 1 });
     fork(c, 0, p, 'stab', bp.clone().add(v(0, 0.2, 0)), U.kick(f, S9 + 4, 8) * 0.5); sweatOn(c, f, p, S9 + 12);
-    const d = camAt(c, bp.clone().add(v(0.5, 1.6, 6.8)), bp.clone().add(v(-1.4, 1.0, 1.2)), 44, -0.06);
+    const d = camAt(c, bp.clone().add(v(0.6, 1.8, 8.8)), bp.clone().add(v(-1.5, 1.0, 2.2)), 50, -0.06);
     return { set: 'village', focus: d, aperture: 0.8, shadowAt: bp };
   } },
   // 10 "Well, the higher it climbed, the thinner the air got, so the gas inside swelled until the silk split open." (diagram)
@@ -202,7 +202,7 @@ export const SHOTS = [
   { a: w('and', w('escaping', S11)) - 2, b: S12, run(c, f) {
     paris(c, f, 0.05); c.silk.visible = false; const ac = w('acid', S11);
     const bar = L.clone().add(v(-2.6, 1.4, 0.4));
-    puffs(c.stink, f, bar, 1, 1.2, 3.2, 35, 0.55);
+    puffs(c.stink, f, bar, 1, 0.9, 2.6, 35, 0.34);
     const cp = L.clone().add(v(-0.6, 0, 1.6)); person(c, c.charles, f, cp, faceTo(cp, L.clone().add(v(-0.2, 0, 6.4))) - 0.3, { arms: [2.1, 0], mouth: 'flat', blink: f >= ac ? 0.7 : 0, tilt: -0.1 });
     const d = camAt(c, L.clone().add(v(-0.2, 1.9, 6.4)), L.clone().add(v(-1.8, 1.5, 0.3)), 44, -0.04);
     return { set: 'paris', focus: d, aperture: 0.8, shadowAt: L };
@@ -217,7 +217,7 @@ export const SHOTS = [
       if (!hide) fork(c, i, p, 'up'); else { c.forks[i].visible = true; c.forks[i].userData.hay.visible = false; const back = v(-Math.sin(p.rotation.y), 0, -Math.cos(p.rotation.y)); c.forks[i].position.copy(p.position).addScaledVector(back, 0.35).add(v(0, 0.2, 0)); c.forks[i].quaternion.identity(); } });
     sweatOn(c, f, c.farmers[1], sky);
     c.horse.visible = true; const hp = bw.clone().addScaledVector(fwd, 3.6).addScaledVector(side, 3.6); c.horse.position.copy(hp); c.horse.rotation.y = nb.rotation.y + Math.PI / 2 + 0.5; c.horse.userData.pose(f, 0, { blink: c.blinkAt(f, [at + 4, S12 + 30]), eyeScale: 1.1 });
-    const pushIn = E(f, nt - 4, nt + 30) * (1 - E(f, sky - 8, sky + 4)); const back = E(f, sky - 8, sky + 4);
+    const back = f >= sky - 6 ? 1 : 0; const pushIn = E(f, nt - 4, nt + 30) * (1 - back);
     const camP = lerpV(bw.clone().addScaledVector(fwd, 8.5).add(v(0, 2.4, 0)), bw.clone().addScaledVector(fwd, 4.4).add(v(0, 3.05, 0)), pushIn);
     const camB = bw.clone().addScaledVector(fwd, 10.5).addScaledVector(side, -1).add(v(0, 3.4, 0));
     const pos = lerpV(camP, camB, back), look = lerpV(bw.clone().add(v(0, 2.0 - (1 - pushIn) * 0.6, 0)), bw.clone().addScaledVector(fwd, 3).add(v(0, 1.4, 0)), back);
