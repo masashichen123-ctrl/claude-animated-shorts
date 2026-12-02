@@ -1,0 +1,23 @@
+<!doctype html><html><body style="margin:0;background:#888">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<canvas id="c" width="800" height="800"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true });
+r.setSize(800, 800, false); r.outputColorSpace = THREE.SRGBColorSpace;
+const s = new THREE.Scene(); s.background = new THREE.Color(0x9aa4ad);
+s.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.2));
+const d = new THREE.DirectionalLight(0xffffff, 2); d.position.set(3, 5, 4); s.add(d);
+const cam = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
+const g = await new GLTFLoader().loadAsync('/assets/models/sea_clock_meshy7.glb');
+const m = g.scene; s.add(m);
+const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+let tris = 0; m.traverse(o => { if (o.isMesh) tris += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3; });
+window.info = { size: size.toArray(), center: ctr.toArray(), tris };
+s.add(new THREE.GridHelper(size.length() * 2, 10)); s.children.at(-1).position.y = box.min.y;
+window.view = (az, el) => { const R = size.length() * 1.6;
+  cam.position.set(ctr.x + R * Math.cos(el) * Math.sin(az), ctr.y + R * Math.sin(el), ctr.z + R * Math.cos(el) * Math.cos(az));
+  cam.lookAt(ctr); r.render(s, cam); return c.toDataURL('image/png'); };
+window.ready = true;
+</script></body></html>
