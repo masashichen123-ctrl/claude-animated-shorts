@@ -355,7 +355,8 @@ export const hillRing = (b: Batch, cx: number, cz: number, R: number, hBase: num
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
-  b.add(g, col(c, THREE.DoubleSide));
+  const hm = col(c, THREE.DoubleSide); hm.userData.inkId = 1100; // no ink lines on the far hills
+  b.add(g, hm);
 };
 
 /** shared clock for animated set pieces (flag, bubbles); world.ts sets uTime every frame */

@@ -1,22 +1,21 @@
-// The sets of "The Great Moon Hoax" (owner: sets): street + sky + park (s_town.ts), press + office + study (s_rooms.ts), cape + lunar (s_cape.ts).
+// The sets of "The War of the Bucket" (owner: sets): valley + castle (valley.ts), the two town squares (square.ts), the study / page / opera (rooms.ts).
 // buildSets() assembles them; SET_META is read by world.ts.
 // CONTRACTS: buildSets(), SET_META, fgUpdate(), CLOCK (read by world.ts).
 import * as THREE from "three";
 import { Batch, SetRig } from "./build";
 import { FOREGROUND, SetName } from "./story";
-import { buildStreet, buildSky, buildPark } from "./s_town";
-import { buildPress, buildOffice, buildStudy } from "./s_rooms";
-import { buildCape, buildLunar } from "./s_cape";
+import { buildValley, buildCastle } from "./valley";
+import { buildSquare, buildTower } from "./square";
+import { buildStudy, buildPage, buildOpera } from "./rooms";
 
 export { CLOCK } from "./build";
-/** hazeK stretches the haze length per set; noClouds hides the painted clouds (starry skies); water = sea height (none here) */
+/** hazeK stretches the haze length per set; noClouds hides the painted clouds; water = sea height (none here) */
 export const SET_META: Record<SetName, { hazeK: number; indoor?: boolean; ceil?: number; water: number | null; noClouds?: boolean }> = {
-  street: { hazeK: 2.4, water: null }, sky: { hazeK: 4, water: null }, park: { hazeK: 2.4, water: null }, cape: { hazeK: 2.2, water: null },
-  lunar: { hazeK: 2.2, water: null, noClouds: true },
-  press: { hazeK: 1, indoor: true, ceil: 9, water: null }, office: { hazeK: 1, indoor: true, ceil: 5.6, water: null }, study: { hazeK: 1, indoor: true, ceil: 5.4, water: null },
+  valley: { hazeK: 2.2, water: null }, square: { hazeK: 2.4, water: null }, tower: { hazeK: 2.4, water: null }, castle: { hazeK: 2.2, water: null },
+  study: { hazeK: 1, indoor: true, ceil: 4.6, water: null }, page: { hazeK: 1, indoor: true, water: null }, opera: { hazeK: 1, indoor: true, ceil: 8.2, water: null },
 };
 export const buildSets = (): Record<SetName, SetRig> => ({
-  street: buildStreet(), sky: buildSky(), park: buildPark(), press: buildPress(), office: buildOffice(), study: buildStudy(), cape: buildCape(), lunar: buildLunar(),
+  valley: buildValley(), square: buildSquare(), tower: buildTower(), castle: buildCastle(), study: buildStudy(), page: buildPage(), opera: buildOpera(),
 });
 
 // foreground framing props (story.ts FOREGROUND): none

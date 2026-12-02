@@ -1,20 +1,20 @@
-# The Great Moon Hoax - soundtrack cue sheet
+# The War of the Bucket - soundtrack cue sheet
 
-All sound is original and synthesized in numpy/scipy: instruments in `instruments.py` (guitar pluck, Rhodes, upright bass, brushes, shaker, soft kick, vibes, celesta, pizzicato, fife, snare, timpani, brass from the shared kit; a muted trumpet and ukulele in `music.py`), SFX in `sfx_moon.py` (press roll, paper flaps / stacks, bell, telescope hoist ratchet + creaks, crowd gasp, laughs, coin clinks, phone scroll blips, eyepiece swell, unicorn munch, man-bat flocks and wheee) with helpers from `sfx_pig.py` / `sfx_gen.py` / `sfx_emu.py` / `sfx_bat.py` / `sfx_whale.py`; placed by `music.py` / `sfx.py` from `timeline.py` (frames from SHOTS.md), mixed by `mix.py`.
+All sound is original and synthesized in numpy/scipy: instruments in `instruments.py` (guitar pluck, Rhodes, upright bass, brushes, shaker, soft kick, vibes, celesta, pizzicato, pad, glock from the shared kit; a mandolin re-pick and a muted trumpet in `music.py`), SFX in `sfx_bucket.py` (shield clangs, a small-army cheer, rope creaks, wooden thuds, bell tings, stomps, domino clatter, shutter clicks, flag flips, a synthesized soprano 'ahh', applause) with helpers from `sfx_moon.py` / `sfx_pig.py` / `sfx_gen.py` / `sfx_emu.py` / `sfx_bat.py` / `sfx_whale.py`; placed by `music.py` / `sfx.py` from `timeline.py` (frames from SHOTS.md), mixed by `mix.py`.
 Voice = `voice/voice.wav`, gain only (no EQ, no compression, no pitch, no time change). Rebuild everything + verify: `bash audio/build.sh` (mix only: `python3 audio/mix.py --fresh`).
 
 ## Files
 | file | content |
 |---|---|
-| `public/moon/mix.wav` = `voice/mix_final.wav` | final mix, 48 kHz, stereo, 24-bit, 2,448,000 samples = 51.000 s |
+| `public/bucket/mix.wav` = `voice/mix_final.wav` | final mix, 48 kHz, stereo, 24-bit, 2,304,000 samples = 48.000 s |
 | `audio/out/stem_voice.wav` / `stem_music.wav` / `stem_sfx.wav` | stems at mix gain, after the master limiter's gain curve: voice + music + sfx = mix.wav |
 | `audio/check.py` | verification: whisper transcription of voice.wav vs the mix (faster-whisper small.en), sample count |
 
 ## Master loudness (own BS.1770-4 meter)
-- Integrated **-14.01 LUFS**, true peak **-1.30 dBTP**, LRA 1.6 LU, max momentary -9.3 LUFS, max short-term -13.4 LUFS; 0 samples at full scale
-- Stems at mix gain: voice -14.0 LUFS (peak -0.8 dBFS, max momentary -9.3 LUFS), music -31.0 LUFS, sfx -36.8 LUFS (master gain +7.70 dB and the limiter gain curve, the same on every stem)
-- Master limiter (4x oversampled look-ahead, ceiling -1.3 dBTP): max gain reduction 6.34 dB, active (>0.1 dB) on 26.55 % of samples; inside speech: max 6.34 dB, 90th / 99th percentile 0.86 / 3.51 dB, active on 30.8 % of speech samples. This peak limiting is the only processing besides gain that reaches the narration (same approach as the emu and bat mixes): the TTS voice's true-peak-to-loudness ratio is too high to reach -14 LUFS at <= -1 dBTP with gain alone.
-- Discontinuity check: 185 boundaries (start + end of every placed SFX event, every music cut / re-entry) checked on the SFX and music stems, 0 suspicious.
+- Integrated **-14.02 LUFS**, true peak **-1.30 dBTP**, LRA 1.8 LU, max momentary -9.5 LUFS, max short-term -13.0 LUFS; 0 samples at full scale
+- Stems at mix gain: voice -14.0 LUFS (peak -0.8 dBFS, max momentary -9.6 LUFS), music -30.7 LUFS, sfx -36.6 LUFS (master gain +7.64 dB and the limiter gain curve, the same on every stem)
+- Master limiter (4x oversampled look-ahead, ceiling -1.3 dBTP): max gain reduction 6.18 dB, active (>0.1 dB) on 28.70 % of samples; inside speech: max 6.18 dB, 90th / 99th percentile 0.99 / 3.94 dB, active on 34.0 % of speech samples. This peak limiting is the only processing besides gain that reaches the narration (same approach as the emu and bat mixes): the TTS voice's true-peak-to-loudness ratio is too high to reach -14 LUFS at <= -1 dBTP with gain alone.
+- Discontinuity check: 192 boundaries (start + end of every placed SFX event, every music cut / re-entry) checked on the SFX and music stems, 0 suspicious.
 
 ffmpeg ebur128 cross-check:
 ```
@@ -23,279 +23,272 @@ Summary:
     I:         -14.0 LUFS
     Threshold: -24.5 LUFS
   Loudness range:
-    LRA:         1.7 LU
-    Threshold: -34.5 LUFS
-    LRA low:   -15.4 LUFS
-    LRA high:  -13.7 LUFS
+    LRA:         1.8 LU
+    Threshold: -34.4 LUFS
+    LRA low:   -15.3 LUFS
+    LRA high:  -13.5 LUFS
   True peak:
     Peak:       -1.3 dBFS
 ```
 
 ## Voice on top: per-section loudness
-Key: words.json spans, widened by the voice's own measured activity. Music: -3 dB gentle duck under speech (attack 250 ms, release 600 ms) + +8 dB bloom in gaps >= 0.55 s; section gain set so the music sits -18.0 LU (+ per-section offset) under the voice over the spoken parts. SFX: -3 dB duck under speech (attack 30 ms, release 250 ms).
+Key: words.json spans, widened by the voice's own measured activity. Music: -3 dB gentle duck under speech (attack 250 ms, release 600 ms) + +6 dB bloom in gaps >= 0.55 s; section gain set so the music sits -18.8 LU (+ per-section offset) under the voice over the spoken parts. SFX: -3 dB duck under speech (attack 30 ms, release 250 ms).
 Columns: integrated LUFS per stem at mix gain; then over 400 ms windows centred on speech: median voice-music, median and 10th percentile voice-bed (bed = music + sfx); bloom = median music level in the gaps minus in speech (LU).
 
 | section | time s | voice | music | sfx | voice-music (speech, med) | voice-bed med | voice-bed p10 | bloom |
 |---|---|---|---|---|---|---|---|---|
-| hook | 0.00-7.47 | -14.1 | -31.9 | -37.9 | 18.0 | 17.8 | 13.9 | 1.2 |
-| press | 7.47-12.17 | -13.4 | -30.7 | -36.9 | 18.6 | 17.5 | 10.3 | -0.5 |
-| cape | 12.17-17.70 | -14.0 | -31.1 | -39.5 | 17.8 | 17.6 | 14.5 | -1.4 |
-| eyepiece | 17.70-22.00 | -13.8 | -31.0 | -41.0 | 18.0 | 18.0 | 13.6 | 6.1 |
-| desk | 22.00-25.87 | -14.0 | -34.4 | -43.1 | 20.8 | 20.5 | 16.1 | -1.6 |
-| stand | 25.87-29.10 | -13.4 | -30.9 | -47.7 | 17.6 | 17.6 | 11.3 | -0.9 |
-| sales | 29.10-33.90 | -13.5 | -30.8 | -39.2 | 17.3 | 17.2 | 14.6 | -2.4 |
-| study | 33.90-36.13 | -14.0 | -31.5 | -42.1 | 17.6 | 17.5 | 14.7 | -1.1 |
-| confess | 36.13-39.93 | -14.5 | -32.9 | -32.9 | 17.9 | 16.8 | 13.2 | -4.6 |
-| phone | 39.93-43.30 | -14.1 | -32.4 | -40.0 | 18.8 | 18.7 | 16.5 | -1.3 |
-| street | 43.30-47.10 | -14.5 | -31.3 | -52.8 | 16.8 | 16.8 | 12.3 | 0.2 |
-| moon | 47.10-51.00 | -14.4 | -27.2 | -28.9 | 17.8 | 17.6 | 14.5 | 7.6 |
+| hook | 0.00-7.93 | -13.8 | -32.2 | -41.5 | 18.0 | 17.9 | 13.7 | 1.4 |
+| cities | 7.93-11.83 | -13.9 | -29.3 | -38.7 | 17.9 | 17.8 | 12.7 | 2.4 |
+| march | 11.83-16.67 | -13.9 | -32.3 | -45.1 | 18.5 | 18.2 | 13.3 | 0.1 |
+| battle | 16.67-21.00 | -13.7 | -31.7 | -41.6 | 17.7 | 17.4 | 14.8 | -0.3 |
+| well | 21.00-25.17 | -13.9 | -31.7 | -42.7 | 17.4 | 17.2 | 14.3 | -0.2 |
+| tower | 25.17-29.07 | -13.7 | -31.5 | -38.9 | 17.9 | 17.6 | 11.4 | -0.1 |
+| castle | 29.07-34.33 | -13.4 | -31.2 | -40.5 | 17.8 | 17.3 | 14.6 | 0.2 |
+| page | 34.33-39.00 | -14.0 | -32.1 | -37.8 | 17.6 | 17.4 | 12.8 | -0.0 |
+| opera | 39.00-41.17 | -14.0 | -32.1 | -41.9 | 18.5 | 17.8 | 15.4 | -1.0 |
+| dusk | 41.17-48.00 | -14.0 | -27.8 | -29.4 | 18.6 | 18.5 | 13.2 | 3.3 |
 
-Music under the voice: median over the sections' speech windows **17.9 LU**; in the longer gaps (>= 0.55 s) the music's median momentary level is **12.1 LU** under the voice's integrated loudness.
+Music under the voice: median over the sections' speech windows **17.9 LU**; in the longer gaps (>= 0.55 s) the music's median momentary level is **11.1 LU** under the voice's integrated loudness.
 
-Applied section gains (dB): hook -16.8, press -19.1, cape -19.6, eyepiece -18.4, desk -19.8, stand -20.7, sales -16.9, study -17.3, confess -18.5, phone -16.3, street -19.0, moon -20.1. Music rides: 4.00-4.75 s -5.0 dB, 17.60-17.95 s -4.0 dB, 18.60-19.50 s -6.0 dB, 22.00-22.50 s -4.0 dB, 23.20-23.85 s -5.0 dB, 24.10-24.45 s -3.0 dB, 24.80-25.55 s -6.0 dB, 26.70-26.95 s -4.0 dB, 28.20-28.60 s -4.0 dB, 33.20-33.62 s -6.0 dB, 35.00-35.40 s -4.0 dB, 38.40-38.70 s -4.0 dB, 39.05-39.45 s -4.0 dB, 42.20-42.50 s -4.0 dB, 47.20-47.70 s -3.0 dB
+Applied section gains (dB): hook -19.1, cities -19.4, march -21.7, battle -20.2, well -19.7, tower -20.2, castle -19.5, page -21.3, opera -18.9, dusk -18.0. Music rides: 20.50-21.15 s -2.0 dB, 5.97-7.50 s -3.0 dB, 38.78-39.30 s -4.0 dB
 
-Narration gaps (measured on voice.wav), where the louder hits and the music blooms go: 1.99-2.44, 5.52-5.88, 6.96-7.58, 8.65-8.92, 14.52-14.90, 17.30-17.68, 21.43-22.00, 25.44-25.86, 28.62-28.88, 30.58-30.94, 32.03-32.32, 33.58-33.90, 35.71-36.13, 39.48-39.94, 43.05-43.29, 43.69-44.04, 45.89-46.21.
+Narration gaps (measured on voice.wav), where the louder hits and the music blooms go: 2.16-2.34, 4.14-4.40, 5.64-5.96, 7.77-8.40, 10.21-10.50, 11.46-11.89, 16.34-16.81, 19.19-19.55, 20.88-21.18, 22.18-22.48, 24.93-25.34, 27.26-27.50, 31.32-31.68, 32.86-33.13, 34.98-35.34, 38.77-39.19, 40.94-41.28, 42.07-42.34, 43.44-43.66.
 
-## Music map (chill 1830s parlour waltz meets moonlight, 90 bpm in 3/4, G major with a lydian shimmer)
-Fingerpicked nylon guitar, warm Rhodes, round upright bass, brushes + a soft kick, a music box and celesta for the lunar sparkle, vibes glints, pizzicato for the cheeky bits and one muted-trumpet 'wah' on the punchline. Themes: the MOON theme (B D G-- F# E D) on the music box in the eyepiece view and the 1835 street, a rising-shimmer figure for each Moon reveal, a sly pizz walk for the scribbling writer, a sheepish minor turn for the confession, and a warm Gmaj9 resolve with a celesta 'ting' on the final wink. All composed here (no existing melodies).
+## Music map (chill northern-Italian 6/8 lilt, 75 dotted-quarter bpm, A minor with warm major lifts)
+Fingerpicked nylon guitar, a playful mandolin figure (a very quiet tarantella wink), warm Rhodes, round upright bass, brushes + a soft kick, pizzicato for the tiptoeing / sly bits, vibes and celesta glints, one muted-trumpet 'wah' on the Unluckily turn, and a warm Amaj9 resolve with a celesta 'ting' on the final wink. Themes: BUCKET (A C E | D C B A) on the mandolin for the captain's stroll; all composed here (no existing melodies).
 
 | time s | frame | music |
 |---|---|---|
-| 0.30 | 9 | HOOK: fingerpicked nylon guitar + Rhodes + a music-box tine, no drums (Gmaj7 Em7 Cmaj9), the newsboy runs down the street |
-| 4.07 | 122 | THE MOON RISES @122: four rising vibes notes (G B D F#) and a held Gmaj7 with a Rhodes tremolo, a lunar shimmer |
-| 5.90 | 177 | THE MAN-BAT POPS UP @177: two tiny music-box tines (G6 B6) like a hop and a wave |
-| 7.47 | 224 | FLASH @224: a soft reversed-vibes shimmer swells into the frame; the band stops on it |
-| 7.58 | 227 | THE PRESS ROOM @230: the waltz starts - guitar, upright bass, Rhodes, brushes, a soft kick (Am7 D7 Gmaj7 Em7) |
-| 8.17 | 245 | THE SUN STAMP @245: a tiny celesta 'ba-ding' (G6 D7) |
-| 9.03 | 271 | SIX PAPERS @271-286: six little rising pizz notes (G B D G B D) under the six flaps |
-| 12.19 | 366 | THE OBSERVATORY @365 (XF): a stately waltz (Cmaj9 Am7 D7sus Gmaj7) with a music-box tine, brushes and a soft kick |
-| 15.03 | 451 | THE HOIST @451-473: the band thins to guitar, bass, Rhodes (D7sus Gmaj7); a rising pizz 'heave' (G B D G B) |
-| 16.60 | 498 | THE PAN TO THE MOON @496: three high vibes notes (D G B) glint |
-| 17.72 | 532 | THE EYEPIECE @534: the groove melts to a floating chord bed (Gmaj9 Bm7 Cmaj9 Em9), no drums |
-| 18.25 | 548 | THE LUNAR LANDSCAPE @547: the MOON theme (B D G-- F# E D) on the music box |
-| 18.73 | 562 | THE UNICORN @562: a rainbow of celesta notes (G B D E G B) glides up |
-| 19.80 | 594 | THE MAN-BAT FLOCK @594-622: a flapping little pizz flutter (D E G E D B), left to right |
-| 22.00 | 660 | THE DESK @660: a sly little waltz (Am7 D7 Gmaj7 Em7) with a pizzicato bass walk (A B D) under the scribbling |
-| 22.77 | 683 | THE THOUGHT BUBBLE @683: four vibes notes (D G B D) rise |
-| 25.88 | 776 | THE NEWSPAPER STAND @776: the warm full waltz (Gmaj7 Em7 Cmaj9 D7sus) |
-| 26.43 | 793 | HEARTS FLOAT UP @793: three celesta notes (D G B) |
-| 29.13 | 874 | LUCKILY @874: the groove brightens; a vibes arpeggio climbs with the growing stack (G B D G B D G) and a celesta 'ting' (B6) on the coin-bag crown @896 |
-| 30.98 | 929 | UNLUCKILY @929: the groove turns a little wistful and thins (Em7 Am7) |
-| 32.42 | 973 | THE EMPTY MOON @975: the music thins to a held Am; a lone pizz note under the cricket (the band stops at 32.42) |
-| 33.64 | 1009 | THE PUNCHLINE: a soft muted-trumpet 'wah-wah-waaah' (D C A, the last falling) in the gap after 'any of it.' |
-| 34.30 | 1029 | THE CHUCKLE @1031: a light bouncy waltz (Gmaj7 D7) with a giggling celesta figure (G G B G D D G) |
-| 36.20 | 1086 | THE CONFESSION @1085: a sheepish, slower minor-ish waltz (Em7 Am7), guitar bass and Rhodes only |
-| 38.10 | 1143 | THE STAMP @1144: the music stops dead for the THUD |
-| 38.50 | 1155 | after the stamp: the guitar, bass and Rhodes slip back in (Cmaj9 Gmaj7) with a shrug |
-| 38.80 | 1164 | THE BUBBLE POPS @1163: three falling vibes notes (D B G), a cheeky shrug |
-| 39.52 | 1186 | a rising vibes pair (A B) left hanging before the phone; the band stops at 39.80 |
-| 40.00 | 1200 | THE PHONE @1198 (XF): a quiet bass + Rhodes + brush bed; staccato music-box pings (G B D B G D B E B G) like a scrolling feed @1213 |
-| 42.64 | 1279 | THE QUESTION MARK @1280: the music stops dead; a single held Rhodes note (D) hangs in the gap after 'true,' |
-| 43.32 | 1300 | THE 1835 STREET @1299: the warm waltz returns (Gmaj7 Em7 Cmaj9 D7sus) |
-| 44.15 | 1324 | HATS TO THE MOON @1324: the MOON theme (B D G-- F# E D) on the music box |
-| 47.12 | 1414 | THE BIG MOON @1413: a lunar shimmer - groove (Cmaj9 Em9 Am7 D7sus) with vibes notes rising (G B D E G) |
-| 50.00 | 1500 | THE WINK @1500: warm resolve on Gmaj9 (rolled guitar, Rhodes, low G) with a celesta 'ting' (G6 - D7) |
+| 0.30 | 9 | HOOK: a quiet lilt (Am7 Am7 Dm7 E7) - fingerpicked guitar, upright bass, mandolin figure, Rhodes, a shaker; no drums, under the battle clash |
+| 4.67 | 140 | THE TIPTOE @140: six staccato pizz notes (A C E C E A) as the blue-green soldiers sneak up on the well |
+| 5.40 | 162 | THE BUCKET LIFT @162: a warm Cmaj7 bloom under the money shot |
+| 5.97 | 179 | GLOW @179: a vibes shimmer (E G C E G) and a soft pad swell, building to the flash |
+| 7.93 | 238 | FLASH @238: a reversed-vibes shimmer swells into the frame; the band stops on it |
+| 8.00 | 240 | THE CITIES @252: the lilt starts - guitar, upright bass, Rhodes, brushes, soft kick, mandolin (Am7 Dm7 G7 Cmaj7) |
+| 10.57 | 317 | BOLOGNA / MODENA @317 / @334: two answering mandolin notes (A4 left, E5 right) as the banners wave |
+| 11.85 | 356 | THE MARCH @358: Dm7 Am7 Dm7 E7 with a soft kick on every beat; pizz offbeat strut @437-482 |
+| 16.69 | 501 | LUCKILY @505: the proud lilt (Cmaj7 Fmaj7 G7 Cmaj7), full band |
+| 19.52 | 586 | UNLUCKILY @587: the band thins to guitar / bass / Rhodes on Am7 |
+| 20.17 | 605 | THE TUMBLE @605: the music stops dead on the dominoes |
+| 20.55 | 616 | THE 'WAH' @617: a soft muted-trumpet 'wah-wah-waaah' (D C A, the last falling) after 'anyway,' |
+| 21.19 | 636 | THE TROPHY @653: the warm lilt (Am7 Dm7 G7 Cmaj7) with brushes and mandolin |
+| 22.57 | 677 | THE STROLL @677: the BUCKET theme (A C E | D C B A) on the mandolin, whistled-style, as the captain strolls off |
+| 24.45 | 734 | THE EMPTY WELL @729: three sad falling pizz notes (E C A) |
+| 25.19 | 756 | THE TOWER @760: a golden lilt (Fmaj7 Cmaj7 Dm7 G7), upright bass + guitar + mandolin |
+| 25.50 | 765 | THE HOIST @765: a rising pizz heave (A C E G C) |
+| 26.17 | 785 | THE HOOK @785-802: three celesta notes (E G C) as the bucket settles and glows |
+| 29.12 | 874 | THE CASTLE @874 (XF): Am7 E7 Am7 Dm7, a bit more serious |
+| 29.83 | 895 | THE FLAG FLIP @895-929: four vibes notes (A C E A) as red turns blue-green |
+| 31.77 | 953 | THE CALENDAR WHIRL @953-971: a celesta run climbing (A C E A C E) |
+| 33.16 | 995 | THE POET @997: a sly pizz walk (D F A) under the quill; 'a poet' hangs in a half-bar of silence |
+| 33.67 | 1010 | THE LIGHTBULB @1010: a celesta 'ba-ding' (E6 A6) |
+| 34.40 | 1032 | THE PAGE @1032: the warm lilt (Fmaj7 Cmaj7 Dm7 G7), growing |
+| 35.47 | 1064 | PAGE GLOW @1064: a vibes arpeggio rises (C E G C E G) as the tiny bucket pops out |
+| 36.10 | 1083 | THE HUGE BUCKET @1083: a celesta 'ting' (C7) |
+| 38.32 | 1150 | THE STAMP @1150: the music stops dead for the sticker |
+| 38.78 | 1163 | after 'stuck.': a warm Cmaj9 shrug-chord |
+| 39.10 | 1173 | THE OPERA @1170: a hushed lilt (Dm7 Am7) with a soft pad under the aria |
+| 40.17 | 1205 | THE NOTES FLOAT @1205: two celesta notes (A6 C7) |
+| 41.25 | 1238 | THE DUSK @1235 (XF): a wide slow lilt (Fmaj9 Cmaj7 Dm7 E7), guitar / bass / Rhodes / mandolin, no drums |
+| 43.70 | 1311 | THE FADE @1310-1344: the band thins to Am9 / Fmaj9 with a pad as the soldiers shrink away |
+| 45.67 | 1370 | THE GLINT @1370: three high vibes notes (C7 E7 G7) |
+| 46.67 | 1400 | THE WINK @1400: a warm Amaj9 resolve (rolled guitar, Rhodes, low A) with a celesta 'ting' (A6 E7) |
 
 ## SFX events
-naive = the event's level vs the voice stem (max momentary, LU); applied = naive - 8 dB + offsets; beds are integrated loudness. 'mix LUFS' = the event's max momentary at mix gain, before the -3 dB speech duck (compare: voice max momentary -9.3 LUFS, integrated -14.0 LUFS). Events SHOTS.md pins to a frame are placed on it unless the description says 'moved'; events SHOTS.md does not pin (ghost ting, taps, extra flag snaps, bells) are chosen inside measured narration gaps.
+naive = the event's level vs the voice stem (max momentary, LU); applied = naive - 8 dB + offsets; beds are integrated loudness. 'mix LUFS' = the event's max momentary at mix gain, before the -3 dB speech duck (compare: voice max momentary -9.6 LUFS, integrated -14.0 LUFS). Events SHOTS.md pins to a frame are placed on it unless the description says 'moved'; events SHOTS.md does not pin (tings, clicks, extra flag snaps) are chosen inside measured narration gaps.
 
 ## Speech-band masking check (key words)
 For every word of words.json (window = word start .. end + 0.10 s): voice level minus SFX / music / bed (music + sfx) level, both band-passed 300-5000 Hz (the consonant / formant band), at mix gain after duck and limiter. 'worst 50 ms' = the smallest voice-minus-SFX margin over 50 ms frames inside the word. Rule from the bat short: SFX >= 12 dB under the voice in this band on every word (low sub content below 300 Hz is allowed, it does not mask consonants).
 
 | word | time s | voice-SFX dB | worst 50 ms | voice-music dB | voice-bed dB |
 |---|---|---|---|---|---|
-| 1835 | 0.22-1.92 | 36.6 | 27.5 | 17.0 | 16.9 |
-| newspaper | 2.90-3.34 | 33.1 | 22.5 | 16.2 | 16.3 |
-| moon | 5.28-5.52 | 16.5 | 35.1 | 14.9 | 12.6 |
-| bat | 6.22-6.48 | 41.7 | 30.5 | 26.3 | 26.2 |
-| Sun | 8.36-8.56 | 35.1 | 29.5 | 21.2 | 21.0 |
-| six | 9.24-9.52 | 30.5 | 19.7 | 20.1 | 19.7 |
-| August | 10.86-11.04 | 32.3 | 25.2 | 21.1 | 20.8 |
-| 25th | 11.04-12.12 | 25.6 | 14.4 | 14.6 | 14.2 |
-| Herschel | 14.10-14.50 | 30.0 | 36.7 | 15.5 | 15.3 |
-| unicorns | 18.72-19.38 | 26.3 | 14.0 | 16.7 | 16.5 |
-| man | 20.72-21.02 | 51.5 | 46.5 | 18.3 | 18.3 |
-| -bats | 21.02-21.26 | 55.5 | 47.8 | 14.9 | 14.9 |
-| Sun | 23.34-23.48 | 31.0 | 23.1 | 19.0 | 18.7 |
-| Richard | 24.32-24.76 | 34.4 | 29.4 | 20.9 | 20.7 |
-| Locke | 25.16-25.42 | 49.6 | 41.7 | 26.5 | 26.5 |
-| believed | 27.90-28.26 | 30.6 | 19.0 | 17.1 | 17.0 |
-| Luckily | 29.12-29.12 | 30.9 | 29.9 | 15.5 | 15.4 |
-| newspaper's | 29.34-29.88 | 39.7 | 26.4 | 13.8 | 13.8 |
-| sails | 29.88-30.06 | 42.7 | 35.3 | 14.0 | 14.0 |
-| Unluckily | 30.98-31.38 | 34.4 | 21.5 | 19.0 | 18.9 |
-| Herschel | 31.62-31.98 | 27.8 | 28.6 | 22.1 | 21.1 |
-| funny | 35.30-35.62 | 33.2 | 33.2 | 15.4 | 15.4 |
-| invented | 38.14-38.52 | 28.6 | 17.6 | 24.5 | 23.1 |
-| online | 40.98-41.38 | 34.5 | 19.3 | 18.6 | 18.5 |
-| 1835 | 44.12-45.72 | 38.8 | 25.5 | 18.7 | 18.7 |
-| believed | 46.46-46.90 | 41.5 | 30.5 | 17.6 | 17.6 |
-| bat | 47.10-47.30 | 42.6 | 31.9 | 23.2 | 23.1 |
-| moon | 48.00-48.26 | 26.4 | 20.9 | 14.9 | 14.5 |
-| newspaper | 48.94-49.28 | 34.1 | 20.5 | 20.9 | 20.8 |
-| so | 49.60-49.90 | 29.8 | 23.1 | 18.9 | 18.5 |
+| In | 0.00-0.22 | 29.0 | 29.3 | 31.9 | 27.3 |
+| army | 3.00-3.36 | 31.6 | 23.1 | 20.9 | 20.5 |
+| lost | 3.36-3.64 | 32.5 | 23.2 | 20.1 | 19.9 |
+| stole | 4.82-5.18 | 32.0 | 22.1 | 22.6 | 22.0 |
+| bucket | 5.40-5.56 | 25.3 | 51.9 | 16.6 | 16.1 |
+| bucket | 7.50-7.74 | 25.1 | 38.1 | 18.4 | 17.7 |
+| Bologna | 10.58-10.92 | 43.2 | 37.5 | 22.1 | 22.1 |
+| Modena | 11.12-11.44 | 34.6 | 27.5 | 16.1 | 16.1 |
+| Bologna | 11.94-12.24 | 42.0 | 32.3 | 23.7 | 23.7 |
+| army | 12.56-12.82 | 35.2 | 27.9 | 24.4 | 24.1 |
+| Modena | 15.50-15.92 | 33.7 | 19.6 | 20.3 | 20.1 |
+| Luckily | 16.82-17.06 | 41.7 | 35.2 | 20.4 | 20.4 |
+| Bologna | 17.30-17.86 | 39.1 | 26.7 | 19.2 | 19.2 |
+| army | 18.78-19.18 | 31.7 | 33.3 | 18.5 | 18.3 |
+| lost | 20.18-20.40 | 33.3 | 19.1 | 42.5 | 32.7 |
+| bucket | 23.64-24.00 | 34.8 | 22.1 | 23.7 | 23.3 |
+| Bologna | 24.30-24.72 | 28.3 | 18.1 | 14.0 | 13.8 |
+| Modena | 27.66-27.92 | 32.4 | 22.8 | 25.7 | 24.9 |
+| poet | 33.24-33.46 | 58.6 | 51.3 | 29.1 | 29.1 |
+| bucket | 34.08-34.26 | 54.0 | 44.7 | 20.4 | 20.3 |
+| bucket | 36.10-36.34 | 30.7 | 25.0 | 21.0 | 20.5 |
+| opera | 39.54-39.90 | 29.5 | 18.5 | 23.0 | 22.1 |
+| bucket | 45.66-45.88 | 23.6 | 20.0 | 19.5 | 18.1 |
 
-All 146 words: minimum voice-SFX margin 16.5 dB ('moon' @ 5.28 s); minimum voice-bed margin 9.7 dB ('it' @ 26.80 s). No word has the SFX within 12 dB.
+All 147 words: minimum voice-SFX margin 16.5 dB ('it' @ 40.64 s); minimum voice-bed margin -2.4 dB ('it' @ 40.64 s). No word has the SFX within 12 dB.
 
 | # | time s | frame | cue | what | naive | applied | mix LUFS | pan |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0.000 | 0 | amb_street_dawn (bed) | a New York street at dawn: sparrows, a soft breeze, far chatter (shot 1) | -38 | -38.0 | -52.0 | +0.00 |
-| 2 | 0.050 | 0 | newsboy_run | @0 the newsboy sprints down the cobbles (dark, soft, under '1835,') | -22 | -30.0 | -44.0 | +0.00 |
-| 3 | 2.000 | 60 | newsboy_shout | @~62 the newsboy's 'Extra!' shout (moved into the gap after '1835,'; picture shouting @87-100) | -9 | -17.0 | -31.0 | -0.30 |
-| 4 | 2.900 | 87 | newsboy_shout_far | @87 a second, far and dark shout under 'newspaper announced' | -27 | -35.0 | -49.0 | +0.30 |
-| 5 | 3.333 | 100 | crowd_spill | @~100 townsfolk spill out of the doors: a far murmur of voices (dark, under 'announced that life') | -30 | -38.0 | -52.0 | +0.00 |
-| 6 | 4.067 | 122 | moon_rise_swell | @122 the huge Moon rises over the roofs: a soft airy swell (dark, under 'life had been') | -22 | -30.0 | -44.0 | +0.00 |
-| 7 | 4.100 | 123 | amb_moon_rise (bed) | the Moon rises over the rooftops: a hushed breeze, a few far crickets (shot 1) | -44 | -44.0 | -58.0 | +0.00 |
-| 8 | 5.580 | 167 | man_bat_pop | the little man-bat pops over the Moon's rim and waves (moved 10 f early into the gap after 'moon,'; picture @177) | -7 | -15.0 | -29.0 | +0.20 |
-| 9 | 6.000 | 180 | man_bat_flaps | @180 a couple of dark wing flaps as it waves (under 'bat') | -26 | -34.0 | -48.0 | +0.20 |
-| 10 | 7.450 | 224 | amb_press_room (bed) | the printing-press room: warm room tone (shot 2) | -42 | -42.0 | -56.0 | +0.00 |
-| 11 | 7.467 | 224 | flash_swell | reverse air swell into the white FLASH @224 (peaks on the frame, in the gap) | -9 | -17.0 | -31.0 | +0.00 |
-| 12 | 7.487 | 224 | flash_pff | on the flash: a soft muffled 'pfoomf' (sub + dark air), not a bang | -7 | -15.0 | -29.0 | +0.00 |
-| 13 | 7.667 | 230 | press_roll | @230-286 the press rolls: heavy chug + dark clack, speeding up, a rolling whirr (low-passed, under 'The paper was The Sun. It ran six') | -15 | -23.0 | -37.0 | +0.00 |
-| 14 | 8.167 | 245 | sun_stamp | @245-251 the sun-face masthead is stamped on: a dark round thud (nothing above ~420 Hz, under 'The Sun') | -9 | -17.0 | -31.0 | +0.00 |
-| 15 | 9.033 | 271 | paper_flap | @271 sheet 1 of 6 flaps off the press (dark and low, under 'ran six articles') | -26 | -34.0 | -48.0 | -0.40 |
-| 16 | 9.133 | 274 | paper_flap | @274 sheet 2 of 6 flaps off the press (dark and low, under 'ran six articles') | -26 | -34.0 | -48.0 | +0.30 |
-| 17 | 9.233 | 277 | paper_flap | @277 sheet 3 of 6 flaps off the press (dark and low, under 'ran six articles') | -26 | -34.0 | -48.0 | -0.20 |
-| 18 | 9.333 | 280 | paper_flap | @280 sheet 4 of 6 flaps off the press (dark and low, under 'ran six articles') | -26 | -34.0 | -48.0 | +0.40 |
-| 19 | 9.433 | 283 | paper_flap | @283 sheet 5 of 6 flaps off the press (dark and low, under 'ran six articles') | -26 | -34.0 | -48.0 | -0.10 |
-| 20 | 9.533 | 286 | paper_flap | @286 sheet 6 of 6 flaps off the press (dark and low, under 'ran six articles') | -26 | -34.0 | -48.0 | +0.20 |
-| 21 | 9.620 | 289 | paper_stack | @286 the stack settles (dark flump) | -21 | -29.0 | -43.0 | +0.00 |
-| 22 | 10.033 | 301 | calendar_leaf | @301 a calendar leaf flips (dark and low, under 'starting') | -26 | -34.0 | -48.0 | +0.20 |
-| 23 | 10.867 | 326 | bell_ding | @326-331 the bell dings (very dark and soft, on the frame, over 'August'; no gap exists around it) | -22 | -30.0 | -44.0 | +0.10 |
-| 24 | 12.050 | 362 | amb_cape_dusk (bed) | the Cape observatory at dusk: breeze, palms, savanna crickets (shot 3) | -41 | -41.0 | -55.0 | +0.00 |
-| 25 | 12.167 | 365 | xf_air | soft air swell through the dissolve @365 | -18 | -26.0 | -40.0 | +0.00 |
-| 26 | 13.733 | 412 | coat_swish | @412-423 Herschel strides out proudly: a coat swish and a cane tap (dark, under 'Sir John') | -27 | -35.0 | -49.0 | -0.20 |
-| 27 | 14.560 | 437 | hoist_ratchet | @437-451 the winch ratchets as the hoist begins (moved 14 f early into the gap before 'had built') | -10 | -18.0 | -32.0 | -0.30 |
-| 28 | 15.033 | 451 | telescope_hoist | @451-473 workers hoist the giant telescope: rope + pulley creaks and timber thumps (dark, under 'built a giant') | -17 | -25.0 | -39.0 | +0.00 |
-| 29 | 16.533 | 496 | scope_pan | @496-503 the camera pans along the telescope to the Moon: a long soft whoosh (dark, under 'South Africa') | -23 | -31.0 | -45.0 | +0.00 |
-| 30 | 17.360 | 521 | eye_pop | @534 Herschel's eye goes wide: a tiny round pop (moved 13 f early into the gap before 'And through it') | -11 | -19.0 | -33.0 | +0.00 |
-| 31 | 17.550 | 526 | amb_eyepiece (bed) | the eyepiece view and the lunar landscape: a hushed airy hum (shot 4) | -47 | -47.0 | -60.9 | +0.00 |
-| 32 | 18.233 | 547 | eyepiece_swell | @547 CUT to the round eyepiece view: a hushed airy swell with soft glass glints (dark, under 'it he had seen') | -24 | -32.0 | -46.0 | +0.00 |
-| 33 | 18.733 | 562 | unicorn_munch | @562-585 the unicorn grazes on the crater: soft crunchy chews (dark, under 'unicorns') | -23 | -31.0 | -45.0 | +0.20 |
-| 34 | 19.800 | 594 | man_bat_flock | @594-622 a flock of man-bats flaps across the sky (dark leathery flaps, under 'winged humans called man') | -21 | -29.0 | -43.0 | +0.00 |
-| 35 | 20.400 | 612 | loop_whoosh | @612 one man-bat does a loop-de-loop: a dark soft whoosh (the 'wheee' itself is moved) | -25 | -33.0 | -47.0 | +0.30 |
-| 36 | 21.460 | 644 | loop_whee | the man-bat's 'wheee' loop-de-loop (moved +34 f into the gap after 'man-bats.') | -10 | -18.0 | -32.0 | +0.35 |
-| 37 | 21.900 | 657 | amb_desk (bed) | the editor's desk: room tone, a slow clock (shot 5) | -42 | -42.0 | -56.0 | +0.00 |
-| 38 | 22.200 | 666 | quill_scribble | @666-683 Locke scribbles furiously: a steel-nib scratch in strokes (dark, under 'word was made up') | -22 | -30.0 | -44.0 | -0.20 |
-| 39 | 22.767 | 683 | thought_bubble | @683 the wild thought bubble of unicorns and man-bats pops up: a round 'bloop' (dark, under 'up by a') | -22 | -30.0 | -44.0 | +0.25 |
-| 40 | 23.333 | 700 | quill_flourish | @700-704 the quill dips with a flourish (dark, under 'Sun writer') | -22 | -30.0 | -44.0 | +0.00 |
-| 41 | 24.333 | 730 | ink_splat | @730 ink splatters across the page: a dark wet 'splut' (under 'Richard') | -17 | -25.0 | -39.0 | -0.10 |
-| 42 | 24.600 | 738 | page_pile | @740 pages pile up around him: a dark paper flump (under 'Richard Adams') | -22 | -30.0 | -44.0 | -0.30 |
-| 43 | 24.900 | 747 | ink_splat2 | @747 a second ink splash (dark, under 'Adams') | -21 | -29.0 | -43.0 | +0.30 |
-| 44 | 25.600 | 768 | page_flick | @765 the last pages flutter down (moved 13 f late into the gap before 'But') | -10 | -18.0 | -32.0 | +0.00 |
-| 45 | 25.750 | 772 | amb_street_stand (bed) | the newspaper stand: a bright crowd murmur, sparrows (shot 6) | -38 | -38.0 | -52.0 | +0.00 |
-| 46 | 26.167 | 785 | crowd_gasp | @785-793 the crowd gasps (a wide breathy intake, dark, under 'readers') | -20 | -28.0 | -42.0 | +0.00 |
-| 47 | 26.433 | 793 | heart_pip | @793 floating heart 1/3 pops up (dark round pip, under 'loved') | -27 | -35.0 | -49.0 | -0.50 |
-| 48 | 26.563 | 797 | heart_pip | @793 floating heart 2/3 pops up (dark round pip, under 'loved') | -27 | -35.0 | -49.0 | +0.00 |
-| 49 | 26.703 | 801 | heart_pip | @793 floating heart 3/3 pops up (dark round pip, under 'loved') | -27 | -35.0 | -49.0 | +0.50 |
-| 50 | 27.367 | 821 | fan_flutter | @821-837 a woman fans herself (dark paper-fan flutters, under 'many of them') | -26 | -34.0 | -48.0 | -0.40 |
-| 51 | 27.900 | 837 | hat_tip | @837 a man tips his top hat to the Moon (a dark felt brush, under 'believed') | -27 | -35.0 | -49.0 | +0.40 |
-| 52 | 29.050 | 872 | amb_press_room2 (bed) | the press room again (shot 7) | -43 | -43.0 | -57.0 | +0.00 |
-| 53 | 29.133 | 874 | stack_rise | @874-896 the stack climbs past the ceiling: a soft rising whoosh (dark, under 'Luckily, the newspaper's sails') | -24 | -32.0 | -46.0 | +0.00 |
-| 54 | 29.180 | 875 | stack_grow | @875 the stack of papers grows (1/4; dark rising flumps, under 'Luckily, the newspaper's') | -25 | -33.0 | -47.0 | -0.20 |
-| 55 | 29.360 | 881 | stack_grow | @881 the stack of papers grows (2/4; dark rising flumps, under 'Luckily, the newspaper's') | -24 | -32.0 | -46.0 | +0.20 |
-| 56 | 29.540 | 886 | stack_grow | @886 the stack of papers grows (3/4; dark rising flumps, under 'Luckily, the newspaper's') | -23 | -31.0 | -45.0 | -0.10 |
-| 57 | 29.720 | 892 | stack_grow | @892 the stack of papers grows (4/4; dark rising flumps, under 'Luckily, the newspaper's') | -22 | -30.0 | -44.0 | +0.10 |
-| 58 | 29.867 | 896 | coin_bag_thud | @896-902 the coin-bag crown lands on top: a dark soft thud (under 'sails') | -19 | -27.0 | -41.0 | +0.00 |
-| 59 | 30.600 | 918 | coin_clink | @896-902 the coin bag's clinks and ring (moved 22 f into the gap after 'climbed.') | -9 | -17.0 | -31.0 | +0.15 |
-| 60 | 30.900 | 927 | amb_herschel_tea (bed) | Herschel at his desk with his tea: room tone, a clock (shot 7) | -43 | -43.0 | -57.0 | +0.00 |
-| 61 | 31.633 | 949 | paper_rustle_h | @949 Herschel's paper rustles as his eyebrows shoot up (dark, under 'Herschel') | -26 | -34.0 | -48.0 | -0.20 |
-| 62 | 32.060 | 962 | teacup_clink | @~940 Herschel sets down his teacup (moved into the gap after 'Herschel,') | -13 | -21.0 | -35.0 | -0.30 |
-| 63 | 32.450 | 974 | amb_obs_night (bed) | the mountain observatory at night: a still breeze (shot 7) | -43 | -43.0 | -57.0 | +0.00 |
-| 64 | 32.550 | 976 | cricket | @975-990 a lone cricket chirps at the empty Moon (soft, high; under 'never seen') | -22 | -30.0 | -44.0 | +0.00 |
-| 65 | 33.000 | 990 | shrug_cloth | @990 Herschel shrugs: a soft coat swish (dark, under 'any of it') | -27 | -35.0 | -49.0 | +0.00 |
-| 66 | 33.850 | 1016 | amb_study (bed) | Herschel's study: room tone, a clock (shot 8) | -42 | -42.0 | -56.0 | +0.00 |
-| 67 | 34.367 | 1031 | chuckle | @1031 Herschel starts to chuckle: soft 'heh heh' (dark, low, under 'found the') | -22 | -30.0 | -44.0 | -0.10 |
-| 68 | 34.933 | 1048 | belly_laugh | @1048-1059 he laughs out loud, holding his belly (dark, low, under 'whole thing funny') | -24 | -32.0 | -46.0 | +0.00 |
-| 69 | 35.720 | 1072 | big_laugh | @1048-1059 the big laugh's last peals (moved 20 f into the gap after 'funny.') | -12 | -20.0 | -34.0 | +0.00 |
-| 70 | 36.050 | 1082 | amb_office (bed) | the newspaper office: room tone, a clock (shot 9) | -42 | -42.0 | -56.0 | +0.00 |
-| 71 | 36.167 | 1085 | calendar_leaf2 | @1085 a calendar leaf flips (dark and low, under 'Years') | -26 | -34.0 | -48.0 | +0.10 |
-| 72 | 38.133 | 1144 | invent_stamp | @1144 the big rubber stamp of the invention pictogram: a dark round THUD (nothing above ~420 Hz, under 'invented') | -6 | -14.0 | -28.0 | +0.00 |
-| 73 | 38.767 | 1163 | bubble_pop2 | @1163 the thought bubble of unicorns and man-bats pops (dark, under 'entire') | -26 | -34.0 | -48.0 | +0.20 |
-| 74 | 39.550 | 1186 | bridge_pip | @1186 a tiny 'bwip' in the gap before 'So the next time' (transition to the phone) | -12 | -20.0 | -34.0 | +0.00 |
-| 75 | 39.900 | 1197 | amb_phone (bed) | the modern phone: a hushed room (shot 10) | -46 | -46.0 | -60.0 | +0.00 |
-| 76 | 39.933 | 1198 | xf_air | soft air swell through the dissolve @1198 | -18 | -26.0 | -40.0 | +0.00 |
-| 77 | 40.433 | 1213 | phone_scroll | @1213-1261 a thumb scrolls a feed of pictograms: soft blips and swipes (dark, low, under 'something online sounds too wild') | -26 | -34.0 | -48.0 | +0.00 |
-| 78 | 43.060 | 1292 | question_pop | @1280 the giant question mark: a rising 'huh?' + bubble (moved 12 f into the gap after 'true,') | -6 | -14.0 | -28.0 | +0.00 |
-| 79 | 43.200 | 1296 | amb_street_1835 (bed) | the 1835 street: a nodding crowd murmur, a breeze, sparrows (shot 10) | -39 | -39.0 | -53.0 | +0.00 |
-| 80 | 44.133 | 1324 | hat_raise | @1324 hats are raised to the Moon (1/3; dark felt brush, under '1835, people believed') | -27 | -35.0 | -49.0 | -0.40 |
-| 81 | 44.967 | 1349 | hat_raise | @1349 hats are raised to the Moon (2/3; dark felt brush, under '1835, people believed') | -27 | -35.0 | -49.0 | +0.30 |
-| 82 | 45.800 | 1374 | hat_raise | @1374 hats are raised to the Moon (3/3; dark felt brush, under '1835, people believed') | -27 | -35.0 | -49.0 | +0.00 |
-| 83 | 46.900 | 1407 | amb_moon_sky (bed) | the big Moon in a starry sky: a soft breeze, far crickets (shot 10) | -42 | -42.0 | -56.0 | +0.00 |
-| 84 | 47.000 | 1413 | moon_fills_swell | @1413-1440 the big Moon fills the sky: a soft airy swell with glints (dark, under 'bat people on the moon') | -24 | -32.0 | -46.0 | +0.00 |
-| 85 | 47.900 | 1437 | man_bat_rim | @1437 a lone man-bat pops over the rim waving (dark, soft, under 'moon') | -25 | -33.0 | -47.0 | +0.20 |
-| 86 | 48.933 | 1468 | paper_float | @1468-1488 the newspaper floats up toward the Moon (dark soft flutters, under 'newspaper said so') | -26 | -34.0 | -48.0 | +0.10 |
-| 87 | 49.667 | 1490 | catch_flip | @1490 the man-bat catches the paper and flips it open (a dark leaf flip) | -26 | -34.0 | -48.0 | +0.20 |
-| 88 | 50.000 | 1500 | wink_ting | @1500 the man-bat gives a thumbs-up and winks at the camera: a small, very high 'ting' (E8 over a soft E7) | -3 | -11.0 | -25.0 | +0.30 |
-| 89 | 50.100 | 1503 | wink_sparkle | a tiny trail of moon-bells after the wink (gap after 'so.') | -14 | -22.0 | -36.0 | -0.20 |
+| 1 | 0.000 | 0 | amb_battlefield (bed) | the muddy valley: a breeze, a far crowd, a distant shout (shot 1) | -38 | -38.0 | -52.0 | +0.00 |
+| 2 | 0.020 | 1 | battle_clash | @0-115 the two armies clash in a comic cloud: bonking shields and helmets (dark, low, under '1325, an Italian army lost a battle') | -23 | -29.0 | -43.0 | +0.00 |
+| 3 | 3.833 | 115 | cheer_dark | @115 the little blue-green army cheers: a dark murmur of hurrahs (under 'a battle') | -27 | -33.0 | -47.0 | +0.00 |
+| 4 | 4.100 | 123 | cheer_gap | @115 the cheer's clear voiced hurrahs (moved 8 f into the gap after 'battle,') | -14 | -20.0 | -34.0 | +0.00 |
+| 5 | 4.680 | 140 | tiptoe_step | @140 tiptoeing steps toward the well 1/3 (soft dark pats, under 'the winners stole') | -29 | -35.0 | -49.0 | -0.20 |
+| 6 | 4.833 | 145 | rope_creak | @145-155 the rope creaks as the bucket is lifted (dark, under 'stole a') | -24 | -30.0 | -44.0 | -0.10 |
+| 7 | 4.850 | 146 | amb_well_square (bed) | the red city's square: a hushed breeze, sparrows (shot 1) | -40 | -40.0 | -54.0 | +0.00 |
+| 8 | 4.860 | 146 | tiptoe_step | @146 tiptoeing steps toward the well 2/3 (soft dark pats, under 'the winners stole') | -29 | -35.0 | -49.0 | +0.10 |
+| 9 | 5.040 | 151 | tiptoe_step | @151 tiptoeing steps toward the well 3/3 (soft dark pats, under 'the winners stole') | -29 | -35.0 | -49.0 | -0.10 |
+| 10 | 5.167 | 155 | bucket_thud | @155 the bucket's wooden thud as it is hugged (dark, under 'a') | -25 | -31.0 | -45.0 | +0.00 |
+| 11 | 5.620 | 169 | lift_ting | @162 a cute bell 'ting' as the bucket fills the frame (moved 8 f into the gap after 'bucket.') | -12 | -18.0 | -32.0 | +0.25 |
+| 12 | 5.660 | 170 | bucket_clank | @162 the iron handle clanks and drips (moved 6 f into the gap after 'bucket.') | -19 | -25.0 | -39.0 | +0.10 |
+| 13 | 5.967 | 179 | glow_swell | @179-225 the bucket glows: a hushed airy swell with soft glints (dark, under 'People still call it the war') | -24 | -30.0 | -44.0 | +0.00 |
+| 14 | 7.850 | 236 | amb_two_cities (bed) | two hill-top cities across the valley: wind, far birds (shot 2) | -41 | -41.0 | -54.8 | +0.00 |
+| 15 | 7.933 | 238 | flash_swell | reverse air swell into the white FLASH @238 (peaks on the frame, in the gap) | -9 | -15.0 | -29.0 | +0.00 |
+| 16 | 7.953 | 238 | flash_pff | on the flash: a soft muffled 'pfoomf' (sub + dark air), not a bang | -7 | -13.0 | -27.0 | +0.00 |
+| 17 | 9.367 | 281 | steam_puff | @281 the cities puff steam at each other (1/2; dark soft hiss, under 'rival cities') | -26 | -32.0 | -46.0 | -0.50 |
+| 18 | 9.600 | 288 | steam_puff | @288 the cities puff steam at each other (2/2; dark soft hiss, under 'rival cities') | -26 | -32.0 | -46.0 | +0.50 |
+| 19 | 10.567 | 317 | banner_bologna | @317 the red banner waves over Bologna (dark cloth 'fwap', under 'Bologna') | -26 | -32.0 | -46.0 | -0.50 |
+| 20 | 11.133 | 334 | banner_modena | @334 the blue-green banner with a golden bucket over Modena (dark 'fwap', under 'Modena') | -26 | -32.0 | -46.0 | +0.50 |
+| 21 | 11.750 | 352 | amb_gate (bed) | Bologna's gate: a big army's murmur and spear rattle (shot 3) | -37 | -37.0 | -51.0 | +0.00 |
+| 22 | 12.567 | 377 | spear_forest | @377-410 the camera pulls back on the sea of spears: a soft rattle (dark, under 'army several times bigger') | -26 | -32.0 | -46.0 | +0.00 |
+| 23 | 14.567 | 437 | army_stomp | @437 the army stomps out of the gate (1/5; dark boot thumps, under 'marched out to teach') | -22 | -28.0 | -42.0 | -0.10 |
+| 24 | 14.937 | 448 | army_stomp | @448 the army stomps out of the gate (2/5; dark boot thumps, under 'marched out to teach') | -21 | -27.3 | -41.3 | +0.10 |
+| 25 | 15.267 | 458 | finger_wag | @458-482 the captain wags a gloved finger (a dark cloth swish, under 'teach Modena') | -28 | -34.0 | -48.0 | -0.20 |
+| 26 | 15.307 | 459 | army_stomp | @459 the army stomps out of the gate (3/5; dark boot thumps, under 'marched out to teach') | -21 | -26.6 | -40.6 | +0.00 |
+| 27 | 15.677 | 470 | army_stomp | @470 the army stomps out of the gate (4/5; dark boot thumps, under 'marched out to teach') | -20 | -25.9 | -39.9 | +0.10 |
+| 28 | 16.047 | 481 | army_stomp | @481 the army stomps out of the gate (5/5; dark boot thumps, under 'marched out to teach') | -19 | -25.2 | -39.2 | -0.10 |
+| 29 | 16.600 | 498 | amb_charge (bed) | the battlefield: wind, distant banners (shot 4) | -39 | -39.0 | -53.0 | +0.00 |
+| 30 | 16.833 | 505 | charge_march | @505-575 the red army charges proudly (dark marching thumps, under 'Luckily for Bologna, they had the bigger army') | -23 | -29.0 | -43.0 | +0.00 |
+| 31 | 19.270 | 578 | pop_boing | @587 the little army pops up with a bounce (moved 9 f early into the gap before 'Unluckily'; picture @587) | -13 | -19.0 | -33.0 | +0.20 |
+| 32 | 20.167 | 605 | domino_dark | @605-612 the red soldiers tumble like dominoes: a dark comic clatter (under 'lost anyway') | -22 | -28.0 | -42.0 | +0.00 |
+| 33 | 20.400 | 612 | feather_droop | @612 the captain's feather droops: a soft airy sigh (dark, under 'anyway') | -28 | -34.0 | -48.0 | +0.30 |
+| 34 | 20.860 | 626 | domino_bright | @605-612 the last bongs and the rolling helmets (moved 21 f into the gap after 'anyway,') | -14 | -20.0 | -34.0 | +0.00 |
+| 35 | 20.950 | 628 | amb_well (bed) | the well in the square: a hush, birds, a distant crowd (shot 5) | -41 | -41.0 | -54.9 | +0.00 |
+| 36 | 21.767 | 653 | cup_pop | @653 the little trophy cup pops up: a dark round 'bloop' (under 'trophy') | -27 | -33.0 | -47.0 | +0.10 |
+| 37 | 22.150 | 664 | trophy_ping | @653 the golden trophy ping (moved 11 f into the gap after 'trophy,') | -15 | -21.0 | -35.0 | +0.15 |
+| 38 | 22.620 | 679 | captain_step | @679 the captain strolls with the bucket swinging (1/4; a dark soft step, under 'winners took home a wooden') | -28 | -34.0 | -48.0 | -0.20 |
+| 39 | 22.800 | 684 | bucket_swing | @684 the bucket swings on its rope: a dark handle clank (under 'took home' / 'wooden') | -27 | -33.0 | -47.0 | +0.15 |
+| 40 | 22.970 | 689 | captain_step | @689 the captain strolls with the bucket swinging (2/4; a dark soft step, under 'winners took home a wooden') | -28 | -34.0 | -48.0 | +0.00 |
+| 41 | 23.320 | 700 | captain_step | @700 the captain strolls with the bucket swinging (3/4; a dark soft step, under 'winners took home a wooden') | -28 | -34.0 | -48.0 | +0.20 |
+| 42 | 23.433 | 703 | bucket_drip | @703-709 close-up of the dripping bucket: soft water drips (dark, under 'wooden bucket') | -29 | -35.0 | -49.0 | +0.00 |
+| 43 | 23.450 | 704 | bucket_swing | @704 the bucket swings on its rope: a dark handle clank (under 'took home' / 'wooden') | -27 | -33.0 | -47.0 | +0.15 |
+| 44 | 23.670 | 710 | captain_step | @710 the captain strolls with the bucket swinging (4/4; a dark soft step, under 'winners took home a wooden') | -28 | -34.0 | -48.0 | +0.00 |
+| 45 | 24.300 | 729 | empty_well | @729-742 the sad empty well: a dangling rope creaks (dark, low, under 'a Bologna well') | -26 | -32.0 | -46.0 | -0.20 |
+| 46 | 25.100 | 753 | amb_cathedral (bed) | Modena's cathedral tower: bells far off, a crowd murmur, a breeze (shot 6) | -40 | -40.0 | -54.0 | +0.00 |
+| 47 | 25.500 | 765 | tower_hoist | @765-802 workers haul the bucket up the tower: a rope + pulley creak and timber thumps (dark, under 'hung it in the tower of their') | -21 | -27.0 | -41.0 | +0.00 |
+| 48 | 26.333 | 790 | hook_thunk | @785-802 the bucket settles on its hook: a dark wooden knock (under 'tower of their') | -18 | -24.0 | -38.0 | +0.00 |
+| 49 | 27.170 | 815 | hook_ting | @802 the bucket glows on its hook: a cute 'ting' (moved 13 f into the gap after 'cathedral,') | -15 | -21.0 | -35.0 | -0.20 |
+| 50 | 27.220 | 817 | click_bright | @817 a tourist's phone shutter, clear (moved 12-15 f early into the gap before 'Modena') | -14 | -20.0 | -34.0 | -0.40 |
+| 51 | 27.360 | 821 | click_bright | @821 a tourist's phone shutter, clear (moved 12-15 f early into the gap before 'Modena') | -14 | -20.0 | -34.0 | +0.40 |
+| 52 | 27.667 | 830 | click_dark | @830 tourist shutter clicks (1/6; dark, soft, under 'Modena still shows it off today') | -28 | -34.0 | -48.0 | -0.50 |
+| 53 | 27.933 | 838 | click_dark | @838 tourist shutter clicks (2/6; dark, soft, under 'Modena still shows it off today') | -28 | -34.0 | -48.0 | +0.40 |
+| 54 | 28.000 | 840 | crowd_filein | @830-864 the crowd files in: soft footsteps and a murmur (dark, under 'Modena still shows') | -31 | -37.0 | -51.0 | +0.00 |
+| 55 | 28.200 | 846 | click_dark | @846 tourist shutter clicks (3/6; dark, soft, under 'Modena still shows it off today') | -28 | -34.0 | -48.0 | -0.20 |
+| 56 | 28.400 | 852 | click_dark | @852 tourist shutter clicks (4/6; dark, soft, under 'Modena still shows it off today') | -28 | -34.0 | -48.0 | +0.50 |
+| 57 | 28.600 | 858 | click_dark | @858 tourist shutter clicks (5/6; dark, soft, under 'Modena still shows it off today') | -28 | -34.0 | -48.0 | +0.00 |
+| 58 | 28.767 | 863 | click_dark | @863 tourist shutter clicks (6/6; dark, soft, under 'Modena still shows it off today') | -28 | -34.0 | -48.0 | -0.40 |
+| 59 | 28.950 | 868 | amb_castle (bed) | the hill-top castle: wind and flags, sparrows (shot 7) | -41 | -41.0 | -55.0 | +0.00 |
+| 60 | 29.067 | 872 | xf_air | soft air swell through the dissolve @872 | -23 | -29.0 | -43.0 | +0.00 |
+| 61 | 29.833 | 895 | flag_flip | @895-929 the castle flag flips from red to blue-green: a dark cloth flap (under 'real war was about a') | -28 | -34.0 | -48.0 | +0.10 |
+| 62 | 30.200 | 906 | castle_cheer | @906-929 tiny Modena soldiers cheer on the walls (a dark far murmur, under 'about a castle') | -29 | -35.0 | -49.0 | +0.30 |
+| 63 | 30.500 | 915 | flag_flip2 | @915 the flag snaps taut: a second dark fwap (under 'about a') | -26 | -32.0 | -46.0 | +0.10 |
+| 64 | 31.330 | 940 | flag_fwap_clear | @929 the last flag fwap (moved 11 f into the gap after 'castle,') | -15 | -21.0 | -35.0 | +0.20 |
+| 65 | 31.500 | 945 | calendar_flip_clear | @953 the calendar leaf flips, clear (moved 7 f early into the gap after 'castle,') | -13 | -19.0 | -33.0 | +0.20 |
+| 66 | 32.000 | 960 | season_whirl | @953-971 seasons and decades whirl: leaves flurry + a soft whoosh (dark, under 'three centuries later') | -27 | -33.0 | -47.0 | +0.00 |
+| 67 | 33.100 | 993 | amb_desk (bed) | the poet's desk: room tone, a slow clock (shot 7) | -42 | -42.0 | -56.0 | +0.00 |
+| 68 | 33.667 | 1010 | bulb_bwip | @1004-1022 the lightbulb pictogram lights up: a tiny dark 'bwip' (under 'decided the') | -28 | -34.0 | -48.0 | -0.20 |
+| 69 | 34.533 | 1036 | quill_dark | @1036 the poet writes with a flourish: a dark steel-nib scratch (under 'funnier') | -22 | -28.0 | -42.0 | -0.20 |
+| 70 | 35.000 | 1050 | quill_flourish | @1036 the flourish's clear scratch + full stop (moved 14 f into the gap after 'funnier.') | -12 | -18.0 | -32.0 | +0.00 |
+| 71 | 35.300 | 1059 | amb_page (bed) | the glowing page: a hushed airy hum (shot 8) | -45 | -45.0 | -59.0 | +0.00 |
+| 72 | 35.467 | 1064 | page_glow | @1064 the poet's page glows: a hushed airy shimmer (dark, under 'poem made the') | -23 | -29.0 | -43.0 | +0.00 |
+| 73 | 36.100 | 1083 | bucket_pop | @1083 the tiny bucket pops out of the page (a dark round pop, under 'bucket') | -26 | -32.0 | -46.0 | +0.10 |
+| 74 | 36.333 | 1090 | bucket_grow | @1083-1096 the bucket swells into a huge golden one: a dark low 'whoomp' (under 'cause') | -24 | -30.0 | -44.0 | +0.00 |
+| 75 | 37.267 | 1118 | dust_puff | @1118 a puff of cartoon dust (dark, under 'war') | -24 | -30.0 | -44.0 | +0.00 |
+| 76 | 37.620 | 1129 | page_sparkle | @1118 a tiny sparkle trail after the puff (moved 11 f into the gap after 'war,') | -20 | -26.0 | -40.0 | -0.20 |
+| 77 | 38.330 | 1150 | sticker_stamp | @1144-1152 the sticker is stamped onto the page: a dark round THUD (nothing above ~420 Hz, under 'stuck') | -7 | -13.0 | -27.0 | +0.00 |
+| 78 | 38.900 | 1167 | amb_opera (bed) | the little opera house: a hall murmur, room tone (shot 9) | -41 | -41.0 | -55.0 | +0.00 |
+| 79 | 38.940 | 1168 | curtain_rise | @1170-1177 the curtain rises: a cloth swish + a rope pull (moved 7 f early into the gap before 'Even') | -19 | -25.0 | -39.0 | +0.00 |
+| 80 | 39.533 | 1186 | aria | @1186 the singer belts out an aria: a soft synthesized soprano 'ahh' (held under 'opera was made about') | -14 | -20.0 | -34.0 | +0.00 |
+| 81 | 40.167 | 1205 | note_pip | @1205 a musical-note pictogram floats up (1/3; dark round pip, under 'made about') | -28 | -34.0 | -48.0 | -0.40 |
+| 82 | 40.317 | 1210 | note_pip | @1210 a musical-note pictogram floats up (2/3; dark round pip, under 'made about') | -28 | -34.0 | -48.0 | +0.00 |
+| 83 | 40.367 | 1211 | applause_dark | @1211 the tiny balcony crowd applauds: a dark patter of claps (under 'about it') | -34 | -40.0 | -54.0 | +0.00 |
+| 84 | 40.467 | 1214 | note_pip | @1214 a musical-note pictogram floats up (3/3; dark round pip, under 'made about') | -28 | -34.0 | -48.0 | +0.40 |
+| 85 | 41.030 | 1231 | applause_clear | @1211 the applause opens up (moved 17 f into the gap after 'it.', fading before 'real') | -19 | -25.0 | -39.0 | +0.00 |
+| 86 | 41.100 | 1233 | amb_dusk (bed) | the quiet valley at dusk: a soft breeze, far crickets (shot 10) | -41 | -41.0 | -54.9 | +0.00 |
+| 87 | 41.167 | 1235 | xf_air | soft air swell through the dissolve @1235 | -23 | -29.0 | -43.0 | +0.00 |
+| 88 | 42.400 | 1272 | tents_flap | @1242-1286 the armies' tents and banners flap in the dusk: a soft flutter (dark, under 'thousands of soldiers') | -29 | -35.0 | -49.0 | +0.30 |
+| 89 | 43.933 | 1318 | soldiers_fade | @1318-1344 the soldiers shrink away to nothing: a soft falling whoosh (dark, under 'the only thing anyone') | -26 | -32.0 | -46.0 | +0.00 |
+| 90 | 45.667 | 1370 | glint_ting | @1370 the bucket's final glint: a tiny very high 'ting' (E8, above the speech band, under 'bucket.') | -12 | -18.0 | -32.0 | -0.20 |
+| 91 | 46.167 | 1385 | peek_thud | @1385 the little captain peeks over the rim: a soft wooden knock (after the last word) | -22 | -28.0 | -42.0 | +0.20 |
+| 92 | 46.667 | 1400 | wink_ting | @1400 the captain winks at the camera: a small, very high 'ting' (E8) over a cute bell (A6) | -4 | -10.0 | -24.0 | +0.30 |
+| 93 | 47.000 | 1410 | wink_sparkle | a tiny trail of bells after the wink (the end gap) | -15 | -21.0 | -35.0 | -0.20 |
 
 ## Events moved off their frame
 Everything not listed here sits on its SHOTS.md frame (within 1-2 f), dark and low where it falls on a spoken word. Moved (picture frame -> placed time; negative = early):
 
 | event | picture frames | placed | shift (f) | why |
 |---|---|---|---|---|
-| newsboy shout (clear) | 87-100 | 2.05 s (f62), the gap after '1835,' | -30 | voiced kid shout on 'newspaper announced'; a dark far shout stays on 87 |
-| man-bat pop + squeaks | 177-194 | 5.58 s (f167), the gap after 'moon,' | -10 | tonal squeaks on 'including bat'; dark wing flaps stay on the frame |
-| bell ding | 326-331 | 10.87 s (f326) on the frame, very dark and soft (no gap exists: 'August twenty-fifth' runs 10.86-12.12) | +0 | kept on the frame, 700 Hz-ish, low-passed |
-| telescope hoist ratchet (clear) | 451-473 | 14.56 s (f437), the gap after 'South Africa'... before 'had built' | -14 | wooden ratchet clicks on 'built a giant'; the dark creak stays on 451 |
-| eye-wide pop | 534 | 17.36 s (f521), the gap before 'And through it' | -13 | tonal bubble on 'through it' |
-| man-bat loop-de-loop 'wheee' | 610-622 | 21.46 s (f644), the gap after 'man-bats.' | +34 | slide-whistle tone on 'winged humans called man-bats'; a dark whoosh stays on the frame |
-| page-pile flick | 755 | 25.60 s (f768), the gap before 'But' | +13 | bright paper flick on 'Locke' -> after it |
-| coin-bag clink | 896-902 | 30.60 s (f918), the gap after 'climbed.' | +22 | metal clinks on 'sales climbed'; the dark bag thump stays on 896 |
-| teacup clink | 929-949 | 32.06 s (f962), the gap after 'Herschel,' | +17 | china ring on 'Unluckily for Herschel' |
-| big laugh | 1048-1059 | 35.72 s (f1072), the gap after 'funny.' | +20 | voiced laughter on 'whole thing funny'; a dark chuckle bed stays on the frames |
-| question-mark 'huh?' pop | 1280 | 43.06 s (f1292), the gap after 'true,' | +12 | tonal pop on 'to be true' |
-| wink ting after-sparkle | 1500 | 50.10 s (f1503), after 'so.' | +3 | extra, in the end gap |
+| crowd cheer (clear, voiced) | 115 | 4.10 s (f123), the gap after 'battle,' | +8 | voiced hurrahs on 'a battle'; a dark murmur of cheering stays on 115 |
+| bucket handle clank | 162 | 5.60 s (f168), the gap after 'bucket.' | +6 | tonal iron clank on 'a bucket'; the dark thud stays on 155 |
+| cute 'ting' on the lift | 162 | 5.68 s (f170), the gap after 'bucket.' | +8 | bell tone on the word 'bucket' |
+| steam puffs at the rival cities | 281-292 | dark on the frames | +0 | kept dark and low under 'rival cities' |
+| domino clatter (bright half) | 605-612 | 20.86 s (f626), the gap after 'anyway,' | +21 | metal helmet bongs + rolling helmet on 'lost anyway'; a dark clatter stays on 605 |
+| boing of the little army | 587 | 19.27 s (f578), the gap before 'Unluckily' | -9 | tonal boing on 'Unluckily' |
+| trophy ping | 653 | 22.15 s (f664), the gap after 'trophy,' | +11 | glock ping on 'trophy'; a dark cup pop stays on 653 |
+| hook glow ting | 802 | 27.17 s (f815), the gap after 'cathedral,' | +13 | bell tone on 'their cathedral' |
+| camera clicks (bright pair) | 830-864 | 27.15-27.32 s (f815-820), the gap before 'Modena' | -12 | bright shutter transients on 'Modena still shows it off'; dark soft clicks stay on 830-862 |
+| flag fwap + calendar flip (bright) | 929 / 953 | 31.33 / 31.50 s (f940 / f945), the gap after 'castle,' | +11 | paper / cloth transients on 'castle' and 'three'; dark versions stay on the frames |
+| quill flourish (bright) | 1036 | 35.00 s (f1050), the gap after 'funnier.' | +14 | scratch band on 'funnier'; a dark scratch stays on 1036 |
+| page sparkle | 1118 | 37.62 s (f1129), the gap after 'war,' | +11 | tonal sparkle on 'the whole war'; a dark dust puff stays on 1118 |
+| curtain rise (bright) | 1177 | 39.00 s (f1170), the gap before 'Even' | -7 | cloth swish on 'Even' |
+| applause (bright half) | 1211 | 40.95 s (f1228), the gap after 'it.' | +17 | hand claps on 'made about it'; a dark applause stays on 1211 |
+| aria 'ahh' hint | 1186 | 39.54 s (f1186) ON the word 'opera', soft and dark | +0 | no gap exists; a synthesized 'ahh' held >= 12 dB under the voice |
 
 ## Verification
-- Mix stream: `stream|sample_rate=48000|channels=2|bits_per_sample=24|duration_ts=2448000`
-- exact length 2,448,000 samples, stereo: OK; voice/mix_final.wav identical to public/moon/mix.wav: OK
-- whisper small.en (int8, cpu) on voice.wav: "In 1835, a New York newspaper announced that life had been found on the moon, including bat people. The paper was the sun. It ran six articles, starting on August 25. They said the famous astronomer, Sir John Herschel, had built a giant telescope in South Africa. And through it, he had seen unicorns and winged humans called man -bats. Every word was made up by a Sun writer named Richard Adams Locke. But the readers loved it, and many of them believed it. Luckily, the newspaper sales climbed. Unluckily for Herschel, he had never seen any of it. He reportedly found the whole thing funny. Years later, the writer admitted that he had invented the entire thing. So the next time something online sounds too wild to be true, remember, in 1835, people believed in bat people on the moon because the newspaper said so."
-- whisper small.en on the mix: "In 1835, a New York newspaper announced that life had been found on the moon, including bat people. The paper was the sun. It ran six articles starting on August 25. They said the famous astronomer Sir John Herschel had built a giant telescope in South Africa, and through it he had seen unicorns and winged humans called man bats. Every word was made up by a sun writer named Richard Adams Locke. But the readers loved it, and many of them believed it. Luckily, the newspaper sales climbed. Unluckily for Herschel, he had never seen any of it. He reportedly found the whole thing funny. Years later, the writer admitted that he had invented the entire thing. So the next time something online sounds too wild to be true, remember, in 1835, people believed in Bat People on the Moon because the newspaper said so."
+- Mix stream: `stream|sample_rate=48000|channels=2|bits_per_sample=24|duration_ts=2304000`
+- exact length 2,304,000 samples, stereo: OK; voice/mix_final.wav identical to public/bucket/mix.wav: OK
+- whisper small.en (int8, cpu) on voice.wav: "In 1325, an Italian army lost a battle, and the winners stole a bucket. People still call it the War of the Bucket. It was fought between two rival cities, Bologna and Modna. Bologna had an army several times bigger, so they marched out to teach Modna a lesson. Luckily for Bologna, they had the bigger army. Unluckily, they lost anyway. And as a trophy, the winners took home a wooden bucket from a Bologna well. They hung it in the tower of their cathedral, And Modena still shows it off today. The real war was about a castle, but three centuries later, a poet decided the bucket was funnier. His poem made the bucket the cause of the whole war, and the story stuck. Even an opera was made about it. A real war, thousands of soldiers, and the only thing anyone remembers is the bucket."
+- whisper small.en on the mix: "In 1325, an Italian army lost a battle, and the winners stole a bucket. People still call it the war of the bucket. It was fought between two rival cities, Bologna and Modna. Bologna had an army several times bigger, so they marched out to teach Modna a lesson. Luckily for Bologna, they had the bigger army. Unluckily, they lost anyway, and as a trophy, the winners took home a wooden bucket from a Bologna well. They hung it in the tower of their cathedral, and Modna still shows it off today. The real war was about a castle, but three centuries later, a poet decided the bucket was funnier. His poem made the bucket the cause of the whole war, and the story stuck. Even an opera was made about it. A real war, thousands of soldiers, and the only thing anyone remembers is the bucket."
 - word-level diff voice.wav -> mix: IDENTICAL
-- word-level diff voice.wav -> voice stem alone (same voice, +master gain and limiter, no music / SFX): - 25 + 25th
-- word-level diff voice stem alone -> mix (what the music + SFX change): - 25th + 25
-- SCRIPT.md words not literally in the voice-only transcript (whisper writes numbers as digits): ['twenty', 'fifth', "newspaper's"]
-- SCRIPT.md words not literally in the mix transcript: ['twenty', 'fifth', "newspaper's"]
-- '1835': voice-only probs [0.93, 0.82], mix probs [0.93, 0.86]
-- 'sun': voice-only probs [0.75, 0.49], mix probs [0.69, 0.5]
-- 'six': voice-only probs [0.94], mix probs [0.9]
-- 'august': voice-only probs [0.98], mix probs [0.98]
-- 'herschel': voice-only probs [0.94, 0.92], mix probs [0.93, 0.92]
-- 'unicorns': voice-only probs [1.0], mix probs [0.99]
-- 'man': voice-only probs [0.9], mix probs [0.89]
-- 'bats': voice-only probs [0.61], mix probs [0.42]
-- 'locke': voice-only probs [0.86], mix probs [0.9]
-- 'luckily': voice-only probs [0.99], mix probs [0.98]
-- 'unluckily': voice-only probs [0.99], mix probs [0.99]
-- 'sales': voice-only probs [0.48], mix probs [0.55]
-- 'sails': voice-only probs [], mix probs []
-- 'bat': voice-only probs [0.71, 0.4], mix probs [0.7, 0.47]
-- 'moon': voice-only probs [0.8, 0.94], mix probs [0.81, 0.64]
-- 'newspaper': voice-only probs [0.99, 0.96, 0.99], mix probs [0.99, 0.93, 0.99]
+- word-level diff voice.wav -> voice stem alone (same voice, +master gain and limiter, no music / SFX): IDENTICAL
+- word-level diff voice stem alone -> mix (what the music + SFX change): IDENTICAL
+- SCRIPT.md words not literally in the voice-only transcript (whisper writes numbers as digits): []
+- SCRIPT.md words not literally in the mix transcript: []
+- '1325': voice-only probs [0.94], mix probs [0.95]
+- 'bucket': voice-only probs [0.99, 0.97, 0.99, 0.96, 0.99, 1.0], mix probs [0.99, 0.99, 1.0, 0.97, 0.99, 1.0]
+- 'bologna': voice-only probs [0.98, 1.0, 1.0, 1.0], mix probs [0.98, 1.0, 1.0, 1.0]
+- 'modena': voice-only probs [0.81, 0.99, 0.74], mix probs [0.8, 0.99, 0.99]
+- 'luckily': voice-only probs [0.99], mix probs [0.99]
+- 'unluckily': voice-only probs [0.98], mix probs [0.97]
+- 'trophy': voice-only probs [1.0], mix probs [1.0]
+- 'cathedral': voice-only probs [0.86], mix probs [0.81]
+- 'castle': voice-only probs [1.0], mix probs [1.0]
+- 'poet': voice-only probs [1.0], mix probs [1.0]
+- 'opera': voice-only probs [0.99], mix probs [0.99]
 
 Key-word windows (~3.5 s around each word, voice.wav vs the voice stem alone vs the mix, same cut; edges snapped to the quietest 10 ms of the voice within +-0.8 s, whisper on voice.wav vs on the mix, same cut):
 
 | word | window s | voice.wav | voice stem (mix gain + limiter) | mix | mix vs voice stem | key-word prob voice / stem / mix |
 |---|---|---|---|---|---|---|
-| 1835 | 0.00-2.12 | in 1 ,835. | in 1 ,835. | in 1 ,835. | IDENTICAL | [] / [] / [] |
-| newspaper | 2.12-5.65 | A New York newspaper announced that life had been found on the moon. | A New York newspaper announced that life had been found on the moon. | A New York newspaper announced that life had been found on the moon. | IDENTICAL | [0.99] / [0.98] / [0.99] |
-| moon | 2.88-7.04 | newspaper announced that life had been found on the moon, including bat people. | newspaper announced that life had been found on the moon, including bat people. | newspaper announced that life had been found on the moon, including bat people. | IDENTICAL | [0.8] / [0.8] / [0.85] |
-| bat | 3.91-7.30 | that life had been found on the moon, including bat people. | that life had been found on the moon, including bat people. | that life had been found on the moon, including bat people. | IDENTICAL | [0.51] / [0.47] / [0.58] |
-| sun | 7.04-10.31 | The paper was the sun. It ran six articles. | The paper was the sun. It ran six articles. | The paper was the sun. It ran six articles. | IDENTICAL | [0.71] / [0.68] / [0.67] |
-| six | 7.04-11.83 | The paper was the sun. It ran six articles, starting on August 25th. | The paper was The Sun. It ran six articles, starting on August 25th. | The paper was The Sun. It ran six articles, starting on August 25th. | IDENTICAL | [0.86] / [0.79] / [0.79] |
-| august | 8.73-11.89 | It ran six articles, starting on August 25th. | It ran six articles, starting on August 25th. | It ran six articles, starting on August 25th. | IDENTICAL | [0.93] / [0.94] / [0.94] |
-| herschel | 11.83-15.27 | They said the famous astronomer, Sir John Herschel, had built | They said the famous astronomer, Sir John Herschel, had built | They said the famous astronomer, Sir John Herschel, had built | IDENTICAL | [0.93] / [0.93] / [0.92] |
-| unicorns | 17.40-21.50 | And through it, he had seen unicorns and winged humans called man bats. | And through it, he had seen unicorns and winged humans called man -bats. | And through it, he had seen unicorns and winged humans called man bats. | IDENTICAL | [0.99] / [0.99] / [0.99] |
-| man | 19.45-21.81 | and winged humans called man bats. | and winged humans called man bats. | and winged humans called man bats. | IDENTICAL | [0.73] / [0.75] / [0.74] |
-| bats | 19.45-23.00 | winged humans called man bats. Every word was made up | and winged humans called man -bats. Every word was made up | and winged humans called man bats. Every word was made up | IDENTICAL | [0.71] / [0.58] / [0.54] |
-| sun | 21.50-25.64 | Every word was made up by a son writer named Richard Adams Locke. | Every word was made up by a Sunrider named Richard Adams Locke. | Every word was made up by a Sunrider named Richard Adams Locke. | IDENTICAL | [] / [] / [] |
-| locke | 23.00-27.05 | by a son writer named Richard Adams Locke, but the readers loved it. | by a son writer named Richard Adams Locke, but the readers loved it. | by a son writer named Richard Adams Locke, but the readers loved it. | IDENTICAL | [0.75] / [0.76] / [0.81] |
-| luckily | 27.05-30.71 | and many of them believed it. Luckily, the newspaper sales climbed. | and many of them believed it. Luckily, the newspaper sales climbed. | and many of them believed it. Luckily, the newspaper sales climbed. | IDENTICAL | [0.99] / [0.99] / [0.99] |
-| sails | 28.55-30.92 | Luckily, the newspaper's sails climbed. | Luckily, the newspaper sales climbed. | Luckily, the newspaper sales climbed. | IDENTICAL | [0.5] / [] / [] |
-| unluckily | 28.63-33.59 | Luckily, the newspaper sales climbed. Unluckily for Herschel, he had never seen any of it. | Luckily, the newspaper sales climbed. Unluckily for Herschel, he had never seen any of it. | Luckily, the newspaper sales climbed. Unluckily for Herschel, he had never seen any of it. | IDENTICAL | [0.98] / [0.98] / [0.98] |
-| herschel | 30.71-33.59 | Unluckily for Herschel, he had never seen any of it. | Unluckily for Herschel, he had never seen any of it. | Unluckily for Herschel, he had never seen any of it. | IDENTICAL | [0.94] / [0.94] / [0.93] |
-| 1835 | 43.81-47.38 | In 1 ,835, people believed in bat - | In 1 ,835, people believed in bat - | In 1835, people believed in bat - | word OK, context differs | [] / [] / [0.92] |
-| bat | 46.19-48.37 | people believed in bat people on the moon. | people believed in bat people on the moon. | people believed in bat people on the moon. | IDENTICAL | [0.39] / [0.29] / [0.3] |
-| moon | 46.39-50.02 | People believed in bat people on the moon because the newspaper said so. | People believed in bat people on the moon because the newspaper said so. | People believed in bat people on the moon because the newspaper said so. | IDENTICAL | [0.91] / [0.9] / [0.95] |
-| newspaper | 47.38-50.06 | people on the moon, because the newspaper said so. | people on the moon, because the newspaper said so. | people on the moon, because the newspaper said so. | IDENTICAL | [0.98] / [0.98] / [0.95] |
+| 1325 | 0.00-3.12 | In 1325, an Italian... | In 1325, an Italian | In 1325, an Italian | IDENTICAL | [0.92] / [0.9] / [0.89] |
+| bucket | 4.29-7.88 | and the winners stole a bucket. People still call it the war of the bucket. | and the winners stole a bucket. People still call it the war of the bucket. | And the winners stole a bucket. People still call it the war of the bucket. | IDENTICAL | [0.99, 0.99] / [0.99, 0.99] / [0.99, 0.96] |
+| bucket | 5.73-8.86 | People still call it the war of the bucket was fought | People still call it the war of the bucket was fought | People still call it the war of the bucket was fought | IDENTICAL | [0.96] / [0.95] / [0.95] |
+| bologna | 8.19-11.70 | It was fought between two rival cities, Bologna and Modena. | It was fought between two rival cities, Bologna and Modena. | was fought between two rival cities, Bologna and Modena. | word OK, context differs | [0.97] / [0.97] / [0.98] |
+| modena | 8.86-13.35 | between two rival cities, Bologna and Modena. Bologna had an army several - | between two rival cities, Bologna and Modna. Bologna had an army several - | between two rival cities, Bologna and Modena. Bologna had an army several - | IDENTICAL | [0.7] / [0.77] / [0.76] |
+| bologna | 10.46-14.11 | Bologna and Modna. Bologna had an army several times bigger. | Bologna and Modna, Bologna had an army several times bigger. | Bologna and Modna Bologna had an army several times bigger | IDENTICAL | [0.98, 1.0] / [0.98, 1.0] / [0.98, 0.8] |
+| modena | 14.11-16.66 | So they marched out to teach Modena a lesson. | So they marched out to teach Modna a lesson. | So, they marched out to teach Modna a lesson. | IDENTICAL | [0.6] / [0.58] / [0.59] |
+| luckily | 14.87-19.32 | out to teach Modena a lesson. Luckily for Bologna, they had the bigger army. | out to teach Modna a lesson. Luckily for Bologna, they had the bigger army. | out to teach Modena a lesson. Luckily for Bologna, they had the bigger army. | IDENTICAL | [0.99] / [0.98] / [0.98] |
+| bologna | 16.48-19.32 | Luckily for Bologna, they had the bigger army. | Luckily for Bologna, they had the bigger army. | Luckily for Bologna, they had the bigger army. | IDENTICAL | [0.98] / [0.97] / [0.98] |
+| unluckily | 18.09-20.99 | they had the bigger army. Unluckily, they lost anyway. | they had the bigger army. Unluckily, they lost anyway. | they had the bigger army. Unluckily, they lost anyway. | IDENTICAL | [0.96] / [0.95] / [0.96] |
+| trophy | 19.38-23.94 | Unluckily, they lost anyway, and as a trophy, the winners took home a wooden buck - | Unluckily, they lost anyway, and as a trophy, the winners took home a wooden buck. | Unluckily, they lost anyway, and as a trophy, the winners took home a wooden buck | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| bucket | 21.27-25.05 | And as a trophy, the winners took home a wooden bucket from a bologna well. | And as a trophy, the winners took home a wooden bucket from a Bologna well. | And as a trophy, the winners took home a wooden bucket from a bologna well. | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| bologna | 22.49-25.94 | The winners took home a wooden bucket from a Bologna well. They hung it. | The winners took home a wooden bucket from a Bologna well. They hung it. | The winners took home a wooden bucket from a Bologna well. They hung it. | IDENTICAL | [0.82] / [0.83] / [0.82] |
+| cathedral | 25.05-29.26 | They hung it in the tower of their cathedral, and Modena still shows it off today. | They hung it in the tower of their cathedral, and Modena still shows it off today. | They hung it in the tower of their cathedral, and Modena still shows it off today. | IDENTICAL | [0.88] / [0.84] / [0.86] |
+| modena | 25.24-29.26 | They hung it in the tower of their cathedral, and Modena still shows it off today. | They hung it in the tower of their cathedral, and Modena still shows it off today. | They hung it in the tower of their cathedral, and Modena still shows it off today. | IDENTICAL | [0.88] / [0.88] / [0.91] |
+| castle | 29.26-32.88 | The real war was about a castle, but three centuries later... | The real war was about a castle, but three centuries later... | The real war was about a castle, but three centuries later... | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| poet | 31.45-35.03 | But three centuries later, a poet decided the bucket was funnier. | But three centuries later, a poet decided the bucket was funnier. | But three centuries later, a poet decided the bucket was funnier. | IDENTICAL | [1.0] / [1.0] / [1.0] |
+| bucket | 31.62-35.12 | But three centuries later, a poet decided the bucket was funnier. | But three centuries later, a poet decided the bucket was funnier. | But three centuries later, a poet decided the bucket was funnier. | IDENTICAL | [0.98] / [0.98] / [0.98] |
+| bucket | 35.03-37.71 | His poem made the bucket the cause of the whole war. | His poem made the bucket the cause of the whole war. | His poem made the bucket the cause of the whole war. | IDENTICAL | [0.98] / [0.98] / [0.98] |
+| opera | 37.71-40.82 | And the story stuck. Even an opera was made about it. | And the story stuck, even an opera was made about it. | And the story stuck. Even an opera was made about it. | IDENTICAL | [0.99] / [0.97] / [0.97] |
+| bucket | 44.53-46.72 | anyone remembers is the bucket. | anyone remembers is the bucket. | anyone remembers is the bucket. | IDENTICAL | [0.97] / [0.97] / [0.96] |

@@ -88,21 +88,14 @@ export const SHOT_LIGHT: Record<number, LightName> = {};
 export const SHOT_SUN: Record<number, { az: number; el: number }> = Object.fromEntries(SHOTS.map((s) => [s.id, s.sun ?? { az: 125, el: 45 }]));
 export const SHOT_SUN_FROM: Record<number, [number, { az: number; el: number }]> = {};
 export const SHOT_SUN_DIR: Record<number, [number, number, number]> = {};
-/** per-segment sky stops overriding LOOK[light].sky: the winter sky (segment 27) is a paler, cooler blue */
+/** per-segment sky stops overriding LOOK[light].sky: the storm that rolls in for the little army's ambush (segment 8) */
 export const SHOT_SKY: Record<number, { c: string[]; e: number[] }> = {
-  // the starry night of the ending: deep navy to indigo, a faint blue glow at the horizon
-  26: { c: ["#3a4a9a", "#2a3888", "#1f2c78", "#162060", "#0e1648"], e: [0, 5, 14, 28, 55] },
-  27: { c: ["#3a4a9a", "#2a3888", "#1f2c78", "#162060", "#0e1648"], e: [0, 5, 14, 28, 55] },
-  // the eyepiece view: a bright fantasy sky, pink at the horizon to violet; the plain Moon under a black sky
-  10: { c: ["#ffd0ea", "#f0a8e4", "#b484ee", "#7a56dc", "#4a34b0"], e: [0, 5, 14, 28, 55] },
-  11: { c: ["#ffd0ea", "#f0a8e4", "#b484ee", "#7a56dc", "#4a34b0"], e: [0, 5, 14, 28, 55] },
-  18: { c: ["#34344a", "#26263a", "#1a1a2c", "#101020", "#08080f"], e: [0, 5, 14, 28, 55] },
+  8: { c: ["#aab4c4", "#8794ac", "#6a7a9c", "#52628a", "#3c4a70"], e: [0, 3, 9, 18, 40] },
 };
 /** segments whose sky is starry: the painted clouds are hidden */
-export const SHOT_NOCLOUD = new Set<number>([26, 27]);
+export const SHOT_NOCLOUD = new Set<number>([]);
 export const SHOT_HAZE: Record<number, Haze> = {
-  2: H("#ffc890", 80, 600, 80, 0.2), 26: H("#2a3888", 80, 600, 80, 0), 27: H("#2a3888", 80, 600, 80, 0),
-  10: H("#f4c8f0", 40, 200, 60, 0.3), 11: H("#f4c8f0", 40, 200, 60, 0.3), 18: H("#34344a", 40, 300, 60, 0),
+  8: H("#a4aec0", 40, 200, 40, 0.5),
 };
 /** the shot world.ts posed last (read by grade.ts gradeFor, which is called right after world.update for the same layer) */
 export const CUR = { id: 0 };

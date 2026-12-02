@@ -1,4 +1,4 @@
-# Every sound effect + ambience bed of "The Great Moon Hoax" as a cue list locked to the picture (timeline.py), rendered into one
+# Every sound effect + ambience bed of "The War of the Bucket" as a cue list locked to the picture (timeline.py), rendered into one
 # stereo SFX stem. Level convention (same as the earlier shorts): each EVENT has a "naive" level (LU relative to the voice
 # stem's integrated loudness, measured as the event's max momentary loudness) and is placed SFX_DB = -8 dB under it, plus
 # per-cue offsets; ambience BEDS are integrated loudness and not reduced.
@@ -14,10 +14,11 @@ import sfx_bat as B
 import sfx_whale as W
 import sfx_pig as P
 import sfx_moon as M
+import sfx_bucket as X
 import timeline as T
 
 N = ns(T.DUR)
-SFX_DB = -8.0                      # chill style: SFX tamed; key hits get their level back via `naive`
+SFX_DB = -6.0                      # chill style: SFX tamed; key hits get their level back via `naive`
 fr = T.fr
 
 
@@ -89,45 +90,50 @@ def park():
 
 # events moved off their SHOTS.md frame (picture frame -> placed time / frame) to keep them out of spoken words
 MOVED = [
-    ("newsboy shout (clear)", "87-100", "2.05 s (f62), the gap after '1835,'", -30, "voiced kid shout on 'newspaper announced'; a dark far shout stays on 87"),
-    ("man-bat pop + squeaks", "177-194", "5.58 s (f167), the gap after 'moon,'", -10, "tonal squeaks on 'including bat'; dark wing flaps stay on the frame"),
-    ("bell ding", "326-331", "10.87 s (f326) on the frame, very dark and soft (no gap exists: 'August twenty-fifth' runs 10.86-12.12)", 0, "kept on the frame, 700 Hz-ish, low-passed"),
-    ("telescope hoist ratchet (clear)", "451-473", "14.56 s (f437), the gap after 'South Africa'... before 'had built'", -14, "wooden ratchet clicks on 'built a giant'; the dark creak stays on 451"),
-    ("eye-wide pop", "534", "17.36 s (f521), the gap before 'And through it'", -13, "tonal bubble on 'through it'"),
-    ("man-bat loop-de-loop 'wheee'", "610-622", "21.46 s (f644), the gap after 'man-bats.'", 34, "slide-whistle tone on 'winged humans called man-bats'; a dark whoosh stays on the frame"),
-    ("page-pile flick", "755", "25.60 s (f768), the gap before 'But'", 13, "bright paper flick on 'Locke' -> after it"),
-    ("coin-bag clink", "896-902", "30.60 s (f918), the gap after 'climbed.'", 22, "metal clinks on 'sales climbed'; the dark bag thump stays on 896"),
-    ("teacup clink", "929-949", "32.06 s (f962), the gap after 'Herschel,'", 17, "china ring on 'Unluckily for Herschel'"),
-    ("big laugh", "1048-1059", "35.72 s (f1072), the gap after 'funny.'", 20, "voiced laughter on 'whole thing funny'; a dark chuckle bed stays on the frames"),
-    ("question-mark 'huh?' pop", "1280", "43.06 s (f1292), the gap after 'true,'", 12, "tonal pop on 'to be true'"),
-    ("wink ting after-sparkle", "1500", "50.10 s (f1503), after 'so.'", 3, "extra, in the end gap"),
+    ("crowd cheer (clear, voiced)", "115", "4.10 s (f123), the gap after 'battle,'", 8, "voiced hurrahs on 'a battle'; a dark murmur of cheering stays on 115"),
+    ("bucket handle clank", "162", "5.60 s (f168), the gap after 'bucket.'", 6, "tonal iron clank on 'a bucket'; the dark thud stays on 155"),
+    ("cute 'ting' on the lift", "162", "5.68 s (f170), the gap after 'bucket.'", 8, "bell tone on the word 'bucket'"),
+    ("steam puffs at the rival cities", "281-292", "dark on the frames", 0, "kept dark and low under 'rival cities'"),
+    ("domino clatter (bright half)", "605-612", "20.86 s (f626), the gap after 'anyway,'", 21, "metal helmet bongs + rolling helmet on 'lost anyway'; a dark clatter stays on 605"),
+    ("boing of the little army", "587", "19.27 s (f578), the gap before 'Unluckily'", -9, "tonal boing on 'Unluckily'"),
+    ("trophy ping", "653", "22.15 s (f664), the gap after 'trophy,'", 11, "glock ping on 'trophy'; a dark cup pop stays on 653"),
+    ("hook glow ting", "802", "27.17 s (f815), the gap after 'cathedral,'", 13, "bell tone on 'their cathedral'"),
+    ("camera clicks (bright pair)", "830-864", "27.15-27.32 s (f815-820), the gap before 'Modena'", -12, "bright shutter transients on 'Modena still shows it off'; dark soft clicks stay on 830-862"),
+    ("flag fwap + calendar flip (bright)", "929 / 953", "31.33 / 31.50 s (f940 / f945), the gap after 'castle,'", 11, "paper / cloth transients on 'castle' and 'three'; dark versions stay on the frames"),
+    ("quill flourish (bright)", "1036", "35.00 s (f1050), the gap after 'funnier.'", 14, "scratch band on 'funnier'; a dark scratch stays on 1036"),
+    ("page sparkle", "1118", "37.62 s (f1129), the gap after 'war,'", 11, "tonal sparkle on 'the whole war'; a dark dust puff stays on 1118"),
+    ("curtain rise (bright)", "1177", "39.00 s (f1170), the gap before 'Even'", -7, "cloth swish on 'Even'"),
+    ("applause (bright half)", "1211", "40.95 s (f1228), the gap after 'it.'", 17, "hand claps on 'made about it'; a dark applause stays on 1211"),
+    ("aria 'ahh' hint", "1186", "39.54 s (f1186) ON the word 'opera', soft and dark", 0, "no gap exists; a synthesized 'ahh' held >= 12 dB under the voice"),
 ]
 
 
 def cues():
     C = []
-    R = rng(1835)
+    R = rng(1325)
     rr = lambda: rng(int(R.integers(1 << 30)))
     add = C.append
     F = lambda t: int(round(t * T.FPS))
+    K = X
+
+    def ev(t, name, desc, gen, naive, **kw):
+        kw.setdefault("frame", F(t))
+        add(Cue(t, name, desc, gen, naive, **kw))
 
     # ------------------------------------------------ ambience beds (integrated loudness vs the voice stem)
     beds = [
-        (0.0, 4.25, "amb_street_dawn", "a New York street at dawn: sparrows, a soft breeze, far chatter (shot 1)", [wind(0.4, 600), birds(0.9, 0.55), chatter(7, 0.5)], -38),
-        (4.10, 7.65, "amb_moon_rise", "the Moon rises over the rooftops: a hushed breeze, a few far crickets (shot 1)", [wind(0.35, 450), crick(0.25, 2)], -44),
-        (7.45, 12.30, "amb_press_room", "the printing-press room: warm room tone (shot 2)", [room(550, 1.0)], -42),
-        (12.05, 17.80, "amb_cape_dusk", "the Cape observatory at dusk: breeze, palms, savanna crickets (shot 3)", [wind(0.55, 600), crick(0.5, 2), grass(0.3)], -41),
-        (17.55, 22.10, "amb_eyepiece", "the eyepiece view and the lunar landscape: a hushed airy hum (shot 4)", [wind(0.3, 400)], -47),
-        (21.90, 25.95, "amb_desk", "the editor's desk: room tone, a slow clock (shot 5)", [room(450, 1.0), clock(0.8, 0.5)], -42),
-        (25.75, 29.25, "amb_street_stand", "the newspaper stand: a bright crowd murmur, sparrows (shot 6)", [chatter(10, 0.9), birds(0.6, 0.4), wind(0.4, 700)], -38),
-        (29.05, 31.05, "amb_press_room2", "the press room again (shot 7)", [room(550, 1.0)], -43),
-        (30.90, 32.60, "amb_herschel_tea", "Herschel at his desk with his tea: room tone, a clock (shot 7)", [room(450, 1.0), clock(1.0, 0.5)], -43),
-        (32.45, 34.05, "amb_obs_night", "the mountain observatory at night: a still breeze (shot 7)", [wind(0.5, 500), grass(0.3)], -43),
-        (33.85, 36.30, "amb_study", "Herschel's study: room tone, a clock (shot 8)", [room(550, 1.0), clock(1.0, 0.6)], -42),
-        (36.05, 40.05, "amb_office", "the newspaper office: room tone, a clock (shot 9)", [room(500, 1.0), clock(0.9, 0.5)], -42),
-        (39.90, 43.40, "amb_phone", "the modern phone: a hushed room (shot 10)", [room(380, 0.6)], -46),
-        (43.20, 47.05, "amb_street_1835", "the 1835 street: a nodding crowd murmur, a breeze, sparrows (shot 10)", [chatter(9, 0.7), wind(0.4, 600), birds(0.5, 0.3)], -39),
-        (46.90, T.DUR, "amb_moon_sky", "the big Moon in a starry sky: a soft breeze, far crickets (shot 10)", [wind(0.4, 500), crick(0.3, 2)], -42),
+        (0.0, 5.0, "amb_battlefield", "the muddy valley: a breeze, a far crowd, a distant shout (shot 1)", [wind(0.5, 600), chatter(9, 0.7)], -38),
+        (4.85, 8.10, "amb_well_square", "the red city's square: a hushed breeze, sparrows (shot 1)", [wind(0.35, 500), birds(0.8, 0.45), chatter(3, 0.4)], -40),
+        (7.85, 12.0, "amb_two_cities", "two hill-top cities across the valley: wind, far birds (shot 2)", [wind(0.5, 600), birds(0.6, 0.35)], -41),
+        (11.75, 16.9, "amb_gate", "Bologna's gate: a big army's murmur and spear rattle (shot 3)", [chatter(14, 0.9), wind(0.35, 600)], -37),
+        (16.6, 21.2, "amb_charge", "the battlefield: wind, distant banners (shot 4)", [wind(0.55, 700), chatter(8, 0.6), grass(0.3)], -39),
+        (20.95, 25.3, "amb_well", "the well in the square: a hush, birds, a distant crowd (shot 5)", [wind(0.3, 500), birds(0.7, 0.4), chatter(4, 0.4)], -41),
+        (25.1, 29.2, "amb_cathedral", "Modena's cathedral tower: bells far off, a crowd murmur, a breeze (shot 6)", [wind(0.4, 600), chatter(6, 0.6), birds(0.5, 0.3)], -40),
+        (28.95, 33.4, "amb_castle", "the hill-top castle: wind and flags, sparrows (shot 7)", [wind(0.6, 650), birds(0.5, 0.3)], -41),
+        (33.1, 35.5, "amb_desk", "the poet's desk: room tone, a slow clock (shot 7)", [room(450, 1.0), clock(0.8, 0.5)], -42),
+        (35.3, 39.1, "amb_page", "the glowing page: a hushed airy hum (shot 8)", [wind(0.25, 400), room(420, 0.6)], -45),
+        (38.9, 41.3, "amb_opera", "the little opera house: a hall murmur, room tone (shot 9)", [chatter(8, 0.6), room(500, 0.8)], -41),
+        (41.1, T.DUR, "amb_dusk", "the quiet valley at dusk: a soft breeze, far crickets (shot 10)", [wind(0.4, 500), crick(0.35, 2)], -41),
     ]
     for i, (a, b, name, desc, parts, lvl) in enumerate(beds):
         g = _bed(b - a, 0.35 if a > 0 else 0.4, 0.35 if b < T.DUR - 0.01 else 0.8, parts)
@@ -136,152 +142,156 @@ def cues():
     # ------------------------------------------------ XF air swells
     for f in T.XF:
         add(Cue(fr(f), "xf_air", f"soft air swell through the dissolve @{f}",
-                (lambda r=rr(): (G.whoosh(0.7, r, 0.3, 300, 1500, 0.9, 0.2, 0.08), 0.3)), -18, send=0.15, frame=f))
+                (lambda r=rr(): (G.whoosh(0.7, r, 0.3, 300, 1500, 0.9, 0.2, 0.08), 0.3)), -23, send=0.15, frame=f, lpf=1200))
 
-    # ------------------------------------------------ shot 1: the hook (0-227)
-    add(Cue(0.05, "newsboy_run", "@0 the newsboy sprints down the cobbles (dark, soft, under '1835,')",
-            lambda: (lp(B.running(2.2, rng(1), 1, 3.8, 0.3), 1000, 2), 0.0), -22, lpf=900, frame=0))
-    add(Cue(2.0, "newsboy_shout", "@~62 the newsboy's 'Extra!' shout (moved into the gap after '1835,'; picture shouting @87-100)",
-            lambda: (M.newsboy(rng(62), 255.0), 0.0), -9, p=-0.3, send=0.08, frame=F(2.0)))
-    add(Cue(fr(87), "newsboy_shout_far", "@87 a second, far and dark shout under 'newspaper announced'",
-            lambda: (lp(M.newsboy(rng(87), 240.0), 1500, 2), 0.0), -27, lpf=1400, p=0.3, send=0.2, frame=87))
-    add(Cue(fr(100), "crowd_spill", "@~100 townsfolk spill out of the doors: a far murmur of voices (dark, under 'announced that life')",
-            lambda: (W.crowd(1.6, rng(100), 6, 1.0), 0.0), -30, kind="event", lpf=1200, send=0.15, frame=100))
-    add(Cue(fr(122), "moon_rise_swell", "@122 the huge Moon rises over the roofs: a soft airy swell (dark, under 'life had been')",
-            lambda: (M.magic_swell(1.4, rng(122), 3), 0.0), -22, lpf=1500, send=0.2, frame=122))
-    add(Cue(5.58, "man_bat_pop", "the little man-bat pops over the Moon's rim and waves (moved 10 f early into the gap after 'moon,'; picture @177)",
-            lambda: (M.man_bat_wave(rng(167)), 0.0), -7, p=0.2, send=0.2, frame=F(5.58)))
-    add(Cue(fr(180), "man_bat_flaps", "@180 a couple of dark wing flaps as it waves (under 'bat')",
-            lambda: (B.flaps(0.5, rng(180), 11.0, 1.2), 0.0), -26, lpf=900, p=0.2, frame=180))
-    add(Cue(fr(T.FLASH), "flash_swell", "reverse air swell into the white FLASH @224 (peaks on the frame, in the gap)",
-            lambda: (G.whoosh(0.5, rng(224), 0.42, 500, 3500, 0.9, 0.04, 0.3), 0.42), -9, frame=T.FLASH))
-    add(Cue(fr(T.FLASH) + 0.02, "flash_pff", "on the flash: a soft muffled 'pfoomf' (sub + dark air), not a bang",
-            lambda: (np.pad(B.kick_thump(rng(225), 1.0), (0, ns(0.2))) + lp(B.poof(rng(226)), 900, 2) * 0.5, 0.0), -7, frame=T.FLASH))
+    # ------------------------------------------------ shot 1: the hook (0-248)
+    ev(0.02, "battle_clash", "@0-115 the two armies clash in a comic cloud: bonking shields and helmets (dark, low, under '1325, an Italian army lost a battle')",
+       lambda: (K.clash_cloud(3.85, rng(1), 4.5, 1.0), 0.0), -23, lpf=900, send=0.12)
+    ev(fr(115), "cheer_dark", "@115 the little blue-green army cheers: a dark murmur of hurrahs (under 'a battle')",
+       lambda: (K.cheer(1.0, rng(115), 6), 0.0), -27, lpf=1000, send=0.15, frame=115)
+    ev(4.10, "cheer_gap", "@115 the cheer's clear voiced hurrahs (moved 8 f into the gap after 'battle,')",
+       lambda: (fades(K.cheer(0.40, rng(123), 5)[:, : ns(0.30)], 0.01, 0.12), 0.0), -14, send=0.2)
+    for k, tm in enumerate([4.68, 4.86, 5.04]):
+        ev(tm, "tiptoe_step", f"@{F(tm)} tiptoeing steps toward the well {k + 1}/3 (soft dark pats, under 'the winners stole')",
+           (lambda r=rr(): (G.stroll_step(r, 0.2), 0.0)), -29, lpf=700, p=[-0.2, 0.1, -0.1][k])
+    ev(fr(145), "rope_creak", "@145-155 the rope creaks as the bucket is lifted (dark, under 'stole a')",
+       lambda: (K.rope_creak(0.6, rng(145), 45, 90), 0.0), -24, lpf=650, p=-0.1, send=0.1)
+    ev(fr(155), "bucket_thud", "@155 the bucket's wooden thud as it is hugged (dark, under 'a')",
+       lambda: (K.wood_thud(rng(155), 1.0, 130.0), 0.0), -25, lpf=380, send=0.1)
+    ev(5.66, "bucket_clank", "@162 the iron handle clanks and drips (moved 6 f into the gap after 'bucket.')",
+       lambda: (K.bucket_clank(rng(168)), 0.0), -19, p=0.1, send=0.2)
+    ev(5.62, "lift_ting", "@162 a cute bell 'ting' as the bucket fills the frame (moved 8 f into the gap after 'bucket.')",
+       lambda: (K.ting(rng(170), 1975.5, 1.0), 0.0), -12, p=0.25, send=0.25)
+    ev(fr(179), "glow_swell", "@179-225 the bucket glows: a hushed airy swell with soft glints (dark, under 'People still call it the war')",
+       lambda: (M.magic_swell(1.6, rng(179), 5), 0.0), -24, lpf=1500, send=0.25, frame=179)
+    ev(fr(T.FLASH), "flash_swell", "reverse air swell into the white FLASH @238 (peaks on the frame, in the gap)",
+       lambda: (G.whoosh(0.5, rng(238), 0.42, 500, 3500, 0.9, 0.04, 0.3), 0.42), -9, frame=T.FLASH)
+    ev(fr(T.FLASH) + 0.02, "flash_pff", "on the flash: a soft muffled 'pfoomf' (sub + dark air), not a bang",
+       lambda: (np.pad(B.kick_thump(rng(239), 1.0), (0, ns(0.2))) + lp(B.poof(rng(240)), 900, 2) * 0.5, 0.0), -7, frame=T.FLASH)
 
-    # ------------------------------------------------ shot 2: the press room (227-365)
-    add(Cue(fr(230), "press_roll", "@230-286 the press rolls: heavy chug + dark clack, speeding up, a rolling whirr (low-passed, under 'The paper was The Sun. It ran six')",
-            lambda: (M.press_roll(1.95, rng(230)), 0.0), -15, lpf=650, send=0.08, frame=230))
-    add(Cue(fr(245), "sun_stamp", "@245-251 the sun-face masthead is stamped on: a dark round thud (nothing above ~420 Hz, under 'The Sun')",
-            lambda: (P.stamp_thud(rng(245)), 0.0), -9, lpf=420, send=0.08, frame=245))
-    for k in range(6):
-        tm = fr(271) + k * 0.1
-        add(Cue(tm, "paper_flap", f"@{271 + 3 * k} sheet {k + 1} of 6 flaps off the press (dark and low, under 'ran six articles')",
-                (lambda r=rr(): (M.paper_flap(r, 1.0), 0.0)), -26, lpf=1100, p=[-0.4, 0.3, -0.2, 0.4, -0.1, 0.2][k], frame=F(tm)))
-    add(Cue(9.62, "paper_stack", "@286 the stack settles (dark flump)",
-            lambda: (M.paper_pile(rng(286), 1.0), 0.0), -21, lpf=450, frame=F(9.62)))
-    add(Cue(fr(301), "calendar_leaf", "@301 a calendar leaf flips (dark and low, under 'starting')",
-            lambda: (P.leaf_flip(rng(301), 1.0), 0.0), -26, lpf=1300, p=0.2, frame=301))
-    add(Cue(fr(326), "bell_ding", "@326-331 the bell dings (very dark and soft, on the frame, over 'August'; no gap exists around it)",
-            lambda: (lp(M.bell(rng(326), 620.0, 1.6), 1400, 2), 0.0), -22, lpf=1400, p=0.1, send=0.2, frame=326))
+    # ------------------------------------------------ shot 2: the two cities (248-355)
+    for k, f_ in enumerate([281, 288]):
+        ev(fr(f_), "steam_puff", f"@{f_} the cities puff steam at each other ({k + 1}/2; dark soft hiss, under 'rival cities')",
+           (lambda r=rr(): (P.steam_hiss(0.5, r, 1.0), 0.0)), -26, lpf=800, p=[-0.5, 0.5][k], frame=f_)
+    ev(fr(317), "banner_bologna", "@317 the red banner waves over Bologna (dark cloth 'fwap', under 'Bologna')",
+       lambda: (P.flag_snap(rng(317), 1.0), 0.0), -26, lpf=800, p=-0.5, frame=317)
+    ev(fr(334), "banner_modena", "@334 the blue-green banner with a golden bucket over Modena (dark 'fwap', under 'Modena')",
+       lambda: (P.flag_snap(rng(334), 1.0), 0.0), -26, lpf=800, p=0.5, frame=334)
 
-    # ------------------------------------------------ shot 3: the Cape observatory (365-530)
-    add(Cue(fr(412), "coat_swish", "@412-423 Herschel strides out proudly: a coat swish and a cane tap (dark, under 'Sir John')",
-            lambda: (P.flap_cloth(rng(412), 0.5, 2), 0.0), -27, lpf=900, p=-0.2, frame=412))
-    add(Cue(14.56, "hoist_ratchet", "@437-451 the winch ratchets as the hoist begins (moved 14 f early into the gap before 'had built')",
-            lambda: (M.ratchet(0.32, rng(437), 16, 9), 0.0), -10, p=-0.3, send=0.1, frame=F(14.56)))
-    add(Cue(fr(451), "telescope_hoist", "@451-473 workers hoist the giant telescope: rope + pulley creaks and timber thumps (dark, under 'built a giant')",
-            lambda: (M.hoist(1.4, rng(451)), 0.0), -17, lpf=650, p=0.0, send=0.1, frame=451))
-    add(Cue(fr(496), "scope_pan", "@496-503 the camera pans along the telescope to the Moon: a long soft whoosh (dark, under 'South Africa')",
-            lambda: (G.whoosh(1.0, rng(496), 0.5, 250, 1500, 0.9, 0.35, 0.1), 0.5), -23, lpf=600, send=0.1, frame=496))
+    # ------------------------------------------------ shot 3: the march (355-500)
+    ev(fr(377), "spear_forest", "@377-410 the camera pulls back on the sea of spears: a soft rattle (dark, under 'army several times bigger')",
+       lambda: (fades(G.rattle(1.2, rng(377), 28, np.exp(-np.linspace(0, 1, ns(1.2)) * 1.2), heavy=True) * 0.5, 0.2, 0.3), 0.0), -26, lpf=1100, send=0.1, frame=377)
+    for k in range(5):
+        tm = fr(437) + 0.37 * k
+        ev(tm, "army_stomp", f"@{F(tm)} the army stomps out of the gate ({k + 1}/5; dark boot thumps, under 'marched out to teach')",
+           (lambda r=rr(), k=k: (K.stomps_col(r, 18, 0.8 + 0.06 * k))), -22 + k * 0.7, lpf=550, p=[-0.1, 0.1, 0.0, 0.1, -0.1][k], send=0.08)
+    ev(fr(458), "finger_wag", "@458-482 the captain wags a gloved finger (a dark cloth swish, under 'teach Modena')",
+       lambda: (P.flap_cloth(rng(458), 0.5, 2), 0.0), -28, lpf=900, p=-0.2, frame=458)
 
-    # ------------------------------------------------ shot 4: the eyepiece view (530-660)
-    add(Cue(17.36, "eye_pop", "@534 Herschel's eye goes wide: a tiny round pop (moved 13 f early into the gap before 'And through it')",
-            lambda: (W.bloop(rng(521)), 0.0), -11, p=0.0, send=0.15, frame=F(17.36)))
-    add(Cue(fr(547), "eyepiece_swell", "@547 CUT to the round eyepiece view: a hushed airy swell with soft glass glints (dark, under 'it he had seen')",
-            lambda: (M.magic_swell(1.5, rng(547), 5), 0.0), -24, lpf=1700, send=0.25, frame=547))
-    add(Cue(fr(562), "unicorn_munch", "@562-585 the unicorn grazes on the crater: soft crunchy chews (dark, under 'unicorns')",
-            lambda: (M.munch(rng(562), 0.9), 0.0), -23, lpf=700, p=0.2, frame=562))
-    add(Cue(fr(594), "man_bat_flock", "@594-622 a flock of man-bats flaps across the sky (dark leathery flaps, under 'winged humans called man')",
-            lambda: (B.flutter(1.0, rng(594), 5, 0.9, 11.0, 0.0), 0.0), -21, lpf=900, send=0.12, frame=594))
-    add(Cue(fr(612), "loop_whoosh", "@612 one man-bat does a loop-de-loop: a dark soft whoosh (the 'wheee' itself is moved)",
-            lambda: (G.whoosh(0.6, rng(612), 0.5, 250, 1400, 0.9, 0.3, 0.1), 0.5), -25, lpf=600, p=0.3, frame=612))
-    add(Cue(21.46, "loop_whee", "the man-bat's 'wheee' loop-de-loop (moved +34 f into the gap after 'man-bats.')",
-            lambda: (M.loop_whee(rng(644)), 0.0), -10, p=0.35, send=0.08, frame=F(21.46)))
+    # ------------------------------------------------ shot 4: the battlefield (500-630)
+    ev(fr(505), "charge_march", "@505-575 the red army charges proudly (dark marching thumps, under 'Luckily for Bologna, they had the bigger army')",
+       lambda: (P.marching(2.2, rng(505), 2.3, 22), 0.0), -23, lpf=500, send=0.1, frame=505)
+    ev(19.27, "pop_boing", "@587 the little army pops up with a bounce (moved 9 f early into the gap before 'Unluckily'; picture @587)",
+       lambda: (fades(E.spring_boing(rng(578), 0.3)[: ns(0.28)], 0.003, 0.08), 0.0), -13, p=0.2, send=0.12)
+    ev(fr(605), "domino_dark", "@605-612 the red soldiers tumble like dominoes: a dark comic clatter (under 'lost anyway')",
+       lambda: (K.domino_clatter(rng(605), 0.9), 0.0), -22, lpf=650, send=0.12, frame=605)
+    ev(20.86, "domino_bright", "@605-612 the last bongs and the rolling helmets (moved 21 f into the gap after 'anyway,')",
+       lambda: (fades(K.domino_clatter(rng(626), 0.5)[:, ns(0.18): ns(0.5)], 0.01, 0.1), 0.0), -14, p=0.0, send=0.15)
+    ev(fr(612), "feather_droop", "@612 the captain's feather droops: a soft airy sigh (dark, under 'anyway')",
+       lambda: (lp(G.whoosh(0.5, rng(612), 0.15, 300, 900, 0.9, 0.3, 0.05), 700, 2), 0.0), -28, lpf=700, p=0.3, frame=612)
 
-    # ------------------------------------------------ shot 5: the editor's desk (660-776)
-    add(Cue(fr(666), "quill_scribble", "@666-683 Locke scribbles furiously: a steel-nib scratch in strokes (dark, under 'word was made up')",
-            lambda: (E.pen_scratch(0.62, rng(666), 7.0), 0.0), -22, lpf=2600, p=-0.2, frame=666))
-    add(Cue(fr(683), "thought_bubble", "@683 the wild thought bubble of unicorns and man-bats pops up: a round 'bloop' (dark, under 'up by a')",
-            lambda: (W.bloop(rng(683)), 0.0), -22, lpf=1100, p=0.25, send=0.12, frame=683))
-    add(Cue(fr(700), "quill_flourish", "@700-704 the quill dips with a flourish (dark, under 'Sun writer')",
-            lambda: (E.pen_flourish(rng(700), 0.4), 0.0), -22, lpf=2800, p=0.0, frame=700))
-    add(Cue(fr(730), "ink_splat", "@730 ink splatters across the page: a dark wet 'splut' (under 'Richard')",
-            lambda: (W.splat(rng(730), 0.8, 800), 0.0), -17, lpf=800, p=-0.1, frame=730))
-    add(Cue(24.90, "ink_splat2", "@747 a second ink splash (dark, under 'Adams')",
-            lambda: (W.splat(rng(747), 0.5, 700), 0.0), -21, lpf=700, p=0.3, frame=F(24.9)))
-    add(Cue(24.60, "page_pile", "@740 pages pile up around him: a dark paper flump (under 'Richard Adams')",
-            lambda: (M.paper_pile(rng(740), 1.0), 0.0), -22, lpf=500, p=-0.3, frame=F(24.6)))
-    add(Cue(25.60, "page_flick", "@765 the last pages flutter down (moved 13 f late into the gap before 'But')",
-            lambda: (P.leaf_flurry(0.24, rng(765), 4), 0.0), -10, p=0.0, send=0.1, frame=F(25.6)))
+    # ------------------------------------------------ shot 5: the well (630-755)
+    ev(fr(653), "cup_pop", "@653 the little trophy cup pops up: a dark round 'bloop' (under 'trophy')",
+       lambda: (W.bloop(rng(653)), 0.0), -27, lpf=800, p=0.1, frame=653)
+    ev(22.15, "trophy_ping", "@653 the golden trophy ping (moved 11 f into the gap after 'trophy,')",
+       lambda: (K.trophy_ping(rng(664)), 0.0), -15, p=0.15, send=0.25)
+    for k, tm in enumerate([22.62, 22.97, 23.32, 23.67]):
+        ev(tm, "captain_step", f"@{F(tm)} the captain strolls with the bucket swinging ({k + 1}/4; a dark soft step, under 'winners took home a wooden')",
+           (lambda r=rr(): (G.stroll_step(r, 0.3), 0.0)), -28, lpf=650, p=[-0.2, 0.0, 0.2, 0.0][k])
+    for k, tm in enumerate([22.80, 23.45]):
+        ev(tm, "bucket_swing", f"@{F(tm)} the bucket swings on its rope: a dark handle clank (under 'took home' / 'wooden')",
+           (lambda r=rr(): (K.bucket_clank(r, 0.8), 0.0)), -27, lpf=1000, p=0.15, send=0.1)
+    ev(fr(703), "bucket_drip", "@703-709 close-up of the dripping bucket: soft water drips (dark, under 'wooden bucket')",
+       lambda: (fades(G.bubbles(0.8, rng(703), 5.0, 600, 2200, (0.006, 0.02), rise=(4, 10)) * 0.8, 0.02, 0.3), 0.0), -29, lpf=1500, frame=703)
+    ev(fr(729), "empty_well", "@729-742 the sad empty well: a dangling rope creaks (dark, low, under 'a Bologna well')",
+       lambda: (K.rope_creak(0.9, rng(729), 30, 55), 0.0), -26, lpf=500, p=-0.2, send=0.1, frame=729)
 
-    # ------------------------------------------------ shot 6: the newspaper stand (776-874)
-    add(Cue(fr(785), "crowd_gasp", "@785-793 the crowd gasps (a wide breathy intake, dark, under 'readers')",
-            lambda: (M.crowd_gasp(rng(785), 6), 0.0), -20, lpf=1500, send=0.15, frame=785))
-    for k, tm in enumerate([fr(793), fr(793) + 0.13, fr(793) + 0.27]):
-        add(Cue(tm, "heart_pip", f"@793 floating heart {k + 1}/3 pops up (dark round pip, under 'loved')",
-                (lambda r=rr(): (M.pip(r), 0.0)), -27, lpf=900, p=[-0.5, 0.0, 0.5][k], frame=F(tm)))
-    add(Cue(fr(821), "fan_flutter", "@821-837 a woman fans herself (dark paper-fan flutters, under 'many of them')",
-            lambda: (M.fan_flutter(rng(821), 0.7), 0.0), -26, lpf=1300, p=-0.4, frame=821))
-    add(Cue(fr(837), "hat_tip", "@837 a man tips his top hat to the Moon (a dark felt brush, under 'believed')",
-            lambda: (M.hat_doff(rng(837)), 0.0), -27, lpf=800, p=0.4, frame=837))
+    # ------------------------------------------------ shot 6: the tower (755-872)
+    ev(fr(765), "tower_hoist", "@765-802 workers haul the bucket up the tower: a rope + pulley creak and timber thumps (dark, under 'hung it in the tower of their')",
+       lambda: (M.hoist(1.6, rng(765)), 0.0), -21, lpf=650, send=0.1, frame=765)
+    ev(fr(790), "hook_thunk", "@785-802 the bucket settles on its hook: a dark wooden knock (under 'tower of their')",
+       lambda: (K.wood_thud(rng(790), 0.9, 110.0), 0.0), -18, lpf=450, send=0.1, frame=790)
+    ev(27.17, "hook_ting", "@802 the bucket glows on its hook: a cute 'ting' (moved 13 f into the gap after 'cathedral,')",
+       lambda: (K.ting(rng(815), 1568.0, 1.0), 0.0), -15, p=-0.2, send=0.25)
+    for k, tm in enumerate([27.22, 27.36]):
+        ev(tm, "click_bright", f"@{F(tm)} a tourist's phone shutter, clear (moved 12-15 f early into the gap before 'Modena')",
+           (lambda r=rr(): (K.shutter(r, 1.0), 0.0)), -14, p=[-0.4, 0.4][k], send=0.1)
+    for k, f_ in enumerate([830, 838, 846, 852, 858, 863]):
+        ev(fr(f_), "click_dark", f"@{f_} tourist shutter clicks ({k + 1}/6; dark, soft, under 'Modena still shows it off today')",
+           (lambda r=rr(): (K.shutter(r, 1.0), 0.0)), -28, lpf=1300, p=[-0.5, 0.4, -0.2, 0.5, 0.0, -0.4][k], frame=f_)
+    ev(fr(840), "crowd_filein", "@830-864 the crowd files in: soft footsteps and a murmur (dark, under 'Modena still shows')",
+       lambda: (W.crowd(1.2, rng(840), 6, 1.0), 0.0), -31, lpf=1100, send=0.15, frame=840)
 
-    # ------------------------------------------------ shot 7: sales, Herschel's tea, the empty Moon (874-1017)
-    for k, tm in enumerate([29.18, 29.36, 29.54, 29.72]):
-        add(Cue(tm, "stack_grow", f"@{F(tm)} the stack of papers grows ({k + 1}/4; dark rising flumps, under 'Luckily, the newspaper's')",
-                (lambda r=rr(), k=k: (M.paper_pile(r, 0.8 + 0.1 * k), 0.0)), -25 + k, lpf=450, p=[-0.2, 0.2, -0.1, 0.1][k], frame=F(tm)))
-    add(Cue(fr(874), "stack_rise", "@874-896 the stack climbs past the ceiling: a soft rising whoosh (dark, under 'Luckily, the newspaper's sails')",
-            lambda: (G.whoosh(0.9, rng(874), 0.7, 200, 1200, 0.9, 0.2, 0.1), 0.7), -24, lpf=550, frame=874))
-    add(Cue(fr(896), "coin_bag_thud", "@896-902 the coin-bag crown lands on top: a dark soft thud (under 'sails')",
-            lambda: (W.sand_thud(rng(896), 0.7), 0.0), -19, lpf=450, p=0.0, frame=896))
-    add(Cue(30.60, "coin_clink", "@896-902 the coin bag's clinks and ring (moved 22 f into the gap after 'climbed.')",
-            lambda: (M.coin_clink(rng(918)), 0.0), -9, p=0.15, send=0.2, frame=F(30.60)))
-    add(Cue(32.06, "teacup_clink", "@~940 Herschel sets down his teacup (moved into the gap after 'Herschel,')",
-            lambda: (M.cup_clink(rng(962)), 0.0), -13, p=-0.3, send=0.15, frame=F(32.06)))
-    add(Cue(fr(949), "paper_rustle_h", "@949 Herschel's paper rustles as his eyebrows shoot up (dark, under 'Herschel')",
-            lambda: (P.leaf_flurry(0.25, rng(949), 3), 0.0), -26, lpf=1100, p=-0.2, frame=949))
-    add(Cue(32.55, "cricket", "@975-990 a lone cricket chirps at the empty Moon (soft, high; under 'never seen')",
-            lambda: (widen(G.crickets(0.9, rng(975), 1), rng(976), 8, 1.0), 0.0), -22, kind="event", frame=F(32.55), send=0.0))
-    add(Cue(fr(990), "shrug_cloth", "@990 Herschel shrugs: a soft coat swish (dark, under 'any of it')",
-            lambda: (P.flap_cloth(rng(990), 0.4, 2), 0.0), -27, lpf=900, frame=990))
+    # ------------------------------------------------ shot 7: the castle, the poet (872-1030)
+    ev(fr(895), "flag_flip", "@895-929 the castle flag flips from red to blue-green: a dark cloth flap (under 'real war was about a')",
+       lambda: (K.flag_flip(rng(897), 1.0), 0.0), -28, lpf=750, p=0.1, send=0.1, frame=895)
+    ev(fr(915), "flag_flip2", "@915 the flag snaps taut: a second dark fwap (under 'about a')",
+       lambda: (K.flag_flip(rng(915), 1.0), 0.0), -26, lpf=700, p=0.1, frame=915)
+    ev(fr(906), "castle_cheer", "@906-929 tiny Modena soldiers cheer on the walls (a dark far murmur, under 'about a castle')",
+       lambda: (K.cheer(1.0, rng(906), 6), 0.0), -29, lpf=900, p=0.3, send=0.2, frame=906)
+    ev(31.33, "flag_fwap_clear", "@929 the last flag fwap (moved 11 f into the gap after 'castle,')",
+       lambda: (K.flag_flip(rng(940), 0.8), 0.0), -15, p=0.2, send=0.12)
+    ev(31.50, "calendar_flip_clear", "@953 the calendar leaf flips, clear (moved 7 f early into the gap after 'castle,')",
+       lambda: (P.leaf_flip(rng(945), 1.0), 0.0), -13, p=0.2, send=0.1)
+    ev(fr(960), "season_whirl", "@953-971 seasons and decades whirl: leaves flurry + a soft whoosh (dark, under 'three centuries later')",
+       lambda: (ssum(P.leaf_flurry(0.6, rng(960), 6), G.whoosh(0.9, rng(961), 0.5, 250, 1200, 0.9, 0.3, 0.1) * 0.5), 0.0), -27, lpf=900, p=0.0, frame=960)
+    ev(fr(1010), "bulb_bwip", "@1004-1022 the lightbulb pictogram lights up: a tiny dark 'bwip' (under 'decided the')",
+       lambda: (W.bloop(rng(1010)), 0.0), -28, lpf=900, p=-0.2, send=0.1, frame=1010)
+    ev(fr(1036), "quill_dark", "@1036 the poet writes with a flourish: a dark steel-nib scratch (under 'funnier')",
+       lambda: (E.pen_scratch(0.45, rng(1036), 7.0), 0.0), -22, lpf=2600, p=-0.2, frame=1036)
+    ev(35.00, "quill_flourish", "@1036 the flourish's clear scratch + full stop (moved 14 f into the gap after 'funnier.')",
+       lambda: (E.pen_flourish(rng(1050), 0.34), 0.0), -12, p=0.0, send=0.1)
 
-    # ------------------------------------------------ shot 8: the study (1017-1085)
-    add(Cue(fr(1031), "chuckle", "@1031 Herschel starts to chuckle: soft 'heh heh' (dark, low, under 'found the')",
-            lambda: (M.laugh(0.7, rng(1031), 120.0, 4.5, 0.6), 0.0), -22, lpf=1500, p=-0.1, send=0.15, frame=1031))
-    add(Cue(fr(1048), "belly_laugh", "@1048-1059 he laughs out loud, holding his belly (dark, low, under 'whole thing funny')",
-            lambda: (M.belly_laugh(0.95, rng(1048), 118.0), 0.0), -24, lpf=1400, p=0.0, send=0.15, frame=1048))
-    add(Cue(35.72, "big_laugh", "@1048-1059 the big laugh's last peals (moved 20 f into the gap after 'funny.')",
-            lambda: (M.laugh(0.38, rng(1072), 125.0, 6.0, 1.0), 0.0), -12, p=0.0, send=0.2, frame=F(35.72)))
+    # ------------------------------------------------ shot 8: the page (1030-1170)
+    ev(fr(1064), "page_glow", "@1064 the poet's page glows: a hushed airy shimmer (dark, under 'poem made the')",
+       lambda: (K.page_glow(1.4, rng(1064)), 0.0), -23, lpf=1500, send=0.25, frame=1064)
+    ev(fr(1083), "bucket_pop", "@1083 the tiny bucket pops out of the page (a dark round pop, under 'bucket')",
+       lambda: (K.bucket_pop(rng(1083)), 0.0), -26, lpf=900, p=0.1, send=0.12, frame=1083)
+    ev(fr(1090), "bucket_grow", "@1083-1096 the bucket swells into a huge golden one: a dark low 'whoomp' (under 'cause')",
+       lambda: (lambda w_: (fades(w_[0][:, : ns(1.2)], 0.0, 0.3), w_[1]))(B.whoomp(rng(1090))), -24, lpf=420, send=0.1, frame=1090)
+    ev(fr(1118), "dust_puff", "@1118 a puff of cartoon dust (dark, under 'war')",
+       lambda: (P.dust_poof(rng(1118), 1.0), 0.0), -24, lpf=900, frame=1118)
+    ev(37.62, "page_sparkle", "@1118 a tiny sparkle trail after the puff (moved 11 f into the gap after 'war,')",
+       lambda: (M.rainbow_sparkle(rng(1129), 5), 0.0), -20, p=-0.2, send=0.3)
+    ev(38.33, "sticker_stamp", "@1144-1152 the sticker is stamped onto the page: a dark round THUD (nothing above ~420 Hz, under 'stuck')",
+       lambda: (fades(P.stamp_thud(rng(1150))[: ns(0.4)], 0.0, 0.18), 0.0), -7, lpf=330, send=0.1, frame=1150)
 
-    # ------------------------------------------------ shot 9: the confession (1085-1198)
-    add(Cue(fr(1085), "calendar_leaf2", "@1085 a calendar leaf flips (dark and low, under 'Years')",
-            lambda: (P.leaf_flip(rng(1085), 1.0), 0.0), -26, lpf=1200, p=0.1, frame=1085))
-    add(Cue(fr(1144), "invent_stamp", "@1144 the big rubber stamp of the invention pictogram: a dark round THUD (nothing above ~420 Hz, under 'invented')",
-            lambda: (fades(P.stamp_thud(rng(1144))[: ns(0.4)], 0.0, 0.18), 0.0), -6, lpf=300, send=0.1, frame=1144))
-    add(Cue(fr(1163), "bubble_pop2", "@1163 the thought bubble of unicorns and man-bats pops (dark, under 'entire')",
-            lambda: (W.bloop(rng(1163)), 0.0), -26, lpf=900, p=0.2, send=0.12, frame=1163))
-    add(Cue(39.55, "bridge_pip", "@1186 a tiny 'bwip' in the gap before 'So the next time' (transition to the phone)",
-            lambda: (W.bloop(rng(1186)), 0.0), -12, p=0.0, send=0.2, frame=F(39.55)))
+    # ------------------------------------------------ shot 9: the opera (1170-1235)
+    ev(38.94, "curtain_rise", "@1170-1177 the curtain rises: a cloth swish + a rope pull (moved 7 f early into the gap before 'Even')",
+       lambda: (ssum(G.whoosh(0.5, rng(1170), 0.3, 250, 2000, 0.9, 0.25, 0.1) * 0.8, K.rope_creak(0.4, rng(1171), 80, 140, 0.5)), 0.0), -19, lpf=2500, send=0.15)
+    ev(fr(1186), "aria", "@1186 the singer belts out an aria: a soft synthesized soprano 'ahh' (held under 'opera was made about')",
+       lambda: (K.aria(1.74, rng(1186)), 0.0), -14, lpf=2200, p=0.0, send=0.35, frame=1186)
+    for k, tm in enumerate([fr(1205), fr(1205) + 0.15, fr(1205) + 0.3]):
+        ev(tm, "note_pip", f"@{F(tm)} a musical-note pictogram floats up ({k + 1}/3; dark round pip, under 'made about')",
+           (lambda r=rr(): (M.pip(r), 0.0)), -28, lpf=900, p=[-0.4, 0.0, 0.4][k])
+    ev(fr(1211), "applause_dark", "@1211 the tiny balcony crowd applauds: a dark patter of claps (under 'about it')",
+       lambda: (K.applause_swell(0.55, rng(1211), 28, 0.3), 0.0), -34, lpf=800, send=0.12, frame=1211)
+    ev(41.03, "applause_clear", "@1211 the applause opens up (moved 17 f into the gap after 'it.', fading before 'real')",
+       lambda: (fades(K.applause_swell(0.26, rng(1228), 34, 0.3), 0.01, 0.08), 0.0), -19, send=0.15)
 
-    # ------------------------------------------------ shot 10: the phone, the 1835 street, the Moon (1198-1530)
-    add(Cue(fr(1213), "phone_scroll", "@1213-1261 a thumb scrolls a feed of pictograms: soft blips and swipes (dark, low, under 'something online sounds too wild')",
-            lambda: (M.phone_scroll(1.6, rng(1213)), 0.0), -26, lpf=1800, p=0.0, frame=1213))
-    add(Cue(43.06, "question_pop", "@1280 the giant question mark: a rising 'huh?' + bubble (moved 12 f into the gap after 'true,')",
-            lambda: (fades(P.question_pop(rng(1292))[: ns(0.25)], 0.0, 0.05), 0.0), -6, p=0.0, send=0.08, frame=F(43.06)))
-    for k, tm in enumerate([fr(1324), fr(1349), fr(1374)]):
-        add(Cue(tm, "hat_raise", f"@{F(tm)} hats are raised to the Moon ({k + 1}/3; dark felt brush, under '1835, people believed')",
-                (lambda r=rr(): (M.hat_doff(r), 0.0)), -27, lpf=800, p=[-0.4, 0.3, 0.0][k], frame=F(tm)))
-    add(Cue(fr(1413) - 0.1, "moon_fills_swell", "@1413-1440 the big Moon fills the sky: a soft airy swell with glints (dark, under 'bat people on the moon')",
-            lambda: (M.magic_swell(1.6, rng(1413), 4), 0.0), -24, lpf=1600, send=0.25, frame=1413))
-    add(Cue(fr(1437), "man_bat_rim", "@1437 a lone man-bat pops over the rim waving (dark, soft, under 'moon')",
-            lambda: (lp(M.man_bat_wave(rng(1437)), 1400, 2), 0.0), -25, lpf=1400, p=0.2, frame=1437))
-    add(Cue(fr(1468), "paper_float", "@1468-1488 the newspaper floats up toward the Moon (dark soft flutters, under 'newspaper said so')",
-            lambda: (M.paper_float(rng(1468), 1.1), 0.0), -26, lpf=1000, p=0.1, frame=1468))
-    add(Cue(fr(1490), "catch_flip", "@1490 the man-bat catches the paper and flips it open (a dark leaf flip)",
-            lambda: (P.leaf_flip(rng(1490), 1.0), 0.0), -26, lpf=1000, p=0.2, frame=1490))
-    add(Cue(fr(1500), "wink_ting", "@1500 the man-bat gives a thumbs-up and winks at the camera: a small, very high 'ting' (E8 over a soft E7)",
-            lambda: (W.wink_ting(rng(1500)), 0.0), -3, p=0.3, send=0.25, frame=1500))
-    add(Cue(50.10, "wink_sparkle", "a tiny trail of moon-bells after the wink (gap after 'so.')",
-            lambda: (M.rainbow_sparkle(rng(1503), 4), 0.0), -14, p=-0.2, send=0.3, frame=F(50.10)))
+    # ------------------------------------------------ shot 10: dusk, the bucket (1235-1440)
+    ev(fr(1272), "tents_flap", "@1242-1286 the armies' tents and banners flap in the dusk: a soft flutter (dark, under 'thousands of soldiers')",
+       lambda: (fades(lp(G.flag_flutter(1.4, rng(1272)), 1500, 1) * 0.5, 0.2, 0.3), 0.0), -29, lpf=900, p=0.3, frame=1272)
+    ev(fr(1318), "soldiers_fade", "@1318-1344 the soldiers shrink away to nothing: a soft falling whoosh (dark, under 'the only thing anyone')",
+       lambda: (G.whoosh(0.9, rng(1318), 0.2, 1200, 250, 0.9, 0.5, 0.1), 0.2), -26, lpf=800, frame=1318)
+    ev(fr(1370), "glint_ting", "@1370 the bucket's final glint: a tiny very high 'ting' (E8, above the speech band, under 'bucket.')",
+       lambda: (W.wink_ting(rng(1370)), 0.0), -12, p=-0.2, send=0.25, frame=1370)
+    ev(fr(1385), "peek_thud", "@1385 the little captain peeks over the rim: a soft wooden knock (after the last word)",
+       lambda: (K.wood_thud(rng(1385), 0.7, 200.0), 0.0), -22, lpf=900, p=0.2, frame=1385)
+    ev(fr(1400), "wink_ting", "@1400 the captain winks at the camera: a small, very high 'ting' (E8) over a cute bell (A6)",
+       lambda: (ssum(W.wink_ting(rng(1400)), K.ting(rng(1401), 1760.0, 1.4, 0.8) * 0.8), 0.0), -4, p=0.3, send=0.25, frame=1400)
+    ev(47.0, "wink_sparkle", "a tiny trail of bells after the wink (the end gap)",
+       lambda: (M.rainbow_sparkle(rng(1410), 4), 0.0), -15, p=-0.2, send=0.3)
     return C
 
 

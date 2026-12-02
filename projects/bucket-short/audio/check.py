@@ -1,4 +1,4 @@
-# Verification for the moon short's mix: exact sample count, loudness (ffmpeg ebur128), and intelligibility - faster-whisper
+# Verification for the bucket short's mix: exact sample count, loudness (ffmpeg ebur128), and intelligibility - faster-whisper
 # small.en transcribes voice.wav alone and the final mix; every narration word of SCRIPT.md must come through the mix
 # exactly as it does on the voice alone (word-level diff), on the whole file AND on ~3.5 s windows around each key word
 # . Appends a report to audio/cues.md.
@@ -12,9 +12,9 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-MIX = os.path.join(ROOT, "public", "moon", "mix.wav")
+MIX = os.path.join(ROOT, "public", "bucket", "mix.wav")
 FINAL = os.path.join(ROOT, "voice", "mix_final.wav")
-NSAMP = 2448000                     # 51.000 s at 48 kHz
+NSAMP = 2304000                     # 48.000 s at 48 kHz
 VOICE = os.path.join(ROOT, "voice", "voice.wav")
 
 
@@ -26,7 +26,7 @@ def pcm16k(path):
 def norm_words(text):
     t = text.lower().replace("-", " ")
     t = re.sub(r"[^a-z0-9' ]+", " ", t)
-    return [{}.get(x, x) for x in t.split()]
+    return [{"modna": "modena", "modina": "modena"}.get(x, x) for x in t.split()]
 
 
 def transcribe(model, path_or_pcm):
@@ -40,8 +40,7 @@ def transcribe(model, path_or_pcm):
     return words
 
 
-KEYS = ("1835", "sun", "six", "august", "herschel", "unicorns", "man", "bats", "locke", "luckily", "unluckily", "sales", "sails", "bat", "moon",
-        "newspaper")
+KEYS = ("1325", "bucket", "bologna", "modena", "luckily", "unluckily", "trophy", "cathedral", "castle", "poet", "opera")
 
 
 def main():
@@ -54,7 +53,7 @@ def main():
     w(f"- Mix stream: `{dur}`")
     same = open(MIX, "rb").read() == open(FINAL, "rb").read()
     ok_len = f"duration_ts={NSAMP}" in dur and "channels=2" in dur
-    w(f"- exact length {NSAMP:,} samples, stereo: {'OK' if ok_len else 'FAIL'}; voice/mix_final.wav identical to public/moon/mix.wav: {'OK' if same else 'FAIL'}")
+    w(f"- exact length {NSAMP:,} samples, stereo: {'OK' if ok_len else 'FAIL'}; voice/mix_final.wav identical to public/bucket/mix.wav: {'OK' if same else 'FAIL'}")
     tv = transcribe(model, VOICE)
     tm = transcribe(model, MIX)
     ts = transcribe(model, os.path.join(HERE, "out", "stem_voice.wav"))     # the same voice at mix gain + master limiter

@@ -3,7 +3,7 @@
 # usage: scripts/render_shots.sh [shot numbers...]   (default: all missing)
 cd "$(dirname "$0")/.."
 export REMOTION_TMP=$PWD/.rtmp TMPDIR=$PWD/.rtmp
-R=(0 227 365 530 660 776 874 1017 1085 1198 1530)
+R=(0 248 355 500 630 755 872 1030 1170 1235 1440)
 mkdir -p out/bucket/final
 SHOTS=${@:-$(seq 1 10)}
 for s in $SHOTS; do

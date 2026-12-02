@@ -1,7 +1,7 @@
 // Our own flat 2D cartoon cast + 2D effects, drawn on a canvas (owner: characters, with cast.ts / stage.ts / cardshade.ts).
-// "The Great Moon Hoax" cast (outfits in stage.ts): newsboys (flat caps, braces), New Yorkers (top hats, frock coats, bonnets, long dresses), Sir John Herschel
-// (wild white hair, spectacles), Richard Adams Locke (green eyeshade, quill behind the ear), pressmen and cape workers, a modern person with a phone.
-// Props: newspaper, teacup, phone, pen, stamp, desk bell, book, scroll, pointer, spoon. The man-bats and the unicorn live in art.ts.
+// "The War of the Bucket" cast (outfits in stage.ts): Bologna's red-tabard soldiers (steel round helmets, spears), the feathered captain with the long cape,
+// Modena's scrappy blue-green soldiers (golden bucket tabard) and the small sly captain, the poet Tassoni (beret, long cloak, quill), workers, tourists with phones,
+// the opera singer and crowd. Outfit extras: helm hat (+ plume), cape / capeLong, emblem (cross | bucket), spear.
 // Effects: mud, bubbles, cough puffs, swirls, steam, stink lines, sparkles, bursts.
 // Construction v2 (characters.md, our own cast): superellipse heads (pointed crown 1.75 / full jaw 2.3, chin taper,
 // seeded side bulge + tilt), bean torsos, single-stroke limbs with ink-dot hands, a thick-thin plum outline weighted
@@ -40,7 +40,7 @@ export type Outfit = {
   chain?: string; singlet?: boolean; shorts?: string; bib?: string; waistcoat?: string; longDress?: boolean; stripe?: string;
   /** beard style (full / mutton chops / goatee; colour = beard), a monocle, a chest of medals, a diagonal grand sash colour,
    *  denim overalls colour (bib + straps), hat plume colour */
-  quill?: boolean; beardStyle?: "full" | "chops" | "goatee"; monocle?: boolean; medals?: boolean; bigSash?: string; overall?: string; plume?: string;
+  cape?: string; capeLong?: boolean; emblem?: "cross" | "bucket"; spear?: boolean; quill?: boolean; beardStyle?: "full" | "chops" | "goatee"; monocle?: boolean; medals?: boolean; bigSash?: string; overall?: string; plume?: string;
 };
 /** the outfit being drawn (faceFront / hats read it) */
 let CURO: Outfit | null = null;
@@ -563,7 +563,7 @@ const hatBehind = (p: Pen, o: Outfit, hd: Head, light: number, thick: number, ow
 const hairOn = (p: Pen, o: Outfit, hd: Head, light: number, thick: number, ow: number) => {
   const style: HairStyle | null = o.hat === "hair" ? o.hairStyle ?? "bowl"
     : o.hat === "fedora" || o.hat === "garrison" || o.hat === "peaked" || o.hat === "cap" || o.hat === "hardhat" || o.hat === "bowler" || o.hat === "boater"
-      || o.hat === "goggles" || o.hat === "beret" || o.hat === "councilhat" || o.hat === "tallhat" || o.hat === "feltcap" || o.hat === "flatcap" || o.hat === "nightcap" || o.hat === "tophat" || o.hat === "straw" || o.hat === "plume" || o.hat === "pickel" || o.hat === "eyeshade" ? (o.hair ? "crop" : null) : o.hat === "lady" ? "bunTop" : null;
+      || o.hat === "goggles" || o.hat === "beret" || o.hat === "councilhat" || o.hat === "tallhat" || o.hat === "feltcap" || o.hat === "flatcap" || o.hat === "nightcap" || o.hat === "tophat" || o.hat === "straw" || o.hat === "plume" || o.hat === "pickel" || o.hat === "helm" || o.hat === "eyeshade" ? (o.hair ? "crop" : null) : o.hat === "lady" ? "bunTop" : null;
   if (!style) return;
   const col = o.hair ?? "#3a2a20", pts = huShape(hd, HAIR[style](ct0(hd)), 3);
   filled(p, pts, col, light, hd.a, ow * 0.9, thick);
@@ -700,6 +700,25 @@ const hatOn = (p: Pen, o: Outfit, hd: Head, light: number, thick: number, seed: 
     p.shadedFill(crownS, c, mul(c, SH_FELT), light, hd.a, 0.35);
     p.clip(crownS, () => p.band([hu(hd, -1.2, yb - 0.12), hu(hd, 1.2, yb - 0.12)], "#e8c040", 0.15 * hd.a, 0));
     p.inkRing(crownS, ow, thick, 0.35);
+  } else if (o.hat === "helm") {
+    // a medieval round steel helmet: a domed crown, a rolled brim, a rivet band; o.plume = a tall curved feather
+    const c = o.cap ?? "#a4aebc", yb = ct + 0.5, dome: Spec = [];
+    for (let i = 0; i <= 14; i++) { const t = Math.PI * (1 - i / 14), cc = Math.cos(t), ss = Math.sin(t); dome.push([1.06 * Math.sign(cc) * Math.abs(cc) ** (2 / 2.2), yb - 0.98 * Math.abs(ss) ** (2 / 2.2)]); }
+    dome[0][2] = 1; dome[14][2] = 1;
+    const dp = hatShape(hd, dome, rad(2), 2);
+    const brim = hatShape(hd, [[-1.46, yb + 0.04, 1], [-1.0, yb - 0.1], [0, yb - 0.08], [1.0, yb - 0.1], [1.46, yb + 0.04, 1], [1.1, yb + 0.2], [0, yb + 0.24], [-1.1, yb + 0.2]], 0, 2);
+    if (o.plume) {
+      const pl = hatShape(hd, [[0.05, yb - 0.8, 1], [-0.1, yb - 1.7], [-0.7, yb - 2.35], [-1.5, yb - 2.3], [-1.95, yb - 1.7, 1], [-1.4, yb - 1.75], [-0.85, yb - 1.55], [-0.45, yb - 1.1]], 0, 3);
+      filled(p, pl, o.plume, light, 1.2 * hd.a, ow * 0.8, thick, [0.78, 0.78, 0.86]);
+      p.stroke([hu(hd, 0.0, yb - 0.85), hu(hd, -0.3, yb - 1.8), hu(hd, -1.0, yb - 2.2), hu(hd, -1.7, yb - 1.95)], 1.6 * u, mul(o.plume, [0.6, 0.6, 0.66]));
+    }
+    filled(p, brim, mul(c, [0.84, 0.86, 0.9]), light, 1.3 * hd.a, ow * 0.9, thick);
+    p.shadedFill(dp, c, mul(c, [0.6, 0.64, 0.74]), light, hd.a, 0.4);
+    p.inkRing(dp, ow, thick, 0.35);
+    p.stroke([hu(hd, -0.62, yb - 0.86), hu(hd, -0.3, yb - 0.56), hu(hd, -0.36, yb - 0.26)], 3.2 * u, "rgba(255,255,255,0.5)");
+    p.band([hu(hd, -1.0, yb - 0.04), hu(hd, 1.04, yb - 0.04)], mul(c, [0.72, 0.74, 0.8]), 0.12 * hd.a, 1.4 * u);
+    for (let k = 0; k < 5; k++) { const [rx, ry] = hu(hd, -0.8 + 0.4 * k, yb - 0.04); p.dot(rx, ry, 2.2 * u, "#e8e4da"); }
+    p.dot(...hu(hd, 0.0, yb - 1.0), 5 * u, "#e0b43a");
   } else if (o.hat === "pickel") {
     // the Prussian spiked helmet: a tall black leather dome, a short peak, brass trim, the front plate and a spike
     const c = o.cap ?? "#2a2630", yb = ct + 0.5, dome: Spec = [];
@@ -1092,6 +1111,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   // rifle at the order: butt by the right hip, held by the hanging right hand, muzzle past the crown
   const R0: P2 = [300 + 47 * u, torsoBot + 0.12 * HH], R1: P2 = [300 + 64 * u, crown - 0.32 * HH];
   const rifle = !!o.rifle && (mode === "march" || mode === "stand" || mode === "stroll");
+  if (o.spear) R1[1] = crown - 1.05 * HH;
   const arms: Arm[] = [];
   const S1 = sh(1);
   if (mode === "sit") for (const side of [-1, 1]) {
@@ -1103,7 +1123,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   else {
     arms.push(opts.armL ? spec(opts.armL, -1) : { pts: pose("hang", -1), front: false });
     if (rifle) {
-      const G = lerp2(R0, R1, 0.1);
+      const G = lerp2(R0, R1, o.spear ? 0.34 : 0.1);
       arms.push({ pts: [S1, [tcx + 1.12 * T.a + 5 * u, S1[1] + 0.45 * HH], G], front: false });
     } else if (salute) {
       // drawn after the head (below)
@@ -1148,9 +1168,23 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     if (a.four) { const [hx, hy] = a.pts[2]; for (let k = 0; k < 4; k++) { const an = rad(-128 + k * 22); p.stroke([[hx, hy], [hx + Math.cos(an) * 15 * u, hy + Math.sin(an) * 15 * u]], 3.2 * u); } p.stroke([[hx, hy], [hx + 7 * u, hy + 3 * u]], 3 * u); }
   };
   // behind the body: rifle, sword, arms
-  if (rifle) {
+  if (rifle && o.spear) {
+    p.band([R0, R1], "#8a5a30", 5 * u, 1.5 * u, "round");
+    const dx = R1[0] - R0[0], dy = R1[1] - R0[1], l = Math.hypot(dx, dy), nx = dx / l, ny = dy / l;
+    p.poly([[R1[0] - ny * 8 * u, R1[1] + nx * 8 * u], [R1[0] + nx * 34 * u, R1[1] + ny * 34 * u], [R1[0] + ny * 8 * u, R1[1] - nx * 8 * u], [R1[0] - nx * 4 * u, R1[1] - ny * 4 * u]], "#d5dae2", 2 * u);
+    p.band([[R1[0] - ny * 7 * u - nx * 2 * u, R1[1] + nx * 7 * u - ny * 2 * u], [R1[0] + ny * 7 * u - nx * 2 * u, R1[1] - nx * 7 * u - ny * 2 * u]], "#6a4a2a", 3.4 * u, 1.2 * u);
+  } else if (rifle) {
     p.band([R0, R1], "#7a4b2a", 5 * u, 1.5 * u, "round");
     p.band([lerp2(R0, R1, 0.6), R1], "#8d949c", 2.4 * u, 1.2 * u, "round");
+  }
+  if (o.cape && mode !== "sit") { // a cape hanging from the shoulders, flaring behind the body
+    const bot = o.capeLong ? torsoBot + 1.15 * HH : torsoBot + 0.55 * HH, fl = (o.capeLong ? 2.05 : 1.8) * T.a, wob = mode === "march" || mode === "run" ? 12 * u * Math.sin(two * phase) : 3 * u;
+    // a swallow-tail cloak: two wings flaring out behind the shoulders, notched in the middle so the legs stay visible
+    const cp = chaikin([[tcx - 0.75 * T.a, chin - 0.04 * HH], [tcx + 0.75 * T.a, chin - 0.04 * HH], [tcx + 1.2 * T.a, chin + 0.5 * HH], [tcx + fl + wob, bot], [tcx + fl * 0.45, bot - 0.12 * HH], [tcx + 0.5 * T.a, torsoBot + 0.1 * HH], [tcx - 0.5 * T.a, torsoBot + 0.1 * HH], [tcx - fl * 0.45, bot - 0.12 * HH], [tcx - fl - wob, bot], [tcx - 1.2 * T.a, chin + 0.5 * HH]], [true, true, false, true, false, false, false, false, true, false], 2);
+    p.torsoFill(cp, o.cape, light);
+    p.stroke([[tcx - fl * 0.5, chin + 0.7 * HH], [tcx - fl * 0.55, bot - 0.04 * HH]], 1.6 * u, mul(o.cape, [0.6, 0.6, 0.68]));
+    p.stroke([[tcx + fl * 0.5, chin + 0.7 * HH], [tcx + fl * 0.55, bot - 0.04 * HH]], 1.6 * u, mul(o.cape, [0.6, 0.6, 0.68]));
+    p.inkRing(cp, ow, thick);
   }
   if (o.sword && mode !== "sit") {
     const s0: P2 = [tcx - 0.75 * T.a, torsoBot - 0.2 * HH];
@@ -1178,6 +1212,18 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       }
       if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
       collarFront(p, o, tcx + 0.12 * T.a * f, chin, torsoBot, T.a, HH, u);
+      if (o.emblem) { // tabard pictogram: a white cross or a golden bucket
+        const ex = tcx + 0.1 * T.a * f, ey = chin + 0.6 * HH;
+        if (o.emblem === "cross") {
+          p.band([[ex, ey - 0.34 * HH], [ex, ey + 0.34 * HH]], "#fffaf0", 15 * u, 2 * u);
+          p.band([[ex - 0.5 * T.a, ey - 0.08 * HH], [ex + 0.5 * T.a, ey - 0.08 * HH]], "#fffaf0", 15 * u, 2 * u);
+        } else {
+          const bw = 0.42 * T.a;
+          p.arc(ex, ey - 0.14 * HH, bw * 0.9, 0.2 * HH, 180, 360, 3.2 * u, "#8a5a10");
+          p.poly([[ex - bw, ey - 0.12 * HH], [ex + bw, ey - 0.12 * HH], [ex + bw * 0.78, ey + 0.3 * HH], [ex - bw * 0.78, ey + 0.3 * HH]], "#f2b82a", 2.4 * u);
+          p.band([[ex - bw * 0.95, ey + 0.0], [ex + bw * 0.95, ey + 0.0]], "#b87a14", 4 * u, 0); p.band([[ex - bw * 0.86, ey + 0.2 * HH], [ex + bw * 0.86, ey + 0.2 * HH]], "#b87a14", 4 * u, 0);
+        }
+      }
       // cloth fold on the shadow side + a hem crease (verify_r1: volume, not a sticker)
       const fs = -(Math.sign(Math.cos(light)) || 1), fc = mul(o.jacket, [0.72, 0.72, 0.8]);
       p.stroke(curve([tcx + fs * 0.62 * T.a, chin + 0.5 * HH], [tcx + fs * 0.42 * T.a, torsoBot - 0.45 * HH], [tcx + fs * 0.55 * T.a, torsoBot - 0.12 * HH]), 1.6 * u, fc);

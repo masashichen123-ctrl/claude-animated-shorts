@@ -1,12 +1,12 @@
-# Picture timeline of "The Great Moon Hoax", mirrored (read-only) from SHOTS.md: 30 fps, TOTAL = 1530 f = 51.000 s.
+# Picture timeline of "The War of the Bucket", mirrored (read-only) from SHOTS.md: 30 fps, TOTAL = 1440 f = 48.000 s.
 # Every frame number below is a locked picture event from the shot list; times are frame / 30.
 # Events SHOTS.md does not pin to a frame are chosen here (mostly inside measured narration gaps) and listed in cues.md.
 import json
 import os
 
 FPS = 30
-TOTAL = 1530
-DUR = TOTAL / FPS            # 51.0 s exactly
+TOTAL = 1440
+DUR = TOTAL / FPS            # 48.0 s exactly
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
@@ -17,16 +17,16 @@ def fr(f):
 
 # id: (first frame, end frame, set, light)
 SHOTS = {
-    1: (0, 227, "New York street + Moon (hook)", "blue to gold"), 2: (227, 365, "printing press room", "warm"),
-    3: (365, 530, "Cape observatory + telescope", "golden hour"), 4: (530, 660, "eyepiece view, lunar landscape", "bright fantasy"),
-    5: (660, 776, "editor's desk (Locke)", "warm"), 6: (776, 874, "street, newspaper stand", "bright"),
-    7: (874, 1017, "press room / observatory", "golden"), 8: (1017, 1085, "Herschel's study", "warm"),
-    9: (1085, 1198, "newspaper office", "warm"), 10: (1198, TOTAL, "phone, 1835 street, the Moon", "bright to starry"),
+    1: (0, 248, "battlefield + city well (hook)", "bright to golden"), 2: (248, 355, "two hill-top cities", "golden"),
+    3: (355, 500, "Bologna's gate, marching army", "bright"), 4: (500, 630, "the battlefield", "bright then stormy"),
+    5: (630, 755, "the well in Bologna's square", "warm"), 6: (755, 872, "Modena's cathedral tower", "golden"),
+    7: (872, 1030, "hilltop castle, poet's desk", "warm"), 8: (1030, 1170, "the poet's page", "warm then bright"),
+    9: (1170, 1235, "little opera house", "warm"), 10: (1235, TOTAL, "battlefield at dusk, the bucket", "golden to warm"),
 }
-XF = [365, 1198]                     # 5-frame anchored dissolves
+XF = [872, 1235]                     # 5-frame anchored dissolves
 
 # locked picture events (frames)
-FLASH = 224
+FLASH = 238
 
 
 def shot_t(i):

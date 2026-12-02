@@ -1,8 +1,7 @@
-// The whole film as one three.js scene graph (owner: world, with lights.ts): sky dome, clouds, the light rig, the eight
-// sets (build.ts, one visible at a time, switched per shot by story.ts setOf; their ticks pose the printing press, the
-// growing stack, the rising Moon, the stars), the cast cards (people: tall cards; dogs
-// + items: square cards), the effect cards and the practical lights. update(id, f, camera, scene) poses everything for shot `id` at frame f (a
-// pure function of id + f) and returns the camera's look point.
+// The whole film as one three.js scene graph (owner: world, with lights.ts): sky dome, clouds, the light rig, the seven
+// sets (one visible at a time, switched per shot by story.ts setOf; the valley ticks place the two portable towns), the cast cards (people: tall cards; items:
+// square cards), the effect cards, the 3D hero buckets and ropes (props.ts) and the practical lights. update(id, f, camera, scene) poses everything
+// for shot `id` at frame f (a pure function of id + f) and returns the camera's look point.
 import * as THREE from "three";
 import { ctex, cloudHD } from "./paint";
 import * as PAINT from "./paint";
@@ -13,6 +12,7 @@ import { LIGHTS, LOOK, LightPreset, LightName, lightOf, SHOT_SUN, SHOT_SUN_FROM,
 import { TONE, CHAR, HAZE, untone, LFB, hazeShader } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx } from "./cast";
+import { DynProps } from "./props";
 import { stage } from "./stage";
 import { CARD_K } from "./cardshade";
 import { cardShade } from "./cardshade";
@@ -60,6 +60,7 @@ export class World {
   private shadowSize = 4096;
   private clouds: THREE.Mesh[] = [];
   private fg = new THREE.Group();
+  private dyn = new DynProps();
   private sets: Record<SetName, SetRig>;
   private water: THREE.Mesh;
   private WU: Record<string, THREE.IUniform>;
@@ -171,6 +172,7 @@ export class World {
     this.water = this.makeWater();
     R.add(this.water);
     this.fg.name = "foreground"; R.add(this.fg);
+    R.add(this.dyn.root);
   }
 
   private makeWater() {
@@ -227,8 +229,8 @@ export class World {
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
 
   /** lamps of the active set + the stage's glows (fire, bulb, POOF); halos on lamp bulbs */
-  private practicals(extra: { p: [number, number, number]; I: number; col: string; d?: number }[] = []) {
-    const hot = extra.map((l) => ({ p: V(...l.p), I: l.I, col: l.col, halo: 0, d: l.d ?? 0 })).slice(0, this.points.length);
+  private practicals(extra: { p: [number, number, number]; I: number; col: string; d?: number; halo?: number }[] = []) {
+    const hot = extra.map((l) => ({ p: V(...l.p), I: l.I, col: l.col, halo: l.halo ?? 0, d: l.d ?? 0 })).slice(0, this.points.length);
     for (let i = 0; i < this.points.length; i++) {
       const pl = this.points[i], h = this.halos[i], q = hot[i];
       pl.visible = !!q; h.visible = !!q && q.halo > 0;
@@ -331,6 +333,7 @@ export class World {
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 1);
     const st = stage(id, t, { pos: cam.position, right, up, sun: sunDir });
     this.practicals(st.lights);
+    this.dyn.apply(st.buckets, st.ropes);
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     let ai = 0, si = 0;
     const used: Actor[] = [];

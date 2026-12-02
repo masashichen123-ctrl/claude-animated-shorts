@@ -14,6 +14,7 @@ import {
 } from "./toon";
 import { FPS, SHOTS, V3, Light, smooth, clamp01, easeOut, lerp, EV, setOf } from "./story";
 import { NOINK } from "./ink";
+import type { BucketPose, RopePose } from "./props";
 import { cardShade, blobMaterial, CARD_K, updateEnvTint } from "./cardshade";
 
 // ---------------- canvas pool ----------------
@@ -231,8 +232,8 @@ export const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1)
 
 // ---------------- staging helpers ----------------
 /** a practical light this frame (fire glow, the bulb, the POOF flash): world.ts feeds them to its point lights */
-export type Glow = { p: V3; I: number; col: string; d?: number };
-export type Stage = { places: Place[]; fx: FxPlace[]; lights: Glow[] };
+export type Glow = { p: V3; I: number; col: string; d?: number; halo?: number };
+export type Stage = { places: Place[]; fx: FxPlace[]; lights: Glow[]; buckets: BucketPose[]; ropes: RopePose[] };
 /** frame-steady expression switch: before ts (seconds, minus the reaction lead) a, after b */
 export const at = <T,>(t: number, ts: number, a: T, b: T) => (t < ts - LEAD ? a : b);
 /** mouth flaps while talking: alternate speak / closed every ~4 f inside [t0, t1) */
