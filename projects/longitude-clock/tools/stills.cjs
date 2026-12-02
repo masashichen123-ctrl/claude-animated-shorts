@@ -6,7 +6,7 @@ const { chromium } = require('playwright'); const serve = require('./serve.cjs')
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage(); p.on('pageerror', e => console.log('PAGE ERROR', e.message)); p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('page:', m.text().slice(0, 300)); });
   await p.goto(`http://localhost:${port}/scenes/index.html?scale=${scale}`);
-  const info = await p.evaluate(() => window.ready); console.log('ready', JSON.stringify(info));
+  const info = (await p.waitForFunction(() => window.ready, null, { timeout: 180000 }), await p.evaluate(() => window.ready)); console.log('ready', JSON.stringify(info));
   for (const s of times.split(',')) {
     const f = Math.round(parseFloat(s) * 30); const t0 = Date.now();
     const d = await p.evaluate(f => window.renderFrame(f), f);

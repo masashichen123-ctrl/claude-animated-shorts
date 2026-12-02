@@ -296,7 +296,7 @@ const SHOT_FN = {
     if (snow.visible) { const p = snow.geometry.attributes.position; const c = ship.localToWorld(tableW.clone());
       for (let i = 0; i < NS; i++) { const x = (hash(i) - 0.5) * 10, z = (hash(i + 99) - 0.5) * 10; const y = 6 - ((hash(i + 7) * 6 + t * 1.2) % 6); p.setXYZ(i, c.x + x + Math.sin(t + i) * 0.2, c.y + y, c.z + z + 1.5); } p.needsUpdate = true; }
     lblPlate.set(heat > 0.5 ? 'HOT' : 'COLD', heat > 0.5 ? '#c0392b' : '#2b6cb0');
-    if (heat > 0.05 || cold > 0.05) { put(lblPlate.mesh, ship, tableW.clone().add(V(-0.3, 1.35, 1.1))); lblPlate.mesh.scale.setScalar(Math.max(heat, cold) * 0.9 + 1e-4); lblPlate.mesh.quaternion.copy(camera.quaternion).premultiply(ship.quaternion.clone().invert()); }
+    if (heat > 0.05 || cold > 0.05) { put(lblPlate.mesh, ship, tableW.clone().add(V(0.12, 1.02, 1.2))); lblPlate.mesh.scale.setScalar(Math.max(heat, cold) * 0.9 + 1e-4); lblPlate.mesh.quaternion.copy(camera.quaternion).premultiply(ship.quaternion.clone().invert()); }
     const lt = t - T.s('catch'); const k = smooth(lt / 5.2);
     camRig(lerpV(V(1.9, 1.7, -0.2), V(1.3, 1.3, -1.4), k), lerpV(tableW.clone().add(V(-0.2, 1.0, 0.6)), tableW.clone().add(V(-0.3, 0.77, 1.0)), k), 40, -roll * 0.6);
     // final push into the struggling dial (transition to the workshop)

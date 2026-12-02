@@ -6,7 +6,7 @@ const { chromium } = require('playwright'); const serve = require('./serve.cjs')
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage(); p.on('pageerror', e => console.log('PAGE ERROR', e.message));
   await p.goto(`http://localhost:${port}/scenes/index.html?scale=${scale}`);
-  const info = await p.evaluate(() => window.ready);
+  const info = (await p.waitForFunction(() => window.ready, null, { timeout: 180000 }), await p.evaluate(() => window.ready));
   const start = parseInt(s0 || '0'), end = Math.min(parseInt(s1 || info.frames), info.frames);
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-',
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', '30', outFile], { stdio: ['pipe', 'inherit', 'inherit'] });
