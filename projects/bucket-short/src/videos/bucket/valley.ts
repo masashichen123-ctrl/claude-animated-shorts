@@ -130,6 +130,7 @@ export const TENTS: { x: number; z: number; r: number; red: boolean }[] = (() =>
     if (sd > 0 && k < 2 && false) continue;
     out.push({ x, z, r: 2.4 + 1.6 * r(), red: sd < 0 || (k % 5 === 4) });
   }
+  out.push({ x: -7.5, z: -9, r: 3.4, red: true }, { x: 8.5, z: -12, r: 3.2, red: false }, { x: -10, z: -24, r: 3.0, red: true });
   return out;
 })();
 export const buildValley = (): SetRig => {

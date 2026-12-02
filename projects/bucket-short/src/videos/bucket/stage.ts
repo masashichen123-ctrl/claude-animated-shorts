@@ -145,7 +145,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         A(c, 9, MODCAP, "capm", [4.2, 0, -0.6], [{ f: 0, expr: "smile_closed" }, { f: 150, expr: "grin", armF: "point" }], 1, (fo) => ({ ...fo, mode: "stand" }), 1.05);
       }
       // the bucket: hangs, is lifted off the rope, then hugged (handle flopped to the side)
-      const hugP: V3 = [sp[0] - 0.02, 0.72, sp[1] + 0.34], hang = lift < 0.01;
+      const hugP: V3 = [sp[0] - 0.02, 0.52, sp[1] + 0.34], hang = lift < 0.01;
       const bp: V3 = hang ? rest : [lerp(rest[0], hugP[0], lift), lerp(rest[1], hugP[1], lift) + 0.25 * Math.sin(Math.PI * lift), lerp(rest[2], hugP[2], lift)];
       const sc = id === 3 ? BS * 1.15 : BS;
       out.buckets.push({ p: bp, s: id === 3 ? sc : BS, rz: hang ? 0 : lerp(0, 0.14, lift), rx: hang ? 0 : lerp(0, 0.22, lift), ry: hang ? 0 : lerp(0, 0.35, lift) });
@@ -340,7 +340,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         const k0 = F - EV.CAL, per = 8, n = Math.floor(k0 / per), u = (k0 % per) / (per - 1);
         const kind = Math.max(0, n) % 4, pos: V3 = [cam.pos.x + 0, cam.pos.y + 0, cam.pos.z + 0];
         void pos;
-        const center: V3 = [0, 20.2 + 0.3 * Math.sin(f * 0.1), -14];
+        const center: V3 = [0, 22.2 + 0.3 * Math.sin(f * 0.1), -6.5];
         item(out, `cal${kind}_${q(clamp01(u * 1.15), 7)}`, (p) => calendarDraw(p, { k: clamp01(u * 1.15), kind }), center, 8.0, 0.04 * Math.sin(f * 0.2), 1024);
         for (let k = 0; k < 8; k++) { const a = f * 0.09 + (k * Math.PI) / 4, r = 6.4 + 0.8 * Math.sin(k); item(out, "season" + (k % 4), (p) => seasonDraw(p, { kind: k }), [center[0] + Math.cos(a) * r, center[1] + Math.sin(a) * r * 0.62, center[2] - 0.5 * Math.sin(a)], 2.2, f * 0.06, 256); }
       }
@@ -371,20 +371,20 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       out.lights.push({ p: [0, 3.2, PB[2] + 2.5], I: 6, col: "#ffe6a0", d: 12 }, { p: [PB[0], 1.4, PB[2] - 1.2], I: 8, col: "#ffcf70", d: 6, halo: 4.6 * grow });
       out.buckets.push({ p: [PB[0], 0.12, PB[2]], s: bs, gold: true, ry: 0.4 + 0.02 * Math.sin(f * 0.1), rz: 0.0 });
       // the two armies (toy-soldier scale on the page), red left, blue-green right, pointing at the bucket
-      const sc = 0.62;
+      const sc = 0.5;
       for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) {
-        const i = r * 3 + k, x = -3.9 + k * 0.82 + (r % 2) * 0.3, z = PB[2] - 0.9 + r * 1.1, cap = r === 1 && k === 2;
+        const i = r * 3 + k, x = -2.7 + k * 0.5 + (r % 2) * 0.22, z = PB[2] - 0.9 + r * 1.1, cap = r === 1 && k === 2;
         P(c, 120 + i, cap ? BOLCAP : BOLS(i), cap ? "bolcap" : "bols" + (i % 8), [x, 0.1, z], { mode: "stand", expr: L >= 1096 ? "annoyed" : "awe", facing: 1, armR: cap || k === 1 ? "point" : undefined, lean: 2 }, sc * (cap ? 1.2 : 1), true);
       }
       for (let r = 0; r < 2; r++) for (let k = 0; k < 3; k++) {
-        const i = 30 + r * 3 + k, x = 1.9 + k * 0.82 + (r % 2) * 0.3, z = PB[2] - 0.6 + r * 1.2, cap = r === 0 && k === 0;
+        const i = 30 + r * 3 + k, x = 1.5 + k * 0.5 + (r % 2) * 0.22, z = PB[2] - 0.6 + r * 1.2, cap = r === 0 && k === 0;
         P(c, 120 + i, cap ? MODCAP : MODS(i), cap ? "modcap" : "mods" + (i % 8), [x, 0.1, z], { mode: "stand", expr: L >= 1096 ? "grin" : "awe", facing: -1, armR: k === 1 || cap ? "point" : undefined, lean: 2 }, sc * (cap ? 1.05 : 1), true);
       }
-      flag(c, [-3.2, 0.1, PB[2] - 1.6], 2.0, "red", f, 1, 0.1); flag(c, [3.5, 0.1, PB[2] - 1.2], 1.8, "teal", f, 1, 0.5);
+      flag(c, [-2.4, 0.1, PB[2] - 1.6], 1.8, "red", f, 1, 0.1); flag(c, [2.6, 0.1, PB[2] - 1.2], 1.6, "teal", f, 1, 0.5);
       if (L >= EV.GROW && L < EV.GROW + 20) sparkle(out, [PB[0] + 0.9, 1.9, PB[2] + 0.8], f, EV.GROW, 2.2, 1.6);
       if (L >= EV.DUSTP) for (let k = 0; k < 3; k++) puff(out, [PB[0] + (k - 1) * 1.1, 0.4, PB[2] + 0.9], (F - EV.DUSTP) / FPS, 2.0, 0.8, k + 2, "#efe0bd");
       // the sticker stamps onto the page: a big red thumbtack sticker slams over the bucket
-      if (L >= EV.STICK) { const u = E(f, EV.STICK - 2, 6), sz = lerp(5.0, 1.6, u), roll = 0.2 * (1 - u); item(out, "sticker", (p) => stickerDraw(p), [PB[0] + 0.8, 1.9, PB[2] + 1.5], sz, roll, 512); }
+      if (L >= EV.STICK) { const u = E(f, EV.STICK - 2, 6), sz = lerp(5.0, 1.6, u), roll = 0.2 * (1 - u); item(out, "sticker", (p) => stickerDraw(p), [PB[0] + 0.6, 1.7, PB[2] + 1.5], sz, roll, 512); }
       if (L >= EV.STICK && L < EV.STICK + 14) sparkle(out, [PB[0] + 0.8, 1.9, PB[2] + 1.9], f, EV.STICK, 3.2, 1.6);
       break;
     }
@@ -444,7 +444,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         out.lights.push({ p: [-0.5, 1.4, B[2] - 2.0], I: 10, col: "#ffb860", d: 7, halo: 3.2 });
         if (L >= EV.PEEK - 2) {
           const wink = L >= EV.WINK - 1 && L < EV.WINK + 14, o = MODCAP;
-          A(c, 9, o, "modcap", [0.12, top - 1.62 * 0.95 + lerp(-0.8, 0.0, pk), B[2] - 0.9], [{ f: EV.PEEK, expr: "grin" }, { f: EV.WINK, expr: "wink" }, { f: EV.WINK + 16, expr: "grin" }], 1,
+          A(c, 9, o, "modcap", [0.12, top - 0.62 + lerp(-0.9, 0.0, pk), B[2] - 0.6], [{ f: EV.PEEK, expr: "grin" }, { f: EV.WINK, expr: "wink" }, { f: EV.WINK + 16, expr: "grin" }], 1,
             (fo) => ({ ...fo, mode: "stand", facing: 0, armR: undefined, expr: wink ? "wink" : fo.expr, headTilt: wink ? -6 : 0 }), 0.95, false);
         }
         if (L >= EV.GLINT - 1 && L < EV.GLINT + 24) sparkle(out, [0.9, top + 0.1, B[2] + 1.0], f, EV.GLINT, 1.9, 1.7);

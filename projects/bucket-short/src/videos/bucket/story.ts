@@ -147,9 +147,9 @@ export const bolCapR = (f: number) => (f < EV.MARCH - 24 ? 24 : 24 + 0.1 * (f - 
 // 1 hook: the clash seen across the valley
 cam(1, { A: C([0.6, 3.0, -8.2], [-0.1, 2.3, -22], 52, 0.01), rate: 0.0012 });
 // 2 the well in Bologna's square: soldiers tiptoe in
-cam(2, { A: C([-1.9, 1.5, 4.4], [0.7, 1.25, -2.2], 46, 0.01), rate: 0.002 });
+cam(2, { A: C([-1.0, 1.5, 4.4], [1.0, 1.25, -2.2], 46, 0.01), rate: 0.002 });
 // 3 MONEY SHOT: the bucket hugged to the thief's chest fills the frame
-cam(3, { A: C([1.18, 1.22, 0.26], [1.03, 1.2, -1.25], 40, -0.01), rate: 0.0022, punch: [[162, 0.012, 14]] });
+cam(3, { A: C([1.25, 1.35, 1.0], [1.03, 1.2, -1.25], 40, -0.01), rate: 0.0022, punch: [[162, 0.012, 14]] });
 // 4 two rival cities across the valley, a slow pan from Bologna to Modena
 cam(4, { A: C([20, 20, 40], [2, 10, -24], 60, 0.012), B: C([16, 24, 30], [-9, 16, -128], 38, -0.01), g0: 48, gd: 52, rate: 0.0004 });
 // 5 the pompous captain on the ramp; the camera pulls back and up over the sea of red soldiers
@@ -157,7 +157,7 @@ cam(5, { A: C([-6.5, 11.5, 2.5], [-13.2, 11.0, -12], 50, 0.012), B: C([-1.5, 17.
 // 6 they march out of the gate, stomping; the captain wags a finger (a follow shot)
 cam(6, { A: C([-4, 9.5, 31], [-13.5, 5.5, -4], 56, 0.01), rate: 0.0006, fn: (f) => {
   const r = bolCapR(f), z = -34 + r, y = Math.max(0, 10 * (1 - ((u) => u * u * (3 - 2 * u))(clamp01((r - 17) / 29)))) + 0.07;
-  const k = glide((f - 446) / 28), A = C([-4, 9.5, 31], [-13.5, 5.5, -4], 56, 0.01), B = C([-8.4, y + 2.6, z + 12.5], [-13.0, y + 3.0, z], 46, -0.012);
+  const k = glide((f - 440) / 16), A = C([-4, 9.5, 31], [-13.5, 5.5, -4], 56, 0.01), B = C([-8.4, y + 3.4, z + 12.5], [-13.0, y + 1.0, z], 46, -0.012);
   return mix(A, B, k);
 } });
 // 7 the red army charges toward us (from the Modena side), banners high
@@ -169,16 +169,16 @@ cam(9, { A: C([2.3, 1.5, 3.8], [0.3, 1.5, -1.8], 50, 0.01), rate: 0.0012 });
 // 10 MONEY SHOT: CU on the big oak bucket swinging from the captain's hand; the well behind (a follow shot)
 cam(10, { A: C([2, 0.8, 4], [1, 0.6, 2], 38, 0.0), rate: 0.0018, fn: (f) => {
   const w = capWalk(f), look: V3 = [w.x + 0.55, 0.62, w.z + 0.1];
-  return C([look[0] + 0.5, 0.78, look[2] + 1.75], look, 38, 0.012);
+  return C([look[0] + 0.6, 0.95, look[2] + 2.5], [look[0], 0.7, look[2]], 40, 0.012);
 } });
 // 11 workers haul the bucket up the bell tower by a rope; it is hung on the hook in the belfry window
 cam(11, { A: C([9.0, 3.0, 19.5], [3.6, 6.2, -3.5], 58, 0.012), B: C([6.8, 4.6, 12.5], [3.2, 9.4, -3.5], 50, -0.01), g0: 22, gd: 40, rate: 0.0006 });
 // 12 tourists file in and gaze up at the glowing bucket
 cam(12, { A: C([-4.6, 1.5, 12.0], [1.9, 5.4, -1.8], 52, -0.01), rate: 0.0012 });
 // 13 the hill-top castle, the flag flips from red to blue-green
-cam(13, { A: C([2, 2.5, 20], [0, 18.5, -34], 50, 0.01), rate: 0.0007 });
+cam(13, { A: C([2, 6.5, 22], [0, 20.5, -34], 52, 0.01), rate: 0.0007 });
 // 14 the calendar leaf flips again and again; the seasons whirl
-cam(14, { A: C([0.4, 11.5, 2.5], [0, 22, -22], 52, 0.014), rate: 0.0016 });
+cam(14, { A: C([0.0, 11.5, 2.5], [0, 40, -22], 52, 0.014), rate: 0.0016 });
 // 15 Tassoni at his desk: the idea; then down to the page
 cam(15, { A: C([0.75, 1.65, -2.2], [0.0, 1.5, -4.85], 40, 0.01), B: C([0.35, 1.8, -1.0], [0, 1.05, -3.0], 42, -0.012), g0: 40, gd: 26, rate: 0.0014 });
 // 16 the storybook page: the golden bucket between the two armies
@@ -186,13 +186,13 @@ cam(16, { A: C([0.3, 1.5, 2.3], [0, 1.15, -5.0], 50, -0.01), rate: 0.0012 });
 // 17 the little opera: the curtain rises
 cam(17, { A: C([0.5, 2.3, 4.6], [0, 2.7, -3.5], 52, 0.01), rate: 0.0012 });
 // 18 the balcony applauds
-cam(18, { A: C([-1.4, 2.9, 5.0], [6.0, 3.6, 0.4], 52, -0.01), rate: 0.0012 });
+cam(18, { A: C([1.0, 3.2, 7.0], [8.0, 3.6, 1.5], 52, -0.01), rate: 0.0012 });
 // 19 the vast quiet valley with the armies' tents: a slow sweep
-cam(19, { A: C([-24, 2.4, 10], [-3, 4.0, -52], 56, 0.012), B: C([21, 3.0, 9], [4, 4.2, -56], 56, -0.012), g0: 0, gd: 52, rate: 0.0003 });
+cam(19, { A: C([-8, 2.0, 0], [-1, 3.6, -45], 58, 0.012), B: C([8, 2.2, -2], [1, 3.6, -48], 58, -0.012), g0: 0, gd: 52, rate: 0.0003 });
 // 20 a sea of tiny soldiers silhouetted against the setting sun
-cam(20, { A: C([0, 1.4, 7], [0, 2.7, -40], 42, 0.01), rate: 0.0012 });
+cam(20, { A: C([0, 1.2, -5], [0, 2.7, -40], 42, 0.01), rate: 0.0012 });
 // 21 one oak bucket in the foreground; the captain peeks over the rim and winks
-cam(21, { A: C([0.45, 1.3, 4.3], [0, 1.45, -0.2], 42, 0.01), rate: 0.0014 });
+cam(21, { A: C([0.6, 1.5, 7.4], [0, 1.5, -0.2], 42, 0.01), rate: 0.0012 });
 
 // impact kicks: the image offset flips sign every frame (~3 px at 720p per unit), decays to 0 in 7 f, roll +-0.23 deg per unit
 export const KICKS: [number, number][] = [[EV.LIFT / FPS, 0.5], [EV.POPUP / FPS, 0.9], [EV.TUMBLE2 / FPS, 1.0], [EV.STICK / FPS, 1.0], [EV.HUNG / FPS, 0.5], [EV.WINK / FPS, 0.3]];
