@@ -20,7 +20,7 @@ const faceTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
 function person(c, p, f, pos, ry, st = {}) { p.visible = true; p.position.copy(pos); p.rotation.y = ry; const b0 = st.b0 ?? 25;
   c.posePerson(p, f, { blink: c.blinkAt(f, [b0, b0 + 130, b0 + 270, b0 + 420, b0 + 600, b0 + 770, b0 + 950, b0 + 1130, b0 + 1320, b0 + 1500, b0 + 1690]), ...st }); }
 function starAt(c, f, f0, pos, size = 0.5) { const k = U.ramp(f, f0, f0 + 9); if (f < f0 || k >= 1) return; c.star.visible = true; c.star.position.copy(pos); c.star.quaternion.copy(c.cam.quaternion); c.star.rotateZ(f * 0.2); c.star.scale.setScalar(size * Math.sin(Math.min(1, k * 1.6) * Math.PI * 0.5) * (1 - Math.pow(k, 3))); }
-function sweatOn(c, f, p, f0) { if (f < f0) return; const sw = U.pop(f, f0, 8); c.sweat.visible = true; p.userData.head.add(c.sweat); c.sweat.position.set(0.3, 0.2, 0.15); c.sweat.scale.set(0.06 * sw, 0.1 * sw, 0.06 * sw); }
+function sweatOn(c, f, p, f0) { if (f < f0) return; const sw = U.pop(f, f0, 8); c.sweat.visible = true; p.userData.head.add(c.sweat); const low = p.userData.straw; c.sweat.position.set(low ? 0.3 : 0.3, low ? -0.04 : 0.2, low ? 0.22 : 0.15); c.sweat.scale.set(0.06 * sw, 0.1 * sw, 0.06 * sw); }
 // gas puffs: group g, from point p, drifting up/out; amount 0..1
 function puffs(g, f, p, amount = 1, spread = 1.5, rise = 3, rate = 40, size = 0.5) {
   g.visible = amount > 0.01; g.children.forEach(b => { const d = b.userData; const age = ((f / rate) + d.ph) % 1;
@@ -84,9 +84,10 @@ export const SHOTS = [
     const bp = L.clone().add(v(Math.sin(f * 0.05) * 0.3 * t * 10, y, 0)); silkAt(c, bp, 0); c.silk.visible = f < vn + 4;
     const cp = L.clone().add(v(2.7, 0, 1.4));
     person(c, c.charles, f, cp, faceTo(cp, L), { arms: f >= go ? [2.8, 0.3] : [1.2, 1.2], tilt: f >= go ? -0.5 : 0, look: f >= go ? [0, 1] : [0, 0], mouth: f >= go ? 'oh' : 'smile', hop: U.kick(f, go, 6) * 0.2 });
-    const camP = L.clone().add(v(-6, 2.2, 22));
-    const look = lerpV(L.clone().add(v(0, 2.5, 0)), bp.clone(), E(f, go - 2, go + 14));
-    const d = camAt(c, camP, look, U.lerp(44, 30, E(f, go + 10, vn)), 0.02);
+    const pc = c.pathClouds; pc[0].position.copy(L).add(v(6, 200, -4)); pc[1].position.copy(L).add(v(-26, 150, -30)); pc[2].position.copy(L).add(v(30, 120, -40)); pc[3].position.copy(L).add(v(-10, 235, 10)); pc.forEach(p => { p.visible = true; p.lookAt(c.cam.position); });
+    const camP = L.clone().add(v(-6, 2.2, 26));
+    const look = lerpV(L.clone().add(v(0, 2.5, 0)), bp.clone().lerp(L.clone().add(v(0, 60, 0)), 0.35), E(f, go - 2, go + 18));
+    const d = camAt(c, camP, look, U.lerp(46, 40, E(f, go + 10, vn)), 0.02);
     return { set: 'paris', focus: d, aperture: 0.2, shadowAt: L };
   } },
   // 3a "Forty-five minutes later, in a quiet village fifteen miles away," wide establishing, farmers at work
@@ -104,7 +105,8 @@ export const SHOTS = [
       person(c, p, f, pos, Math.PI + (i - 1.5) * 0.12, { b0: i * 9 + 5, tilt: up ? -0.6 : 0.2, look: up ? [0, 1] : [0, -0.4], mouth: f >= sm ? 'oh' : 'flat', eyeScale: f >= sm ? 1.3 : 1, arms: [0.6, 0.6] }); fork(c, i, p, 'up'); });
     const t = U.ramp(f, sm - 10, S4 + 30); silkAt(c, V.clone().add(v(Math.sin(f * 0.08) * 2, 60 - t * 50, -4)), 0.35, Math.sin(f * 0.2));
     if (f < sm - 6) { const d = camAt(c, V.clone().add(v(0.3, 1.5, 3.2)), V.clone().add(v(0, 1.9, 9.4)), 50); return { set: 'village', focus: d, aperture: 0.7, shadowAt: V.clone().add(v(0, 0, 9)) }; }
-    const d = camAt(c, V.clone().add(v(0.4, 0.9, 14)), c.silk.position.clone().add(v(0, 2, 0)), 52, -0.08);
+    const pc = c.pathClouds; pc[0].position.copy(V).add(v(14, 70, -30)); pc[1].position.copy(V).add(v(-18, 52, -20)); pc[2].position.copy(V).add(v(4, 88, -50)); pc[3].position.copy(V).add(v(-30, 78, -60)); pc.forEach(p => { p.visible = true; p.lookAt(c.cam.position); });
+    const d = camAt(c, V.clone().add(v(0.4, 0.9, 16)), c.silk.position.clone().add(v(0, 2, 0)).lerp(V.clone().add(v(0, 6, -40)), 0.4), 56, -0.08);
     return { set: 'village', focus: 30, aperture: 0.25, shadowAt: V.clone().add(v(0, 0, 9)), shake: shake(f, sky + 4, 5, 0.3) };
   } },
   // 4 "It's round, it's hissing, and it stinks."
@@ -193,7 +195,7 @@ export const SHOTS = [
     village(c, f); const bp = V.clone().add(v(16, 0, 20.5)); silkAt(c, bp, 0.9, Math.sin(f * 0.4) * 0.2); c.silk.rotation.y = 0.5;
     HOLES.slice(0, 4).forEach(([a, e], k) => c.silk.userData.hole(k, a, e * 0.5, true));
     puffs(c.hiss, f, bp.clone().add(v(0, 0.9, 0.4)), 1, 1.4, 1.6, 16, 0.22);
-    const d = camAt(c, bp.clone().add(v(0.8, 1.5, 3.8)), bp.clone().add(v(0, 0.6, 0)), 44, 0.03);
+    const d = camAt(c, bp.clone().add(v(2.4, 3.0, 7.6)), bp.clone().add(v(0, 0.5, 0)), 44, 0.03);
     return { set: 'village', focus: d, aperture: 0.8, shadowAt: bp };
   } },
   // 11b "... and the stink came from the acid used to make it." (the barrels in Paris, fuming)
@@ -216,8 +218,8 @@ export const SHOTS = [
     sweatOn(c, f, c.farmers[1], sky);
     c.horse.visible = true; const hp = bw.clone().addScaledVector(fwd, 3.6).addScaledVector(side, 3.6); c.horse.position.copy(hp); c.horse.rotation.y = nb.rotation.y + Math.PI / 2 + 0.5; c.horse.userData.pose(f, 0, { blink: c.blinkAt(f, [at + 4, S12 + 30]), eyeScale: 1.1 });
     const pushIn = E(f, nt - 4, nt + 30) * (1 - E(f, sky - 8, sky + 4)); const back = E(f, sky - 8, sky + 4);
-    const camP = lerpV(bw.clone().addScaledVector(fwd, 8.5).add(v(0, 2.4, 0)), bw.clone().addScaledVector(fwd, 2.0).add(v(0, 2.1, 0)), pushIn);
-    const camB = bw.clone().addScaledVector(fwd, 10.5).addScaledVector(side, -1).add(v(0, 2.2, 0));
+    const camP = lerpV(bw.clone().addScaledVector(fwd, 8.5).add(v(0, 2.4, 0)), bw.clone().addScaledVector(fwd, 4.4).add(v(0, 3.05, 0)), pushIn);
+    const camB = bw.clone().addScaledVector(fwd, 10.5).addScaledVector(side, -1).add(v(0, 3.4, 0));
     const pos = lerpV(camP, camB, back), look = lerpV(bw.clone().add(v(0, 2.0 - (1 - pushIn) * 0.6, 0)), bw.clone().addScaledVector(fwd, 3).add(v(0, 1.4, 0)), back);
     const d = camAt(c, pos, look, 42, 0.02);
     return { set: 'village', focus: d, aperture: 0.6, shadowAt: bw };

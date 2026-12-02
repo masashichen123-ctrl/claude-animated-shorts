@@ -43,7 +43,7 @@ export function makePerson(o = {}) {
   const arms = [-1, 1].map(sx => { const a = limb(0.58, 0.055, coat, hand); a.position.set(sx * 0.33, 0.58, 0); a.rotation.z = sx * 0.18; body.add(a); return a; });
   // legs (pivot at hips)
   const legs = [-1, 1].map(sx => { const l = limb(0.76, 0.06, legM, shoe, [1.2, 0.7, 1.8]); l.position.set(sx * 0.13, 0.02, 0); if (o.dress) l.visible = false; g.add(l); l.position.y = 0.78; return l; });
-  g.userData = { body, head, face, arms, legs, kind: 'person' };
+  g.userData = { body, head, face, arms, legs, kind: 'person', straw: o.hat === 'straw' };
   return g;
 }
 

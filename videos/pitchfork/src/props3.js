@@ -34,9 +34,14 @@ export function makeSilkBalloon() {
 }
 
 // stink / gas puffs (green-yellow) and hiss jets
-export function makeStink(n = 18, seed = 3) { const g = new THREE.Group(); const r = rng(seed);
-  const m = [toon('#c9d86a', { emissive: '#6b7a10', ei: 0.35 }), toon('#a9c95a', { emissive: '#4f6a10', ei: 0.35 })];
-  for (let i = 0; i < n; i++) { const b = mesh(new THREE.SphereGeometry(1, 10, 8), m[i % 2], false, false); b.userData = { ph: r(), x: r() - 0.5, z: r() - 0.5, s: 0.5 + r() * 0.6 }; g.add(b); } return g; }
+export function makeStink(n = 18, seed = 3, white = false) { const g = new THREE.Group(); const r = rng(seed);
+  const m = white ? [toon('#f4f6ee', { emissive: '#9aa0a0', ei: 0.35, transparent: true, opacity: 0.55, depthWrite: false })]
+    : [toon('#cfdc7c', { emissive: '#7a8a20', ei: 0.4, transparent: true, opacity: 0.55, depthWrite: false }), toon('#b9d070', { emissive: '#5f7a18', ei: 0.4, transparent: true, opacity: 0.5, depthWrite: false })];
+  g.userData.noInk = true;
+  for (let i = 0; i < n; i++) { const b = mesh(new THREE.SphereGeometry(1, 14, 10), m[i % m.length], false, false); b.userData = { ph: r(), x: r() - 0.5, z: r() - 0.5, s: 0.5 + r() * 0.6 }; b.renderOrder = 5; g.add(b); } return g; }
+// a puffy cloud cluster for placing on a flight path
+export function makeCloudCluster(seed = 1, n = 6, size = 1) { const g = new THREE.Group(); const r = rng(seed); const cm = toon('#ffffff', { emissive: '#dfe9ff', ei: 0.45 });
+  for (let i = 0; i < n; i++) { const s = (5 + r() * 6) * size; const b = mesh(new THREE.SphereGeometry(s, 14, 10), cm, false, false); b.position.set((i - n / 2) * 6 * size, (i > 0 && i < n - 1 ? 3 * size : 0) + r() * 2 * size, r() * 4 * size); b.scale.y = 0.7; g.add(b); } return g; }
 
 // toon horse: bean body, long neck, face, mane, tail, four legs with a trot
 export function makeHorse() {
@@ -95,21 +100,34 @@ export function makeVillage() {
   const timber = canvasTex(256, 192, (c, w, h) => { c.fillStyle = '#f6ecd4'; c.fillRect(0, 0, w, h); c.fillStyle = '#5a3a22';
     for (let x = 0; x <= w; x += 64) c.fillRect(x - 5, 0, 10, h); c.fillRect(0, 0, w, 10); c.fillRect(0, h / 2 - 5, w, 10); c.fillRect(0, h - 10, w, 10);
     c.lineWidth = 9; c.strokeStyle = '#5a3a22'; for (let x = 0; x < w; x += 128) { c.beginPath(); c.moveTo(x, h / 2); c.lineTo(x + 64, 0); c.moveTo(x + 64, 0); c.lineTo(x + 128, h / 2); c.stroke(); } });
-  const roofT = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) for (let x = (y / 16) % 2 ? 0 : 12; x < w; x += 24) { c.fillStyle = `rgba(0,0,0,${0.08 + r() * 0.12})`; c.fillRect(x, y + 12, 22, 4); c.fillStyle = `rgba(255,255,255,${0.05 + r() * 0.08})`; c.fillRect(x + 2, y + 2, 18, 3); } }, { repeat: [2, 2] });
+  const roofT = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) for (let x = (y / 16) % 2 ? 0 : 12; x < w; x += 24) { c.fillStyle = `rgba(0,0,0,${0.18 + r() * 0.12})`; c.fillRect(x, y + 11, 22, 5); c.fillStyle = `rgba(255,255,255,${0.05 + r() * 0.08})`; c.fillRect(x + 2, y + 2, 18, 3); } }, { repeat: [2, 2] });
   const wallMs = [toon('#ffffff', { map: plain }), toon('#ffffff', { map: timber })];
   const roofMs = ['#b35a3c', '#8a5a2b', '#c98a3a', '#7a4a36', '#b8643f'].map(col => toon(col, { map: roofT }));
   const doorM = toon('#6e4524'), winM = toon('#2e3f66'), shutM = [toon('#3f6e4a'), toon('#3f5f8f'), toon('#9a3a2f')];
+  const gableM = toon('#ffffff', { map: plain }), frameM = toon('#f4efe0'), ridgeM = toon('#4a2f22');
   const cottage = (x, z, ry, s = 1, k = 0) => { const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; c.scale.setScalar(s);
-    const w = mesh(new THREE.BoxGeometry(5, 3.2, 4), wallMs[k % 2]); w.position.y = 1.6; c.add(w);
-    const rs = new THREE.Shape(); rs.moveTo(-2.45, 0); rs.lineTo(2.45, 0); rs.lineTo(0, 2.5); rs.closePath();
-    const rf = mesh(new THREE.ExtrudeGeometry(rs, { depth: 5.5, bevelEnabled: false }), roofMs[k % 5]); rf.rotation.y = Math.PI / 2; rf.position.set(-2.75, 3.2, 0); c.add(rf);
-    const d = mesh(new THREE.BoxGeometry(0.9, 1.7, 0.12), doorM); d.position.set(0.4, 0.85, 2.02); c.add(d);
-    for (const wx of [-1.5, 1.7]) { const wi = mesh(new THREE.BoxGeometry(0.75, 0.8, 0.1), winM); wi.position.set(wx === 1.7 ? 1.8 : wx, 2.0, 2.03); c.add(wi);
-      for (const sx of [-0.55, 0.55]) { const sh = mesh(new THREE.BoxGeometry(0.32, 0.85, 0.06), shutM[k % 3]); sh.position.set((wx === 1.7 ? 1.8 : wx) + sx, 2.0, 2.06); c.add(sh); }
-      const box = mesh(new THREE.BoxGeometry(0.8, 0.18, 0.25), doorM); box.position.set(wx === 1.7 ? 1.8 : wx, 1.55, 2.15); c.add(box);
-      for (let q = 0; q < 3; q++) { const fl = mesh(new THREE.SphereGeometry(0.09, 6, 4), toon(['#e8394a', '#f6d743', '#f19bc1'][q])); fl.position.set((wx === 1.7 ? 1.8 : wx) - 0.25 + q * 0.25, 1.7, 2.18); c.add(fl); } }
-    const ch = mesh(new THREE.BoxGeometry(0.6, 1.7, 0.6), toon('#9a5040')); ch.position.set(1.5, 4.5, -0.8); c.add(ch);
-    const step = mesh(new THREE.BoxGeometry(1.3, 0.15, 0.6), toon('#c9b48c')); step.position.set(0.4, 0.08, 2.3); c.add(step); g.add(c); };
+    const W = 5, D = 4, Hh = 3.2, R = 2.1, ov = 0.4;
+    const w = mesh(new THREE.BoxGeometry(W, Hh, D), wallMs[k % 2]); w.position.y = Hh / 2; c.add(w);
+    // wall-coloured gable ends
+    const gs = new THREE.Shape(); gs.moveTo(-D / 2, 0); gs.lineTo(D / 2, 0); gs.lineTo(0, R); gs.closePath();
+    const gab = mesh(new THREE.ExtrudeGeometry(gs, { depth: W - 0.02, bevelEnabled: false }), gableM); gab.rotation.y = Math.PI / 2; gab.position.set(-(W - 0.02) / 2, Hh, 0); c.add(gab);
+    // two roof slabs with overhang, meeting at a ridge
+    const ang = Math.atan2(R, D / 2), run = D / 2 + ov, len = run / Math.cos(ang) + 0.1;
+    for (const sd of [-1, 1]) { const sl = mesh(new THREE.BoxGeometry(W + 2 * ov, 0.2, len), roofMs[k % 5]); sl.rotation.x = sd * ang; sl.position.set(0, Hh + R - (run / 2) * Math.tan(ang) + 0.1, sd * run / 2); c.add(sl); }
+    const ridge = mesh(new THREE.BoxGeometry(W + 2 * ov + 0.1, 0.22, 0.32), ridgeM); ridge.position.y = Hh + R + 0.16; c.add(ridge);
+    // door with frame and knob
+    const df = mesh(new THREE.BoxGeometry(1.15, 1.95, 0.1), frameM); df.position.set(0.4, 0.97, D / 2 + 0.02); c.add(df);
+    const d = mesh(new THREE.BoxGeometry(0.9, 1.75, 0.12), doorM); d.position.set(0.4, 0.88, D / 2 + 0.05); c.add(d);
+    const kn = mesh(new THREE.SphereGeometry(0.06, 6, 4), toon('#f0bd3a')); kn.position.set(0.72, 0.9, D / 2 + 0.13); c.add(kn);
+    for (const wx of [-1.5, 1.8]) { const fr = mesh(new THREE.BoxGeometry(0.95, 1.0, 0.08), frameM); fr.position.set(wx, 2.0, D / 2 + 0.02); c.add(fr);
+      const wi = mesh(new THREE.BoxGeometry(0.75, 0.8, 0.1), winM); wi.position.set(wx, 2.0, D / 2 + 0.04); c.add(wi);
+      const cv = mesh(new THREE.BoxGeometry(0.06, 0.8, 0.12), frameM); cv.position.set(wx, 2.0, D / 2 + 0.06); c.add(cv); const chz = mesh(new THREE.BoxGeometry(0.75, 0.06, 0.12), frameM); chz.position.set(wx, 2.0, D / 2 + 0.06); c.add(chz);
+      for (const sx of [-0.6, 0.6]) { const sh = mesh(new THREE.BoxGeometry(0.32, 0.9, 0.06), shutM[k % 3]); sh.position.set(wx + sx, 2.0, D / 2 + 0.05); c.add(sh); }
+      const box = mesh(new THREE.BoxGeometry(0.85, 0.18, 0.25), doorM); box.position.set(wx, 1.45, D / 2 + 0.15); c.add(box);
+      for (let q = 0; q < 3; q++) { const fl = mesh(new THREE.SphereGeometry(0.09, 6, 4), toon(['#e8394a', '#f6d743', '#f19bc1'][q])); fl.position.set(wx - 0.25 + q * 0.25, 1.6, D / 2 + 0.18); c.add(fl); } }
+    const ch = mesh(new THREE.BoxGeometry(0.6, 1.8, 0.6), toon('#9a5040')); ch.position.set(1.5, Hh + R - 0.2, -0.9); c.add(ch);
+    const cap = mesh(new THREE.BoxGeometry(0.75, 0.15, 0.75), toon('#6e3a30')); cap.position.set(1.5, Hh + R + 0.75, -0.9); c.add(cap);
+    const step = mesh(new THREE.BoxGeometry(1.3, 0.15, 0.6), toon('#c9b48c')); step.position.set(0.4, 0.08, D / 2 + 0.3); c.add(step); g.add(c); };
   [[-26, -22, 0.3], [-15, -30, 0], [10, -32, -0.2], [24, -24, -0.5], [-34, -8, 0.9], [34, -6, -0.9], [-22, 24, 2.8], [28, 26, 3.4], [-40, -30, 0.6], [40, -32, -0.6], [-8, -36, 0.1], [18, -42, -0.1], [-30, 36, 2.6], [40, 18, -1.9], [-44, 12, 1.4]]
     .forEach(([x, z, ry], i) => cottage(x, z, ry, 0.9 + (i % 3) * 0.12, i));
   // well + low stone walls

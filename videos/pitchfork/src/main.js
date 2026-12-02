@@ -7,7 +7,7 @@ import { makeDais, makeForest, makeStudio, poseParticles, makeStar, makeStraw, m
 import { toon, mesh } from './toon.js';
 import * as U from './util.js';
 import { SHOTS, XF, DURATION } from './shots.js';
-import { makeSilkBalloon, makeStink, makeHorse, makeVillage, makeBarrels, VILLAGE } from './props3.js';
+import { makeSilkBalloon, makeStink, makeHorse, makeVillage, makeBarrels, makeCloudCluster, VILLAGE } from './props3.js';
 import { makeGallery, makeFork, makeBucket, makeSpongePole, makeBurns, placeBurn, makeParis, PARIS } from './props2.js';
 
 const q = new URLSearchParams(location.search);
@@ -111,10 +111,11 @@ const paris = makeParis(); scene.add(paris);
 const farmers = [['#8a6a3b', '#efe2c4'], ['#6b8e4e', '#e8d8b0'], ['#b0673a', '#e9dcc0'], ['#5f7fa8', '#efe2c4']].map(([coat, legs], i) => makePerson({ coat, legs: '#5a4630', vest: legs, hat: 'straw', R: 0.33 + i * 0.01 }));
 const charles = makePerson({ coat: '#2a3f7a', vest: '#f4efe0', wig: '#f4f1ec', hat: 'tricorne', legs: '#efe9dc' });
 const forks = farmers.map(() => makeFork());
-const silk = makeSilkBalloon(), horse = makeHorse(), stink = makeStink(22, 3), hiss = makeStink(10, 9);
+const silk = makeSilkBalloon(), horse = makeHorse(), stink = makeStink(30, 3), hiss = makeStink(14, 9, true);
+const pathClouds = [makeCloudCluster(3, 7, 1.2), makeCloudCluster(7, 6, 1.0), makeCloudCluster(11, 5, 0.9), makeCloudCluster(13, 6, 1.1)]; pathClouds.forEach(p => scene.add(p));
 const village = makeVillage(), barrels = makeBarrels();
 const tie = mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 5), toon('#cfb27a'), true, false);
-const field = (() => { const g = new THREE.Group(); const r = U.rng(8); const pts = []; for (let i = 0; i < 1400; i++) { const a = r() * Math.PI * 2, d = 9 + Math.pow(r(), 0.7) * 40; pts.push({ x: Math.cos(a) * d, z: Math.sin(a) * d }); }
+const field = (() => { const g = new THREE.Group(); const r = U.rng(8); const pts = []; for (let i = 0; i < 1400; i++) { const a = r() * Math.PI * 2, d = 9 + Math.pow(r(), 0.7) * 40; const x = Math.cos(a) * d, z = Math.sin(a) * d; if (x > -9 && x < 12 && z > 3 && z < 32) continue; pts.push({ x, z }); }
   const cr = makeCrowd(pts, 12); g.add(cr); g.userData.crowd = cr; const grass = mesh(new THREE.CircleGeometry(62, 40), toon('#7cb85a'), false, true); grass.rotation.x = -Math.PI / 2; grass.position.y = 0.2; g.add(grass); return g; })();
 field.position.copy(PARIS).add(new THREE.Vector3(150, 0, -160)); paris.add; scene.add(field);
 barrels.position.copy(field.position); scene.add(barrels);
@@ -130,13 +131,13 @@ const star = makeStar(); scene.add(star); star.userData.noInk = false;
 const feathers = makeFeathers(9); scene.add(feathers);
 const dust = makeSmoke(10, 19); scene.add(dust);
 
-const ctx = { farmers, charles, forks, silk, horse, stink, hiss, village, barrels, tie, field, air, VILLAGE, prisonA, prisonB, rozier, marquis, gallery, fork, bucket, spongePole, burns, placeBurn, paris, PARIS, FOG, THREE, scene, cam, sun, SUN_DIR, hemi, fire, balloon, sheep, duck, rooster, sweat, hoof, smoke, bigSmoke, crowd, stage, court, braziers, tethers,
+const ctx = { pathClouds, farmers, charles, forks, silk, horse, stink, hiss, village, barrels, tie, field, air, VILLAGE, prisonA, prisonB, rozier, marquis, gallery, fork, bucket, spongePole, burns, placeBurn, paris, PARIS, FOG, THREE, scene, cam, sun, SUN_DIR, hemi, fire, balloon, sheep, duck, rooster, sweat, hoof, smoke, bigSmoke, crowd, stage, court, braziers, tethers,
   joseph, etienne, king, queen, gSheep, gDuck, gRooster, straw, wool, forest, studio, star, feathers, dust, clouds, FOREST, STUDIO,
   U, poseAnimal, blinkAt, posePerson, flap, poseParticles, preset };
 
 function reset() {
   // hide all optional things; each shot shows what it needs
-  for (const o of [...farmers, charles, ...forks, horse, stink, hiss, tie, prisonA, prisonB, rozier, marquis, fork, bucket, spongePole, burns, joseph, etienne, gSheep, gDuck, gRooster, star, feathers, dust, bigSmoke, smoke, ...straw, ...wool]) o.visible = false;
+  for (const o of [...pathClouds, ...farmers, charles, ...forks, horse, stink, hiss, tie, prisonA, prisonB, rozier, marquis, fork, bucket, spongePole, burns, joseph, etienne, gSheep, gDuck, gRooster, star, feathers, dust, bigSmoke, smoke, ...straw, ...wool]) o.visible = false;
   hoof.visible = false; sweat.visible = false; rooster.userData.bandage.visible = false; rooster.userData.bandage.userData.sling.visible = false;
   for (const a of [sheep, duck, rooster]) { a.visible = true; a.rotation.x = 0; flap(a, 0); }
   sheep.position.set(0, 0.08, -0.25); duck.position.set(-0.5, 0.08, 0.32); rooster.position.set(0.5, 0.08, 0.3);
@@ -156,6 +157,7 @@ window.renderFrame = (f, force) => {
   const look = shot.run(ctx, f, f - shot.a) || {};
   court.visible = look.set === 'court' || look.set === 'sky'; forest.visible = look.set === 'forest'; studio.visible = look.set === 'studio'; air.visible = look.set === 'studio'; paris.visible = look.set === 'paris'; field.visible = barrels.visible = look.set === 'paris'; village.visible = look.set === 'village'; court.visible = false;
   clouds.visible = look.set !== 'studio'; clouds.position.copy(look.set === 'paris' ? PARIS : look.set === 'village' ? VILLAGE : new THREE.Vector3());
+  if (window.DEBUG) { const D = window.DEBUG; cam.position.set(...D.pos); cam.lookAt(new THREE.Vector3(...D.look)); cam.fov = D.fov || 45; }
   sky.position.copy(cam.position);
   // impact shake: sign flips every frame, decays over ~7 frames
   if (look.shake) { const k = look.shake; const s = (f % 2 ? 1 : -1) * k; cam.position.addScaledVector(new THREE.Vector3(1, 0.4, 0).applyQuaternion(cam.quaternion), s * 0.04 * (look.shakeScale ?? 1)); }
