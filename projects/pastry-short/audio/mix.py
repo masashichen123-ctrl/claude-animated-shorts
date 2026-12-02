@@ -1,9 +1,9 @@
-# Final mix of "The War of the Bucket": voice (gain only) + original score (ducked under speech, per-section level
+# Final mix of "The Pastry War": voice (gain only) + original score (ducked under speech, per-section level
 # automation relative to the voice) + synthesized SFX stem (lightly ducked under speech). Keying = words.json spans,
 # widened by the voice's own measured activity (analysis only: the voice itself is never processed beyond gain).
 # Master gain to -14 LUFS integrated; own 4x-oversampled look-ahead limiter for <= -1 dBTP;
-# exactly 48.000 s = 2,304,000 samples / 48 kHz / stereo / 24-bit.
-# Writes public/bucket/mix.wav + voice/mix_final.wav (same file), audio/out/stem_*.wav, audio/cues.md.
+# exactly 46.000 s = 2,208,000 samples / 48 kHz / stereo / 24-bit.
+# Writes public/pastry/mix.wav + voice/mix_final.wav (same file), audio/out/stem_*.wav, audio/cues.md.
 # One command:  python3 audio/mix.py      (music cached in audio/out/_cache/; --fresh re-renders everything)
 import os
 import sys
@@ -25,16 +25,17 @@ TARGET_LUFS = -14.0
 CEIL_DBTP = -1.3                 # limiter ceiling (spec: true peak <= -1.0 dBTP)
 DUCK_DB = -3.0                   # gentle music dip while the voice speaks (slow attack / release, no pumping)
 SFX_DUCK_DB = -3.0               # SFX dip while the voice speaks
-MUSIC_UNDER = -18.8              # music vs voice, LU, over the spoken parts of each section (after the duck)
-GAP_BLOOM_DB = 5.5               # extra lift in narration gaps >= GAP_MIN s (with the duck release: ~ -11 LU under the voice)
+MUSIC_UNDER = -18.0              # music vs voice, LU, over the spoken parts of each section (after the duck)
+GAP_BLOOM_DB = 4.5               # extra lift in narration gaps >= GAP_MIN s (with the duck release: ~ -11 LU under the voice)
 GAP_MIN = 0.55
 
 # per-section offsets (dB) on top of MUSIC_UNDER
 SEC_OFFSET = {}
 # rides on the music only (start, end, dB)
-RIDES = [(20.50, 21.15, -2.0),   # the soft muted-trumpet wah alone in the stop
-         (5.97, 7.5, -3.0),      # the glow shimmer under 'People still call it'
-         (38.78, 39.3, -4.0)]    # the shrug chord after 'stuck.'
+RIDES = [(31.58, 32.1, -2.0),    # the soft muted-trumpet wah alone in the gap after 'navy.'
+         (29.60, 29.93, -2.0),   # the little wah-waah before 'Unluckily'
+         (38.76, 39.3, -3.0),    # the resigned shrug chord after 'pay.'
+         (22.76, 23.0, -3.0)]    # the shrug chord after the bill stamp
 # rides on the SFX only (start, end, dB)
 SFX_RIDES = []
 SFX_RIDE_RAMP = 0.06
@@ -158,7 +159,7 @@ def section_curve(m_d, v, mask):
         curve[t >= a] = gains[name]
     sm = ndimage.uniform_filter1d(curve, ns(0.12), mode="nearest")      # 120 ms crossfade between section levels
     hard = np.zeros(N, bool)
-    for tb in (T.fr(T.FLASH),):                                # silent / hit boundaries switch instantly
+    for tb in [T.fr(T.FLASH)] + list(music.CUTS):             # silent / hit boundaries switch instantly
         hard[ns(tb - 0.1): ns(tb + 0.1)] = True
     curve = np.where(hard, curve, sm)
     for a, b, db in RIDES:
@@ -291,8 +292,8 @@ def word_margins(gv, gm, gs):
     return rows
 
 
-KEY_WORDS = ["1325,", "In", "bucket.", "bucket", "Bologna", "Bologna,", "Modena", "Modena.", "Luckily", "Unluckily,", "trophy,", "cathedral,",
-             "castle,", "poet", "opera", "army", "battle,", "lost", "stole", "well.", "today.", "funnier.", "stuck."]
+KEY_WORDS = ["In", "1838,", "France", "Mexico", "pastries.", "Remontel.", "damaged", "it.", "600", ",000", "pesos", "bill.", "Luckily,", "Unluckily,",
+             "fortress", "Veracruz.", "navy.", "Britain", "peace", "agreed", "pay.", "Warships,", "blockade,", "bombardment,", "shop."]
 
 
 # ================================================================ main
@@ -350,7 +351,7 @@ def main():
     # stems carry the master gain AND the limiter's gain curve (+ the end fade), so voice + music + sfx = mix exactly
     endf = fades(np.ones((1, N)), 0.002, 0.03)[0]
     gv, gm, gs = (x_ * dbg(G) * (g3 * endf)[None, :] for x_ in (v, m, s_st))
-    mix_path = os.path.join(ROOT, "public", "bucket", "mix.wav")
+    mix_path = os.path.join(ROOT, "public", "pastry", "mix.wav")
     os.makedirs(os.path.dirname(mix_path), exist_ok=True)
     write_wav(mix_path, y)
     shutil.copyfile(mix_path, os.path.join(ROOT, "voice", "mix_final.wav"))
@@ -378,7 +379,7 @@ def main():
     lg |= tc_ >= spans[-1][1] + 0.2
     gap_under = float(lufs(gv) - np.median(Mm_[lg]))
     sp_ = np.array([r[7] for r in rows if np.isfinite(r[7])])
-    music_cuts = [T.fr(T.FLASH), 20.17 - 0.0, 33.16, 38.32, 41.12, 46.62]
+    music_cuts = sorted(set([T.fr(T.FLASH)] + list(music.CUTS)))
     n_chk, bad = click_check(y, gs, gm, [(e[0], e[1], e[2], e[3] * dbg(G)) for e in events], music_cuts)
     clip = int((np.abs(y) >= 0.9999).sum())
     mrows = word_margins(gv, gm, gs)
@@ -407,12 +408,13 @@ def write_cues(C, b, st_, rows, eb, spans, v):
     vI = st_["voice_I"]
     L = []
     w = L.append
-    w("# The War of the Bucket - soundtrack cue sheet")
+    w("# The Pastry War - soundtrack cue sheet")
     w("")
     w("All sound is original and synthesized in numpy/scipy: instruments in `instruments.py` (guitar pluck, Rhodes, upright bass, "
-      "brushes, shaker, soft kick, vibes, celesta, pizzicato, pad, glock from the shared kit; a mandolin re-pick and a muted trumpet in `music.py`), "
-      "SFX in `sfx_bucket.py` (shield clangs, a small-army cheer, rope creaks, wooden thuds, bell tings, stomps, domino clatter, shutter clicks, "
-      "flag flips, a synthesized soprano 'ahh', applause) with helpers from `sfx_moon.py` / `sfx_pig.py` / `sfx_gen.py` / `sfx_emu.py` / `sfx_bat.py` / `sfx_whale.py`; "
+      "brushes, shaker, soft kick, vibes, celesta, pizzicato, pad, musette accordion from the shared kit; a muted trumpet in `music.py`), "
+      "SFX in `sfx_pastry.py` (ship creaks, soft cartoon cannon booms, pastry boing, shop doorbell, tray crash, alarm bell + siren, scroll unroll, "
+      "coin tower, bill stamp, hull knocks, brick pops, flag raise, tea cup, handshake, sigh, coin bag, montage ticks, bite crunch) with helpers from "
+      "`sfx_bucket.py` / `sfx_moon.py` / `sfx_pig.py` / `sfx_gen.py` / `sfx_emu.py` / `sfx_bat.py` / `sfx_whale.py`; "
       "placed by `music.py` / `sfx.py` from `timeline.py` (frames from SHOTS.md), mixed by `mix.py`.")
     w("Voice = `voice/voice.wav`, gain only (no EQ, no compression, no pitch, no time change). Rebuild everything + verify: "
       "`bash audio/build.sh` (mix only: `python3 audio/mix.py --fresh`).")
@@ -420,7 +422,7 @@ def write_cues(C, b, st_, rows, eb, spans, v):
     w("## Files")
     w("| file | content |")
     w("|---|---|")
-    w(f"| `public/bucket/mix.wav` = `voice/mix_final.wav` | final mix, 48 kHz, stereo, 24-bit, {st_['samples']:,} samples = {st_['samples'] / SR:.3f} s |")
+    w(f"| `public/pastry/mix.wav` = `voice/mix_final.wav` | final mix, 48 kHz, stereo, 24-bit, {st_['samples']:,} samples = {st_['samples'] / SR:.3f} s |")
     w("| `audio/out/stem_voice.wav` / `stem_music.wav` / `stem_sfx.wav` | stems at mix gain, after the master limiter's gain curve: voice + music + sfx = mix.wav |")
     w("| `audio/check.py` | verification: whisper transcription of voice.wav vs the mix (faster-whisper small.en), sample count |")
     w("")
@@ -468,11 +470,11 @@ def write_cues(C, b, st_, rows, eb, spans, v):
     w("Narration gaps (measured on voice.wav), where the louder hits and the music blooms go: " +
       ", ".join(f"{spans[i][1]:.2f}-{spans[i + 1][0]:.2f}" for i in range(len(spans) - 1)) + ".")
     w("")
-    w(f"## Music map (chill northern-Italian 6/8 lilt, {music.BPM:.0f} dotted-quarter bpm, A minor with warm major lifts)")
-    w("Fingerpicked nylon guitar, a playful mandolin figure (a very quiet tarantella wink), warm Rhodes, round upright bass, brushes + a soft "
-      "kick, pizzicato for the tiptoeing / sly bits, vibes and celesta glints, one muted-trumpet 'wah' on the Unluckily turn, and a warm Amaj9 "
-      "resolve with a celesta 'ting' on the final wink. Themes: BUCKET (A C E | D C B A) on the mandolin for the captain's stroll; "
-      "all composed here (no existing melodies).")
+    w(f"## Music map (laid-back 4/4 bolero lilt, {music.BPM:.0f} bpm, D minor with warm major lifts, a light French musette wink)")
+    w("Fingerpicked nylon guitar (a 3+3+2 tresillo figure in the Mexican scenes), a soft musette accordion, warm Rhodes, round upright bass, "
+      "brushes + shaker + a soft kick, pizzicato for the comic bits, vibes and celesta glints, a muted-trumpet 'wah' on the Unluckily turn "
+      "(and again after 'navy.'), stops on the tray crash, the bill stamp and the coin bag, and a warm Dmaj9 resolve with a celesta 'ting' on "
+      "the final wink. Theme PASTRY (D F E | A D C Bb A) on the accordion; all composed here (no existing melodies).")
     w("")
     w("| time s | frame | music |")
     w("|---|---|---|")

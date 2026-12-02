@@ -1,14 +1,14 @@
-// Timeline of "The War of the Bucket" (Modena vs Bologna, northern Italy, 1325): 10 story shots = 21 camera SEGMENTS (a cut inside a story shot is a
-// new segment), locked to the voice (voice/words.json, SHOTS.md). Also the event frames the sound is timed to, the set anchors shared by sets /
-// cast / cameras, the town placements per segment, and the camera grammar (continuous slow push-ins; symmetric smootherstep glides; every
-// reframe is a cut; impacts are 7-frame flip kicks) and the per-segment depth of field.
+// Timeline of "The Pastry War" (France vs Mexico, 1838): 9 story shots = 29 camera SEGMENTS (a cut inside a story shot is a new segment),
+// locked to the voice (voice/words.json, SHOTS.md). Also the event frames the sound is timed to, the set anchors shared by sets / cast /
+// cameras, the prop timelines (the fleet, the rowboat, the bill scroll, the coin tower, the stamp), and the camera grammar (continuous slow
+// push-ins; symmetric smootherstep glides; every reframe is a cut; impacts are 7-frame flip kicks) and the per-segment depth of field.
 //
 // CONTRACTS (other owners import these; change them only together with the readers):
-//   SetName, Light, ShotDef, SHOTS, XFADE, FLASH_AT, layersAt, setOf       -> Bucket.tsx, world.ts, stage.ts, sets
-//   SPOT, EV, TOWNS                                                        -> sets + stage
-//   camAt, keyEnd, kickAt, dofAt, focusAt, FOREGROUND                      -> world.ts, Bucket.tsx, sets
+//   SetName, Light, ShotDef, SHOTS, XFADE, FLASH_AT, layersAt, setOf       -> Pastry.tsx, world.ts, stage.ts, sets
+//   SPOT, EV, shipPose, boatPose, scrollLen, coinsAt, stampK                -> sets + stage
+//   camAt, keyEnd, kickAt, dofAt, focusAt, FOREGROUND                      -> world.ts, Pastry.tsx, sets
 export const FPS = 30;
-export const TOTAL = 1440;
+export const TOTAL = 1380;
 export type V3 = [number, number, number];
 
 export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
@@ -22,42 +22,50 @@ export const lerp3 = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp
 
 // ---------------- shots ----------------
 /** one THREE.Group per set (sets.ts buildSets); only the active segment's set is visible.
- *  valley: the green valley with the muddy battlefield, the two hill-top towns (portable per segment, see TOWNS) and the tents of the end;
- *  square: Bologna's city square with the stone well; tower: Modena's cathedral bell tower and its plaza; castle: the hill-top castle (and the
- *  sky behind the calendar); study: Tassoni's desk; page: the storybook page the poem comes alive on; opera: the little opera house */
-export type SetName = "valley" | "square" | "tower" | "castle" | "study" | "page" | "opera";
-export type Light = "day" | "interior" | "golden";
+ *  harbour: the sea, the Mexican coast with the fortress of San Juan de Ulua on its reef, the flag islet, the quay with the tea table, the fleet;
+ *  street: a Mexico City street with colonial arcades, Remontel's striped-awning pastry shop, the bistro table (hook tray, the toy war, the cake) and the palace balcony;
+ *  court: the king's hall (throne, red carpet) and, at x = 40, the council room with the giant bill */
+export type SetName = "harbour" | "street" | "court";
+export type Light = "day" | "warm" | "interior" | "golden";
 export type ShotDef = { id: number; a: number; b: number; set: SetName; light: Light; shot: number; sun?: { az: number; el: number } };
-const D = { az: 126, el: 46 }, G = { az: 140, el: 26 }, I = { az: 118, el: 40 };
-/** each segment is one camera setup: id, frames [a, b), set, light, the story shot (1..10) it belongs to */
+const D = { az: 126, el: 46 }, W = { az: 150, el: 30 }, G = { az: 140, el: 22 }, I = { az: 118, el: 40 };
+/** each segment is one camera setup: id, frames [a, b), set, light, the story shot (1..9) it belongs to */
 export const SHOTS: ShotDef[] = [
-  { id: 1, a: 0, b: 140, set: "valley", light: "day", shot: 1, sun: D },
-  { id: 2, a: 140, b: 162, set: "square", light: "day", shot: 1, sun: { az: 168, el: 40 } },
-  { id: 3, a: 162, b: 248, set: "square", light: "golden", shot: 1, sun: { az: 172, el: 27 } },
-  { id: 4, a: 248, b: 355, set: "valley", light: "golden", shot: 2, sun: G },
-  { id: 5, a: 355, b: 437, set: "valley", light: "day", shot: 3, sun: D },
-  { id: 6, a: 437, b: 500, set: "valley", light: "day", shot: 3, sun: D },
-  { id: 7, a: 500, b: 587, set: "valley", light: "day", shot: 4, sun: D },
-  { id: 8, a: 587, b: 630, set: "valley", light: "day", shot: 4, sun: D },
-  { id: 9, a: 630, b: 695, set: "square", light: "golden", shot: 5, sun: { az: 172, el: 29 } },
-  { id: 10, a: 695, b: 755, set: "square", light: "golden", shot: 5, sun: { az: 176, el: 29 } },
-  { id: 11, a: 755, b: 830, set: "tower", light: "golden", shot: 6, sun: G },
-  { id: 12, a: 830, b: 872, set: "tower", light: "golden", shot: 6, sun: G },
-  { id: 13, a: 872, b: 960, set: "castle", light: "day", shot: 7, sun: D },
-  { id: 14, a: 960, b: 997, set: "castle", light: "day", shot: 7, sun: D },
-  { id: 15, a: 997, b: 1083, set: "study", light: "interior", shot: 7, sun: I },
-  { id: 16, a: 1083, b: 1170, set: "page", light: "interior", shot: 8, sun: I },
-  { id: 17, a: 1170, b: 1205, set: "opera", light: "interior", shot: 9, sun: I },
-  { id: 18, a: 1205, b: 1235, set: "opera", light: "interior", shot: 9, sun: I },
-  { id: 19, a: 1235, b: 1286, set: "valley", light: "golden", shot: 10, sun: G },
-  { id: 20, a: 1286, b: 1318, set: "valley", light: "golden", shot: 10, sun: G },
-  { id: 21, a: 1318, b: TOTAL, set: "valley", light: "golden", shot: 10, sun: { az: 150, el: 16 } },
+  { id: 1, a: 0, b: 71, set: "harbour", light: "day", shot: 1, sun: D },
+  { id: 2, a: 71, b: 114, set: "harbour", light: "day", shot: 1, sun: D },
+  { id: 3, a: 114, b: 139, set: "street", light: "warm", shot: 1, sun: { az: 160, el: 28 } },
+  { id: 4, a: 139, b: 176, set: "street", light: "warm", shot: 1, sun: { az: 160, el: 28 } },
+  { id: 5, a: 176, b: 270, set: "street", light: "warm", shot: 2, sun: W },
+  { id: 6, a: 270, b: 331, set: "street", light: "warm", shot: 2, sun: W },
+  { id: 7, a: 331, b: 376, set: "street", light: "warm", shot: 2, sun: W },
+  { id: 8, a: 376, b: 400, set: "street", light: "warm", shot: 2, sun: W },
+  { id: 9, a: 400, b: 440, set: "street", light: "warm", shot: 3, sun: { az: 140, el: 26 } },
+  { id: 10, a: 440, b: 487, set: "court", light: "interior", shot: 3, sun: I },
+  { id: 11, a: 487, b: 535, set: "court", light: "interior", shot: 3, sun: I },
+  { id: 12, a: 535, b: 559, set: "court", light: "interior", shot: 4, sun: I },
+  { id: 13, a: 559, b: 596, set: "court", light: "interior", shot: 4, sun: I },
+  { id: 14, a: 596, b: 650, set: "court", light: "interior", shot: 4, sun: I },
+  { id: 15, a: 650, b: 690, set: "court", light: "interior", shot: 4, sun: I },
+  { id: 16, a: 690, b: 733, set: "street", light: "day", shot: 5, sun: D },
+  { id: 17, a: 733, b: 795, set: "harbour", light: "day", shot: 5, sun: D },
+  { id: 18, a: 795, b: 898, set: "harbour", light: "golden", shot: 6, sun: G },
+  { id: 19, a: 898, b: 922, set: "harbour", light: "golden", shot: 6, sun: G },
+  { id: 20, a: 922, b: 960, set: "harbour", light: "golden", shot: 6, sun: G },
+  { id: 21, a: 960, b: 1013, set: "harbour", light: "golden", shot: 7, sun: { az: 150, el: 14 } },
+  { id: 22, a: 1013, b: 1045, set: "harbour", light: "golden", shot: 7, sun: { az: 150, el: 14 } },
+  { id: 23, a: 1045, b: 1095, set: "harbour", light: "golden", shot: 8, sun: { az: 140, el: 20 } },
+  { id: 24, a: 1095, b: 1175, set: "harbour", light: "golden", shot: 8, sun: { az: 140, el: 20 } },
+  { id: 25, a: 1175, b: 1203, set: "street", light: "warm", shot: 9, sun: { az: 150, el: 34 } },
+  { id: 26, a: 1203, b: 1233, set: "street", light: "warm", shot: 9, sun: { az: 150, el: 34 } },
+  { id: 27, a: 1233, b: 1262, set: "street", light: "warm", shot: 9, sun: { az: 150, el: 34 } },
+  { id: 28, a: 1262, b: 1308, set: "street", light: "warm", shot: 9, sun: { az: 150, el: 34 } },
+  { id: 29, a: 1308, b: TOTAL, set: "street", light: "warm", shot: 9, sun: { az: 150, el: 30 } },
 ];
-/** 5-frame anchored dissolves into segments 13 (872) and 19 (1235); a white flash after the hook peaks at 238 (hides the cut at 248) */
-export const XFADE: Record<number, number> = { 13: 5, 19: 5 };
-export const FLASH_AT = 238;
-/** the 10 story shots (contact sheet / stills) */
-export const SHOT_RANGES: [number, number][] = [[0, 248], [248, 355], [355, 500], [500, 630], [630, 755], [755, 872], [872, 1030], [1030, 1170], [1170, 1235], [1235, 1440]];
+/** 5-frame anchored dissolves into segments 12 (535) and 25 (1175); a white flash after the hook peaks at 176 (hides the cut) */
+export const XFADE: Record<number, number> = { 12: 5, 25: 5 };
+export const FLASH_AT = 176;
+/** the 9 story shots (contact sheet / stills) */
+export const SHOT_RANGES: [number, number][] = [[0, 176], [176, 400], [400, 535], [535, 690], [690, 795], [795, 960], [960, 1045], [1045, 1175], [1175, 1380]];
 
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 export const setOf = (id: number, _f: number): SetName => SHOTS[id - 1].set;
@@ -71,45 +79,81 @@ export const layersAt = (f: number): { id: number; alpha: number }[] => {
 
 // ---------------- event frames (SHOTS.md, locked: the sound is timed to them) ----------------
 export const EV = {
-  CLASH0: 0, TUMBLE1: 90, CHEER1: 101, WELL: 140, LIFT: 145, HUG: 162, GLOW: 179, FLASH: 238,
-  CITIES: 252, STEAM: 281, FLAGR: 317, FLAGT: 334,
-  CAPT: 358, SEA: 377, MARCH: 437, WAG: 458,
-  CHARGE: 505, POPUP: 587, TUMBLE2: 605,
-  CUP: 653, STROLL: 677, BUCKET_CU: 703, WELL_SAD: 729,
-  HAUL: 765, HUNG: 785, GLOWT: 802, TOURISTS: 830,
-  CASTLE: 895, FLAGFLIP: 919, CAL: 953, POET: 997, BULB: 1004, WRITE: 1036,
-  PAGE: 1064, GROW: 1083, DUSTP: 1118, STICK: 1144,
-  CURTAIN: 1177, ARIA: 1186, NOTES: 1205, APPLAUSE: 1211,
-  SWEEP: 1242, SEA10: 1286, FADE: 1318, GLINT: 1370, PEEK: 1385, WINK: 1395,
+  FLAGS1: 71, MEX1: 100, TRAY: 114, FIRE: 139, FLASH: 176,
+  SHOP: 195, REM: 231, PAN: 270, ARCH: 296, OFFI: 331, JOSTLE: 346, SPLAT: 376, JAW: 380,
+  COIN: 407, MONEY: 415, KING: 440, ALARM: 449, RUSH: 487, EXCL: 498,
+  UNROLL: 541, DEMAND: 547, COINS: 559, PESOS: 596, SHOPLINE: 629, CHECK: 640, STAMP: 669,
+  NO: 698, SHIPS: 733, WALL: 752, BOAT: 776,
+  FORT: 801, SALUTE: 824, TINY: 898, DROOP: 922, CRICKET: 934,
+  BROAD: 966, BRICKS: 994, FLAGUP: 1013, CHEER: 1024,
+  BRIT: 1051, STEPIN: 1066, SHAKE: 1085, DOVE: 1095, BAG: 1120, SIGH: 1131, TURN: 1135,
+  WARSHIPS: 1181, WALL9: 1203, BOMB9: 1233, PULL9: 1262, CAKE: 1308, POP: 1340, WINK: 1360,
 };
 
 // ---------------- set anchors (each set's local frame = world frame) ----------------
-// valley: the battlefield BF is the flat muddy ground; the two towns are portable (TOWNS) and rebuilt per camera.
-// square: the well WELL at the centre of Bologna's square, houses round it.  tower: the bell tower TOWER, the belfry window at WINDOW.
-// castle: the hill-top castle.  study: the desk DESK.  page: the parchment, the golden bucket PAGEB.  opera: the stage STAGE.
+// harbour: sea at y = 0; the fortress FORT on its reef (front wall along x at z = -50), the flag islet ISLET, the quay QUAY (top y .9) with the tea table;
+//   the camera looks toward -z at the fleet, the fort and the green coast with the snowy peak.
+// street: the shop front is the plane z = -8 (door at x = 0, awning, window with cakes), the cobbled street in front, the arcade to the right (x 8..60),
+//   the palace with the balcony at x = -34; the bistro table TABLE (top y .8) in front of the shop.
+// court: the king's hall x -13..13, z -36..4 (the dais at z -29..-24, the throne); the council room x 28..52, z -24..18 (the long table, the bill).
 export const SPOT = {
-  BF: [0, 0, -22] as V3,
-  WELL: [0, 0, -3] as V3, WELL_TOP: 2.4,
-  TOWER: [3.0, 0, -6] as V3, WINDOW: [3.0, 8.4, -3.2] as V3, TOWER_BASE: [3.0, 0, 6] as V3,
-  CASTLE: [0, 0, -34] as V3,
-  DESK: [0, 0, -3.4] as V3, PAGE: [0, 0.92, -3.0] as V3,
-  PAGEB: [0, 0, -5] as V3,
-  STAGE: [0, 0.8, -3.5] as V3,
+  FORT: [0, 0, -62] as V3, WALL_Z: -50, WALL_Y: 5.4, ISLET: [17, 0, -24] as V3, QUAY: [0, 0, -3] as V3, QUAY_Y: 0.9, TEA: [0, 0.9, -3.2] as V3, TOWER: [11, 0, -57] as V3, TOWER_H: 12,
+  SHOP: [0, 0, -8] as V3, DOOR: [0, 0, -7.6] as V3, TABLE: [1.5, 0, -4.2] as V3, TABLE_Y: 0.8, BALCONY: [-34, 0, -8] as V3,
+  THRONE: [0, 0.7, -29] as V3, COUNCIL: [40, 0, -8] as V3, PAPER_X: 40, PAPER_Z0: -7.5,
 };
-export type TownPos = { x: number; z: number; yaw: number; s?: number };
-/** where the two towns stand in each valley segment: bol = Bologna (red brick, towers), mod = Modena (cream stone, bell tower, blue-green roofs);
- *  gate faces local +z (yaw turns it). Cameras are composed against these. */
-export const TOWNS: Record<number, { bol?: TownPos; mod?: TownPos }> = {
-  1: { bol: { x: -62, z: -70, yaw: 0.5 }, mod: { x: 58, z: -105, yaw: -0.4 } },
-  4: { bol: { x: 1.3, z: -19.4, yaw: 0.3 }, mod: { x: -11.2, z: -132, yaw: 0.18 } },
-  5: { bol: { x: -14, z: -34, yaw: 0.0 }, mod: { x: 70, z: -118, yaw: -0.3 } },
-  6: { bol: { x: -14, z: -34, yaw: 0.0 }, mod: { x: 70, z: -118, yaw: -0.3 } },
-  7: { bol: { x: -52, z: 24, yaw: 2.6 }, mod: { x: 60, z: -96, yaw: 0.2 } },
-  8: { bol: { x: -52, z: 24, yaw: 2.6 }, mod: { x: 60, z: -96, yaw: 0.2 } },
-  19: { bol: { x: -40, z: -16, yaw: 0.4 }, mod: { x: 50, z: -110, yaw: -0.4 } },
-  20: { bol: { x: -40, z: -16, yaw: 0.4 }, mod: { x: 50, z: -110, yaw: -0.4 } },
-  21: { bol: { x: -60, z: -40, yaw: 0.4 }, mod: { x: 56, z: -120, yaw: -0.4 } },
+
+// ---------------- prop / actor timelines ----------------
+export const step = (f: number, f0: number, dur = 8) => glide((f - f0) / dur);
+/** wind in the flags */
+export const windAmp = (f: number) => 1.1 + 0.4 * Math.sin(f * 0.05);
+/** warship poses: group centre (x, z), yaw (local +x = bow -> world (cos ry, -sin ry)), uniform scale */
+export type ShipPose = { x: number; z: number; ry: number; vis: boolean; s: number };
+const HIDE: ShipPose = { x: 0, z: -400, ry: 0, vis: false, s: 1 };
+/** the line of battle in the blockade (segment 17): echelon across the harbour mouth */
+const WALL_BASE: [number, number][] = [[-18, -24], [-9, -29], [0, -34], [9, -39], [18, -44], [27, -49]];
+/** the broadside ships of the bombardment (segment 21): column in front of the fort */
+const BOMB_BASE: [number, number, number][] = [[-12, -18, 0.18], [3, -25, 0.12], [-24, -30, 0.22], [14, -33, 0.1]];
+export const shipPose = (k: number, f: number): ShipPose => {
+  if (f < 114) { // the hook: one frigate rolls across the sea toward the coast
+    if (k !== 0) return HIDE;
+    return { x: -17 + 0.175 * f, z: -30, ry: 0.04, vis: true, s: 1 };
+  }
+  if (f >= 733 && f < 795) { // sailing in from the left to form the wall
+    const s = f - 733, u = glide(s / 46);
+    const [bx, bz] = WALL_BASE[k];
+    return { x: bx - 60 * (1 - u) + 0.0, z: bz, ry: -0.12 + 0.12 * u, vis: true, s: 1 };
+  }
+  if (f >= 960 && f < 1045) { // the broadside
+    if (k >= BOMB_BASE.length) return HIDE;
+    const [bx, bz, ry] = BOMB_BASE[k];
+    return { x: bx + 0.04 * (f - 960), z: bz, ry, vis: true, s: 1 };
+  }
+  if (f >= 1045 && f < 1175) { // the fleet waits in the haze, then turns away
+    if (k >= 4) return HIDE;
+    const base: [number, number][] = [[-22, -40], [-6, -48], [10, -42], [26, -52]];
+    const u = glide((f - EV.TURN - k * 5) / 40);
+    return { x: base[k][0] - 34 * u * (k % 2 ? 0.7 : 1), z: base[k][1] - 10 * u, ry: 0.15 + 2.9 * u * (k % 2 ? 0.85 : 1), vis: true, s: 1 };
+  }
+  return HIDE;
 };
+/** the sad little Mexican rowboat: behind the wall (segment 17), alone and drifting (segments 19-20) */
+export const boatPose = (f: number): { x: number; z: number; ry: number; vis: boolean } => {
+  if (f >= 733 && f < 795) return { x: 8 + 0.4 * Math.sin(f * 0.12), z: -12, ry: -0.5 + 0.06 * Math.sin(f * 0.2), vis: true };
+  if (f >= 898 && f < 960) return { x: 5.5 + 0.012 * (f - 898), z: -23 + 0.02 * (f - 898), ry: -2.55 + 0.05 * Math.sin(f * 0.16), vis: true };
+  return { x: 0, z: 0, ry: 0, vis: false };
+};
+/** the unrolled length (m) of the bill: unrolls from UNROLL to ~575, a last 2 m at the end */
+export const SCROLL_MAX = 24;
+export const scrollLen = (f: number) => SCROLL_MAX * easeOut((f - EV.UNROLL) / 36);
+/** number of coins in each of the coin stacks at frame f (stack 0..4) */
+export const COIN_MAX = [22, 30, 36, 28, 18];
+export const coinsAt = (k: number, f: number) => Math.floor(COIN_MAX[k] * clamp01((f - EV.COINS - k * 3.5) / 30));
+/** the bill stamp: 0 raised .. 1 down on the paper (STAMP), then it lifts */
+export const stampK = (f: number) => (f < EV.STAMP - 12 ? 0 : f < EV.STAMP ? glide((f - (EV.STAMP - 12)) / 12) : 1 - glide((f - EV.STAMP - 6) / 12));
+/** the cannon of the hook fires at FIRE (the recoil) */
+export const recoil = (f: number) => (f < EV.FIRE ? 0 : Math.exp(-(f - EV.FIRE) / 3.5) * Math.min(1, (f - EV.FIRE + 1) / 1.5));
+/** the tray's pastries bounce when the cannon fires */
+export const bounce = (f: number, i: number) => { const s = (f - EV.FIRE - (i % 5) * 0.6) / FPS; return s < 0 ? 0 : Math.max(0, 0.34 * Math.exp(-s * 5) * Math.abs(Math.sin(s * 13 + i))); };
 
 // ---------------- camera ----------------
 export type Cam = { pos: V3; look: V3; fov: number; roll: number };
@@ -138,64 +182,70 @@ const CAMS: Record<number, CamDef> = {};
 const cam = (id: number, d: CamDef) => { CAMS[id] = d; };
 
 // ---- per-segment cameras (positions are set-local) ----
-// ---- helpers for followed shots ----
-/** the Modenese captain's stroll away from the well toward the lens (shot 5): position at frame f */
-export const capWalk = (f: number): { x: number; z: number } => { const wk = clamp01((f - EV.STROLL) / 90); return { x: lerp(0.5, 1.9, wk) + 0.04 * Math.sin(f * 0.2), z: lerp(-1.6, 4.4, wk) }; };
-/** Bologna's captain on the ramp (shots 3): local ramp distance r at frame f */
-export const bolCapR = (f: number) => (f < EV.MARCH - 24 ? 24 : 24 + 0.1 * (f - EV.MARCH + 24));
-
-// 1 hook: the clash seen across the valley
-cam(1, { A: C([0.6, 3.0, -8.2], [-0.1, 2.3, -22], 52, 0.01), rate: 0.0012 });
-// 2 the well in Bologna's square: soldiers tiptoe in
-cam(2, { A: C([-1.0, 1.5, 4.4], [1.0, 1.25, -2.2], 46, 0.01), rate: 0.002 });
-// 3 MONEY SHOT: the bucket hugged to the thief's chest fills the frame
-cam(3, { A: C([1.25, 1.35, 1.0], [1.03, 1.2, -1.25], 40, -0.01), rate: 0.0022, punch: [[162, 0.012, 14]] });
-// 4 two rival cities across the valley, a slow pan from Bologna to Modena
-cam(4, { A: C([20, 20, 40], [2, 10, -24], 60, 0.012), B: C([16, 24, 30], [-9, 16, -128], 38, -0.01), g0: 48, gd: 52, rate: 0.0004 });
-// 5 the pompous captain on the ramp; the camera pulls back and up over the sea of red soldiers
-cam(5, { A: C([-6.5, 11.5, 2.5], [-13.2, 11.0, -12], 50, 0.012), B: C([-1.5, 17.5, 33], [-13, 5.2, -6], 60, -0.01), g0: 14, gd: 52, rate: 0.0004 });
-// 6 they march out of the gate, stomping; the captain wags a finger (a follow shot)
-cam(6, { A: C([-4, 9.5, 31], [-13.5, 5.5, -4], 56, 0.01), rate: 0.0006, fn: (f) => {
-  const r = bolCapR(f), z = -34 + r, y = Math.max(0, 10 * (1 - ((u) => u * u * (3 - 2 * u))(clamp01((r - 17) / 29)))) + 0.07;
-  const k = glide((f - 440) / 16), A = C([-4, 9.5, 31], [-13.5, 5.5, -4], 56, 0.01), B = C([-8.4, y + 3.4, z + 12.5], [-13.0, y + 1.0, z], 46, -0.012);
-  return mix(A, B, k);
+// 1 hook: a French frigate rolls across the blue sea toward the green coast, the islet flag and the fort beyond
+cam(1, { A: C([6, 2.0, 7], [-6, 7.0, -30], 48, 0.012), B: C([3, 2.4, 7], [-1, 7.2, -30], 46, -0.01), g0: 0, gd: 71, rate: 0.0005 });
+// 2 the flags: the frigate's flags and the Mexican flag on the islet wave, close and big
+cam(2, { A: C([12, 2.6, -2], [10, 7.6, -27], 46, -0.01), rate: 0.0016, fn: (f) => {
+  const s = shipPose(0, f), x = s.x + 9.5;
+  return C([x + 3.8, 2.6, -3.0], [x + 2.5, 7.4, -27], 46, -0.01);
 } });
-// 7 the red army charges toward us (from the Modena side), banners high
-cam(7, { A: C([0.8, 2.7, -35.5], [-0.2, 2.5, -20.5], 54, 0.012), rate: 0.0008 });
-// 8 the little blue-green army pops up; the red front rows tumble
-cam(8, { A: C([-1.0, 1.55, -41.5], [0.2, 1.7, -30.5], 58, -0.014), rate: 0.0012 });
-// 9 the trophy cup pops over Bologna's square; the Modenese captain strolls off with the bucket
-cam(9, { A: C([2.3, 1.5, 3.8], [0.3, 1.5, -1.8], 50, 0.01), rate: 0.0012 });
-// 10 MONEY SHOT: CU on the big oak bucket swinging from the captain's hand; the well behind (a follow shot)
-cam(10, { A: C([2, 0.8, 4], [1, 0.6, 2], 38, 0.0), rate: 0.0018, fn: (f) => {
-  const w = capWalk(f), look: V3 = [w.x + 0.55, 0.62, w.z + 0.1];
-  return C([look[0] + 0.6, 0.95, look[2] + 2.5], [look[0], 0.7, look[2]], 40, 0.012);
-} });
-// 11 workers haul the bucket up the bell tower by a rope; it is hung on the hook in the belfry window
-cam(11, { A: C([9.0, 3.0, 19.5], [3.6, 6.2, -3.5], 58, 0.012), B: C([6.8, 4.6, 12.5], [3.2, 9.4, -3.5], 50, -0.01), g0: 22, gd: 40, rate: 0.0006 });
-// 12 tourists file in and gaze up at the glowing bucket
-cam(12, { A: C([-4.6, 1.5, 12.0], [1.9, 5.4, -1.8], 52, -0.01), rate: 0.0012 });
-// 13 the hill-top castle, the flag flips from red to blue-green
-cam(13, { A: C([2, 6.5, 22], [0, 20.5, -34], 52, 0.01), rate: 0.0007 });
-// 14 the calendar leaf flips again and again; the seasons whirl
-cam(14, { A: C([0.0, 11.5, 2.5], [0, 40, -22], 52, 0.014), rate: 0.0016 });
-// 15 Tassoni at his desk: the idea; then down to the page
-cam(15, { A: C([0.75, 1.65, -2.2], [0.0, 1.5, -4.85], 40, 0.01), B: C([0.35, 1.8, -1.0], [0, 1.05, -3.0], 42, -0.012), g0: 40, gd: 26, rate: 0.0014 });
-// 16 the storybook page: the golden bucket between the two armies
-cam(16, { A: C([0.3, 1.5, 2.3], [0, 1.15, -5.0], 50, -0.01), rate: 0.0012 });
-// 17 the little opera: the curtain rises
-cam(17, { A: C([0.5, 2.3, 4.6], [0, 2.7, -3.5], 52, 0.01), rate: 0.0012 });
-// 18 the balcony applauds
-cam(18, { A: C([1.0, 3.2, 7.0], [8.0, 3.6, 1.5], 52, -0.01), rate: 0.0012 });
-// 19 the vast quiet valley with the armies' tents: a slow sweep
-cam(19, { A: C([-8, 2.0, 0], [-1, 3.6, -45], 58, 0.012), B: C([8, 2.2, -2], [1, 3.6, -48], 58, -0.012), g0: 0, gd: 52, rate: 0.0003 });
-// 20 a sea of tiny soldiers silhouetted against the setting sun
-cam(20, { A: C([0, 1.2, -5], [0, 2.7, -40], 42, 0.01), rate: 0.0012 });
-// 21 one oak bucket in the foreground; the captain peeks over the rim and winks
-cam(21, { A: C([0.6, 1.5, 7.4], [0, 1.5, -0.2], 42, 0.01), rate: 0.0012 });
+// 3 MONEY SHOT: a huge tray of cream pastries and croissants gleams in warm light
+cam(3, { A: C([0.15, 1.5, -2.35], [1.5, 0.96, -4.2], 38, 0.012), rate: 0.0022 });
+// 4 the cannon fires, the pastries bounce
+cam(4, { A: C([0.0, 1.45, -2.4], [1.55, 0.98, -4.2], 40, -0.012), rate: 0.0016, punch: [[139, 0.01, 12]] });
+// 5 Remontel steps out of his shop with his tray, proud
+cam(5, { A: C([0.9, 1.5, 4.6], [0.3, 1.55, -6.5], 50, 0.012), rate: 0.0012 });
+// 6 the camera pans along the colonial arcade
+cam(6, { A: C([0.9, 1.5, 4.6], [0.3, 1.55, -6.5], 50, 0.012), B: C([16, 1.9, 3.8], [22, 2.4, -8], 54, -0.01), g0: 0, gd: 56, rate: 0.0004 });
+// 7 the officers burst in laughing
+cam(7, { A: C([10.5, 1.5, 3.2], [5.2, 1.7, -5.2], 50, -0.01), rate: 0.0014 });
+// 8 the tray flies, the cake splats on a shako, Remontel's jaw drops
+cam(8, { A: C([2.6, 1.55, 1.6], [1.2, 1.75, -4.8], 42, 0.012), rate: 0.002 });
+// 9 Remontel shakes the coin bag at the lens
+cam(9, { A: C([0.4, 1.7, -2.4], [0.0, 1.7, -6.6], 34, 0.01), rate: 0.002 });
+// 10 the king reads the letter and gasps
+cam(10, { A: C([0.4, 2.2, -17], [0, 2.4, -27.5], 38, 0.01), rate: 0.0016 });
+// 11 the ministers rush around the hall with scrolls, a giant exclamation pops
+cam(11, { A: C([-5.6, 3.8, -7], [0.5, 2.4, -22], 56, 0.012), rate: 0.0006 });
+// 12 MONEY SHOT: the giant bill unrolls and tumbles across the floor toward us
+cam(12, { A: C([41.6, 0.9, 9.5], [40.2, 0.8, -1.5], 54, 0.012), rate: 0.0016 });
+// 13 MONEY: the coins stack into a towering pile
+cam(13, { A: C([37.0, 1.5, 3.6], [35.6, 2.7, -5.2], 52, -0.01), rate: 0.0012 });
+// 14 the tiny pastry shop on the bill, ticked off
+cam(14, { A: C([40.6, 2.6, 13], [40.0, 0.1, 7.6], 44, 0.01), rate: 0.0016 });
+// 15 the stamp slams down on the bill
+cam(15, { A: C([41.6, 2.1, 11.6], [40.0, 0.7, 7.6], 40, -0.012), rate: 0.0016, punch: [[669, 0.01, 12]] });
+// 16 the Mexican palace balcony: the official shakes his head, X
+cam(16, { A: C([-33.4, 3.0, 4.2], [-34, 5.9, -8], 46, 0.012), rate: 0.0014 });
+// 17 the blockade: the line of French warships; a small Mexican boat bobs sadly behind it
+cam(17, { A: C([5.5, 2.1, -1.5], [3, 6.2, -34], 52, 0.012), rate: 0.0008 });
+// 18 the sturdy fortress on its reef, the commander salutes with the flag
+cam(18, { A: C([-2.5, 3.4, -25], [-3.5, 6.6, -50], 46, 0.01), B: C([-3.5, 4.4, -29], [-4.6, 7.0, -50.5], 38, -0.012), g0: 36, gd: 50, rate: 0.0006 });
+// 19 a single tiny rowboat drifts alone on the harbour
+cam(19, { A: C([4.2, 1.0, -13], [5.8, 1.0, -23.5], 42, 0.012), rate: 0.0022 });
+// 20 the commander's plume droops, a cricket chirps
+cam(20, { A: C([-5.0, 6.7, -44], [-5.0, 7.3, -50.3], 34, -0.01), rate: 0.0022 });
+// 21 MONEY SHOT: the fleet fires a broadside at the fortress, smoke puffs and booms
+cam(21, { A: C([4, 2.6, 11], [-1, 6.6, -28], 56, 0.012), B: C([2, 3.2, 8], [-2, 6.8, -28], 50, -0.012), g0: 0, gd: 53, rate: 0.0006 });
+// 22 the French flag goes up the harbour tower, the sailors cheer
+cam(22, { A: C([5, 2.4, -34], [10.5, 9.4, -56.5], 50, 0.01), rate: 0.0016 });
+// 23 the British diplomat strolls in with his tea
+cam(23, { A: C([1.8, 1.9, 8.2], [0.2, 1.8, -2.8], 46, 0.012), rate: 0.0012 });
+// 24 the coin bag is pushed across; the fleet turns away
+cam(24, { A: C([-1.8, 1.8, 7.0], [0.2, 2.1, -2.8], 44, -0.012), B: C([2.0, 2.6, 8.6], [-0.5, 3.2, -4.0], 52, 0.01), g0: 20, gd: 50, rate: 0.0008 });
+// 25 the toy frigate sails over the blue cloth (macro: it is the table in Remontel's street)
+cam(25, { A: C([0.45, 1.0, -3.0], [1.35, 1.02, -4.15], 34, 0.012), rate: 0.0016 });
+// 26 the toy fleet in a wall
+cam(26, { A: C([2.6, 1.02, -3.05], [1.5, 1.03, -4.2], 34, -0.01), rate: 0.0016 });
+// 27 the toy bombardment: cotton puffs
+cam(27, { A: C([0.8, 1.35, -3.0], [1.45, 1.0, -4.3], 36, 0.01), rate: 0.0016 });
+// 28 pull back: all of it sits on a tiny round table next to Remontel's single cream cake
+cam(28, { A: C([0.8, 1.35, -3.0], [1.45, 1.0, -4.3], 36, 0.01), B: C([-0.1, 1.7, 0.4], [1.5, 1.08, -4.5], 44, -0.01), g0: 0, gd: 44, rate: 0.0004 });
+// 29 the lone cake with its candle; Remontel pops up behind it, bites and winks; a creeping push-in
+cam(29, { A: C([0.35, 1.5, -0.6], [1.5, 1.22, -4.6], 38, 0.01), rate: 0.0016 });
 
 // impact kicks: the image offset flips sign every frame (~3 px at 720p per unit), decays to 0 in 7 f, roll +-0.23 deg per unit
-export const KICKS: [number, number][] = [[EV.LIFT / FPS, 0.5], [EV.POPUP / FPS, 0.9], [EV.TUMBLE2 / FPS, 1.0], [EV.STICK / FPS, 1.0], [EV.HUNG / FPS, 0.5], [EV.WINK / FPS, 0.3]];
+export const KICKS: [number, number][] = [[EV.FIRE / FPS, 1.0], [EV.SPLAT / FPS, 0.7], [EV.STAMP / FPS, 1.0], [EV.BROAD / FPS, 1.0], [(EV.BROAD + 12) / FPS, 0.6], [EV.BRICKS / FPS, 0.8], [EV.POP / FPS, 0.3], [EV.WINK / FPS, 0.3]];
 export const kickAt = (t: number) => {
   let a = 0;
   for (const [t0, g] of KICKS) {
@@ -225,6 +275,7 @@ export const keyEnd = (id: number, f: number) => Math.max(f, SHOTS[id - 1].a + (
 
 
 
+
 // ---------------- foreground layer ----------------
 /** Near framing props (none in this story); kept for world.ts */
 export type Fg = { a: number; b: number; kit: string; pos: V3; s?: number; yaw?: number; space?: "world" | "cam"; tilt?: number };
@@ -234,27 +285,35 @@ export const FOREGROUND: Fg[] = [];
 /** cInf = blur-disc radius in px at 1080x1920 for things at infinity; 0 = all sharp. CU 12-16, MS 10-12, wides 0-6. */
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
-  { f: 0, cInf: 3, focus: () => [0, 2.2, -22] },
-  { f: 140, cInf: 6, focus: () => [1.0, 1.1, -1.6] },
-  { f: 162, cInf: 14, focus: () => [1.03, 1.0, -1.2] },
-  { f: 248, cInf: 1, focus: () => [0, 14, -50] },
-  { f: 355, cInf: 5, focus: () => [-13.2, 9.8, -11.5] },
-  { f: 437, cInf: 3, focus: (f) => { const r = bolCapR(f), z = -34 + r; return [-13, 6, z]; } },
-  { f: 500, cInf: 4, focus: () => [0, 2.3, -24] },
-  { f: 587, cInf: 7, focus: () => [0.2, 1.4, -31] },
-  { f: 630, cInf: 7, focus: () => [0.8, 1.3, -1.0] },
-  { f: 695, cInf: 14, focus: (f) => { const w = capWalk(f), k = glide((f - 722) / 18); return lerp3([w.x + 0.55, 0.5, w.z + 0.1], [SPOT.WELL[0], 1.0, SPOT.WELL[2]], k); } },
-  { f: 755, cInf: 3, focus: () => [3.2, 6, -3] },
-  { f: 830, cInf: 6, focus: () => [-0.6, 1.3, 6.2] },
-  { f: 872, cInf: 1, focus: () => [0, 22, -34] },
-  { f: 960, cInf: 4, focus: () => [0, 20.2, -14] },
-  { f: 997, cInf: 9, focus: () => [0, 1.6, -4.85] },
-  { f: 1083, cInf: 7, focus: () => [0, 1.2, -5] },
-  { f: 1170, cInf: 6, focus: () => [0, 3.0, -2.8] },
-  { f: 1205, cInf: 7, focus: () => [8.0, 3.6, 0.6] },
-  { f: 1235, cInf: 1, focus: () => [0, 5, -60] },
-  { f: 1286, cInf: 2, focus: () => [0, 2.5, -30] },
-  { f: 1318, cInf: 8, focus: () => [0, 1.0, -0.2] },
+  { f: 0, cInf: 2, focus: () => [-6, 6, -30] },
+  { f: 71, cInf: 9, focus: (f) => { const s = shipPose(0, f); return [s.x + 9.5, 6.5, -27]; } },
+  { f: 114, cInf: 13, focus: () => [1.5, 0.95, -4.2] },
+  { f: 139, cInf: 11, focus: () => [1.55, 1.0, -4.2] },
+  { f: 176, cInf: 5, focus: () => [0.3, 1.6, -5.8] },
+  { f: 270, cInf: 3, focus: () => [8, 2.0, -8] },
+  { f: 331, cInf: 8, focus: () => [4.4, 1.7, -4.6] },
+  { f: 376, cInf: 10, focus: () => [1.3, 1.7, -4.7] },
+  { f: 400, cInf: 12, focus: () => [0.0, 1.7, -6.6] },
+  { f: 440, cInf: 10, focus: () => [0, 2.3, -27] },
+  { f: 487, cInf: 4, focus: () => [0.5, 2.2, -19] },
+  { f: 535, cInf: 8, focus: () => [40, 0.4, 2] },
+  { f: 559, cInf: 6, focus: () => [35.6, 2.5, -5.4] },
+  { f: 596, cInf: 11, focus: () => [40, 0.2, 7.5] },
+  { f: 650, cInf: 12, focus: () => [40, 0.5, 7.5] },
+  { f: 690, cInf: 8, focus: () => [-34, 5.7, -7] },
+  { f: 733, cInf: 4, focus: () => [3, 6, -30] },
+  { f: 795, cInf: 4, focus: () => [-4, 6.5, -50] },
+  { f: 898, cInf: 12, focus: () => [5.8, 0.6, -23.5] },
+  { f: 922, cInf: 13, focus: () => [-5, 7.0, -50.3] },
+  { f: 960, cInf: 3, focus: () => [-2, 6, -26] },
+  { f: 1013, cInf: 6, focus: () => [10.5, 9.0, -56.5] },
+  { f: 1045, cInf: 9, focus: () => [0.2, 1.8, -3] },
+  { f: 1095, cInf: 8, focus: () => [0.0, 2.0, -3.2] },
+  { f: 1175, cInf: 13, focus: (f) => lerp3([1.2, 1.0, -4.15], [1.5, 1.04, -4.2], clamp01((f - 1175) / 28)) },
+  { f: 1203, cInf: 13, focus: () => [1.5, 1.03, -4.2] },
+  { f: 1233, cInf: 12, focus: () => [1.45, 1.0, -4.3] },
+  { f: 1262, cInf: 8, focus: () => [1.5, 1.0, -4.3] },
+  { f: 1308, cInf: 12, focus: () => [1.5, 1.25, -4.6] },
 ];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;

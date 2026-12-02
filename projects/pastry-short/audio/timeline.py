@@ -1,12 +1,12 @@
-# Picture timeline of "The War of the Bucket", mirrored (read-only) from SHOTS.md: 30 fps, TOTAL = 1440 f = 48.000 s.
+# Picture timeline of "The Pastry War", mirrored (read-only) from SHOTS.md: 30 fps, TOTAL = 1380 f = 46.000 s.
 # Every frame number below is a locked picture event from the shot list; times are frame / 30.
 # Events SHOTS.md does not pin to a frame are chosen here (mostly inside measured narration gaps) and listed in cues.md.
 import json
 import os
 
 FPS = 30
-TOTAL = 1440
-DUR = TOTAL / FPS            # 48.0 s exactly
+TOTAL = 1380
+DUR = TOTAL / FPS            # 46.0 s exactly
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
@@ -17,16 +17,16 @@ def fr(f):
 
 # id: (first frame, end frame, set, light)
 SHOTS = {
-    1: (0, 248, "battlefield + city well (hook)", "bright to golden"), 2: (248, 355, "two hill-top cities", "golden"),
-    3: (355, 500, "Bologna's gate, marching army", "bright"), 4: (500, 630, "the battlefield", "bright then stormy"),
-    5: (630, 755, "the well in Bologna's square", "warm"), 6: (755, 872, "Modena's cathedral tower", "golden"),
-    7: (872, 1030, "hilltop castle, poet's desk", "warm"), 8: (1030, 1170, "the poet's page", "warm then bright"),
-    9: (1170, 1235, "little opera house", "warm"), 10: (1235, TOTAL, "battlefield at dusk, the bucket", "golden to warm"),
+    1: (0, 176, "French frigate at sea, then the pastry tray (hook)", "bright"), 2: (176, 400, "pastry shop, Mexico City street", "warm"),
+    3: (400, 535, "shop interior, then the king's court", "warm to formal"), 4: (535, 690, "council room with the giant bill", "formal"),
+    5: (690, 795, "Mexican balcony, then the blockaded harbour", "bright"), 6: (795, 960, "the fortress on the reef, then the lone rowboat", "golden"),
+    7: (960, 1045, "the fortress under bombardment", "dusk"), 8: (1045, 1175, "the British diplomat's tea table", "warm"),
+    9: (1175, TOTAL, "montage, then Remontel's shop and the cake", "warm and bright"),
 }
-XF = [872, 1235]                     # 5-frame anchored dissolves
+XF = [535, 1175]                     # 5-frame anchored dissolves
 
 # locked picture events (frames)
-FLASH = 238
+FLASH = 176
 
 
 def shot_t(i):
@@ -39,7 +39,7 @@ def shot_at(t):
     for i, (a, b, *_r) in SHOTS.items():
         if a <= f < b:
             return i
-    return 10
+    return 9
 
 
 def words():
