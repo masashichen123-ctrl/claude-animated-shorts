@@ -1,0 +1,104 @@
+[
+ {
+  "line": 0,
+  "text": "In 1838, France went to war with Mexico.",
+  "s": 0.12,
+  "e": 3.938
+ },
+ {
+  "line": 0,
+  "text": "Over some pastries.",
+  "s": 4.158,
+  "e": 5.307
+ },
+ {
+  "line": 1,
+  "text": "It started with a French pastry cook named Remontel.",
+  "s": 5.857,
+  "e": 8.325
+ },
+ {
+  "line": 1,
+  "text": "He ran a shop near Mexico City, and said Mexican army officers had damaged it.",
+  "s": 8.545,
+  "e": 13.131
+ },
+ {
+  "line": 2,
+  "text": "He wanted money.",
+  "s": 13.451,
+  "e": 14.353
+ },
+ {
+  "line": 2,
+  "text": "And France decided that was a national emergency.",
+  "s": 14.573,
+  "e": 17.405
+ },
+ {
+  "line": 3,
+  "text": "France demanded six hundred thousand pesos, and a pastry shop was part of the bill.",
+  "s": 17.905,
+  "e": 22.626
+ },
+ {
+  "line": 4,
+  "text": "Mexico said no.",
+  "s": 22.946,
+  "e": 24.077
+ },
+ {
+  "line": 4,
+  "text": "So French warships blockaded its ports.",
+  "s": 24.297,
+  "e": 26.357
+ },
+ {
+  "line": 5,
+  "text": "Luckily, Mexico had a fortress guarding Veracruz.",
+  "s": 26.857,
+  "e": 29.677
+ },
+ {
+  "line": 5,
+  "text": "Unluckily, it had almost no navy.",
+  "s": 29.897,
+  "e": 31.76
+ },
+ {
+  "line": 6,
+  "text": "The French bombarded the fortress and took the port.",
+  "s": 32.08,
+  "e": 34.429
+ },
+ {
+  "line": 7,
+  "text": "Finally, Britain stepped in to make peace, and Mexico agreed to pay.",
+  "s": 34.929,
+  "e": 38.605
+ },
+ {
+  "line": 8,
+  "text": "Warships.",
+  "s": 39.105,
+  "e": 39.773
+ },
+ {
+  "line": 8,
+  "text": "A blockade.",
+  "s": 39.993,
+  "e": 40.772
+ },
+ {
+  "line": 8,
+  "text": "A bombardment.",
+  "s": 40.992,
+  "e": 41.888
+ },
+ {
+  "line": 8,
+  "text": "All because somebody damaged a pastry shop.",
+  "s": 42.108,
+  "e": 44.339
+ }
+]
