@@ -412,7 +412,8 @@ const SHOT_FN = {
     const hw = tr.root.position.clone().add(tr.cardPoint(hx, hy - 30));
     put(watch, ship, hw.add(V(0, 0.1, 0.06))); watch.scale.setScalar(1.3);
     watch.quaternion.copy(camera.quaternion).premultiply(ship.quaternion.clone().invert());
-    watch.userData.dial.set(4, 0, { sweep: [0, 59.9], minuteColor: '#c0392b' });
+    // home time at local noon: Jamaica ≈ 77° W ≈ 5 h 08 m; Barbados ≈ 59.6° W ≈ 3 h 58 m
+    if (t < tBar - 0.3) watch.userData.dial.set(5, 8); else watch.userData.dial.set(3, 58);
     // island ahead for Barbados
     island.visible = t > tBar - 1.5;
     lblShip.set('SHIP: local noon'); put(lblShip.mesh, ship, tableW.clone().add(V(-0.22, top + 0.64, 0.3))); lblShip.mesh.scale.setScalar(0.5);

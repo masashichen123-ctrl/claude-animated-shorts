@@ -1,0 +1,9 @@
+node_modules/
+renders/preview/
+renders/stills/
+renders/inspect/
+renders/*/part_*.mp4
+renders/*/video_only.mp4
+renders/*/log_*.txt
+renders/*/parts.txt
+audio/mix_raw.wav
