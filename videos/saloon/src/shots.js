@@ -53,7 +53,7 @@ export const SHOTS = [
     c.wagon.visible = true; c.wagon.position.copy(S).add(v(-18 + t * 9, 0, 4.0));
     c.extras.forEach((p, i) => { if (i > 5) return; const dir = i % 2 ? 1 : -1; const z = i % 2 ? -6.8 : -5.9; const x = (-8 + i * 3.6) + dir * t * 2.5;
       stick(c, p, f, S.clone().add(v(x, 0.18, z)), dir > 0 ? Math.PI / 2 : -Math.PI / 2, { walk: 1, ph: i, b0: 10 + i * 9 }); });
-    const pos = S.clone().add(v(12 - t * 3, 7.5 - t * 2.5, 20 - t * 4)), look = S.clone().add(v(0, 3.4, -8));
+    const pos = S.clone().add(v(9 - t * 3, 5.8 - t * 1.8, 12.6 - t * 2.4)), look = S.clone().add(v(0, 3.2, -8));
     const d = camAt(c, pos, look, 46, 0.02);
     return { set: 'street', focus: d, aperture: 0.2, shadowAt: S.clone().add(v(0, 0, -2)), mblur: whip(c, f, K.chicago, K.problem - 32) };
   } },
