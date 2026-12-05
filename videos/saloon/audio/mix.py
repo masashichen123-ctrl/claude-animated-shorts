@@ -101,13 +101,6 @@ def slide(t0, d=0.45, g=0.25): n = ns(d); x = bp(colored(n, r, 1.0), 300, 1800) 
 def gulp(t0, g=0.25): n = ns(0.3); tt = np.arange(n) / SR; x = np.sin(2*np.pi*np.cumsum(260*(1-0.4*tt/0.3))/SR) * np.exp(-tt/0.08); place(sfx, x * g, t0)
 def crunch(t0, g=0.3): n = ns(0.18); x = bp(colored(n, r, 0.3), 1200, 6000) * (0.5 + 0.5 * (r.random(n) > 0.6)) * env_exp(n, 0.06); place(sfx, x * g, t0)
 # saloon room tone + murmur (busier as the story goes), street ambience, chamber murmur
-place(sfx, crowd_bed(T(122), 1.0) * 0.12, 0)
-n = ns(T(178 - 122)); street = bp(colored(n, r, 1.0), 200, 3000) * 0.18; place(sfx, np.stack([street, np.roll(street, 900)]), T(122))
-for k in range(int((178 - 122) / 30 * 2.2)): place(sfx, pan(thump(150, 0.06, 0.25), r.uniform(-0.6, 0.6)), T(122) + k * 0.45)  # hooves
-cb = crowd_bed(T(981 - 178), 1.0) * curve(ns(T(981 - 178)), [(0, 0.08), (T(700 - 178), 0.25), (T(950 - 178), 0.7), (T(981 - 178), 0.6)])[None, :]
-place(sfx, cb * 0.5, T(178)); hooray(T(950), 10)
-place(sfx, crowd_bed(T(1183 - 981), 1.0) * 0.12, T(981))
-place(sfx, crowd_bed(T(1417 - 1335), 1.0) * 0.18, T(1335))
 # hook salt + bite
 for k in range(14): shk(T(4 + k * 3.6), 0.2)
 crunch(T(70)); gulp(T(w('salty')))
@@ -136,7 +129,6 @@ for k in range(10): clink(T(w('worked')) + 0.2 + k * 0.06, 0.12, 2800 + k * 90)
 # gavel
 place(sfx, thump(180, 0.12, 0.9), T(w('banette')) - 0.07); place(sfx, pan(snap(0.5), 0), T(w('banette')) - 0.07)
 # twist: low drone, bow pop, giant shaker, coins
-n = ns(T(1335 - 1183)); drone = lp(colored(n, r, 2.0), 160) * 0.3; place(sfx, drone, T(1183))
 place(sfx, pan(popfx(700, 0.12, 0.35), 0), T(w('gift'))); place(sfx, ding(2349, 0.12), T(w('gift')) + 0.05)
 for k in range(6): shk(T(w('salt', 1270)) + k * 0.12, 0.35)
 kaching(T(w('sale')), 0.6)
