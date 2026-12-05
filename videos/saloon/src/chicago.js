@@ -58,9 +58,10 @@ export function makeFood(kind) { const g = new THREE.Group(); g.add(plate(kind =
     const crust = mesh(new THREE.SphereGeometry(0.172, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.4), toon('#a0522d')); crust.scale.set(1.25, 0.75, 0.95); crust.position.y = 0.13; g.add(crust);
     const bone = mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.14, 8), toon('#f4ead4')); bone.rotation.z = Math.PI / 2.4; bone.position.set(0.25, 0.17, 0); g.add(bone);
     for (let i = 0; i < 4; i++) { const s = mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.015, 16), toon('#ec9a8c')); s.position.set(-0.08 + i * 0.05, 0.04 + i * 0.004, 0.16); s.rotation.z = 0.3; g.add(s); } }
-  if (kind === 'cheese') { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0.3, 0); sh.lineTo(0, 0.18); sh.closePath();
-    const w = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.14, bevelEnabled: false }), toon('#f2c24a')); w.rotation.x = -Math.PI / 2; w.position.set(-0.12, 0.03, 0.06); g.add(w);
-    for (let i = 0; i < 6; i++) { const hole = mesh(new THREE.CircleGeometry(0.012 + rr() * 0.01, 8), toon('#c99620')); hole.position.set(-0.08 + rr() * 0.12, 0.05 + rr() * 0.08, 0.071); g.add(hole); }
+  if (kind === 'cheese') { const wheel = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.13, 28, 1, false, 0.9, Math.PI * 2 - 1.2), toon('#f2c24a')); wheel.position.set(-0.03, 0.095, 0); g.add(wheel);
+    const rind = mesh(new THREE.CylinderGeometry(0.203, 0.203, 0.133, 28, 1, true, 0.9, Math.PI * 2 - 1.2), toon('#d99a2a')); rind.position.copy(wheel.position); g.add(rind);
+    const slice = mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.12, 12, 1, false, 0, 0.9), toon('#f6d064')); slice.position.set(0.12, 0.09, 0.1); slice.rotation.y = 0.4; g.add(slice);
+    for (let i = 0; i < 5; i++) { const hole = mesh(new THREE.SphereGeometry(0.015 + rr() * 0.01, 8, 6), toon('#c99620')); const a = 0.9 + rr() * 4.5; hole.position.set(-0.03 + Math.cos(a) * 0.2, 0.06 + rr() * 0.07, -Math.sin(a) * 0.2); g.add(hole); }
     for (let i = 0; i < 5; i++) { const cu = mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), toon('#f6d064')); cu.position.set(0.1 + (rr() - 0.5) * 0.1, 0.055, (rr() - 0.5) * 0.2); cu.rotation.y = rr(); g.add(cu); } }
   if (kind === 'crackers') for (let i = 0; i < 14; i++) { const k = mesh(new THREE.BoxGeometry(0.09, 0.012, 0.09), toon(i % 2 ? '#e9c98c' : '#dfbc7c')); k.position.set((rr() - 0.5) * 0.25, 0.04 + Math.floor(i / 4) * 0.014, (rr() - 0.5) * 0.25); k.rotation.y = rr(); g.add(k); }
   if (kind === 'pretzels') { for (let i = 0; i < 7; i++) { const p = makePretzel(); p.position.set((rr() - 0.5) * 0.24, 0.05 + (i > 4 ? 0.03 : 0), (rr() - 0.5) * 0.24); p.rotation.set(-Math.PI / 2 + (rr() - 0.5) * 0.3, 0, rr() * 6); g.add(p); } }
@@ -204,7 +205,7 @@ export function makeStreet() {
   const door = mesh(new THREE.PlaneGeometry(1.6, 2.6), toon('#ffd88a', { emissive: '#a06a20', ei: 0.8 }), false, false); door.position.set(0, 1.3, 0.17); sal.add(door);
   for (const sx of [-1, 1]) { const d = mesh(new THREE.BoxGeometry(0.75, 1.1, 0.05), toon('#6e4224')); d.position.set(sx * 0.4, 1.3, 0.25); sal.add(d); }
   // lamps, poles, wires, barrels, crates
-  for (let i = -6; i <= 6; i++) { const lp = new THREE.Group(); lp.position.set(i * 9 + 3, 0, -5.2); g.add(lp); const p = mesh(new THREE.CylinderGeometry(0.07, 0.1, 3.8, 8), toon('#1d2a24')); p.position.y = 1.9; lp.add(p);
+  for (let i = -6; i <= 6; i++) { if (Math.abs(i * 9 + 3) < 8) continue; const lp = new THREE.Group(); lp.position.set(i * 9 + 3, 0, -5.2); g.add(lp); const p = mesh(new THREE.CylinderGeometry(0.07, 0.1, 3.8, 8), toon('#1d2a24')); p.position.y = 1.9; lp.add(p);
     const head = mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.5, 6), toon('#1d2a24')); head.position.y = 4.0; lp.add(head); const gl = mesh(new THREE.SphereGeometry(0.17, 8, 6), toon('#fff1c8', { emissive: '#ffd27a', ei: 1.0 }), false, false); gl.position.y = 3.85; lp.add(gl); }
   for (let i = -4; i <= 4; i++) { const p = mesh(new THREE.CylinderGeometry(0.12, 0.15, 9, 7), toon('#5a3a24')); p.position.set(i * 15, 4.5, 11.2); g.add(p); const cb = mesh(new THREE.BoxGeometry(2.4, 0.12, 0.12), toon('#5a3a24')); cb.position.set(i * 15, 8.4, 11.2); g.add(cb); }
   for (const dz of [-0.9, 0.9]) { const wire = mesh(new THREE.CylinderGeometry(0.012, 0.012, 130, 4), toon('#16121a'), false, false); wire.rotation.z = Math.PI / 2; wire.position.set(0, 8.5, 11.2 + dz * 0); wire.position.x = 0; wire.position.z += dz * 0.8; g.add(wire); }

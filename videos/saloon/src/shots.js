@@ -44,7 +44,7 @@ export const SHOTS = [
     if (f < 96) hold(c, c.pretzel, c.joe, 0, v(0, 0.02, 0)); c.pretzel.rotation.set(Math.PI / 2, 0, 0.3);
     const m = c.mugs[0]; m.visible = true; m.position.set(-1.5, 1.12, -3.95);
     stick(c, c.keeper, f, v(1.0, 0, KEEP_Z), 0.3, { b0: 40, arms: [0.8, 0.5], mouth: 'smile' });
-    const d = camAt(c, v(-0.3, 1.85, -0.4 - U.ramp(f, 58, K.chicago) * 0.5), v(-0.9, 1.6, -3.6), 44, 0.02);
+    const d = camAt(c, v(-0.2, 2.05, 0.3 - U.ramp(f, 58, K.chicago) * 0.5), v(-0.9, 1.75, -3.6), 46, 0.02);
     return { set: 'saloon', focus: d, aperture: 0.8, shadowAt: J, mblur: whip(c, f, 58, K.chicago, false, true) };
   } },
   // C: "Chicago, 1900." the street
@@ -53,7 +53,7 @@ export const SHOTS = [
     c.wagon.visible = true; c.wagon.position.copy(S).add(v(-18 + t * 9, 0, 4.0));
     c.extras.forEach((p, i) => { if (i > 5) return; const dir = i % 2 ? 1 : -1; const z = i % 2 ? -6.8 : -5.9; const x = (-8 + i * 3.6) + dir * t * 2.5;
       stick(c, p, f, S.clone().add(v(x, 0.18, z)), dir > 0 ? Math.PI / 2 : -Math.PI / 2, { walk: 1, ph: i, b0: 10 + i * 9 }); });
-    const pos = S.clone().add(v(13 - t * 3, 6.5 - t * 2.5, 22 - t * 4)), look = S.clone().add(v(0, 3.4, -8));
+    const pos = S.clone().add(v(12 - t * 3, 7.5 - t * 2.5, 20 - t * 4)), look = S.clone().add(v(0, 3.4, -8));
     const d = camAt(c, pos, look, 46, 0.02);
     return { set: 'street', focus: d, aperture: 0.2, shadowAt: S.clone().add(v(0, 0, -2)), mblur: whip(c, f, K.chicago, K.problem - 32) };
   } },
@@ -77,13 +77,13 @@ export const SHOTS = [
   } },
   // F: "...and one beer a man is not a living." one customer nurses one beer for ever
   { a: K.one - 3, b: K.free - 33, run(c, f) { c.preset('saloon'); const C0 = v(0.2, 0, BAR_Z);
-    stick(c, c.extras[3], f, C0, Math.PI, { b0: 30, arms: [1.25, 0.2], mouth: 'smile', tilt: 0.1 });
+    stick(c, c.extras[3], f, C0, Math.PI / 2 + 0.5, { b0: 30, arms: [1.25, 0.2], mouth: 'smile', tilt: 0.1 });
     const m = c.mugs[3]; hold(c, m, c.extras[3], 0, v(0, -0.06, 0)); m.userData.set(0.92 - U.ramp(f, K.one, K.free) * 0.08);
     const lv = f >= K.living - 3;
     stick(c, c.keeper, f, v(1.7, 0, KEEP_Z), -0.6, { b0: 50, arms: [lv ? 0.2 : 0.5, lv ? 1.2 : 0.4], mouth: 'worried', brow: 1, tilt: lv ? 0.25 : 0, eyeScale: lv ? 0.9 : 1.1, look: [-0.5, 0] });
     const reg = c.saloon.userData.register; reg.userData.drawer.position.z = 0.04 + E(f, K.living - 3, K.living + 4) * 0.3;
     c.saloon.userData.clockHand.rotation.z = -2 - U.ramp(f, K.one, K.free) * 3;
-    const d = camAt(c, v(2.9, 2.3, 0.6), v(0.6, 1.7, -4.1), 48, -0.02);
+    const d = camAt(c, v(3.2, 2.35, 0.9), v(1.0, 1.75, -4.2), 50, -0.02);
     return { set: 'saloon', focus: d, aperture: 0.7, shadowAt: v(1, 0, -4) };
   } },
   // G: "So he puts out a free lunch." keeper carries the platter to the table, the sign pops
@@ -167,10 +167,10 @@ export const SHOTS = [
     stick(c, c.glutton, f, glPos, faceTo(gp, v(6.6, 0, -1.6)) + lift * 2.6, { arms: [lift ? 1.0 : 1.2 + Math.max(0, Math.sin(f * 0.5)) * 0.8, 1.2 + Math.max(0, Math.sin(f * 0.5 + 1)) * 0.8], mouth: lift > 0.3 ? 'oh' : 'grin', eyeScale: lift > 0.3 ? 1.35 : 1 });
     if (lift > 0) { c.glutton.userData.legs[0].rotation.x = Math.sin(f * 0.8) * 0.5; c.glutton.userData.legs[1].rotation.x = -Math.sin(f * 0.8) * 0.5; }
     hold(c, c.pretzel, c.glutton, 0, v(0, 0.02, 0)); c.pretzel.rotation.set(Math.PI / 2, 0, f * 0.1);
-    const bt = U.smooth(U.ramp(f, K.men - 6, grab)); const bp = lerpV(v(3.4, 0, 1.6), v(4.75, 0, -1.25), bt).add(v(-carry * 1.6, 0, carry * 1.8));
+    const bt = U.smooth(U.ramp(f, K.men - 6, grab)); const bp = lerpV(v(3.8, 0, -4.4), v(5.0, 0, -2.35), bt).add(v(-carry * 1.6, 0, carry * 1.8));
     stick(c, c.bouncer, f, bp, faceTo(bp, glPos) , { walk: bt > 0 && bt < 1 ? 1 : (carry > 0 && carry < 1 ? 1 : 0), arms: [lift > 0 ? 2.2 : 0.3, 0.3], mouth: 'worried', brow: -1 });
     const pile = c.saloon.userData.foods; pile.forEach((fd, k) => fd.scale.setScalar(1.5));
-    const d = camAt(c, v(1.4, 3.3, 5.4), v(4.6, 2.15, -0.6), 52, 0.02);
+    const d = camAt(c, v(2.0, 3.2, 3.6), v(5.0, 2.0, -1.6), 52, 0.02);
     return { set: 'saloon', focus: d, aperture: 0.5, shadowAt: v(5, 0, -1) };
   } },
   // P: "It worked so well that..." packed saloon, register rings, coins fly
@@ -227,7 +227,7 @@ export const SHOTS = [
     const sh = c.heroShaker; sh.visible = true; sh.scale.setScalar(6.5 * U.pop(f, K.salt - 2, 8) + 0.001); sh.position.copy(P).add(v(0, 0.02, 0)); sh.rotation.z = Math.sin(f * 0.5) * 0.05 * U.ramp(f, K.salt, K.sale);
     c.coins.forEach((cn, i) => { const k = U.ramp(f, K.sale - 2 + i * 2, K.sale + 14 + i * 2); if (k <= 0 || k >= 1) return; cn.visible = true; cn.scale.setScalar(2.5); const a = i * 2.4; cn.position.copy(P).add(v(Math.cos(a) * 0.9, 2.4 - k * 2.2, Math.sin(a) * 0.9)); cn.rotation.set(f * 0.4 + i, f * 0.2, 0); });
     starAt(c, f, K.sale, P.clone().add(v(0, 1.9, 0.4)), 0.6);
-    const d = camAt(c, P.clone().add(v(-3.6, 1.2, 1.3)), P.clone().add(v(0, 0.85, 0)), 48, 0.04);
+    const d = camAt(c, P.clone().add(v(-4.6, 1.6, 1.6)), P.clone().add(v(0, 1.05, 0)), 50, 0.04);
     return { set: 'saloon', focus: d, aperture: 0.6, shadowAt: P, spot: { i: 45, pos: P.clone().add(v(-0.5, 4.5, 0.4)), target: P } };
   } },
   // W: "He wasn't feeding you. He was seasoning you." the keeper salts Joe like a dish
