@@ -10,10 +10,10 @@ export const POS = {};
 const at = (p, d, a) => [p[0] + d * Math.cos(a * D), p[1] + d * Math.sin(a * D)];
 POS.B = [0, -6]; POS.C = at(POS.B, 3.5, 70); POS.T = at(POS.C, 2.8, 120); POS.F = at(POS.T, 2.4, 90); POS.E = at(POS.F, 2.4, 30);
 POS.P = at(POS.E, 1.75, 100); POS.Bal = at(POS.P, 1.7, 100);
-const Z = { front: 0, back: -0.6, mid: -0.3 };
+const Z = { front: 0, back: -0.68, mid: -0.34 };  // 0.08 gaps between layers so no faces share a depth
 
 function mat(c, o = {}) { return new THREE.MeshLambertMaterial({ color: c, flatShading: true, side: THREE.DoubleSide, ...o }); }
-const M = { brass: mat(0xc99238), barrel: mat(0xa8702a), steel: mat(0xc4ccd8), dsteel: mat(0x9aa3b4), plate: mat(0x2c3a66), case: mat(0x9aa3b2), gold: mat(0xd6a23c), gold2: mat(0xf0c860), ruby: mat(0xd8203f), blue: mat(0x3d6cff), spring: mat(0xdfe5ee), hair: mat(0x6f9bff) };
+const M = { back: mat(0x9c5f24), front: mat(0xf2c25a), brass: mat(0xc99238), barrel: mat(0xa8702a), steel: mat(0xc4ccd8), dsteel: mat(0x9aa3b4), plate: mat(0x2c3a66), case: mat(0x9aa3b2), gold: mat(0xd6a23c), gold2: mat(0xf0c860), ruby: mat(0xd8203f), blue: mat(0x3d6cff), spring: mat(0xdfe5ee), hair: mat(0x6f9bff) };
 
 // ---------- geometry helpers ----------
 function gearShape(N, rp, m, o = {}) {
@@ -56,45 +56,45 @@ export function build(scene) {
   const ledge = box(60, 1.2, 6, mat(0x3a2a1e)); ledge.position.set(0, -12.6, -4.2); scene.add(ledge);
 
   // case + plate
-  const caseRing = ring(9.3, 10.3, 1.9, M.case, 40); caseRing.position.z = -0.35; root.add(caseRing);
+  const caseRing = ring(9.34, 10.3, 1.9, M.case, 40); caseRing.position.z = -0.35; root.add(caseRing);
   const bezel = ring(9.5, 10.0, 0.3, M.gold, 40); bezel.position.z = 0.7; root.add(bezel);
   const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.0, 12).rotateZ(Math.PI / 2), M.gold); crown.position.set(10.9, -0.4, -0.35); root.add(crown);
   for (let k = 0; k < 10; k++) { const r = box(1.02, 0.12, 0.12, M.gold2); const a = k / 10 * Math.PI * 2; r.position.set(10.9, -0.4 + 0.75 * Math.cos(a), -0.35 + 0.75 * Math.sin(a)); r.rotation.x = a; root.add(r); }
   const stem = cyl(0.12, 1.2, M.steel, 8); stem.geometry.rotateY(Math.PI / 2); stem.position.set(9.9, -0.4, -0.35); root.add(stem);
-  const plate = cyl(9.3, 0.3, M.plate, 40); plate.position.z = -0.95; root.add(plate);
+  const plate = cyl(9.26, 0.3, M.plate, 40); plate.position.z = -1.05; root.add(plate);
   // decorative perlage dots on the plate (blocky rings)
   const dots = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 8).rotateX(Math.PI / 2), mat(0x34447a), 400); let nd = 0; const dm = new THREE.Matrix4();
-  for (let y = -8.6; y <= 8.6; y += 0.75) for (let x = -8.6; x <= 8.6; x += 0.75) { if (x * x + y * y > 8.7 * 8.7 || nd >= 400) continue; if (((Math.round(x / 0.75) + Math.round(y / 0.75)) & 1)) continue; dm.makeTranslation(x, y, -0.79); dots.setMatrixAt(nd++, dm); }
+  for (let y = -8.6; y <= 8.6; y += 0.75) for (let x = -8.6; x <= 8.6; x += 0.75) { if (x * x + y * y > 8.7 * 8.7 || nd >= 400) continue; if (((Math.round(x / 0.75) + Math.round(y / 0.75)) & 1)) continue; dm.makeTranslation(x, y, -0.885); dots.setMatrixAt(nd++, dm); }
   dots.count = nd; dots.userData.shareWith = plate; root.add(dots);
   // jewels + screws on the plate
-  const jewel = (p, z = -0.78) => { const j = cyl(0.2, 0.06, M.ruby, 8); j.position.set(p[0], p[1], z); root.add(j); };
+  const jewel = (p, z = -0.87) => { const j = cyl(0.2, 0.06, M.ruby, 8); j.position.set(p[0], p[1], z); root.add(j); };
   [POS.B, POS.C, POS.T, POS.F, POS.E, POS.P, POS.Bal].forEach(p => jewel(p));
-  [[-6.5, -3], [-6.8, 3.5], [5.8, -5.5], [6.8, 1.0], [-3.5, 7.4], [4.2, -8.0]].forEach(p => { const s = cyl(0.42, 0.18, M.blue, 10); s.position.set(p[0], p[1], -0.72); root.add(s); const sl = box(0.7, 0.12, 0.06, M.dsteel); sl.position.set(p[0], p[1], -0.62); sl.rotation.z = p[0]; root.add(sl); });
+  [[-6.5, -3], [-6.8, 3.5], [5.8, -5.5], [6.8, 1.0], [-3.5, 7.4], [4.2, -8.0]].forEach(p => { const s = cyl(0.42, 0.18, M.blue, 10); s.position.set(p[0], p[1], -0.82); root.add(s); const sl = box(0.7, 0.12, 0.06, M.dsteel); sl.position.set(p[0], p[1], -0.72); sl.rotation.z = p[0]; root.add(sl); });
 
   // ---- barrel + mainspring (front cover cut away)
   const barrel = new THREE.Group(); barrel.position.set(...POS.B, 0); root.add(barrel); R.barrel = barrel;
   barrel.add(extrude(gearShape(60, 3.0, 0.1, { bore: 2.62 }), 0.2, M.barrel));
-  const wallR = ring(2.62, 2.82, 0.5, M.barrel, 40); wallR.position.z = -0.2; barrel.add(wallR);
-  const floor = cyl(2.8, 0.08, mat(0x8a5a1e), 40); floor.position.z = -0.42; barrel.add(floor);
+  const wallR = ring(2.66, 2.84, 0.46, M.barrel, 40); wallR.position.z = -0.24; barrel.add(wallR);
+  const floor = cyl(2.8, 0.06, mat(0x8a5a1e), 40); floor.position.z = -0.47; barrel.add(floor);
   const arbor = new THREE.Group(); arbor.position.set(...POS.B, 0); root.add(arbor); R.arbor = arbor;
   arbor.add(cyl(0.5, 0.7, M.steel, 10)); const sq = box(0.5, 0.5, 0.3, M.dsteel); sq.position.z = 0.4; arbor.add(sq);
   const NS = 360; R.spring = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.09, 0.36), M.spring, NS); R.spring.position.set(...POS.B, -0.15); root.add(R.spring); R.NS = NS;
   // ---- gear train
-  const wheel = (N, rp, z, o, m = M.brass, th = 0.3) => { const g = extrude(gearShape(N, rp, 0.1, o), th, m); g.position.z = z; return g; };
-  const pinion = (N, z) => wheel(N, N * 0.05, z, {}, M.steel, 0.28);
+  const wheel = (N, rp, z, o, m = M.brass, th = 0.26) => { const g = extrude(gearShape(N, rp, 0.1, o), th, m); g.position.z = z; return g; };
+  const pinion = (N, z) => wheel(N, N * 0.05, z, {}, M.steel, 0.24);
   const axle = (z0, z1) => { const a = cyl(0.09, z1 - z0, M.steel, 8); a.position.z = (z0 + z1) / 2; return a; };
   const mk = (p) => { const g = new THREE.Group(); g.position.set(p[0], p[1], 0); root.add(g); return g; };
-  R.C = mk(POS.C); R.C.add(wheel(48, 2.4, Z.back, { dots: 5, at: 1.35, dr: 0.42 })); R.C.add(pinion(10, Z.front)); R.C.add(axle(-0.8, 0.3));
-  R.T = mk(POS.T); R.T.add(wheel(40, 2.0, Z.front, { dots: 5, at: 1.1, dr: 0.36 })); R.T.add(pinion(8, Z.back)); R.T.add(axle(-0.8, 0.2));
-  R.F = mk(POS.F); R.F.add(wheel(40, 2.0, Z.mid, { dots: 4, at: 1.1, dr: 0.38 }, M.gold)); R.F.add(pinion(8, Z.front)); R.F.add(axle(-0.8, 0.2));
+  R.C = mk(POS.C); R.C.add(wheel(48, 2.4, Z.back, { dots: 5, at: 1.35, dr: 0.42 }, M.back)); R.C.add(pinion(10, Z.front)); R.C.add(axle(-0.9, 0.3));
+  R.T = mk(POS.T); R.T.add(wheel(40, 2.0, Z.front, { dots: 5, at: 1.1, dr: 0.36 }, M.front)); R.T.add(pinion(8, Z.back)); R.T.add(axle(-0.9, 0.2));
+  R.F = mk(POS.F); R.F.add(wheel(40, 2.0, Z.mid, { dots: 4, at: 1.1, dr: 0.38 }, M.brass)); R.F.add(pinion(8, Z.front)); R.F.add(axle(-0.9, 0.2));
   // escape wheel: 15 club teeth, leaning with the direction of travel (clockwise)
   const es = new THREE.Shape(); const ep = PITCH, rr = 0.78, rt = 1.1;
   for (let j = 0; j < 15; j++) { const a = j * ep; const pts = [[rr, a - 0.5 * ep], [rr, a - 0.22 * ep], [rt, a - 0.06 * ep], [rt, a + 0.06 * ep], [rr + 0.08, a + 0.34 * ep]];
     pts.forEach(([r, aa], k) => { const v = [r * Math.cos(aa), r * Math.sin(aa)]; (j === 0 && k === 0) ? es.moveTo(...v) : es.lineTo(...v); }); }
   es.closePath(); addHoles(es, rr, { dots: 4, at: 0.45, dr: 0.15 });
-  R.E = mk(POS.E); R.E.add(extrude(es, 0.2, M.steel)); R.E.add(pinion(8, Z.mid)); R.E.add(axle(-0.8, 0.2));
+  R.E = mk(POS.E); R.E.add(extrude(es, 0.2, M.steel)); R.E.add(pinion(8, Z.mid)); R.E.add(axle(-0.9, 0.2));
   // ---- pallet fork: pivots at P; stones reach the escape wheel, slot catches the balance's impulse pin
-  const fork = mk(POS.P); R.fork = fork; fork.add(axle(-0.8, 0.35));
+  const fork = mk(POS.P); R.fork = fork; fork.add(axle(-0.9, 0.35));
   const angPB = Math.atan2(POS.Bal[1] - POS.P[1], POS.Bal[0] - POS.P[0]);
   R.rr = 0.72; R.angPB = angPB;
   const phiGeo = (b) => { const a = angPB + Math.PI + b; const pin = [POS.Bal[0] + R.rr * Math.cos(a), POS.Bal[1] + R.rr * Math.sin(a)]; return Math.atan2(pin[1] - POS.P[1], pin[0] - POS.P[0]) - angPB; };
@@ -125,12 +125,12 @@ export function build(scene) {
   const rim = ring(1.62, 1.9, 0.2, M.gold, 40); rim.position.z = 0.7; bal.add(rim);
   const arm2 = box(3.3, 0.2, 0.14, M.gold); arm2.position.z = 0.7; bal.add(arm2);
   for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; const s = box(0.24, 0.16, 0.16, k % 6 === 0 ? M.blue : M.gold2); s.position.set(1.98 * Math.cos(a), 1.98 * Math.sin(a), 0.7); s.rotation.z = a; bal.add(s); }
-  bal.add(axle(-0.8, 1.35)); const hub = cyl(0.28, 0.24, M.gold2, 10); hub.position.z = 0.7; bal.add(hub);
+  bal.add(axle(-0.9, 1.35)); const hub = cyl(0.28, 0.24, M.gold2, 10); hub.position.z = 0.7; bal.add(hub);
   const roller = cyl(0.82, 0.08, M.steel, 18); roller.position.z = 0.28; bal.add(roller);
   const pin = box(0.2, 0.2, 0.36, M.ruby); const pa = angPB + Math.PI - 0; // pin points at the fork when beta = 0 (in the balance's local frame)
   pin.position.set(R.rr * Math.cos(pa), R.rr * Math.sin(pa), 0.16); bal.add(pin);
   const collet = cyl(0.2, 0.14, M.steel, 10); collet.position.z = 1.02; bal.add(collet);
-  const NH = 300; R.hair = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.075, 0.12), M.hair, NH); R.hair.position.set(POS.Bal[0], POS.Bal[1], 1.02); root.add(R.hair); R.NH = NH;
+  const NH = 300; R.hair = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.06, 0.12), M.hair, NH); R.hair.position.set(POS.Bal[0], POS.Bal[1], 1.02); root.add(R.hair); R.NH = NH;
   // balance cock (cut away: only the arm that carries the hairspring stud)
   const studA = 15 * D, studR = 0.64; R.studA = studA; R.studR = studR; const stud = [POS.Bal[0] + studR * Math.cos(studA), POS.Bal[1] + studR * Math.sin(studA)];
   const pil = [5.6, 7.4]; const pillar = cyl(0.42, 2.4, M.dsteel, 10); pillar.position.set(pil[0], pil[1], 0.25); root.add(pillar);
@@ -160,7 +160,7 @@ export function pose(R, s) {
   R.fork.rotation.z = R.phiGeo(st.bc);
   R.bal.rotation.z = st.beta;
   // hairspring: inner end turns with the balance, outer end held by the stud
-  const ht = 5, h0 = 0.22, h1 = R.studR; const breath = 1 + 0.018 * Math.sin(st.beta);
+  const ht = 4, h0 = 0.22, h1 = R.studR; const breath = 1 + 0.018 * Math.sin(st.beta);
   for (let i = 0; i < R.NH; i++) { const q = (i + 0.5) / R.NH; const th = R.studA - (1 - q) * ht * 2 * Math.PI + st.beta * (1 - q); const rad = (h0 + (h1 - h0) * q) * (q < 0.98 ? breath : 1);
     const seg = 2 * Math.PI * rad * ht / R.NH * 1.15; tv.set(rad * Math.cos(th), rad * Math.sin(th), 0); tq.setFromAxisAngle(zA, th + Math.PI / 2); ts.set(seg, 1, 1); tmpM.compose(tv, tq, ts); R.hair.setMatrixAt(i, tmpM); }
   R.hair.instanceMatrix.needsUpdate = true;
