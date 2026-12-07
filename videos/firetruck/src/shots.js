@@ -39,14 +39,14 @@ const FH = C(0, 0, -9);
 
 export const SHOTS = [
   // 1 HOOK: a modern red fire engine barrels straight at a low camera, lights blazing
-  { a: 0, b: K.bright, run(c, f) { c.preset('modern'); const t = U.ramp(f, 0, K.bright); const T0 = c.trucks[0]; T0.visible = true; const x = -17 + U.easeOut(t, 1.6) * 9; T0.position.copy(Md(x, 0, -1.8)); T0.rotation.y = Math.PI / 2; c.flashTruck(T0, f);
+  { a: 0, b: K.bright, run(c, f) { c.preset('modern'); const t = U.ramp(f, 0, K.bright); const T0 = c.trucks[0]; T0.visible = true; const x = -17 + U.easeOut(t, 1.6) * 9; T0.position.copy(Md(x, 0, -1.8)); T0.rotation.y = Math.PI / 2; c.flashTruck(T0, f); c.rollTruck(T0, x);
     c.trucks[1].visible = true; c.trucks[1].position.copy(Md(-60, 0, 3)); c.trucks[1].rotation.y = -Math.PI / 2; c.flashTruck(c.trucks[1], f + 2, 0);
     const d = camAt(c, Md(-1 - t * 2, 0.6 + t * 0.2, 2.4), Md(x + 4, 2.2, -1.8), 50, 0.04);
     return { set: 'modern', focus: d * 0.8, aperture: 0.25, shadowAt: Md(x, 0, -2), shake: 0.6 }; } },
   // 2 "bright red?": slide along the glossy red flank, sparkles and a question ring
-  { a: K.bright, b: K.meet, run(c, f) { c.preset('modern'); const a = K.bright, t = U.ramp(f, a, K.meet); const T0 = c.trucks[0]; T0.visible = true; T0.position.copy(Md(-12 + t * 1.5, 0, -1.8)); T0.rotation.y = Math.PI / 2; c.flashTruck(T0, f);
+  { a: K.bright, b: K.meet, run(c, f) { c.preset('modern'); const a = K.bright, t = U.ramp(f, a, K.meet); const T0 = c.trucks[0]; T0.visible = true; T0.position.copy(Md(-12 + t * 1.5, 0, -1.8)); T0.rotation.y = Math.PI / 2; c.flashTruck(T0, f); c.rollTruck(T0, t * 1.5);
     starAt(c, c.stars[0], f, K.bright + 2, Md(-12 + t * 1.5 + 1.6, 2.6, -0.5), 0.35); starAt(c, c.stars[1], f, K.red, Md(-12 + t * 1.5 - 1.5, 1.6, -0.5), 0.4); ringAt(c, 0, f, K.red, Md(-12 + t * 1.5 + 2.6, 1.9, -0.55), 0.9);
-    const d = camAt(c, Md(-14 + t * 4, 1.6, 4.6), Md(-11 + t * 3, 1.9, -1.8), 46, -0.03);
+    const d = camAt(c, Md(-14.5 + t * 4, 1.7, 6.8), Md(-11.5 + t * 3, 1.9, -1.8), 50, -0.03);
     return { set: 'modern', focus: d, aperture: 0.3, shadowAt: Md(-12, 0, -2), mblur: whip(c, f, a, K.meet, false, true) }; } },
   // 3 WHIP to 1900s: Arthur strides out of the volunteer fire house, waves... then shows empty pockets
   { a: K.meet, b: K.captain, run(c, f) { c.preset('street'); const a = K.meet, t = U.ramp(f, a, K.captain); const out = E(f, a + 2, a + 18); const pk = f > K.broke;

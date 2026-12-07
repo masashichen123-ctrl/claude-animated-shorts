@@ -4,15 +4,15 @@ import { makeSky } from './world.js';
 import { toon, mesh } from './toon.js';
 import * as U from './util.js';
 import { makeStick, poseStick, handPos } from './stick.js';
-import { makeCity, makeHardware, makeFactory, makeModern, makeHorse, poseHorse, makeWagon, spinWheels, makeModelT, makeTruck, flashTruck, makeSiren, makeLightbar, makeX, makeHandBell, makeBrush, makeCan, makeBody, makeStar, makeArrow, CITY, HW, FAC, MOD } from './sets.js';
+import { makeCity, makeHardware, makeFactory, makeModern, makeHorse, poseHorse, makeWagon, spinWheels, makeModelT, makeTruck, flashTruck, rollTruck, makeSiren, makeLightbar, makeX, makeHandBell, makeBrush, makeCan, makeBody, makeStar, makeArrow, CITY, HW, FAC, MOD } from './sets.js';
 import { SHOTS, DURATION } from './shots.js';
 
 const q = new URLSearchParams(location.search);
 const H = +(q.get('h') || 1920), W = Math.round(H * 9 / 16);
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
-renderer.setPixelRatio(1); renderer.setSize(W, H);
+const SS = +(q.get('ss') || 1); renderer.setPixelRatio(1); renderer.setSize(W * SS, H * SS, false);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-const pipe = new Pipeline(renderer, W, H);
+const pipe = new Pipeline(renderer, W * SS, H * SS);
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(45, W / H, 0.02, 3000);
 const sky = makeSky(); scene.add(sky);
@@ -66,7 +66,7 @@ const arrows = [makeArrow('#ff3b2a', 1, 0.07), makeArrow('#ffd23a', 1, 0.07)]; a
 const puffs = Array.from({ length: 10 }, () => mesh(new THREE.SphereGeometry(1, 10, 8), toon('#e8dcc0', { emissive: '#ffffff', ei: 0.2 }), false, false)); puffs.forEach(c => scene.add(c));
 const glow = mesh(new THREE.SphereGeometry(1, 20, 14), toon('#ff4020', { emissive: '#ff3010', ei: 1.4, transparent: true, opacity: 0.25, depthWrite: false }), false, false); glow.userData.noInk = true; scene.add(glow);
 
-const ctx = { THREE, scene, cam, preset, SETS, CITY, HW, FAC, MOD, arthur, crew, drivers, peds, clerk, pros, cast, horses, wagonWood, wagonRed, paintPlane, cars, trucks, siren, lightbar, xs, handBell, brush, redCan, bodies, drips, star, stars, rings, arrows, puffs, glow, U, poseStick, handPos, poseHorse, spinWheels, flashTruck };
+const ctx = { rollTruck, THREE, scene, cam, preset, SETS, CITY, HW, FAC, MOD, arthur, crew, drivers, peds, clerk, pros, cast, horses, wagonWood, wagonRed, paintPlane, cars, trucks, siren, lightbar, xs, handBell, brush, redCan, bodies, drips, star, stars, rings, arrows, puffs, glow, U, poseStick, handPos, poseHorse, spinWheels, flashTruck };
 const PROPS = [...horses, wagonWood, wagonRed, ...cars, ...trucks, siren, lightbar, ...xs, handBell, brush, redCan, ...bodies, ...drips, star, ...stars, ...rings, ...arrows, ...puffs, glow];
 function reset() {
   for (const o of [...cast, ...PROPS]) { o.visible = false; o.rotation.set(0, 0, 0); o.scale.setScalar(1); }
@@ -96,7 +96,7 @@ window.renderFrame = (f) => {
   sun.target.position.copy(tgt); sun.position.copy(tgt).addScaledVector(SUN_DIR, 150);
   cam.updateProjectionMatrix();
   pipe.render(scene, cam, look);
-  og.drawImage(renderer.domElement, 0, 0); if (!q.get('nocap')) caption(f);
+  og.imageSmoothingEnabled = true; og.imageSmoothingQuality = 'high'; og.drawImage(renderer.domElement, 0, 0, W, H); if (!q.get('nocap')) caption(f);
   return true;
 };
 window.__c = ctx; window.DURATION = DURATION; window.ready = true;

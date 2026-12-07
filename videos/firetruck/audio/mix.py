@@ -113,33 +113,26 @@ def tromb(g=0.18):
 cuts = [46, 77, 140, 203, 256, 297, 355, 440, 503, 531, 599, 679, 747, 832, 862, 924, 995, 1064, 1112, 1162]
 whips = [77, 599, 679, 995, 1112]
 for c in cuts:
-    if c in whips: place(sfx, whoosh(0.42, 0.5), T(c) - 0.22)
-    else: place(sfx, pan(pop(0.2, 700, 300), 0.1), T(c))
-place(sfx, siren(T(77) - 0.1, 0.11), 0.0); place(sfx, pan(pop(0.3), 0.1), 0.02)
-place(sfx, ding(88, 0.15), T(48)); place(sfx, ding(91, 0.15), T(57))
-place(sfx, pan(pop(0.3, 1100, 500), -0.2), T(84)); place(sfx, slide(0.18, False), T(104)); place(sfx, tromb(0.18), T(108)); place(sfx, ding(84, 0.16), T(160))
-gallop(T(203), T(297), 0.13); handbell(T(300), T(353), 0.07)
-place(sfx, siren(0.6, 0.08, 700, 1100, 0.6), T(302)); place(sfx, buzz(0.16), T(313))
-for i in range(5): place(sfx, beep(0.07, 1300 + (i % 2) * 400), T(331) + i * 0.1)
-place(sfx, buzz(0.16), T(346))
-gallop(T(355), T(440), 0.07, 0.6); handbell(T(357), T(438), 0.07); place(sfx, pan(klaxon(0.14), 0.4), T(380)); place(sfx, pan(klaxon(0.12), -0.4), T(408)); place(sfx, pop(0.25, 1100, 500), T(415))
-gallop(T(440), T(531), 0.15, 0.3); place(sfx, pan(klaxon(0.12), -0.3), T(470)); place(sfx, pan(klaxon(0.1), 0.5), T(512))
-place(sfx, pan(klaxon(0.1), 0.3), T(545)); place(sfx, ding(84, 0.18), T(574))
-for k in range(6): place(sfx, pan(tock(0.07), 0.1 * k - 0.3), T(605) + k * 0.33)
-place(sfx, ding(88, 0.2), T(641)); place(sfx, ding(91, 0.18), T(645)); place(sfx, pop(0.3, 900, 400), T(655))
-for k in range(9): place(sfx, pan(tock(0.1), -0.2 if k % 2 else 0.2), T(683) + k * 0.26)
-place(sfx, bell(0.16), T(730))
-for k in range(8): place(sfx, tock(0.1), T(757) + k * 0.07)
-place(sfx, ding(86, 0.16), T(774)); place(sfx, pop(0.35, 1000, 400), T(792)); place(sfx, ding(91, 0.16), T(809))
-place(sfx, whoosh(0.3, 0.3), T(836)); place(sfx, ding(84, 0.15), T(836)); place(sfx, ding(88, 0.15), T(848))
-gallop(T(862), T(995), 0.13, 0.32); place(sfx, boom(0.2), T(909))
-for k, m in enumerate([79, 84, 88]): place(sfx, ding(m, 0.15), T(911) + k * 0.05)
-place(sfx, pan(klaxon(0.1), 0.4), T(930)); place(sfx, ding(84, 0.16), T(940))
-for k, m in enumerate([84, 88, 91, 96]): place(sfx, ding(m, 0.14), T(1006) + k * 0.06)
-place(sfx, ding(93, 0.14), T(1043)); place(sfx, pop(0.3, 1200, 600), T(1071)); place(sfx, ding(96, 0.12), T(1084))
-place(sfx, kaching(0.4), T(1120)); place(sfx, ding(88, 0.16), T(1138))
-for k, m in enumerate([72, 76, 79, 84, 88]): place(sfx, ding(m, 0.18), T(1173) + k * 0.07)
-place(sfx, siren(1.4, 0.06), T(1180)); place(sfx, ding(96, 0.16), T(1199))
+    if c in whips: place(sfx, whoosh(0.3, 0.5), T(c) - 0.22)
+    else: place(sfx, pan(pop(0.14, 700, 300), 0.1), T(c))
+place(sfx, pan(pop(0.3), 0.1), 0.02)
+place(sfx, ding(88, 0.13), T(48)); place(sfx, ding(91, 0.13), T(57))
+place(sfx, pan(pop(0.3, 1100, 500), -0.2), T(84)); place(sfx, slide(0.14, False), T(104)); place(sfx, ding(84, 0.14), T(160))
+gallop(T(206), T(290), 0.06, 0.42)
+place(sfx, pan(modal(0.5, [(1760, 1.0, 0.25), (3520 * 1.01, 0.4, 0.12)], r) * 0.07, 0.2), T(304))
+place(sfx, pop(0.22, 900, 400), T(315)); place(sfx, pop(0.22, 900, 400), T(346))
+place(sfx, pop(0.22, 1100, 500), T(415))
+place(sfx, ding(84, 0.14), T(574))
+place(sfx, ding(88, 0.15), T(641)); place(sfx, pop(0.25, 900, 400), T(655))
+place(sfx, bell(0.12), T(730))
+place(sfx, kaching(0.3), T(774)); place(sfx, pop(0.3, 1000, 400), T(792)); place(sfx, ding(91, 0.13), T(809))
+place(sfx, whoosh(0.25, 0.3), T(836)); place(sfx, ding(84, 0.12), T(848))
+place(sfx, boom(0.14), T(909)); place(sfx, ding(84, 0.13), T(911))
+place(sfx, ding(84, 0.13), T(940))
+for k, m in enumerate([84, 88, 91]): place(sfx, ding(m, 0.11), T(1006) + k * 0.06)
+place(sfx, pop(0.25, 1200, 600), T(1071))
+place(sfx, kaching(0.3), T(1120))
+for k, m in enumerate([72, 76, 79, 84]): place(sfx, ding(m, 0.13), T(1173) + k * 0.08)
 
 # ---------- quiet upbeat groove: G - Em - C - D, 118 bpm, swung plucks + glock + brushes + soft kick ----------
 BPM = 124; beat = 60 / BPM; bar = 4 * beat
@@ -160,7 +153,7 @@ for b in range(int(DUR / bar) + 1):
 mus *= curve(N, [(0, 0.6), (0.3, 1.0), (DUR - 1.2, 1.0), (DUR, 0.0)])[None, :]
 
 # ---------- balance: voice leads, SFX under it, music quiet ----------
-lv = integrated(voice); sfx *= dbg(lv - 7 - integrated(sfx)); mus *= dbg(lv - 17 - integrated(mus))
+lv = integrated(voice); sfx *= dbg(-6.0); mus *= dbg(lv - 17 - integrated(mus))  # SFX gain fixed so the sparse bus stays quieter than before
 # light ducking of the music under speech
 vs = np.abs(voice[0]); from scipy.ndimage import uniform_filter1d; e = uniform_filter1d(vs, ns(0.15)); duck = 1 - 0.35 * np.clip(e / (e.max() * 0.25), 0, 1)
 mix = voice + sfx + mus * duck[None, :]

@@ -113,20 +113,7 @@ export function makeModelT(col = '#141416') { const g = new THREE.Group(); const
   const wheels = []; for (const z of [1.25, -1.05]) for (const sx of [-1, 1]) { const w = makeWheel(0.4, '#1a1a1c', 10, 0.07); w.rotation.y = Math.PI / 2; w.position.set(sx * 0.75, 0.42, z); g.add(w); wheels.push({ w, R: 0.4 }); }
   g.userData = { wheels }; return g; }
 
-// ---------- modern fire truck. Front = +z ----------
-export function makeTruck(col = '#c81e1e', lime = false) { const g = new THREE.Group(); const body = toon(col, { emissive: col, ei: lime ? 0.25 : 0.06 }); const chrome = toon('#d8dce2', { emissive: '#4a4a4a', ei: 0.35 }), dark = toon('#1d1d22'), glass = toon('#2a3a4a', { emissive: '#1a2a3a', ei: 0.3 });
-  const cab = box(2.5, 2.1, 2.4, body); cab.position.set(0, 1.85, 3.0); g.add(cab); const ws = box(2.3, 0.9, 0.05, glass); ws.position.set(0, 2.35, 4.22); g.add(ws); for (const sx of [-1, 1]) { const sw = box(0.05, 0.8, 1.2, glass); sw.position.set(sx * 1.26, 2.35, 3.3); g.add(sw); }
-  const grille = box(1.4, 0.6, 0.06, chrome); grille.position.set(0, 1.35, 4.23); g.add(grille); const bump = box(2.6, 0.3, 0.3, chrome); bump.position.set(0, 0.75, 4.3); g.add(bump);
-  for (const sx of [-1, 1]) { const hl = box(0.35, 0.22, 0.06, toon('#fff8e0', { emissive: '#fff0c0', ei: 1.0 })); hl.position.set(sx * 0.9, 1.3, 4.24); g.add(hl); }
-  const rear = box(2.5, 2.3, 5.6, body); rear.position.set(0, 1.95, -1.1); g.add(rear);
-  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { const d = box(0.04, 1.4, 1.5, toon('#ffffff', { map: shutter([1, 4]) })); d.position.set(sx * 1.26, 1.9, -3.1 + i * 1.75); g.add(d); }
-  for (const sx of [-1, 1]) { const st = box(0.05, 0.18, 8.0, toon(lime ? '#ffffff' : '#f4f4f0', { emissive: '#ffffff', ei: 0.3 })); st.position.set(sx * 1.27, 1.05, 0.2); g.add(st); }
-  const ldr = new THREE.Group(); ldr.position.set(0, 3.2, -0.6); g.add(ldr); for (const x of [-0.55, 0.55]) { const r = box(0.08, 0.12, 7.4, chrome); r.position.x = x; ldr.add(r); } for (let i = 0; i < 18; i++) { const rg = box(1.1, 0.05, 0.05, chrome); rg.position.z = -3.5 + i * 0.41; ldr.add(rg); }
-  const bar = new THREE.Group(); bar.position.set(0, 3.0, 3.2); g.add(bar); const lights = []; for (let i = 0; i < 6; i++) { const L = box(0.34, 0.16, 0.3, toon(i % 2 ? '#ffffff' : '#ff2020', { emissive: i % 2 ? '#ffffff' : '#ff1010', ei: 0.4 })); L.position.x = -0.9 + i * 0.36; bar.add(L); lights.push(L); }
-  const wheels = []; for (const z of [2.9, -1.0, -2.6]) for (const sx of [-1, 1]) { const w = new THREE.Group(); const t = cyl(0.55, 0.55, 0.4, dark, 18); t.rotation.z = Math.PI / 2; w.add(t); const hub = cyl(0.28, 0.28, 0.42, chrome, 12); hub.rotation.z = Math.PI / 2; w.add(hub); w.position.set(sx * 1.1, 0.55, z); g.add(w); }
-  const sign = mesh(new THREE.PlaneGeometry(2.0, 0.4), toon('#ffffff', { map: signTex('FIRE RESCUE', col, lime ? '#1d1d22' : '#ffffff', 512, 100, 56, false) })); for (const sx of [-1, 1]) { const p = sign.clone(); p.position.set(sx * 1.265, 2.85, -1.1); p.rotation.y = sx * Math.PI / 2; g.add(p); }
-  g.userData = { lights }; return g; }
-export function flashTruck(t, f, on = 1) { t.userData.lights.forEach((L, i) => { const k = ((Math.floor(f / 4) + (i % 2)) % 2) * on; L.material.emissiveIntensity = 0.3 + k * 2.2; }); }
+export { makeTruck, flashTruck, rollTruck } from './truck.js';
 
 // ---------- small props ----------
 export function makeCan(col = '#141416', label = '#e8dcc0', s = 1) { const g = new THREE.Group(); const c = cyl(0.11, 0.11, 0.24, toon(col, { emissive: col, ei: col === '#e01818' ? 0.35 : 0.05 }), 16); c.position.y = 0.12; g.add(c);
