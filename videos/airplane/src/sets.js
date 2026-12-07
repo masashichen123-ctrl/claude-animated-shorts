@@ -234,8 +234,8 @@ export function makeLab(ecg) { const g = new THREE.Group(); g.position.copy(LAB)
   const sf = box(30, 0.1, 16, toon('#e8eaee'), false, true); sf.position.set(0, -0.05, 0); S.add(sf); const sb = box(30, 10, 0.2, toon('#e8eaee')); sb.position.set(0, 5, -6); S.add(sb);
   const cv = arcGeo(); cv.position.set(0, 0, -6); S.add(cv);
   const fabBeige = toon('#ffffff', { map: weave() }); fabBeige.color.set('#e4d6b8'); const fabBlue = toon('#ffffff', { map: weave() }); fabBlue.color.set('#2f5fbf');
-  const sA = makeSeat(fabBeige), sB = makeSeat(fabBlue); sA.position.set(-1.1, 0, 0); sB.position.set(1.1, 0, 0); S.add(sA, sB);
-  for (const x of [-1.1, 1.1]) { const p = cyl(0.8, 0.85, 0.08, toon('#c8ccd2'), 28); p.position.set(x, 0.04, 0.05); S.add(p); }
+  const sA = makeSeat(fabBeige), sB = makeSeat(fabBlue); sA.position.set(-0.8, 0, 0); sB.position.set(0.8, 0, 0); S.add(sA, sB);
+  for (const x of [-0.8, 0.8]) { const p = cyl(0.55, 0.6, 0.08, toon('#c8ccd2'), 28); p.position.set(x, 0.04, 0.05); S.add(p); }
   // ---- retro design studio at z -40 (wood, drafting table, pinboard) ----
   const D = new THREE.Group(); D.position.set(0, 0, -40); g.add(D); const df = box(24, 0.1, 16, toon('#ffffff', { map: wood([6, 4]) }), false, true); df.position.y = -0.05; D.add(df);
   const dw = box(24, 8, 0.3, toon('#c8b48a')); dw.position.set(0, 4, -5); D.add(dw); const dado = box(24, 1.2, 0.34, toon('#7a5a38')); dado.position.set(0, 0.6, -5); D.add(dado);

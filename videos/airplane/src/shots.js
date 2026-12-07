@@ -54,7 +54,6 @@ export const SHOTS = [
   { a: K.notices, b: K.every, run(c, f) { c.preset('cabin'); const a = K.notices, t = U.ramp(f, a, K.every); fill(c, f, { mouth: 'smile' });
     const w = E(f, a, a + 18); const z = l(c.rowZ(1), c.rowZ(4) + 0.4, w); const stopped = f > a + 18; const look = stopped ? Math.sin((f - a - 18) * 0.12) * 0.7 : 0;
     stick(c, c.leo, f, Cb(0, 0, z), Math.PI, { walk: stopped ? 0 : 1, arms: [0.2, 0.2], yaw: look, brow: stopped ? 0.6 : 0, mouth: stopped ? 'oh' : 'smile', b0: 5 });
-    c.backpack.visible = true; c.backpack.position.set(CAB.x, 1.2, z + 0.26);
     const d = camAt(c, Cb(0.1, 2.1, c.rowZ(7)), Cb(0, 1.8, c.rowZ(4)), 50);
     ringAt(c, 0, f, K.strange, Cb(0, 2.75, z), 0.35, '#ffd23a');
     return { set: 'cabin', focus: d, aperture: 0.35, shadowAt: Cb(0, 0, z) }; } },
@@ -67,7 +66,7 @@ export const SHOTS = [
   { a: K.exact, b: K.at, run(c, f) { c.preset('cabin'); const a = K.exact, t = U.ramp(f, a, K.at); fill(c, f, {}, [3, 4, 6, 9]);
     const z = c.rowZ(6); const d = camAt(c, Cb(-0.2 + t * 0.3, 1.85, z + 2.2), Cb(1.6, 1.3, z), 44);
     [K.exact, K.same, K.shade].forEach((k0, i) => ringAt(c, i % 2, f, k0, Cb(c.seatX(1, i), 1.25, z - 0.3), 0.34, '#4aa8ff'));
-    starAt(c, c.stars[0], f, K.blue2, Cb(c.seatX(1, 1), 1.9, z - 0.2), 0.3);
+    starAt(c, c.stars[0], f, K.blue2, Cb(c.seatX(1, 1), 1.95, z - 0.2), 0.14);
     return { set: 'cabin', focus: d, aperture: 0.4, shadowAt: Cb(1, 0, z) }; } },
   // 7 "At first, he thinks it is just a boring design choice": Leo seated, shrugs, thought bubble, yawn
   { a: K.at, b: K.then, run(c, f) { c.preset('cabin'); const a = K.at, t = U.ramp(f, a, K.then); fill(c, f, {}, [4]); const sh = E(f, K.thinks, K.thinks + 8) * (1 - E(f, K.boring, K.boring + 8));
@@ -91,7 +90,7 @@ export const SHOTS = [
   { a: K.airlines, b: K.studies, run(c, f) { c.preset('retro'); const a = K.airlines, t = U.ramp(f, a, K.studies); const D = Lb(0, 0, -40); const pin = E(f, K.decades, K.decades + 12);
     stick(c, c.designer, f, Lb(1.7 - pin * 0.9, 0, -42.6 - pin * 1.4), l(-0.4, 0.8 + Math.PI, pin) * 0 + l(-0.3, -0.1, pin), { walk: pin > 0 && pin < 1 ? 1 : 0, arms: [0.3, l(0.4, 2.4, E(f, K.very, K.very + 8))], mouth: f > K.reason ? 'grin' : 'smile', b0: 22 });
     const sw = c.lab.userData.swatches; sw.children.forEach((s, i) => { s.position.y = 1.6 + 0.12 * (i / 3) + (i === 3 ? E(f, K.specific, K.specific + 8) * 0.35 : 0); });
-    ringAt(c, 0, f, K.reason, Lb(0.25, 4.3, -44.7), 0.6, '#4aa8ff'); starAt(c, c.stars[0], f, K.reason + 3, Lb(0.25, 4.9, -44.6), 0.3);
+    ringAt(c, 0, f, K.reason, Lb(0.42, 4.3, -44.6), 0.62, '#4aa8ff'); starAt(c, c.stars[0], f, K.reason + 3, Lb(1.1, 4.9, -44.5), 0.25);
     const d = camAt(c, Lb(1.6 - t * 1.0, 2.9, -33.5 - t * 2.5), Lb(0.2, 3.0, -44.5), 46);
     return { set: 'lab', focus: d, aperture: 0.25, shadowAt: Lb(0, 0, -42), tint: '#ffe2b8', sat: 0.75, mblur: whip(c, f, a, K.studies, true, false) }; } },
   // 11 "Studies show blue lowers heart rates": lab, BPM drops on the big monitor
@@ -104,7 +103,7 @@ export const SHOTS = [
     return { set: 'lab', focus: d, aperture: 0.25, shadowAt: Lb(0, 0, -3) }; } },
   // 12 "...during turbulence": the blue cabin shakes, everyone stays chill
   { a: K.during, b: K.bright, run(c, f) { c.preset('cabin'); const a = K.during, t = U.ramp(f, a, K.bright); const sh = E(f, a, a + 6);
-    fill(c, f, i => ({ mouth: 'smile', roll: Math.sin(f * 0.9 + i) * 0.05 * sh })); leo(c, f, { mouth: 'grin', roll: Math.sin(f * 0.9) * 0.05, eyeScale: 0.7 });
+    fill(c, f, i => ({ mouth: 'smile', roll: Math.sin(f * 0.9 + i) * 0.05 * sh }), [1, 2, 10, 11]); leo(c, f, { mouth: 'grin', roll: Math.sin(f * 0.9) * 0.05, eyeScale: 0.7 });
     c.cups.forEach((cu, i) => { if (i > 1) return; cu.visible = true; cu.position.copy(Cb(c.seatX(-1, i) , 1.02, c.rowZ(5) - 0.55)).add(v(Math.sin(f * 1.3 + i) * 0.015 * sh, Math.abs(Math.sin(f * 1.1 + i)) * 0.04 * sh, 0)); cu.rotation.z = Math.sin(f * 1.7 + i) * 0.1 * sh; });
     const d = camAt(c, Cb(-0.2, 2.5, c.rowZ(2.6)), Cb(-0.4, 1.6, c.rowZ(7)), 56, Math.sin(f * 0.7) * 0.03 * sh);
     return { set: 'cabin', focus: d, aperture: 0.3, shadowAt: Cb(0, 0, c.rowZ(5)), shake: 2.2 * sh }; } },
@@ -116,19 +115,19 @@ export const SHOTS = [
     const d = close ? camAt(c, Cb(0.3, 2.45, c.rowZ(0.1)), Cb(-1.0, 1.9, c.rowZ(2.6)), 50) : camAt(c, Cb(0.1, 2.8 - t * 0.3, 3.8 - t * 1.0), Cb(0, 1.4, -12), 60);
     return { set: 'cabin', focus: d, aperture: 0.3, shadowAt: Cb(0, 0, -3), tint: mad > 0 ? '#ffe4dc' : '#ffffff', sat: 1.12 + mad * 0.2, shake: mad * 0.4 }; } },
   // 14 "Blue also tricks your eyes into thinking the cabin feels fresher and cleaner": sparkles, wide-eyed Leo
-  { a: K.blue5, b: K.plus, run(c, f) { c.preset('cabin'); const a = K.blue5, t = U.ramp(f, a, K.plus); fill(c, f, { mouth: 'smile' }); const eyes = f > K.eyes && f < K.thinking;
+  { a: K.blue5, b: K.plus, run(c, f) { c.preset('cabin'); const a = K.blue5, t = U.ramp(f, a, K.plus); fill(c, f, { mouth: 'smile' }, [0, 1]); const eyes = f > K.eyes && f < K.thinking;
     leo(c, f, { mouth: 'grin', eyeScale: eyes ? 1.5 : 1, look: eyes ? [0.3, 0.1] : [0, 0], yaw: eyes ? 0 : 0.3 * Math.sin(f * 0.05) });
     for (let i = 0; i < 10; i++) { const s = c.sparkles[i]; const f0 = K.fresher + i * 3; if (f < f0) continue; const [sd, k, r] = [[1, 2, 3], [-1, 1, 4], [-1, 0, 6], [1, 1, 6], [-1, 2, 7], [1, 2, 8], [-1, 0, 8], [1, 0, 2], [-1, 2, 2], [1, 1, 9]][i]; starAt(c, s, f, f0, seatP(c, sd, k, r).add(v(0, 1.75, 0.1)), 0.16, 14); }
-    const close = f > K.eyes - 2 && f < K.thinking + 4; const d = close ? camAt(c, Cb(0.45, 2.15, c.rowZ(4) - 0.3), leoSeat(c).add(v(0, HEAD + 0.1, 0)), 42) : camAt(c, Cb(-0.2 + t * 0.2, 2.9, 3.5 - t * 1.5), Cb(0, 1.6, -10), 58);
+    const close = f > K.eyes - 2 && f < K.thinking + 4; const d = close ? camAt(c, Cb(0.2, 2.25, c.rowZ(3.4)), leoSeat(c).add(v(0, HEAD + 0.05, 0)), 40) : camAt(c, Cb(-0.2 + t * 0.2, 2.9, 3.5 - t * 1.5), Cb(0, 1.6, -10), 58);
     return { set: 'cabin', focus: d, aperture: close ? 0.6 : 0.3, shadowAt: Cb(0, 0, -3), sat: 1.18 }; } },
   // 15 "Plus, it hides coffee spills and wear far better than light fabric": two seats, two spilled coffees
   { a: K.plus, b: K.so, run(c, f) { c.preset('lab'); const a = K.plus, t = U.ramp(f, a, K.so); const tip = E(f, K.coffee - 2, K.coffee + 6);
-    [-1.1, 1.1].forEach((x, i) => { const cu = c.cups[i]; cu.visible = true; cu.position.copy(Lb(x + 0.05, 0.71 + 0.35 * (1 - tip), 40.15)); cu.rotation.set(-tip * 1.9, 0, 0);
+    [-0.8, 0.8].forEach((x, i) => { const cu = c.cups[i]; cu.visible = true; cu.position.copy(Lb(x + 0.05, 0.71 + 0.35 * (1 - tip), 40.15)); cu.rotation.set(-tip * 1.9, 0, 0);
       const sp = E(f, K.coffee + 2, K.spills + 6); const st = c.stains[i]; st.visible = sp > 0; st.position.copy(Lb(x, 0.712, 40.1)); st.scale.setScalar(0.05 + sp * 1.0); st.rotation.z = i * 1.3;
       for (let k = 0; k < 6; k++) { const dr = c.drops[i * 6 + k]; const ph = (f - K.coffee - k * 2) / 7; if (ph < 0 || ph > 1 || f > K.spills + 6) continue; dr.visible = true; dr.position.copy(Lb(x + (k - 2.5) * 0.03, 0.95 - ph * 0.25, 40.35 - ph * 0.15)); } });
     c.stains[1].material.opacity = 0.32; c.stains[0].material.opacity = 0.95;
-    ringAt(c, 0, f, K.far, Lb(1.1, 0.95, 40.1), 0.45, '#4aa8ff'); arrowAt(c, 0, f, K.light, Lb(-1.1, 0.95, 40.1), v(0.3, -1, 0.2), 0.9); starAt(c, c.stars[0], f, K.better, Lb(1.5, 1.6, 40.2), 0.3);
-    const close = f > K.wear; const d = close ? camAt(c, Lb(0, 2.6, 43.4), Lb(0, 0.75, 40.1), 46) : camAt(c, Lb(0.3 - t * 0.3, 1.8, 46 - t * 0.8), Lb(0, 0.9, 40.1), 44);
+    ringAt(c, 0, f, K.far, Lb(0.8, 0.95, 40.1), 0.42, '#4aa8ff'); arrowAt(c, 0, f, K.light, Lb(-0.8, 0.9, 40.1), v(0.3, -1, 0.2), 0.8); starAt(c, c.stars[0], f, K.better, Lb(1.15, 1.7, 40.2), 0.2);
+    const close = false; const d = close ? camAt(c, Lb(0, 2.4, 42.9), Lb(0, 0.75, 40.1), 46) : camAt(c, Lb(0.25 - t * 0.25, 1.6, 44.8 - t * 0.6), Lb(0, 0.85, 40.1), 44);
     return { set: 'lab', focus: d, aperture: 0.3, shadowAt: Lb(0, 0, 40) }; } },
   // 16 "So those blue seats aren't for style": whole cabin asleep, Leo winks at camera
   { a: K.so, b: K.entire, run(c, f) { c.preset('calm'); const a = K.so, t = U.ramp(f, a, K.entire); fill(c, f, i => ({ mouth: 'oh', eyeScale: 0.25, tilt: 0.25, roll: (i % 2 ? 1 : -1) * 0.15 }));
