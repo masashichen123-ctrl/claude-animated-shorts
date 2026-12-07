@@ -33,8 +33,8 @@ function leo(c, f, st = {}) { sit(c, c.leo, f, leoSeat(c), { b0: 31, ...st }); }
 
 export const SHOTS = [
   // 1 HOOK: low in the aisle, sunbeams across an ocean of blue seats, push in
-  { a: 0, b: K.blue, run(c, f) { c.preset('cabin'); const t = U.ramp(f, 0, K.blue); fill(c, f, { mouth: 'smile' }, [0, 1]); leo(c, f, { yaw: 0.3 });
-    const d = camAt(c, Cb(0.15, 1.15 + t * 0.35, 3.6 - t * 2.4), Cb(0.0, 1.55, -14), 62, 0.03 * Math.sin(f * 0.05));
+  { a: 0, b: K.blue, run(c, f) { c.preset('cabin'); const t = U.ramp(f, 0, K.blue); fill(c, f, { mouth: 'smile' }, [0, 1, 2]); leo(c, f, { yaw: 0.3 });
+    const d = camAt(c, Cb(0.0, 1.55 + t * 0.3, 3.6 - t * 2.4), Cb(0.0, 1.6, -14), 58, 0.03 * Math.sin(f * 0.05));
     starAt(c, c.stars[0], f, K.seats, Cb(-0.95, 1.95, c.rowZ(2)), 0.22); starAt(c, c.stars[1], f, K.seats + 4, Cb(1.7, 1.95, c.rowZ(3)), 0.22); starAt(c, c.stars[2], f, K.always, Cb(-1.7, 1.95, c.rowZ(1)), 0.22);
     return { set: 'cabin', focus: 5, aperture: 0.35, shadowAt: Cb(0, 0, -4) }; } },
   // 2 "blue?": a blue-tailed airliner glides past above the clouds
@@ -103,13 +103,13 @@ export const SHOTS = [
     return { set: 'lab', focus: d, aperture: 0.25, shadowAt: Lb(0, 0, -3) }; } },
   // 12 "...during turbulence": the blue cabin shakes, everyone stays chill
   { a: K.during, b: K.bright, run(c, f) { c.preset('cabin'); const a = K.during, t = U.ramp(f, a, K.bright); const sh = E(f, a, a + 6);
-    fill(c, f, i => ({ mouth: 'smile', roll: Math.sin(f * 0.9 + i) * 0.05 * sh }), [1, 2, 10, 11]); leo(c, f, { mouth: 'grin', roll: Math.sin(f * 0.9) * 0.05, eyeScale: 0.7 });
+    fill(c, f, i => ({ mouth: 'smile', roll: Math.sin(f * 0.9 + i) * 0.05 * sh }), [0, 1, 2, 10, 11, 5]); leo(c, f, { mouth: 'grin', roll: Math.sin(f * 0.9) * 0.05, eyeScale: 0.7 });
     c.cups.forEach((cu, i) => { if (i > 1) return; cu.visible = true; cu.position.copy(Cb(c.seatX(-1, i) , 1.02, c.rowZ(5) - 0.55)).add(v(Math.sin(f * 1.3 + i) * 0.015 * sh, Math.abs(Math.sin(f * 1.1 + i)) * 0.04 * sh, 0)); cu.rotation.z = Math.sin(f * 1.7 + i) * 0.1 * sh; });
     const d = camAt(c, Cb(-0.2, 2.5, c.rowZ(2.6)), Cb(-0.4, 1.6, c.rowZ(7)), 56, Math.sin(f * 0.7) * 0.03 * sh);
     return { set: 'cabin', focus: d, aperture: 0.3, shadowAt: Cb(0, 0, c.rowZ(5)), shake: 2.2 * sh }; } },
   // 13 "Bright colors like red or orange trigger stress and aggression": the same cabin in red/orange, steam
   { a: K.bright, b: K.blue5, run(c, f) { c.preset('cabin'); const a = K.bright, t = U.ramp(f, a, K.blue5); const fab = c.cabin.userData.fab; fab[0].color.set(f > K.orange ? '#ff7a1a' : '#e02828'); fab[1].color.set(f > K.red ? '#e02828' : '#2f5fbf'); if (f < K.red) fab[0].color.set('#2f5fbf');
-    const mad = E(f, K.trigger, K.trigger + 8); fill(c, f, i => ({ mouth: mad > 0.3 ? 'worried' : 'smile', brow: -mad * 0.8, arms: i % 2 ? [0.55 + mad * Math.max(0, Math.sin(f * 0.5 + i)) * 1.2, 0.55] : [0.55, 0.55], squash: 0 }));
+    const mad = E(f, K.trigger, K.trigger + 8); const close0 = f > K.aggression; fill(c, f, i => ({ mouth: mad > 0.3 ? 'worried' : 'smile', brow: -mad * 0.8, arms: i % 2 ? [0.55 + mad * Math.max(0, Math.sin(f * 0.5 + i)) * 1.2, 0.55] : [0.55, 0.55], squash: 0 }), close0 ? [] : [0, 1, 10]);
     const close = f > K.aggression; const p1 = seatP(c, -1, 0, 2), p2 = seatP(c, -1, 1, 6);
     if (mad > 0) [[-1, 0, 2], [-1, 2, 3], [1, 2, 4], [-1, 1, 6]].forEach(([s, k, r], i) => puffAt(c, f, K.trigger + i * 5 + Math.floor((f - K.trigger) / 22) * 22, seatP(c, s, k, r).add(v(0, HEAD + 0.5, 0)), 3, 0.12, i * 3, 22));
     const d = close ? camAt(c, Cb(0.3, 2.45, c.rowZ(0.1)), Cb(-1.0, 1.9, c.rowZ(2.6)), 50) : camAt(c, Cb(0.1, 2.8 - t * 0.3, 3.8 - t * 1.0), Cb(0, 1.4, -12), 60);
