@@ -162,10 +162,10 @@ export const SHOTS = [
     return { set: 'modern', focus: 5.5, aperture: 0.35, shadowAt: Md(-3, 0, 3), mblur: whip(c, f, a, K.arthurs, false, true) }; } },
   // 20 "Arthur's budget paint job became the...": back in daylight, Arthur beams beside his red wagon
   { a: K.arthurs, b: K.permanent, run(c, f) { c.preset('street'); const a = K.arthurs, t = U.ramp(f, a, K.permanent); const P = C(3.2, 0, -5.8);
-    rig(c, f, P, Math.PI / 2, 0, { red: true, gallop: 0.05, arthur: false, crew: false }); stick(c, c.arthur, f, C(-1.2, 0.18, -4.2), 0.4, { arms: [0.2, 2.6], spreadR: 0.2, mouth: 'grin', hop: Math.abs(Math.sin(f * 0.25)) * 0.06, b0: 20 });
-    c.redCan.visible = true; c.redCan.position.copy(C(-0.4, 0.18, -3.8)); stick(c, c.crew[0], f, C(-3.0, 0.18, -6.0), 0.6, { arms: [2.6, 2.6], spreadL: 0.6, spreadR: 0.6, mouth: 'grin', b0: 50 }); stick(c, c.crew[1], f, C(7.6, 0.18, -6.2), -0.6, { arms: [2.5, 2.5], spreadL: 0.6, spreadR: 0.6, mouth: 'grin', b0: 10 });
-    starAt(c, c.stars[0], f, K.budget, C(-0.4, 0.8, -3.6), 0.35); starAt(c, c.stars[1], f, K.job, C(3.2, 2.6, -5.2), 0.5);
-    const d = camAt(c, C(1.8 + t * 0.4, 2.6, 6.5 - t * 1.0), C(1.8, 1.8, -5.2), 50);
+    rig(c, f, P, Math.PI / 2, 0, { red: true, gallop: 0.05, arthur: false, crew: false }); stick(c, c.arthur, f, C(0.2, 0.18, -3.4), 0.3, { arms: [0.2, 2.6], spreadR: 0.2, mouth: 'grin', hop: Math.abs(Math.sin(f * 0.25)) * 0.06, b0: 20 });
+    c.redCan.visible = true; c.redCan.position.copy(C(1.0, 0.18, -3.0)); stick(c, c.crew[0], f, C(-1.6, 0.18, -5.6), 0.6, { arms: [2.6, 2.6], spreadL: 0.6, spreadR: 0.6, mouth: 'grin', b0: 50 }); stick(c, c.crew[1], f, C(5.4, 0.18, -3.8), -0.6, { arms: [2.5, 2.5], spreadL: 0.6, spreadR: 0.6, mouth: 'grin', b0: 10 });
+    starAt(c, c.stars[0], f, K.budget, C(1.0, 0.9, -2.8), 0.35); starAt(c, c.stars[1], f, K.job, C(3.2, 2.6, -5.2), 0.5);
+    const d = camAt(c, C(1.6 + t * 0.4, 2.4, 7.6 - t * 1.6), C(1.8, 1.6, -4.4), 58);
     return { set: 'city', focus: d * 0.9, aperture: 0.3, shadowAt: C(1, 0, -5), mblur: whip(c, f, a, K.permanent, true, true) }; } },
   // 21 "permanent uniform of firefighting": today's red engines lined up, Arthur's red wagon out front, everyone salutes; crane up
   { a: K.permanent, b: DURATION, run(c, f) { c.preset('modern'); const a = K.permanent, t = U.ramp(f, a, DURATION); [0, 1, 2].forEach(i => { const T = c.trucks[i]; T.visible = true; T.position.copy(Md(-9 + i * 9, 0.2, -16.5)); T.rotation.y = 0; c.flashTruck(T, f + i * 2); });
