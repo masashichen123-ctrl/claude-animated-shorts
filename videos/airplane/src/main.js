@@ -4,7 +4,7 @@ import { makeSky } from './world.js';
 import { toon, mesh } from './toon.js';
 import * as U from './util.js';
 import { makeStick, poseStick, handPos } from './stick.js';
-import { makeCabin, makeGate, makeSkySet, makeLab, makeAirliner, makeStairs, makeCup, makeBackpack, makeHeart, makeZ, makeBubble, makeStain, makeStar, makeArrow, ecgTex, seatX, rowZ, CABIN, CAB, GATE, LAB, SKY } from './sets.js';
+import { makeCabin, makeGate, makeSkySet, makeLab, makeAirliner, makeStairs, makeCup, makeBackpack, makeHeart, makeZ, makeBubble, makeStain, makeDoorway, makeStar, makeArrow, ecgTex, seatX, rowZ, CABIN, CAB, GATE, LAB, SKY } from './sets.js';
 import { SHOTS, DURATION } from './shots.js';
 
 const q = new URLSearchParams(location.search);
@@ -62,6 +62,8 @@ const cast = [leo, attendant, ...pax, sci, designer, ground]; cast.forEach(c => 
 // ---------- props ----------
 const planeG = makeAirliner(), planeF = makeAirliner({ gear: false }); scene.add(planeG, planeF);
 const stairs = makeStairs(); scene.add(stairs);
+const doorway = makeDoorway(); scene.add(doorway);
+const trailM = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5, depthWrite: false }); const trails = [0, 1].map(() => { const tg = new THREE.CylinderGeometry(0.35, 0.05, 60, 12, 1, true); tg.rotateX(Math.PI / 2); tg.translate(0, 0, -30); const m = mesh(tg, trailM, false, false); m.userData.noInk = true; scene.add(m); return m; });
 const cups = [makeCup(), makeCup(), makeCup()]; cups.forEach(c => scene.add(c));
 const stains = [makeStain('#5a3418'), makeStain('#1e3470')]; stains.forEach(s => scene.add(s));
 const drops = Array.from({ length: 14 }, () => { const d = mesh(new THREE.SphereGeometry(0.035, 8, 6), toon('#5a3418', { emissive: '#3a1a08', ei: 0.3 }), false, false); d.scale.set(1, 1.5, 1); scene.add(d); return d; });
@@ -75,8 +77,8 @@ const arrows = [makeArrow('#ff3b2a', 1, 0.07), makeArrow('#ffd23a', 1, 0.07)]; a
 const puffs = Array.from({ length: 12 }, () => mesh(new THREE.SphereGeometry(1, 10, 8), toon('#f4f4f4', { emissive: '#ffffff', ei: 0.3 }), false, false)); puffs.forEach(c => scene.add(c));
 const sparkles = Array.from({ length: 10 }, () => makeStar('#ffffff')); sparkles.forEach(s => scene.add(s));
 
-const ctx = { THREE, scene, cam, preset, SETS, CAB, GATE, LAB, SKY, CABIN, seatX, rowZ, cabin, lab, gate, leo, attendant, pax, sci, designer, ground, cast, planeG, planeF, stairs, cups, stains, drops, backpack, hearts, zs, bubble, star, stars, rings, arrows, puffs, sparkles, U, poseStick, handPos, drawEcg };
-const PROPS = [planeG, planeF, stairs, ...cups, ...stains, ...drops, backpack, ...hearts, ...zs, bubble, star, ...stars, ...rings, ...arrows, ...puffs, ...sparkles];
+const ctx = { doorway, trails, THREE, scene, cam, preset, SETS, CAB, GATE, LAB, SKY, CABIN, seatX, rowZ, cabin, lab, gate, leo, attendant, pax, sci, designer, ground, cast, planeG, planeF, stairs, cups, stains, drops, backpack, hearts, zs, bubble, star, stars, rings, arrows, puffs, sparkles, U, poseStick, handPos, drawEcg };
+const PROPS = [planeG, planeF, stairs, doorway, ...trails, ...cups, ...stains, ...drops, backpack, ...hearts, ...zs, bubble, star, ...stars, ...rings, ...arrows, ...puffs, ...sparkles];
 const BLUE = '#2f5fbf';
 function reset() {
   for (const o of [...cast, ...PROPS]) { o.visible = false; o.rotation.set(0, 0, 0); o.scale.setScalar(1); }
@@ -104,6 +106,7 @@ window.renderFrame = (f) => {
   const tgt = look.shadowAt || cam.position.clone().add(new THREE.Vector3(0, 0, -6).applyQuaternion(cam.quaternion));
   sun.target.position.copy(tgt); sun.position.copy(tgt).addScaledVector(SUN_DIR, 150);
   cam.updateProjectionMatrix();
+  cabin.userData.tick(f);
   look.tint ??= '#ffffff'; look.sat ??= 1.12; pipe.render(scene, cam, look);
   og.imageSmoothingEnabled = true; og.imageSmoothingQuality = 'high'; og.drawImage(renderer.domElement, 0, 0, W, H); if (!q.get('nocap')) caption(f);
   return true;

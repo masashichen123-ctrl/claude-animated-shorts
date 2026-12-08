@@ -39,21 +39,25 @@ export const SHOTS = [
     return { set: 'cabin', focus: 5, aperture: 0.35, shadowAt: Cb(0, 0, -4) }; } },
   // 2 "blue?": a blue-tailed airliner glides past above the clouds
   { a: K.blue, b: K.leo, run(c, f) { c.preset('sky'); const a = K.blue, t = U.ramp(f, a, K.leo); const P = c.planeF; P.visible = true; P.position.copy(S(-10 + t * 16, 0, 0)); P.rotation.set(0, Math.PI / 2, -0.06 + t * 0.04);
-    const d = camAt(c, S(26 + t * 8, 6 - t * 2, 42 - t * 4), S(-4 + t * 16, 0.5, 0), 42); c.planeF.userData.fans.forEach(fn => fn.rotation.z = f * 0.9);
+    const d = camAt(c, S(26 + t * 8, 6 - t * 2, 42 - t * 4), S(-4 + t * 16, 0.5, 0), 42); c.planeF.userData.fans.forEach(fn => fn.rotation.z = f * 0.9); P.userData.strobe.material.emissiveIntensity = f % 24 < 2 ? 4 : 0.3; P.updateMatrixWorld(true);
+    c.trails.forEach((tr, i) => { tr.visible = true; tr.position.copy(P.localToWorld(v(i ? 5.4 : -5.4, -2.5, -1.2))); tr.quaternion.copy(P.quaternion); });
     return { set: 'sky', focus: d, aperture: 0.12, shadowAt: S(0, 0, 0), mblur: whip(c, f, a, K.leo, true, true) }; } },
   // 3 "Leo boards his flight": the gate, Leo climbs the airstairs with his backpack
   { a: K.leo, b: K.notices, run(c, f) { c.preset('gate'); const a = K.leo, t = U.ramp(f, a, K.notices); const P = c.planeG; P.visible = true; P.position.copy(G(0, 0, 0)); P.rotation.y = Math.PI / 2;
-    const St = c.stairs; St.visible = true; St.position.copy(G(10.2, 0, 3.9)); St.rotation.y = Math.PI; // top platform near the front door
-    const cl = U.ramp(f, a + 2, K.flight + 4); const i = cl * 13.6; const pos = G(10.2, 1.66 + i * 0.22, 3.9 + 3.0 - i * 0.3); const turn = E(f, K.flight + 2, K.flight + 12);
+    const X = 12.6; const St = c.stairs; St.visible = true; St.position.copy(G(X, 0, 3.9)); St.rotation.y = Math.PI; // top platform at the forward door
+    const D = c.doorway; D.visible = true; D.position.copy(G(X, 5.72, 2.03)); D.rotation.set(-0.64, 0, 0);
+    const cl = U.ramp(f, a + 2, K.flight + 4); const i = cl * 13.0; const pos = G(X, 1.66 + i * 0.22, 3.9 + 3.0 - i * 0.3); const turn = E(f, K.flight + 2, K.flight + 12);
     stick(c, c.leo, f, pos, Math.PI + turn * 2.2, { walk: cl < 1 ? 1 : 0, arms: [0.3, l(0.3, 2.7, turn)], spreadR: turn * 0.5, mouth: 'grin', b0: 12 });
     c.backpack.visible = true; c.backpack.position.copy(pos).add(rotY(v(0, 1.2, -0.26), Math.PI + turn * 2.2)); c.backpack.rotation.y = Math.PI + turn * 2.2;
-    stick(c, c.ground, f, G(4, 0, 9), 0.5, { arms: [2.4, 0.2], spreadL: 0.4, b0: 40, mouth: 'smile' });
-    const d = camAt(c, G(19 - t * 2, 3.6 + t * 1.2, 15 - t * 2), G(9.6, 4.2, 3), 46);
-    return { set: 'gate', focus: d, aperture: 0.15, shadowAt: G(6, 0, 3), mblur: whip(c, f, a, K.notices, true, false) }; } },
+    stick(c, c.attendant, f, G(X - 0.55, 4.74, 2.5), 0.35, { arms: [0.3, 2.5 + Math.sin(f * 0.4) * 0.25], spreadR: 0.5, mouth: 'grin', b0: 30 });
+    stick(c, c.ground, f, G(X - 3.2, 0, 7.5), 0.6, { arms: [2.6 + Math.sin(f * 0.3) * 0.3, 2.6 - Math.sin(f * 0.3) * 0.3], spreadL: 0.3, spreadR: 0.3, b0: 40, mouth: 'smile' });
+    const d = camAt(c, G(X + 9.4 - t * 2, 3.6 + t * 1.2, 15 - t * 2), G(X - 0.6, 4.3, 3), 46);
+    return { set: 'gate', focus: d, aperture: 0.15, shadowAt: G(X - 4, 0, 3), mblur: whip(c, f, a, K.notices, true, false) }; } },
   // 4 "notices something strange": Leo walks down the aisle toward camera, stops, looks around
   { a: K.notices, b: K.every, run(c, f) { c.preset('cabin'); const a = K.notices, t = U.ramp(f, a, K.every); fill(c, f, { mouth: 'smile' });
     const w = E(f, a, a + 18); const z = l(c.rowZ(1), c.rowZ(4) + 0.4, w); const stopped = f > a + 18; const look = stopped ? Math.sin((f - a - 18) * 0.12) * 0.7 : 0;
     stick(c, c.leo, f, Cb(0, 0, z), Math.PI, { walk: stopped ? 0 : 1, arms: [0.2, 0.2], yaw: look, brow: stopped ? 0.6 : 0, mouth: stopped ? 'oh' : 'smile', b0: 5 });
+    stick(c, c.attendant, f, Cb(-0.15, 0, 3.55), Math.PI - 0.2, { arms: [0.4, 0.4], spreadL: -0.2, spreadR: -0.2, mouth: 'smile', b0: 60 });
     const d = camAt(c, Cb(0.1, 2.1, c.rowZ(7)), Cb(0, 1.8, c.rowZ(4)), 50);
     ringAt(c, 0, f, K.strange, Cb(0, 2.75, z), 0.35, '#ffd23a');
     return { set: 'cabin', focus: d, aperture: 0.35, shadowAt: Cb(0, 0, z) }; } },

@@ -55,10 +55,23 @@ const tarmac = rep => tex('tarmac', 512, 512, (g, w, h) => { const r = rng(14); 
   g.fillStyle = 'rgba(40,40,44,0.35)'; for (let i = 0; i < 4; i++) g.fillRect(0, i * 128, w, 3); for (let i = 0; i < 4; i++) g.fillRect(i * 128, 0, 3, h); }, rep);
 export function ecgTex() { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { c, t }; }
 
+const mapTex = () => tex('ifemap', 256, 160, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1a4a8a'); gr.addColorStop(1, '#0e2c5a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#4a8a5a'; for (const [x, y, rx, ry] of [[50, 60, 40, 28], [70, 110, 22, 30], [150, 50, 55, 26], [170, 100, 30, 22], [225, 120, 20, 14]]) { g.beginPath(); g.ellipse(x, y, rx, ry, 0.3, 0, 7); g.fill(); }
+  g.strokeStyle = '#ffffff'; g.setLineDash([6, 5]); g.lineWidth = 3; g.beginPath(); g.moveTo(40, 70); g.quadraticCurveTo(120, 20, 200, 95); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#ffd23a'; g.save(); g.translate(128, 48); g.rotate(0.35); g.beginPath(); g.moveTo(12, 0); g.lineTo(-8, -7); g.lineTo(-4, 0); g.lineTo(-8, 7); g.fill(); g.restore();
+  g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(0, h - 26, w, 26); g.fillStyle = '#ffffff'; g.font = '900 16px Nunito, sans-serif'; g.fillText('2h 14m  ·  37,000 ft', 10, h - 8); });
+const headTex = () => tex('headcov', 256, 128, (g, w, h) => { g.fillStyle = '#f6f4ee'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f5fbf'; g.fillRect(0, h - 26, w, 26); g.fillStyle = '#7ab0ec'; g.fillRect(0, h - 32, w, 5);
+  g.fillStyle = '#2f5fbf'; g.font = '900 30px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('SKYBLUE', w / 2, 58); g.strokeStyle = 'rgba(0,0,0,0.12)'; g.lineWidth = 3; g.strokeRect(6, 6, w - 12, h - 12); });
+const cardTex = () => tex('safecard', 64, 128, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#d83a3a'; g.fillRect(0, 0, w, 22); g.fillStyle = '#2f5fbf'; for (let i = 0; i < 3; i++) g.fillRect(8, 34 + i * 30, 48, 20); });
+// soft-edged alpha for light shafts
+export const shaftTex = () => tex('shaft', 128, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'destination-in'; const g2 = g.createLinearGradient(0, 0, 0, h); g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(0.3, 'rgba(0,0,0,1)'); g2.addColorStop(0.7, 'rgba(0,0,0,1)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = g2; g.fillRect(0, 0, w, h); });
 // ---------- airplane seat (one place). Faces +z, origin on the floor under the cushion centre ----------
 const SM = { frame: null };
 function seatMats() { if (SM.frame) return SM;
-  SM.frame = toon('#5a5e66'); SM.dark = toon('#2a2c32'); SM.plast = toon('#c8c6c0'); SM.cloth = toon('#f4f2ec'); SM.screen = toon('#10141c', { emissive: '#3a6ab8', ei: 0.35 }); SM.tray = toon('#9a9a98'); SM.belt = toon('#3a3c44'); SM.buckle = toon('#d8dce2', { emissive: '#666', ei: 0.3 }); return SM; }
+  SM.frame = toon('#5a5e66'); SM.dark = toon('#2a2c32'); SM.plast = toon('#c8c6c0'); SM.cloth = toon('#ffffff', { map: headTex() });
+  SM.screen = toon('#ffffff', { map: mapTex() }); SM.screen.emissive = new THREE.Color('#ffffff'); SM.screen.emissiveMap = SM.screen.map; SM.screen.emissiveIntensity = 0.55;
+  SM.stitch = toon('#ffffff', { transparent: true, opacity: 0.28, depthWrite: false }); SM.pipe = toon('#1a2440'); SM.card = toon('#ffffff', { map: cardTex() }); SM.port = toon('#101014'); SM.chrome = toon('#dfe3e8', { emissive: '#777', ei: 0.3 }); SM.tray = toon('#9a9a98'); SM.belt = toon('#3a3c44'); SM.buckle = toon('#d8dce2', { emissive: '#666', ei: 0.3 }); return SM; }
 export function makeSeat(fab, o = {}) { const g = new THREE.Group(); const m = seatMats();
   const leg = box(0.06, 0.42, 0.5, m.frame); leg.position.set(0, 0.22, -0.05); g.add(leg); const rail = box(0.7, 0.06, 0.06, m.frame); rail.position.set(0, 0.42, 0.1); g.add(rail);
   const cush = rbox(0.66, 0.2, 0.62, 0.07, fab); cush.position.set(0, 0.6, 0.04); g.add(cush);
@@ -68,6 +81,15 @@ export function makeSeat(fab, o = {}) { const g = new THREE.Group(); const m = s
   const tray = box(0.5, 0.03, 0.3, m.tray); tray.position.set(0, 1.0, -0.5); tray.rotation.x = Math.PI / 2 - 0.12; g.add(tray); const latch = box(0.06, 0.04, 0.02, m.dark); latch.position.set(0, 1.2, -0.47); g.add(latch);
   const pocket = box(0.48, 0.24, 0.04, m.dark); pocket.position.set(0, 0.86, -0.46); pocket.rotation.x = -0.12; g.add(pocket); const mag = box(0.36, 0.2, 0.01, toon(o.mag || '#e8b040')); mag.position.set(-0.04, 0.95, -0.47); mag.rotation.x = -0.12; g.add(mag);
   const head = rbox(0.5, 0.26, 0.04, 0.02, m.cloth); head.position.set(0, 1.58, -0.19); head.rotation.x = -0.12; g.add(head);
+  // stitching + piping on the seat front, card & ports on the back
+  const sg = new THREE.Group(); sg.position.set(0, 1.18, -0.3); sg.rotation.x = -0.12; g.add(sg);
+  for (const x of [-0.17, 0.17]) { const st = box(0.012, 0.86, 0.01, m.stitch, false, false); st.position.set(x, -0.04, 0.103); sg.add(st); }
+  const lum = box(0.5, 0.012, 0.01, m.stitch, false, false); lum.position.set(0, -0.22, 0.103); sg.add(lum);
+  const pip = box(0.62, 0.03, 0.03, m.pipe, false); pip.position.set(0, 0.6, 0.36); g.add(pip);
+  for (const x of [-0.2, 0.2]) { const st = box(0.012, 0.01, 0.5, m.stitch, false, false); st.position.set(x, 0.705, 0.04); g.add(st); }
+  const card = box(0.16, 0.26, 0.012, m.card, false); card.position.set(0.12, 0.99, -0.485); card.rotation.x = -0.12; g.add(card);
+  for (const [x, w] of [[-0.06, 0.04], [0.05, 0.025]]) { const pt = box(w, 0.02, 0.012, m.port, false); pt.position.set(x, 1.26, -0.475); pt.rotation.x = -0.12; g.add(pt); }
+  const hook = box(0.04, 0.05, 0.03, m.chrome, false); hook.position.set(-0.24, 1.6, -0.46); g.add(hook);
   for (const s of [-1, 1]) { const bl = box(0.06, 0.02, 0.4, m.belt); bl.position.set(s * 0.18, 0.71, 0.12); bl.rotation.y = -s * 0.35; g.add(bl); }
   const bk = box(0.08, 0.02, 0.06, m.buckle); bk.position.set(0, 0.715, 0.2); g.add(bk);
   return g; }
@@ -128,7 +150,25 @@ export function makeCabin() { const g = new THREE.Group(); g.position.copy(CAB);
   const rb = box(6.6, 4.6, 0.2, toon('#ffffff', { map: panel([4, 3]) })); rb.position.set(0, 2.3, z0 + 0.1); g.add(rb);
   // clouds outside both sides (seen through windows)
   const cm = toon('#ffffff', { emissive: '#ffffff', ei: 0.35 }); const r = rng(77); for (let i = 0; i < 40; i++) { const s = i % 2 ? 1 : -1; const c = cloud(r, cm, 3 + r() * 4); c.position.set(s * (30 + r() * 60), -12 - r() * 14, -60 + r() * 90); g.add(c); }
-  g.userData = { fab, wins, rows: rowsG }; return g; }
+  // volumetric sun shafts through the sun-side windows (+x), dust motes inside them
+  const SD = new THREE.Vector3(0.86, 0.36, 0.3).normalize(), dir = SD.clone().negate(); const shM = new THREE.MeshBasicMaterial({ color: '#ffe2a8', map: shaftTex(), transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const shafts = new THREE.Group(); g.add(shafts); const xr = Math.sqrt(R * R - 0.16) - 0.06; let si = 0;
+  for (const [sd, zc] of wins) { if (sd < 0) continue; si++; const len = 7.5; for (const rot of [0, Math.PI / 2]) { const b = mesh(new THREE.PlaneGeometry(0.62, len), shM, false, false); b.userData.noInk = true;
+      const c0 = new THREE.Vector3(xr, cy + 0.4, zc).addScaledVector(dir, len / 2); b.position.copy(c0); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); b.rotateY(rot + 0.3); shafts.add(b); } }
+  const moteM = new THREE.MeshBasicMaterial({ color: '#fff4d0', transparent: true, opacity: 0.75, depthWrite: false }); const motes = []; const rm = rng(91);
+  for (let i = 0; i < 140; i++) { const m = mesh(new THREE.SphereGeometry(0.012 + rm() * 0.012, 6, 4), moteM, false, false); m.userData.noInk = true; const zc = wins.filter(w => w[0] > 0)[Math.floor(rm() * si)][1]; const tt = 0.5 + rm() * 5.5;
+    m.userData.base = new THREE.Vector3(xr, cy + 0.4, zc).addScaledVector(dir, tt).add(new THREE.Vector3((rm() - 0.5) * 0.4, (rm() - 0.5) * 0.5, (rm() - 0.5) * 0.4)); m.userData.ph = rm() * 6.28; g.add(m); motes.push(m); }
+  // aisle floor path lights
+  const plM = toon('#e8fff0', { emissive: '#c8ffd8', ei: 0.8 }); for (let z = z0 + 1; z < 4; z += 0.55) for (const x of [-0.47, 0.47]) { const pl = box(0.05, 0.02, 0.18, plM, false, false); pl.position.set(x, 0.02, z); g.add(pl); }
+  // some reading lights on, with soft cones
+  const coneM = new THREE.MeshBasicMaterial({ color: '#fff0c8', transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false }); const rlOn = toon('#fff8e0', { emissive: '#fff0c0', ei: 2.0 });
+  for (const [sd, k, row] of [[-1, 0, 2], [1, 2, 4], [-1, 1, 6], [1, 0, 9], [-1, 2, 11], [1, 1, 13], [-1, 0, 15]]) { const x = sd * (1.55 + (2 - k) * 0.25), z = rowZ(row) + 0.2; const bulb = cyl(0.045, 0.045, 0.025, rlOn, 10); bulb.position.set(x, 3.14, z); g.add(bulb);
+    const cn = mesh(new THREE.ConeGeometry(0.45, 1.6, 20, 1, true), coneM, false, false); cn.userData.noInk = true; cn.position.set(x - sd * 0.15, 2.32, z - 0.05); cn.rotation.z = -sd * 0.12; g.add(cn); }
+  // front galley dressing: bulkhead screen, magazine rack, attendant jump seat
+  const bs = rbox(1.1, 0.62, 0.06, 0.03, toon('#1c1e24')); bs.position.set(2.0, 2.5, 4.28); g.add(bs); const bss = mesh(new THREE.PlaneGeometry(1.0, 0.54), (() => { const m = toon('#ffffff', { map: mapTex() }); m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = 0.6; return m; })(), false, false); bss.position.set(2.0, 2.5, 4.245); bss.rotation.y = Math.PI; g.add(bss);
+  const rack = box(0.8, 0.5, 0.12, toon('#9aa0a8')); rack.position.set(-2.0, 1.2, 4.26); g.add(rack); for (let i = 0; i < 4; i++) { const mg = box(0.16, 0.36, 0.02, toon(['#e8b040', '#d84a3a', '#3aa070', '#2f5fbf'][i])); mg.position.set(-2.27 + i * 0.18, 1.32, 4.19); mg.rotation.x = 0.1; g.add(mg); }
+  const tick = f => { motes.forEach((m, i) => { const b = m.userData.base, p = m.userData.ph; m.position.set(b.x + Math.sin(f * 0.021 + p) * 0.12, b.y + Math.sin(f * 0.017 + p * 1.7) * 0.1 + ((f * 0.002 + p) % 0.3) - 0.15, b.z + Math.cos(f * 0.019 + p) * 0.12); m.material.opacity = 0.75; }); };
+  g.userData = { fab, wins, rows: rowsG, shafts, motes, tick }; return g; }
 function panelMat() { return toon('#ffffff', { map: panel([1, 20]), emissive: '#fff6e8', ei: 0.45 }); }
 export function cloud(r, m, s = 4) { const g = new THREE.Group(); const n = 5 + Math.floor(r() * 4); for (let i = 0; i < n; i++) { const b = mesh(new THREE.SphereGeometry(1, 14, 10), m, false, false); const k = (0.5 + r() * 0.6) * s; b.scale.set(k * 1.3, k * 0.8, k); b.position.set((i - n / 2) * s * 0.7 + r() * s * 0.3, r() * s * 0.4, r() * s * 0.6); g.add(b); } return g; }
 
@@ -137,7 +177,12 @@ const liveryTex = () => tex('livery', 2048, 2048, (g, w, h) => { // u: around (0
   g.fillStyle = '#f6f6f4'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f5fbf'; g.fillRect(0, 0, w * 0.2, h); g.fillRect(w * 0.8, 0, w * 0.2, h);
   g.fillStyle = '#7ab0ec'; g.fillRect(w * 0.2, 0, w * 0.025, h); g.fillRect(w * 0.775, 0, w * 0.025, h);
   for (const u of [0.335, 0.665]) for (let k = 0; k < 46; k++) { const y = h * (0.1 + k * 0.0172); g.fillStyle = '#1a2230'; g.beginPath(); g.ellipse(w * u, y, 26, 16, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(160,200,240,0.5)'; g.beginPath(); g.ellipse(w * u + 6, y - 4, 10, 6, 0, 0, 7); g.fill(); }
-  for (const u of [0.335, 0.665]) for (const v of [0.06, 0.92]) { g.strokeStyle = '#8a9098'; g.lineWidth = 5; g.strokeRect(w * u - 50, h * v - 40, 100, 80); }
+  g.strokeStyle = 'rgba(120,128,140,0.28)'; g.lineWidth = 2; for (let y = 40; y < h; y += 72) { g.beginPath(); g.moveTo(w * 0.2, y); g.lineTo(w * 0.8, y); g.stroke(); } for (const u of [0.27, 0.42, 0.58, 0.73]) { g.beginPath(); g.moveTo(w * u, 0); g.lineTo(w * u, h); g.stroke(); }
+  g.fillStyle = 'rgba(90,100,110,0.5)'; for (let y = 60; y < h; y += 72) for (let u = 0.22; u < 0.8; u += 0.04) { g.fillRect(w * u, y - 1, 3, 3); }
+  for (const u of [0.31, 0.69]) for (const v of [0.075, 0.9]) { g.strokeStyle = '#7a828c'; g.lineWidth = 6; const rx = w * u - 46, ry = h * v - 70; g.beginPath(); g.roundRect(rx, ry, 92, 140, 18); g.stroke(); g.fillStyle = '#1a2230'; g.beginPath(); g.ellipse(w * u, h * v - 20, 16, 12, 0, 0, 7); g.fill(); g.fillStyle = '#9aa0a8'; g.fillRect(w * u - 20, h * v + 20, 40, 8); }
+  for (const u of [0.335, 0.665]) for (const v of [0.47, 0.53]) { g.strokeStyle = '#8a9098'; g.lineWidth = 4; g.strokeRect(w * u - 34, h * v - 22, 68, 44); }
+  g.fillStyle = '#d83a3a'; for (const u of [0.335, 0.665]) for (const v of [0.47, 0.53]) g.fillRect(w * u - 30, h * v - 30, 60, 5);
+  g.fillStyle = '#2f5fbf'; g.font = '900 34px Nunito, sans-serif'; g.textAlign = 'center'; for (const [u, dir] of [[0.37, -1], [0.63, 1]]) { g.save(); g.translate(w * u, h * 0.86); g.rotate(dir * Math.PI / 2); g.scale(-1, dir); g.fillText('N-427SB', 0, 0); g.restore(); }
   g.font = '900 150px Nunito, sans-serif'; g.fillStyle = '#2f5fbf'; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const [u, dir, sx, sy] of [[0.4, -1, -1, -1], [0.6, 1, -1, -1]]) { g.save(); g.translate(w * u, h * 0.42); g.rotate(dir * Math.PI / 2); g.scale(sx, sy); g.fillText('SKYBLUE', 0, 0); g.restore(); } });
 export function makeAirliner(o = {}) { const g = new THREE.Group(); const R = 2.5, L = 30, yc = o.gear === false ? 0 : 4.2;
@@ -160,7 +205,14 @@ export function makeAirliner(o = {}) { const g = new THREE.Group(); const R = 2.
     const fan = cyl(0.95, 0.95, 0.05, dark, 28); fan.rotation.x = Math.PI / 2; fan.position.z = 1.6; eg.add(fan); const sp = mesh(new THREE.ConeGeometry(0.28, 0.5, 16), metal); sp.rotation.x = Math.PI / 2; sp.position.z = 1.85; eg.add(sp);
     const fanB = new THREE.Group(); fanB.position.z = 1.66; eg.add(fanB); for (let i = 0; i < 14; i++) { const b = box(0.08, 0.85, 0.02, toon('#5a5e66')); b.position.y = 0.45; const p = new THREE.Group(); p.rotation.z = i / 14 * Math.PI * 2; p.add(b); b.rotation.y = 0.5; fanB.add(p); }
     const ex = cyl(0.62, 0.5, 0.8, toon('#3a3c42'), 20); ex.rotation.x = Math.PI / 2; ex.position.z = -2.1; eg.add(ex); const pyl = box(0.3, 1.0, 3.0, white); pyl.position.set(0, 1.0, 0); eg.add(pyl); const stp = box(0.04, 0.2, 3.62, blue, false); stp.position.set(s * 1.03, 0, 0); eg.add(stp);
-    eg.userData.fan = fanB; (g.userData.fans ||= []).push(fanB); }
+    eg.userData.fan = fanB; (g.userData.fans ||= []).push(fanB);
+    const nav = mesh(new THREE.SphereGeometry(0.16, 12, 10), toon(s > 0 ? '#ff2a2a' : '#2aff6a', { emissive: s > 0 ? '#ff2a2a' : '#2aff6a', ei: 1.6 }), false, false); nav.position.set(s * 16.1, yc - 1.0, -6.7); g.add(nav);
+    for (const x of [4.2, 7.6, 11.0]) { const zt = 3.0 - 6.2 - (x - 1) / 15 * 3.0; const fr = mesh(new THREE.ConeGeometry(0.22, 1.9, 10), grey); fr.rotation.x = -Math.PI / 2; fr.scale.set(1, 1, 0.7); fr.position.set(s * x, yc - 1.62, zt - 0.4); g.add(fr); }
+    const le = new THREE.Vector3(s * 16, 0, 3.0 - 7.5).sub(new THREE.Vector3(s * 1, 0, 3.0)); const leb = box(0.3, 0.08, le.length(), toon('#9aa0a8')); leb.position.set(s * 8.5, yc - 1.38 + 0.25, 3.0 - 3.75 + 0.05); leb.rotation.y = Math.atan2(le.x, le.z); g.add(leb);
+    const tl = new THREE.Vector3(s * 16, 0, 3.0 - 9.2).sub(new THREE.Vector3(s * 1, 0, 3.0 - 6.2)); for (const off of [0.5, 1.1]) { const al = box(0.03, 0.03, tl.length() * 0.9, toon('#8a9098'), false); al.position.set(s * 8.5, yc - 1.38 + 0.2, 3.0 - 7.7 + off); al.rotation.y = Math.atan2(tl.x, tl.z); g.add(al); } }
+  const strobe = mesh(new THREE.SphereGeometry(0.14, 10, 8), toon('#ffffff', { emissive: '#ffffff', ei: 2.0 }), false, false); strobe.position.set(0, yc + 0.6, -L / 2 - 8.9); g.add(strobe); g.userData.strobe = strobe;
+  for (const z of [6, -4]) { const an = box(0.06, 0.5, 0.35, grey); an.position.set(0, yc + R + 0.2, z); an.rotation.x = -0.4; g.add(an); }
+  const belly = mesh(new THREE.SphereGeometry(1, 20, 12), grey); belly.scale.set(1.8, 0.7, 5.5); belly.position.set(0, yc - R + 0.35, 1.5); g.add(belly);
   // gear
   if (o.gear !== false) { const gw = (x, z, n) => { const st = cyl(0.12, 0.12, yc - 0.9, metal, 10); st.position.set(x, (yc - 0.9) / 2 + 0.5, z); g.add(st); for (let k = 0; k < n; k++) { const t = cyl(0.55, 0.55, 0.38, dark, 20); t.rotation.z = Math.PI / 2; t.position.set(x + (k - (n - 1) / 2) * 0.5, 0.55, z); g.add(t); const hb = cyl(0.25, 0.25, 0.4, grey, 12); hb.rotation.z = Math.PI / 2; hb.position.copy(t.position); g.add(hb); } };
     gw(0, L / 2 + 1.0, 2); gw(-2.6, -1.4, 2); gw(2.6, -1.4, 2); }
@@ -267,3 +319,10 @@ export function makeBubble() { const g = new THREE.Group(); const m = toon('#fff
 export function makeStain(col = '#5a3418') { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const r = rng(8); g.fillStyle = col; g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, rr = 80 + r() * 30 + Math.sin(a * 3) * 14; i ? g.lineTo(128 + Math.cos(a) * rr, 128 + Math.sin(a) * rr) : g.moveTo(128 + Math.cos(a) * rr, 128 + Math.sin(a) * rr); } g.fill();
   for (let i = 0; i < 8; i++) { g.beginPath(); g.arc(128 + (r() - 0.5) * 220, 128 + (r() - 0.5) * 220, 5 + r() * 10, 0, 7); g.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshToonMaterial({ map: t, transparent: true, depthWrite: false, color: '#ffffff' }), false, false); m.userData.noInk = true; m.rotation.x = -Math.PI / 2; return m; }
+
+// open cabin door on the fuselage side (normal = +z), attendant stands inside
+export function makeDoorway() { const g = new THREE.Group(); const inner = toon('#f0e4cc', { emissive: '#ffe8c0', ei: 0.35 }), frame = toon('#d8dce2'), white = toon('#f6f6f4');
+  const rec = rbox(1.2, 2.0, 0.05, 0.2, inner, false, true); rec.position.z = 0.0; g.add(rec); for (let i = 0; i < 3; i++) { const sh = box(0.9, 0.03, 0.02, toon('#c8b89a'), false); sh.position.set(0, -0.2 + i * 0.5, 0.03); g.add(sh); }
+  const fr = mesh(new THREE.ShapeGeometry(rrectRing(1.42, 2.22, 0.34, 1.2, 2.0, 0.25), 8), frame, false, false); fr.position.z = 0.02; g.add(fr);
+  const door = new THREE.Group(); door.position.set(0.7, 0, 0.06); g.add(door); const dp = rbox(1.18, 1.98, 0.12, 0.24, white); dp.position.x = 0.6; door.add(dp); const dw = mesh(new THREE.CircleGeometry(0.13, 16), toon('#1a2230')); dw.position.set(0.6, 0.35, 0.07); door.add(dw);
+  const hd = box(0.3, 0.06, 0.06, toon('#9aa0a8')); hd.position.set(0.6, -0.1, 0.09); door.add(hd); door.rotation.y = -1.7; g.userData.door = door; return g; }
