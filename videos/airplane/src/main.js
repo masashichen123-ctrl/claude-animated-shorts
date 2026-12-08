@@ -95,7 +95,7 @@ function caption(f) { const t = f / 30; const c = CAPS.find(x => t >= x.s && t <
   og.shadowColor = 'rgba(0,0,0,0.45)'; og.shadowBlur = 22 * s; og.shadowOffsetY = 8 * s; og.lineWidth = 22 * s; og.strokeStyle = '#000'; og.strokeText(c.w, 0, 0); og.shadowColor = 'transparent';
   og.fillStyle = '#ffffff'; og.fillText(c.w, 0, 0); og.restore(); }
 
-window.renderFrame = (f) => {
+function prep(f) {
   reset();
   let shot = SHOTS[SHOTS.length - 1]; for (const s of SHOTS) if (f >= s.a && f < s.b) { shot = s; break; }
   const look = shot.run(ctx, f, f - shot.a) || {};
@@ -107,8 +107,13 @@ window.renderFrame = (f) => {
   sun.target.position.copy(tgt); sun.position.copy(tgt).addScaledVector(SUN_DIR, 150);
   cam.updateProjectionMatrix();
   cabin.userData.tick(f);
+  return look;
+}
+window.renderFrame = (f) => {
+  const look = prep(f);
+  if (q.get('caponly')) { og.clearRect(0, 0, W, H); caption(f); return true; }
   look.tint ??= '#ffffff'; look.sat ??= 1.12; pipe.render(scene, cam, look);
   og.imageSmoothingEnabled = true; og.imageSmoothingQuality = 'high'; og.drawImage(renderer.domElement, 0, 0, W, H); if (!q.get('nocap')) caption(f);
   return true;
 };
-window.__c = ctx; window.DURATION = DURATION; window.ready = true;
+window.__c = ctx; window.__x = { prep, scene, sky, sun, hemi, FOG, SUN_DIR, cam, ECG, SETS, W, H }; window.DURATION = DURATION; window.ready = true;
