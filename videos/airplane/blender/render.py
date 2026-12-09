@@ -44,30 +44,69 @@ for i in meta['fx']:
     o = objs.get(i)
     if o: o.hide_render = True
 
-# ---- material hooks: base colour multiplier (also on textured), emission, alpha ----
+# ---- look pass tags (blender/tags.mjs): [is_char, no_ink, set] per node ----
+TP = os.path.join(B, 'tags.json'); TAGS = json.load(open(TP)) if os.path.exists(TP) else []
+LOOK = os.environ.get('LOOK', '1') == '1' and bool(TAGS)
+MAT_CHAR, MAT_SET = {}, {}
+if TAGS:
+    for i, o in objs.items():
+        if o.type != 'MESH' or i >= len(TAGS): continue
+        ch, ni, st = TAGS[i]
+        for sl in o.material_slots:
+            r = re.fullmatch(r'm(\d+)', sl.material.name) if sl.material else None
+            if not r: continue
+            k = int(r.group(1)); MAT_CHAR[k] = MAT_CHAR.get(k, True) and bool(ch); MAT_SET.setdefault(k, st)
+
+import colorsys
+def push(col, i):
+    # storybook albedo: richer chroma, no paper-white walls (characters keep their colours)
+    if not LOOK or MAT_CHAR.get(i): return col
+    h = col.lstrip('#'); r_, g_, b_ = [int(h[k:k + 2], 16) / 255 for k in (0, 2, 4)]
+    hh, ss, vv = colorsys.rgb_to_hsv(r_, g_, b_)
+    if MAT_SET.get(i) == 'sky' and ss < 0.10: return col  # clouds stay white
+    if ss < 0.10 and vv > 0.70:  # whites/light greys -> warm cream
+        hh, ss, vv = 0.09, 0.05 + 0.05 * (1 - (vv - 0.7) / 0.3), vv * 0.93
+    elif ss < 0.10:  # mid/dark greys -> cool slate
+        hh, ss = 0.62, 0.10
+    else:
+        ss = min(1.0, ss * 1.25 + 0.05); vv = vv * 0.97
+    r_, g_, b_ = colorsys.hsv_to_rgb(hh, ss, vv)
+    return '#%02x%02x%02x' % tuple(int(round(x * 255)) for x in (r_, g_, b_))
+
+# ---- material hooks: base colour multiplier (also on textured), painterly grain, emission, alpha ----
 HOOK = {}
 for i, m in mats.items():
     nt = m.node_tree; bsdf = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
     if not bsdf: continue
     bc = bsdf.inputs['Base Color']; mul = None
-    if bc.is_linked:
-        src = bc.links[0].from_socket
+    src = bc.links[0].from_socket if bc.is_linked else None
+    if src is not None or (LOOK and not MAT_CHAR.get(i)):
         mul = nt.nodes.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1.0
-        nt.links.new(src, mul.inputs['A']); nt.links.new(mul.outputs['Result'], bc)
+        if src is not None: nt.links.new(src, mul.inputs['A'])
+        else: mul.inputs['A'].default_value = (1, 1, 1, 1)
+        out_ = mul.outputs['Result']
+        if LOOK and not MAT_CHAR.get(i):
+            tco = nt.nodes.new('ShaderNodeTexCoord'); nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 2.2
+            nz.inputs['Detail'].default_value = 4.0; nt.links.new(tco.outputs['Object'], nz.inputs['Vector'])
+            mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 0.86; mr.inputs['To Max'].default_value = 1.06
+            nt.links.new(nz.outputs['Fac'], mr.inputs['Value'])
+            g2 = nt.nodes.new('ShaderNodeMix'); g2.data_type = 'RGBA'; g2.blend_type = 'MULTIPLY'; g2.inputs['Factor'].default_value = 1.0
+            nt.links.new(out_, g2.inputs['A']); nt.links.new(mr.outputs['Result'], g2.inputs['B']); out_ = g2.outputs['Result']
+        nt.links.new(out_, bc)
     HOOK[i] = (bsdf, mul)
     m.cycles.emission_sampling = 'NONE'
     bsdf.inputs['Roughness'].default_value = 0.62
-    bsdf.inputs['Specular IOR Level'].default_value = 0.35
+    bsdf.inputs['Specular IOR Level'].default_value = 0.35 if not LOOK else 0.25
 
 def set_mat(i, v):
     if i not in HOOK: return
     bsdf, mul = HOOK[i]; col, em, ei, op, vis = v
-    c = lin(col) + [1]
+    c = lin(push(col, i)) + [1]
     if mul: mul.inputs['B'].default_value = c
     else: bsdf.inputs['Base Color'].default_value = c
     ec = bsdf.inputs['Emission Color']
     if em and ei > 0:
-        if not ec.is_linked: ec.default_value = lin(em) + [1]
+        if not ec.is_linked: ec.default_value = lin(em if ei >= 0.9 else push(em, i)) + [1]
         bsdf.inputs['Emission Strength'].default_value = ei * (K_EMIT if ei >= 0.9 else K_FAKE)
         mats[i].cycles.emission_sampling = 'AUTO' if ei >= 0.9 else 'NONE'
     else:
@@ -105,7 +144,7 @@ cam_d.sensor_fit = 'VERTICAL'; cam_d.sensor_height = 24; cam_d.clip_start = 0.02
 def area(name, loc, size, energy, col='#fff4e4'):
     d = bpy.data.lights.new(name, 'AREA'); d.shape = 'RECTANGLE'; d.size, d.size_y = size; d.energy = energy; d.color = lin(col)
     o = bpy.data.objects.new(name, d); sc.collection.objects.link(o); o.location = loc; return o
-cab_fill = [area('cabfill%d' % k, C @ Vector((0, 4.3, z)), (1.6, 8.0), 380) for k, z in enumerate(range(-22, 8, 8))]
+cab_fill = [area('cabfill%d' % k, C @ Vector((0, 4.3, z)), (1.6, 8.0), 300 if LOOK else 380, '#ffe0b8' if LOOK else '#fff4e4') for k, z in enumerate(range(-22, 8, 8))]
 
 # ---- render settings ----
 r = sc.render; r.engine = 'CYCLES'; sc.cycles.device = 'CPU'
@@ -118,6 +157,12 @@ sc.cycles.use_fast_gi = True; sc.cycles.fast_gi_method = 'ADD'; sc.world.light_s
 sc.cycles.diffuse_bounces = 2; sc.cycles.use_light_tree = True
 r.use_persistent_data = True; r.film_transparent = False
 sc.view_settings.view_transform = 'Filmic'; sc.view_settings.look = 'Medium High Contrast'; sc.view_settings.exposure = 0.5
+if LOOK:
+    # ink is drawn in compose.py from depth / normal / object-index passes saved as EXR (Freestyle was 3-5x slower)
+    vl = sc.view_layers[0]; vl.use_pass_z = True; vl.use_pass_normal = True; vl.use_pass_object_index = True
+    for i, o in objs.items():
+        if i < len(TAGS): o.pass_index = 2 if TAGS[i][1] else (1 if TAGS[i][0] else 0)
+    sc.view_settings.look = 'Medium High Contrast'; sc.view_settings.exposure = 0.35
 exec(os.environ.get('BX', ''))
 r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '8'
 
@@ -148,7 +193,7 @@ def apply(row):
     fill_bg.inputs['Strength'].default_value = hi * K_HEMI
     for o in cab_fill: o.hide_render = row['set'] != 'cabin'
 
-want = set(frames); last = max(frames)
+want = set(frames); last = max(frames); INKP = [None]
 
 def merge_static():
     # nodes that change after frame 0 are dynamic; everything else under a top-level node is merged into one mesh per top node
@@ -192,10 +237,26 @@ with open(os.path.join(B, 'states.jsonl')) as fh:
         if f in want:
             t = time.time(); r.filepath = os.path.join(outdir, 'f%05d.png' % f)
             bpy.ops.render.render(write_still=True)
+            if LOOK:
+                # second, cheap pass render for the ink: 1 sample, no lens blur, no denoise (clean geometry edges)
+                cy = sc.cycles; keep = (cy.samples, cy.use_denoising, cy.use_adaptive_sampling, cam_d.dof.use_dof)
+                cy.samples, cy.use_denoising, cy.use_adaptive_sampling = 1, False, False; usedof = cam_d.dof.use_dof; cam_d.dof.use_dof = False
+                bpy.ops.render.render(write_still=False)
+                im = r.image_settings; im.media_type = 'MULTI_LAYER_IMAGE'; im.color_depth = '32'; im.exr_codec = 'ZIP'
+                bpy.data.images['Render Result'].save_render(os.path.join(outdir, 'p%05d.exr' % f), scene=sc)
+                cy.samples, cy.use_denoising, cy.use_adaptive_sampling, _ = keep; cam_d.dof.use_dof = usedof
+                dof = cam_d.dof
+                json.dump({'focus': dof.focus_distance if dof.use_dof else 0, 'fstop': dof.aperture_fstop, 'lens': cam_d.lens,
+                           'sensor': cam_d.sensor_height, 'h': r.resolution_y}, open(os.path.join(outdir, 'c%05d.json' % f), 'w'))
+                if INKP[0]: INKP[0].wait()
+                import subprocess
+                INKP[0] = subprocess.Popen(['python3', os.path.join(HERE, 'ink.py'), os.path.join(outdir, 'p%05d.exr' % f)] + (['--keep'] if os.environ.get('KEEPEXR') else []))
+                im.media_type = 'IMAGE'; im.file_format = 'PNG'; im.color_depth = '8'
             for alt in filter(None, os.environ.get('ALTVIEW', '').split(';')):
                 vt, lk, ex = alt.split('|'); vs = sc.view_settings; old = (vs.view_transform, vs.look, vs.exposure)
                 vs.view_transform = vt; vs.look = lk; vs.exposure = float(ex)
                 bpy.data.images['Render Result'].save_render(os.path.join(outdir, 'f%05d_%s.png' % (f, (vt + lk + ex).replace(' ', ''))), scene=sc)
                 vs.view_transform, vs.look, vs.exposure = old
             print('frame', f, round(time.time() - t, 1), 's', flush=True)
+if INKP[0]: INKP[0].wait()
 print('done in', round(time.time() - t0, 1), 's')
