@@ -167,6 +167,22 @@ exec(os.environ.get('BX', ''))
 r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '8'
 
 # ---- replay states ----
+def hide_inside():
+    # three.js culls back faces, so a camera inside a head sees through it; Cycles does not -> hide the whole character holding the camera
+    inv = {o: i for i, o in objs.items()}; ch = lambda o: o in inv and inv[o] < len(TAGS) and TAGS[inv[o]][0]
+    CHARS = [o for o in inv if o.type == 'MESH' and ch(o)]
+    if not CHARS: return
+    bpy.context.view_layer.update(); cp = cam.matrix_world.translation; roots = set()
+    for o in CHARS:
+        if o.scale.length < 1e-6: continue
+        mw = o.matrix_world; q = mw.inverted_safe() @ cp; bb = o.bound_box; m = 0.12 / max(1e-6, mw.to_scale().length / 1.732)
+        if all(min(c[k] for c in bb) - m <= q[k] <= max(c[k] for c in bb) + m for k in range(3)):
+            r_ = o
+            while r_.parent is not None and ch(r_.parent): r_ = r_.parent
+            roots.add(r_)
+    hid = set()
+    for r_ in roots: hid |= {r_} | set(r_.children_recursive)
+    for o in CHARS: o.visible_camera = o not in hid
 LAST = [None]
 def apply(row):
     for k, v in row['n'].items():
@@ -181,6 +197,7 @@ def apply(row):
     if row['focus'] and row['ap'] > 0:
         cam_d.dof.use_dof = True; cam_d.dof.focus_distance = row['focus']; cam_d.dof.aperture_fstop = max(0.9, FSTOP_K / row['ap'])
     else: cam_d.dof.use_dof = False
+    hide_inside()
     key = json.dumps([row['sun'], row['sky'], row['hemi'], row['set']])
     if key == LAST[0]: return
     LAST[0] = key
