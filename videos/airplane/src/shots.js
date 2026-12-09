@@ -71,7 +71,7 @@ export const SHOTS = [
     const z = c.rowZ(6); const d = camAt(c, Cb(-0.2 + t * 0.3, 1.85, z + 2.2), Cb(1.6, 1.3, z), 44);
     [K.exact, K.same, K.shade].forEach((k0, i) => ringAt(c, i % 2, f, k0, Cb(c.seatX(1, i), 1.25, z - 0.3), 0.34, '#4aa8ff'));
     starAt(c, c.stars[0], f, K.blue2, Cb(c.seatX(1, 1), 1.95, z - 0.2), 0.14);
-    return { set: 'cabin', focus: d, aperture: 0.4, shadowAt: Cb(1, 0, z) }; } },
+    return { set: 'cabin', focus: d, aperture: 0.12, shadowAt: Cb(1, 0, z) }; } },
   // 7 "At first, he thinks it is just a boring design choice": Leo seated, shrugs, thought bubble, yawn
   { a: K.at, b: K.then, run(c, f) { c.preset('cabin'); const a = K.at, t = U.ramp(f, a, K.then); fill(c, f, {}, [4]); const sh = E(f, K.thinks, K.thinks + 8) * (1 - E(f, K.boring, K.boring + 8));
     const bored = f > K.boring; leo(c, f, { arms: [0.55 + sh * 0.6, 0.55 + sh * 0.6], spreadL: sh * 0.9, spreadR: sh * 0.9, mouth: bored ? 'oh' : 'smile', yaw: -0.2, tilt: bored ? 0.15 : 0, eyeScale: bored ? 0.6 : 1 });
@@ -92,9 +92,10 @@ export const SHOTS = [
     return { set: 'gate', focus: d, aperture: 0.08, shadowAt: G(x, 0, 60), mblur: 0.25, shake: 0.3 }; } },
   // 10 "Airlines started using blue decades ago": 1962 design studio, sepia; designer pins the blue swatch
   { a: K.airlines, b: K.studies, run(c, f) { c.preset('retro'); const a = K.airlines, t = U.ramp(f, a, K.studies); const D = Lb(0, 0, -40); const pin = E(f, K.decades, K.decades + 12);
-    stick(c, c.designer, f, Lb(1.7 - pin * 0.9, 0, -42.6 - pin * 1.4), l(-0.4, 0.8 + Math.PI, pin) * 0 + l(-0.3, -0.1, pin), { walk: pin > 0 && pin < 1 ? 1 : 0, arms: [0.3, l(0.4, 2.4, E(f, K.very, K.very + 8))], mouth: f > K.reason ? 'grin' : 'smile', b0: 22 });
+    stick(c, c.designer, f, Lb(1.9 - pin * 0.3, 0, -42.6 - pin * 1.4), l(-0.4, 0.8 + Math.PI, pin) * 0 + l(-0.3, -0.1, pin), { walk: pin > 0 && pin < 1 ? 1 : 0, arms: [l(0.3, 1.9, E(f, a + 3, a + 12)), 0.3], mouth: f > K.reason ? 'grin' : 'smile', b0: 22 });
     const sw = c.lab.userData.swatches; sw.children.forEach((s, i) => { s.position.y = 1.6 + 0.12 * (i / 3) + (i === 3 ? E(f, K.specific, K.specific + 8) * 0.35 : 0); });
-    ringAt(c, 0, f, K.reason, Lb(0.42, 4.3, -44.6), 0.62, '#4aa8ff'); starAt(c, c.stars[0], f, K.reason + 3, Lb(1.1, 4.9, -44.5), 0.25);
+    const raise = E(f, a + 3, a + 12); if (raise > 0) { const P = c.pointer; P.visible = true; const h = c.handPos(c.designer, 0), tg = Lb(0.65, 4.0, -44.66); const dd = tg.clone().sub(h); const L = dd.length(); P.position.copy(h); P.quaternion.setFromUnitVectors(v(0, 1, 0), dd.normalize()); P.scale.set(1, L * U.easeOut(raise), 1); }
+    ringAt(c, 0, f, K.reason, Lb(0.65, 4.3, -44.6), 0.62, '#4aa8ff'); starAt(c, c.stars[0], f, K.reason + 3, Lb(1.1, 4.9, -44.5), 0.25);
     const d = camAt(c, Lb(1.6 - t * 1.0, 2.9, -33.5 - t * 2.5), Lb(0.2, 3.0, -44.5), 46);
     return { set: 'lab', focus: d, aperture: 0.25, shadowAt: Lb(0, 0, -42), tint: '#ffe2b8', sat: 0.75, mblur: whip(c, f, a, K.studies, true, false) }; } },
   // 11 "Studies show blue lowers heart rates": lab, BPM drops on the big monitor

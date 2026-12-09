@@ -73,12 +73,13 @@ const zs = Array.from({ length: 8 }, () => makeZ()); zs.forEach(z => scene.add(z
 const bubble = makeBubble(); scene.add(bubble);
 const star = makeStar(); scene.add(star); const stars = [0, 1, 2, 3, 4, 5].map(() => makeStar('#ffe14a')); stars.forEach(s => scene.add(s));
 const rings = [0, 1].map(() => { const r = mesh(new THREE.TorusGeometry(1, 0.08, 8, 48), toon('#ff3b2a', { emissive: '#ff3b2a', ei: 1, transparent: true }), false, false); r.userData.noInk = true; scene.add(r); return r; });
+const pointer = new THREE.Group(); { const rod = mesh(new THREE.CylinderGeometry(0.022, 0.034, 1, 10), toon('#6a4424')); rod.position.y = 0.5; pointer.add(rod); const tip = mesh(new THREE.SphereGeometry(0.04, 10, 8), toon('#f2ead8')); tip.position.y = 1; pointer.add(tip); } scene.add(pointer);
 const arrows = [makeArrow('#ff3b2a', 1, 0.07), makeArrow('#ffd23a', 1, 0.07)]; arrows.forEach(a => scene.add(a));
 const puffs = Array.from({ length: 12 }, () => mesh(new THREE.SphereGeometry(1, 10, 8), toon('#f4f4f4', { emissive: '#ffffff', ei: 0.3 }), false, false)); puffs.forEach(c => scene.add(c));
 const sparkles = Array.from({ length: 10 }, () => makeStar('#ffffff')); sparkles.forEach(s => scene.add(s));
 
-const ctx = { doorway, trails, THREE, scene, cam, preset, SETS, CAB, GATE, LAB, SKY, CABIN, seatX, rowZ, cabin, lab, gate, leo, attendant, pax, sci, designer, ground, cast, planeG, planeF, stairs, cups, stains, drops, backpack, hearts, zs, bubble, star, stars, rings, arrows, puffs, sparkles, U, poseStick, handPos, drawEcg };
-const PROPS = [planeG, planeF, stairs, doorway, ...trails, ...cups, ...stains, ...drops, backpack, ...hearts, ...zs, bubble, star, ...stars, ...rings, ...arrows, ...puffs, ...sparkles];
+const ctx = { doorway, trails, THREE, scene, cam, preset, SETS, CAB, GATE, LAB, SKY, CABIN, seatX, rowZ, cabin, lab, gate, leo, attendant, pax, sci, designer, ground, cast, planeG, planeF, stairs, cups, stains, drops, backpack, hearts, zs, bubble, star, stars, rings, arrows, pointer, puffs, sparkles, U, poseStick, handPos, drawEcg };
+const PROPS = [planeG, planeF, stairs, doorway, ...trails, ...cups, ...stains, ...drops, backpack, ...hearts, ...zs, bubble, star, ...stars, ...rings, ...arrows, pointer, ...puffs, ...sparkles];
 const BLUE = '#2f5fbf';
 function reset() {
   for (const o of [...cast, ...PROPS]) { o.visible = false; o.rotation.set(0, 0, 0); o.scale.setScalar(1); }

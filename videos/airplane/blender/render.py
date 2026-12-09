@@ -74,12 +74,17 @@ def push(col, i):
     return '#%02x%02x%02x' % tuple(int(round(x * 255)) for x in (r_, g_, b_))
 
 # ---- material hooks: base colour multiplier (also on textured), painterly grain, emission, alpha ----
-HOOK = {}
+HOOK = {}; FAC0 = {}; COL0 = {}
 for i, m in mats.items():
     nt = m.node_tree; bsdf = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
     if not bsdf: continue
     bc = bsdf.inputs['Base Color']; mul = None
     src = bc.links[0].from_socket if bc.is_linked else None
+    # glTF importer bakes the frame-0 colour as texture x factor; remember that factor so a later colour change can neutralise it
+    fac = None
+    if src is not None and src.node.type in ('MIX', 'MIX_RGB') and getattr(src.node, 'blend_type', '') == 'MULTIPLY':
+        fac = next((x for x in src.node.inputs if x.type == 'RGBA' and not x.is_linked), None)
+        if fac is not None: FAC0[i] = (fac, tuple(fac.default_value))
     if src is not None or (LOOK and not MAT_CHAR.get(i)):
         mul = nt.nodes.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1.0
         if src is not None: nt.links.new(src, mul.inputs['A'])
@@ -98,10 +103,16 @@ for i, m in mats.items():
     bsdf.inputs['Roughness'].default_value = 0.62
     bsdf.inputs['Specular IOR Level'].default_value = 0.35 if not LOOK else 0.25
 
+FAC_K = float(os.environ.get('FAC_K', '2.0'))
 def set_mat(i, v):
     if i not in HOOK: return
     bsdf, mul = HOOK[i]; col, em, ei, op, vis = v
     c = lin(push(col, i)) + [1]
+    if i in FAC0:
+        COL0.setdefault(i, col); fs, f0 = FAC0[i]
+        if col == COL0[i]: fs.default_value = f0
+        else:
+            k = sum(f0[:3]) / 3 * FAC_K; fs.default_value = (k, k, k, 1)
     if mul: mul.inputs['B'].default_value = c
     else: bsdf.inputs['Base Color'].default_value = c
     ec = bsdf.inputs['Emission Color']
