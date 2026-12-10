@@ -123,16 +123,17 @@ def drip(g=0.12): return pop(g, 1400 + r.random() * 600, 500)
 def rattle(t0, n=6, g=0.12):
     for i in range(n): place(sfx, pan(modal(0.12, [(700 + r.random() * 500, 1.0, 0.03), (1900 + r.random() * 600, 0.5, 0.02)], r) * g, (-1) ** i * 0.3), t0 + i * 0.13 + r.random() * 0.04)
 
-cut_keys = ['maya', 'every', 'but', 'at2', 'then', 'in2', 'and2', 'they', 'your', 'it2', 'at4', 'and3', 'and4', 'so', 'its']
+cut_keys = ['maya', 'every', 'but', 'at2', 'then', 'in2', 'and2', 'they', 'your', 'it2', 'frank', 'faster', 'so', 'its']
 whips = {'maya', 'in2', 'your', 'its'}
-for k in cut_keys:
-    if k in whips: place(sfx, whoosh(0.3, 0.45), T(K[k]) - 0.22)
-    else: place(sfx, pan(pop(0.13, 700, 300), 0.1), T(K[k]))
+cut_at = {k: K[k] for k in cut_keys}; cut_at.update({'dusk_c': K['dusk'] - 6, 'fog_c': K['fog2'] - 4, 'black': K['black']})
+for k, fr in cut_at.items():
+    if k in whips: place(sfx, whoosh(0.3, 0.45), T(fr) - 0.22)
+    else: place(sfx, pan(pop(0.13, 700, 300), 0.1), T(fr))
 place(sfx, pan(pop(0.25), 0.1), 0.02)
 place(sfx, engine(2.8, 0.12, 50, 78), 0.0)
 for i, k in enumerate(['school', 'yellow']): place(sfx, ding(84 + i * 4, 0.12), T(K[k]))
 place(sfx, ding(76, 0.1), T(K['foggy'])); place(sfx, pop(0.16, 900, 500), T(K['winter']))
-for i in range(3): place(sfx, pan(whoosh(0.45, 0.3), -0.5 + i * 0.5), T(K['every']) + 0.35 + i * 0.55)
+for i in range(3): place(sfx, whoosh(0.45, 0.3, i % 2 == 0), T(K['every']) + 0.35 + i * 0.55)
 for i, m in enumerate([79, 84, 88]): place(sfx, ding(m, 0.12), T(K['glows']) + i * 0.09)
 place(sfx, engine(2.0, 0.08, 55, 70), T(K['but']))
 place(sfx, pop(0.22, 1100, 500), T(K['thinks'])); place(sfx, ding(88, 0.12), T(K['happy'])); place(sfx, pop(0.16, 1300, 700), T(K['kids']))
@@ -142,7 +143,7 @@ for i in range(25): place(sfx, pan(tap(0.16 - 0.003 * i), -0.4 + (i % 5) * 0.2),
 place(sfx, ding(88, 0.12), T(K['fifty'])); place(sfx, pop(0.18, 700, 300), T(K['wall']))
 place(sfx, ding(84, 0.12), T(K['shade'])); place(sfx, chime(0.1), T(K['yellow3']))
 for i, m in enumerate([72, 76, 79, 84, 88]): place(sfx, ding(m, 0.11), T(K['america']) + i * 0.08)
-place(sfx, pop(0.25, 1200, 600), T(K['spot'])); place(sfx, pan(whoosh(0.35, 0.3), 0.5), T(K['corner']) - 0.1); place(sfx, ding(88, 0.12), T(K['faster'])); place(sfx, pop(0.2, 500, 220), T(K['red']))
+place(sfx, pop(0.25, 1200, 600), T(K['spot'])); place(sfx, whoosh(0.35, 0.3), T(K['corner']) - 0.1); place(sfx, ding(88, 0.12), T(K['faster'])); place(sfx, pop(0.2, 500, 220), T(K['red']))
 place(sfx, engine(1.6, 0.08, 60, 75), T(K['your']) + 0.4)
 place(sfx, ding(76, 0.12), T(K['dawn'])); place(sfx, ding(72, 0.12), T(K['dusk'])); place(sfx, ding(69, 0.1), T(K['fog2']))
 place(sfx, pop(0.2, 1000, 500), T(K['letters'])); place(sfx, pop(0.2, 1100, 600), T(K['easy'])); place(sfx, ding(88, 0.12), T(K['read']))

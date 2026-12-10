@@ -78,6 +78,7 @@ export const SHOTS = [
     experts(c, f, i => ({ mouth: (Math.floor(f / 9) + i) % 5 === 0 ? 'oh' : 'smile', yaw: -0.5 + (i % 3) * 0.25 }));
     const talk = Math.floor(f / 5) % 2; stick(c, c.cyr, f, R(-4.5, 0, -3.3), 0.6, { b0: 5, arms: [0.3, 0.9 + 0.3 * Math.sin(f * 0.2)], spreadR: 0.3, mouth: talk ? 'oh' : 'smile', yaw: -0.2 });
     starAt(c, c.stars[0], f, K.n1939, R(5.8, 3.0, -4.7), 0.55); ringAt(c, 0, f, K.frank, R(-4.5, 2.05, -3.3), 0.75, '#ffd23a', K.gathered + 4); starAt(c, c.stars[1], f, K.experts, R(0, 2.6, -0.5), 0.35); starAt(c, c.stars[2], f, K.york, R(-7.8, 3.4, 1.5), 0.4);
+    if (f >= K.frank) { const u = U.ramp(f, K.frank, K.and2); const d = camAt(c, R(-3.2 - u * 0.3, 3.0, -0.4 - u * 0.4), R(-4.6, 1.75, -3.6), 60); return { ...ROOMLOOK, focus: d, aperture: 0.2, shadowAt: R(-3, 0, -2) }; }
     const d = camAt(c, R(-0.6 - t * 0.6, 3.9 - t * 0.3, 10.4 - t * 1.4), R(-1.4, 2.2, -2.5), 52); return { ...ROOMLOOK, focus: d, aperture: 0.15, shadowAt: R(0, 0, 0) }; } },
   // 8 "and pinned fifty paint colors on the wall": the board fills chip by chip, Cyr pinning
   { a: K.and2, b: K.they, run(c, f) { c.preset('room'); const a = K.and2, t = U.ramp(f, a, K.they); chipsIn(c, f, K.pinned - 4, 0.62);
@@ -99,21 +100,22 @@ export const SHOTS = [
     const hd = driveIn(c, c.driver, car, f, { look: [gl * 1.2, 0.1], yaw: gl * 0.45, eyeScale: 1 + 0.25 * U.kick(f, K.spot, 8), mouth: gl > 0.5 ? 'oh' : 'smile', b0: 50 });
     if (gl > 0.02) { const eye = hd.clone().add(v(-0.3, 0.04, 0)); const tgt = c.bus.position.clone().add(v(0, 2.0, 0)); const dd = tgt.clone().sub(eye); const L = dd.length(); const gm = c.glance; gm.visible = true; gm.quaternion.setFromUnitVectors(v(0, -1, 0), dd.clone().normalize()); gm.position.copy(eye).addScaledVector(dd.normalize(), L * 0.5 * gl); gm.scale.set(1.6 * gl, L * gl, 1.6 * gl); }
     starAt(c, c.stars[0], f, K.spot, c.bus.position.clone().add(v(2, 3.6, 0)), 0.5); starAt(c, c.stars[1], f, K.faster, hd.clone().add(v(0, 0.55, 0.3)), 0.22);
+    if (f >= K.faster) { const u = U.ramp(f, K.faster, K.it2); const d = camAt(c, P(cx - 6.5 + u * 0.8, 2.4, -LANE - 2.6), P(cx + 7, 1.6, 0.3), 44); return { set: 'street', focus: d, aperture: 0.15, shadowAt: P(cx, 0, 0) }; }
     const d = camAt(c, P(cx - 4.6, 1.95, -LANE + 0.75), hd.clone().add(v(0, 0, 0.35)), 44); return { set: 'street', focus: d, aperture: 0.3, shadowAt: P(cx, 0, 0) }; } },
   // 11 "It stays bright at dawn": wide side-on, orange sky, the bus glides along
-  { a: K.it2, b: K.at4, run(c, f) { c.preset('dawn'); const a = K.it2, t = U.ramp(f, a, K.at4); const x = -12 + (f - a) * 0.3; placeBus(c, c.bus, x, LANE, 1);
+  { a: K.it2, b: K.dusk - 6, run(c, f) { c.preset('dawn'); const a = K.it2, t = U.ramp(f, a, K.dusk - 6); const x = -12 + (f - a) * 0.3; placeBus(c, c.bus, x, LANE, 1);
     const d = camAt(c, P(x - 2.5, 1.7, -9.5), P(x + 1.0, 1.9, LANE), 42); return { set: 'street', focus: d, aperture: 0.2, shadowAt: P(x, 0, LANE), tint: '#fff0e0' }; } },
   // 12 "at dusk": purple sky, headlights, front three-quarter
-  { a: K.at4, b: K.and3, run(c, f) { c.preset('dusk'); const a = K.at4, t = U.ramp(f, a, K.and3); const x = 4 - (f - a) * 0.28; placeBus(c, c.bus, x, -LANE, -1); c.busLights(c.bus, f, true, 'amber');
+  { a: K.dusk - 6, b: K.fog2 - 4, run(c, f) { c.preset('dusk'); const a = K.dusk - 6, t = U.ramp(f, a, K.fog2 - 4); const x = 4 - (f - a) * 0.28; placeBus(c, c.bus, x, -LANE, -1); c.busLights(c.bus, f, true, 'amber');
     const d = camAt(c, P(x - 13, 1.3, -3.5), busFront(x, -LANE, -1, 1.7), 38); return { set: 'street', focus: d, aperture: 0.25, shadowAt: P(x, 0, -LANE) }; } },
   // 13 "and in fog": thick fog, the bus is the only thing you can see
-  { a: K.and3, b: K.and4, run(c, f) { c.preset('thick'); const a = K.and3, t = U.ramp(f, a, K.and4); const x = -24 + (f - a) * 0.3; placeBus(c, c.bus, x, LANE, 1).userData.body.emissiveIntensity = 0.5; c.busLights(c.bus, f, true, 'amber'); traffic(c, f, a, [0, 2], -LANE, -1, 0.3, 9, -4);
+  { a: K.fog2 - 4, b: K.black, run(c, f) { c.preset('thick'); const a = K.fog2 - 4, t = U.ramp(f, a, K.black); const x = -24 + (f - a) * 0.3; placeBus(c, c.bus, x, LANE, 1).userData.body.emissiveIntensity = 0.5; c.busLights(c.bus, f, true, 'amber'); traffic(c, f, a, [0, 2], -LANE, -1, 0.3, 9, -4);
     const d = camAt(c, P(9, 1.5, 3.8), busFront(x, LANE, 1, 1.8), 34); return { set: 'street', focus: d, aperture: 0.15, shadowAt: P(x, 0, LANE) }; } },
   // 14 "and black letters on it are easy to read": close on the SCHOOL BUS board, arrows pop
-  { a: K.and4, b: K.so, run(c, f) { c.preset('clear'); const a = K.and4, t = U.ramp(f, a, K.so); placeBus(c, c.bus, -4, LANE, 1); const sb = P(-0.55, 3.12, LANE);
+  { a: K.black, b: K.so, run(c, f) { c.preset('clear'); const a = K.black, t = U.ramp(f, a, K.so); placeBus(c, c.bus, -4, LANE, 1); const sb = P(-0.55, 3.12, LANE);
     arrowAt(c, 0, f, K.letters, sb.clone().add(v(0.15, -0.3, -0.75)), v(0, 0.6, 1), 0.7); arrowAt(c, 1, f, K.easy, sb.clone().add(v(0.15, -0.3, 0.75)), v(0, 0.6, -1), 0.7); ringAt(c, 0, f, K.read, sb.clone().add(v(0.12, 0, 0)), 1.25, '#ff3b2a');
     starAt(c, c.stars[0], f, K.black, sb.clone().add(v(0.2, 0.4, 0.9)), 0.22);
-    const d = camAt(c, P(4.6 - t * 0.9, 2.45, LANE + 0.15), sb.clone().add(v(0, -0.2, 0)), 38); return { set: 'street', focus: d, aperture: 0.25, shadowAt: P(-4, 0, LANE) }; } },
+    const d = camAt(c, P(6.6 - t * 1.2, 2.6, LANE + 0.15), sb.clone().add(v(0, -0.35, 0)), 40); return { set: 'street', focus: d, aperture: 0.25, shadowAt: P(-4, 0, LANE) }; } },
   // 15 "So that bus isn't yellow to look friendly": the bus at Maya's stop, door folds open, she waves
   { a: K.so, b: K.its, run(c, f) { c.preset('morning'); const a = K.so, t = U.ramp(f, a, K.its); placeBus(c, c.bus, -2.6, LANE, 1); c.busLights(c.bus, f, true, 'red'); c.busDoor(c.bus, E(f, a, a + 10)); c.busArm(c.bus, E(f, a, a + 10));
     const wave = E(f, K.friendly - 3, K.friendly + 3); const walk = U.ramp(f, a + 6, K.friendly - 2); const mp = P(0.5 - walk * 0.25, 0.16, 5.4 - walk * 1.1);
