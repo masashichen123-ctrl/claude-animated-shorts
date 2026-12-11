@@ -1,0 +1,7 @@
+node_modules/
+out/
+voice/*.wav
+audio/*.wav
+__pycache__/
+node_modules
+blender/build/
