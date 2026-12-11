@@ -141,7 +141,7 @@ export function makeCar(col = '#9aa0a8', open = false) { const g = new THREE.Gro
   add(rbox(1.9, 0.16, 4.5, 0.07, BK), 0, 0.36, 0);
   if (!open) { add(rbox(1.66, 0.62, 2.3, 0.26, body), 0, 1.22, -0.25); for (const s of [-1, 1]) add(box(0.04, 0.42, 1.9, glass), s * 0.835, 1.24, -0.25); add(box(1.5, 0.42, 0.04, glass), 0, 1.22, 0.91); add(box(1.5, 0.4, 0.04, glass), 0, 1.22, -1.41); }
   else { const roof = add(rbox(1.7, 0.1, 2.2, 0.05, body), 0, 1.85, -0.3); for (const [x, z] of [[-0.8, 0.8], [0.8, 0.8], [-0.8, -1.38], [0.8, -1.38]]) add(box(0.08, 0.9, 0.1, body), x, 1.4, z);
-    const ws = add(box(1.52, 0.86, 0.02, glass), 0, 1.4, 0.8); ws.userData.noInk = true; add(rbox(0.6, 0.8, 0.16, 0.06, toon('#3a3a44')), 0.38, 1.0, -0.75); add(rbox(0.6, 0.12, 0.6, 0.05, toon('#3a3a44')), 0.38, 0.62, -0.45);
+    add(rbox(0.6, 0.8, 0.16, 0.06, toon('#3a3a44')), 0.38, 1.0, -0.75); add(rbox(0.6, 0.12, 0.6, 0.05, toon('#3a3a44')), 0.38, 0.62, -0.45);
     const sw = mesh(new THREE.TorusGeometry(0.17, 0.025, 6, 18), BK); sw.rotation.x = -0.9; add(sw, 0.38, 1.02, 0.25); add(rbox(1.6, 0.22, 0.4, 0.06, toon('#2a2a30')), 0, 0.92, 0.6); }
   for (const s of [-1, 1]) { const hl = add(rbox(0.36, 0.16, 0.05, 0.04, head), s * 0.62, 0.72, 2.2); const tl = add(rbox(0.36, 0.14, 0.05, 0.04, tail), s * 0.62, 0.74, -2.2); }
   add(box(0.9, 0.18, 0.04, BK), 0, 0.58, 2.21); add(box(0.5, 0.14, 0.03, toon('#f4f0e0')), 0, 0.5, -2.22);
