@@ -125,7 +125,7 @@ def rattle(t0, n=6, g=0.12):
 
 cut_keys = ['maya', 'every', 'but', 'at2', 'then', 'in2', 'and2', 'they', 'your', 'it2', 'frank', 'faster', 'so', 'its']
 whips = {'maya', 'in2', 'your', 'its'}
-cut_at = {k: K[k] for k in cut_keys}; cut_at.update({'dusk_c': K['dusk'] - 6, 'fog_c': K['fog2'] - 4, 'black': K['black']})
+cut_at = {k: K[k] for k in cut_keys}; cut_at.update({'every2': K['every2'], 'dusk_c': K['dusk'] - 6, 'fog_c': K['fog2'] - 4, 'black': K['black']})
 for k, fr in cut_at.items():
     if k in whips: place(sfx, whoosh(0.3, 0.45), T(fr) - 0.22)
     else: place(sfx, pan(pop(0.13, 700, 300), 0.1), T(fr))

@@ -36,6 +36,7 @@ function preset(name) { const p = PRESETS[name]; sun.color.set(p.sun[0]); sun.in
   FOG.color.set(p.fog[0]); FOG.near = p.fog[1]; FOG.far = p.fog[2]; const su = sky.material.uniforms; su.sunDir.value.copy(SUN_DIR); const sc = SKYC[p.sky]; su.top.value.set(sc[0]); su.mid.value.set(sc[1]); su.hor.value.set(sc[2]); su.sunCol.value.set('#fff4d8');
   Object.assign(sun.shadow.camera, { left: -p.box, right: p.box, top: p.box, bottom: -p.box, near: 1, far: 400 }); sun.shadow.camera.updateProjectionMatrix(); }
 
+await document.fonts.load(`900 100px "Nunito"`);
 const street = makeStreet(), room = makeRoom();
 const SETS = { street, room }; Object.values(SETS).forEach(s => scene.add(s));
 
@@ -64,6 +65,12 @@ const sparkles = Array.from({ length: 10 }, () => makeStar('#ffffff')); sparkles
 const rings = [0, 1, 2].map(() => { const r = mesh(new THREE.TorusGeometry(1, 0.08, 8, 48), toon('#ff3b2a', { emissive: '#ff3b2a', ei: 1, transparent: true }), false, false); r.userData.noInk = true; scene.add(r); return r; });
 const pointer = new THREE.Group(); { const rod = mesh(new THREE.CylinderGeometry(0.022, 0.034, 1, 10), toon('#6a4424')); rod.position.y = 0.5; pointer.add(rod); const tip = mesh(new THREE.SphereGeometry(0.04, 10, 8), toon('#f2ead8')); tip.position.y = 1; pointer.add(tip); } scene.add(pointer);
 const arrows = [makeArrow('#ff3b2a', 1, 0.07), makeArrow('#ffd23a', 1, 0.07)]; arrows.forEach(a => scene.add(a));
+// falling snow: 3 layers x 2 stacked copies of merged tiny flakes, scrolled per frame (no ink)
+function snowGeom(n, seed, r0) { const pos = [], nor = []; const base = new THREE.OctahedronGeometry(1, 0).toNonIndexed(); const bp = base.attributes.position.array, bn = base.attributes.normal.array; let sd = seed; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) { const x = (rnd() - 0.5) * 18, y = rnd() * 8, z = (rnd() - 0.5) * 18, r = r0 * (0.6 + rnd() * 0.8); for (let k = 0; k < bp.length; k += 3) { pos.push(bp[k] * r + x, bp[k + 1] * r + y, bp[k + 2] * r + z); nor.push(bn[k], bn[k + 1], bn[k + 2]); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return g; }
+const snowMat = toon('#ffffff', { emissive: '#ffffff', ei: 1.0 });
+const snow = new THREE.Group(); snow.userData.layers = [0, 1, 2].map(i => { const L = new THREE.Group(); const gm = snowGeom(340, 11 + i * 97, 0.022 + i * 0.006); for (const k of [0, 1]) { const m = mesh(gm, snowMat, false, false); m.userData.noInk = true; m.position.y = k * 8; L.add(m); } snow.add(L); return L; }); scene.add(snow);
 const puffs = Array.from({ length: 12 }, () => mesh(new THREE.SphereGeometry(1, 10, 8), toon('#f4f4f4', { emissive: '#ffffff', ei: 0.3 }), false, false)); puffs.forEach(c => scene.add(c));
 const hearts = [makeHeart(), makeHeart()]; hearts.forEach(h => scene.add(h));
 const pinChip = mesh(new THREE.BoxGeometry(0.56, 0.46, 0.02), toon(BUSY, { emissive: BUSY, ei: 0.08 })); scene.add(pinChip);
@@ -71,20 +78,19 @@ const pinChip = mesh(new THREE.BoxGeometry(0.56, 0.46, 0.02), toon(BUSY, { emiss
 const coneM = toon('#ffe680', { emissive: '#ffe680', ei: 1, transparent: true, opacity: 0.25, depthWrite: false });
 const glance = mesh(new THREE.ConeGeometry(1, 1, 24, 1, true), coneM, false, false); glance.userData.noInk = true; scene.add(glance);
 
-const ctx = { THREE, scene, cam, preset, SETS, STREET, ROOM, CHIPS, CHIP, BUSY, street, room, maya, cyr, experts, driver, busDriver, drivers, kids, cast, bus, bus2, cars, openCars, backpack, bubble, thinkSun, stars, sparkles, rings, pointer, arrows, puffs, hearts, pinChip, glance,
+const ctx = { THREE, scene, cam, preset, SETS, STREET, ROOM, CHIPS, CHIP, BUSY, street, room, maya, cyr, experts, driver, busDriver, drivers, kids, cast, bus, bus2, cars, openCars, backpack, bubble, thinkSun, stars, sparkles, rings, pointer, arrows, puffs, hearts, pinChip, glance, snow,
   U, poseStick, handPos, busLights, busDoor, busArm, rollWheels };
-const PROPS = [bus, bus2, ...cars, ...openCars, backpack, bubble, thinkSun, ...stars, ...sparkles, ...rings, pointer, ...arrows, ...puffs, ...hearts, pinChip, glance];
+const PROPS = [snow, bus, bus2, ...cars, ...openCars, backpack, bubble, thinkSun, ...stars, ...sparkles, ...rings, pointer, ...arrows, ...puffs, ...hearts, pinChip, glance];
 function reset() {
   for (const o of [...cast, ...PROPS]) { o.visible = false; o.rotation.set(0, 0, 0); o.scale.setScalar(1); }
   cast.forEach(c => c.scale.setScalar(c.userData.base));
-  for (const b of [bus, bus2]) { b.userData.body.emissiveIntensity = 0.12; busLights(b, 0, false); busDoor(b, 0); busArm(b, 0); }
+  for (const b of [bus, bus2]) { b.userData.body.emissiveIntensity = 0.12; b.userData.head.emissiveIntensity = 1.2; busLights(b, 0, false); busDoor(b, 0); busArm(b, 0); }
   room.userData.chips.forEach(c => { c.scale.setScalar(1); c.material.emissiveIntensity = 0.08; });
 }
 
 // ---------- captions (one word at a time, 70% height) ----------
 const CAPS = await (await fetch('./voice/captions.json')).json();
 const outC = document.createElement('canvas'); outC.width = W; outC.height = H; outC.id = 'out'; document.body.appendChild(outC); const og = outC.getContext('2d');
-await document.fonts.load(`900 100px "Nunito"`);
 function caption(f) { const t = f / 30; const c = CAPS.find(x => t >= x.s && t < x.e); if (!c) return; const s = H / 1920; const k = Math.min(1, (t - c.s) * 30 / 3); const sc = 1.18 - 0.18 * U.smooth(k);
   const fs = c.w.length > 11 ? 88 : 104;
   og.save(); og.translate(W / 2, H * 0.7); og.scale(sc, sc); og.font = `900 ${Math.round(fs * s)}px "Nunito"`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.lineJoin = 'round'; og.miterLimit = 2;

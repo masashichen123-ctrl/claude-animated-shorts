@@ -21,7 +21,7 @@ const box = (w, h, d, m, cast = true, recv = true) => mesh(new THREE.BoxGeometry
 const cyl = (r1, r2, h, m, seg = 16) => mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m);
 const at = (o, x, y, z, ry = 0) => { o.position.set(x, y, z); o.rotation.y = ry; return o; };
 const TX = {};
-function tex(name, w, h, draw, rep) { const k = name + (rep ? rep.join('x') : ''); if (!TX[k]) TX[k] = canvasTex(w, h, draw, rep ? { repeat: rep } : {}); return TX[k]; }
+function tex(name, w, h, draw, rep) { const k = name + (rep ? rep.join('x') : ''); if (!TX[k]) { TX[k] = canvasTex(w, h, draw, rep ? { repeat: rep } : {}); TX[k].name = name; } return TX[k]; }
 const brick = rep => tex('brick', 512, 512, (g, w, h) => { const r = rng(21); g.fillStyle = '#d8cbb5'; g.fillRect(0, 0, w, h); const bw = 64, bh = 28; for (let y = 0; y < h; y += bh) for (let x = -bw; x < w; x += bw) { const ox = (y / bh % 2) * bw / 2; const l = 0.8 + r() * 0.3; g.fillStyle = `rgb(${Math.round(160 * l)},${Math.round(76 * l)},${Math.round(56 * l)})`; g.fillRect(x + ox + 2, y + 2, bw - 4, bh - 4); g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(x + ox + 2, y + bh - 6, bw - 4, 4); } }, rep);
 const planks = rep => tex('planks', 512, 512, (g, w, h) => { const r = rng(31); const pw = 64; for (let x = 0; x < w; x += pw) { const l = 0.8 + r() * 0.25; g.fillStyle = `rgb(${Math.round(150 * l)},${Math.round(98 * l)},${Math.round(58 * l)})`; g.fillRect(x, 0, pw, h); g.strokeStyle = 'rgba(70,40,20,0.35)'; for (let k = 0; k < 6; k++) { g.beginPath(); const y = r() * h; g.moveTo(x + 4, y); g.bezierCurveTo(x + 20, y + 30, x + 40, y - 30, x + pw - 4, y + 10); g.stroke(); }
   g.fillStyle = 'rgba(40,20,10,0.6)'; g.fillRect(x, 0, 3, h); const cut = r() * h; g.fillRect(x, cut, pw, 3); } }, rep);
@@ -63,7 +63,7 @@ const shingle = (c, rep) => tex('shin' + c, 256, 256, (g, w, h) => { const r = r
 const winTex = (lit) => tex('win' + lit, 128, 160, (g, w, h) => { g.fillStyle = '#f4f0e6'; g.fillRect(0, 0, w, h); const gr = g.createLinearGradient(0, 0, 0, h); if (lit) { gr.addColorStop(0, '#ffd890'); gr.addColorStop(1, '#ffb050'); } else { gr.addColorStop(0, '#5a7a98'); gr.addColorStop(1, '#2c3e52'); }
   g.fillStyle = gr; g.fillRect(10, 10, w - 20, h - 20); g.fillStyle = '#f4f0e6'; g.fillRect(w / 2 - 4, 10, 8, h - 20); g.fillRect(10, h / 2 - 4, w - 20, 8); if (lit) { g.fillStyle = 'rgba(200,90,60,0.55)'; g.fillRect(10, 10, 26, h - 20); g.fillRect(w - 36, 10, 26, h - 20); } }, null);
 const textTex = (txt, fg, bg, w, h, font, k = '') => tex('ttxt' + txt + fg + bg + k, w, h, (g) => { if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); } else g.clearRect(0, 0, w, h);
-  g.font = `900 ${font}px Nunito, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = fg; g.fillText(txt, w / 2, h / 2 + 2); });
+  g.font = `900 ${font}px Nunito, sans-serif`; { const mw = g.measureText(txt).width; if (mw > w * 0.88) { font = Math.floor(font * w * 0.88 / mw); g.font = `900 ${font}px Nunito, sans-serif`; } } g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = fg; g.fillText(txt, w / 2, h / 2 + 2); });
 const treadTex = () => tex('ttread', 256, 64, (g, w, h) => { g.fillStyle = '#26262a'; g.fillRect(0, 0, w, h); g.fillStyle = '#121214'; for (let x = 0; x < w; x += 16) { g.fillRect(x, 0, 6, h * 0.42); g.fillRect(x + 8, h * 0.58, 6, h * 0.42); } g.fillRect(0, h * 0.47, w, 3); }, [6, 1]);
 const stopTex = () => tex('stop8', 256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.translate(w / 2, h / 2); g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * Math.PI * 2; g.lineTo(Math.cos(a) * 124, Math.sin(a) * 124); } g.closePath(); g.fillStyle = '#ffffff'; g.fill();
   g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * Math.PI * 2; g.lineTo(Math.cos(a) * 112, Math.sin(a) * 112); } g.closePath(); g.fillStyle = '#d81e1e'; g.fill(); g.fillStyle = '#ffffff'; g.font = '900 78px Nunito, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('STOP', 0, 4); });
@@ -103,7 +103,7 @@ export function makeBus() { const g = new THREE.Group(); const W = 2.6, hw = W /
     for (const y of [1.05, 1.55]) add(box(0.06, 0.09, 8.9, BK), s * (hw + 0.01), y, -1.2); // rub rails
     add(box(0.06, 0.08, 8.9, BK), s * (hw + 0.01), 3.0, -1.2); }
   // side lettering under the windows
-  for (const s of [-1, 1]) { const p = mesh(new THREE.PlaneGeometry(4.6, 0.36), toon('#ffffff', { map: textTex('MAPLE SCHOOLS', '#141416', BUSY, 1024, 80, 66) }), false, false); p.rotation.y = s * Math.PI / 2; add(p, s * (hw + 0.04), 1.8, -1.8); }
+  if (false) for (const s of [-1, 1]) { const p = mesh(new THREE.PlaneGeometry(3.2, 0.36), toon('#ffffff', { map: textTex('MAPLE SCHOOLS', '#141416', BUSY, 1024, 115, 92) }), false, false); p.rotation.y = s * Math.PI / 2; add(p, s * (hw + 0.04), 1.8, 0.2); }
   // SCHOOL BUS boards front + rear
   const sb = () => { const p = mesh(new THREE.PlaneGeometry(1.56, 0.34), toon('#ffffff', { map: textTex('SCHOOL BUS', '#141416', BUSY, 1024, 224, 168), emissive: '#ffffff', ei: 0.1 }), false, false); return p; };
   add(rbox(2.56, 0.5, 0.12, 0.05, Y), 0, 3.12, 3.36); add(sb(), 0, 3.12, 3.43);
@@ -124,7 +124,7 @@ export function makeBus() { const g = new THREE.Group(); const W = 2.6, hw = W /
   // wheels
   const wheels = []; for (const [z, dual] of [[4.0, 0], [-3.1, 1]]) for (const s of [-1, 1]) { const w = makeWheel2(0.55, dual ? 0.5 : 0.36); w.w.position.set(s * (hw - 0.12), 0.55, z); g.add(w.w); wheels.push(w); }
   for (const z of [4.0, -3.1]) { const arch = mesh(new THREE.CylinderGeometry(0.68, 0.68, W + 0.02, 20, 1, true, -Math.PI / 2, Math.PI), BK); arch.rotation.z = Math.PI / 2; arch.rotation.y = 0; add(arch, 0, 0.6, z); }
-  g.userData = { wheels, lights, door, arm, armL, body: Y };
+  g.userData = { wheels, lights, door, arm, armL, body: Y, head };
   return g; }
 export function busLights(b, f, on, kind = 'red') { b.userData.lights.forEach(({ L, red }, i) => { const ph = Math.floor(f / 6) % 2; const lit = on && (red === (kind === 'red')) && ((i % 2) === ph); L.material.emissiveIntensity = lit ? 2.2 : 0.35; });
   b.userData.armL.forEach((l, i) => l.material.emissiveIntensity = on && kind === 'red' && (Math.floor(f / 6) + i) % 2 ? 2.2 : 0.3); }
@@ -196,9 +196,9 @@ export function makeStreet() { const g = new THREE.Group(); g.position.copy(STRE
     const drive = box(3.2, 0.13, 8.6, toon('#ffffff', { map: walkTex([1, 3]) }), false, true); drive.position.set(x + 4.2, 0.07, s * 10.9); g.add(drive); }
   for (let x = -150; x <= 150; x += 28) for (const s of [-1, 1]) { if (Math.abs(x + (s > 0 ? 10 : 0)) < 14) continue; const lp = lampPost(); lp.position.set(x + (s > 0 ? 10 : 0), 0.16, s * 4.75); lp.rotation.y = s > 0 ? 0 : Math.PI; g.add(lp); }
   // the bus stop
-  const stop = new THREE.Group(); stop.position.set(-0.6, 0.16, 5.0); g.add(stop); const pole = cyl(0.05, 0.05, 3.0, toon('#8a9098'), 8); pole.position.y = 1.5; stop.add(pole);
-  const sign = mesh(new THREE.PlaneGeometry(0.9, 1.12), toon('#ffffff', { map: busStopTex(), emissive: '#ffffff', ei: 0.15 })); sign.position.set(0, 2.6, 0.06); stop.add(sign); const back = box(0.92, 1.14, 0.03, toon('#8a9098')); back.position.set(0, 2.6, 0.03); stop.add(back);
-  const sm = snowman(); sm.position.set(8.5, 0.12, 9.6); sm.rotation.y = -0.4; g.add(sm);
+  const stop = new THREE.Group(); stop.position.set(-3.9, 0.16, 5.0); g.add(stop); const pole = cyl(0.05, 0.05, 3.0, toon('#8a9098'), 8); pole.position.y = 1.5; stop.add(pole);
+  const sign = mesh(new THREE.PlaneGeometry(0.9, 1.12), toon('#ffffff', { map: busStopTex(), emissive: '#ffffff', ei: 0.15 })); sign.position.set(0, 2.6, 0.06); stop.add(sign); const sign2 = sign.clone(); sign2.position.set(0, 2.6, -0.003); sign2.rotation.y = Math.PI; stop.add(sign2); const back = box(0.92, 1.14, 0.03, toon('#8a9098')); back.position.set(0, 2.6, 0.03); back.scale.z = 0.5; stop.add(back);
+  const sm = snowman(); sm.position.set(12.5, 0.12, 11.0); sm.rotation.y = -0.4; g.add(sm);
   const hyd = new THREE.Group(); hyd.position.set(3.4, 0.16, 5.3); g.add(hyd); const hm = toon('#d82a2a'); const hb = cyl(0.17, 0.2, 0.7, hm, 12); hb.position.y = 0.35; hyd.add(hb); const ht = mesh(new THREE.SphereGeometry(0.18, 12, 8), hm); ht.position.y = 0.72; hyd.add(ht); const hn = cyl(0.07, 0.07, 0.5, hm, 8); hn.rotation.x = Math.PI / 2; hn.position.y = 0.45; hyd.add(hn);
   g.userData = {}; return g; }
 
@@ -219,10 +219,10 @@ export function makeRoom() { const g = new THREE.Group(); g.position.copy(ROOM);
   // chip board on the back wall
   const board = box(7.6, 3.4, 0.08, toon('#a87a4a')); board.position.set(0, 2.75, -4.95); g.add(board); const fr = box(7.9, 3.7, 0.06, dark); fr.position.set(0, 2.75, -4.99); g.add(fr);
   const chips = CHIPS.map((c, i) => { const [x, y] = CHIP(i); const ch = box(0.56, 0.46, 0.02, toon(c, { emissive: c, ei: 0.08 })); ch.position.set(x, y, -4.88); g.add(ch); const pin = cyl(0.03, 0.03, 0.04, toon('#e8e0c8'), 6); pin.rotation.x = Math.PI / 2; pin.position.set(x, y + 0.17, -4.85); g.add(pin); return ch; });
-  const title = mesh(new THREE.PlaneGeometry(4.2, 0.5), toon('#ffffff', { map: textTex('SCHOOL BUS STANDARDS', '#3a2410', '#e8d8b4', 1024, 122, 84) }), false, false); title.position.set(0, 4.85, -4.97); g.add(title);
+  const title = mesh(new THREE.PlaneGeometry(2.1, 0.78), toon('#ffffff', { map: tex('ttxtSTANDARDS2', 540, 200, (q, w, h) => { q.fillStyle = '#e8d8b4'; q.fillRect(0, 0, w, h); q.fillStyle = '#3a2410'; q.font = '900 78px Nunito, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('SCHOOL BUS', w / 2, 56); q.fillText('STANDARDS', w / 2, 146); }) }), false, false); title.position.set(-1.4, 5.02, -4.97); g.add(title);
   // 1939 calendar + window to New York
   const cal = mesh(new THREE.PlaneGeometry(1.2, 1.5), toon('#ffffff', { map: tex('cal', 256, 320, (c, w, h) => { c.fillStyle = '#f4ecd8'; c.fillRect(0, 0, w, h); c.fillStyle = '#a82020'; c.fillRect(0, 0, w, 70); c.fillStyle = '#ffffff'; c.font = '900 50px Nunito, sans-serif'; c.textAlign = 'center'; c.fillText('APRIL', w / 2, 52); c.fillStyle = '#2a1a10'; c.font = '900 96px Nunito, sans-serif'; c.fillText('1939', w / 2, 170);
-    c.font = '700 20px Nunito, sans-serif'; for (let i = 0; i < 30; i++) c.fillText(String(i + 1), 30 + (i % 7) * 33, 215 + Math.floor(i / 7) * 24); }) })); cal.position.set(5.8, 3.0, -4.96); g.add(cal);
+    c.font = '700 20px Nunito, sans-serif'; for (let i = 0; i < 30; i++) c.fillText(String(i + 1), 30 + (i % 7) * 33, 215 + Math.floor(i / 7) * 24); }) })); cal.position.set(4.35, 3.0, -4.96); g.add(cal);
   const win = mesh(new THREE.PlaneGeometry(4.2, 2.8), toon('#ffffff', { map: skyline(), emissive: '#ffffff', ei: 0.55 }), false, false); win.position.set(-7.96, 3.0, 1.5); win.rotation.y = Math.PI / 2; win.userData.noInk = true; g.add(win);
   for (const dz of [-2.1, 0, 2.1]) { const mu = box(0.12, 2.9, 0.12, dark); mu.position.set(-7.92, 3.0, 1.5 + dz); g.add(mu); } for (const dy of [-1.4, 0, 1.4]) { const mu = box(0.12, 0.12, 4.3, dark); mu.position.set(-7.92, 3.0 + dy, 1.5); g.add(mu); }
   // long table + chairs + papers
