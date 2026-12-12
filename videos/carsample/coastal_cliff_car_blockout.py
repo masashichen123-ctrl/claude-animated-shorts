@@ -701,29 +701,81 @@ def sky_colour(el):
     return SKY_STOPS[-1][1]
 
 
-SKY_R, SEG, BANDS = 18000.0, 72, 32
-elev = [-3.0 + 93.0 * (k / BANDS) ** 1.7 for k in range(BANDS + 1)]
-sv, sf, smi, sky_mats = [], [], [], []
-for k in range(BANDS + 1):
-    e = math.radians(min(elev[k], 89.5))
+SKY_R, SEG, RINGS = 18000.0, 96, 48
+
+
+def make_sky_material():
+    """One smooth emissive gradient for the whole dome, worked out per pixel from the view
+    elevation, plus a warm glow around the sun. Replaces the old one-colour-per-ring bands."""
+    mat = bpy.data.materials.new("MAT_Sky_Gradient")
+    mid = sky_colour(15.0)
+    mat.diffuse_color = tuple(srgb_to_linear(c) for c in mid) + (1.0,)   # Workbench preview
+    try:
+        mat.use_nodes = True
+    except Exception:
+        pass
+    nt = mat.node_tree
+    nt.nodes.clear()
+    N, L = nt.nodes.new, nt.links.new
+    geo = N("ShaderNodeNewGeometry")
+    centre = N("ShaderNodeVectorMath"); centre.operation = "SUBTRACT"
+    centre.inputs[1].default_value = SKY_CENTER
+    dirn = N("ShaderNodeVectorMath"); dirn.operation = "NORMALIZE"
+    sep = N("ShaderNodeSeparateXYZ")
+    # Ramp input: sine of the elevation, from -3 deg (0) to straight up (1)
+    lo = math.sin(math.radians(-3.0))
+    fac = N("ShaderNodeMapRange")
+    fac.inputs["From Min"].default_value = lo
+    fac.inputs["From Max"].default_value = 1.0
+    ramp = N("ShaderNodeValToRGB")
+    ramp.color_ramp.interpolation = "EASE"
+    els = ramp.color_ramp.elements
+    for k, (el, col) in enumerate(SKY_STOPS):
+        pos = (math.sin(math.radians(el)) - lo) / (1.0 - lo)
+        e = els[k] if k < 2 else els.new(pos)
+        e.position = pos
+        e.color = tuple(srgb_to_linear(c) for c in col) + (1.0,)
+    # Sun glow: a tight hot core and a wide soft halo from the angle to the sun
+    dot = N("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"
+    dot.inputs[1].default_value = SUN_DIR
+    clamp = N("ShaderNodeMath"); clamp.operation = "MAXIMUM"; clamp.inputs[1].default_value = 0.0
+    halo = N("ShaderNodeMath"); halo.operation = "POWER"; halo.inputs[1].default_value = 12.0
+    core = N("ShaderNodeMath"); core.operation = "POWER"; core.inputs[1].default_value = 220.0
+    halo_k = N("ShaderNodeMath"); halo_k.operation = "MULTIPLY"; halo_k.inputs[1].default_value = 0.55
+    core_k = N("ShaderNodeMath"); core_k.operation = "MULTIPLY"; core_k.inputs[1].default_value = 1.6
+    glow = N("ShaderNodeMath"); glow.operation = "ADD"
+    glow_col = N("ShaderNodeMix"); glow_col.data_type = "RGBA"; glow_col.blend_type = "ADD"
+    glow_col.inputs["B"].default_value = (1.0, 0.62, 0.30, 1.0)
+    emit = N("ShaderNodeEmission"); emit.inputs["Strength"].default_value = 1.0
+    out = N("ShaderNodeOutputMaterial")
+    L(geo.outputs["Position"], centre.inputs[0]); L(centre.outputs["Vector"], dirn.inputs[0])
+    L(dirn.outputs["Vector"], sep.inputs[0]); L(sep.outputs["Z"], fac.inputs["Value"])
+    L(fac.outputs["Result"], ramp.inputs["Fac"])
+    L(dirn.outputs["Vector"], dot.inputs[0]); L(dot.outputs["Value"], clamp.inputs[0])
+    L(clamp.outputs[0], halo.inputs[0]); L(clamp.outputs[0], core.inputs[0])
+    L(halo.outputs[0], halo_k.inputs[0]); L(core.outputs[0], core_k.inputs[0])
+    L(halo_k.outputs[0], glow.inputs[0]); L(core_k.outputs[0], glow.inputs[1])
+    L(glow.outputs[0], glow_col.inputs["Factor"]); L(ramp.outputs["Color"], glow_col.inputs["A"])
+    L(glow_col.outputs["Result"], emit.inputs["Color"]); L(emit.outputs[0], out.inputs["Surface"])
+    return mat
+
+
+sv, sf = [], []
+for k in range(RINGS + 1):
+    e = math.radians(-3.0 + 92.5 * k / RINGS)
     for j in range(SEG):
         a = TAU * j / SEG
         sv.append(SKY_CENTER + Vector((SKY_R * math.cos(e) * math.cos(a),
                                        SKY_R * math.cos(e) * math.sin(a), SKY_R * math.sin(e))))
-for k in range(BANDS):
-    sky_mats.append(make_mat(f"MAT_Sky_Band_{k:02d}", sky_colour(0.5 * (elev[k] + elev[k + 1])),
-                             emission=1.0))
+for k in range(RINGS):
     for j in range(SEG):
         j2 = (j + 1) % SEG
-        a, b = k * SEG + j, (k + 1) * SEG + j
-        sf.append((a, b, (k + 1) * SEG + j2, k * SEG + j2))   # normals face inward
-        smi.append(k)
-sky = mesh_object("Sky_Dome", sv, sf, COL_SKY, sky_mats, smi)
+        sf.append((k * SEG + j, (k + 1) * SEG + j, (k + 1) * SEG + j2, k * SEG + j2))   # normals face inward
+sky = mesh_object("Sky_Dome", sv, sf, COL_SKY, [make_sky_material()])
 set_smooth(sky)
 
-# Sun disc + glow, flat discs facing the scene
-for name, dist, radius, mat in (("Sun_Glow", 15500.0, 900.0, M["sun_glow"]),
-                                ("Sun_Disc", 15000.0, 330.0, M["sun"])):
+# Sun disc, a flat disc facing the scene (its glow is part of the sky shader)
+for name, dist, radius, mat in (("Sun_Disc", 15000.0, 330.0, M["sun"]),):
     bm = bmesh.new()
     mtx = (Matrix.Translation(SKY_CENTER + SUN_DIR * dist)
            @ SUN_DIR.to_track_quat("-Z", "Y").to_matrix().to_4x4())
@@ -731,7 +783,51 @@ for name, dist, radius, mat in (("Sun_Glow", 15500.0, 900.0, M["sun_glow"]),
                             matrix=mtx)
     bm_object(name, bm, COL_SKY, [mat])
 
-# Thin flat sunset cloud streaks facing the scene, kept clear of the sun itself
+# Thin sunset cloud streaks facing the scene, kept clear of the sun itself.
+# Each is a unit disc in its own space; the material fades it out toward a ragged
+# noise edge, so the clouds read as soft wisps instead of hard flat ellipses.
+def make_cloud_material(name, srgb, seed):
+    mat = bpy.data.materials.new(name)
+    lin = tuple(srgb_to_linear(c) for c in srgb)
+    mat.diffuse_color = lin + (1.0,)
+    try:
+        mat.use_nodes = True
+    except Exception:
+        pass
+    try:
+        mat.blend_method = "BLEND"
+    except Exception:
+        pass
+    nt = mat.node_tree
+    nt.nodes.clear()
+    N, L = nt.nodes.new, nt.links.new
+    tc = N("ShaderNodeTexCoord")
+    stretch = N("ShaderNodeMapping"); stretch.inputs["Scale"].default_value = (1.0, 1.6, 1.0)
+    dist = N("ShaderNodeVectorMath"); dist.operation = "LENGTH"
+    noise = N("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value = 2.2
+    noise.noise_dimensions = "4D"
+    noise.inputs["Detail"].default_value = 5.0; noise.inputs["W"].default_value = seed
+    nk = N("ShaderNodeMath"); nk.operation = "MULTIPLY_ADD"
+    nk.inputs[1].default_value = 0.55; nk.inputs[2].default_value = -0.27
+    edge = N("ShaderNodeMath"); edge.operation = "ADD"
+    fade = N("ShaderNodeMapRange"); fade.interpolation_type = "SMOOTHSTEP"
+    fade.inputs["From Min"].default_value = 1.0; fade.inputs["From Max"].default_value = 0.45
+    dens = N("ShaderNodeMath"); dens.operation = "MULTIPLY"; dens.inputs[1].default_value = 1.0
+    emit = N("ShaderNodeEmission"); emit.inputs["Color"].default_value = lin + (1.0,)
+    emit.inputs["Strength"].default_value = 1.0
+    clear = N("ShaderNodeBsdfTransparent")
+    mix = N("ShaderNodeMixShader")
+    out = N("ShaderNodeOutputMaterial")
+    L(tc.outputs["Object"], stretch.inputs["Vector"]); L(stretch.outputs["Vector"], dist.inputs[0])
+    L(tc.outputs["Object"], noise.inputs["Vector"]); L(noise.outputs["Fac"], nk.inputs[0])
+    L(dist.outputs["Value"], edge.inputs[0]); L(nk.outputs[0], edge.inputs[1])
+    L(edge.outputs[0], fade.inputs["Value"]); L(fade.outputs["Result"], dens.inputs[0])
+    L(dens.outputs[0], mix.inputs["Fac"]); L(clear.outputs[0], mix.inputs[1]); L(emit.outputs[0], mix.inputs[2])
+    L(mix.outputs[0], out.inputs["Surface"])
+    return mat
+
+
+CLOUD_COLS = {"cloud_pink": (0.96, 0.66, 0.60), "cloud_mauve": (0.76, 0.54, 0.64)}
 for n, (daz, del_, dist, length, height, mat) in enumerate([
         (-24.0, 7.5, 11000.0, 1500.0, 110.0, "cloud_pink"),
         (-9.0, 10.5, 12000.0, 1900.0, 130.0, "cloud_mauve"),
@@ -745,9 +841,10 @@ for n, (daz, del_, dist, length, height, mat) in enumerate([
                                math.sin(el))) * dist
     facing = (SKY_CENTER - pos).normalized().to_track_quat("Z", "Y").to_matrix().to_4x4()
     bm = bmesh.new()
-    mtx = Matrix.Translation(pos) @ facing @ Matrix.Diagonal((length, height, 1.0, 1.0))
-    bmesh.ops.create_circle(bm, cap_ends=True, cap_tris=False, segments=32, radius=1.0, matrix=mtx)
-    bm_object(f"Cloud_{n + 1:02d}", bm, COL_SKY, [M[mat]])
+    bmesh.ops.create_circle(bm, cap_ends=True, cap_tris=False, segments=32, radius=1.0)
+    ob = bm_object(f"Cloud_{n + 1:02d}", bm, COL_SKY,
+                   [make_cloud_material(f"MAT_Cloud_{n + 1:02d}", CLOUD_COLS[mat], n * 3.7)])
+    ob.matrix_world = Matrix.Translation(pos) @ facing @ Matrix.Diagonal((length * 1.25, height * 3.2, 1.0, 1.0))
 
 # Sun lamp for EEVEE/Cycles users (Workbench ignores it)
 sun_light = bpy.data.lights.new("Sun_Light", "SUN")
