@@ -475,6 +475,12 @@ car = bpy.data.objects.new("CAR", None)
 car.empty_display_type = "ARROWS"
 car.empty_display_size = 2.5
 COL_CAR.objects.link(car)
+body = bpy.data.objects.new("CAR_BodyRoll", None)   # body parts hang here so they can roll in corners
+body.empty_display_type = "PLAIN_AXES"
+body.empty_display_size = 1.0
+COL_CAR.objects.link(body)
+body.parent = car
+body.rotation_mode = "XYZ"
 
 
 def extruded_profile(name, profile_xz, half_width_fn, mat):
@@ -488,7 +494,7 @@ def extruded_profile(name, profile_xz, half_width_fn, mat):
         k2 = (k + 1) % n
         bm.faces.new((lv[k], lv[k2], rv[k2], rv[k]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    return bm_object(name, bm, COL_CAR, [mat], parent=car)
+    return bm_object(name, bm, COL_CAR, [mat], parent=body)
 
 
 # Low wedge body with long hood and ducktail
@@ -502,18 +508,18 @@ extruded_profile("Car_Cabin", [
     (0.98, 0.79), (0.05, 1.19), (-0.78, 1.21), (-1.72, 0.86), (-1.45, 0.79), (0.60, 0.78)],
     lambda z: 0.80 - (z - 0.78) * 0.45, M["car_glass"])
 
-box_object("Car_Headlight_L", COL_CAR, M["headlight"], (2.17, 0.62, 0.60), (0.12, 0.22, 0.035), car)
-box_object("Car_Headlight_R", COL_CAR, M["headlight"], (2.17, -0.62, 0.60), (0.12, 0.22, 0.035), car)
-box_object("Car_FrontIntake", COL_CAR, M["car_black"], (2.30, 0.0, 0.36), (0.05, 0.62, 0.07), car)
-box_object("Car_TaillightBar", COL_CAR, M["taillight"], (-2.33, 0.0, 0.72), (0.04, 0.85, 0.04), car)
-box_object("Car_RearDiffuser", COL_CAR, M["car_black"], (-2.31, 0.0, 0.38), (0.06, 0.75, 0.08), car)
-box_object("Car_SideSkirt_L", COL_CAR, M["car_black"], (0.05, 0.97, 0.31), (1.0, 0.03, 0.05), car)
-box_object("Car_SideSkirt_R", COL_CAR, M["car_black"], (0.05, -0.97, 0.31), (1.0, 0.03, 0.05), car)
-box_object("Car_Mirror_L", COL_CAR, M["car_red"], (0.78, 1.00, 0.90), (0.08, 0.07, 0.045), car)
-box_object("Car_Mirror_R", COL_CAR, M["car_red"], (0.78, -1.00, 0.90), (0.08, 0.07, 0.045), car)
-box_object("Car_RearWing", COL_CAR, M["car_black"], (-2.05, 0.0, 1.06), (0.14, 0.80, 0.02), car)
-box_object("Car_RearWing_Post_L", COL_CAR, M["car_black"], (-2.02, 0.42, 0.99), (0.04, 0.02, 0.07), car)
-box_object("Car_RearWing_Post_R", COL_CAR, M["car_black"], (-2.02, -0.42, 0.99), (0.04, 0.02, 0.07), car)
+box_object("Car_Headlight_L", COL_CAR, M["headlight"], (2.17, 0.62, 0.60), (0.12, 0.22, 0.035), body)
+box_object("Car_Headlight_R", COL_CAR, M["headlight"], (2.17, -0.62, 0.60), (0.12, 0.22, 0.035), body)
+box_object("Car_FrontIntake", COL_CAR, M["car_black"], (2.30, 0.0, 0.36), (0.05, 0.62, 0.07), body)
+box_object("Car_TaillightBar", COL_CAR, M["taillight"], (-2.33, 0.0, 0.72), (0.04, 0.85, 0.04), body)
+box_object("Car_RearDiffuser", COL_CAR, M["car_black"], (-2.31, 0.0, 0.38), (0.06, 0.75, 0.08), body)
+box_object("Car_SideSkirt_L", COL_CAR, M["car_black"], (0.05, 0.97, 0.31), (1.0, 0.03, 0.05), body)
+box_object("Car_SideSkirt_R", COL_CAR, M["car_black"], (0.05, -0.97, 0.31), (1.0, 0.03, 0.05), body)
+box_object("Car_Mirror_L", COL_CAR, M["car_red"], (0.78, 1.00, 0.90), (0.08, 0.07, 0.045), body)
+box_object("Car_Mirror_R", COL_CAR, M["car_red"], (0.78, -1.00, 0.90), (0.08, 0.07, 0.045), body)
+box_object("Car_RearWing", COL_CAR, M["car_black"], (-2.05, 0.0, 1.06), (0.14, 0.80, 0.02), body)
+box_object("Car_RearWing_Post_L", COL_CAR, M["car_black"], (-2.02, 0.42, 0.99), (0.04, 0.02, 0.07), body)
+box_object("Car_RearWing_Post_R", COL_CAR, M["car_black"], (-2.02, -0.42, 0.99), (0.04, 0.02, 0.07), body)
 
 WHEEL_R = 0.35
 WHEELS = []
@@ -861,6 +867,68 @@ scene.world = world
 
 
 # =============================================================================
+# 10b. SURFACE LOOK (render engines) AND BODY ROLL
+# =============================================================================
+def tune(mat, **inputs):
+    """Set Principled BSDF inputs by name; silently skips ones this Blender lacks."""
+    try:
+        bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    except Exception:
+        return
+    if not bsdf:
+        return
+    for k, v in inputs.items():
+        key = k.replace("_", " ")
+        if key in bsdf.inputs:
+            bsdf.inputs[key].default_value = v
+
+
+tune(M["car_red"], Roughness=0.32, Coat_Weight=1.0, Coat_Roughness=0.03)
+tune(M["car_glass"], Roughness=0.04, Specular_IOR_Level=0.9, Coat_Weight=1.0, Coat_Roughness=0.0)
+tune(M["car_black"], Roughness=0.35)
+tune(M["rim"], Metallic=1.0, Roughness=0.22)
+tune(M["tyre"], Roughness=0.9)
+tune(M["rail"], Metallic=0.8, Roughness=0.35)
+tune(M["asphalt"], Roughness=0.85)
+tune(M["ocean"], Roughness=0.22, Specular_IOR_Level=0.5)
+
+# Gentle swell on the sea so the low sun lays a glittering path across it
+try:
+    nt = M["ocean"].node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    wav = nt.nodes.new("ShaderNodeTexNoise")
+    wav.inputs["Scale"].default_value = 0.25
+    wav.inputs["Detail"].default_value = 8.0
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.45
+    nt.links.new(tc.outputs["Object"], wav.inputs["Vector"])
+    nt.links.new(wav.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+except Exception:
+    pass
+
+# Bevelled edges catch highlights, so the body and glasshouse stop reading as hard blocks
+for name in ("Car_Body", "Car_Cabin"):
+    ob = bpy.data.objects[name]
+    bev = ob.modifiers.new("Bevel", "BEVEL")
+    bev.width = 0.03
+    bev.segments = 3
+    bev.limit_method = "ANGLE"
+
+# Body roll: lean to the outside of each bend in proportion to sideways
+# acceleration (v^2 x curvature), smoothed so it settles like real suspension.
+ROLL_PER_G = math.radians(4.0)
+curv = [0.0] * NUM_FRAMES
+step = CAR_SPEED / FPS
+for i in range(NUM_FRAMES):
+    a, b = max(0, i - 2), min(NUM_FRAMES - 1, i + 2)
+    curv[i] = (car_head[b] - car_head[a]) / (step * (b - a))
+lat_g = [CAR_SPEED ** 2 * k / 9.81 for k in curv]
+body_roll = gauss_smooth([ROLL_PER_G * g for g in lat_g], lambda i: 6.0)
+
+
+# =============================================================================
 # 11. KEYFRAMES
 # =============================================================================
 prev = None
@@ -870,6 +938,9 @@ for i in range(NUM_FRAMES):
     car.rotation_euler = car_eul[i]
     car.keyframe_insert("location", frame=f)
     car.keyframe_insert("rotation_euler", frame=f)
+
+    body.rotation_euler = (body_roll[i], 0.0, 0.0)          # +X roll drops the right side: outside of a left bend
+    body.keyframe_insert("rotation_euler", index=0, frame=f)
 
     spin = CAR_SPEED * (i / FPS) / WHEEL_R                 # rolling without slipping
     for w in WHEELS:
@@ -903,7 +974,7 @@ def make_linear(ob):
             kp.interpolation = "LINEAR"
 
 
-for ob in [car, cam] + WHEELS:
+for ob in [car, body, cam] + WHEELS:
     make_linear(ob)
 
 
