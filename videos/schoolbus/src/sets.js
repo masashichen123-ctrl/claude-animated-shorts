@@ -98,9 +98,9 @@ export function makeBus() { const g = new THREE.Group(); const W = 2.6, hw = W /
   for (const s of [-1, 1]) { const hl = cyl(0.17, 0.17, 0.06, head, 16); hl.rotation.x = Math.PI / 2; add(hl, s * 0.82, 1.32, 5.36); const rg = mesh(new THREE.TorusGeometry(0.18, 0.035, 6, 16), chrome); add(rg, s * 0.82, 1.32, 5.38); }
   // windshield + side windows
   add(box(2.36, 1.05, 0.06, glass), 0, 2.48, 3.33); add(box(0.08, 1.1, 0.08, BK), 0, 2.48, 3.37);
-  for (const s of [-1, 1]) { for (let k = 0; k < 9; k++) { const z = -5.0 + k * 0.92; add(box(0.05, 0.82, 0.74, glass), s * (hw + 0.005), 2.52, z); }
-    add(box(0.06, 0.1, 8.7, BK), s * (hw + 0.01), 2.06, -1.2); // window sill rail
-    for (const y of [1.05, 1.55]) add(box(0.06, 0.09, 8.9, BK), s * (hw + 0.01), y, -1.2); // rub rails
+  for (const s of [-1, 1]) { for (let k = 0; k < 9; k++) { const z = -5.0 + k * 0.92; if (s < 0 && k === 8) continue; add(box(0.05, 0.82, 0.74, glass), s * (hw + 0.005), 2.52, z); }
+    const rail = (h, y, z0, z1) => add(box(0.06, h, z1 - z0, BK), s * (hw + 0.01), y, (z0 + z1) / 2);
+    for (const [h, y] of [[0.1, 2.06], [0.09, 1.05], [0.09, 1.55]]) { if (s < 0) { rail(h, y, -5.6, 1.78); rail(h, y, 3.12, 3.25); } else rail(h, y, -5.6, 3.25); } // sill + rub rails (split around the door)
     add(box(0.06, 0.08, 8.9, BK), s * (hw + 0.01), 3.0, -1.2); }
   // side lettering under the windows
   if (false) for (const s of [-1, 1]) { const p = mesh(new THREE.PlaneGeometry(3.2, 0.36), toon('#ffffff', { map: textTex('MAPLE SCHOOLS', '#141416', BUSY, 1024, 115, 92) }), false, false); p.rotation.y = s * Math.PI / 2; add(p, s * (hw + 0.04), 1.8, 0.2); }
@@ -113,9 +113,21 @@ export function makeBus() { const g = new THREE.Group(); const W = 2.6, hw = W /
   // rear: emergency door + tail lights
   add(box(1.0, 2.1, 0.05, Y), 0, 1.95, -5.73); add(box(0.8, 0.8, 0.06, glass), 0, 2.45, -5.76); add(box(0.9, 0.05, 0.07, BK), 0, 1.7, -5.76);
   for (const s of [-1, 1]) { const t = cyl(0.13, 0.13, 0.06, redL, 14); t.rotation.x = Math.PI / 2; add(t, s * 1.0, 1.25, -5.74); }
-  // door on the right (local -x), two glass leaves that fold open
-  const door = []; for (const k of [0, 1]) { const piv = new THREE.Group(); add(piv, -hw - 0.02, 0, 2.95 - k * 0.92); const leaf = box(0.04, 2.15, 0.44, glass); leaf.position.set(0, 1.62, -0.22); piv.add(leaf); const fr = box(0.05, 2.2, 0.06, BK); fr.position.set(0, 1.62, -0.44); piv.add(fr); door.push(piv); }
-  add(box(0.06, 0.4, 0.95, BK), -hw - 0.02, 0.45, 2.5); // step skirt
+  // door on the right (local -x): framed doorway with stairwell, rails, interior light; two framed glass leaves that swing out
+  { const X = -hw, Z0 = 1.85, Z1 = 3.05, ZC = (Z0 + Z1) / 2, DW = Z1 - Z0; const inner = toon('#3a3d46', { emissive: '#2a2c34', ei: 0.4 }), tread = toon('#232428'), nose = toon('#ffd23a', { emissive: '#ffc020', ei: 0.5 }), seat = toon('#2f6a52'), lamp = toon('#fff4d0', { emissive: '#fff0c0', ei: 1.4 });
+    add(box(0.02, 2.5, DW, inner), X - 0.012, 1.55, ZC);                                   // dark interior seen through the opening
+    add(box(0.03, 0.06, DW - 0.2, lamp), X - 0.03, 2.66, ZC);                              // ceiling light
+    add(rbox(0.03, 0.75, 0.42, 0.06, seat), X - 0.03, 1.85, Z0 + 0.3);                     // first seat back
+    add(box(0.03, 0.06, DW, chrome), X - 0.03, 1.32, ZC);                                  // floor edge
+    add(box(0.34, 0.07, DW, tread), X - 0.17, 0.5, ZC); add(box(0.3, 0.36, DW, BK), X - 0.15, 0.28, ZC); add(box(0.05, 0.075, DW, nose), X - 0.33, 0.5, ZC); // bottom step
+    add(box(0.18, 0.07, DW, tread), X - 0.09, 0.92, ZC); add(box(0.03, 0.4, DW, tread), X - 0.025, 0.72, ZC); add(box(0.05, 0.075, DW, nose), X - 0.17, 0.92, ZC); // middle step
+    for (const z of [Z0 + 0.07, Z1 - 0.07]) { const pole = cyl(0.025, 0.025, 1.8, chrome, 8); add(pole, X - 0.1, 1.45, z); const cap = mesh(new THREE.SphereGeometry(0.035, 8, 6), chrome); add(cap, X - 0.1, 2.36, z); }
+    add(box(0.08, 0.1, DW + 0.2, BK), X - 0.03, 2.84, ZC); for (const z of [Z0 - 0.06, Z1 + 0.06]) add(box(0.08, 2.5, 0.08, BK), X - 0.03, 1.6, z); // door frame
+    var door = []; for (const [zp, d] of [[Z1, -1], [Z0, 1]]) { const piv = new THREE.Group(); add(piv, X - 0.06, 0, zp); const LW = DW / 2;
+      for (const zz of [0.03, LW - 0.03]) { const b = box(0.05, 2.32, 0.06, BK); b.position.set(0, 1.62, d * zz); piv.add(b); }
+      for (const y of [0.48, 1.33, 2.76]) { const b = box(0.05, 0.07, LW, BK); b.position.set(0, y, d * LW / 2); piv.add(b); }
+      for (const [y0, y1] of [[0.52, 1.29], [1.37, 2.72]]) { const pn = box(0.03, y1 - y0, LW - 0.08, glass); pn.position.set(0, (y0 + y1) / 2, d * LW / 2); piv.add(pn); }
+      const seal = box(0.06, 2.3, 0.03, toon('#0a0a0c')); seal.position.set(0, 1.62, d * LW); piv.add(seal); piv.userData.d = d; door.push(piv); } }
   // stop arm on the driver side (local +x), swings out
   const arm = new THREE.Group(); add(arm, hw + 0.05, 2.25, 2.6); const oct = mesh(new THREE.PlaneGeometry(0.8, 0.8), toon('#ffffff', { map: stopTex(), transparent: true, emissive: '#ffffff', ei: 0.1 }), false, false); oct.position.set(0, 0, -0.45); oct.rotation.y = Math.PI / 2; arm.add(oct);
   const oct2 = oct.clone(); oct2.rotation.y = -Math.PI / 2; oct2.position.x = -0.01; arm.add(oct2); const armL = []; for (const dy of [0.3, -0.3]) { const l = cyl(0.06, 0.06, 0.05, redL.clone(), 10); l.rotation.z = Math.PI / 2; l.position.set(0.04, dy, -0.45); arm.add(l); armL.push(l); }
@@ -128,7 +140,7 @@ export function makeBus() { const g = new THREE.Group(); const W = 2.6, hw = W /
   return g; }
 export function busLights(b, f, on, kind = 'red') { b.userData.lights.forEach(({ L, red }, i) => { const ph = Math.floor(f / 6) % 2; const lit = on && (red === (kind === 'red')) && ((i % 2) === ph); L.material.emissiveIntensity = lit ? 2.2 : 0.35; });
   b.userData.armL.forEach((l, i) => l.material.emissiveIntensity = on && kind === 'red' && (Math.floor(f / 6) + i) % 2 ? 2.2 : 0.3); }
-export function busDoor(b, k) { b.userData.door.forEach((p, i) => p.rotation.y = (i ? 1 : -1) * k * 1.35); }
+export function busDoor(b, k) { b.userData.door.forEach(p => p.rotation.y = -p.userData.d * k * 1.45); }
 export function busArm(b, k) { b.userData.arm.rotation.y = -k * Math.PI / 2; }
 
 // ---------- car: front = +z, scaled for the big-headed cast ----------
@@ -192,7 +204,7 @@ export function makeStreet() { const g = new THREE.Group(); g.position.copy(STRE
   for (const s of [-1, 1]) for (let i = 0; i < 18; i++) { const x = -150 + i * 17 + r() * 2; const h = house(r, cols[(i * 3 + (s > 0 ? 1 : 0)) % cols.length], roofs[(i + (s > 0 ? 2 : 0)) % roofs.length], true); h.position.set(x, 0.12, s * 16); h.rotation.y = s > 0 ? Math.PI : 0; g.add(h);
     const t = r() > 0.4 ? bareTree(r, 1 + r() * 0.4) : pine(r, 0.9 + r() * 0.4); t.position.set(x + 8 + r() * 2, 0.12, s * (9 + r() * 4)); g.add(t);
     if (i % 2) { const fc = fence(7); fc.position.set(x + 3, 0.12, s * 8.4); g.add(fc); }
-    const mb = mailbox(r); mb.position.set(x - 3, 0.12, s * 7.0); mb.rotation.y = s > 0 ? Math.PI : 0; g.add(mb);
+    const mb = mailbox(r); mb.position.set(x - 3, 0.12, s * 7.0); mb.rotation.y = s > 0 ? Math.PI : 0; g.add(mb); (g.userData.mboxes ||= []).push(mb);
     const drive = box(3.2, 0.13, 8.6, toon('#ffffff', { map: walkTex([1, 3]) }), false, true); drive.position.set(x + 4.2, 0.07, s * 10.9); g.add(drive); }
   for (let x = -150; x <= 150; x += 28) for (const s of [-1, 1]) { if (Math.abs(x + (s > 0 ? 10 : 0)) < 14) continue; const lp = lampPost(); lp.position.set(x + (s > 0 ? 10 : 0), 0.16, s * 4.75); lp.rotation.y = s > 0 ? 0 : Math.PI; g.add(lp); }
   // the bus stop
@@ -200,7 +212,7 @@ export function makeStreet() { const g = new THREE.Group(); g.position.copy(STRE
   const sign = mesh(new THREE.PlaneGeometry(0.9, 1.12), toon('#ffffff', { map: busStopTex(), emissive: '#ffffff', ei: 0.15 })); sign.position.set(0, 2.6, 0.06); stop.add(sign); const sign2 = sign.clone(); sign2.position.set(0, 2.6, -0.003); sign2.rotation.y = Math.PI; stop.add(sign2); const back = box(0.92, 1.14, 0.03, toon('#8a9098')); back.position.set(0, 2.6, 0.03); back.scale.z = 0.5; stop.add(back);
   const sm = snowman(); sm.position.set(12.5, 0.12, 11.0); sm.rotation.y = -0.4; g.add(sm);
   const hyd = new THREE.Group(); hyd.position.set(3.4, 0.16, 5.3); g.add(hyd); const hm = toon('#d82a2a'); const hb = cyl(0.17, 0.2, 0.7, hm, 12); hb.position.y = 0.35; hyd.add(hb); const ht = mesh(new THREE.SphereGeometry(0.18, 12, 8), hm); ht.position.y = 0.72; hyd.add(ht); const hn = cyl(0.07, 0.07, 0.5, hm, 8); hn.rotation.x = Math.PI / 2; hn.position.y = 0.45; hyd.add(hn);
-  g.userData = {}; return g; }
+  g.userData = { mboxes: g.userData.mboxes }; return g; }
 
 // ---------- 1939 meeting room ----------
 const wallpaper = rep => tex('wallp', 256, 256, (g, w, h) => { g.fillStyle = '#e8d8b4'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(160,110,60,0.22)'; for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 10, h); g.fillStyle = 'rgba(140,90,40,0.3)'; for (let y = 16; y < h; y += 64) for (let x = 21; x < w; x += 64) { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } }, rep);

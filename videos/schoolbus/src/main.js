@@ -86,6 +86,7 @@ function reset() {
   cast.forEach(c => c.scale.setScalar(c.userData.base));
   for (const b of [bus, bus2]) { b.userData.body.emissiveIntensity = 0.12; b.userData.head.emissiveIntensity = 1.2; busLights(b, 0, false); busDoor(b, 0); busArm(b, 0); }
   room.userData.chips.forEach(c => { c.scale.setScalar(1); c.material.emissiveIntensity = 0.08; });
+  (street.userData.mboxes || []).forEach(m => m.visible = true);
 }
 
 // ---------- captions (one word at a time, 70% height) ----------

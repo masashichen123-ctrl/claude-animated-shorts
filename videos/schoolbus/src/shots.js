@@ -65,16 +65,16 @@ export const SHOTS = [
   { a: K.at2, b: K.then, run(c, f) { c.preset('morning'); const a = K.at2, t = U.ramp(f, a, K.then); const happy = E(f, K.happy, K.happy + 6);
     const hd = maya(c, f, MAYA, MRY, { mouth: happy > 0.5 ? 'grin' : 'smile', tilt: -0.1 * happy, roll: 0.12 * happy, look: [0.4, 0.5] }); breath(c, f, hd, MRY, a + 14); kidsAtStop(c, f, [[-3.6, 6.3], [3.8, 6.4]]);
     const bk = U.pop(f, K.thinks, 8); if (bk > 0) { const b = c.bubble; b.visible = true; b.position.copy(hd).add(v(0.62, 0.86, -0.2)); b.quaternion.copy(c.cam.quaternion); b.scale.set(-0.47 * bk, 0.47 * bk, 0.47 * bk);
-      const s = c.thinkSun; s.visible = true; s.position.copy(b.position).add(v(0, 0.02, 0)).addScaledVector(v(0, 0, -1).applyQuaternion(c.cam.quaternion), -0.08); s.quaternion.copy(c.cam.quaternion); s.rotateZ(f * 0.03); s.scale.setScalar(0.62 * U.pop(f, K.yellow2, 8)); }
+      const s = c.thinkSun; s.visible = true; s.position.copy(b.position).add(v(0, 0.02, 0)).addScaledVector(v(0, 0, -1).applyQuaternion(c.cam.quaternion), -0.08); s.quaternion.copy(c.cam.quaternion); s.rotateZ(f * 0.03); s.scale.setScalar(0.4 * U.pop(f, K.yellow2, 8)); }
     starAt(c, c.stars[0], f, K.kids, hd.clone().add(v(0.5, 0.45, -0.2)), 0.18);
-    const d = camAt(c, P(1.1 - t * 0.1, 1.75, 0.3 + t * 0.3), hd.clone().add(v(0.22, 0.55, 0)), 46); return { set: 'street', focus: d, aperture: 0.35, shadowAt: MAYA }; } },
+    const d = camAt(c, P(1.1 - t * 0.1, 1.75, 0.3 + t * 0.3), hd.clone().add(v(0.34, 0.5, 0)), 48); return { set: 'street', focus: d, aperture: 0.35, shadowAt: MAYA }; } },
   // 6 "Then she learns it was picked in a single meeting": eyes pop, the bubble now holds one yellow paint chip
   { a: K.then, b: K.in2, run(c, f) { c.preset('morning'); const a = K.then, t = U.ramp(f, a, K.in2); const sh = E(f, K.learns, K.learns + 5);
     const hd = maya(c, f, MAYA, MRY, { mouth: sh > 0.5 ? 'oh' : 'smile', eyeScale: 1 + 0.35 * sh, brow: 0.4 * sh, look: [0.3, 0.4], hop: 0.05 * U.kick(f, K.learns, 6) }); breath(c, f, hd, MRY, a + 20);
     const b = c.bubble; b.visible = true; b.position.copy(hd).add(v(0.62, 0.86, -0.2)); b.quaternion.copy(c.cam.quaternion); { const bs = 0.55 * (1 + 0.08 * U.kick(f, K.picked, 6)); b.scale.set(-bs, bs, bs); }
-    const ch = c.pinChip; ch.visible = true; ch.position.copy(b.position).addScaledVector(v(0, 0, 1).applyQuaternion(c.cam.quaternion), 0.08); ch.quaternion.copy(c.cam.quaternion); ch.rotateZ(0.08 * Math.sin(f * 0.2)); ch.scale.setScalar(1.25 * U.pop(f, K.picked, 8) * (1 + 0.15 * U.kick(f, K.single, 6)));
+    const ch = c.pinChip; ch.visible = true; ch.position.copy(b.position).addScaledVector(v(0, 0, 1).applyQuaternion(c.cam.quaternion), 0.08); ch.quaternion.copy(c.cam.quaternion); ch.rotateZ(0.08 * Math.sin(f * 0.2)); ch.scale.setScalar(0.9 * U.pop(f, K.picked, 8) * (1 + 0.1 * U.kick(f, K.single, 6)));
     starAt(c, c.stars[0], f, K.picked + 3, b.position.clone().add(v(0.5, 0.35, 0)), 0.2); starAt(c, c.stars[1], f, K.single, b.position.clone().add(v(-0.5, -0.2, 0)), 0.16);
-    const d = camAt(c, P(1.05 - t * 0.1, 1.75, 0.4 + t * 0.4), hd.clone().add(v(0.22, 0.57, 0)), 46); return { set: 'street', focus: d, aperture: 0.35, shadowAt: MAYA }; } },
+    const d = camAt(c, P(1.05 - t * 0.1, 1.75, 0.4 + t * 0.4), hd.clone().add(v(0.34, 0.52, 0)), 48); return { set: 'street', focus: d, aperture: 0.35, shadowAt: MAYA }; } },
   // 7 "In 1939, a professor named Frank Cyr gathered experts in New York": sepia meeting room, wide dolly
   { a: K.in2, b: K.and2, run(c, f) { c.preset('room'); const a = K.in2, t = U.ramp(f, a, K.and2); chipsIn(c, f, 1e9);
     experts(c, f, i => ({ mouth: (Math.floor(f / 9) + i) % 5 === 0 ? 'oh' : 'smile', yaw: -0.5 + (i % 3) * 0.25 }));
@@ -120,15 +120,21 @@ export const SHOTS = [
     starAt(c, c.stars[0], f, K.black, sb.clone().add(v(0.2, 0.4, 0.9)), 0.22);
     const d = camAt(c, P(6.6 - t * 1.2, 2.6, LANE + 0.15), sb.clone().add(v(0, -0.35, 0)), 40); return { set: 'street', focus: d, aperture: 0.25, shadowAt: P(-4, 0, LANE) }; } },
   // 15 "So that bus isn't yellow to look friendly": the bus at Maya's stop, door folds open, she waves
-  { a: K.so, b: K.its, run(c, f) { c.preset('morning'); const a = K.so, t = U.ramp(f, a, K.its); placeBus(c, c.bus, -2.6, LANE, 1); c.busLights(c.bus, f, true, 'red'); c.busDoor(c.bus, E(f, a, a + 10)); c.busArm(c.bus, E(f, a, a + 10));
-    const wave = E(f, K.friendly - 3, K.friendly + 3); const walk = U.ramp(f, a + 6, K.friendly - 2); const mp = P(0.5 - walk * 0.25, 0.16, 5.4 - walk * 1.1);
-    const hd = maya(c, f, mp, MRY + 0.5 * wave, { walk: walk > 0 && walk < 1 ? 1 : 0, arms: [0.25, l(0.25, 2.7, wave) + 0.25 * Math.sin(f * 0.6) * wave], mouth: wave > 0.4 ? 'grin' : 'smile' });
-    stick(c, c.kids[0], f, P(-0.45, 0.16, 5.3), Math.PI - 0.5, { b0: 40, mouth: 'grin' }); stick(c, c.kids[1], f, P(-1.0, 0.16, 5.75), Math.PI + 0.5, { b0: 70, arms: [0.3, 0.2] });
-    const d = camAt(c, P(3.0, 2.3, 11.4), P(-0.75, 1.6, 4.2), 46); return { set: 'street', focus: P(3.0, 2.3, 11.4).distanceTo(hd), aperture: 0.25, shadowAt: P(0, 0, 3) }; } },
+  { a: K.so, b: K.its, run(c, f) { c.preset('morning'); const a = K.so, t = U.ramp(f, a, K.its); placeBus(c, c.bus, -2.6, LANE, 1); c.busLights(c.bus, f, true, 'red'); c.busDoor(c.bus, E(f, a, a + 12)); c.busArm(c.bus, E(f, a, a + 10)); snowAt(c, f, P(0, 0, 4));
+    c.street.userData.mboxes.forEach(m => { if (m.position.z > 0 && Math.abs(m.position.x) < 4) m.visible = false; });
+    const DOOR = P(-0.15, 0.16, 3.85);
+    const board = (kid, f0, from, b0, st) => { const w = E(f, f0, f0 + 20), up = E(f, f0 + 20, f0 + 30); if (f >= f0 + 31) return; const p = from.clone().lerp(DOOR, w); p.y += up * 0.42; p.z -= up * 0.32;
+      const dir = DOOR.clone().sub(from); const ry = up > 0.05 ? Math.PI : Math.atan2(dir.x, dir.z); stick(c, kid, f, p, ry, { b0, walk: w > 0.02 && w < 0.98 || (up > 0 && up < 1) ? 1 : 0, ...st }); };
+    board(c.kids[0], a, P(-0.45, 0.16, 4.3), 40, { mouth: 'grin' }); board(c.kids[1], a + 18, P(-0.8, 0.16, 4.75), 70, { arms: [0.3, 0.2] });
+    const wave = E(f, K.friendly - 3, K.friendly + 3); const walk = E(f, a + 2, K.look - 2); const mp = P(1.1, 0.16, 4.9).lerp(P(0.95, 0.16, 4.45), walk);
+    const ry = l(Math.atan2(-0.3, -0.65), -0.35, E(f, K.look - 4, K.friendly));
+    const hd = maya(c, f, mp, ry, { walk: walk > 0.02 && walk < 0.98 ? 1 : 0, arms: [0.25, l(0.25, 2.7, wave) + 0.25 * Math.sin(f * 0.6) * wave], mouth: wave > 0.4 ? 'grin' : 'smile' });
+    starAt(c, c.stars[0], f, K.friendly, hd.clone().add(v(0.45, 0.5, 0)), 0.2);
+    const cp = P(-0.3 + t * 0.15, 2.5, 11.2 - t * 0.5); const d = camAt(c, cp, P(0.2, 1.55, 3.9), 52); return { set: 'street', focus: cp.distanceTo(hd), aperture: 0.22, shadowAt: P(0, 0, 3) }; } },
   // 16 "it's yellow so every driver sees it first": crane up — traffic stopped both ways, every driver's head turned to the bus
-  { a: K.its, b: DUR, run(c, f) { c.preset('clear'); const a = K.its, t = U.ramp(f, a, DUR); placeBus(c, c.bus, -2.6, LANE, 1); c.busLights(c.bus, f, true, 'red'); c.busDoor(c.bus, 1); c.busArm(c.bus, 1);
+  { a: K.its, b: DUR, run(c, f) { c.preset('clear'); const a = K.its, t = U.ramp(f, a, DUR); const go = E(f, K.first2 + 22, DUR + 20), shut = E(f, K.first2 + 6, K.first2 + 16); placeBus(c, c.bus, -2.6 + 3.2 * go * go, LANE, 1); c.busLights(c.bus, f, shut < 0.5, 'red'); c.busDoor(c.bus, 1 - shut); c.busArm(c.bus, 1 - shut);
     const spots = [[6.5, -LANE, -1], [-10.5, LANE, 1], [-17.5, LANE, 1]]; const heads = spots.map(([x, z, d], i) => { const car = placeCar(c, c.openCars[i], x, z, d); const look = E(f, K.every3 - 4 + i * 3, K.every3 + 4 + i * 3); return driveIn(c, c.drivers[i], car, f, { yaw: (z < 0 ? 1 : -1) * 0.5 * look * d, look: [0.9 * look * (z < 0 ? 1 : -1) * d, 0], eyeScale: 1 + 0.2 * look, mouth: look > 0.5 ? 'oh' : 'smile', b0: 20 + i * 30 }); });
     placeCar(c, c.cars[3], -24, LANE, 1);
-    heads.forEach((h, i) => starAt(c, c.stars[i], f, K.sees + i * 3, h.clone().add(v(0, 0.55, 0)), 0.3)); ringAt(c, 0, f, K.driver, P(-2.6, 2.2, LANE), 2.1, '#ffd23a');
+    heads.forEach((h, i) => starAt(c, c.stars[i], f, K.sees + i * 3, h.clone().add(v(0, 0.55, 0)), 0.3)); ringAt(c, 0, f, K.driver, P(-2.6, 2.2, LANE), 2.1, '#ffd23a', K.first2 + 4);
     const k = E(f, a, DUR); const cp = P(l(12, 27, k), l(2.4, 19, k), l(7.5, 1.0, k)); const d = camAt(c, cp, P(l(-1, 1.8, k), l(1.4, 0.3, k), l(1.6, 0.2, k)), 46); return { set: 'street', focus: d, aperture: 0.14, shadowAt: P(0, 0, 0) }; } },
 ];
