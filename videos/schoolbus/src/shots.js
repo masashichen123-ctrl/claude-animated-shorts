@@ -98,7 +98,7 @@ export const SHOTS = [
     const cp = R(0.75, 4.45, 0.75 - t * 0.4); camAt(c, cp, R(1.35, 1.85, -4.9), 48); return { ...ROOMLOOK, focus: cp.distanceTo(R(cx, cy, -4.9)), aperture: 0.2, shadowAt: R(1, 0, -2) }; } },
   // 10 "Your eyes spot yellow out of the corner of your eye faster than any other color, even red": driver's glance snaps to the bus
   { a: K.your, b: K.it2, run(c, f) { c.preset('clear'); const a = K.your, t = U.ramp(f, a, K.it2); const car = c.openCars[0]; const cx = 6 - 3 * t; placeCar(c, car, cx, -LANE, -1);
-    const bx = -16 + (f - a) * 0.42; placeBus(c, c.bus, bx, LANE, 1); const rx = bx - 26; placeCar(c, c.cars[5], rx, LANE, 1);
+    const bx0 = -16 + (f - a) * 0.42, bx = f >= K.faster ? 22.5 + (f - K.faster) * 0.02 : bx0; placeBus(c, c.bus, bx, LANE, 1); const rx = bx0 - 26; placeCar(c, c.cars[5], rx, LANE, 1);
     const g0 = E(f, K.corner - 6, K.corner + 2), g1 = 1 - E(f, K.even - 2, K.even + 6); const gl = g0 * g1;
     const hd = driveIn(c, c.driver, car, f, { look: [gl * 1.2, 0.1], yaw: gl * 0.45, eyeScale: 1 + 0.25 * U.kick(f, K.spot, 8), mouth: gl > 0.5 ? 'oh' : 'smile', b0: 50 });
     if (false && gl > 0.02) { const eye = hd.clone().add(v(-0.3, 0.04, 0)); const tgt = c.bus.position.clone().add(v(0, 2.0, 0)); const dd = tgt.clone().sub(eye); const L = dd.length(); const gm = c.glance; gm.visible = true; gm.quaternion.setFromUnitVectors(v(0, -1, 0), dd.clone().normalize()); gm.position.copy(eye).addScaledVector(dd.normalize(), L * 0.5 * gl); gm.scale.set(1.6 * gl, L * gl, 1.6 * gl); }
@@ -116,7 +116,7 @@ export const SHOTS = [
     const d = camAt(c, P(9, 1.5, 3.8), busFront(x, LANE, 1, 1.8), 34); return { set: 'street', focus: d, aperture: 0.15, shadowAt: P(x, 0, LANE) }; } },
   // 14 "and black letters on it are easy to read": close on the SCHOOL BUS board, arrows pop
   { a: K.black, b: K.so, run(c, f) { c.preset('clear'); const a = K.black, t = U.ramp(f, a, K.so); placeBus(c, c.bus, -4, LANE, 1); const sb = P(-0.55, 3.12, LANE);
-    arrowAt(c, 0, f, K.letters, sb.clone().add(v(0.15, -0.3, -0.75)), v(0, 0.6, 1), 0.7); arrowAt(c, 1, f, K.easy, sb.clone().add(v(0.15, -0.3, 0.75)), v(0, 0.6, -1), 0.7); ringAt(c, 0, f, K.read, sb.clone().add(v(0.12, 0, 0)), 0.5, '#ff3b2a');
+    arrowAt(c, 0, f, K.letters, sb.clone().add(v(0.15, -0.3, -0.75)), v(0, 0.6, 1), 0.7); arrowAt(c, 1, f, K.easy, sb.clone().add(v(0.15, -0.3, 0.75)), v(0, 0.6, -1), 0.7);
     starAt(c, c.stars[0], f, K.black, sb.clone().add(v(0.2, 0.4, 0.9)), 0.22);
     const d = camAt(c, P(6.6 - t * 1.2, 2.6, LANE + 0.15), sb.clone().add(v(0, -0.35, 0)), 40); return { set: 'street', focus: d, aperture: 0.25, shadowAt: P(-4, 0, LANE) }; } },
   // 15 "So that bus isn't yellow to look friendly": the bus at Maya's stop, door folds open, she waves
