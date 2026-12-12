@@ -206,6 +206,16 @@ export function makeStreet() { const g = new THREE.Group(); g.position.copy(STRE
     if (i % 2) { const fc = fence(7); fc.position.set(x + 3, 0.12, s * 8.4); g.add(fc); }
     const mb = mailbox(r); mb.position.set(x - 3, 0.12, s * 7.0); mb.rotation.y = s > 0 ? Math.PI : 0; g.add(mb); (g.userData.mboxes ||= []).push(mb);
     const drive = box(3.2, 0.13, 8.6, toon('#ffffff', { map: walkTex([1, 3]) }), false, true); drive.position.set(x + 4.2, 0.07, s * 10.9); g.add(drive); }
+  // depth layers behind the street: a second row of houses, yard trees, a pine forest, snowy hills, clouds
+  for (const s of [-1, 1]) for (let i = 0; i < 17; i++) { const x = -141 + i * 17 + r() * 3; const h = house(r, cols[(i * 5 + (s > 0 ? 3 : 0)) % cols.length], roofs[(i + 1) % roofs.length], r() > 0.4); h.position.set(x, 0.12, s * (33 + r() * 3)); h.rotation.y = s > 0 ? Math.PI : 0; g.add(h);
+    for (let k = 0; k < 2; k++) { const t = r() > 0.5 ? pine(r, 1.1 + r() * 0.6) : bareTree(r, 1.2 + r() * 0.5); t.position.set(x - 6 + r() * 12, 0.12, s * (24 + r() * 4)); g.add(t); } }
+  for (const s of [-1, 1]) for (let x = -160; x <= 160; x += 5.5) for (let row = 0; row < 2; row++) { const t = pine(r, 1.8 + r() * 1.4); t.position.set(x + r() * 4 + row * 2.7, 0.06, s * (50 + row * 7 + r() * 5)); t.rotation.y = r() * 6; g.add(t); }
+  { const hm = [toon('#eef2f6', { emissive: '#ffffff', ei: 0.1 }), toon('#dfe6ee'), toon('#c9d4e0')];
+    for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const R = 40 + r() * 35; const hl = mesh(new THREE.SphereGeometry(1, 24, 12), hm[i % 3], false, true); hl.scale.set(R * 1.6, R * (0.28 + r() * 0.16), R); hl.position.set(-200 + i * 50 + r() * 20, -2, s * (115 + r() * 50)); g.add(hl); }
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const R = 70 + r() * 40, Hc = R * (0.7 + r() * 0.3); const mt = mesh(new THREE.ConeGeometry(R, Hc, 7), toon('#b8c6d6'), false, false); mt.position.set(-250 + i * 100 + r() * 30, Hc * 0.5 - 6, s * (180 + r() * 50)); mt.rotation.y = r() * 3; g.add(mt);
+      const cap = mesh(new THREE.ConeGeometry(R * 0.36, Hc * 0.36, 7), toon('#f6f8fa', { emissive: '#ffffff', ei: 0.2 }), false, false); cap.position.set(mt.position.x, mt.position.y + Hc * 0.5 - Hc * 0.18 + 0.3, mt.position.z); cap.rotation.y = mt.rotation.y; g.add(cap); }
+    const cm = toon('#ffffff', { emissive: '#ffffff', ei: 0.35 });
+    for (const s of [-1, 1]) for (let i = 0; i < 10; i++) { const cl = cloud(r, cm, 4 + r() * 4); cl.position.set(-180 + i * 40 + r() * 20, 38 + r() * 30, s * (90 + r() * 110)); g.add(cl); } }
   for (let x = -150; x <= 150; x += 28) for (const s of [-1, 1]) { if (Math.abs(x + (s > 0 ? 10 : 0)) < 14) continue; const lp = lampPost(); lp.position.set(x + (s > 0 ? 10 : 0), 0.16, s * 4.75); lp.rotation.y = s > 0 ? 0 : Math.PI; g.add(lp); }
   // the bus stop
   const stop = new THREE.Group(); stop.position.set(-3.9, 0.16, 5.0); g.add(stop); const pole = cyl(0.05, 0.05, 3.0, toon('#8a9098'), 8); pole.position.y = 1.5; stop.add(pole);

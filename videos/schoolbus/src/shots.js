@@ -51,8 +51,8 @@ export const SHOTS = [
     camAt(c, cp, P(x + 4.2, 1.75, LANE - 0.1), 42); return { set: 'street', focus: cp.distanceTo(busFront(x, LANE, 1)), aperture: 0.2, shadowAt: P(x, 0, LANE) }; } },
   // 2 "Maya waits at her bus stop on a foggy winter morning": medium-wide from the road, breath puffs
   { a: K.maya, b: K.every, run(c, f) { c.preset('morning'); const a = K.maya, t = U.ramp(f, a, K.every); const shiver = Math.sin(f * 1.3) * 0.012 * E(f, K.winter, K.winter + 6);
-    const hd = maya(c, f, MAYA, MRY, { sway: shiver, arms: [0.35, 0.35], spreadL: -0.25, spreadR: -0.25, look: [0, 0.1], mouth: f > K.winter ? 'oh' : 'smile' }); breath(c, f, hd, MRY, a + 6); kidsAtStop(c, f, [[-0.4, 6.7], [1.18, 6.8]]); snowAt(c, f, P(0.5, 0, 4));
-    const d = camAt(c, P(1.15 - t * 0.45, 1.5, -0.5 + t * 0.4), P(0.45, 1.45, 5.6), 42); return { set: 'street', focus: d, aperture: 0.3, shadowAt: MAYA }; } },
+    const hd = maya(c, f, MAYA, MRY, { sway: shiver, arms: [0.35, 0.35], spreadL: -0.25, spreadR: -0.25, look: [0, 0.1], mouth: f > K.winter ? 'oh' : 'smile' }); breath(c, f, hd, MRY, a + 6); kidsAtStop(c, f, [[0.0, 6.55], [-4.5, 6.4]]); snowAt(c, f, P(0.5, 0, 4));
+    const d = camAt(c, P(-3.3 + t * 0.5, 1.6, 0.9 + t * 0.3), P(0.4, 1.45, 6.0), 44); return { set: 'street', focus: d, aperture: 0.3, shadowAt: MAYA }; } },
   // 3 "Every car rolling past is grey and blurry": over Maya's shoulder, grey cars smear past
   { a: K.every, b: K.but, run(c, f) { c.preset('morning'); const a = K.every, t = U.ramp(f, a, K.but); const hd = maya(c, f, MAYA, MRY + 0.5 - t * 0.6, { yaw: -0.3 + t * 0.6, mouth: 'smile' }); breath(c, f, hd, MRY, a + 10);
     traffic(c, f, a, [0, 1, 3], LANE, 1, 0.6, 14, -18); snowAt(c, f, P(1, 0, 6)); traffic(c, f, a, [2, 4], -LANE, -1, 0.5, 18, 16);
@@ -63,18 +63,18 @@ export const SHOTS = [
     const d = camAt(c, P(3.2, 1.5, 4.7), busFront(x, LANE, 1, 1.85), 30); return { set: 'street', focus: d, aperture: 0.18, shadowAt: P(x, 0, LANE) }; } },
   // 5 "At first, she thinks yellow is just a happy color for kids": close on Maya, thought bubble with a smiling sun
   { a: K.at2, b: K.then, run(c, f) { c.preset('morning'); const a = K.at2, t = U.ramp(f, a, K.then); const happy = E(f, K.happy, K.happy + 6);
-    const hd = maya(c, f, MAYA, MRY, { mouth: happy > 0.5 ? 'grin' : 'smile', tilt: -0.1 * happy, roll: 0.12 * happy, look: [0.4, 0.5] }); breath(c, f, hd, MRY, a + 14); kidsAtStop(c, f, [[-3.6, 6.3], [3.8, 6.4]]);
+    const hd = maya(c, f, MAYA, MRY, { mouth: happy > 0.5 ? 'grin' : 'smile', tilt: -0.1 * happy, roll: 0.12 * happy, look: [0.4, 0.5] }); breath(c, f, hd, MRY, a + 14); kidsAtStop(c, f, [[-3.6, 6.3], [5.6, 6.4]]);
     const bk = U.pop(f, K.thinks, 8); if (bk > 0) { const b = c.bubble; b.visible = true; b.position.copy(hd).add(v(0.62, 0.86, -0.2)); b.quaternion.copy(c.cam.quaternion); b.scale.set(-0.47 * bk, 0.47 * bk, 0.47 * bk);
       const s = c.thinkSun; s.visible = true; s.position.copy(b.position).add(v(0, 0.02, 0)).addScaledVector(v(0, 0, -1).applyQuaternion(c.cam.quaternion), -0.08); s.quaternion.copy(c.cam.quaternion); s.rotateZ(f * 0.03); s.scale.setScalar(0.4 * U.pop(f, K.yellow2, 8)); }
     starAt(c, c.stars[0], f, K.kids, hd.clone().add(v(0.5, 0.45, -0.2)), 0.18);
-    const d = camAt(c, P(1.1 - t * 0.1, 1.75, 0.3 + t * 0.3), hd.clone().add(v(0.34, 0.5, 0)), 48); return { set: 'street', focus: d, aperture: 0.35, shadowAt: MAYA }; } },
+    const d = camAt(c, P(-2.8 + t * 0.15, 1.75, 1.5 + t * 0.2), hd.clone().add(v(0.3, 0.5, 0.25)), 48); return { set: 'street', focus: d, aperture: 0.35, shadowAt: MAYA }; } },
   // 6 "Then she learns it was picked in a single meeting": eyes pop, the bubble now holds one yellow paint chip
   { a: K.then, b: K.in2, run(c, f) { c.preset('morning'); const a = K.then, t = U.ramp(f, a, K.in2); const sh = E(f, K.learns, K.learns + 5);
     const hd = maya(c, f, MAYA, MRY, { mouth: sh > 0.5 ? 'oh' : 'smile', eyeScale: 1 + 0.35 * sh, brow: 0.4 * sh, look: [0.3, 0.4], hop: 0.05 * U.kick(f, K.learns, 6) }); breath(c, f, hd, MRY, a + 20);
     const b = c.bubble; b.visible = true; b.position.copy(hd).add(v(0.62, 0.86, -0.2)); b.quaternion.copy(c.cam.quaternion); { const bs = 0.55 * (1 + 0.08 * U.kick(f, K.picked, 6)); b.scale.set(-bs, bs, bs); }
     const ch = c.pinChip; ch.visible = true; ch.position.copy(b.position).addScaledVector(v(0, 0, 1).applyQuaternion(c.cam.quaternion), 0.08); ch.quaternion.copy(c.cam.quaternion); ch.rotateZ(0.08 * Math.sin(f * 0.2)); ch.scale.setScalar(0.9 * U.pop(f, K.picked, 8) * (1 + 0.1 * U.kick(f, K.single, 6)));
     starAt(c, c.stars[0], f, K.picked + 3, b.position.clone().add(v(0.5, 0.35, 0)), 0.2); starAt(c, c.stars[1], f, K.single, b.position.clone().add(v(-0.5, -0.2, 0)), 0.16);
-    const d = camAt(c, P(1.05 - t * 0.1, 1.75, 0.4 + t * 0.4), hd.clone().add(v(0.34, 0.52, 0)), 48); return { set: 'street', focus: d, aperture: 0.35, shadowAt: MAYA }; } },
+    const d = camAt(c, P(-2.65 + t * 0.15, 1.75, 1.7 + t * 0.2), hd.clone().add(v(0.3, 0.52, 0.25)), 48); return { set: 'street', focus: d, aperture: 0.35, shadowAt: MAYA }; } },
   // 7 "In 1939, a professor named Frank Cyr gathered experts in New York": sepia meeting room, wide dolly
   { a: K.in2, b: K.and2, run(c, f) { c.preset('room'); const a = K.in2, t = U.ramp(f, a, K.and2); chipsIn(c, f, 1e9);
     experts(c, f, i => ({ mouth: (Math.floor(f / 9) + i) % 5 === 0 ? 'oh' : 'smile', yaw: -0.5 + (i % 3) * 0.25 }));

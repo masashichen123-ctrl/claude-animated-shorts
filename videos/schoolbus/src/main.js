@@ -21,11 +21,11 @@ const sun = new THREE.DirectionalLight('#ffe2b0', 2.2); const SUN_DIR = new THRE
 sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4;
 scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight('#ffe0b8', '#6a4a30', 1.0); scene.add(hemi);
-const SKYC = { winter: ['#5a88c0', '#a8c4e0', '#e8eef4'], fog: ['#b4c0cc', '#c8d0d8', '#dfe3e8'], dawn: ['#3a4a8a', '#f0a070', '#ffd6a0'], dusk: ['#1a1a48', '#6a4a8a', '#f08a6a'], day: ['#3a78d0', '#7aaee6', '#e8f0fa'] };
+const SKYC = { winter: ['#5a88c0', '#a8c4e0', '#e8eef4'], fog: ['#b4c0cc', '#c8d0d8', '#dfe3e8'], dawn: ['#3a4a8a', '#f0a070', '#ffd6a0'], dusk: ['#1a1a48', '#6a4a8a', '#f08a6a'], day: ['#3a78d0', '#7aaee6', '#e8f0fa'], haze: ['#6f93c2', '#adc4de', '#e2e9f1'] };
 // fog: [colour, near, far] — Blender applies the same linear fog in compose from the depth pass
 const PRESETS = {
-  morning: { sun: ['#ffe6c4', 2.4], dir: [0.6, 0.35, 0.7], hemi: ['#dfe8f6', '#c8ccd4', 1.3], fog: ['#d6dde6', 18, 120], box: 30, sky: 'fog' },
-  foggy: { sun: ['#fff0dc', 1.4], dir: [0.5, 0.5, 0.7], hemi: ['#e4eaf2', '#c8ccd4', 1.55], fog: ['#d2d9e2', 6, 46], box: 30, sky: 'fog' },
+  morning: { sun: ['#ffe6c4', 2.4], dir: [0.6, 0.35, 0.7], hemi: ['#dfe8f6', '#c8ccd4', 1.3], fog: ['#dde5ee', 30, 240], box: 30, sky: 'haze' },
+  foggy: { sun: ['#fff0dc', 1.4], dir: [0.5, 0.5, 0.7], hemi: ['#e4eaf2', '#c8ccd4', 1.55], fog: ['#d2d9e2', 9, 75], box: 30, sky: 'fog' },
   clear: { sun: ['#fff0d0', 2.8], dir: [0.6, 0.55, 0.6], hemi: ['#d8e6ff', '#c8c8c8', 1.2], fog: ['#dfe8f2', 60, 400], box: 30, sky: 'winter' },
   dawn: { sun: ['#ffb070', 2.6], dir: [-0.8, 0.22, 0.5], hemi: ['#ffd8b8', '#7a6a8a', 1.05], fog: ['#f4c8a0', 40, 260], box: 30, sky: 'dawn' },
   thick: { sun: ['#fff0dc', 1.2], dir: [0.5, 0.5, 0.7], hemi: ['#e8ecf2', '#c8ccd4', 1.6], fog: ['#d4dae2', 3, 30], box: 30, sky: 'fog' },
