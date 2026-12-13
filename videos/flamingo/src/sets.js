@@ -6,7 +6,7 @@ export { makeStar, makeArrow, makeBubble, makeHeart };
 
 // ======================= FLAMINGO SHORT =======================
 export const LAKE = new THREE.Vector3(0, 0, 0), ZOO = new THREE.Vector3(500, 0, 0);
-export const PINK = '#f27a9a', GREY = '#9a9aa2', PALE = '#f4e4e4';
+export const PINK = '#f27a9a', GREY = '#7a7a84', PALE = '#f4e4e4';
 export const WATER_Y = 0.35;
 const BLK = () => toon('#16121a');
 
@@ -48,7 +48,7 @@ export function poseFlamingo(p, f, st = {}) { const u = p.userData; const dip = 
   p.scale.setScalar((st.s ?? 1) * u.base); }
 
 // fluffy grey chick: front = +z, ~0.6 m
-export function makeChick() { const g = new THREE.Group(); const fz = toon('#aeaeb6'), fz2 = toon('#c2c2ca'), blk = BLK(); const r = rng(12);
+export function makeChick() { const g = new THREE.Group(); const fz = toon('#8a8a94'), fz2 = toon('#9e9ea8'), blk = BLK(); const r = rng(12);
   const body = new THREE.Group(); body.position.y = 0.36; g.add(body);
   const fuzzy = (R, n1, n2, amp, seed) => { const geo = new THREE.SphereGeometry(R, n1, n2); const p = geo.attributes.position; const q = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) { q.fromBufferAttribute(p, i); const h = Math.sin(Math.round(q.x * 400) * 12.9898 + Math.round(q.y * 400) * 78.233 + Math.round(q.z * 400) * 37.719 + seed) * 43758.5453; const k = 1 + amp * (h - Math.floor(h)); q.multiplyScalar(k); p.setXYZ(i, q.x, q.y, q.z); }
