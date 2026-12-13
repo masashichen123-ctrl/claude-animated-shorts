@@ -6,7 +6,7 @@ export { makeStar, makeArrow, makeBubble, makeHeart };
 
 // ======================= FLAMINGO SHORT =======================
 export const LAKE = new THREE.Vector3(0, 0, 0), ZOO = new THREE.Vector3(500, 0, 0);
-export const PINK = '#f27a9a', GREY = '#7a7a84', PALE = '#f4e4e4';
+export const PINK = '#f27a9a', GREY = '#7a7a84', PALE = '#efd2d6';
 export const WATER_Y = 0.35;
 const BLK = () => toon('#16121a');
 
