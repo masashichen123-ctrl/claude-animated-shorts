@@ -80,7 +80,7 @@ export const SHOTS = [
     const ctr = M(-0.95, 2.75, -4.78); c.nums.forEach((n, i) => { const f0 = a + 2 + i * 2.2; if (f < f0) return; n.visible = true; const ang = (i + 0.5) / 8 * Math.PI * 2 + Math.PI / 2; n.position.copy(ctr).add(v(Math.cos(ang) * 0.86, Math.sin(ang) * 0.86, 0.1)); n.scale.setScalar(U.pop(f, f0, 6) + 0.0001); });
     octAt(c, f, K.meant, ctr.clone().add(v(0, 0, 0.06)), new THREE.Quaternion(), 0.7); stick(c, c.chief, f, M(-2.6, 0, -3.1), 0.7, { arms: [0.3, l(0.3, 2.4, E(f, K.stop3 - 4, K.stop3 + 2))], mouth: 'grin', b0: 2 });
     starAt(c, c.stars[0], f, K.stop3, ctr.clone().add(v(0.85, 0.75, 0.1)), 0.25);
-    const cp = M(-0.95 + t * 0.05, 2.7, -1.2 - t * 0.3); const d = camAt(c, cp, ctr.clone().add(v(0, -0.05, 0)), 50); return { set: 'room', focus: d, aperture: 0.3, shadowAt: M(-1, 0, -4), tint: '#ffe4c0', sat: 0.86 }; } },
+    const cp = M(-0.95 + t * 0.05, 2.7, -1.2 - t * 0.3); const d = camAt(c, cp, ctr.clone().add(v(0, -0.5, 0)), 62); return { set: 'room', focus: d, aperture: 0.3, shadowAt: M(-1, 0, -4), tint: '#ffe4c0', sat: 0.86 }; } },
   // 10 "Diamonds meant caution,": the yellow CURVE diamond on a winding country road, a car eases into the bend
   { a: K.diamonds, b: K.and, run(c, f) { c.preset('warm'); const a = K.diamonds, t = U.ramp(f, a, K.and); const cv = c.country.userData.curve; const u = 0.2 + t * 0.06; const p = cv.getPointAt(u), d0 = cv.getTangentAt(u);
     const o = c.openCar; o.visible = true; o.position.copy(A(COUNTRY, p.x + 1.9, 0, p.z)); o.rotation.y = Math.atan2(d0.x, d0.z); c.rollWheels(o, u * 200); driver(c, c.drivers[2], o, f, { mouth: 'oh', brow: 0.4, look: [0.5, 0.2], b0: 61 });
@@ -96,7 +96,7 @@ export const SHOTS = [
     const spot = E(f, K.could2 - 2, K.could2 + 6); const hd = driver(c, c.drivers[3], o, f, { yaw: 0.8 * spot, look: [0.9 * spot, 0.3 * spot], eyeScale: 1 + 0.3 * spot, mouth: spot > 0.5 ? 'oh' : 'smile', b0: 14 });
     const back = T(4.9, 2.51, 6.98); const q = new THREE.Quaternion().setFromAxisAngle(v(0, 1, 0), Math.PI); octAt(c, f, K.shape, back.clone().add(v(0, 0, -0.08)), q, 0.75);
     starAt(c, c.stars[0], f, K.bonus, back.clone().add(v(-0.7, 0.7, -0.2)), 0.25); starAt(c, c.stars[1], f, K.spot2, hd.clone().add(v(0, 0.55, 0)), 0.25);
-    const front = f < K.spot2 + 6; const cp = front ? T(0.6, 2.3, -2.6 + t * 0.3) : T(11.6 - t * 0.2, 5.0, -3.4); const d = front ? camAt(c, cp, T(7.2, 1.4, -2.0), 40) : camAt(c, cp, T(5.2, 1.8, 4.0), 48); return { set: 'town', focus: front ? cp.distanceTo(hd) : cp.distanceTo(back), aperture: 0.15, shadowAt: T(5, 0, 2) }; } },
+    const front = f < K.spot2 + 6; const cp = front ? T(0.6, 2.3, -2.6 + t * 0.3) : T(7.6 - t * 0.4, 2.9, 2.0 + t * 0.3); const d = front ? camAt(c, cp, T(7.2, 1.4, -2.0), 40) : camAt(c, cp, T(5.0, 2.2, 7.0), 46); return { set: 'town', focus: front ? cp.distanceTo(hd) : cp.distanceTo(back), aperture: 0.15, shadowAt: T(5, 0, 2) }; } },
   // 13 "But the first ones weren't red. They were yellow,": the 1920s yellow octagon, an old car stops for it
   { a: K.but, b: K.because, run(c, f) { c.preset('old'); const a = K.but, t = U.ramp(f, a, K.because); c.town.userData.sign.visible = false; c.town.userData.sign2.visible = false; const ys = c.ysign; ys.visible = true; ys.position.copy(T(4.9, 0.16, 7.0));
     const stop = E(f, a, K.yellow + 6); const z = l(16, 9.4, stop); const o = car(c, c.oldCar, 2.1, z, Math.PI, -z * 1.4); driver(c, c.drivers[4], o, f, { mouth: 'grin', b0: 33 }, 0.38, 0.1, 1, 1.9);
@@ -119,7 +119,7 @@ export const SHOTS = [
   // 16 "So that shape isn't random. Eight corners means stop for real.": cars stop at the four-way, crane up and away
   { a: K.so4, b: DUR, run(c, f) { c.preset('day'); const a = K.so4, t = U.ramp(f, a, DUR); const k = E(f, a, DUR);
     const o1 = car(c, c.cars[0], 2.1, l(16, 10.2, E(f, a, a + 30)), Math.PI); driver(c, c.drivers[0], o1, f, { mouth: 'grin', b0: 3 }); const o2 = car(c, c.cars[1], -2.1, l(-16, -10.2, E(f, a + 8, a + 40)), 0); driver(c, c.drivers[1], o2, f, { mouth: 'smile', b0: 70 });
-    car(c, c.cars[4], l(-30, -12, E(f, a, a + 40)), 2.1, Math.PI / 2); stick(c, c.kid, f, T(5.6, 0.16, 6.0), 2.8, { arms: [0.2, 2.6], mouth: 'grin', b0: 12, hop: 0.06 * Math.abs(Math.sin(f * 0.3)) });
+    car(c, c.cars[4], l(-30, -12, E(f, a, a + 40)), 2.1, Math.PI / 2); stick(c, c.kid, f, T(6.4, 0.16, 5.4), 2.8, { arms: [0.2, 2.6], mouth: 'grin', b0: 12, hop: 0.06 * Math.abs(Math.sin(f * 0.3)) });
     octAt(c, f, K.eight2, SIGN_FACE.clone().add(v(0, 0, 0.05)), new THREE.Quaternion(), 0.72); starAt(c, c.stars[0], f, K.real, SIGN_FACE.clone().add(v(0.7, 0.8, 0.2)), 0.4); starAt(c, c.stars[1], f, K.random, SIGN_FACE.clone().add(v(-0.8, 0.5, 0.2)), 0.3);
     const cp = T(l(6.5, 2.5, k), l(1.9, 24, k), l(11.0, 30, k)); const d = camAt(c, cp, T(l(4.0, 1, k), l(2.2, 0, k), l(6.6, 2, k)), 46); return { set: 'town', focus: cp.distanceTo(SIGN_FACE), aperture: 0.15 * (1 - k), shadowAt: T(2, 0, 4) }; } },
 ];
