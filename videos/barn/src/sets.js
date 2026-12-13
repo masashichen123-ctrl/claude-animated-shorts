@@ -106,6 +106,32 @@ function farmhouse(r) { const g = new THREE.Group(); const wall = toon('#f2ece0'
   const rf = prism(sh, 8.6, toon('#4a4e58')); rf.rotation.y = Math.PI / 2; rf.position.y = 4.5; g.add(rf); for (const x of [-2.4, 2.4]) { const w = box(1.2, 1.4, 0.1, toon('#2c3e52')); w.position.set(x, 2.6, 3.02); g.add(w); for (const sx of [-1, 1]) { const s = box(0.35, 1.4, 0.08, toon('#2a5a3a')); s.position.set(x + sx * 0.8, 2.6, 3.04); g.add(s); } }
   const d = box(1.1, 2.2, 0.1, toon('#8a2a2a')); d.position.set(0, 1.1, 3.02); g.add(d); const ch = box(0.8, 2, 0.8, toon('#9a4a3a')); ch.position.set(2.5, 6, 0); g.add(ch); return g; }
 
+
+// ---------- yard detail (polish pass) ----------
+function windpump() { const g = new THREE.Group(); const m = toon('#8a8e94'), wd = toon('#7a5a3a');
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const l = cyl(0.07, 0.07, 9.4, m, 6); l.position.set(sx * 0.75, 4.6, sz * 0.75); l.rotation.set(-sz * 0.075, 0, sx * 0.075); g.add(l); }
+  for (const y of [2, 4.5, 7]) { const k = 0.75 - y * 0.075; for (const [w, d, x, z] of [[2 * k, 0.06, 0, k], [2 * k, 0.06, 0, -k], [0.06, 2 * k, k, 0], [0.06, 2 * k, -k, 0]]) { const b = box(w, 0.06, d, m); b.position.set(x, y, z); g.add(b); } }
+  const head = new THREE.Group(); head.position.set(0, 9.5, 0); g.add(head); const hub = cyl(0.22, 0.22, 0.5, toon('#5a5e64'), 12); hub.rotation.x = Math.PI / 2; head.add(hub);
+  const fan = new THREE.Group(); fan.position.z = 0.35; head.add(fan); for (let i = 0; i < 14; i++) { const b = box(0.32, 1.9, 0.03, toon(i % 2 ? '#e8e2d4' : '#c8402a')); b.position.y = 1.15; const a = new THREE.Group(); a.rotation.z = i / 14 * Math.PI * 2; b.rotation.y = 0.35; a.add(b); fan.add(a); }
+  const ring = mesh(new THREE.TorusGeometry(1.6, 0.04, 5, 32), toon('#5a5e64')); fan.add(ring);
+  const tail = box(0.05, 1.1, 1.6, toon('#c8402a')); tail.position.set(0, 0.2, -1.6); head.add(tail); const tb = box(0.06, 0.06, 1.4, m); tb.position.set(0, 0, -0.8); head.add(tb);
+  const tank = cyl(1.4, 1.4, 1.2, wd, 18); tank.position.set(2.4, 0.6, 0.8); g.add(tank); for (const y of [0.2, 1.0]) { const h = mesh(new THREE.TorusGeometry(1.41, 0.04, 5, 24), toon('#3a3a40')); h.rotation.x = Math.PI / 2; h.position.set(2.4, y, 0.8); g.add(h); }
+  g.userData = { fan }; return g; }
+function trough() { const g = new THREE.Group(); const wd = toon('#8a6040'); const b = box(2.4, 0.6, 0.9, wd); b.position.y = 0.42; g.add(b); const w = box(2.2, 0.05, 0.7, toon('#6aa8d0', { emissive: '#4a88c0', ei: 0.2 })); w.position.y = 0.68; g.add(w);
+  for (const x of [-1, 1]) { const l = box(0.12, 0.3, 0.9, toon('#5a3a22')); l.position.set(x, 0.12, 0); g.add(l); } return g; }
+function wagonWheel() { const g = new THREE.Group(); const m = toon('#8a5a32'), ir = toon('#3a3a40'); const rim = mesh(new THREE.TorusGeometry(0.75, 0.06, 8, 32), m); g.add(rim); const tyre = mesh(new THREE.TorusGeometry(0.8, 0.03, 6, 32), ir); g.add(tyre);
+  const hub = cyl(0.13, 0.13, 0.2, m, 12); hub.rotation.x = Math.PI / 2; g.add(hub); for (let i = 0; i < 12; i++) { const sp = box(0.04, 0.72, 0.04, m); sp.position.set(Math.sin(i / 12 * 6.28) * 0.37, Math.cos(i / 12 * 6.28) * 0.37, 0); sp.rotation.z = -i / 12 * 6.28; g.add(sp); } return g; }
+function pumpkin(r, s = 1) { const g = new THREE.Group(); const m = toon(r() > 0.3 ? '#e8801a' : '#f0a030'); for (let i = 0; i < 6; i++) { const lobe = mesh(new THREE.SphereGeometry(0.3 * s, 12, 10), m); lobe.scale.set(0.55, 0.8, 1); lobe.rotation.y = i / 6 * Math.PI; lobe.position.y = 0.24 * s; g.add(lobe); }
+  const st = cyl(0.03 * s, 0.045 * s, 0.14 * s, toon('#5a6a2a'), 6); st.position.y = 0.5 * s; g.add(st); return g; }
+function crate() { const g = new THREE.Group(); const m = toon('#c89a62'), d = toon('#8a6038'); const b = box(0.9, 0.7, 0.7, m); b.position.y = 0.35; g.add(b); for (const y of [0.08, 0.62]) { const s = box(0.92, 0.09, 0.72, d); s.position.y = y; g.add(s); } const x = box(0.94, 0.08, 0.06, d); x.position.set(0, 0.35, 0.36); x.rotation.z = 0.6; g.add(x); return g; }
+function barrel() { const g = new THREE.Group(); const b = cyl(0.42, 0.38, 1.0, toon('#8a5a32'), 16); b.position.y = 0.5; g.add(b); for (const y of [0.18, 0.82]) { const h = mesh(new THREE.TorusGeometry(0.42, 0.025, 5, 20), toon('#3a3a40')); h.rotation.x = Math.PI / 2; h.position.y = y; g.add(h); } return g; }
+function pitchfork() { const g = new THREE.Group(); const h = cyl(0.03, 0.03, 1.9, toon('#c8a06a'), 6); h.position.y = 0.95; g.add(h); const bar = box(0.4, 0.04, 0.04, toon('#5a5e64')); bar.position.y = 0.05; g.add(bar); for (const x of [-0.18, -0.06, 0.06, 0.18]) { const t = cyl(0.014, 0.008, 0.45, toon('#5a5e64'), 5); t.position.set(x, -0.18, 0); g.add(t); } return g; }
+function flowers(r, n = 7, spread = 0.7) { const g = new THREE.Group(); const cols = ['#f04a6a', '#f6d030', '#ffffff', '#b86ae0', '#ff8a3a']; const st = toon('#4a8a3a'); const col = toon(cols[Math.floor(r() * cols.length)], { emissive: '#ffffff', ei: 0.08 });
+  for (let i = 0; i < n; i++) { const x = (r() - 0.5) * spread, z = (r() - 0.5) * spread, h = 0.25 + r() * 0.25; const s = cyl(0.012, 0.012, h, st, 4); s.position.set(x, h / 2, z); g.add(s); const b = mesh(new THREE.SphereGeometry(0.06 + r() * 0.03, 8, 6), col, false, false); b.position.set(x, h, z); b.scale.y = 0.6; g.add(b); }
+  const leaf = mesh(new THREE.SphereGeometry(spread * 0.45, 10, 6), toon('#5e9e44'), false, false); leaf.scale.y = 0.35; g.add(leaf); return g; }
+function tuft(r) { const g = new THREE.Group(); const m = toon(r() > 0.5 ? '#6a9a3e' : '#7ab048'); for (let i = 0; i < 5; i++) { const c = mesh(new THREE.ConeGeometry(0.05, 0.35 + r() * 0.2, 4), m, false, false); c.position.set((r() - 0.5) * 0.2, 0.18, (r() - 0.5) * 0.2); c.rotation.set((r() - 0.5) * 0.5, 0, (r() - 0.5) * 0.5); g.add(c); } return g; }
+function bird() { const g = new THREE.Group(); const m = toon('#2a2a30'); const wings = []; for (const s of [-1, 1]) { const w = new THREE.Group(); const b = box(0.55, 0.03, 0.16, m); b.position.x = s * 0.27; w.add(b); g.add(w); wings.push(w); } const bd = mesh(new THREE.SphereGeometry(0.09, 8, 6), m); bd.scale.z = 1.8; g.add(bd); g.userData.wings = wings; return g; }
+
 export function makeFarm() { const g = new THREE.Group(); g.position.copy(FARM); const r = rng(101);
   const gr = mesh(new THREE.PlaneGeometry(900, 900), toon('#ffffff', { map: grass([120, 120]) }), false, true); gr.rotation.x = -Math.PI / 2; g.add(gr);
   const yard = mesh(new THREE.CircleGeometry(13, 40), toon('#ffffff', { map: dirt([6, 6]) }), false, true); yard.rotation.x = -Math.PI / 2; yard.position.set(0, 0.02, 4); g.add(yard);
@@ -128,7 +154,20 @@ export function makeFarm() { const g = new THREE.Group(); g.position.copy(FARM);
   const post = new THREE.Group(); post.position.set(5.2, 0, 13); g.add(post); const pp = cyl(0.09, 0.1, 3.2, toon('#7a5a3a'), 8); pp.position.y = 1.6; post.add(pp);
   const sg = new THREE.Shape(); sg.moveTo(-1.3, -0.35); sg.lineTo(1.0, -0.35); sg.lineTo(1.4, 0); sg.lineTo(1.0, 0.35); sg.lineTo(-1.3, 0.35); sg.lineTo(-1.3, -0.35);
   const sgn = prism(sg, 0.1, toon('#c8a06a')); sgn.position.set(1.45, 2.6, 0.12); post.add(sgn); const st = plane(2.3, 0.62, label('PAINT STORE\n80 MILES', '#c8a06a', '#2a1a10', 640, 172, 72)); st.position.set(1.35, 2.6, 0.19); post.add(st);
-  g.userData = { barn, chickens, cows, farBarns, post }; return g; }
+
+  // polish pass: windpump, yard clutter, flower beds, tufts, birds
+  const wp = windpump(); wp.position.set(-15, 0, -15); wp.rotation.y = 0.5; g.add(wp);
+  const tr = trough(); tr.position.set(8.2, 0, 2.6); tr.rotation.y = 1.45; g.add(tr);
+  const wh = wagonWheel(); wh.position.set(5.0, 0.8, -0.82); wh.rotation.set(-0.12, 0, 0.1); g.add(wh);
+  for (const [x, z, s] of [[3.7, -0.35, 1], [4.3, -0.15, 0.8], [3.9, 0.25, 0.7], [6.8, 0.4, 1.1], [7.3, 0.9, 0.8]]) { const pk = pumpkin(r, s); pk.position.set(x, 0, z); pk.rotation.y = r() * 6; g.add(pk); }
+  for (const [x, z, y, ry] of [[-7.4, 0.3, 0, 0.2], [-7.6, 1.2, 0, -0.3], [-7.45, 0.7, 0.7, 0.5]]) { const c = crate(); c.position.set(x, y, z); c.rotation.y = ry; g.add(c); }
+  for (const [x, z] of [[6.7, -0.4], [7.5, -0.2]]) { const b = barrel(); b.position.set(x, 0, z); g.add(b); }
+  const pf = pitchfork(); pf.position.set(-6.4, 0.25, -0.72); pf.rotation.set(-0.15, 0, -0.25); g.add(pf);
+  for (let i = 0; i < 26; i++) { const fl = flowers(r, 6 + Math.floor(r() * 5), 0.6 + r() * 0.5); const side = i % 2 ? 1 : -1; const k = Math.floor(i / 2); fl.position.set(3 + side * (2.6 + r() * 0.8), 0, 12 + k * 3.2 + r()); g.add(fl); }
+  for (let i = 0; i < 16; i++) { const fl = flowers(r, 6, 0.7); fl.position.set(-5 - i * 1.25 + r() * 0.3, 0, 10.6 + r() * 0.4); g.add(fl); const f2 = flowers(r, 6, 0.7); f2.position.set(6.5 + i * 1.0 + r() * 0.3, 0, 10.7 + r() * 0.4); g.add(f2); }
+  for (let i = 0; i < 70; i++) { const a = r() * Math.PI * 2, d = 13.2 + r() * 6; const t = tuft(r); t.position.set(Math.cos(a) * d, 0, 4 + Math.sin(a) * d); if (Math.abs(t.position.x - 3) < 2.3 && t.position.z > 8) continue; g.add(t); }
+  const birds = []; for (let i = 0; i < 5; i++) { const b = bird(); g.add(b); birds.push(b); }
+  g.userData = { barn, chickens, cows, farBarns, post, fan: wp.userData.fan, birds }; return g; }
 
 // ---------- general store, 1890s ----------
 export const CANS = ['#2a5aa0', '#2a8a4a', '#e0b020', RED, '#f2efe6', '#6a3a8a'], PRICES = ['$1.20', '$1.10', '$0.95', '$0.40', '$1.30', '$1.50'];
@@ -146,7 +185,7 @@ export function makeStore() { const g = new THREE.Group(); g.position.copy(STORE
   // counter, till, jars, lamp, barrels
   const ct = box(5, 1.2, 1.1, wood); ct.position.set(-1, 0.6, 2.2); g.add(ct); const top = box(5.2, 0.1, 1.3, toon('#5a3418')); top.position.set(-1, 1.25, 2.2); g.add(top);
   const till = rbox(0.8, 0.6, 0.6, 0.08, toon('#c8a040')); till.position.set(-2.6, 1.6, 2.2); g.add(till);
-  for (let i = 0; i < 3; i++) { const c = cyl(0.19, 0.19, 0.34, toon(['#e84a4a', '#f0c020', '#3aa060'][i]), 12); c.position.set(0 + i * 0.5, 1.47, 2.3); g.add(c); const j = cyl(0.21, 0.21, 0.12, toon('#d8c098'), 14); j.position.set(0 + i * 0.5, 1.7, 2.3); g.add(j); }
+  for (let i = 0; i < 3; i++) { const c = cyl(0.19, 0.19, 0.34, toon(['#e84a4a', '#f0c020', '#3aa060'][i]), 12); c.position.set(-1.95 + i * 0.5, 1.47, 2.3); g.add(c); const j = cyl(0.21, 0.21, 0.12, toon('#d8c098'), 14); j.position.set(-1.95 + i * 0.5, 1.7, 2.3); g.add(j); }
   for (const [x, z] of [[5.2, -1.5], [5.6, 0.2], [-5.6, -1.6]]) { const b = cyl(0.55, 0.5, 1.2, toon('#8a5a32'), 16); b.position.set(x, 0.6, z); g.add(b); for (const y of [0.25, 0.95]) { const h = mesh(new THREE.TorusGeometry(0.54, 0.03, 5, 20), toon('#3a3a40')); h.rotation.x = Math.PI / 2; h.position.set(x, y, z); g.add(h); } }
   for (const x of [-2.5, 2.5]) { const c = cyl(0.02, 0.02, 1.2, toon('#2a1a10'), 5); c.position.set(x, 5.4, 0.5); g.add(c); const l = mesh(new THREE.SphereGeometry(0.22, 12, 10), toon('#fff0c8', { emissive: '#ffd890', ei: 1.3 }), false, false); l.position.set(x, 4.7, 0.5); g.add(l); }
   const win = plane(3, 2.2, tex('storewin', 256, 192, (q, w, h) => { const gr = q.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#9cc8ec'); gr.addColorStop(1, '#e8f0d8'); q.fillStyle = gr; q.fillRect(0, 0, w, h); q.fillStyle = '#7aa64a'; q.fillRect(0, h * 0.7, w, h * 0.3); q.fillStyle = '#a8281e'; q.fillRect(w * 0.6, h * 0.45, 60, 40); }), { emissive: '#ffffff', ei: 0.5 }); win.position.set(-6.95, 3, 0.5); win.rotation.y = Math.PI / 2; win.userData.noInk = true; g.add(win);

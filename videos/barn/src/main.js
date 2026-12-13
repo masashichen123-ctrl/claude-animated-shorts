@@ -50,6 +50,11 @@ const cast = [farmer, wife, kid, keeper, ...neighbours]; cast.forEach(c => scene
 // ---------- props ----------
 const bucket = makeBucket(); const paddle = makePaddle(), brush = makeBrush(); const oil = makeJug('LINSEED\nOIL', '#7a5a10', '#e8d8a0'); const milk = makeMilkCan(), lime = makeSack('LIME'), rust = makeRustTin(), shoe = makeHorseshoe(), flax = makeFlax();
 const props1 = [bucket, paddle, brush, oil, milk, lime, rust, shoe, flax]; props1.forEach(p => scene.add(p));
+// pour stream (unit height, top at origin, hangs down -y), ripple on the liquid, a few drops
+const stream = mesh(new THREE.CylinderGeometry(1, 0.8, 1, 12, 1, true), toon('#e8c860', { emissive: '#e8c860', ei: 0.2 }), false, false); stream.geometry.translate(0, -0.5, 0); scene.add(stream);
+const ripple = mesh(new THREE.TorusGeometry(1, 0.06, 5, 28), toon('#ffffff', { emissive: '#ffffff', ei: 0.2 }), false, false); scene.add(ripple);
+const pdrops = Array.from({ length: 6 }, () => { const d = mesh(new THREE.SphereGeometry(1, 8, 6), toon('#e8c860'), false, false); scene.add(d); return d; });
+const grains = Array.from({ length: 24 }, () => { const d = mesh(new THREE.BoxGeometry(1, 1, 1), toon('#9a4a22'), false, false); scene.add(d); return d; });
 const molds = Array.from({ length: 9 }, () => makeMold()); molds.forEach(m => scene.add(m));
 // red paint coat: a plane that wipes across the front wall (scaled on x from the left edge)
 const coatM = toon(RED); const coat = mesh(new THREE.PlaneGeometry(1, 1), coatM, false, true); coat.geometry.translate(0.5, 0.5, 0); scene.add(coat);
@@ -73,9 +78,9 @@ const drops = Array.from({ length: 10 }, () => { const d = mesh(new THREE.Sphere
 const pages = Array.from({ length: 4 }, (_, i) => { const c = document.createElement('canvas'); c.width = 256; c.height = 300; const g = c.getContext('2d'); g.fillStyle = '#f6efe0'; g.fillRect(0, 0, 256, 300); g.fillStyle = '#a8281e'; g.fillRect(0, 0, 256, 70); g.fillStyle = '#fff'; g.font = '900 46px Nunito'; g.textAlign = 'center'; g.fillText('YEAR', 128, 52); g.fillStyle = '#2a1a10'; g.font = '900 120px Nunito'; g.fillText(String(1851 + i * 5), 128, 210);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.name = 'ttxtyear' + i; const m = mesh(new THREE.PlaneGeometry(0.85, 1.0), toon('#ffffff', { map: t, side: THREE.DoubleSide }), false, false); scene.add(m); return m; });
 
-const ctx = { THREE, scene, cam, preset, SETS, FARM, STORE, RED, BARE, farm, store, BARN, farmer, wife, kid, keeper, neighbours, cast, bucket, paddle, brush, oil, milk, lime, rust, shoe, flax, molds, coat, bubble, stars, sparkles, rings, arrows, puffs, hearts, rain, rainCloud, drops, pages,
+const ctx = { THREE, scene, cam, preset, SETS, FARM, STORE, RED, BARE, farm, store, BARN, farmer, wife, kid, keeper, neighbours, cast, bucket, paddle, brush, oil, milk, lime, rust, shoe, flax, molds, coat, bubble, stars, sparkles, rings, arrows, puffs, hearts, rain, rainCloud, drops, pages, stream, ripple, pdrops, grains,
   U, poseStick, handPos };
-const PROPS = [...props1, ...molds, coat, bubble, ...stars, ...sparkles, ...rings, ...arrows, ...puffs, ...hearts, rain, rainCloud, ...drops, ...pages];
+const PROPS = [...props1, ...molds, coat, bubble, ...stars, ...sparkles, ...rings, ...arrows, ...puffs, ...hearts, rain, rainCloud, ...drops, ...pages, stream, ripple, ...pdrops, ...grains];
 function reset() {
   for (const o of [...cast, ...PROPS]) { o.visible = false; o.rotation.set(0, 0, 0); o.scale.setScalar(1); }
   cast.forEach(c => c.scale.setScalar(c.userData.base));
@@ -100,6 +105,7 @@ function prep(f) {
   const look = shot.run(ctx, f, f - shot.a) || {};
   if (q.get('dbg')) { const [x, y, z, lx, ly, lz] = q.get('dbg').split(',').map(Number); cam.position.set(x, y, z); cam.up.set(0, 1, 0); cam.lookAt(lx, ly, lz); cam.fov = 40; look.aperture = 0; }
   for (const [k, s] of Object.entries(SETS)) s.visible = look.set === k;
+  if (look.set === 'farm') { farm.userData.fan.rotation.z = -f * 0.09; farm.userData.birds.forEach((b, i) => { const a = f * 0.006 + i * 1.26, R = 26 + i * 3; b.visible = !look.noBirds; b.position.set(Math.cos(a) * R, 15 + i * 1.3 + Math.sin(f * 0.05 + i) * 0.8, -6 + Math.sin(a) * R * 0.5); b.rotation.y = -a; const fl = Math.sin(f * 0.5 + i * 2) * 0.5; b.userData.wings[0].rotation.z = fl; b.userData.wings[1].rotation.z = -fl; }); }
   sky.position.copy(cam.position);
   if (look.shake) { const s = Math.sin(f * 2.3) * look.shake; cam.position.addScaledVector(new THREE.Vector3(1, 0.5, 0).applyQuaternion(cam.quaternion), s * 0.04); }
   const tgt = look.shadowAt || cam.position.clone().add(new THREE.Vector3(0, 0, -6).applyQuaternion(cam.quaternion));
