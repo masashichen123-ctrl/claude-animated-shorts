@@ -23,7 +23,7 @@ function sparkle(c, f, center, rad, n = 6, i0 = 0, size = 0.18) { for (let i = 0
 function ripple(c, f, i, pos, size = 0.6, per = 30, off = 0) { const r = c.ripples[i]; const k = ((f + off) % per) / per; r.visible = true; r.position.copy(pos); r.position.y = WATER_Y + 0.02 + LAKE.y; r.scale.setScalar(size * (0.3 + k)); r.material.opacity = 0.8 * (1 - k); }
 function heartAt(c, i, f, f0, pos, size = 0.25) { if (f < f0) return; const h = c.hearts[i]; const k = U.ramp(f, f0, f0 + 24); if (k >= 1) return; h.visible = true; h.position.copy(pos).add(v(0, k * 0.6, 0)); h.quaternion.copy(c.cam.quaternion); h.scale.setScalar(size * Math.sin(Math.min(1, k * 3) * Math.PI / 2) * (1 - k * k)); }
 // a loose wading flock in the background
-function flockBack(c, f, O, from, n, colr, walk = 0.6) { for (let k = from; k < from + n && k < 9; k++) { const j = k - from; bird(c, k, f, O.clone().add(v(-7 + j * 2.6 + (j % 2) * 0.6, 0, -6 - (j % 3) * 2.2 + Math.sin(f * 0.01 + j) * 0.2)), 1.3 + (j % 2) * 0.5, { walk: j % 3 === 0 ? walk : 0, dip: j % 3 === 1 ? 0.8 : 0, oneLeg: j % 3 === 2, color: colr }); } }
+function flockBack(c, f, O, from, n, colr, walk = 0.6) { for (let k = from; k < from + n && k < 9; k++) { const j = k - from; bird(c, k, f, O.clone().add(v(-3.6 + j * 1.45 + (j % 2) * 0.3, 0, -6 - (j % 3) * 2.2 + Math.sin(f * 0.01 + j) * 0.2)), 1.3 + (j % 2) * 0.5, { walk: j % 3 === 0 ? walk : 0, dip: j % 3 === 1 ? 0.8 : 0, oneLeg: j % 3 === 2, color: colr }); } }
 
 const NEST = P(6, 0.45, 18);
 
@@ -45,9 +45,9 @@ export const SHOTS = [
   // 3 "A baby flamingo is a fluffy grey puffball.": the puffball chick hops on the mound, mum's pink legs beside it
   { a: K.a, b: K.the2, run(c, f) { c.preset('warm'); const a = K.a, t = U.ramp(f, a, K.the2);
     const hd = chick(c, 0, f, NEST.clone().add(v(0, 0, 0)), 0.3 + 0.2 * Math.sin(f * 0.06), { hop: 0.05, wiggle: 0.15 * E(f, K.fluffy, K.fluffy + 6), eyeScale: 1.1, b0: 12 });
-    bird(c, 0, f, NEST.clone().add(v(-2.4, -0.45, -2.6)), 0.6, { nod: 0.45, turn: 0.35, b0: 60 });
+    bird(c, 0, f, NEST.clone().add(v(-0.9, -0.45, -3.4)), 0.6, { nod: 0.45, turn: 0.35, b0: 60 });
     sparkle(c, f, hd.clone().add(v(0, -0.2, 0)), 0.5, 6, 0, 0.08); heartAt(c, 0, f, K.puffball, hd.clone().add(v(0.35, 0.15, 0)), 0.16); starAt(c, c.stars[0], f, K.grey2, hd.clone().add(v(-0.4, 0.1, 0)), 0.14);
-    const cp = NEST.clone().add(v(0.9 - t * 0.2, 0.85, 2.3 - t * 0.2)); const d = camAt(c, cp, NEST.clone().add(v(-0.2, 0.62, 0)), 46); return { set: 'lake', focus: cp.distanceTo(NEST), aperture: 0.35, shadowAt: NEST }; } },
+    const cp = NEST.clone().add(v(0.9 - t * 0.2, 0.85, 2.3 - t * 0.2)); const d = camAt(c, cp, NEST.clone().add(v(-0.05, 0.62, 0)), 46); return { set: 'lake', focus: cp.distanceTo(NEST), aperture: 0.35, shadowAt: NEST }; } },
   // 4 "The pink comes from what it eats.": thought bubble over the chick: a shrimp inside; the chick licks its beak
   { a: K.the2, b: K.flamingos2, run(c, f) { c.preset('warm'); const a = K.the2, t = U.ramp(f, a, K.flamingos2);
     const hd = chick(c, 0, f, NEST.clone(), -0.2, { nod: -0.25, eyeScale: 1 + 0.25 * E(f, K.eats - 2, K.eats + 3), turn: 0.1, b0: 70 });
@@ -58,13 +58,13 @@ export const SHOTS = [
     const cp = NEST.clone().add(v(-0.4 + t * 0.15, 1.0, 2.6 - t * 0.2)); const d = camAt(c, cp, NEST.clone().add(v(0.05, 0.85, 0)), 46); return { set: 'lake', focus: cp.distanceTo(NEST), aperture: 0.3, shadowAt: NEST }; } },
   // 5 "Flamingos wade through salty lakes,": wide over the turquoise lake, the flock wading in a line, salt crust behind
   { a: K.flamingos2, b: K.flip, run(c, f) { c.preset('day'); const a = K.flamingos2, t = U.ramp(f, a, K.flip);
-    for (let k = 0; k < 9; k++) { const x = -6 + k * 1.6 + (f - a) * 0.02, z = -2 - (k % 3) * 1.4 - k * 0.3; bird(c, k, f, P(x, 0, z), Math.PI / 2 - 0.2, { walk: 1, ph: k * 1.3 }); if (k < 6) ripple(c, f, k, P(x, 0, z), 0.55, 24, k * 5); }
+    for (let k = 0; k < 7; k++) { const x = -2.7 + k * 0.8 + (f - a) * 0.006, z = -2 - (k % 3) * 1.4 - k * 0.3; bird(c, k, f, P(x, 0, z), Math.PI / 2 - 0.2, { walk: 1, ph: k * 1.3 }); if (k < 6) ripple(c, f, k, P(x, 0, z), 0.55, 24, k * 5); }
     starAt(c, c.stars[0], f, K.salty, P(3.5, 2.8, -6), 0.4);
-    const cp = P(2.2 - t * 0.8, 2.3, 9.5 - t * 0.6); const d = camAt(c, cp, P(0, 1.1, -3.5), 50); return { set: 'lake', focus: d, aperture: 0.08, shadowAt: P(0, 0, -3) }; } },
+    const cp = P(0.6 - t * 0.4, 2.3, 9.5 - t * 0.6); const d = camAt(c, cp, P(0, 1.1, -3.5), 52); return { set: 'lake', focus: d, aperture: 0.08, shadowAt: P(0, 0, -3) }; } },
   // 6 "flip their heads upside down,": medium on one flamingo, the neck swings down and the head turns upside down in the water
   { a: K.flip, b: K.and, run(c, f) { c.preset('day'); const a = K.flip, t = U.ramp(f, a, K.and); const dip = E(f, K.their - 2, K.down);
     const B = P(0.3, 0, 1.5); bird(c, 0, f, B, 1.25, { dip, eyeScale: 1.15, b0: 90 });
-    bird(c, 1, f, P(-2.2, 0, -1.6), 1.0, { dip: 0.9 }); bird(c, 2, f, P(2.6, 0, -2.4), -0.3, { walk: 0.6 });
+    bird(c, 1, f, P(-0.9, 0, -2.8), 1.0, { dip: 0.9 }); bird(c, 2, f, P(2.6, 0, -2.4), -0.3, { walk: 0.6 });
     ripple(c, f, 0, B.clone().add(v(1.0, 0, 0)), 0.45, 18); ripple(c, f, 1, B.clone().add(v(1.0, 0, 0)), 0.45, 18, 9);
     arrowAt(c, 0, f, K.upside - 2, B.clone().add(v(1.25, 1.05, 0.3)), v(0, -1, 0.15), 0.6);
     const cp = P(1.1 + t * 0.3, 1.45, 8.2 - t * 0.4); const d = camAt(c, cp, P(1.0, 1.0, 1.5), 46); return { set: 'lake', focus: cp.distanceTo(B), aperture: 0.2, shadowAt: B }; } },
@@ -83,21 +83,21 @@ export const SHOTS = [
     const cr = c.carrot; cr.visible = f >= K.carrots - 6; cr.position.copy(hL).add(v(0, 0.2, 0.08)); cr.rotation.set(0, 0, 0.5); cr.scale.setScalar(0.9 * U.pop(f, K.carrots - 6, 8));
     c.dust.forEach((d, i) => { if (f < K.orange) return; const k = ((f * 0.02 + i / 16) % 1); d.visible = true; const p0 = sh.position, p1 = cr.visible ? cr.position : p0; d.position.copy(p0).lerp(p1, i % 2 ? k : 1 - k).add(v(0, Math.sin(k * Math.PI) * 0.35, 0.05)); d.scale.setScalar(1.6); });
     ringAt(c, 0, f, K.pigment, sh.position.clone(), 0.32, '#ff8a2a', K.makes); starAt(c, c.stars[0], f, K.orange2, cr.visible ? cr.position.clone().add(v(-0.2, 0.45, 0)) : hd, 0.22);
-    bird(c, 1, f, P(1.8, 0, 3.6), -0.4, { oneLeg: true, b0: 30 }); bird(c, 2, f, P(-3.2, 0, 2.4), 0.6, { dip: 0.8 });
+    bird(c, 1, f, P(0.5, 0, 4.2), -0.4, { oneLeg: true, b0: 30 }); bird(c, 2, f, P(-1.8, 0, 3.0), 0.6, { dip: 0.8 });
     const cp = P(-0.3 + t * 0.2, 2.0, 12.2 - t * 0.5); const d = camAt(c, cp, P(-0.4, 1.7, 7.5), 46); return { set: 'lake', focus: d, aperture: 0.2, shadowAt: P(0, 0, 7) }; } },
   // 9 "Their bodies pull the color out and pack it into every new feather.": orange dust spirals into a pale flamingo, it blooms pink
   { a: K.their2, b: K.it3, run(c, f) { c.preset('gold'); const a = K.their2, t = U.ramp(f, a, K.it3); const g = E(f, K.pack - 4, K.feather + 6);
     const B = P(0, 0, 3); const H = bird(c, 0, f, B, 0.45, { color: col(PALE, PINK, g), eyeScale: 1 + 0.2 * g, flap: 0.35 * U.kick(f, K.feather, 10), b0: 15 });
     c.dust.forEach((d, i) => { const k = ((f - a) * 0.03 + i / 16) % 1; d.visible = f < K.feather + 4; const ang = i * 0.9 + f * 0.12; d.position.copy(B).add(v(Math.cos(ang) * 1.1 * (1 - k), 1.2 + k * 0.3 + Math.sin(i) * 0.2, Math.sin(ang) * 1.1 * (1 - k))); d.scale.setScalar(1.5 * (1 - k * 0.6)); });
     sparkle(c, f, B.clone().add(v(0, 1.35, 0)), 0.8, f >= K.feather ? 8 : 0, 0, 0.16); starAt(c, c.stars[0], f, K.feather, H.clone().add(v(0.6, 0.0, 0)), 0.3); starAt(c, c.stars[1], f, K.every, H.clone().add(v(-0.7, -0.4, 0)), 0.22);
-    flockBack(c, f, P(0, 0, -3), 1, 5, PINK, 0.4);
+    flockBack(c, f, P(0.5, 0, -3), 1, 4, PINK, 0.4);
     const cp = P(1.3 - t * 0.3, 1.5, 7.6 - t * 0.5); const d = camAt(c, cp, P(0.1, 1.35, 3), 46); return { set: 'lake', focus: d, aperture: 0.15, shadowAt: B }; } },
   // 10 "It takes about two years to turn fully pink.": year cards pop; the chick-sized bird grows into a full pink flamingo
   { a: K.it3, b: K.stop, run(c, f) { c.preset('warm'); const a = K.it3, t = U.ramp(f, a, K.stop); const g = E(f, K.two, K.pink3 + 4);
     const B = P(0.4, 0, 3.0); const H = bird(c, 0, f, B, 0.35, { s: l(0.55, 1, g), color: col(GREY, PINK, g * 1.1 - 0.05), eyeScale: 1 + 0.15 * U.kick(f, K.pink3, 8), b0: 33 });
     const yi = f < K.years + 6 ? 0 : 1; if (f >= K.two - 2) { const yc = c.yearCards[yi]; yc.visible = true; yc.position.copy(P(0.05, 2.95, 3.3)); yc.quaternion.copy(c.cam.quaternion); yc.rotateZ(0.06); yc.scale.setScalar(U.pop(f, yi ? K.years + 6 : K.two - 2, 7)); }
     starAt(c, c.stars[0], f, K.pink3, H.clone().add(v(0.55, 0.15, 0)), 0.3); sparkle(c, f, B.clone().add(v(0, 1.3, 0)), 0.8, f >= K.fully ? 6 : 0, 0, 0.14);
-    bird(c, 1, f, P(-2.6, 0, -1.5), 0.8, { oneLeg: true }); bird(c, 2, f, P(3.2, 0, -2.5), -0.5, { dip: 0.8 });
+    bird(c, 1, f, P(-1.7, 0, -2.6), 0.8, { oneLeg: true }); bird(c, 2, f, P(3.2, 0, -2.5), -0.5, { dip: 0.8 });
     const cp = P(0.6 - t * 0.2, 1.55, 8.3 - t * 0.4); const d = camAt(c, cp, P(0.0, 1.45, 3), 46); return { set: 'lake', focus: d, aperture: 0.15, shadowAt: B }; } },
   // 11 "Stop eating it, and they fade.": the bird turns its beak up at the shrimp, and its pink drains away
   { a: K.stop, b: K.thats, run(c, f) { c.preset('day'); const a = K.stop, t = U.ramp(f, a, K.thats); const fd = E(f, K.they2 - 2, K.thats + 6);
@@ -111,25 +111,25 @@ export const SHOTS = [
     const hd = stick(c, c.keeper, f, Z(1.9, 0, 4.9), -1.2, { arms: [0.3, l(0.4, 1.7, shake) + 0.2 * Math.sin(f * 1.3) * shake], lean: 0.15 * shake, mouth: 'grin', look: [0.3, -0.5], b0: 50 });
     c.keeper.updateMatrixWorld(true); const hp = c.handPos(c.keeper, 1); const sk = c.shaker; sk.visible = true; sk.position.copy(hp).add(v(-0.05, -0.05, 0.1)); sk.rotation.set(0, -0.6, 2.4 * shake + 0.25 * Math.sin(f * 1.3) * shake); sk.scale.setScalar(0.85);
     c.dust.forEach((d, i) => { if (shake < 0.6 || f > K.or - 2) return; const k = ((f * 0.06 + i / 16) % 1); d.visible = true; d.position.copy(sk.position).lerp(BW.clone().add(v(0, 0.3, 0)), k).add(v(Math.sin(i * 3) * 0.08, 0, Math.cos(i * 3) * 0.08)); d.scale.setScalar(1.3); });
-    bird(c, 0, f, Z(0.0, 0, 3.0), 1.0, { nod: 0.4, turn: 0.4, eyeScale: 1.2, b0: 70 }); bird(c, 1, f, Z(-1.0, 0, 0.6), 0.9, { b0: 40 }); for (let k = 2; k < 6; k++) bird(c, k, f, Z(-5 + k * 1.8, 0, -3 - (k % 2) * 1.5), 0.6 + k, { dip: k % 2 ? 0.8 : 0 });
+    bird(c, 0, f, Z(0.0, 0, 3.0), 1.0, { nod: 0.4, turn: 0.4, eyeScale: 1.2, b0: 70 }); bird(c, 1, f, Z(-0.4, 0, 0.2), 0.9, { b0: 40 }); for (let k = 2; k < 6; k++) bird(c, k, f, Z(-2.2 + k * 1.1, 0, -3 - (k % 2) * 1.5), 0.6 + k, { dip: k % 2 ? 0.8 : 0 });
     starAt(c, c.stars[0], f, K.color2, BW.clone().add(v(0.5, 0.8, 0)), 0.22); ringAt(c, 0, f, K.food, BW.clone().add(v(0, 0.35, 0)), 0.55, '#ffd23a');
-    const cp = Z(1.0 + t * 0.2, 1.9, 10.4 - t * 0.5); const d = camAt(c, cp, Z(1.0, 1.25, 3.8), 48); return { set: 'zoo', focus: d, aperture: 0.15, shadowAt: Z(0.5, 0, 3.5) }; } },
+    const cp = Z(1.0 + t * 0.2, 1.9, 10.4 - t * 0.5); const d = camAt(c, cp, Z(1.25, 1.25, 3.8), 48); return { set: 'zoo', focus: d, aperture: 0.15, shadowAt: Z(0.5, 0, 3.5) }; } },
   // 13 "or the whole flock slowly turns pale.": without it, the zoo flock drains to a washed-out pink, the kid gasps
   { a: K.or, b: K.so, run(c, f) { c.preset('day'); const a = K.or, t = U.ramp(f, a, K.so); const fd = E(f, K.slowly - 4, K.pale + 6);
-    for (let k = 0; k < 7; k++) { const x = -4.2 + k * 1.4, z = -1.0 - (k % 2) * 1.3; bird(c, k, f, Z(x, 0, z), 0.4 - k * 0.12, { color: col(PINK, PALE, fd * (0.85 + (k % 3) * 0.07)), oneLeg: k % 3 === 0, dip: k % 3 === 1 ? 0.6 : 0, brow: -0.4 * fd, b0: k * 9 }); }
+    for (let k = 0; k < 7; k++) { const x = -2.4 + k * 0.8, z = -1.0 - (k % 2) * 1.6; bird(c, k, f, Z(x, 0, z), 0.4 - k * 0.12, { color: col(PINK, PALE, fd * (0.85 + (k % 3) * 0.07)), oneLeg: k % 3 === 0, dip: k % 3 === 1 ? 0.6 : 0, brow: -0.4 * fd, b0: k * 9 }); }
     const hd = stick(c, c.kid, f, Z(1.7, 0, 4.4), -2.7, { arms: [l(0.2, 2.4, fd), l(0.2, 2.4, fd)], mouth: fd > 0.4 ? 'oh' : 'smile', eyeScale: 1 + 0.3 * fd, b0: 12 });
     starAt(c, c.stars[0], f, K.pale, Z(0, 3.2, -1.5), 0.35);
     const cp = Z(3.6 - t * 0.4, 2.2, 10.4 - t * 0.6); const d = camAt(c, cp, Z(0.2, 1.4, 0.2), 50); return { set: 'zoo', focus: d, aperture: 0.1, shadowAt: Z(0, 0, 1) }; } },
   // 14 "So a flamingo is pink for one simple reason:": back at the lake, the bright pink flamingo struts to camera
   { a: K.so, b: K.it5, run(c, f) { c.preset('gold'); const a = K.so, t = U.ramp(f, a, K.it5); const w = E(f, a, K.simple);
     const B = P(0.4, 0, l(1.5, 3.6, w)); const H = bird(c, 0, f, B, 0.15, { walk: w > 0.02 && w < 0.98 ? 1 : 0, eyeScale: 1 + 0.15 * U.kick(f, K.pink4, 8), b0: 22 });
-    flockBack(c, f, P(0, 0, -1.5), 1, 6, PINK, 0.5); ripple(c, f, 0, B, 0.5, 20); ripple(c, f, 1, B, 0.5, 20, 10);
+    flockBack(c, f, P(0.6, 0, -1.5), 1, 5, PINK, 0.5); ripple(c, f, 0, B, 0.5, 20); ripple(c, f, 1, B, 0.5, 20, 10);
     starAt(c, c.stars[0], f, K.pink4, H.clone().add(v(0.6, 0.2, 0)), 0.3); starAt(c, c.stars[1], f, K.one, H.clone().add(v(-0.6, 0.3, 0)), 0.25); sparkle(c, f, H.clone().add(v(0, -0.5, 0)), 0.9, 6, 0, 0.14);
     const cp = P(1.0 - t * 0.2, 1.4, 8.8 - t * 0.5); const d = camAt(c, cp, P(0.3, 1.4, 3.0), 46); return { set: 'lake', focus: cp.distanceTo(B), aperture: 0.15, shadowAt: B }; } },
   // 15 "it really is what it eats.": the flamingo gulps a shrimp, hearts pop, crane up over the pink flock at sunset
   { a: K.it5, b: DUR, run(c, f) { c.preset('warm'); const a = K.it5, k = E(f, a, DUR);
     const B = P(0.4, 0, 3.6); const dip = E(f, a, a + 8) * (1 - E(f, K.eats2 - 3, K.eats2 + 3)); const H = bird(c, 0, f, B, 0.15, { dip, hop: 0.06 * U.kick(f, K.eats2 + 2, 9), eyeScale: 1.2, b0: 30 });
-    for (let j = 1; j < 9; j++) bird(c, j, f, P(-6 + j * 1.5, 0, 1.2 - (j % 3) * 1.6), 0.2 + j * 0.4, { oneLeg: j % 3 === 0, dip: j % 3 === 1 ? 0.7 : 0, walk: j % 3 === 2 ? 0.5 : 0 });
+    for (let j = 1; j < 9; j++) bird(c, j, f, P(-2.0 + (j - 1) * 0.58, 0, 1.0 - (j % 3) * 1.4), 0.2 + j * 0.4, { oneLeg: j % 3 === 0, dip: j % 3 === 1 ? 0.7 : 0, walk: j % 3 === 2 ? 0.5 : 0 });
     heartAt(c, 0, f, K.eats2, H.clone().add(v(0.5, 0.2, 0)), 0.3); heartAt(c, 1, f, K.eats2 + 6, H.clone().add(v(-0.5, 0.4, 0)), 0.24); starAt(c, c.stars[0], f, K.really, H.clone().add(v(0.7, 0.6, 0)), 0.3);
     const cp = P(l(1.0, 3.5, k), l(1.5, 4.8, k), l(8.6, 12.5, k)); const d = camAt(c, cp, P(l(0.3, -0.3, k), l(1.4, 1.0, k), l(3.4, 0.5, k)), 46); return { set: 'lake', focus: d, aperture: 0.15 * (1 - k), shadowAt: P(0, 0, 2) }; } },
 ];

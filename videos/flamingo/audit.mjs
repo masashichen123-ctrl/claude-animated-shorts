@@ -48,7 +48,7 @@ for (let f = +from; f <= last; f += +step) {
     for (const ch of c.cast) {
       if (!shown(ch)) continue; ch.updateMatrixWorld(true);
       const box = new T.Box3().setFromObject(ch); if (box.isEmpty()) continue;
-      const head = box.clone(); head.min.y = box.max.y - (box.max.y - box.min.y) * 0.32;
+      let head = box.clone(); head.min.y = box.max.y - (box.max.y - box.min.y) * 0.32; if (ch.userData.head && !ch.userData.legs?.[0]?.isMesh && ch.userData.feather) head = new T.Box3().setFromObject(ch.userData.head);
       check(names.get(ch), head, 'HEAD');
       const body = box.clone(); body.max.y = head.min.y;
       check(names.get(ch), body, 'body');
