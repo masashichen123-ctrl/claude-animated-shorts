@@ -113,7 +113,7 @@ export const SHOTS = [
     c.dust.forEach((d, i) => { if (shake < 0.6 || f > K.or - 2) return; const k = ((f * 0.06 + i / 16) % 1); d.visible = true; d.position.copy(sk.position).lerp(BW.clone().add(v(0, 0.3, 0)), k).add(v(Math.sin(i * 3) * 0.08, 0, Math.cos(i * 3) * 0.08)); d.scale.setScalar(1.3); });
     bird(c, 0, f, Z(0.0, 0, 3.0), 1.0, { nod: 0.4, turn: 0.4, eyeScale: 1.2, b0: 70 }); bird(c, 1, f, Z(-0.4, 0, 0.2), 0.9, { b0: 40 }); for (let k = 2; k < 6; k++) bird(c, k, f, Z(-2.2 + k * 1.1, 0, -3 - (k % 2) * 1.5), 0.6 + k, { dip: k % 2 ? 0.8 : 0 });
     starAt(c, c.stars[0], f, K.color2, BW.clone().add(v(0.5, 0.8, 0)), 0.22); ringAt(c, 0, f, K.food, BW.clone().add(v(0, 0.35, 0)), 0.55, '#ffd23a');
-    const cp = Z(1.0 + t * 0.2, 1.9, 10.4 - t * 0.5); const d = camAt(c, cp, Z(1.25, 1.25, 3.8), 48); return { set: 'zoo', focus: d, aperture: 0.15, shadowAt: Z(0.5, 0, 3.5) }; } },
+    const cp = Z(0.6 + t * 0.2, 2.9, 10.6 - t * 0.5); const d = camAt(c, cp, Z(1.4, 1.2, 3.8), 50); return { set: 'zoo', focus: d, aperture: 0.15, shadowAt: Z(0.5, 0, 3.5) }; } },
   // 13 "or the whole flock slowly turns pale.": without it, the zoo flock drains to a washed-out pink, the kid gasps
   { a: K.or, b: K.so, run(c, f) { c.preset('day'); const a = K.or, t = U.ramp(f, a, K.so); const fd = E(f, K.slowly - 4, K.pale + 6);
     for (let k = 0; k < 7; k++) { const x = -2.4 + k * 0.8, z = -1.0 - (k % 2) * 1.6; bird(c, k, f, Z(x, 0, z), 0.4 - k * 0.12, { color: col(PINK, PALE, fd * (0.85 + (k % 3) * 0.07)), oneLeg: k % 3 === 0, dip: k % 3 === 1 ? 0.6 : 0, brow: -0.4 * fd, b0: k * 9 }); }
@@ -131,5 +131,5 @@ export const SHOTS = [
     const B = P(0.4, 0, 3.6); const dip = E(f, a, a + 8) * (1 - E(f, K.eats2 - 3, K.eats2 + 3)); const H = bird(c, 0, f, B, 0.15, { dip, hop: 0.06 * U.kick(f, K.eats2 + 2, 9), eyeScale: 1.2, b0: 30 });
     for (let j = 1; j < 9; j++) bird(c, j, f, P(-2.0 + (j - 1) * 0.58, 0, 1.0 - (j % 3) * 1.4), 0.2 + j * 0.4, { oneLeg: j % 3 === 0, dip: j % 3 === 1 ? 0.7 : 0, walk: j % 3 === 2 ? 0.5 : 0 });
     heartAt(c, 0, f, K.eats2, H.clone().add(v(0.5, 0.2, 0)), 0.3); heartAt(c, 1, f, K.eats2 + 6, H.clone().add(v(-0.5, 0.4, 0)), 0.24); starAt(c, c.stars[0], f, K.really, H.clone().add(v(0.7, 0.6, 0)), 0.3);
-    const cp = P(l(1.0, 3.5, k), l(1.5, 4.8, k), l(8.6, 12.5, k)); const d = camAt(c, cp, P(l(0.3, -0.3, k), l(1.4, 1.0, k), l(3.4, 0.5, k)), 46); return { set: 'lake', focus: d, aperture: 0.15 * (1 - k), shadowAt: P(0, 0, 2) }; } },
+    const cp = P(l(1.0, 2.6, k), l(1.5, 3.3, k), l(8.6, 11.6, k)); const d = camAt(c, cp, P(l(0.3, -0.2, k), l(1.4, 1.5, k), l(3.4, 1.2, k)), 46); return { set: 'lake', focus: d, aperture: 0.15 * (1 - k), shadowAt: P(0, 0, 2) }; } },
 ];
