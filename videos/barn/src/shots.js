@@ -125,9 +125,9 @@ export const SHOTS = [
     const cp = P(2.4 - t * 0.3, 1.9, 11.4 - t * 0.5); const d = camAt(c, cp, P(-0.1, 1.7, 3.6), 46); return { set: 'farm', focus: cp.distanceTo(hd), aperture: 0.3, shadowAt: P(0, 0, 4) }; } },
   // 16 "They're red because farmers painted them with rust.": crane up over the farm at sunset, red barns dot the hills
   { a: K.theyre, b: DUR, run(c, f) { c.preset('sunset'); const a = K.theyre, t = U.ramp(f, a, DUR); const k = E(f, a, DUR); chickens(c, f);
-    stick(c, c.farmer, f, P(-1.0, 0, 3.6), 0.2, { arms: [0.25, l(0.25, 2.8, E(f, K.rust3 - 4, K.rust3 + 2)) + 0.25 * Math.sin(f * 0.6) * E(f, K.rust3, K.rust3 + 4)], mouth: 'grin', b0: 3 });
-    stick(c, c.wife, f, P(0.6, 0, 3.9), -0.15, { arms: [0.25, l(0.25, 2.6, E(f, K.painted2 - 4, K.painted2 + 4))], mouth: 'grin', b0: 40 });
-    stick(c, c.kid, f, P(-0.2, 0, 4.6), 0.0, { arms: [l(0.2, 2.8, E(f, K.farmers2, K.farmers2 + 6)), l(0.2, 2.8, E(f, K.farmers2, K.farmers2 + 6))], mouth: 'grin', hop: 0.08 * Math.abs(Math.sin(f * 0.35)) * E(f, K.farmers2, K.farmers2 + 6), b0: 77 });
+    stick(c, c.farmer, f, P(-1.5, 0, 3.5), 0.25, { arms: [0.25, l(0.25, 2.8, E(f, K.rust3 - 4, K.rust3 + 2)) + 0.25 * Math.sin(f * 0.6) * E(f, K.rust3, K.rust3 + 4)], mouth: 'grin', b0: 3 });
+    stick(c, c.wife, f, P(0.9, 0, 3.8), -0.15, { arms: [0.25, l(0.25, 2.6, E(f, K.painted2 - 4, K.painted2 + 4))], mouth: 'grin', b0: 40 });
+    stick(c, c.kid, f, P(-0.35, 0, 3.75), 0.1, { arms: [l(0.2, 2.8, E(f, K.farmers2, K.farmers2 + 6)), l(0.2, 2.8, E(f, K.farmers2, K.farmers2 + 6))], mouth: 'grin', hop: 0.08 * Math.abs(Math.sin(f * 0.35)) * E(f, K.farmers2, K.farmers2 + 6), b0: 77 });
     c.farm.userData.farBarns.forEach((b, i) => { b.visible = true; }); starAt(c, c.stars[0], f, K.rust3, P(0, 10.6, -1), 0.9); [1, 2, 3].forEach(i => starAt(c, c.stars[i], f, K.because + i * 6, c.farm.userData.farBarns[i - 1].position.clone().add(v(0, 13, 0)), 3.2));
     const cp = P(l(4.5, 22, k), l(2.4, 26, k), l(13, 34, k)); const d = camAt(c, cp, P(l(-0.4, -6, k), l(2.2, 0, k), l(2.5, -14, k)), 48); return { set: 'farm', focus: d, aperture: 0.1 * (1 - k), shadowAt: P(0, 0, 0) }; } },
 ];
