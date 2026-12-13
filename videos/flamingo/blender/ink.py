@@ -35,7 +35,9 @@ def ink(z, n, idx, cam=None, up=2):
     ch = idx == 1
     ce = ch & ~nd.binary_erosion(ch, iterations=1)
     noink = idx == 2
-    e &= ~nd.binary_dilation(noink, iterations=2 * up) & ~sky
+    nz = nd.binary_dilation(noink, iterations=2 * up)
+    e &= ~nz & ~sky
+    ce &= ~nz  # a see-through no-ink object (ring) in front breaks the 1-sample index pass into noise
     e[:2] = e[-2:] = False; e[:, :2] = e[:, -2:] = False
     # drop specks: tiny isolated components read as noise, not lines
     lab, k = nd.label(e, np.ones((3, 3)))
