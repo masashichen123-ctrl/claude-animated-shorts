@@ -29,7 +29,7 @@ const meta = await p.evaluate(async () => {
   const buf = await new GLTFExporter().parseAsync(scene, { binary: true, onlyVisible: false, maxTextureSize: 2048 });
   window.__glb = new Uint8Array(buf);
   scene.add(sky, sun, sun.target, hemi);
-  return { nodes: nodes.length, mats: mats.length, fx, size: buf.byteLength,
+  return { nodes: nodes.length, mats: mats.length, fx, size: buf.byteLength, rough: mats.map(m => m.userData.rough ?? null),
     kinds: nodes.map(o => o.isMesh ? (o.material.isMeshBasicMaterial ? 'b' : 'm') : 'g') };
 });
 console.log('nodes', meta.nodes, 'materials', meta.mats, 'glb MB', (meta.size / 1e6).toFixed(1));

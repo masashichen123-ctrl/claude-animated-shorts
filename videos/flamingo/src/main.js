@@ -23,9 +23,9 @@ scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight('#ffe0b8', '#6a4a30', 1.0); scene.add(hemi);
 const SKYC = { day: ['#3a78d0', '#7aaee6', '#e8f0fa'], warm: ['#4a86d0', '#9cc2ea', '#f8e2c4'], gold: ['#5a7ac8', '#f0a888', '#ffd8a0'], sunset: ['#3a4a9a', '#e88a6a', '#ffd08a'] };
 const PRESETS = {
-  gold: { sun: ['#ffd0a0', 2.6], dir: [-0.6, 0.35, -0.7], hemi: ['#ffe4cc', '#8a7a6a', 1.15], fog: ['#f8dcc0', 80, 480], box: 30, sky: 'gold' },
-  day: { sun: ['#fff2d8', 2.8], dir: [0.5, 0.7, 0.45], hemi: ['#d8e6ff', '#9a8a6a', 1.15], fog: ['#e4eef8', 90, 480], box: 30, sky: 'day' },
-  warm: { sun: ['#ffe2b8', 2.6], dir: [0.55, 0.45, 0.7], hemi: ['#dfeaf8', '#8a7a50', 1.15], fog: ['#f0e6d0', 80, 460], box: 30, sky: 'warm' },
+  gold: { sun: ['#ffd0a0', 2.6], dir: [-0.6, 0.35, -0.7], hemi: ['#ffe4cc', '#8a7a6a', 1.15], fog: ['#f6dcc6', 150, 1150], box: 30, sky: 'gold' },
+  day: { sun: ['#fff2d8', 2.8], dir: [0.5, 0.7, 0.45], hemi: ['#d8e6ff', '#9a8a6a', 1.15], fog: ['#e2ecf6', 160, 1250], box: 30, sky: 'day' },
+  warm: { sun: ['#ffe2b8', 2.6], dir: [0.55, 0.45, 0.7], hemi: ['#dfeaf8', '#8a7a50', 1.15], fog: ['#eee4d6', 150, 1150], box: 30, sky: 'warm' },
   sunset: { sun: ['#ffb070', 2.6], dir: [-0.7, 0.25, -0.65], hemi: ['#ffd0b0', '#6a5a7a', 1.05], fog: ['#f4c09a', 80, 460], box: 40, sky: 'sunset' },
 };
 function preset(name) { const p = PRESETS[name]; sun.color.set(p.sun[0]); sun.intensity = p.sun[1]; SUN_DIR.set(...p.dir).normalize(); hemi.color.set(p.hemi[0]); hemi.groundColor.set(p.hemi[1]); hemi.intensity = p.hemi[2];
