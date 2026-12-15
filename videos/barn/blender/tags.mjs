@@ -18,7 +18,7 @@ const tags = await p.evaluate(() => {
   const out = [];
   scene.traverse(o => { if (o === scene) return;
     let c = 0, set = '', a = o;
-    while (a) { if (a.userData && a.userData.arms && a.userData.head) c = 1; if (setOf.has(a)) set = setOf.get(a); a = a.parent; }
+    while (a) { if (a.userData && a.userData.head && (a.userData.arms || a.userData.animal)) c = 1; /* stickmen, animals */ if (setOf.has(a)) set = setOf.get(a); a = a.parent; }
     out.push([c, o.userData.noInk ? 1 : 0, set]); });
   return out;
 });

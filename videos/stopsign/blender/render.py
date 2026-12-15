@@ -7,6 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(HERE, 'build
 spec, outdir = sys.argv[1], sys.argv[2]
 scale = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
 samples = int(sys.argv[4]) if len(sys.argv) > 4 else 32
+INK_PCT = int(os.environ.get('INK_PCT', '200'))
 frames = list(range(int(spec.split('-')[0]), int(spec.split('-')[1]) + 1)) if '-' in spec else [int(x) for x in spec.split(',')]
 os.makedirs(outdir, exist_ok=True)
 
@@ -269,7 +270,8 @@ with open(os.path.join(B, 'states.jsonl')) as fh:
                 # second, cheap pass render for the ink: 1 sample, no lens blur, no denoise (clean geometry edges)
                 cy = sc.cycles; keep = (cy.samples, cy.use_denoising, cy.use_adaptive_sampling, cam_d.dof.use_dof)
                 cy.samples, cy.use_denoising, cy.use_adaptive_sampling = 1, False, False; usedof = cam_d.dof.use_dof; cam_d.dof.use_dof = False
-                bpy.ops.render.render(write_still=False)
+                r.resolution_percentage = INK_PCT  # outline passes at 2x: crisp lines after downscaling
+                bpy.ops.render.render(write_still=False); r.resolution_percentage = 100
                 im = r.image_settings; im.media_type = 'MULTI_LAYER_IMAGE'; im.color_depth = '32'; im.exr_codec = 'ZIP'
                 bpy.data.images['Render Result'].save_render(os.path.join(outdir, 'p%05d.exr' % f), scene=sc)
                 cy.samples, cy.use_denoising, cy.use_adaptive_sampling, _ = keep; cam_d.dof.use_dof = usedof

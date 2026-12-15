@@ -15,8 +15,10 @@ def load(p):
     return z, n, idx
 
 def ink(z, n, idx, cam=None, up=2):
-    # passes come from a clean 1-sample, no-DOF render; work at 2x so contours come out smooth after downscaling
-    z = nd.zoom(z, up, order=1); n = nd.zoom(n, (up, up, 1), order=1); idx = nd.zoom(idx, up, order=0)
+    # passes come from a clean 1-sample, no-DOF render at 2x the frame size (INK_PCT=200): crisp contours after downscaling.
+    # Older 1x passes are upsampled instead.
+    if not (cam and z.shape[0] >= 1.5 * cam['h']):
+        z = nd.zoom(z, up, order=1); n = nd.zoom(n, (up, up, 1), order=1); idx = nd.zoom(idx, up, order=0)
     n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-6
     sky = z > 2000
     zc = np.where(sky, 5000, z)
@@ -30,7 +32,7 @@ def ink(z, n, idx, cam=None, up=2):
     # creases: normal change
     for dy, dx in ((0, 1), (1, 0)):
         nb = np.roll(n, (dy, dx), (0, 1))
-        e |= ((n * nb).sum(-1) < 0.55) & ~sky & ~np.roll(sky, (dy, dx), (0, 1))
+        e |= ((n * nb).sum(-1) < 0.55) & ~sky & ~np.roll(sky, (dy, dx), (0, 1)) & (zc < 70)  # far faceted terrain: silhouettes only
     # character outline from object index
     ch = idx == 1
     ce = ch & ~nd.binary_erosion(ch, iterations=1)
@@ -46,7 +48,7 @@ def ink(z, n, idx, cam=None, up=2):
     # thicker near the camera (2 px within 5 m, 1 px beyond at 720 wide)
     near = e & (zc < 5)
     w = nd.binary_dilation(e, iterations=up - 1) | nd.binary_dilation(near, iterations=up)
-    c = nd.binary_dilation(ce, iterations=up)
+    c = nd.binary_dilation(ce, iterations=up + 1)  # bold, even character outline (~3 px at 1080 wide)
     # lines follow the lens blur: fade with circle of confusion and with distance
     fade = np.clip(1.25 - zc / 60, 0.35, 1.0)
     if cam and cam.get('focus'):
@@ -54,8 +56,9 @@ def ink(z, n, idx, cam=None, up=2):
         coc = A * np.abs(zm - fd) / zm * f_mm / max(fd - f_mm, 1) * cam['h'] / cam['sensor']
         fade = fade * np.clip(1.15 - coc / 10.0, 0.3, 1.0)  # coc in render px: blurred lines go lighter, not away
     fade = nd.grey_erosion(fade, size=3 * up)  # the nearer (blurrier) side wins
-    to8 = lambda m: (nd.gaussian_filter(m.astype(np.float32), 0.5 * up) * 1.25 * fade * 255).clip(0, 255).astype(np.uint8)
-    return to8(w), to8(c)
+    cfade = np.clip(fade * 1.6, 0.7, 1.0)  # characters keep a strong line even when slightly out of focus
+    to8 = lambda m, k: (nd.gaussian_filter(m.astype(np.float32), 0.3 * up) * 1.3 * k * 255).clip(0, 255).astype(np.uint8)
+    return to8(w, fade), to8(c, cfade)
 
 if __name__ == '__main__':
     p = sys.argv[1]

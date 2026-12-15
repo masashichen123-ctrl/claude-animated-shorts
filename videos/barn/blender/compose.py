@@ -48,7 +48,7 @@ for f in range(a, b + 1):
     x = np.asarray(Image.open(p).convert('RGB').resize((W, H), Image.LANCZOS)).astype(np.float32) / 255
     tint, sat, st, fog = rows.get(f, (None, None, None, None))
     if os.path.exists(ip):
-        ik = np.asarray(Image.open(ip).convert('RGB').resize((W, H), Image.BICUBIC)).astype(np.float32) / 255
+        ik = np.asarray(Image.open(ip).convert('RGB').resize((W, H), Image.LANCZOS)).astype(np.float32) / 255
         aw, ac = ik[..., 0:1], ik[..., 1:2]
         x = x * (1 - aw) + INK * aw; x = x * (1 - ac) + CINK * ac
         if fog and st == 'farm':  # linear fog like three.js, from the depth pass (B channel)
