@@ -118,7 +118,7 @@ export const SHOTS = [
     const cp = T(2.4 - t * 0.3, 2.2, 13.4 - t * 0.5); const d = camAt(c, cp, T(5.4, 1.9, 7.2), 46); return { set: 'town', focus: cp.distanceTo(hd), aperture: 0.15, shadowAt: T(4, 0, 6) }; } },
   // 16 "So that shape isn't random. Eight corners means stop for real.": cars stop at the four-way, crane up and away
   { a: K.so4, b: DUR, run(c, f) { c.preset('day'); const a = K.so4, t = U.ramp(f, a, DUR); const k = E(f, a, DUR);
-    const o1 = car(c, c.cars[0], 2.1, l(16, 10.2, E(f, a, a + 30)), Math.PI); driver(c, c.drivers[0], o1, f, { mouth: 'grin', b0: 3 }); const o2 = car(c, c.cars[1], -2.1, l(-16, -10.2, E(f, a + 8, a + 40)), 0); driver(c, c.drivers[1], o2, f, { mouth: 'smile', b0: 70 });
+    const o1 = car(c, c.cars[0], 2.1, l(16, 10.2, E(f, a, a + 30)), Math.PI); const o2 = car(c, c.cars[1], -2.1, l(-16, -10.2, E(f, a + 8, a + 40)), 0); /* no drivers: closed roofs, the crane-up looks down on them (heads poked through) */
     car(c, c.cars[4], l(-30, -12, E(f, a, a + 40)), 2.1, Math.PI / 2); stick(c, c.kid, f, T(6.4, 0.16, 5.4), 2.8, { arms: [0.2, 2.6], mouth: 'grin', b0: 12, hop: 0.06 * Math.abs(Math.sin(f * 0.3)) });
     octAt(c, f, K.eight2, SIGN_FACE.clone().add(v(0, 0, 0.05)), new THREE.Quaternion(), 0.72); starAt(c, c.stars[0], f, K.real, SIGN_FACE.clone().add(v(0.7, 0.8, 0.2)), 0.4); starAt(c, c.stars[1], f, K.random, SIGN_FACE.clone().add(v(-0.8, 0.5, 0.2)), 0.3);
     const cp = T(l(6.5, 2.5, k), l(1.9, 24, k), l(11.0, 30, k)); const d = camAt(c, cp, T(l(4.0, 1, k), l(2.2, 0, k), l(6.6, 2, k)), 46); return { set: 'town', focus: cp.distanceTo(SIGN_FACE), aperture: 0.15 * (1 - k), shadowAt: T(2, 0, 4) }; } },
