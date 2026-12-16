@@ -87,7 +87,7 @@ export function makeTown() { const g = new THREE.Group(); g.position.copy(TOWN);
   const ground = mesh(new THREE.PlaneGeometry(1200, 1200), toon('#7aa04a'), false, true); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.04; g.add(ground);
   const roadM = toon('#ffffff', { map: roadTex([40, 1]) });
   for (const ry of [0, Math.PI / 2]) { const rd = mesh(new THREE.PlaneGeometry(400, 8.4), roadM, false, true); rd.rotation.x = -Math.PI / 2; rd.rotation.z = ry; rd.position.y = ry ? 0.004 : 0.0; g.add(rd); }
-  for (const ry of [0, Math.PI / 2]) for (const s of [-1, 1]) for (const half of [-1, 1]) { const len = 195; const sw = box(len, 0.16, 3.0, toon('#ffffff', { map: walkTex([len / 2, 1]) }), false, true); const off = half * (4.2 + 1.5 + len / 2 - 1.5 + 1.5); if (ry) { sw.rotation.y = ry; sw.position.set(s * 5.7, 0.08, off); } else sw.position.set(off, 0.08, s * 5.7); g.add(sw); }
+  for (const ry of [0, Math.PI / 2]) for (const s of [-1, 1]) for (const half of [-1, 1]) { const len = 195; const sw = box(len, 0.16, 3.0, toon('#ffffff', { map: walkTex([len / 2, 1]) }), false, true); const off = half * (7.2 + len / 2); /* starts at the corner square's edge: no coplanar overlap (Cycles shaded it black) */ if (ry) { sw.rotation.y = ry; sw.position.set(s * 5.7, 0.08, off); } else sw.position.set(off, 0.08, s * 5.7); g.add(sw); }
   // corner sidewalk squares
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const c = box(3.0, 0.16, 3.0, toon('#ffffff', { map: walkTex([1, 1]) }), false, true); c.position.set(sx * 5.7, 0.08, sz * 5.7); g.add(c); }
   // stop lines + crosswalk stripes
