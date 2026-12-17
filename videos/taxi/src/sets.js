@@ -90,14 +90,14 @@ export function makeCity() { const g = new THREE.Group(); g.position.copy(CITY);
   for (let i = 0; i < 30; i++) { const a = i / 30 * Math.PI * 2 + r() * 0.1, d = 95 + r() * 60; const w = 12 + r() * 10, h = 30 + r() * 45; const b = building(r, w, h, 12, cols[i % cols.length]); b.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); b.lookAt(0, 0, 0); g.add(b); }
   // street furniture on the sidewalks
   const lamps = []; for (const [x, z, ry] of [[-8.0, 14, 0], [8.0, -14, Math.PI], [14, 8.0, -Math.PI / 2], [-14, -8.0, Math.PI / 2], [-8.0, 36, 0], [8.0, -36, Math.PI], [36, 8.0, -Math.PI / 2], [-36, -8.0, Math.PI / 2], [8.0, 24, Math.PI], [-24, 8.0, Math.PI / 2]]) { const lp = lampPost(); lp.position.set(x, 0.16, z); lp.rotation.y = ry; g.add(lp); lamps.push(lp); }
-  for (const [x, z] of [[-8.0, 20], [8.0, -20], [20, 8.0], [-20, -8.0], [-8.0, 44], [44, 8.0], [8.0, 30], [30, -8.0], [-30, 8.0], [-8.0, -30]]) { const p = planter(r); p.position.set(x, 0.16, z); g.add(p); }
+  const planters = []; for (const [x, z] of [[-8.0, 20], [8.0, -20], [20, 8.0], [-20, -8.0], [-8.0, 44], [44, 8.0], [8.0, 30], [30, -8.0], [-30, 8.0], [-8.0, -30]]) { const p = planter(r); p.position.set(x, 0.16, z); g.add(p); planters.push(p); }
   for (const [x, z] of [[-7.9, 9.6], [7.9, -9.6], [9.6, 7.9], [-9.6, -7.9]]) { const h = hydrant(); h.position.set(x, 0.16, z); g.add(h); }
   for (const [x, z, ry] of [[-8.3, 26, Math.PI / 2], [26, 8.3, Math.PI], [-26, -8.3, 0]]) { const b = bench(); b.position.set(x, 0.16, z); b.rotation.y = ry; g.add(b); }
   for (const [x, z, c] of [[-7.8, 11.2, '#2a5aa8'], [-7.8, 11.8, '#c8302a'], [11.2, 7.8, '#2a8a5a']]) { const n = newsBox(c); n.position.set(x, 0.16, z); n.rotation.y = x < 0 ? Math.PI / 2 : Math.PI; g.add(n); }
   const lights = new THREE.Group(); g.add(lights); for (const [x, z, ry] of [[-5.6, 5.6, Math.PI * 0.25], [5.6, -5.6, -Math.PI * 0.75], [5.6, 5.6, Math.PI * 0.75], [-5.6, -5.6, -Math.PI * 0.25]]) { const t = trafficLight(); t.position.set(x, 0.16, z); t.rotation.y = ry; lights.add(t); }
   // far clouds
   const cm = toon('#ffffff', { emissive: '#ffffff', ei: 0.35 }); for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; const c = cloud(r, cm, 6 + r() * 6); c.position.set(Math.cos(a) * (180 + r() * 90), 70 + r() * 30, Math.sin(a) * (180 + r() * 90)); g.add(c); }
-  g.userData = { lights, lamps }; return g; }
+  g.userData = { lights, lamps, planters }; return g; }
 
 // ---------- 1915 Chicago used-car lot / garage ----------
 export function makeLot() { const g = new THREE.Group(); g.position.copy(LOT); const r = rng(33);

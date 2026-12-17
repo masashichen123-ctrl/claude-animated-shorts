@@ -82,7 +82,7 @@ function reset() {
   for (const o of [...cast, ...PROPS]) { o.visible = false; o.rotation.set(0, 0, 0); o.scale.setScalar(1); }
   cast.forEach(c => c.scale.setScalar(c.userData.base));
   used.forEach(o => paintCab(o, o.userData.orig));
-  lot.userData.board.visible = true; lot.userData.board2.visible = false; city.userData.lights.visible = true;
+  lot.userData.board.visible = true; lot.userData.board2.visible = false; city.userData.lights.visible = true; city.userData.planters[0].visible = true;
   campus.userData.boards.forEach(b => { b.userData.m.emissiveIntensity = 0; b.userData.m.color.set(b.userData.col); b.scale.setScalar(1); });
 }
 used.forEach(o => o.userData.orig = '#' + o.userData.body.color.getHexString());

@@ -94,7 +94,7 @@ export const SHOTS = [
     return { set: 'lot', focus: f < K.called ? c.cam.position.distanceTo(pp) : c.cam.position.distanceTo(Lo(-8, 5.4, -7.8)), aperture: 0.08, shadowAt: Lo(0, 0, -2), tint: '#fff0d8', sat: 0.98 }; } },
 
   // 6 "Riders could spot one from a block away, so rivals copied the color.": over the rider's shoulder down the street, then a swing to the rival repainting
-  { a: K.riders, b: K.then, run(c, f) { c.preset('warm'); c.city.userData.lights.visible = false; const a = K.riders, b = K.then; const u = f - a;
+  { a: K.riders, b: K.then, run(c, f) { c.preset('warm'); c.city.userData.lights.visible = false; c.city.userData.planters[0].visible = false; const a = K.riders, b = K.then; const u = f - a;
     const cz = -26 + u * 0.3, cabZ = Math.min(cz, 13.5); const cab = put(c, c.yc[0], CITY, -2.6, cabZ, 0, cabZ); driver(c, c.drivers[0], cab, f, { mouth: 'grin', b0: 7 });
     [1, 2, 4, 6].forEach((k, i) => { const z = 8 - i * 13 - u * 0.25; put(c, c.old[k], CITY, 2.6, z, Math.PI, -z); });
     [3, 5].forEach((k, i) => { const z = cabZ - 8 - i * 9; put(c, c.old[k], CITY, -2.6, z, 0, z); });
