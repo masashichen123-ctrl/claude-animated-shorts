@@ -16,6 +16,56 @@ p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') conso
 await p.goto(`http://127.0.0.1:${port}/index.html?h=480`);
 await p.waitForFunction(() => window.ready === true, null, { timeout: 120000 });
 
+// 0) bake static set geometry: meshes in a set that never move, hide or change material are merged per material look
+//    (keeps the GLB small so Blender's importer stays fast). Tags are computed here too, after the merge.
+const mstat = await p.evaluate(async () => {
+  const X = window.__x, THREE = window.__c.THREE; const { scene, SETS } = X; const DUR = window.DURATION;
+  const BGU = await import('three/addons/utils/BufferGeometryUtils.js');
+  const roots = Object.values(SETS); const under = []; roots.forEach(S => S.traverse(o => { if (o !== S) under.push(o); }));
+  const mats = new Set(); under.forEach(o => { if (o.isMesh) mats.add(o.material); });
+  const sN = o => { o.updateMatrix(); return o.visible ? o.matrix.elements.join(',') : '0'; };
+  const sM = m => [m.color && m.color.getHexString(), m.emissive && m.emissive.getHexString(), m.emissiveIntensity, m.opacity, m.visible, m.map && m.map.uuid].join(',');
+  X.prep(0); const n0 = new Map(under.map(o => [o, sN(o)])), m0 = new Map([...mats].map(m => [m, sM(m)]));
+  const dN = new Set(), dM = new Set();
+  for (let f = 1; f < DUR; f++) { X.prep(f); for (const o of under) if (!dN.has(o) && sN(o) !== n0.get(o)) dN.add(o); for (const m of mats) if (!dM.has(m) && sM(m) !== m0.get(m)) dM.add(m); }
+  X.prep(0);
+  let before = 0, merged = 0, made = 0;
+  for (const S of roots) {
+    S.updateMatrixWorld(true); const inv = S.matrixWorld.clone().invert(); const groups = new Map();
+    S.traverse(o => { if (o === S || !o.isMesh) return; before++;
+      if (o.children.length || dN.has(o) || dM.has(o.material) || o.isInstancedMesh || o.isSkinnedMesh || !o.visible) return;
+      if (o.material.blending === THREE.AdditiveBlending || !o.geometry.attributes.position) return;
+      for (let a = o.parent; a && a !== S; a = a.parent) if (dN.has(a)) return;
+      const m = o.material;
+      const key = [m.type, sM(m), m.transparent, m.side, m.depthWrite, m.gradientMap && m.gradientMap.uuid, m.vertexColors, o.userData.noInk ? 1 : 0, o.castShadow, o.receiveShadow].join('|');
+      if (!groups.has(key)) groups.set(key, []); groups.get(key).push(o); });
+    for (const lst of groups.values()) { if (lst.length < 2) continue;
+      const geos = lst.map(o => { let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+        for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+        if (!g.attributes.normal) g.computeVertexNormals();
+        if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+        g.morphAttributes = {}; g.clearGroups();
+        const M = inv.clone().multiply(o.matrixWorld); g.applyMatrix4(M);
+        if (M.determinant() < 0) { for (const k of ['position', 'normal', 'uv']) { const at = g.attributes[k], n = at.itemSize, arr = at.array; for (let t = 0; t < at.count; t += 3) for (let c = 0; c < n; c++) { const i1 = (t + 1) * n + c, i2 = (t + 2) * n + c; const tmp = arr[i1]; arr[i1] = arr[i2]; arr[i2] = tmp; } } }
+        return g; });
+      const mg = BGU.mergeGeometries(geos, false); if (!mg) continue;
+      const mm = new THREE.Mesh(mg, lst[0].material); mm.castShadow = lst[0].castShadow; mm.receiveShadow = lst[0].receiveShadow; mm.userData.noInk = lst[0].userData.noInk; mm.frustumCulled = false;
+      S.add(mm); lst.forEach(o => o.parent.remove(o)); merged += lst.length; made++; }
+    // prune empty static groups
+    let again = true; while (again) { again = false; const empt = []; S.traverse(o => { if (o !== S && !o.isMesh && !o.isLight && !o.isCamera && o.children.length === 0 && !dN.has(o)) empt.push(o); }); empt.forEach(o => { o.parent.remove(o); again = true; }); }
+  }
+  // tags (same traversal order as the export below)
+  const { sky, sun, hemi } = X; scene.remove(sky, sun, sun.target, hemi);
+  const setOf = new Map(Object.entries(SETS).map(([k, s]) => [s, k])); const tags = [];
+  scene.traverse(o => { if (o === scene) return; let c = 0, set = '', a = o;
+    while (a) { if (a.userData && a.userData.head && (a.userData.arms || a.userData.animal)) c = 1; if (setOf.has(a)) set = setOf.get(a); a = a.parent; }
+    tags.push([c, o.userData.noInk ? 1 : 0, set]); });
+  scene.add(sky, sun, sun.target, hemi);
+  return { before, merged, made, dynN: dN.size, dynM: dM.size, tags };
+});
+console.log('set meshes', mstat.before, 'merged', mstat.merged, 'into', mstat.made, '| dynamic nodes', mstat.dynN, 'mats', mstat.dynM);
+fs.writeFileSync(path.join(out, 'tags.json'), JSON.stringify(mstat.tags));
+
 // 1) name nodes/materials, export GLB
 const meta = await p.evaluate(async () => {
   const X = window.__x, THREE = window.__c.THREE; const { scene, sky, sun, hemi } = X;

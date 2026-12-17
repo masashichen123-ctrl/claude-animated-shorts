@@ -78,7 +78,7 @@ export const SHOTS = [
     c.campus.userData.boards.forEach((e, i) => { const m = e.userData.m; if (i === 3) { m.emissiveIntensity = 0.35 * ans + 0.12 * ans * Math.sin(f * 0.3); if (f > K.yellow2 - 2) e.scale.setScalar(1 + 0.25 * U.pop(f, K.yellow2 - 2, 10)); } else m.color.copy(lerpCol(e.userData.col, '#8a8a86', 0.6 * ans)); });
     const Y = Ca(4.95, 2.4, -43.6); if (f > K.yellow2 - 4) { sparkle(c, f, Y, 1.9, 8, 0, 0.22); starAt(c, c.stars[0], f, K.yellow2, Y.clone().add(v(-1.4, 1.2, 0.3)), 0.5); starAt(c, c.stars[1], f, K.yellow2 + 3, Y.clone().add(v(1.5, 1.0, 0.3)), 0.4); }
     starAt(c, c.stars[2], f, K.university, Ca(0, 15, -69), 2.2, 12); ringAt(c, 0, f, K.eye, Ca(1.0, 1.55, 1.9), 0.35, '#ffd23a', K.fastest + 8);
-    path(c, f, [[a, Ca(3.8, 2.1, -3.8), Ca(0.2, 1.8, 2.8), 44], [K.which, Ca(4.7, 2.2, 0.4), Ca(0.4, 1.9, 2.6), 44], [K.eye, Ca(2.6, 2.4, 5.6), Ca(1.4, 1.7, -12), 46], [K.fastest, Ca(2.0, 2.25, 3.4), Ca(1.6, 2.0, -20), 48], [K.answer, Ca(2.2, 2.3, -30), Ca(1.8, 2.3, -44), 48], [b, Ca(2.6, 2.6, -34.0), Ca(4.2, 2.2, -44), 46]]);
+    path(c, f, [[a, Ca(3.8, 2.1, -3.8), Ca(0.2, 1.8, 2.8), 44], [K.which, Ca(5.6, 2.3, -0.8), Ca(0.3, 1.9, 2.7), 46], [K.eye, Ca(2.6, 2.4, 5.6), Ca(1.4, 1.7, -12), 46], [K.fastest, Ca(2.0, 2.25, 3.4), Ca(1.6, 2.0, -20), 48], [K.answer, Ca(2.2, 2.3, -30), Ca(1.8, 2.3, -44), 48], [b, Ca(2.6, 2.6, -34.0), Ca(4.2, 2.2, -44), 46]]);
     const near = f < K.fastest; return { set: 'campus', focus: near ? c.cam.position.distanceTo(ph) : c.cam.position.distanceTo(Y), aperture: near ? 0.12 : 0.14, shadowAt: near ? Ca(0, 0, 2) : Ca(1, 0, -40), tint: '#fff6e4', sat: 1.0 }; } },
 
   // 5 "So he painted his whole fleet yellow and called it the Yellow Cab Company.": a painter rolls down the row, cars turn yellow, the board flips
@@ -104,7 +104,7 @@ export const SHOTS = [
     const roll = Math.sin(f * 0.8), busy = pk < 1 ? 1 : 0; stick(c, c.rival, f, Ci(6.2, 0.16, 21.2), -PX - 0.2, { arms: [1.5 + 0.3 * roll * busy, 1.5 + 0.3 * roll * busy], mouth: pk > 0.95 ? 'grin' : 'smile', look: [0.4, 0], b0: 27 });
     c.rival.updateMatrixWorld(true); const hp = c.handPos(c.rival, 1); c.roller.visible = true; c.roller.position.copy(hp).add(v(0, -0.35, 0)); c.roller.rotation.set(0, 0, 0.5 * roll); if (pk > 0.98) { starAt(c, c.stars[1], f, K.color2 + 1, Ci(4.2, 3.3, 21), 0.4); sparkle(c, f, Ci(4.2, 1.6, 21), 2.0, 6, 0, 0.18); }
     stick(c, c.walkers[3], f, Ci(6.8, 0.16, 30 - u * 0.04), Math.PI, { walk: 1, b0: 50 });
-    path(c, f, [[a, Ci(-5.6, 2.9, 23.5), Ci(-3.8, 1.5, -12), 44], [K.so3 - 2, Ci(-5.4, 3.0, 21.5), Ci(-1.5, 1.6, 2), 46], [b, Ci(1.2, 2.6, 13.2), Ci(5.4, 1.6, 21.2), 46]]);
+    path(c, f, [[a, Ci(-5.6, 2.9, 23.5), Ci(-4.6, 1.5, -12), 44], [K.so3 - 2, Ci(-5.4, 3.0, 21.5), Ci(-1.5, 1.6, 2), 46], [b, Ci(1.2, 2.6, 13.2), Ci(5.4, 1.6, 21.2), 46]]);
     return { set: 'city', focus: f < K.so3 ? c.cam.position.distanceTo(Ci(-2.6, 1.5, cabZ)) : c.cam.position.distanceTo(Ci(4.6, 1.6, 21)), aperture: 0.06, shadowAt: Ci(-2, 0, 16), tint: '#fff0dc', sat: 1.0 }; } },
 
   // 7 "Then in 1967, New York made it law: every licensed cab had to be yellow, so fake cabs stood out.": a cop unrolls the law, crane up over a line of yellow cabs and one grey fake
@@ -117,7 +117,7 @@ export const SHOTS = [
     ringAt(c, 0, f, K.fake, Ci(fx, 1.3, -2.6), 1.8, '#ff3b2a'); if (f >= K.fake) { const q = c.qmark; q.visible = true; q.position.copy(Ci(fx, 3.1 + 0.12 * Math.sin(f * 0.3), -2.6)); q.quaternion.copy(c.cam.quaternion); q.scale.setScalar(1.3 * U.pop(f, K.fake, 8)); }
     starAt(c, c.stars[0], f, K.n1967, Ci(7.4, 3.2, 8.4), 0.4); starAt(c, c.stars[1], f, K.law, c.scroll.position.clone().add(v(0.5, 0.6, 0)), 0.3); starAt(c, c.stars[2], f, K.yellow5, Ci(22, 3.6, -2.6), 0.5);
     stick(c, c.walkers[0], f, Ci(14 - u * 0.04, 0.16, 7.2), -PX, { walk: 1, b0: 3 }); stick(c, c.walkers[1], f, Ci(30 - u * 0.03, 0.16, -7.0), -PX, { walk: 1, b0: 61, ph: 2 });
-    path(c, f, [[a, Ci(7.9, 2.3, 13.8), Ci(7.2, 2.1, 8.0), 42], [K.law + 6, Ci(7.6, 2.5, 12.6), Ci(7.1, 2.4, 8.0), 42], [K.so4 - 24, Ci(8.4, 3.6, 6.6), Ci(13, 1.2, -2.6), 48], [K.so4, Ci(15.5, 9, 7.2), Ci(22, 0.8, -2.6), 50], [b, Ci(17.5, 10, 7.0), Ci(fx, 0.6, -2.0), 46]]);
+    path(c, f, [[a, Ci(7.9, 2.3, 13.8), Ci(7.2, 2.1, 8.0), 42], [K.law + 6, Ci(7.6, 2.5, 12.6), Ci(7.1, 2.4, 8.0), 42], [K.so4 - 24, Ci(9.4, 4.6, 6.4), Ci(13, 1.2, -2.6), 48], [K.so4, Ci(15.5, 9, 7.2), Ci(22, 0.8, -2.6), 50], [b, Ci(17.5, 10, 7.0), Ci(fx, 0.6, -2.0), 46]]);
     return { set: 'city', focus: f < K.every ? c.cam.position.distanceTo(cp) : c.cam.position.distanceTo(Ci(fx, 1, -2.6)), aperture: f < K.every ? 0.14 : 0.04, shadowAt: f < K.every ? Ci(6, 0, 8) : Ci(18, 0, 2) }; } },
 
   // 8 "So taxis are yellow for one reason. It's the color you can't miss.": today's intersection full of cabs, a rider hails one, the camera rises and turns
