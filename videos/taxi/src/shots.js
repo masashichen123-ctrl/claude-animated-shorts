@@ -28,6 +28,7 @@ function put(c, o, base, x, z, ry, dist = 0) { o.visible = true; o.position.copy
 function driver(c, p, o, f, st = {}) { o.updateMatrixWorld(true); const s = o.localToWorld(v(0.38, 0, 0.12)); return stick(c, p, f, s, o.rotation.y, { sit: 1.9, s: 0.8, arms: [1.0, 1.0], spreadL: -0.25, spreadR: -0.25, ...st }); }
 const OLDLOOK = { tint: '#ffe8c4', sat: 0.86 };
 const PX = Math.PI / 2;
+const RH = 1, SPL = 0.35, SPR = 1.0; // painter: roller hand index and arm spreads
 const lerpCol = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 // city lanes: heading +z on x = -2.6, -z on x = +2.6, +x on z = +2.6, -x on z = -2.6
 
@@ -65,7 +66,7 @@ export const SHOTS = [
     const pop = f >= K.pop - 3, talk = f > K.hertz - 3 && f < K.so; const hz = stick(c, c.hertz, f, Lo(0.2, 0, -1.8), 0.15, { arms: talk ? [0.3, 1.6 + 0.2 * Math.sin(f * 0.3)] : pop ? [0.9, 0.9] : [0.2, 0.2], spreadL: pop ? 0.6 : 0, spreadR: pop ? 0.6 : 0, mouth: pop ? 'worried' : (talk ? 'grin' : 'smile'), brow: pop ? 0.8 : 0, look: pop ? [0.6, -0.2] : [0, 0], b0: 21 });
     stick(c, c.painter, f, Lo(-14.5, 0, -11 + (f - a) * 0.02), 0.6, { walk: 0.6, b0: 44 });
     starAt(c, c.stars[0], f, K.n1915, Lo(0, 5.4, 10.8), 0.5); starAt(c, c.stars[1], f, K.hertz, hz.clone().add(v(0.6, 0.6, 0.3)), 0.32); starAt(c, c.stars[2], f, K.chicago, Lo(-8, 6.4, -8), 0.5);
-    if (f >= K.pop) { c.bubble.visible = true; c.bubble.position.copy(hz.clone().add(v(-0.9, 1.15, 0.2))); c.bubble.quaternion.copy(c.cam.quaternion); c.bubble.scale.setScalar(0.55 * U.pop(f, K.pop, 8)); const q = c.qmark; q.visible = true; q.position.copy(c.bubble.position).add(v(0, 0.02, 0)).addScaledVector(v(0, 0, 1).applyQuaternion(c.cam.quaternion), 0.08); q.quaternion.copy(c.cam.quaternion); q.scale.setScalar(0.42 * U.pop(f, K.pop + 2, 8)); }
+    if (f >= K.pop - 2) { const e = E(f, K.pop - 2, K.pop + 8), q = c.qmark; q.visible = true; q.position.copy(hz).add(v(0.05 * Math.sin(f * 0.35), 0.3 + 0.75 * e + 0.04 * Math.sin(f * 0.25), 0)); q.quaternion.copy(c.cam.quaternion); q.rotateZ(0.15 * Math.sin(f * 0.3) * e); q.scale.setScalar(0.72 * U.pop(f, K.pop - 2, 8)); puffAt(c, f, K.pop - 2, hz.clone().add(v(0, 0.35, 0)), 3, 0.12, 0, 8); }
     path(c, f, [[a, Lo(1.5, 9.5, 21), Lo(0, 3.2, 2), 52], [a + 26, Lo(2.6, 6.4, 9.4), Lo(0, 1.6, -1), 50], [K.lot + 4, Lo(3.4, 4.6, 8.4), Lo(0, 1.7, -1), 48], [K.but - 2, Lo(3.2, 2.4, 6.5), Lo(-0.2, 1.9, -1.6), 44], [b, Lo(1.9, 2.25, 3.6), Lo(-0.1, 2.25, -1.6), 40]]);
     return { set: 'lot', focus: c.cam.position.distanceTo(hz), aperture: f > K.so ? 0.18 : 0.05, shadowAt: Lo(0, 0, -2), tint: '#fff0d8', sat: 0.96 }; } },
 
@@ -85,8 +86,8 @@ export const SHOTS = [
   { a: K.so2, b: K.riders, run(c, f) { c.preset('warm'); const a = K.so2, b = K.riders;
     const N = 7, xs = Array.from({ length: N }, (_, i) => 11 - i * 3.3); const px = l(12.5, -9.5, E(f, a + 2, K.called + 4));
     c.used.slice(0, N).forEach((o, i) => { put(c, o, LOT, xs[i], -1.5, 0); const k = U.smooth(U.ramp(-px, -xs[i] - 1.2, -xs[i] + 0.8)); o.userData.body.color.copy(lerpCol(o.userData.orig, CABY, k)); if (Math.abs(px - xs[i]) < 0.6) puffAt(c, f, f - 1, Lo(xs[i], 1.6, 0.9), 3, 0.12, (i % 3) * 3, 3); });
-    const roll = Math.sin(f * 0.7); const pp = stick(c, c.painter, f, Lo(px, 0, 1.55), Math.PI, { arms: [1.6 + 0.35 * roll, 1.6 + 0.35 * roll], mouth: 'grin', b0: 12, run: f < K.called + 4 ? 1 : 0 });
-    c.painter.updateMatrixWorld(true); const hp = c.handPos(c.painter, 1); c.roller.visible = true; c.roller.position.copy(hp).add(v(0, -0.35, 0)); c.roller.rotation.set(0.5 * roll - 0.3, 0, 0); c.bucket.visible = true; c.bucket.position.copy(Lo(px + 1.2, 0, 2.3));
+    const roll = Math.sin(f * 0.7), going = f < K.called + 4; const pp = stick(c, c.painter, f, Lo(px, 0, 1.5), going ? -PX : Math.PI - 0.3, { arms: [0.25, 0.25], spreadL: SPL, spreadR: SPR, mouth: 'grin', b0: 12, run: going ? 1 : 0 });
+    c.painter.updateMatrixWorld(true); const hR = c.handPos(c.painter, RH), hB = c.handPos(c.painter, 1 - RH); c.roller.visible = true; c.roller.position.copy(hR).add(v(0, -0.3, 0)); c.roller.rotation.set(-0.75 + 0.12 * roll, 0, 0); c.bucket.visible = true; c.bucket.position.copy(hB).add(v(0, -0.45, 0));
     const named = f >= K.yellow4 - 3; c.lot.userData.board.visible = !named; c.lot.userData.board2.visible = named; c.lot.userData.board2.scale.setScalar(named ? 0.7 + 0.3 * U.pop(f, K.yellow4 - 3, 9) : 1);
     stick(c, c.hertz, f, Lo(-6.8, 0, -5.2), 0.2, { arms: named ? [2.5, 2.5] : [0.3, 0.9], spreadL: named ? 0.3 : 0, spreadR: named ? 0.3 : 0, mouth: 'grin', hop: named ? 0.12 * Math.abs(Math.sin((f - K.yellow4) * 0.35)) : 0, b0: 4 });
     puffAt(c, f, K.yellow4 - 3, Lo(-8, 5.4, -7.8), 6, 0.45, 0, 18); if (named) { sparkle(c, f, Lo(-8, 5.4, -7.9), 4.2, 8, 0, 0.22); starAt(c, c.stars[0], f, K.company, Lo(-12.6, 6.6, -7.6), 0.55); starAt(c, c.stars[1], f, K.company + 3, Lo(-3.4, 6.3, -7.6), 0.45); }
@@ -113,7 +114,7 @@ export const SHOTS = [
     c.cop.updateMatrixWorld(true); const hl = c.handPos(c.cop, 0), hr = c.handPos(c.cop, 1); c.scroll.visible = law > 0.01; c.scroll.position.copy(hl.clone().lerp(hr, 0.5)).add(v(0, -0.15, 0)).addScaledVector(v(Math.sin(0.2), 0, Math.cos(0.2)), 0.2); c.scroll.quaternion.copy(c.cop.quaternion); c.scroll.scale.set(0.55, 0.55 * Math.max(0.05, law), 0.55);
     const sl = i => 10 + i * 6.4 - Math.min(u, 60) * 0.05; for (let i = 0; i < 9; i++) if (i !== 4) put(c, c.taxis[i < 4 ? i : i - 1], CITY, sl(i), -2.6, -PX, -sl(i));
     const fx = sl(4); put(c, c.fake, CITY, fx, -2.6, -PX, -fx); const nx = -30 + u * 0.26; put(c, c.taxis[8], CITY, nx, 2.6, PX, nx);
-    const sx = -20 + u * 0.22; put(c, c.cars[0], CITY, -2.6, sx, 0, sx);
+    const sx = Math.min(-9, -20 + u * 0.22); put(c, c.cars[0], CITY, -2.6, sx, 0, sx);
     ringAt(c, 0, f, K.fake, Ci(fx, 1.3, -2.6), 1.8, '#ff3b2a'); if (f >= K.fake) { const q = c.qmark; q.visible = true; q.position.copy(Ci(fx, 3.1 + 0.12 * Math.sin(f * 0.3), -2.6)); q.quaternion.copy(c.cam.quaternion); q.scale.setScalar(1.3 * U.pop(f, K.fake, 8)); }
     starAt(c, c.stars[0], f, K.n1967, Ci(7.4, 3.2, 8.4), 0.4); starAt(c, c.stars[1], f, K.law, c.scroll.position.clone().add(v(0.5, 0.6, 0)), 0.3); starAt(c, c.stars[2], f, K.yellow5, Ci(22, 3.6, -2.6), 0.5);
     stick(c, c.walkers[0], f, Ci(14 - u * 0.04, 0.16, 7.2), -PX, { walk: 1, b0: 3 }); stick(c, c.walkers[1], f, Ci(30 - u * 0.03, 0.16, -7.0), -PX, { walk: 1, b0: 61, ph: 2 });
@@ -125,8 +126,8 @@ export const SHOTS = [
     const stopZ = 15.2; const z0 = Math.max(stopZ, 40 - u * 0.6); put(c, c.taxis[0], CITY, 2.6, z0, Math.PI, -z0);
     for (let i = 1; i < 4; i++) { const x = -60 + i * 15 + u * 0.3; put(c, c.taxis[i], CITY, x, 2.6, PX, x); }
     for (let i = 4; i < 7; i++) { const x = 50 - (i - 4) * 16 - u * 0.28; put(c, c.taxis[i], CITY, x, -2.6, -PX, -x); }
-    for (let i = 7; i < 9; i++) { const z = -10 - (i - 7) * 14 + u * 0.24; put(c, c.taxis[i], CITY, -2.6, z, 0, z); }
-    put(c, c.cars[1], CITY, -2.6, -36 + u * 0.24, 0, u * 0.24); put(c, c.cars[2], CITY, 40 - u * 0.3, -2.6, -PX, u * 0.3);
+    for (let i = 7; i < 9; i++) { const z = Math.min(-8.5 - (i - 7) * 6.5, -10 - (i - 7) * 14 + u * 0.24); put(c, c.taxis[i], CITY, -2.6, z, 0, z); }
+    put(c, c.cars[1], CITY, -2.6, Math.min(-21.5, -36 + u * 0.24), 0, Math.min(-21.5, -36 + u * 0.24)); put(c, c.cars[2], CITY, 42 - u * 0.28, -2.6, -PX, u * 0.28);
     const hail = E(f, a + 4, a + 16), got = z0 <= stopZ + 0.1; const rp = stick(c, c.rider, f, Ci(5.8, 0.16, 15.8), -PX - 0.2, { arms: [0.2, got ? 1.2 : 2.6 * hail], mouth: got ? 'grin' : 'smile', hop: got ? 0.08 * Math.abs(Math.sin(u * 0.4)) : 0, b0: 22 });
     stick(c, c.rider2, f, Ci(-6.6, 0.16, -12), 0.4, { arms: [0.2, 2.4 * E(f, K.miss - 20, K.miss - 10)], mouth: 'grin', b0: 5 });
     c.walkers.forEach((p, i) => stick(c, p, f, Ci([7.0, -7.2, 14, -16, 6.8][i], 0.16, [24, 18, 7.2, -7.0, -20][i] + (i < 2 ? -u * 0.035 : 0)), i < 2 ? Math.PI : (i === 2 ? -PX : PX), { walk: i < 2 ? 1 : 0, b0: i * 23, ph: i }));
