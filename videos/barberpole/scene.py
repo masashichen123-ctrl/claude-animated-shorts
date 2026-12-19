@@ -46,7 +46,7 @@ def prop(mesh_or_obj, parent=None):
     o = ob(mesh_or_obj.name, mesh_or_obj) if isinstance(mesh_or_obj, bpy.types.Mesh) else mesh_or_obj
     if parent: o.parent = parent
     return o
-SCIS = prop(rig.scissors(), barb.hand['R']); PLI = prop(rig.pliers(), barb.hand['R']); LAN = prop(rig.lancet(), barb.hand['L'])
+SCIS = prop(rig.scissors(), barb.hand['L']); PLI = prop(rig.pliers(), barb.hand['L']); LAN = prop(rig.lancet(), barb.hand['L'])
 for o in (SCIS, PLI, LAN): o.location = (0, 0, -0.04)
 BOWL = rig.bowl(0.2); TOOTH = ob('tooth', rig.tooth()); QM = rig.qmark()
 BAG = MB(); BAG.box((0.34, 0.16, 0.24), (0, 0, -0.16), principled('bag', '#2a1a14', 0.5)); BAG.cyl(0.02, 0.2, (0, 0, -0.02), MM['iron'], 8, rot=(0, math.pi / 2, 0))
@@ -193,45 +193,83 @@ def shot_A(f):  # hook: the spinning pole on a modern street; a customer wonders
     shotcam(f, S['A'], S['B'], [(0, (4.25, -3.2, 0.95), (5.75, 1.6, 1.75), 32), (0.55, (4.0, -2.7, 1.2), (5.7, 1.75, 1.8), 33), (1, (3.7, -2.1, 1.4), (5.6, 1.7, 1.85), 34)],
             focus=(4.7, 1.1, 1.6), fstop=2.0)
 
+def rest_hands(R, cx, cy, sides='LR'):
+    for side, sg in (('L', -1), ('R', 1)):
+        if side in sides: ik(R, side, Vector((cx + sg * 0.3, cy - 0.12, 0.84)), pole=(sg * 0.3, 0.6, -1))
+
 def room_patient(f, grip=0.0):
     cx, cy = HR['chair']
     show(cust, True); cust.hat.hide_render = True; cust.hair.hide_render = False
     return cx, cy
 
+def walk_path(R, f, f0, f1, pts, end_face=None, turn=8, **kw):
+    """walk R along a polyline at constant speed between frames f0..f1; heading eases around corners."""
+    segs = [(Vector(pts[i]), Vector(pts[i + 1])) for i in range(len(pts) - 1)]
+    L = [(q - p).length for p, q in segs]; tot = sum(L)
+    def at(fr):
+        d = clamp((fr - f0) / max(1, f1 - f0)) * tot
+        for (p, q), l in zip(segs, L):
+            if d <= l or (p, q) == segs[-1]: return p + (q - p) * min(1.0, d / max(l, 1e-6))
+            d -= l
+    def hd(fr):
+        fr = min(max(fr, f0 + 1), f1 - 0.5); v = at(fr + 0.5) - at(fr - 0.5)
+        return math.atan2(v.x, -v.y)
+    def blend(h0, h1, t): return h0 + ((h1 - h0 + math.pi) % (2 * math.pi) - math.pi) * t
+    # average heading over a small window so corners turn smoothly
+    hs = [hd(f + k) for k in range(-turn // 2, turn // 2 + 1)]
+    sx = sum(math.sin(h) for h in hs); cx_ = sum(math.cos(h) for h in hs); face = math.atan2(sx, cx_)
+    if end_face is not None and f > f1 - turn:
+        face = blend(hd(f1 - turn), end_face, E(f, f1 - turn, f1 + 4))
+    moving = f0 <= f <= f1
+    p = at(f)
+    pose(R, tuple(p), face, walk=(f * 0.32) if moving else None, **kw)
+    return p
+
 def shot_B(f):  # the barber-surgeon's room: hair, teeth, bloodletting
     cx, cy = room_patient(f)
-    nerv = 0.5 + 0.5 * math.sin(f * 0.5)
     mouth = 'flat'
     if K['pulled'] - 4 <= f < K['teeth'] + 14: mouth = 'open'
     elif f >= K['teeth'] + 14: mouth = 'frown'
     pose(cust, (cx, cy + 0.05, 0.0), 0, sit=True, mouth=mouth, brow=(0.9 if f >= K['teeth'] else 0.4), blink=blinkv(f, 2),
-         head=(0.25 * E(f, S['B'] + 20, S['B'] + 40) - 0.25 * E(f, K['pulled'] - 10, K['pulled']), -0.1 if f > K['pulled'] else 0),
-         arms={'L': (0.55, 0.15, 0.95), 'R': (0.55, 0.15, 0.95)})
-    # barber walks in from the table, grinning
+         head=(0.25 * E(f, S['B'] + 20, S['B'] + 40) - 0.25 * E(f, K['pulled'] - 10, K['pulled']), -0.1 if f > K['pulled'] else 0))
+    rest_hands(cust, cx, cy)
+    # barber walks in from the table, in front of the patient's feet, and steps up beside him
     show(barb, True)
-    bpos0, bpos1 = (RX + 2.3, 0.6, 0), (cx - 0.62, cy - 0.15, 0)
-    p = walk_to(barb, f, S['B'] - 8, S['B'] + 34, bpos0, bpos1, mouth='grin', blink=blinkv(f, 3), face=heading(-1, 0.1) if f < S['B'] + 34 else heading(0.95, -0.25))
-    head_top = Vector((cx, cy + 0.05, 1.68)); mouthp = Vector((cx, cy - 0.27, 1.27))
+    bback, bfront = (cx - 0.6, cy + 0.4, 0), (cx - 0.55, cy - 0.15, 0)
+    face_b, face_c = heading(0.28, -0.45), heading(1, -0.2)
+    step0, step1 = K['snip'] + 9, K['pulled'] - 6
+    if f <= step0:
+        p = walk_path(barb, f, S['B'] - 12, S['B'] + 50, [(RX + 1.55, 0.0, 0), (RX + 0.75, -0.05, 0), (cx - 0.62, -0.05, 0), bback],
+                      end_face=face_b, mouth='grin', blink=blinkv(f, 3))
+    else:
+        p = walk_path(barb, f, step0, step1, [bback, (cx - 0.66, cy + 0.1, 0), bfront], end_face=face_c, turn=6, mouth='grin', blink=blinkv(f, 3))
+    walking = f <= S['B'] + 50 or step0 < f <= step1
+    head_top = Vector((cx, cy + 0.05, 1.78)); mouthp = Vector((cx, cy - 0.27, 1.37))
     tool = None
+    up = E(f, S['B'] + 46, S['B'] + 60)
     if f < K['pulled'] - 12:
         tool = SCIS
-        if f > S['B'] + 34:
-            sn = math.sin((f - K['snip']) * 0.9) if f >= K['snip'] - 10 else 0
-            tgt = head_top + Vector((-0.12 + 0.03 * sn, -0.1, 0.05 + 0.03 * sn)) if f >= K['snip'] - 14 else Vector((p[0] + 0.25, p[1] - 0.3, 1.45))
-            ik(barb, 'R', tgt, pole=(0.6, 0.4, -1))
-            SCIS.rotation_euler = (0, 0, 0.3 * sn)
-            if f >= K['snip'] - 6:  # hair clippings fall
-                for k, hb in enumerate(hairbits):
-                    t0 = K['snip'] - 6 + k * 4; tt = (f - t0) / 22
-                    if 0 <= tt <= 1:
-                        hb.hide_render = False; hb.location = head_top + Vector((0.1 * math.sin(k * 2.1) - 0.12, -0.15 + 0.08 * math.cos(k), -1.3 * tt * tt - 0.05))
-                        hb.rotation_euler = (tt * 5 + k, tt * 3, 0)
+        sn = math.sin((f - K['snip']) * 0.9) if f >= K['snip'] - 10 else 0
+        if f >= K['snip'] - 14:
+            tgt = Vector((cx - 0.33 + 0.03 * sn, cy - 0.02, 1.56 + 0.03 * sn))
+        else:
+            tgt = Vector((p[0] + 0.12, p[1] - 0.3, 1.15 + 0.3 * up))
+        if not walking: ik(barb, 'L', tgt, pole=(-0.5, 0.4, -1))
+        SCIS.rotation_euler = (0, 0.3 * sn, 0)
+        if f >= K['snip'] - 6:  # hair clippings fall
+            for k, hb in enumerate(hairbits):
+                t0 = K['snip'] - 6 + k * 4; tt = (f - t0) / 22
+                if 0 <= tt <= 1:
+                    hb.hide_render = False; hb.location = head_top + Vector((0.1 * math.sin(k * 2.1) - 0.2, -0.15 + 0.08 * math.cos(k), -1.3 * tt * tt - 0.1))
+                    hb.rotation_euler = (tt * 5 + k, tt * 3, 0)
     elif f < K['blood'] - 8:
         tool = PLI
         pull = E(f, K['teeth'] - 2, K['teeth'] + 6)
-        tgt = mouthp + Vector((-0.04, -0.12 - 0.35 * pull, -0.02 + 0.15 * pull))
-        ik(barb, 'R', tgt, pole=(0.7, 0.3, -1))
-        PLI.rotation_euler = (math.pi / 2 - 0.3, 0, 0)
+        reach = E(f, step1, step1 + 8)
+        tgt = (Vector((p[0] + 0.3, p[1] - 0.28, 1.45)).lerp(mouthp + Vector((-0.2, -0.1, 0.0)), reach)
+               + Vector((-0.05 * pull, -0.3 * pull, 0.12 * pull)))
+        ik(barb, 'L', tgt, pole=(-0.5, 0.4, -1))
+        PLI.rotation_euler = (0, -math.pi / 2 + 0.25, 0)
         if f >= K['teeth'] + 2:   # the tooth flies, with a sparkle
             tt = (f - K['teeth'] - 2) / 26
             if tt <= 1:
@@ -244,14 +282,15 @@ def shot_B(f):  # the barber-surgeon's room: hair, teeth, bloodletting
     else:
         tool = LAN
         lift = E(f, K['blood'] - 8, K['blood'] + 6)
-        ik(barb, 'L', Vector((p[0] + 0.1, p[1] - 0.35, 1.25 + 0.55 * lift)), pole=(-0.6, 0.4, -1))
+        ik(barb, 'L', Vector((p[0] + 0.3, p[1] - 0.3, 1.25 + 0.5 * lift)), pole=(-0.5, 0.4, -1))
         LAN.rotation_euler = (0, 0, 0)
-        BOWL.hide_render = False; BOWL.location = (cx + 0.75, cy - 0.35, 0.02 + 0.2)
+        BOWL.hide_render = False
         BOWL.parent = barb.hand['R']; BOWL.location = (0, -0.05, -0.12); BOWL.rotation_euler = (0, 0, 0)
-        ik(barb, 'R', Vector((p[0] + 0.3, p[1] - 0.3, 1.0)), pole=(0.6, 0.3, -1))
+        ik(barb, 'R', Vector((p[0] + 0.2, p[1] - 0.35, 1.0)), pole=(0.6, 0.3, -1))
     for o in (SCIS, PLI, LAN): o.hide_render = (o is not tool)
-    shotcam(f, S['B'], S['C'], [(0, (RX + 0.9, -4.8, 1.75), (RX + 0.1, 1.2, 1.15), 26), (0.45, (RX + 1.5, -3.0, 1.55), (RX + 0.05, 0.9, 1.25), 28),
-                               (1, (RX + 0.45, -2.25, 1.45), (RX - 0.05, 0.85, 1.25), 30)], focus=(cx + 0.2, cy - 0.2, 1.3), fstop=2.2)
+    shotcam(f, S['B'], S['C'], [(0, (RX + 0.9, -4.8, 1.75), (RX + 0.1, 1.2, 1.15), 26), (0.4, (RX + 0.1, -3.2, 1.6), (RX - 0.4, 0.95, 1.3), 28),
+                               (0.6, (RX - 1.3, -2.3, 1.55), (RX - 0.5, 0.95, 1.4), 30), (0.82, (RX + 0.4, -2.3, 1.5), (RX - 0.25, 0.85, 1.3), 30),
+                               (1, (RX + 0.5, -2.25, 1.45), (RX - 0.1, 0.85, 1.25), 30)], focus=(cx - 0.2, cy, 1.4), fstop=2.4)
 
 def shot_C(f):  # the patient squeezes the staff; his arm bulges
     cx, cy = room_patient(f)
@@ -259,13 +298,14 @@ def shot_C(f):  # the patient squeezes the staff; his arm bulges
     bul = E(f, K['bulge'] - 12, K['bulge'] + 4)
     pose(cust, (cx, cy + 0.05, 0.0), 0, sit=True, mouth='flat' if f < K['bulge'] - 6 else 'open', brow=0.6 + 0.4 * sq, blink=max(blinkv(f, 2), 0.7 * sq),
          head=(0.35, 0.05), arms={'L': (0.55, 0.15, 0.95), 'R': (0.4, 1.1, 0.1)}, bob=0.01 * sq)
-    hand = Vector((cx + 0.8, cy - 0.33, 1.02))
+    rest_hands(cust, cx, cy, 'L')
+    hand = Vector((cx + 0.58, cy - 0.22, 1.02))
     ik(cust, 'R', hand, pole=(0.3, 0.6, -1))
-    STAFF.location = (hand.x + 0.03, hand.y, 0)
+    STAFF.location = (hand.x + 0.025, hand.y + 0.01, 0)
     th = 1 + 0.25 * sq + 0.55 * bul
     for side_obj in [o for o in cust.sh['R'].children_recursive if o.type == 'MESH']:
         side_obj.scale = (th, th, 1)
-    BOWL.parent = None; BOWL.hide_render = False; BOWL.location = (hand.x - 0.32, hand.y - 0.05, 0.22); BOWL.rotation_euler = (0, 0, 0)
+    BOWL.parent = None; BOWL.hide_render = False; BOWL.location = (hand.x - 0.05, hand.y - 0.45, 0.2); BOWL.rotation_euler = (0, 0, 0)
     show(barb, True); pose(barb, (cx - 1.3, cy + 0.9, 0), heading(0.5, -1), mouth='smile', blink=blinkv(f, 3), arms={'L': (0.9, 0.1, 1.4), 'R': (0.2, 0.1, 0.3)})
     LAN.hide_render = False; SCIS.hide_render = True; PLI.hide_render = True
     shotcam(f, S['C'], S['D'], [(0, (RX + 2.0, -1.3, 1.2), (cx + 0.65, cy - 0.25, 1.1), 32), (0.5, (RX + 1.6, -1.7, 1.3), (cx + 0.45, cy - 0.2, 1.2), 31),
@@ -308,8 +348,8 @@ def shot_D(f):  # bandages hung on the pole outside; the wind winds them into a 
     HS['sign'].rotation_euler = (0.25 * math.sin((f - K['sign']) * 0.35) * math.exp(-max(0, f - K['sign']) / 30) if f > K['sign'] else 0.03 * math.sin(f * 0.1), 0, 0)
     for i, wk in enumerate(walkers):
         show(wk, True); walk_to(wk, f, S['D'] - 60, S['E'] + 80, (MX - 1.6 - i * 0.8, 26 - i * 6, 0), (MX - 1.6 - i * 0.8, 10 - i * 6 if i else 40, 0), blink=blinkv(f, 6 + i))
-    shotcam(f, S['D'], S['E'], [(0, (MX + 0.9, -3.6, 1.55), (PX - 0.1, PY + 0.6, 1.6), 26), (0.35, (MX + 1.5, -2.6, 1.5), (PX, PY, 1.7), 30),
-                               (0.65, (MX + 2.4, -2.0, 2.2), (PX, PY + 0.3, 1.9), 32), (1, (MX + 1.7, -1.4, 2.6), (PX + 0.1, PY + 2.4, 2.75), 26)],
+    shotcam(f, S['D'], S['E'], [(0, (MX + 0.9, -3.6, 1.55), (PX - 0.1, PY + 0.6, 1.6), 26), (0.35, (MX + 1.5, -2.6, 1.5), (PX - 0.3, PY, 1.7), 28),
+                               (0.65, (MX + 2.3, -2.2, 2.1), (PX - 0.35, PY + 0.3, 1.9), 29), (1, (MX + 1.7, -1.4, 2.6), (PX + 0.1, PY + 2.4, 2.75), 26)],
             focus=(PX, PY, 1.7), fstop=2.2)
 
 def shot_E(f):  # 1745: barbers and surgeons part ways; the barber keeps the pole
@@ -323,7 +363,7 @@ def shot_E(f):  # 1745: barbers and surgeons part ways; the barber keeps the pol
         pose(barb, bp0, heading(0.3, -1), mouth='flat', blink=blinkv(f, 3), head=(0.4, 0))
     else:
         # back to back, then they walk apart: surgeon to his own shop across the street, barber to the pole
-        walk_to(surg, f, K['split'], K['split'] + 70, sp0, (MX - 3.0, -5.0, 0), mouth='flat', blink=blinkv(f, 4), arms={'L': (0.1, 0.1, 0.3)})
+        walk_to(surg, f, K['split'], K['split'] + 70, sp0, (MX - 2.4, 5.5, 0), mouth='flat', blink=blinkv(f, 4), arms={'L': (0.1, 0.1, 0.3)})
         if f < K['kept'] - 4:
             walk_to(barb, f, K['split'] + 2, K['kept'] - 4, bp0, (PX - 0.45, PY - 0.05, 0), mouth='smile', blink=blinkv(f, 3))
         else:
@@ -344,7 +384,7 @@ def shot_F(f):  # America adds blue; the customer finds out what the stripes rea
     th = E(f, K['blue'] + 6, K['blue'] + 16) * (1 - E(f, K['so'] + 10, K['so'] + 24))
     pose(abarb, (6.15, 3.3, 0.15), heading(-1, -0.45), mouth='grin', blink=blinkv(f, 7), arms={'R': (0.2 + 2.1 * th, 0.35, 1.7 * th), 'L': (0.1, 0.15, 0.3)})
     show(cust, True); cust.hat.hide_render = False; cust.hair.hide_render = True
-    a, b = (5.2, -5.5, 0.15), (5.25, 1.55, 0.15)
+    a, b = (4.95, 7.0, 0.15), (5.25, 1.55, 0.15)
     if f < K['spin2'] - 6:
         walk_to(cust, f, K['so'] - 30, K['spin2'] - 6, a, b, blink=blinkv(f, 1))
     else:
@@ -356,7 +396,7 @@ def shot_F(f):  # America adds blue; the customer finds out what the stripes rea
              arms={'L': (0.9 * gross, 0.1, 1.6 * gross), 'R': (0.1, 0.12, 0.15)}, lean=0.06 * gross)
     for i, m in enumerate(moderns):
         show(m, True); walk_to(m, f, S['F'] - 50, S['END'] + 50, (-5.6, 30 - i * 9, 0.15), (-5.6, 2 - i * 9, 0.15), blink=blinkv(f, 5 + i))
-    shotcam(f, S['F'], S['END'], [(0, (4.6, -1.2, 3.5), (6.4, 2.2, 4.4), 26), (0.25, (4.4, -1.5, 2.2), (6.4, 2.25, 2.1), 28), (0.55, (4.3, -1.3, 1.65), (6.3, 2.0, 1.9), 28),
+    shotcam(f, S['F'], S['END'], [(0, (4.6, -1.2, 3.3), (6.4, 2.2, 3.7), 26), (0.25, (4.4, -1.5, 2.2), (6.4, 2.25, 2.1), 28), (0.55, (4.3, -1.3, 1.65), (6.3, 2.0, 1.9), 28),
                                  (1, (3.7, -3.4, 1.75), (5.9, 2.2, 1.85), 28)], focus=(5.3, 1.6, 1.7), fstop=2.2)
 
 SHOTS = [('A', shot_A), ('B', shot_B), ('C', shot_C), ('D', shot_D), ('E', shot_E), ('F', shot_F)]

@@ -126,7 +126,7 @@ def pose(R, loc=None, face=0.0, walk=None, amp=0.5, arms=None, head=(0, 0), mout
         for side in 'LR':
             R.hip[side].rotation_euler = (0, 0, 0); R.knee[side].rotation_euler = (0, 0, 0)
     if sit:
-        R.body.location = (0, 0, -0.27 + bob)
+        R.body.location = (0, 0, -0.17 + bob)
         for side, sg in (('L', 1), ('R', -1)):
             R.hip[side].rotation_euler = (-math.pi / 2 + 0.05, 0, 0.12 * sg); R.knee[side].rotation_euler = (math.pi / 2 - 0.05, 0, 0)
     A = {'L': (0.0, 0.12, 0.1), 'R': (0.0, 0.12, 0.1)}

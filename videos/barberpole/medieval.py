@@ -302,6 +302,7 @@ def build_room(X0):
         for dy in (-0.28, 0.28): s.box((0.07, 0.07, 0.48), (cx + dx, cy + dy, 0.24), WOOD)
         s.box((0.07, 0.65, 0.06), (cx + dx, cy, 0.75), WOOD); s.box((0.06, 0.06, 0.27), (cx + dx, cy - 0.28, 0.62), WOOD)
     s.box((0.6, 0.06, 0.12), (cx, cy + 0.32, 1.32), MM['redcloth'])
+    s.box((0.66, 0.15, 0.04), (cx, cy - 0.38, 0.135), WOOD)   # footrest
     ob('chair', s.mesh('chair'), bevel=0.012)
     H['chair'] = (cx, cy)
     # grip staff for bloodletting (stands to the patient's right = +x side)
