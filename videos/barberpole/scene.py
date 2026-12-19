@@ -350,7 +350,8 @@ def shot_F(f):  # America adds blue; the customer finds out what the stripes rea
     else:
         gross = E(f, K['bandage'] - 4, K['bandage'] + 6)
         look = E(f, K['spin2'] - 6, K['spin2'] + 6)
-        pose(cust, b, heading(1.3, 0.7) * (1 - gross * 0.6) + math.pi * 0 + heading(-0.3, -1) * gross * 0.6, head=(0, -0.35 * look * (1 - gross)),
+        h0 = heading(1.3, 0.7); h1 = heading(-1.55, -4.95); dh = (h1 - h0 + math.pi) % (2 * math.pi) - math.pi
+        pose(cust, b, h0 + dh * gross, head=(0, -0.35 * look * (1 - gross) + 0.12 * gross),
              mouth='flat' if f < K['bandage'] - 4 else 'frown', brow=0.4 + 0.6 * gross, blink=blinkv(f, 1),
              arms={'L': (0.9 * gross, 0.1, 1.6 * gross), 'R': (0.1, 0.12, 0.15)}, lean=0.06 * gross)
     for i, m in enumerate(moderns):
