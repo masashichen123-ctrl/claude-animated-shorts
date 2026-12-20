@@ -382,13 +382,12 @@ const medieval = (f: number, cam: CamInfo, out: Stage) => {
     front(cam, out, W_BARBER, spot[0], spot[1], { mode: "stand", expr, armR, armL, wave, facing: 1 }, f);
   }
   // townsfolk: one passes in the wide, two come up to the shop under the new sign
-  walk(cam, out, W_FOLK[0], [X - 6.5, -1.6], [X + 7.5, -1.4], 405, 530, f, { expr: "neutral" });
+  if (f < 470) walk(cam, out, W_FOLK[0], [X - 6.5, -1.6], [X - 2.6, -1.5], 405, 470, f, { expr: "neutral" }); // gone before the cut in to the barber
   if (f >= 650) {
     walk(cam, out, W_FOLK[1], [X - 5.2, -1.2], [X - 1.6, -2.7], 660, 700, f, { expr: f > 700 ? "smile_closed" : "neutral" });
     walk(cam, out, W_FOLK[2], [X - 6.4, -1.0], [X - 2.5, -2.4], 668, 708, f, { expr: f > 708 ? "smile" : "neutral" });
   }
   if (f >= K.wind - 4 && f < 624) { const t = ((f - K.wind) % 40) / 40; pushFx(out, `wind${q30(t)}`, 700, 300, (p) => fxWind(p, t), MPOLE[0] - 0.6, 2.0, MPOLE[2] + 0.6, 2.6, 1.1, true); }
-  if (f >= K.spinning - 12 && f < K.spinning + 10) { const t = (f - K.spinning + 12) / 22; pushFx(out, `puff${q30(t)}`, 300, 300, (p) => fxPuff(p, t), MPOLE[0], 1.3, MPOLE[2] + 0.25, 1.4, 1.4, true); }
   if (f >= K.sign - 6 && f < K.sign + 16) { const t = (f - K.sign + 6) / 22; pushFx(out, `stars${q30(t)}`, 420, 210, (p) => fxStars(p, t), X - 0.6, 3.25, -3.3, 1.3, 0.65); }
 };
 
