@@ -9,7 +9,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector, Matrix
 import toon3d as T, paint as P, faces as F, look as LK, post as PO
-from char3d import Char
+from char3d import Char, TOR_C, HEAD_C
 
 out_dir = sys.argv[1]; spec = sys.argv[2]; scale = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
 frames = list(range(int(spec.split("-")[0]), int(spec.split("-")[1]) + 1)) if "-" in spec else [int(x) for x in spec.split(",")]
@@ -183,15 +183,16 @@ for i, x in enumerate((-1.6, 0.0, 1.6)):
 _fr.obj("shop_wfr", M["trim"], W); _gl.obj("shop_wgl", glass_mat("blue", (2, 2), 0), W, "plane")
 # barber pole on a bracket between window and door
 PX, PY = 1.1, 1.22
-T.box("pbr", (0.08, 0.5, 0.08), (PX, PY + 0.2, 2.5), M["metal"]); T.box("pbr2", (0.08, 0.5, 0.08), (PX, PY + 0.2, 0.95), M["metal"])
-T.cyl("pcap_t", 0.11, 0.12, (PX, PY, 2.42), M["metal"]); T.cyl("pcap_b", 0.11, 0.12, (PX, PY, 1.0), M["metal"])
-pole = T.cyl("pole", 0.085, 1.32, (PX, PY, 1.71), M["pole"], seg=32)
+PL, PZ = 1.32, 1.71                       # pole length / centre height
+T.box("pbr", (0.08, 0.5, 0.08), (PX, PY + 0.2, PZ + PL / 2 + 0.17), M["metal"]); T.box("pbr2", (0.08, 0.5, 0.08), (PX, PY + 0.2, PZ - PL / 2 - 0.08), M["metal"])
+T.cyl("pcap_t", 0.11, 0.12, (PX, PY, PZ + PL / 2 + 0.05), M["metal"]); T.cyl("pcap_b", 0.11, 0.12, (PX, PY, PZ - PL / 2 - 0.05), M["metal"])
+pole = T.cyl("pole", 0.085, PL, (PX, PY, PZ), M["pole"], seg=32)
 me = pole.data; me.uv_layers.new(); uvl = me.uv_layers.active.data
 for p in me.polygons:
     for li in p.loop_indices:
         v = me.vertices[me.loops[li].vertex_index].co
-        uvl[li].uv = ((math.atan2(v.y, v.x) / (2 * math.pi)) % 1.0, (v.z + 0.66) / 1.32 * 1.4)
-T.ell("globe", (0.11, 0.11, 0.11), (PX, PY, 2.6), M["globe"])
+        uvl[li].uv = ((math.atan2(v.y, v.x) / (2 * math.pi)) % 1.0, (v.z + PL / 2) / 1.32 * 1.4)
+T.ell("globe", (0.11, 0.11, 0.11), (PX, PY, PZ + PL / 2 + 0.2), M["globe"])
 
 # ---------------------------------------------------------------- the rest of the street (both sides)
 # coherent street palette: brick reds, warm creams, muted teal / olive / ochre / slate, varied values
@@ -444,19 +445,48 @@ planter("fg0", -3.0, -0.55, c=FAR, r=0.26, h=0.42, flowers="#f2a0c0")
 cust = Char("cust", shirt="#3a6fd0", hair="#2b211e", hair_style="mop")
 barb = Char("barb", shirt="#f4f0e8", hat="cap", hat_col="#c8323a", moustache=True, hair="#4a3326", hair_style="none", apron="#ffffff")
 def scissors():
-    """hinge at the origin, blades along +Y (tapered to a point), red finger rings behind the hinge (-Y)."""
-    met = T.toon("steel", "#aab3c8", shadow=(0.5, 0.52, 0.75)); o = bpy.data.objects.new("scis", None); T.link(o, "rigs")
+    """pivot at the origin, blades along +Y in the XY plane (the plane that opens; its normal +Z is turned to the
+    camera), red finger rings behind the pivot (-Y). blades[k].rotation_euler.z = +/- half opening angle."""
+    from char3d import soft, _hull
+    met = soft("scis_steel", "#a9b4c8", shade=(0.36, 0.40, 0.58), lo=0.05, hi=1.15, gloss=0.9, gloss_lo=0.40, gloss_hi=0.50)
+    red = soft("scis_red", "#e0303a", shade=(0.55, 0.35, 0.55), lo=-0.1, hi=1.3, gloss=0.6, gloss_lo=0.40, gloss_hi=0.6)
+    ink = T.flat("limb_ink", "#241726")
+    o = bpy.data.objects.new("scis", None); T.link(o, "rigs")
+    L, Wd, TH, N = 0.18, 0.060, 0.012, 22
     parts = []
-    for k in (0, 1):
-        bm_ = T.bm_box(0.055, 0.36, 0.02)
-        for v in bm_.verts:
-            yy = v.co.y + 0.18; v.co = Vector((v.co.x * (1.0 - 0.8 * yy / 0.36) + (0.012 if k else -0.012), yy, v.co.z + (0.006 if k else -0.006)))
+    for k, g in ((0, 1), (1, -1)):          # g=+1 opens with +z rotation: tip swings to -x, so its back edge is on -x
+        bm_ = bmesh.new(); top, bot = [], []
+        prof = []
+        for i in range(N + 1):               # outer back edge (curved, widest near the pivot), then the straight cutting edge
+            y = -0.02 + (L + 0.02) * i / N; u = (y + 0.02) / (L + 0.02)
+            w = Wd * (math.sin(math.pi * min(1.0, u * 1.25) ** 0.8) * 0.65 + 0.35) * (1 - u ** 2.2)
+            bend = 0.012 * u * u
+            prof.append((-g * (w + bend * 0.3), y))
+        for i in range(N, -1, -1):
+            y = -0.02 + (L + 0.02) * i / N; u = (y + 0.02) / (L + 0.02)
+            prof.append((g * (0.004 - 0.006 * u * u) , y))
+        zc = 0.008 * g
+        for (x, y) in prof: top.append(bm_.verts.new((x, y, zc + TH / 2))); bot.append(bm_.verts.new((x, y, zc - TH / 2)))
+        n = len(prof)
+        bm_.faces.new(top); bm_.faces.new(bot[::-1])
+        for i in range(n):
+            j = (i + 1) % n; bm_.faces.new((top[i], bot[i], bot[j], top[j]))
+        bmesh.ops.recalc_face_normals(bm_, faces=bm_.faces[:])
         b = T.mesh_obj(f"blade{k}", bm_, met, "chars", smooth=False); b.parent = o
-        r = torus(f"ring{k}", 0.042, 0.013, (0.045 * (1 if k else -1), -0.07, 0), (0, 0, 0), T.toon("handle", "#d8323a"), c="chars", seg=20, rs=8)
-        r.parent = b
+        _hull(b, 0.0105, taper=0.2)
+        # shank from the pivot back to this blade's ring (the ring sits on +g x behind the pivot)
+        rx, ry = 0.034 * g, -0.080
+        sh = rod(f"shank{k}", (0, -0.01, zc), (rx * 0.55, ry + 0.03, zc), 0.0085, red, c="chars"); sh.parent = b
+        r = torus(f"ring{k}", 0.030, 0.0115, (rx, ry, zc), (0, 0, 0), red, c="chars", seg=24, rs=10); r.parent = b
+        _hull(r, 0.006, taper=0.2)
         parts.append(b)
+    pv = T.mesh_obj("scis_pivot", T.bm_sphere(1.0, 16, 8), ink, "chars")
+    for v in pv.data.vertices: v.co = Vector((v.co.x * 0.016, v.co.y * 0.016, v.co.z * 0.022))
+    pv.parent = o
     return o, parts
-scis, blades = scissors(); scis.scale = (1.35, 1.35, 1.35)
+scis, blades = scissors(); scis.scale = (1.2, 1.2, 1.2)
+QA_T = [(0, 0, 0)]
+SC_RING, SC_LEN = 0.096, 0.312        # hand (ring centre) -> pivot, hand -> closed blade tips
 bm = T.bm_sphere(1.0, 20, 12)
 for v in bm.verts:
     x_, y_, z_ = v.co; kk = 1 - max(0, z_) * 0.85; v.co = Vector((x_ * 0.035 * kk, y_ * 0.02 * kk, z_ * 0.05))
@@ -514,27 +544,56 @@ def fit_lens(p, tgt, roll, lens, pts, mx=0.86, my=0.90, recentre=1.0):
 SNAP = 86
 CX, CY, CYAW = -0.9, -1.15, math.radians(-75)            # customer on the sidewalk, 3/4 to camera
 DOOR = (DX, 2.05)                                          # barber starts inside the shop
-BEND = (-1.12, -0.60)                                      # barber ends beside the customer (as seen from the camera)
+BEND = (-1.24, -0.32)                                      # barber ends beside the customer (as seen from the camera)
 BYAW_END = math.radians(-28)
+
+# walk timing: trapezoid speed profile along the bezier path, arc-length parametrised, so feet can stay planted
+W0, W1 = 10, 58
+_mid = Vector((DOOR[0], DOOR[1] - 1.3, 0)); _p0, _p2 = Vector((DOOR[0], DOOR[1], 0)), Vector((BEND[0], BEND[1], 0))
+_us = [i / 400 for i in range(401)]
+_pts = [(1 - u_) ** 2 * _p0 + 2 * (1 - u_) * u_ * _mid + u_ * u_ * _p2 for u_ in _us]
+_cl = [0.0]
+for i in range(1, 401): _cl.append(_cl[-1] + (_pts[i] - _pts[i - 1]).length)
+PATH_L = _cl[-1]
+_vt = [max(0.0, min(1.0, (i / 400) / 0.18, (1 - i / 400) / 0.22)) for i in range(401)]
+_gi = [0.0]
+for i in range(1, 401): _gi.append(_gi[-1] + (_vt[i] + _vt[i - 1]) / 2)
+_NCYC = max(1, round(PATH_L / (2 * 0.30))); STRIDE = PATH_L / (2 * _NCYC)
+def walk_dist(f):
+    x = max(0.0, min(1.0, (f - W0) / (W1 - W0))) * 400; i = min(399, int(x)); fr_ = x - i
+    return PATH_L * (_gi[i] + (_gi[i + 1] - _gi[i]) * fr_) / _gi[-1]
+def walk_u(d):
+    import bisect
+    i = max(1, min(400, bisect.bisect_left(_cl, d))); a_, b_ = _cl[i - 1], _cl[i]
+    return (_us[i - 1] + (_us[i] - _us[i - 1]) * ((d - a_) / (b_ - a_) if b_ > a_ else 0))
 
 def frame(f):
     t = f / 30.0
     pole.rotation_euler = (0, 0, -f * 0.09)
     shock = f >= SNAP
     # ---- customer
-    hy = lerp(0.35, -0.45, ss((f - 40) / 12)) if f < 70 else -0.45
+    hy = lerp(0.35, -0.45, ss((f - 40) / 12))
+    if shock: hy = lerp(-0.45, 0.12, eo((f - SNAP) / 6))         # snaps round to the camera to show the shock face
     expr = "confused" if f < 52 else ("smile" if f < SNAP else "shock")
     blink = 1 if f in (24, 25, 26, 144, 145, 146) else 0      # never blink on the shock (86-140)
     lean = 0.0 if not shock else -0.12 * eo((f - SNAP) / 6)
     bob = 0.006 * math.sin(t * 2.6) + (0.02 * math.exp(-(f - SNAP) / 5) * math.cos((f - SNAP) * 1.4) if shock else 0)
-    armR = (-0.08, -0.12, 0.98) if f < 52 else None       # scratches head
-    armL = None
+    RESTL, RESTR = Vector((0.175, 0.0, TOR_C - 0.255)), Vector((-0.175, 0.0, TOR_C - 0.255))   # torso-space hanging hands
+    scratch = Vector((-0.255, -0.03, HEAD_C + 0.06))            # beside the head (outside it): no pop when the hand drops
+    armL, armR, poles = None, None, None
+    if f < 60:
+        k_ = ss((f - 50) / 6)                                 # scratches head, then drops the hand
+        armR = tuple(scratch.lerp(RESTR, k_) + Vector((-0.03, -0.05, 0.0)) * 4 * k_ * (1 - k_))
     if shock:
         k = eo((f - SNAP) / 5)
-        armL = tuple(vl((0.17, 0.0, 0.43), (0.2, -0.19, 0.98), k))   # both hands fly up to the cheeks
-        armR = tuple(vl((-0.17, 0.0, 0.43), (-0.2, -0.19, 0.98), k))
-    cust.pose(CX, CY, yaw=CYAW, bob=bob, lean=lean, head_yaw=hy, head_tilt=0.08 if f < 52 else 0,
-              expr=expr, blink=blink, look=1 if f < 52 else -1, armR=armR, armL=armL)
+        Rh = Matrix.Rotation(hy, 3, "Z")                      # cheeks follow the head turn: both hands in front of the face
+        cheekL = Rh @ Vector((0.15, -0.215, -0.085)) + Vector((0, 0, HEAD_C)); cheekR = Rh @ Vector((-0.15, -0.215, -0.085)) + Vector((0, 0, HEAD_C))
+        wob = 0.006 * math.sin((f - SNAP) * 0.9)
+        armL = tuple(RESTL.lerp(cheekL, k) + Vector((0, 0, wob)))   # both hands fly up to the cheeks, elbows out
+        armR = tuple(RESTR.lerp(cheekR, k) + Vector((0, 0, -wob)))
+        poles = {"L": (0.6, 0.05, -0.25), "R": (-0.6, 0.05, -0.25)}
+    cust.pose(CX, CY, yaw=CYAW, bob=bob, lean=lean, head_yaw=hy, head_tilt=0.08 * (1 - ss((f - 48) / 8)),
+              expr=expr, blink=blink, look=1 if f < 52 else -1, armR=armR, armL=armL, poles=poles, arm_space="torso")
     if shock:
         k = eo((f - SNAP) / 4); hw = cust.head.matrix_world @ Vector((-0.2, -0.05, 0.1))
         sweat.location = hw + Vector((0, 0, -0.04 * ss((f - SNAP) / 40))); sweat.scale = (k, k, k)
@@ -542,43 +601,58 @@ def frame(f):
         sweat.scale = (0, 0, 0)
     # ---- barber: out of the door (-Y), curves towards the customer, turns, raises scissors, snips at the hair
     hinge.rotation_euler = (0, 0, math.radians(105) * eo((f - 6) / 10, 3))      # door swings open outwards
-    u = ss((f - 12) / 44)
+    dist = walk_dist(f); u = walk_u(dist)
     mid = Vector((DOOR[0], DOOR[1] - 1.3, 0))
     p0, p2 = Vector((DOOR[0], DOOR[1], 0)), Vector((BEND[0], BEND[1], 0))
     bp = (1 - u) ** 2 * p0 + 2 * (1 - u) * u * mid + u * u * p2           # quadratic bezier path
     du = (2 * (1 - u) * (mid - p0) + 2 * u * (p2 - mid))
-    walking = 12 < f < 56
+    walking = W0 <= f < W1 + 5
     wyaw = math.atan2(du.x, -du.y) if du.length > 1e-4 else 0.0
     turn = ss((f - 52) / 12)
-    yaw = lerp(wyaw, BYAW_END, turn) if f > 12 else 0.0
-    legs = walk_feet((f - 12) / 12.0) if walking else None
-    bbob = 0.012 * abs(math.sin((f - 12) / 12.0 * math.pi)) if walking else 0.005 * math.sin(t * 2.2)
-    ch = head_c(cust)
-    side = (Vector((bp.x, bp.y, 0)) - Vector((ch.x, ch.y, 0)))
-    side = side.normalized() if side.length > 1e-4 else Vector((1, 0, 0))
-    side_c = (side + Vector((-1.0, -0.25, 0)) * 0.3).normalized()          # snip on the camera side of the crown (readable)
-    clip_pt = ch + side_c * 0.08 + Vector((0, 0, 0.25))                   # crown hair, front-left from the camera
-    hair_pt = ch - side * 0.12 + Vector((0, 0, 0.32))                     # blades sweep across the crown hair, above the skull
-    shw = Vector((bp.x, bp.y, 0.9))
-    hand_pt = shw + (clip_pt - shw + Vector((0, 0, 0.06))).normalized() * 0.37                   # arm stretched up towards the crown
-    raise_k = ss((f - 60) / 14)
-    up_pt = to_local(bp.x, bp.y, yaw, Vector((bp.x, bp.y, 1.18)) + (Vector((ch.x, ch.y, 0)) - Vector((bp.x, bp.y, 0))) * 0.25)
-    rest = Vector((0.17, 0.0, 0.43))
-    snip_k = ss((f - 76) / 8)
-    tgt_l = rest.lerp(up_pt, raise_k)
-    if f > 76:
-        tgt_l = up_pt.lerp(to_local(bp.x, bp.y, yaw, hand_pt), snip_k)
-        if f > 84: tgt_l = tgt_l + Vector((0, 0, 0.015 * math.sin((f - 84) * 1.3)))
-    snip = 0.5 + 0.5 * math.cos((f - 84) * 1.25) if f > 84 else 1.0
+    yaw = lerp(wyaw, BYAW_END, turn) if f > W0 else 0.0
+    ph = dist / (2 * STRIDE)                                              # feet planted: one half cycle per stride travelled
+    legs = None
+    if walking:
+        legs = walk_feet(ph, stride=STRIDE, lift=0.085)
+        if f < W0 + 4:                                                    # ease out of the standing stance
+            k_ = ss((f - W0) / 4); st_ = ((0.085, 0, 0), (-0.085, 0, 0))
+            legs = [tuple(Vector(b_).lerp(Vector(a_), k_)) for a_, b_ in zip(legs, st_)]
+        if f >= W1:                                                       # settle into the standing stance
+            k_ = ss((f - W1) / 4); rest_ft = ((0.085, 0, 0), (-0.085, 0, 0))
+            legs = [tuple(Vector(a_).lerp(Vector(b_), k_) + Vector((0, 0, 0.05 * math.sin(math.pi * k_) * (i == 1)))) for i, (a_, b_) in enumerate(zip(legs, rest_ft))]
+    if W1 + 2 <= f <= W1 + 6:                                             # a small step of the other foot while turning on the spot
+        legs = list(legs or ((0.085, 0, 0), (-0.085, 0, 0))); legs[0] = tuple(Vector(legs[0]) + Vector((0, 0, 0.04 * math.sin(math.pi * (f - W1 - 2) / 4))))
+    bbob = 0.014 * abs(math.sin(ph * 2 * math.pi)) * (1 - ss((f - W1) / 4)) if walking else 0.005 * math.sin(t * 2.2)
+    ch = head_c(cust); up = Vector((0, 0, 1))
+    s_dir = Vector((bp.x - ch.x, bp.y - ch.y, 0)); s_dir = s_dir.normalized() if s_dir.length > 1e-4 else Vector((-0.4, 0.9, 0))
+    clip_pt = ch + s_dir * 0.256 + up * 0.05                      # the side hair (barber side), just above the ear
+    d_snip = (-s_dir + up * 0.18).normalized()                     # blades level into that hair: open blades stay off the skull
+    hand_snip = clip_pt - d_snip * SC_LEN
+    Ry = Matrix.Rotation(yaw, 3, "Z")
+    d_rest = (Ry @ Vector((0.25, -0.35, -1.0))).normalized()      # at rest: tips down, a little forward / out
+    d_ready = (-s_dir + up * 0.5).normalized()                    # raised: tips up a little, pointing at the customer
+    hand_ready = clip_pt - d_snip * SC_LEN + s_dir * 0.02 - up * 0.05
+    raise_k = ss((f - 60) / 14); snip_k = ss((f - 74) / 9)
+    rest_l = Vector((0.17, -0.02, 0.43))
+    tgt_l = rest_l.lerp(to_local(bp.x, bp.y, yaw, hand_ready), raise_k)
+    dirv = d_rest.lerp(d_ready, raise_k)
+    if f > 74:
+        tgt_l = tgt_l.lerp(to_local(bp.x, bp.y, yaw, hand_snip), snip_k)
+        dirv = dirv.lerp(d_snip, snip_k)
+    # snip cycle: wide open while raised, then open/close every 8 frames right at the hair
+    if f < 84: opn = lerp(0.15, 1.0, raise_k)
+    else: opn = 0.5 + 0.5 * math.cos((f - 84) * 2 * math.pi / 8)
+    if f >= 84: tgt_l = tgt_l + to_local(0, 0, yaw, d_snip * 0.012 * (1 - opn))   # a little push into each cut
+    dirv = dirv.normalized()
     barb.pose(bp.x, bp.y, yaw=yaw, bob=bbob, expr="smile" if f < 62 else "grin", blink=1 if f in (70, 71, 72) else 0,
-              look=1, armL=tuple(tgt_l), legs=legs, head_yaw=0.25 * ss((f - 66) / 10))
-    hw = barb.hand_world("L")
-    dirv = (hair_pt - hw); dirv = dirv.normalized() if dirv.length > 1e-3 else Vector((0, 0, 1))
-    dirv = (dirv + Vector((0, 0, 1.2 * (1 - snip_k)))).normalized()      # blades up, then across the crown hair
-    scis.location = hw + dirv * 0.06; scis.scale = Vector((1, 1, 1)) * lerp(1.0, 1.35, raise_k)                                      # fingers in the rings, hinge ahead of the hand
-    # hair clippings: little dark bits cut off at each snip, flutter down to the pavement and stay there
+              look=1, armL=tuple(tgt_l), legs=legs, head_yaw=-0.12 * ss((f - 66) / 10))
+    hw = barb.hand_world("L"); QA_T[0] = tuple(barb.root.matrix_world @ tgt_l)
+    scis.location = hw + dirv * SC_RING                            # fingers in the rings, pivot ahead of the hand
+    half = math.radians(lerp(2.0, 27.0, opn))
+    blades[0].rotation_euler = (0, 0, half); blades[1].rotation_euler = (0, 0, -half)
+    # hair clippings: a little puff of dark bits at each close of the blades, flutter down to the pavement and stay there
     for i, bit in enumerate(BITS):
-        t0 = SNAP + 1 + i * 2.2
+        t0 = 88 + 8 * (i // 3) + (i % 3) * 0.7
         if f < t0: bit.scale = (0, 0, 0); continue
         dt = f - t0; rr = BITR[i]
         start = clip_pt + Vector((rr[0], rr[1], rr[2]))
@@ -588,8 +662,6 @@ def frame(f):
         bit.location = (start.x + drift.x + flut, start.y + drift.y, max(0.012, zz))
         bit.rotation_euler = ((dt * 0.4 + i) if zz > 0.012 else 0, (dt * 0.3) if zz > 0.012 else 0, i * 1.3 + dt * 0.25)
         bit.scale = (1, 1, 1)
-    scis.rotation_euler = dirv.to_track_quat("Y", "Z").to_euler()
-    blades[0].rotation_euler = (0, 0, 0.3 + 0.2 * snip); blades[1].rotation_euler = (0, 0, -0.3 - 0.2 * snip)
     # ---- camera: ease-out burst in (0-14), slow push, small burst on the smile (52), snap zoom + flip shake (86)
     hc, hb = head_c(cust), head_c(barb)
     grp = (hc + hb) / 2
@@ -603,7 +675,7 @@ def frame(f):
     if shock:
         k = eo((f - SNAP) / 7, 3)
         aim_t = aim_t.lerp(Vector((grp.x, grp.y, grp.z - 0.18)), k)
-        orb = Matrix.Rotation(math.radians(15) * k, 4, "Z")                # orbit so the barber tucks in behind
+        orb = Matrix.Rotation(math.radians(float(os.environ.get("ORB", -4))) * k, 4, "Z")                # small orbit: the barber pole stands clear, left of the barber
         p = grp + orb @ (p - grp); p.z = p.z
         fwd = (aim_t - p); fwd.z = 0; fwd.normalize()
         p = p + fwd * 0.8 * k + Vector((0, 0, -0.1 * k))          # dolly in + drop with the snap
@@ -613,18 +685,55 @@ def frame(f):
     pts = []
     for ch_ in (cust, barb):
         c_ = head_c(ch_)
-        pts += [c_ + Vector((0, 0, 0.36 if not shock else 0.50)), c_ + Vector((0.24, 0, 0)), c_ + Vector((-0.24, 0, 0)), c_ + Vector((0, 0.24, 0)),
-                c_ + Vector((0, -0.24, 0))]
+        pts += [c_ + Vector((0, 0, 0.36 if not shock else 0.50))]
+        pts += [c_ + Vector((math.cos(a_ * math.pi / 4), math.sin(a_ * math.pi / 4), 0)) * 0.30 for a_ in range(8)]   # head + outline, any view
         pts += [h + Vector((0, 0, 0.05)) for h in (ch_.hand_world("L"), ch_.hand_world("R")) if h.z > 0.55]   # raised hands only
         for nm in ("uarmL", "uarmR", "farmL", "farmR"):                                                  # elbows
             sg = ch_.seg[nm]; a_ = sg.matrix_world @ Vector((0, 0, 0.5)); b_ = sg.matrix_world @ Vector((0, 0, -0.5))
             pts += [q for q in (a_, b_) if q.z > 0.6]
-    pts.append(scis.location + dirv * 0.55)
+    pts.append(scis.location + dirv * 0.24)
     pts += [Vector((CX, CY, -0.06)), Vector((bp.x, bp.y, -0.06))]                   # keep the feet (plus a sliver of ground) in frame
     fit_lens(p, aim_t, roll, lens, pts, mx=0.86 if not shock else 0.90, my=0.90 if not shock else 0.86, recentre=ss((f - 40) / 30))
     cam.data.dof.focus_distance = (hc - p).length
+    bpy.context.view_layer.update()
+    zc = cam.matrix_world.translation - scis.location; zc = zc - dirv * zc.dot(dirv)
+    zc = zc.normalized() if zc.length > 1e-4 else Vector((-1, 0, 0))
+    scis.rotation_euler = Matrix((dirv.cross(zc), dirv, zc)).transposed().to_euler()
     cam.data.dof.aperture_fstop = fst
 
+if os.environ.get("QACHECK"):         # geometry check, no render: scissors vs heads / hats / bodies, per frame
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get()
+    def bvh_of(o):
+        e = o.evaluated_get(dg); me = e.to_mesh(); M = o.matrix_world
+        t = BVHTree.FromPolygons([M @ v.co for v in me.vertices], [tuple(pl.vertices) for pl in me.polygons]); e.to_mesh_clear(); return t
+    tg = [n for n in ("cust_head", "cust_hair", "barb_head", "barb_cap", "barb_brim", "barb_torso", "barb_apron", "cust_torso",
+                      "barb_mo1", "barb_mo-1") if n in bpy.data.objects]
+    sp = [o for o in bpy.data.objects if o.name.startswith(("blade", "ring", "shank", "scis_pivot")) and o.type == "MESH"]
+    for f in frames:
+        sc.frame_set(f); frame(f); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+        hits = []
+        for n in tg:
+            b = bvh_of(bpy.data.objects[n]); worst = 0
+            for o in sp:
+                M = o.matrix_world
+                for v in o.data.vertices:
+                    q = M @ v.co; r = b.find_nearest(q)
+                    if r[0] is None: continue
+                    d = (q - r[0]).dot(r[1])
+                    dist = (q - r[0]).length
+                    if n in ("cust_head", "barb_head", "barb_torso", "cust_torso"):
+                        if d < 0 and dist < 0.2: worst = max(worst, dist)
+                    elif dist < 0.008: worst = max(worst, 0.008 - dist + 0.0021)
+            if worst > 0.002: hits.append(f"{n}:{worst:.3f}")
+        from bpy_extras.object_utils import world_to_camera_view as w2c
+        rt = cam.matrix_world.to_3x3() @ Vector((1, 0, 0)); hb_ = head_c(barb); hc_ = head_c(cust)
+        sv = lambda q: "%.2f,%.2f" % tuple(w2c(sc, cam, q))[:2]
+        print("SCR", f, "pole", sv(Vector((PX, PY, 1.5))), sv(Vector((PX, PY, PZ + PL / 2 + 0.31))), "hand", sv(barb.hand_world("L")), "piv", sv(scis.location), "chT", sv(hc_ + Vector((0, 0, 0.25))), "bhead", sv(hb_), "bL", sv(hb_ - rt * 0.25), "cR", sv(hc_ + rt * 0.25), "lens", round(cam.data.lens, 1))
+        fw = [barb.root.matrix_world @ barb.foot[k].location for k in "LR"]
+        print("FEET", f, " ".join("%.3f,%.3f,%.3f" % tuple(q) for q in fw))
+        print("QA", f, " ".join(hits), "reach", round((barb.hand_world("L") - Vector(QA_T[0])).length, 3), flush=True)
+    sys.exit(0)
 PO.setup(sc, scale)
 if os.environ.get("PREVIEW"):          # quick framing check: no ink, few samples
     sc.render.use_freestyle = False; sc.eevee.taa_render_samples = 4

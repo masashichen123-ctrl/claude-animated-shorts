@@ -451,7 +451,7 @@ class Char:
         return e, t
 
     def pose(self, x, y, yaw=0.0, z=0.0, bob=0.0, lean=0.0, head_yaw=0.0, head_tilt=0.0, head_nod=0.0,
-             expr="neutral", blink=0, look=0, armL=None, armR=None, legs=None, squash=1.0):
+             expr="neutral", blink=0, look=0, armL=None, armR=None, legs=None, squash=1.0, poles=None, arm_space="root"):
         """arm targets: hand position in root-local metres (x right, -y front, z up). legs: (footL, footR) local or None."""
         self.root.location = (x, y, z); self.root.rotation_euler = (0, 0, yaw)
         tb = self.torso_base + Vector((0, 0, bob))
@@ -462,6 +462,7 @@ class Char:
         def tl(p): return Mt @ Vector(p)
         for s, sx, tgt in (("L", 1, armL), ("R", -1, armR)):
             sh = tl((0.105 * sx, 0, 0.10))
+            if tgt is not None and arm_space == "torso": tgt = tl(Vector(tgt) - Vector((0, 0, TOR_C)))   # rides the torso lean
             hand = Vector(tgt) if tgt is not None else tl((0.175 * sx, 0.0, -0.255))
             if tgt is not None:      # a target inside the (bigger) head is pushed out to its side so the dot hand stays visible
                 hc = tl((0, 0, HEAD_C - TOR_C)); d = hand - hc
@@ -471,7 +472,8 @@ class Char:
                     hz = max(d.z, 0.15 * RZ)
                     hx = (RX + HAND_R) * math.sqrt(max(0.15, 1 - (hz / (RZ + HAND_R)) ** 2))
                     hand = hc + Vector((side * hx, 0.3 * d.y, hz))
-            e, t = self.ik(sh, hand, ARM_L, ARM_L, sh + Vector((0.4 * sx, 0.25, -0.2)))
+            pv = Vector(poles[s]) if poles and s in poles else Vector((0.4 * sx, 0.25, -0.2))
+            e, t = self.ik(sh, hand, ARM_L, ARM_L, sh + pv)
             stick(self.seg[f"uarm{s}"], sh, e, LIMB_R); stick(self.seg[f"farm{s}"], e, t, LIMB_R)
             self.joint[f"elbow{s}"].location = e
             self.hand[s].location = t
