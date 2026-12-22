@@ -3,7 +3,7 @@
 import bpy, sys, os, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector
-import toon3d as T, paint as P, faces as F
+import toon3d as T, paint as P, faces as F, look as LK, post as PO
 from char3d import Char
 
 out_dir = sys.argv[1]; spec = sys.argv[2]; scale = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
@@ -15,9 +15,7 @@ if not os.path.exists(os.path.join(F.__file__.rsplit("/", 1)[0], "faces", "shock
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = T.scene_setup((int(1080 * scale), int(1920 * scale)))
 for c in ("world", "chars", "noline", "rigs"): T.coll(c)
-T.sky(top="#3f7fd6", horizon="#cfe2f4", ground="#a59b94")
-sun = T.sun((0.55, 0.75, -0.62), energy=4.2, col="#fff0d6", angle=2.0)
-T.ink(world_px=2.6 * scale, char_px=4.4 * scale)
+LOOK = LK.setup(sc, scale); sun = LOOK["sun"]
 
 def emit_tex(name, path, strength=1.0):
     m = bpy.data.materials.new(name); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links
@@ -202,6 +200,7 @@ def frame(f):
         s = (1 if (f - SNAP) % 2 else -1) * 0.02 * (1 - (f - SNAP) / 8); p = p + Vector((s, 0, s * 0.6))
     T.aim(cam, p, tgt, roll=math.radians(-3), lens=lens, focus=(Vector((0.25, 0.2, 1.1)) - p).length, fstop=2.0)
 
+PO.setup(sc, scale)
 for f in frames:
     sc.frame_set(f); frame(f)
     sc.render.filepath = os.path.join(out_dir, f"f{f:04d}.png")
