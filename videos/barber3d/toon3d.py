@@ -19,10 +19,10 @@ def link(o, c="world"):
     coll(c).objects.link(o); return o
 
 # ---------------------------------------------------------------- materials
-SHADOW = (0.47, 0.43, 0.72)     # shade = base * this (violet-blue shadows, never brown)
+SHADOW = (0.46, 0.45, 0.72)     # shade = base * this (violet-blue shadows, never brown)
 LIGHT_TINT = (1.0, 0.97, 0.92)  # warm tint on the lit side
 KEY = 4.0                       # key (sun) energy; look.setup() sets it so the ramp input is normalised to 0..1
-SHADE = dict(term=0.10, grad_lo=0.30, grad_hi=0.58, lit_min=0.80, shadow_sat=1.18, lit_sat=1.08, ao=0.30, ao_dist=0.35,
+SHADE = dict(term=0.10, grad_lo=0.30, grad_hi=0.58, lit_min=0.80, shadow_sat=1.04, lit_sat=1.0, ao=0.30, ao_dist=0.35,
              core=0.88, gloss_rough=0.55, gloss_th=0.16, hz0=0.0, hz1=1.25, hmin=0.84)
 
 def _mix(N, L, a, b, fac=1.0, blend="MIX"):

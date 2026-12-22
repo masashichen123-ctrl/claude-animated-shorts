@@ -67,19 +67,19 @@ def rod(name, a, b, r, mat, c="world"):
 # ---------------------------------------------------------------- materials
 M = dict(
     brick=T.toon("brick", "#ffffff", tex=P.brick("brick", "#b9614a", "#77504a")),
-    brick2=T.toon("brick2", "#ffffff", tex=P.brick("brick2", "#8f6aa8", "#5a4466", seed=7)),
+    brick2=T.toon("brick2", "#ffffff", tex=P.brick("brick2", "#7a3d34", "#4a2a26", seed=7)),
     trim=T.toon("trim", "#f3ecdf"),
     pave=T.toon("pave", "#ffffff", tex=P.tiles("pave", "#bba890", "#7f6d5f", 4, bond=0.5)),
     plinth=T.toon("plinth", "#ffffff", tex=P.tiles("plinth", "#463f5a", "#1f1a29", 4, bond=0.5, cracks=0.25, stains=6)),
     road=T.toon("road", "#ffffff", tex=P.asphalt("road", "#5e5b6b")),
     curb=T.toon("curb", "#c9c3bb"),
-    wood=T.toon("wood", "#ffffff", tex=P.planks("door", "#3f6db0", "#21365e", 4)),
+    wood=T.toon("wood", "#ffffff", tex=P.planks("door", "#2f5f7a", "#1b3444", 4)),
     bench=T.toon("benchw", "#ffffff", tex=P.planks("benchw", "#b5733f", "#5a321c", 3, vertical=False)),
     awn=T.toon("awn", "#ffffff", tex=P.awning("awning")),
     awn2=T.toon("awn2", "#ffffff", tex=P.awning("awning2", ("#2f8f6a", "#f4eee4"))),
     awn3=T.toon("awn3", "#ffffff", tex=P.awning("awning3", ("#e0a23a", "#f4eee4"))),
-    green=T.toon("green", "#5fae4a", shadow=(0.42, 0.5, 0.7)),
-    green2=T.toon("green2", "#3e8c44", shadow=(0.42, 0.5, 0.7)),
+    green=T.toon("green", "#ffffff", tex=P.leaves("leafA", "#5a9a3e", seed=9), shadow=(0.42, 0.5, 0.7)),
+    green2=T.toon("green2", "#ffffff", tex=P.leaves("leafB", "#3c7a3a", seed=10), shadow=(0.42, 0.5, 0.7)),
     pot=T.toon("pot", "#c46a3c"),
     metal=T.toon("metal", "#c9ccd6", shadow=(0.55, 0.55, 0.78)),
     dark=T.toon("dark", "#3a3446"),
@@ -87,9 +87,9 @@ M = dict(
     pole=T.toon("polemat", "#ffffff", tex=P.stripes("pole", ("#d8323a", "#fbf6ee", "#2f5fb3", "#fbf6ee"), 2), shadow=(0.7, 0.66, 0.85)),
     globe=T.flat("globe", "#fff7e8", 3.0),
     lampg=T.flat("lampg", "#fff1d0", 2.2),
-    win=emit_tex("win", P.window("win", "#ffcf8a", "#f2ead8"), 1.15),
+    win=emit_tex("win", P.glass("gwarm_shop", "warm", panes=(1, 1), seed=3, curtains=False), 1.0),
     win2=emit_tex("win2", P.window("win2", "#8fb3d8", "#efe6d4", panes=(2, 3)), 1.0),
-    glass=T.flat("carglass", "#9cc8e8", 1.0),
+    glass=T.flat("carglass", "#3e5f86", 1.0),
     sign=emit_tex("signm", P.sign("sign", "BARBER"), 1.0),
     blade=emit_tex("bladem", P.sign("blade", "CUTS", bg="#c8323a", fg="#fbf3e4", size=(512, 256)), 1.0),
     board=T.toon("boardm", "#ffffff", tex=P.sign("board", "SHAVE", bg="#2b2b33", fg="#f4f0e6", size=(512, 256))),
@@ -106,6 +106,46 @@ for i in range(18):                                     # dashed centre line
 pv2 = T.box("sidewalk2", (XF - XN, 3.5, 0.12), ((XN + XF) / 2, -14.55, -0.06), M["pave"], c=FAR); T.uv_box(pv2, 1.6)
 T.box("curb2", (XF - XN, 0.22, 0.16), ((XN + XF) / 2, -12.85, -0.04), M["curb"], c=FAR)
 T.box("plaza", (60, 60, 0.1), (XF + 28, -6, -0.12), tc("#86b55a"), c=FAR)   # park at the end of the street
+
+class MB:
+    """accumulate boxes into one mesh (one object per material and building: far fewer objects for Freestyle)."""
+    def __init__(self): self.bm = bmesh.new(); self.n = 0
+    def box(self, size, loc):
+        r_ = bmesh.ops.create_cube(self.bm, size=1.0)
+        for v in r_["verts"]: v.co = Vector((v.co.x * size[0] + loc[0], v.co.y * size[1] + loc[1], v.co.z * size[2] + loc[2]))
+        self.n += 1
+    def obj(self, name, mat, c, uv=None):
+        if not self.n: self.bm.free(); return None
+        self.bm.normal_update(); o = T.mesh_obj(name, self.bm, mat, c, smooth=False)
+        if uv == "plane": uvplane(o)
+        else: T.uv_box(o, uv or 1.0)
+        return o
+
+GLASS = {}
+def glass_mat(kind, panes, seed):
+    key = (kind, panes, seed % 3)
+    if key not in GLASS:
+        nm = f"g_{kind}_{panes[0]}{panes[1]}_{seed % 3}"
+        GLASS[key] = emit_tex(nm, P.glass(nm, kind, panes=panes, seed=seed % 3 + (7 if kind == "warm" else 0)), 1.0)
+    return GLASS[key]
+
+def window3d(fr, gl, x, y, z, w, h, side, hood=True, sill=True, sh=None, ft=0.08):
+    """framed window on a facade whose front face is at y (side +1: faces -Y, -1: faces +Y).
+    fr / gl / sh: MB builders for frame+trim, glass, shutters."""
+    o = -side
+    gl.box((w, 0.03, h), (x, y + o * 0.015, z))
+    fd = 0.11
+    fr.box((w + 2 * ft, fd, ft), (x, y + o * fd / 2, z + h / 2 + ft / 2)); fr.box((w + 2 * ft, fd, ft), (x, y + o * fd / 2, z - h / 2 - ft / 2))
+    fr.box((ft, fd, h), (x - w / 2 - ft / 2, y + o * fd / 2, z)); fr.box((ft, fd, h), (x + w / 2 + ft / 2, y + o * fd / 2, z))
+    if hood:
+        fr.box((w + 0.34, 0.17, 0.12), (x, y + o * 0.085, z + h / 2 + ft + 0.06))
+        fr.box((w + 0.22, 0.12, 0.06), (x, y + o * 0.06, z + h / 2 + ft + 0.15))
+    if sill:
+        fr.box((w + 0.30, 0.24, 0.08), (x, y + o * 0.12, z - h / 2 - ft - 0.04))
+        fr.box((w + 0.10, 0.08, 0.10), (x, y + o * 0.04, z - h / 2 - ft - 0.13))
+    if sh is not None:
+        for sx in (-1, 1):
+            sh.box((w * 0.5, 0.05, h + 0.12), (x + sx * (w / 2 + ft + w * 0.27), y + o * 0.04, z))
 
 # ---------------------------------------------------------------- the barber shop (x -2.6 .. 2.6, faces -Y)
 def facade(x0, x1, h, mat, scale_uv=2.0, y=1.6, c=W, depth=0.3):
@@ -135,11 +175,12 @@ for i in range(11):
 # projecting blade sign (reads along the street)
 T.box("bladearm", (0.06, 1.0, 0.06), (-2.3, 1.1, 3.05), M["dark"])
 bs = T.box("bladesign", (0.06, 0.9, 0.45), (-2.3, 1.05, 2.75), M["blade"]); uvplane(bs)
+_fr, _gl = MB(), MB()
 for i, x in enumerate((-1.6, 0.0, 1.6)):
-    o = T.box(f"uw{i}", (0.9, 0.05, 1.3), (x, 1.58, 4.8), M["win2"]); uvplane(o)
-    T.box(f"uws{i}", (1.1, 0.25, 0.1), (x, 1.5, 4.1), M["trim"])
-    T.box(f"fb{i}", (1.0, 0.35, 0.22), (x, 1.42, 4.25), tc("#c8323a"))         # flower box
-    for k in range(4): T.ell(f"fl{i}{k}", (0.12, 0.1, 0.1), (x - 0.36 + 0.24 * k, 1.38, 4.42), M["green"] if k % 2 else tc("#f2a0c0"))
+    window3d(_fr, _gl, x, 1.6, 4.85, 0.9, 1.3, +1)
+    T.box(f"fb{i}", (1.0, 0.32, 0.22), (x, 1.32, 4.08), T.toon("fbox", "#ffffff", tex=P.planks("fbox", "#2f5a4e", "#16302a", 5, vertical=False)))
+    for k in range(4): T.ell(f"fl{i}{k}", (0.13, 0.1, 0.11), (x - 0.36 + 0.24 * k, 1.3, 4.25), M["green"] if k % 2 else tc(("#e8584a", "#f6d24a", "#f2a0c0")[(i + k) % 3]))
+_fr.obj("shop_wfr", M["trim"], W); _gl.obj("shop_wgl", glass_mat("blue", (2, 2), 0), W, "plane")
 # barber pole on a bracket between window and door
 PX, PY = 1.1, 1.22
 T.box("pbr", (0.08, 0.5, 0.08), (PX, PY + 0.2, 2.5), M["metal"]); T.box("pbr2", (0.08, 0.5, 0.08), (PX, PY + 0.2, 0.95), M["metal"])
@@ -153,35 +194,77 @@ for p in me.polygons:
 T.ell("globe", (0.11, 0.11, 0.11), (PX, PY, 2.6), M["globe"])
 
 # ---------------------------------------------------------------- the rest of the street (both sides)
-PAL = ["#efdcbc", "#9ec7c0", "#e8a07a", "#c7b6e0", "#f2cf7a", "#a9c98a", "#e6b8b0", "#8fb8de", "#f0e6d2", "#d98b6a"]
+# coherent street palette: brick reds, warm creams, muted teal / olive / ochre / slate, varied values
+# (kind, base colour, trim colour, glass kind, shutter colour or None)
+FAC = [("p", "#e9d6b0", "#5a3b30", "blue", "#3f6b5e"), ("b", "#a9503d", "#efe4cc", "teal", None),
+       ("p", "#6e9c92", "#f1e7d0", "blue", None), ("p", "#d6a050", "#efe4cc", "teal", "#7a3d34"),
+       ("p", "#8f9a5e", "#efe4cc", "warm", None), ("b", "#7a3d34", "#e9dcc0", "blue", None),
+       ("p", "#c9765a", "#f1e7d0", "teal", "#2f4f5a"), ("p", "#e3cba0", "#3e5a52", "blue", None),
+       ("c", "#7f9ab0", "#f1e7d0", "warm", None), ("p", "#3f6f6c", "#e9dcc0", "blue", None),
+       ("p", "#d9a58c", "#f1e7d0", "teal", "#5a6a3c"), ("b", "#b5604a", "#efe4cc", "blue", None),
+       ("p", "#bdb48a", "#5a3b30", "teal", "#8a3b3f"), ("p", "#5d7a9a", "#efe4cc", "warm", None)]
+FMAT = {}
+def fac_mat(k):
+    kind, col = FAC[k % len(FAC)][:2]
+    if (kind, col) not in FMAT:
+        nm = f"fac{k % len(FAC)}"
+        if kind == "b": tex = P.brick(nm, col, "#4a2a26", seed=20 + k % len(FAC), size=512)
+        elif kind == "c": tex = P.planks(nm, col, "#2a3440", 8, vertical=False, size=512, knots=False, nails=False, grain=0.6)
+        else: tex = P.plaster(nm, col, seed=30 + k, courses=6 if k % 3 == 0 else 0)
+        FMAT[(kind, col)] = T.toon(nm, "#ffffff", tex=tex)
+    return FMAT[(kind, col)]
+TRIMS = {}
+def trim_mat(col):
+    if col not in TRIMS:
+        TRIMS[col] = T.toon("trim" + col.lstrip("#"), "#ffffff", tex=P.plaster("trimt" + col.lstrip("#"), col, seed=3, cracks=1, patches=0), gloss=0.2)
+    return TRIMS[col]
+SHUT = {}
+def shut_mat(col):
+    if col not in SHUT:
+        SHUT[col] = T.toon("shut" + col.lstrip("#"), "#ffffff", tex=P.planks("shut" + col.lstrip("#"), col, "#1c1820", 5, size=256, knots=False))
+    return SHUT[col]
 AWN = [M["awn"], M["awn2"], M["awn3"]]
-DOORC = ["#3f6db0", "#2f8f6a", "#a8432f", "#5a4466"]
+DOORC = ["#2f5a4e", "#7a2f2c", "#2f4a6b", "#b07a2a"]
 
 def building(x0, x1, h, side, k):
     """side +1: north row (front at y=1.6, faces -Y); -1: south row (front at y=-16.3, faces +Y)."""
     y = 1.6 if side > 0 else -16.3
     far = side < 0 or x1 < -6 or x0 > 6
     c = FAR if far else W
-    if k % 4 == 1 and not far: mat = M["brick2"]
-    elif k % 5 == 3: mat = M["brick"]
-    else: mat = tc(PAL[k % len(PAL)])
-    facade(x0, x1, h, mat, y=y, c=c, depth=6.0)
-    fy = y - 0.08 * side                                 # just in front of the facade (towards the street)
-    T.box(f"corn{k}{side}", (x1 - x0 + 0.3, 0.45, 0.28), ((x0 + x1) / 2, fy, h), M["trim"], c=c)
-    wm = M["win2"] if k % 3 else M["win"]
+    kind, col, tcol, gk, scol = FAC[k % len(FAC)]
+    facade(x0, x1, h, fac_mat(k), y=y, c=c, depth=6.0, scale_uv=2.4)
+    o = -side; fy = y + o * 0.0
+    fr, gl, gw, sh, tr = MB(), MB(), MB(), MB(), MB()
+    tr.box((x1 - x0 + 0.3, 0.45, 0.28), ((x0 + x1) / 2, y + o * 0.2, h))            # cornice
+    tr.box((x1 - x0 + 0.1, 0.28, 0.14), ((x0 + x1) / 2, y + o * 0.12, h - 0.24))
+    tr.box((x1 - x0, 0.14, 0.16), ((x0 + x1) / 2, y + o * 0.07, 2.95))               # string course over the shop
+    for xe in (x0 + 0.12, x1 - 0.12): tr.box((0.24, 0.12, h - 0.3), (xe, y + o * 0.06, h / 2 - 0.1))   # pilasters
     nwin = max(1, int((x1 - x0) / 1.9))
-    for j, z in enumerate(np.arange(3.6, h - 0.9, 2.4)):
+    wh = 1.35 if h > 6.5 else 1.2
+    for j, z in enumerate(np.arange(3.9, h - 0.9, 2.3)):
         for i in range(nwin):
             x = x0 + (i + 0.5) * (x1 - x0) / nwin
-            o = T.box(f"bw{k}_{side}_{i}_{j}", (0.9, 0.05, 1.3), (x, fy + 0.04 * side, z), wm, c=c); uvplane(o)
-            T.box(f"bws{k}_{side}_{i}_{j}", (1.1, 0.22, 0.1), (x, fy, z - 0.7), M["trim"], c=c)
-    o = T.box(f"sw{k}{side}", ((x1 - x0) * 0.55, 0.05, 1.5), (x0 + (x1 - x0) * 0.4, fy + 0.04 * side, 1.3), M["win"], c=c); uvplane(o)
-    T.box(f"sd{k}{side}", (0.9, 0.05, 2.1), (x0 + (x1 - x0) * 0.82, fy + 0.04 * side, 1.05), tc(DOORC[k % 4]), c=c)
+            window3d(fr, gl, x, y, z, 0.85, wh, side, sh=sh if scol else None)
+            if (i + j + k) % 3 == 0 and not far:             # little balcony / flower box
+                tr.box((0.95, 0.3, 0.2), (x, y + o * 0.27, z - wh / 2 - 0.25))
+    # ground floor: big warm shop window, door with transom
+    sx0, sx1 = x0 + 0.35, x0 + (x1 - x0) * 0.66
+    window3d(fr, gw, (sx0 + sx1) / 2, y, 1.4, sx1 - sx0, 1.5, side, hood=False, ft=0.12)
+    fr.box((x1 - x0 - 0.2, 0.2, 0.45), ((x0 + x1) / 2, y + o * 0.1, 0.22))            # stall riser / plinth
+    dxc = x0 + (x1 - x0) * 0.82
+    window3d(fr, gl, dxc, y, 2.35, 0.8, 0.28, side, hood=False, sill=False, ft=0.07)   # transom
+    fr.box((1.0, 0.12, 0.09), (dxc, y + o * 0.06, 2.15))
+    for sxx in (-1, 1): fr.box((0.09, 0.12, 2.1), (dxc + sxx * 0.5, y + o * 0.06, 1.05))
+    dm = T.toon("door" + DOORC[k % 4].lstrip("#"), "#ffffff", tex=P.planks("door" + DOORC[k % 4].lstrip("#"), DOORC[k % 4], "#16121a", 3, size=256), gloss=0.25)
+    dd = T.box(f"sd{k}{side}", (0.9, 0.06, 2.05), (dxc, y + o * 0.03, 1.03), dm, c=c); uvplane(dd)
+    tr.obj(f"tr{k}{side}", trim_mat(tcol), c, 1.0); fr.obj(f"wf{k}{side}", trim_mat(tcol), c, 1.0)
+    gl.obj(f"wg{k}{side}", glass_mat(gk, (2, 2), k), c, "plane"); gw.obj(f"ws{k}{side}", glass_mat("warm", (3, 1), k), c, "plane")
+    if scol: sh.obj(f"wsh{k}{side}", shut_mat(scol), c, "plane")
     if k % 2 == 0:
-        a = T.box(f"aw{k}{side}", ((x1 - x0) * 0.7, 1.1, 0.06), (x0 + (x1 - x0) * 0.42, fy - 0.5 * side, 2.55), AWN[k % 3],
+        a = T.box(f"aw{k}{side}", ((x1 - x0) * 0.7, 1.1, 0.06), (x0 + (x1 - x0) * 0.42, y - 0.58 * side, 2.62), AWN[k % 3],
                   c=c, rot=(math.radians(-22 * side), 0, 0)); uvplane(a)
     if k % 3 == 2:
-        T.box(f"chim{k}{side}", (0.5, 0.5, 1.2), (x0 + 0.8, y + 2.0 * side, h + 0.6), tc("#a8432f"), c=c)
+        T.box(f"chim{k}{side}", (0.5, 0.5, 1.2), (x0 + 0.8, y + 2.0 * side, h + 0.6), M["brick2"], c=c)
 
 x = 2.6; k = 0
 for wdt, h in ((5.8, 7.4), (4.6, 5.2), (6.2, 8.6), (3.8, 4.4), (5.4, 6.8), (4.8, 9.6), (6.0, 5.6), (4.4, 7.2), (5.6, 6.0),
@@ -196,12 +279,9 @@ for wdt, h in ((6.0, 6.8), (5.0, 9.2), (6.6, 5.8), (4.8, 7.6), (5.6, 6.4), (6.2,
                (5.4, 6.4), (5.8, 7.4), (5.0, 6.0), (6.2, 8.0)):
     building(x, x + wdt, h, -1, k); x += wdt; k += 1
 # street end: park trees, a clock tower, rolling hills
-far_tree_m = (tc("#5aa04a", (0.42, 0.5, 0.7)), tc("#3e8c44", (0.42, 0.5, 0.7)), tc("#7cbf5a", (0.42, 0.5, 0.7)))
+PARK = []
 for i in range(22):
-    tx, ty = XF + 2 + rng.uniform(0, 30), rng.uniform(-22, 8)
-    hh = rng.uniform(3.0, 6.0)
-    T.cyl(f"ptr{i}", 0.2, hh, (tx, ty, hh / 2), tc("#7a5236"), c=FAR, seg=8)
-    T.ell(f"ptc{i}", (1.8, 1.8, 2.0) if i % 2 else (2.2, 2.2, 1.8), (tx, ty, hh + 0.8), far_tree_m[i % 3], c=FAR, seg=16, rings=10)
+    PARK.append((XF + 2 + rng.uniform(0, 30), rng.uniform(-22, 8), rng.uniform(3.0, 6.0), rng.uniform(1.6, 2.3)))
 TWX, TWY = XF + 26, -10
 T.box("tower", (4.0, 4.0, 22.0), (TWX, TWY, 11.0), tc("#e8d2b0"), c=FAR)
 T.box("towtop", (4.6, 4.6, 0.6), (TWX, TWY, 22.3), M["trim"], c=FAR)
@@ -212,11 +292,42 @@ for i, (hx, hy, rx, rz, col) in enumerate(((XF + 120, 30, 70, 26, "#7fae8c"), (X
     T.ell(f"hill{i}", (rx, rx * 0.8, rz), (hx, hy, -2), tc(col, (0.75, 0.75, 0.88)), c=FAR, seg=32, rings=16)
 
 # ---------------------------------------------------------------- street furniture
-def tree(name, x, y, h=2.6, c=W, r=1.0):
-    T.cyl(f"{name}_t", 0.11, h, (x, y, h / 2), tc("#7a5236"), c=c, seg=12)
-    T.ell(f"{name}_c", (1.0 * r, 1.0 * r, 1.1 * r), (x, y, h + 0.5 * r), M["green2"], c=c)
-    T.ell(f"{name}_c2", (0.7 * r, 0.7 * r, 0.7 * r), (x + 0.5 * r, y - 0.3 * r, h + 0.1), M["green"], c=c)
-    T.cyl(f"{name}_g", 0.45, 0.05, (x, y, 0.025), M["dark"], c=c, seg=16)
+LEAF = [T.toon(f"leaf{i}", "#ffffff", tex=P.leaves(f"leafT{i}", col, seed=60 + i), shadow=(0.36, 0.48, 0.74), gloss=0.12)
+        for i, col in enumerate(("#4f8f3a", "#3a7a3c", "#6f9e3a"))]
+BARK = T.toon("bark", "#ffffff", tex=P.planks("bark", "#6e4a32", "#2a1a14", 7, size=256, knots=True, nails=False, grain=1.6))
+def blob(name, rad, loc, mat, c, seed, seg=18, rings=12):
+    """lumpy leaf volume: an ellipsoid with a few soft bulges (reads as clustered foliage under toon light)."""
+    rr = random.Random(seed); bm_ = T.bm_sphere(1.0, seg, rings)
+    bumps = [(Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(-0.3, 1))).normalized(), rr.uniform(0.10, 0.2)) for _ in range(7)]
+    for v in bm_.verts:
+        n = v.co.normalized(); k = 1.0 + sum(a * max(0.0, n.dot(d) - 0.55) / 0.45 for d, a in bumps)
+        if n.z < -0.2: k *= 1.0 - 0.25 * (-n.z - 0.2)                    # flatter underside
+        v.co = Vector((n.x * rad[0] * k, n.y * rad[1] * k, n.z * rad[2] * k))
+    o = T.mesh_obj(name, bm_, mat, c); o.location = loc; return o
+
+def tree(name, x, y, h=2.6, c=W, r=1.0, seed=0, low=False):
+    rr = random.Random(seed + 101)
+    T.cyl(f"{name}_t", 0.13 * r, h + 0.3, (x, y, (h + 0.3) / 2), BARK, c=c, seg=10, r2=0.07 * r)
+    for k in range(2):
+        a = rr.uniform(0, math.tau)
+        rod(f"{name}_br{k}", (x, y, h * 0.72), (x + math.cos(a) * 0.5 * r, y + math.sin(a) * 0.5 * r, h + 0.35 * r), 0.045 * r, BARK, c=c)
+    cz = h + 0.75 * r
+    lay = [(0, 0, 0.35, 0.95), (0.62, 0.15, -0.05, 0.68), (-0.6, -0.1, 0.0, 0.7), (0.1, -0.62, 0.05, 0.66), (-0.1, 0.6, 0.0, 0.68),
+           (0.3, -0.2, 0.75, 0.6), (-0.35, 0.25, 0.62, 0.58), (0.45, 0.45, 0.35, 0.55), (-0.45, -0.5, 0.4, 0.55)]
+    if low: lay = lay[:5]
+    for k, (dx, dy, dz, rad) in enumerate(lay):
+        rad *= r * rr.uniform(0.92, 1.08)
+        blob(f"{name}_c{k}", (rad, rad, rad * 0.9), (x + dx * r, y + dy * r, cz + dz * r), LEAF[(k + seed) % 3], c, seed * 13 + k,
+             seg=14 if low else 18, rings=9 if low else 12)
+    T.cyl(f"{name}_g", 0.45 * r, 0.05, (x, y, 0.025), M["dark"], c=c, seg=16)
+
+CLOUD = T.toon("cloud", "#ffffff", shadow=(0.70, 0.76, 0.97), soft=0.25, ao=False)
+def cloud(name, x, y, z, s_, seed):
+    rr = random.Random(seed)
+    blob(f"{name}_base", (2.0 * s_, 1.0 * s_, 0.42 * s_), (x, y, z), CLOUD, FAR, seed, seg=20, rings=10)
+    for k in range(rr.randint(5, 7)):
+        dx = rr.uniform(-1.5, 1.5) * s_; rad = rr.uniform(0.55, 0.95) * s_ * (1.0 - 0.35 * abs(dx) / (1.5 * s_))
+        blob(f"{name}_p{k}", (rad, rad * 0.9, rad * 0.85), (x + dx, y + rr.uniform(-0.4, 0.4) * s_, z + rad * 0.35), CLOUD, FAR, seed * 7 + k, seg=16, rings=10)
 
 def lamp(name, x, y, c=W):
     T.cyl(f"{name}_b", 0.1, 0.35, (x, y, 0.175), M["dark"], c=c, seg=12)
@@ -295,11 +406,11 @@ def car(name, x, y, col, c=W, yaw=0.0):
     for o in parts: o.parent = root
 
 for i, xx in enumerate((-9.5, 4.8, 12.0, 19.5, 27.0, 34.5, 42.0)):
-    tree(f"tr{i}", xx, -2.1, 2.6, c=FAR)
+    tree(f"tr{i}", xx, -2.1, 2.6, c=FAR, seed=i)
 for i, xx in enumerate((-13.0, 8.6, 16.0, 23.5, 31.0, 38.5, 46.0)):
     lamp(f"lp{i}", xx, -2.2, c=FAR)
 for i, xx in enumerate((6.5, 14.0, 22.0, 30.0, 40.0, 52.0, 64.0)):
-    tree(f"tro{i}", xx, -13.4, 2.8, c=FAR, r=1.1)
+    tree(f"tro{i}", xx, -13.4, 2.8, c=FAR, r=1.1, seed=10 + i)
     lamp(f"lpo{i}", xx + 3.5, -13.4, c=FAR)
 bench("bench0", 4.4, 1.0, c=FAR, yaw=math.radians(180))
 bike("bike0", 6.2, -1.95, c=FAR, yaw=math.radians(8))
@@ -307,8 +418,25 @@ hydrant("hyd0", 2.6, -2.25)
 sandwich("board0", -2.0, 0.65, yaw=math.radians(-70))
 planter("pl0", 3.0, 1.15, c=FAR, flowers="#f6d24a"); planter("pl1", -2.45, 1.15, flowers="#f2a0c0")
 planter("pl2", 6.3, 1.1, c=FAR, flowers="#e8584a"); planter("pl3", -6.5, 1.1, c=FAR)
-car("car0", 9.0, -3.75, "#e8584a", c=FAR); car("car1", 22.0, -3.75, "#5cc7b2", c=FAR); car("car2", 35.0, -11.7, "#f2c14a", c=FAR, yaw=math.pi)
-car("car3", -9.0, -3.75, "#7a8fd8", c=FAR)
+car("car0", 9.0, -3.75, "#b8413a", c=FAR); car("car1", 22.0, -3.75, "#4f8a80", c=FAR); car("car2", 35.0, -11.7, "#d9a441", c=FAR, yaw=math.pi)
+car("car3", -9.0, -3.75, "#4d6390", c=FAR)
+for i, (tx, ty, hh, rr_) in enumerate(PARK):
+    tree(f"ptr{i}", tx, ty, hh, c=FAR, r=rr_, seed=30 + i, low=True)
+for i, (cx_, cy_, cz_, cs_) in enumerate(((175, 30, 40, 8), (240, 42, 66, 12), (150, 14, 30, 5), (270, -2, 58, 12),
+                                         (205, 64, 52, 9), (125, 34, 36, 4.5), (300, 20, 90, 14), (160, 95, 60, 9))):
+    cloud(f"cl{i}", cx_, cy_, cz_, cs_, 200 + i)
+# spherical UVs for every mesh without UVs (leaf / plant volumes get their painted texture)
+for o in list(bpy.data.objects):
+    if o.type != "MESH" or o.data.uv_layers: continue
+    me_ = o.data; me_.uv_layers.new(); uvl_ = me_.uv_layers.active.data
+    for p_ in me_.polygons:
+        us = []
+        for li in p_.loop_indices:
+            v = me_.vertices[me_.loops[li].vertex_index].co
+            us.append(((math.atan2(v.y, v.x) / (2 * math.pi)) % 1.0, v.z))
+        if max(u for u, _ in us) - min(u for u, _ in us) > 0.5: us = [((u + 0.5) % 1.0 - 0.5, w) for u, w in us]
+        sc_ = max(0.3, max(o.dimensions) / 1.2)
+        for li, (u, w) in zip(p_.loop_indices, us): uvl_[li].uv = (u * 3 * sc_, w * 2.2)
 # foreground props near the camera (blurred by DOF)
 planter("fg0", -3.0, -0.55, c=FAR, r=0.26, h=0.42, flowers="#f2a0c0")
 
@@ -328,11 +456,16 @@ def scissors():
         r.parent = b
         parts.append(b)
     return o, parts
-scis, blades = scissors()
+scis, blades = scissors(); scis.scale = (1.35, 1.35, 1.35)
 bm = T.bm_sphere(1.0, 20, 12)
 for v in bm.verts:
     x_, y_, z_ = v.co; kk = 1 - max(0, z_) * 0.85; v.co = Vector((x_ * 0.035 * kk, y_ * 0.02 * kk, z_ * 0.05))
 sweat = T.mesh_obj("sweat", bm, T.toon("sweatm", "#8fd0ff", shadow=(0.7, 0.75, 0.95)), "chars")
+_hb = T.flat("hairbit", "#231a18", 1.0); BITS, BITR = [], []
+_br = random.Random(5)
+for i in range(16):
+    b_ = T.box(f"hbit{i}", (_br.uniform(0.03, 0.055), 0.012, 0.008), (0, 0, -5), _hb, c="noline"); BITS.append(b_)
+    BITR.append((_br.uniform(-0.05, 0.05), _br.uniform(-0.05, 0.05), _br.uniform(-0.03, 0.03), _br.uniform(-1, 1), _br.uniform(-1, 1)))
 
 cam = T.camera(30)
 
@@ -381,8 +514,8 @@ def fit_lens(p, tgt, roll, lens, pts, mx=0.86, my=0.90, recentre=1.0):
 SNAP = 86
 CX, CY, CYAW = -0.9, -1.15, math.radians(-75)            # customer on the sidewalk, 3/4 to camera
 DOOR = (DX, 2.05)                                          # barber starts inside the shop
-BEND = (-0.72, -0.56)                                      # barber ends just behind the customer's right shoulder
-BYAW_END = math.radians(-50)
+BEND = (-1.12, -0.60)                                      # barber ends beside the customer (as seen from the camera)
+BYAW_END = math.radians(-28)
 
 def frame(f):
     t = f / 30.0
@@ -391,15 +524,15 @@ def frame(f):
     # ---- customer
     hy = lerp(0.35, -0.45, ss((f - 40) / 12)) if f < 70 else -0.45
     expr = "confused" if f < 52 else ("smile" if f < SNAP else "shock")
-    blink = 1 if f in (24, 25, 26, 120, 121, 122) else 0
+    blink = 1 if f in (24, 25, 26, 144, 145, 146) else 0      # never blink on the shock (86-140)
     lean = 0.0 if not shock else -0.12 * eo((f - SNAP) / 6)
     bob = 0.006 * math.sin(t * 2.6) + (0.02 * math.exp(-(f - SNAP) / 5) * math.cos((f - SNAP) * 1.4) if shock else 0)
     armR = (-0.08, -0.12, 0.98) if f < 52 else None       # scratches head
     armL = None
     if shock:
         k = eo((f - SNAP) / 5)
-        armL = tuple(vl((0.17, 0.0, 0.43), (0.15, -0.16, 0.95), k))   # hands fly up to the cheeks
-        armR = tuple(vl((-0.17, 0.0, 0.43), (-0.1, -0.17, 0.66), k))
+        armL = tuple(vl((0.17, 0.0, 0.43), (0.2, -0.19, 0.98), k))   # both hands fly up to the cheeks
+        armR = tuple(vl((-0.17, 0.0, 0.43), (-0.2, -0.19, 0.98), k))
     cust.pose(CX, CY, yaw=CYAW, bob=bob, lean=lean, head_yaw=hy, head_tilt=0.08 if f < 52 else 0,
               expr=expr, blink=blink, look=1 if f < 52 else -1, armR=armR, armL=armL)
     if shock:
@@ -423,8 +556,11 @@ def frame(f):
     ch = head_c(cust)
     side = (Vector((bp.x, bp.y, 0)) - Vector((ch.x, ch.y, 0)))
     side = side.normalized() if side.length > 1e-4 else Vector((1, 0, 0))
-    hair_pt = ch + side * 0.1 + Vector((0, 0, 0.16))                      # crown hair on the barber's side
-    hand_pt = Vector((bp.x, bp.y, 0)).lerp(Vector((ch.x, ch.y, 0)), 0.5) + Vector((0, 0, ch.z + 0.2))   # brow height, between heads
+    side_c = (side + Vector((-1.0, -0.25, 0)) * 0.3).normalized()          # snip on the camera side of the crown (readable)
+    clip_pt = ch + side_c * 0.08 + Vector((0, 0, 0.25))                   # crown hair, front-left from the camera
+    hair_pt = ch - side * 0.12 + Vector((0, 0, 0.32))                     # blades sweep across the crown hair, above the skull
+    shw = Vector((bp.x, bp.y, 0.9))
+    hand_pt = shw + (clip_pt - shw + Vector((0, 0, 0.06))).normalized() * 0.37                   # arm stretched up towards the crown
     raise_k = ss((f - 60) / 14)
     up_pt = to_local(bp.x, bp.y, yaw, Vector((bp.x, bp.y, 1.18)) + (Vector((ch.x, ch.y, 0)) - Vector((bp.x, bp.y, 0))) * 0.25)
     rest = Vector((0.17, 0.0, 0.43))
@@ -436,9 +572,22 @@ def frame(f):
     snip = 0.5 + 0.5 * math.cos((f - 84) * 1.25) if f > 84 else 1.0
     barb.pose(bp.x, bp.y, yaw=yaw, bob=bbob, expr="smile" if f < 62 else "grin", blink=1 if f in (70, 71, 72) else 0,
               look=1, armL=tuple(tgt_l), legs=legs, head_yaw=0.25 * ss((f - 66) / 10))
-    hw = barb.hand_world("L"); scis.location = hw
+    hw = barb.hand_world("L")
     dirv = (hair_pt - hw); dirv = dirv.normalized() if dirv.length > 1e-3 else Vector((0, 0, 1))
-    dirv = (dirv + Vector((0, 0, 1.2 * (1 - snip_k)))).normalized()      # blades up, then pointing into the hair
+    dirv = (dirv + Vector((0, 0, 1.2 * (1 - snip_k)))).normalized()      # blades up, then across the crown hair
+    scis.location = hw + dirv * 0.06; scis.scale = Vector((1, 1, 1)) * lerp(1.0, 1.35, raise_k)                                      # fingers in the rings, hinge ahead of the hand
+    # hair clippings: little dark bits cut off at each snip, flutter down to the pavement and stay there
+    for i, bit in enumerate(BITS):
+        t0 = SNAP + 1 + i * 2.2
+        if f < t0: bit.scale = (0, 0, 0); continue
+        dt = f - t0; rr = BITR[i]
+        start = clip_pt + Vector((rr[0], rr[1], rr[2]))
+        drift = Vector((rr[3], rr[4], 0)) * min(dt, 30) * 0.012
+        zz = start.z + 0.015 * min(dt, 3) - 0.026 * max(0.0, dt - 1) - 0.0006 * max(0.0, dt - 1) ** 2
+        flut = 0.02 * math.sin(dt * 0.7 + i)
+        bit.location = (start.x + drift.x + flut, start.y + drift.y, max(0.012, zz))
+        bit.rotation_euler = ((dt * 0.4 + i) if zz > 0.012 else 0, (dt * 0.3) if zz > 0.012 else 0, i * 1.3 + dt * 0.25)
+        bit.scale = (1, 1, 1)
     scis.rotation_euler = dirv.to_track_quat("Y", "Z").to_euler()
     blades[0].rotation_euler = (0, 0, 0.3 + 0.2 * snip); blades[1].rotation_euler = (0, 0, -0.3 - 0.2 * snip)
     # ---- camera: ease-out burst in (0-14), slow push, small burst on the smile (52), snap zoom + flip shake (86)
@@ -464,15 +613,15 @@ def frame(f):
     pts = []
     for ch_ in (cust, barb):
         c_ = head_c(ch_)
-        pts += [c_ + Vector((0, 0, 0.36)), c_ + Vector((0.24, 0, 0)), c_ + Vector((-0.24, 0, 0)), c_ + Vector((0, 0.24, 0)),
+        pts += [c_ + Vector((0, 0, 0.36 if not shock else 0.50)), c_ + Vector((0.24, 0, 0)), c_ + Vector((-0.24, 0, 0)), c_ + Vector((0, 0.24, 0)),
                 c_ + Vector((0, -0.24, 0))]
         pts += [h + Vector((0, 0, 0.05)) for h in (ch_.hand_world("L"), ch_.hand_world("R")) if h.z > 0.55]   # raised hands only
         for nm in ("uarmL", "uarmR", "farmL", "farmR"):                                                  # elbows
             sg = ch_.seg[nm]; a_ = sg.matrix_world @ Vector((0, 0, 0.5)); b_ = sg.matrix_world @ Vector((0, 0, -0.5))
             pts += [q for q in (a_, b_) if q.z > 0.6]
-    pts.append(scis.location + dirv * 0.38)
+    pts.append(scis.location + dirv * 0.55)
     pts += [Vector((CX, CY, -0.06)), Vector((bp.x, bp.y, -0.06))]                   # keep the feet (plus a sliver of ground) in frame
-    fit_lens(p, aim_t, roll, lens, pts, mx=0.86 if not shock else 0.93, recentre=ss((f - 40) / 30))
+    fit_lens(p, aim_t, roll, lens, pts, mx=0.86 if not shock else 0.90, my=0.90 if not shock else 0.86, recentre=ss((f - 40) / 30))
     cam.data.dof.focus_distance = (hc - p).length
     cam.data.dof.aperture_fstop = fst
 
@@ -482,5 +631,11 @@ if os.environ.get("PREVIEW"):          # quick framing check: no ink, few sample
 for f in frames:
     sc.frame_set(f); frame(f)
     print("frame", f, "lens", round(cam.data.lens, 1), flush=True)
+    if os.environ.get("CLOUDDBG"):
+        from bpy_extras.object_utils import world_to_camera_view as w2c
+        for o in bpy.data.objects:
+            if o.name.endswith("_base"): v = w2c(sc, cam, o.location); print(o.name, round(v.x, 2), round(v.y, 2), round(v.z, 1))
+        print("cam", tuple(round(x, 2) for x in cam.location), tuple(round(math.degrees(x), 1) for x in cam.rotation_euler))
+        continue
     sc.render.filepath = os.path.join(out_dir, f"f{f:04d}.png")
     t0 = time.time(); bpy.ops.render.render(write_still=True); print("frame", f, round(time.time() - t0, 1), flush=True)

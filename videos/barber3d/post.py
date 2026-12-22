@@ -12,15 +12,18 @@ import toon3d as T
 
 P = dict(
     # ink (px at 1080x1920, multiplied by scale)
-    world_px=4.4, world_col="#0b0a0c", crease=128,
+    world_px=4.4, world_col="#0b0a0c", far_col="#3e3848", crease=128,
     char_k=0.042,          # character outline = char_k * on-screen head width (ref ~4-5 %)
     char_min=4.0, char_max=14.0,
     char_col="#262022",
     shadow_off=(0.30, -0.40),  # 2D offset of the shadow-side char stroke, in units of the char stroke width
     # grade
-    curve=[(0.0, 0.025), (0.1, 0.135), (0.25, 0.37), (0.5, 0.675), (0.75, 0.875), (0.9, 0.957), (1.0, 1.0)],
-    lift=(1.05, 1.03, 1.0), gamma=(1.0, 1.02, 0.94), gain=(1.0, 1.0, 1.0),
-    sat=1.55, vig=0.34, vig_size=(1.05, 0.92),
+    curve=[(0.0, 0.012), (0.1, 0.095), (0.25, 0.32), (0.5, 0.68), (0.75, 0.89), (0.9, 0.962), (1.0, 1.0)],
+    lift=(1.0, 1.0, 1.04), gamma=(1.0, 1.0, 0.97), gain=(1.0, 1.0, 1.0),
+    sat=1.07, vig=0.34, vig_size=(1.05, 0.92),
+    # vibrance: saturation gain as a function of HSV S (x, gain): near-whites untouched (heads stay clean white),
+    # pastels / mid chroma enriched, already-rich colours held back so nothing clips to neon
+    vib=[(0.0, 1.0), (0.07, 1.0), (0.16, 1.55), (0.26, 1.78), (0.40, 1.55), (0.55, 1.25), (0.70, 1.0), (0.85, 0.92), (1.0, 0.86)], vib_lo=0.8, vib_hi=2.0,
     bloom=0.12, bloom_thr=0.92,
 )
 
@@ -46,8 +49,10 @@ def _ink(sc, scale):
     # far lines thinner + lighter (the DOF blurs the background, Freestyle strokes are drawn unblurred)
     m = st.thickness_modifiers.new("far", "DISTANCE_FROM_CAMERA"); m.range_min = 7.0; m.range_max = 40.0
     m.mapping = "LINEAR"; m.value_min = 1.0; m.value_max = 0.5; m.blend = "MULTIPLY"
-    a = st.alpha_modifiers.new("far", "DISTANCE_FROM_CAMERA"); a.range_min = 12.0; a.range_max = 60.0
-    a.mapping = "LINEAR"; a.blend = "MULTIPLY"; a.invert = True; a.influence = 0.45
+    # far lines fade to a soft dark violet-grey via COLOUR (not alpha: semi-transparent strokes render dithered/grainy)
+    a = st.color_modifiers.new("far", "DISTANCE_FROM_CAMERA"); a.range_min = 12.0; a.range_max = 60.0
+    a.blend = "MIX"; a.influence = 1.0
+    e0, e1 = a.color_ramp.elements; e0.color = (*T.hexrgb(P["world_col"])[:3], 1); e1.color = (*T.hexrgb(P["far_col"])[:3], 1)
     # one pair of linesets per character (own sub-collection), so each outline follows its own head size
     import os
     chars = {}
@@ -105,7 +110,15 @@ def _comp(sc, scale):
     L.new(cv.outputs["Image"], cb.inputs["Image"])
     bw = N.new("CompositorNodeRGBToBW"); L.new(cb.outputs["Image"], bw.inputs[0])
     sm = N.new("ShaderNodeMix"); sm.data_type = "RGBA"; sm.blend_type = "MIX"; sm.clamp_factor = False
-    sm.inputs[0].default_value = P["sat"]; L.new(bw.outputs[0], sm.inputs[6]); L.new(cb.outputs["Image"], sm.inputs[7])
+    sep = N.new("CompositorNodeSeparateColor"); sep.mode = "HSV"; L.new(cb.outputs["Image"], sep.inputs[0])
+    fc = N.new("ShaderNodeFloatCurve"); c = fc.mapping.curves[0]; lo, hi = P["vib_lo"], P["vib_hi"]
+    while len(c.points) < len(P["vib"]): c.points.new(0.5, 0.5)
+    for pt, (x, y) in zip(c.points, P["vib"]): pt.location = (x, (y - lo) / (hi - lo))
+    fc.mapping.update(); L.new(sep.outputs[1], fc.inputs["Value"])
+    vr = N.new("ShaderNodeMapRange")
+    vr.inputs["To Min"].default_value = lo * P["sat"]; vr.inputs["To Max"].default_value = hi * P["sat"]
+    L.new(fc.outputs[0], vr.inputs["Value"]); L.new(vr.outputs[0], sm.inputs[0])
+    L.new(bw.outputs[0], sm.inputs[6]); L.new(cb.outputs["Image"], sm.inputs[7])
     last = sm.outputs[2]
     if P["vig"] > 0:
         em = N.new("CompositorNodeEllipseMask"); em.inputs["Size"].default_value = P["vig_size"]
@@ -142,7 +155,7 @@ def setup(sc, scale):
         # world lines behind the focus plane get thinner/lighter, like the reference's DOF-blurred background ink
         cd = scene.camera.data; fd = cd.dof.focus_distance if cd.dof.use_dof else 6.0
         m = wst.thickness_modifiers["far"]; m.range_min = fd * 1.25; m.range_max = fd * 4.0
-        a = wst.alpha_modifiers["far"]; a.range_min = fd * 1.25; a.range_max = fd * 4.0
+        a = wst.color_modifiers["far"]; a.range_min = fd * 1.25; a.range_max = fd * 4.0
         heads = [p for p in (_head_px(scene, nm, scale) for nm in pairs) if p]
         prop_px = min(P["char_max"], max(P["char_min"], P["char_k"] * max(heads or [150.0]))) * scale * 0.6
         for nm, (c, sh) in pairs.items():

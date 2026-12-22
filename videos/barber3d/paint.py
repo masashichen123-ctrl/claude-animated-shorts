@@ -315,3 +315,127 @@ def window(name="win", glass="#ffd9a0", frame="#f2ead8", size=512, panes=(2, 2),
         y = j * (S - fw) / panes[1]; d.rectangle([0, y, S, y + fw], fill=fr)
         d.line([(0, y + fw), (S, y + fw)], fill=ik, width=lw); d.line([(0, y), (S, y)], fill=ik, width=lw)
     im = im.resize((size, size), Image.LANCZOS); im.save(p); return p
+
+# ---------------------------------------------------------------------------------------------------------- plaster
+def plaster(name="plaster", base="#e6d3ad", size=512, seed=5, cracks=6, patches=3, courses=0):
+    """painted stucco: soft mottled value/hue drift, dabbed brush blotches, hairline cracks, a few chipped
+    patches showing brick underneath; courses>0 adds faint horizontal render lines (rusticated)."""
+    p = os.path.join(OUT, name + ".png"); S = size * SS
+    r = random.Random(seed); b = _rgb(base)
+    im = Image.new("RGB", (S, S), b); d = ImageDraw.Draw(im)
+    for _ in range(90):                                   # dabbed brush blotches, light and dark
+        x, y = r.uniform(0, S), r.uniform(0, S); s = r.uniform(0.03, 0.10) * S
+        c = _mix(b, (255, 246, 228), r.uniform(0.06, 0.16)) if r.random() < 0.5 else _mul(_mix(b, (150, 110, 120), 0.15), r.uniform(0.9, 0.96))
+        _wrap_ellipse(d, [x - s, y - s * 0.6, x + s, y + s * 0.6], S, fill=c)
+    im = im.filter(ImageFilter.GaussianBlur(S * 0.012)); d = ImageDraw.Draw(im)
+    ik = _ink(b, 0.45); lw = max(2, S // 420)
+    if courses:
+        for i in range(courses):
+            y = (i + 0.5) * S / courses
+            _wrap_line(d, [(0, y), (S, y)], S, fill=_mul(b, 0.82), width=lw * 2)
+            _wrap_line(d, [(0, y - lw * 2), (S, y - lw * 2)], S, fill=_mix(b, (255, 248, 230), 0.35), width=lw)
+    for _ in range(patches):                              # chipped plaster showing brick
+        x, y = r.uniform(0, S), r.uniform(0, S); w, h = r.uniform(0.08, 0.16) * S, r.uniform(0.05, 0.10) * S
+        pts = [(x + w * math.cos(a) * r.uniform(0.7, 1.1), y + h * math.sin(a) * r.uniform(0.7, 1.1)) for a in np.linspace(0, math.tau, 11)[:-1]]
+        d.polygon(pts, fill=_mul(b, 0.86)); d.line(pts + [pts[0]], fill=ik, width=lw)
+        br = (176, 92, 70); bh = h * 0.28
+        for k in range(3):
+            yy = y - h * 0.4 + k * bh * 1.15; off = (k % 2) * w * 0.25
+            for j in range(3):
+                xx = x - w * 0.6 + off + j * w * 0.42
+                d.rectangle([xx, yy, xx + w * 0.36, yy + bh], fill=_jit(br, r, 10))
+    for _ in range(cracks):                               # hairline cracks
+        x, y = r.uniform(0, S), r.uniform(0, S); pts = [(x, y)]; a = r.uniform(0, math.tau)
+        for k in range(6):
+            a += r.uniform(-0.7, 0.7); L = r.uniform(0.015, 0.04) * S
+            pts.append((pts[-1][0] + math.cos(a) * L, pts[-1][1] + math.sin(a) * L))
+        _wrap_line(d, pts, S, fill=ik, width=lw)
+    _speckle(d, r, (0, 0, S, S), _mul(b, 0.85), 160, 1.6 * SS, S)
+    _speckle(d, r, (0, 0, S, S), _mix(b, (255, 255, 245), 0.3), 120, 1.4 * SS, S)
+    f = _noise(size, 2, seed + 41) * 0.6 + _noise(size, 5, seed + 42, 1) * 0.4
+    return _finish(im, size, p, (f, 0.08))
+
+# ---------------------------------------------------------------------------------------------------------- glass
+def glass(name="glass", kind="blue", size=256, panes=(2, 2), seed=1, curtains=True):
+    """window glass only (the frame is geometry): deep sky reflection gradient (blue/teal) or warm lit interior,
+    a soft recess shadow at the top/left, painted mullions with thin ink, a diagonal glint band + a star glint."""
+    p = os.path.join(OUT, name + ".png"); S = size * SS; r = random.Random(seed)
+    yy = np.linspace(0, 1, S, dtype=np.float32)[:, None, None]; xx = np.linspace(0, 1, S, dtype=np.float32)[None, :, None]
+    if kind == "warm":
+        top = np.array((255, 214, 140), np.float32); bot = np.array((196, 112, 60), np.float32)
+        a = top + (bot - top) * (yy ** 0.8)
+    else:
+        if kind == "teal": top = np.array((40, 92, 104), np.float32); mid = np.array((96, 168, 176), np.float32); bot = np.array((24, 52, 70), np.float32)
+        else: top = np.array((34, 58, 108), np.float32); mid = np.array((112, 160, 214), np.float32); bot = np.array((26, 38, 76), np.float32)
+        t = np.clip(yy * 1.6, 0, 1); t2 = np.clip((yy - 0.62) / 0.38, 0, 1)
+        a = top + (mid - top) * t; a = a + (bot - a) * t2
+    a = np.broadcast_to(a, (S, S, 3)).copy()
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB"); d = ImageDraw.Draw(im)
+    if kind == "warm":
+        sil = (150, 84, 52)
+        for k in range(2):                                # interior silhouettes: lamp, shelf
+            x = r.uniform(0.15, 0.6) * S; w = r.uniform(0.15, 0.3) * S; y = r.uniform(0.55, 0.7) * S
+            d.rounded_rectangle([x, y, x + w, S], radius=8 * SS, fill=sil)
+        d.ellipse([0.62 * S, 0.12 * S, 0.84 * S, 0.3 * S], fill=(255, 240, 200))
+        if curtains:
+            cc = (170, 52, 48) if r.random() < 0.5 else (60, 110, 96)
+            for sx in (0, 1):
+                x0 = 0 if sx == 0 else S * 0.80; x1 = S * 0.20 if sx == 0 else S
+                d.polygon([(x0, 0), (x1, 0), (x1 - (S * 0.08 if sx == 0 else -S * 0.08), S * 0.9), (x0, S)], fill=cc)
+                for k in range(3):
+                    x = x0 + (x1 - x0) * (k + 0.5) / 3; d.line([(x, 0), (x + (-1 if sx == 0 else 1) * S * 0.03, S * 0.9)], fill=_mul(cc, 0.7), width=2 * SS)
+    else:
+        sil = tuple(int(v) for v in (a[int(S * 0.8), 0] * 0.75))   # faint interior shapes in the lower glass
+        for k in range(2):
+            x = r.uniform(0.1, 0.6) * S; w = r.uniform(0.15, 0.3) * S; y = r.uniform(0.62, 0.75) * S
+            d.rounded_rectangle([x, y, x + w, S], radius=8 * SS, fill=sil)
+        if curtains and r.random() < 0.6:
+            cc = (238, 228, 206)
+            d.polygon([(0, 0), (S * 0.22, 0), (S * 0.12, S * 0.55), (0, S * 0.62)], fill=cc)
+            d.line([(S * 0.22, 0), (S * 0.12, S * 0.55)], fill=(150, 140, 130), width=2 * SS)
+    # glint bands (soft, screen-blended)
+    gls = Image.new("L", (S, S), 0); gd = ImageDraw.Draw(gls)
+    for (u, wd, al) in ((0.22, 0.16, 120), (0.46, 0.05, 90), (0.72, 0.09, 60)):
+        x = u * S; gd.polygon([(x, 0), (x + wd * S, 0), (x + wd * S - 0.7 * S, S), (x - 0.7 * S, S)], fill=al)
+    gls = gls.filter(ImageFilter.GaussianBlur(S * 0.01))
+    im = Image.composite(Image.new("RGB", (S, S), (236, 246, 255) if kind != "warm" else (255, 248, 226)), im, gls)
+    # recess shadow (top + left), like the glass sits back behind the frame
+    sh = np.ones((S, S), np.float32)
+    sh *= np.clip(0.45 + np.linspace(0, 1, S)[:, None] / 0.12 * 0.55, 0, 1)
+    sh *= np.clip(0.6 + np.linspace(0, 1, S)[None, :] / 0.08 * 0.4, 0, 1)
+    im = Image.fromarray(np.clip(np.asarray(im, np.float32) * sh[..., None], 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+    # star glint
+    gx, gy = 0.78 * S, 0.18 * S; L = 0.09 * S
+    d.line([(gx - L, gy), (gx + L, gy)], fill=(255, 255, 255), width=2 * SS); d.line([(gx, gy - L), (gx, gy + L)], fill=(255, 255, 255), width=2 * SS)
+    d.ellipse([gx - 4 * SS, gy - 4 * SS, gx + 4 * SS, gy + 4 * SS], fill=(255, 255, 255))
+    # mullions
+    fr = (236, 228, 210); ik = (36, 28, 40); fw = S // 28; lw = max(2, SS * 2)
+    for i in range(1, panes[0]):
+        x = i * S / panes[0] - fw / 2; d.rectangle([x, 0, x + fw, S], fill=fr); d.line([(x, 0), (x, S)], fill=ik, width=lw); d.line([(x + fw, 0), (x + fw, S)], fill=ik, width=lw)
+    for j in range(1, panes[1]):
+        y = j * S / panes[1] - fw / 2; d.rectangle([0, y, S, y + fw], fill=fr); d.line([(0, y), (S, y)], fill=ik, width=lw); d.line([(0, y + fw), (S, y + fw)], fill=ik, width=lw)
+    im = im.resize((size, size), Image.LANCZOS); im.save(p); return p
+
+# ---------------------------------------------------------------------------------------------------------- leaves
+def leaves(name="leaves", base="#4f8f3a", size=512, seed=9):
+    """painted foliage: mid green field covered in overlapping leaf dabs (dark under-leaves, mid, sunlit tips),
+    a few dark ink leaf outlines. Tiles."""
+    p = os.path.join(OUT, name + ".png"); S = size * SS; r = random.Random(seed); b = _rgb(base)
+    im = Image.new("RGB", (S, S), _mul(b, 0.8)); d = ImageDraw.Draw(im)
+    tones = [_mul(b, 0.62), _mul(b, 0.8), b, _mix(b, (214, 230, 120), 0.3), _mix(b, (240, 240, 150), 0.5)]
+    ik = _ink(b, 0.3); lw = max(2, S // 380)
+    for layer, (n, tl) in enumerate(((260, (0, 1)), (240, (1, 2)), (200, (2, 3)), (90, (3, 4)))):
+        for _ in range(n):
+            x, y = r.uniform(0, S), r.uniform(0, S); L = r.uniform(0.025, 0.045) * S; a = r.uniform(0, math.tau)
+            c = _jit(tones[r.choice(tl)], r, 8)
+            pts = []
+            for k in range(12):
+                u = k / 11 * math.tau; px = math.cos(u) * L; py = math.sin(u) * L * 0.45
+                pts.append((x + px * math.cos(a) - py * math.sin(a), y + px * math.sin(a) + py * math.cos(a)))
+            for dx in (-S, 0, S):
+                for dy in (-S, 0, S):
+                    q = [(px + dx, py + dy) for px, py in pts]
+                    d.polygon(q, fill=c)
+                    if layer == 1 and r.random() < 0.12: d.line(q + [q[0]], fill=ik, width=lw)
+    f = _noise(size, 2, seed + 51) * 0.6 + _noise(size, 5, seed + 52, 1) * 0.4
+    return _finish(im, size, p, (f, 0.12))

@@ -183,13 +183,118 @@ def _decal_bm(head_bm):
 def _crown_bm(scale, zfront, zback, sag=0.0, scallop=0.0):
     """the head's own crown pushed out by `scale`, cut by a plane that is lower at the back (hair/cap shell).
     `sag` bends the front edge into a shallow smile following the skull."""
-    bm = _head_bm()
+    bm = _head_bm(); bm.verts.index_update(); clamped = set()
     for v in bm.verts:
         x, y, z = v.co
         yy = max(-1.0, min(1.0, y / RY))
         z0 = (zfront + (zback - zfront) * (yy + 1) / 2 - sag * (1 - min(1.0, (x / RX) ** 2)) * max(0.0, -yy)) * RZ
         if scallop: z0 -= scallop * RZ * max(0.0, math.cos(math.atan2(x, -y) * 5.0)) ** 0.7 * max(0.0, -yy)
+        if z < z0: clamped.add(v.index)
         v.co = Vector((x * scale, y * scale, max(z, z0) * scale))
+    _ink_underside(bm, clamped)
+    return bm
+
+
+def _sstep(a, b, x):
+    t = max(0.0, min(1.0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
+
+def _hair_z0(th):
+    """hairline height (fraction of RZ) at azimuth th (0 = face front, +x = facing side): a fringe of pointed
+    locks that never drops below 0.47 RZ over the face (brows at face y -0.32..-0.45 stay clear),
+    dropping to sideburns at the sides and to the nape at the back."""
+    a = abs(th)
+    z = 0.59 - 0.54 * _sstep(0.80, 1.50, a) - 0.30 * _sstep(1.6, 2.7, a)
+    k = (th + 0.20) / 0.42; fr = k - math.floor(k); tri = 1 - abs(2 * fr - 1)
+    z -= 0.11 * tri ** 1.5 * (1 - _sstep(0.65, 1.05, a))          # pointed fringe locks
+    return z
+
+_HAIR_BUMPS = (   # (direction, amplitude (x radius), half-width deg, sharpness): swoop + crown tufts
+    ((0.34, -0.50, 0.80), 0.085, 48, 1.4),
+    ((0.10, -0.30, 0.95), 0.05, 30, 1.2),
+    ((-0.20, 0.18, 0.96), 0.20, 12, 2.0),
+    ((0.14, 0.30, 0.94), 0.16, 11, 2.0),
+    ((-0.46, 0.02, 0.89), 0.12, 11, 2.0),
+    ((0.05, 0.62, 0.78), 0.10, 11, 2.0),
+)
+
+def _ink_underside(bm, clamped):
+    for f in bm.faces:
+        if all(v.index in clamped for v in f.verts): f.material_index = 1
+
+def _shell(scale, z0fun, bvh, bumps=(), seg=96, rings=56, ring=None):
+    """hair/cap shell: the head shape pushed out by `scale` (plus direction bumps for tufts) above the rim z0fun(p)
+    (m, head-local, p = unscaled head-surface point). Everything below the rim collapses onto a ring just inside the
+    head surface at rim height, so the shell ends in a short inward ledge (ink, material 1) with no hidden skirt."""
+    bm = bm_sphere(1.0, seg, rings); bm.verts.index_update(); clamped = set()
+    bumps = [(Vector(d).normalized(), amp, math.cos(math.radians(w)), sh) for d, amp, w, sh in bumps]
+    for v in bm.verts:
+        d0 = v.co.normalized()
+        x, y, z = v.co
+        h = math.sqrt(x * x + y * y); n = 1.70 if z > 0 else 2.26
+        Z = _sesq(z, n); Hh = abs(h) ** (2.0 / n); Hh *= (1 + 0.125 * Z)
+        if h > 1e-6: x, y = x / h * Hh, y / h * Hh
+        else: x, y = 0.0, 0.0
+        if x > 0: x *= 1 + 0.06 * (0.6 + 0.4 * max(0.0, -Z))
+        p = Vector((x * RX, y * RY, Z * RZ))
+        z0 = z0fun(p)
+        if p.z < z0:
+            th = math.atan2(p.x, -p.y); d = Vector((math.sin(th), -math.cos(th), 0.0))
+            zc = ring(th) if ring else z0 * scale          # one ring height per azimuth (no sloped skirt over the band)
+            hit = bvh.ray_cast(Vector((0, 0, zc)), d)
+            q = hit[0] if hit[0] is not None else Vector((d.x * RX, d.y * RY, zc))
+            hq = Vector((q.x, q.y, 0.0)); hq -= hq.normalized() * 0.006
+            v.co = Vector((hq.x, hq.y, zc)); clamped.add(v.index)
+            continue
+        k = scale
+        for bd, amp, cw, sh in bumps:
+            c = d0.dot(bd)
+            if c > cw: k += amp * ((c - cw) / (1 - cw)) ** sh
+        v.co = p * k
+    _ink_underside(bm, clamped)
+    return bm
+
+def _edge_band(bvh, zfun, w, out=0.009, tuck=0.004, n=400):
+    """ink band on the head surface just under a hair/cap rim, offset perpendicular to the rim curve so its width
+    stays even along the pointed fringe locks. zfun(th) -> rim height (m)."""
+    R = RX; ths = [-math.pi + 2 * math.pi * i / n for i in range(n)]; zs = [zfun(t) for t in ths]
+    bm = bmesh.new(); rows = []
+    def surf(th, z):
+        d = Vector((math.sin(th), -math.cos(th), 0.0))
+        hit = bvh.ray_cast(Vector((0, 0, z)), d)
+        p = hit[0] if hit[0] is not None else Vector((d.x * RX, d.y * RY, z))
+        hp = Vector((p.x, p.y, 0)); hp += hp.normalized() * out
+        return bm.verts.new((hp.x, hp.y, z))
+    for i in range(n):
+        tx = (ths[(i + 1) % n] - ths[i - 1]) % (2 * math.pi) * R; tz = zs[(i + 1) % n] - zs[i - 1]
+        L = math.hypot(tx, tz) or 1e-6; nx, nz = tz / L, -tx / L          # normal pointing down
+        rows.append((surf(ths[i] - nx * tuck / R, zs[i] - nz * tuck), surf(ths[i] + nx * w / R, zs[i] + nz * w)))
+    for i in range(n):
+        a, b = rows[i], rows[(i + 1) % n]
+        bm.faces.new([a[0], b[0], b[1], a[1]])
+    return bm
+
+def _cap_bill(cap_bm, z_e, length=0.125, phim=70, droop=5, curl=0.022, thick=0.020):
+    """curved peak: a fan from the cap's front rim, longest at the centre, drooping forward, edges curled down."""
+    bvh = BVHTree.FromBMesh(cap_bm)
+    bm = bmesh.new(); ns, nt = 36, 8; vv = {}
+    for i in range(ns + 1):
+        s = -1 + 2 * i / ns; phi = math.radians(phim) * s
+        d = Vector((math.sin(phi), -math.cos(phi), 0))
+        hit = bvh.ray_cast(Vector((0, 0, z_e)), d)
+        p0 = (hit[0] if hit[0] is not None else d * RX) - d * 0.05
+        L = length * max(0.0, 1 - abs(s) ** 2.2) ** 0.6 + 0.053
+        for j in range(nt + 1):
+            t = j / nt; q = p0 + d * (L * t)
+            q.z = z_e - L * t * math.tan(math.radians(droop)) - curl * s * s * t
+            vv[(i, j)] = bm.verts.new(q)
+    for i in range(ns):
+        for j in range(nt):
+            bm.faces.new([vv[(i, j)], vv[(i + 1, j)], vv[(i + 1, j + 1)], vv[(i, j + 1)]])
+    bm.normal_update()
+    for f in bm.faces:
+        if f.normal.z < 0: f.normal_flip()
+    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=thick)
+    bm.normal_update()
     return bm
 
 class Char:
@@ -203,10 +308,9 @@ class Char:
         if vest: shirt = vest
         skin_m = soft(f"skin_{name}", skin, shade=(0.86, 0.84, 0.93), lo=0.10, hi=1.6, edge=0.85, edge_lo=0.45, edge_hi=0.92)
         shirt_m = soft(f"shirt_{name}", shirt, shade=(0.58, 0.60, 0.72), lo=0.0, hi=1.5, rim=0.35)
-        hair_m = soft(f"hair_{name}", hair, shade=(0.55, 0.55, 0.7), lo=0.0, hi=1.3, gloss=0.55, gloss_rough=0.22, gloss_lo=0.45, gloss_hi=0.7)
-        arm_m = flat(f"arm_{name}", _mix_hex(shirt, INK, 0.62))
-        leg_m = flat(f"leg_{name}", _mix_hex(pants, INK, 0.45))
+        hair_m = soft(f"hair_{name}", _mix_hex(hair, "#8a6a58", 0.18), shade=(0.50, 0.50, 0.68), lo=0.0, hi=1.3, gloss=0.20, gloss_lo=0.30, gloss_hi=0.55)
         ink_m = flat("limb_ink", INK)
+        arm_m = leg_m = ink_m          # every limb is a thin dark ink stroke (reference), never shirt-coloured
         self.outline = outline
         # torso: small coloured bean, top hidden under the head
         self.torso = mesh_obj(f"{name}_torso", _bean_bm(TOR_RX, TOR_RY, TOR_RZ), shirt_m, coll_name)
@@ -215,7 +319,7 @@ class Char:
         if apron:
             # front-only bib apron: a panel projected onto the torso front, narrow at the chest, wider and round at the hem
             tb_ = _bean_bm(TOR_RX, TOR_RY, TOR_RZ); tbvh = BVHTree.FromBMesh(tb_)
-            ab = bmesh.new(); grid = {}; nu, nw = 16, 24
+            ab = bmesh.new(); grid = {}; nu, nw = 32, 44
             z_top, z_bot = TOR_RZ * 0.40, -TOR_RZ * 0.90
             for i in range(nu + 1):
                 for j in range(nw + 1):
@@ -225,6 +329,7 @@ class Char:
                     if t < 0.18: hw *= math.sqrt(max(0.0, 1 - ((0.18 - t) / 0.18) ** 2)) * 0.9 + 0.1   # rounded hem
                     x = u * hw
                     p = _raycast_front(tbvh, x, z)
+                    if p is None: p = _raycast_front(tbvh, x + 1.3e-4, z + 0.7e-4)   # ray grazing an edge: retry
                     if p is None: continue
                     grid[(i, j)] = (x, z, p.y)
             def panel(grow, dy):
@@ -239,11 +344,8 @@ class Char:
                 return pb
             tb_.free(); ab.free()
             ap_m = soft(f"apron_{name}", apron, shade=(0.80, 0.80, 0.92), lo=0.0, hi=1.5)
-            ap = mesh_obj(f"{name}_apron", panel(0.0, 0.006), ap_m, coll_name); ap.parent = self.torso
+            ap = mesh_obj(f"{name}_apron", panel(0.0, 0.007), ap_m, "noline"); ap.parent = self.torso
             ape = mesh_obj(f"{name}_apron_ink", panel(0.007, 0.003), flat("limb_ink", INK), "noline"); ape.parent = self.torso
-            # pocket
-            pk = mesh_obj(f"{name}_pocket", _bean_bm(0.05, 0.01, 0.03, 2.4, 2.4, 0.0, 16, 10), ap_m, coll_name)
-            pk.parent = self.torso; pk.location = (0.0, -TOR_RY * 1.04, -TOR_RZ * 0.35)
         if stripes:
             sm = soft(f"stripe_{name}", stripes, shade=(0.58, 0.60, 0.72), lo=0.0, hi=1.5)
             for k in range(3):
@@ -264,22 +366,38 @@ class Char:
         self.face_img = self.face_m.node_tree.nodes["face"]; self.cur_face = None
         def front_y(x, z, off=0.0):
             p = _raycast_front(bvh, x, z); return (p.y if p is not None else -RY) - off
+        band_m = flat("limb_ink", INK)
         if hair_style == "mop":
-            hb = _crown_bm(1.06, 0.40, -0.25, sag=0.22, scallop=0.07)
-            hh = mesh_obj(f"{name}_hair", hb, hair_m, coll_name); hh.parent = self.head
+            HS = 1.07
+            hh = mesh_obj(f"{name}_hair", _shell(HS, lambda p: _hair_z0(math.atan2(p.x, -p.y)) * RZ, bvh, _HAIR_BUMPS), [hair_m, band_m], coll_name); hh.parent = self.head
             if outline: _hull(hh, OUTLINE * 0.8, shell=True)
+            hb_ = mesh_obj(f"{name}_hairline", _edge_band(bvh, lambda th: _hair_z0(th) * RZ * HS, 0.020), band_m, "noline")
+            hb_.parent = self.head
+            try: hb_.visible_shadow = False
+            except Exception: pass
         if hat == "cap":
-            hm = soft(f"hat_{name}", hat_col, shade=(0.58, 0.55, 0.72), lo=0.0, hi=1.4, gloss=0.6, gloss_rough=0.2, gloss_lo=0.45, gloss_hi=0.7)
-            c = mesh_obj(f"{name}_cap", _crown_bm(1.04, 0.36, 0.10, sag=0.3), hm, coll_name); c.parent = self.head
+            hm = soft(f"hat_{name}", hat_col, shade=(0.55, 0.50, 0.70), lo=0.0, hi=1.4, gloss=0.55, gloss_lo=0.40, gloss_hi=0.62)
+            CS, CF = 1.05, 0.66
+            def zrim(th, CF=CF, CS=CS):
+                z = CF * RZ; d = Vector((math.sin(th), -math.cos(th), 0.0))
+                for _ in range(3):   # the planar cut z0(y) meets the head surface: fixed point on the rim
+                    hit = bvh.ray_cast(Vector((0, 0, z)), d); yy = max(-1.0, min(1.0, (hit[0].y if hit[0] is not None else d.y * RY) / RY))
+                    z = (CF + (0.05 - CF) * (yy + 1) / 2) * RZ
+                return z * CS
+            cz0 = lambda p: (CF + (0.05 - CF) * (max(-1.0, min(1.0, p.y / RY)) + 1) / 2) * RZ
+            cbm = _shell(CS, cz0, bvh, (), 64, 40, ring=zrim)
+            c = mesh_obj(f"{name}_cap", _copy_bm(cbm), [hm, band_m], coll_name); c.parent = self.head
             if outline: _hull(c, OUTLINE * 0.8, shell=True)
-            # short visor on the front, tilted down so it reads as a lip at eye level
-            bb = bm_sphere(1.0, 32, 10)
-            for v in bb.verts:
-                x, y, z = v.co; y = min(y, 0.2)
-                v.co = Vector((x * 0.17, y * 0.11, z * 0.016))
-            b = mesh_obj(f"{name}_brim", bb, hm, coll_name); b.parent = self.head
-            b.data.materials[0] = soft(f"visor_{name}", _mix_hex(hat_col, INK, 0.25), shade=(0.58, 0.55, 0.72), lo=0.0, hi=1.4, gloss=0.5, gloss_lo=0.45, gloss_hi=0.7)
-            b.location = (0.0, -RY * 0.98, RZ * 0.33); b.rotation_euler = (math.radians(-14), 0, 0)
+            vm = soft(f"visor_{name}", _mix_hex(hat_col, INK, 0.08), shade=(0.60, 0.52, 0.74), lo=-0.25, hi=1.2, gloss=0.5, gloss_lo=0.40, gloss_hi=0.62)
+            b = mesh_obj(f"{name}_brim", _cap_bill(cbm, zrim(0.0) + 0.003), vm, "noline"); b.parent = self.head
+            if outline: _hull(b, 0.013, taper=0.3)      # own thin hull: Freestyle strokes on both edges of a thin peak fill it black
+            cbm.free()
+            bt = mesh_obj(f"{name}_capbtn", bm_sphere(0.016, 16, 10), hm, "noline"); bt.parent = self.head
+            bt.location = (0, 0.01, RZ * CS + 0.002)
+            if outline: _hull(bt, 0.007, taper=0.2)
+            cb_ = mesh_obj(f"{name}_capline", _edge_band(bvh, zrim, 0.022), band_m, "noline"); cb_.parent = self.head
+            try: cb_.visible_shadow = False
+            except Exception: pass
         if moustache:
             mm_m = soft(f"mo_{name}", hair, shade=(0.55, 0.55, 0.7), lo=0.0, hi=1.3, gloss=0.4, gloss_lo=0.45, gloss_hi=0.7)
             for s in (-1, 1):   # two tapered commas
