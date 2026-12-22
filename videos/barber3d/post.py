@@ -20,7 +20,7 @@ P = dict(
     # grade
     curve=[(0.0, 0.012), (0.1, 0.095), (0.25, 0.32), (0.5, 0.68), (0.75, 0.89), (0.9, 0.962), (1.0, 1.0)],
     lift=(1.0, 1.0, 1.04), gamma=(1.0, 1.0, 0.97), gain=(1.0, 1.0, 1.0),
-    sat=1.07, vig=0.34, vig_size=(1.05, 0.92),
+    sat=1.07, vig=0.20, vig_size=(1.05, 0.92),
     # vibrance: saturation gain as a function of HSV S (x, gain): near-whites untouched (heads stay clean white),
     # pastels / mid chroma enriched, already-rich colours held back so nothing clips to neon
     vib=[(0.0, 1.0), (0.07, 1.0), (0.16, 1.55), (0.26, 1.78), (0.40, 1.55), (0.55, 1.25), (0.70, 1.0), (0.85, 0.92), (1.0, 0.86)], vib_lo=0.8, vib_hi=2.0,
