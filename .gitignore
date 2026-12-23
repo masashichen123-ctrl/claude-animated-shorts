@@ -1,3 +1,4 @@
 videos/*/blender/build/
 __pycache__/
 videos/*/out/
+tts.log
