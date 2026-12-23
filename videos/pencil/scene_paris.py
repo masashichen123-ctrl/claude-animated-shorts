@@ -366,6 +366,7 @@ stars = [star(f"ps{i}", c) for i, c in enumerate(("#ffffff", "#fff3a0", "#ffffff
 drops = [drop(f"gd{i}", "#ffc02e", 1.0) for i in range(8)]; pdrops = [drop(f"yd{i}", "#ffc928", .9) for i in range(7)]
 mk = maker()
 ast = lady("ast", "#1fa7a0", 5, "#fbe6b8", "#a8502a", "#ff6f7f")
+import char3d; char3d._shell.__defaults__ = ((), 48, 28, None)                      # lighter hair for everybody in the crowd
 # ---- crowd: (actor, x, y, yaw, z, kind of prop)
 th = lambda col, band: (lambda ch: top_hat(ch, col, band)); bw_ = lambda col: (lambda ch: bowler(ch, col)); bo = lambda band: (lambda ch: boater(ch, band))
 CR = [(man("ca", "#d2622a", 11, bo("#2f56b8"), "#2f56b8", True), -1.24, 2.30, 10, 0, None), (lady("cb", "#f07a9a", 12, "#fff0d0", "#3a2620", "#e0343c"), -.70, 2.38, 6, 0, None),
@@ -375,8 +376,8 @@ CR = [(man("ca", "#d2622a", 11, bo("#2f56b8"), "#2f56b8", True), -1.24, 2.30, 10
       (lady("ci", "#3fb08a", 19, "#fbf0e0", "#5a2f1e", "#ff9f3a"), -.52, 3.10, 3, .20, "par2"), (man("cj", "#3a5fb8", 20, kepi, "#fbf6ee", True), .05, 3.10, 0, .20, None),
       (man("ck", "#e0b03a", 21, bo("#d8323a"), "#d8323a", False), .64, 3.08, -4, .20, None), (lady("cl", "#d8463c", 22, "#8fd0e8", "#6a3a22", "#ffd23a"), 1.22, 3.05, -9, .20, None),
       (boy("cm", "#ffd23a", 23), -2.45, .55, 62, 0, "flag"), (boy("cn", "#e0506a", 24, "#3f8f4a"), 2.55, .60, -62, 0, None)]
-FG = [(lady("fa2", "#e8586a", 32, "#ffe08a", "#5a3422", "#2f8fc4"), -1.42, -2.05, 160, 0, None), (boy("fa5", "#ffb62e", 35, "#2f8f6a", .70), -.20, -2.14, 178, 0, None), (Act(Char("fa6", shirt="#8a5fd0", hair="#8a4a26", scale=.68), 36), .20, -2.12, 184, 0, None),
-      (boy("fa7", "#e0506a", 37, "#c23a2e", .66), -.56, -2.06, 170, 0, None), (Act(Char("fa8", shirt="#3f9fd0", hair="#e0a83a", scale=.64), 38), .55, -2.05, 192, 0, None), (man("fa3", "#c87a2a", 33, bo("#3f8f4a")), 1.44, -2.05, 200, 0, None)]
+FG = [(boy("fa5", "#ffb62e", 35, "#2f8f6a", .70), -.20, -2.14, 178, 0, None), (Act(Char("fa6", shirt="#8a5fd0", hair="#8a4a26", scale=.68), 36), .20, -2.12, 184, 0, None),
+      (boy("fa7", "#e0506a", 37, "#c23a2e", .66), -.56, -2.06, 170, 0, None), (Act(Char("fa8", shirt="#3f9fd0", hair="#e0a83a", scale=.64), 38), .55, -2.05, 192, 0, None)]
 PROP = {}
 for a, x, y, yw, z, p in CR + FG:
     if p == "flag": PROP[a.ch.name] = hand_flag("hf" + a.ch.name)
@@ -391,7 +392,6 @@ for o in list(bpy.data.objects):
     if o.type != "MESH": continue
     p = o.name.split("_")[0]
     if p[:2] in ("cl", "pt") and len(o.data.polygons) > 60 and o.name[2].isdigit(): thin(o, .5)
-    elif len(o.data.polygons) > 3000 and p not in ("mk", "ast"): thin(o, .28)
 def show(a, on):
     if getattr(a, "on", None) != on:
         a.on = on
@@ -440,7 +440,7 @@ def crowd(f):
 def confetti_pose(f):
     t0 = YEL + 1; co = []; rr = random.Random(3)
     for i in range(CONF):
-        a = CR[i % len(CR)]; s0 = rr.uniform(0, 7); vx, vy, vz = rr.uniform(-.018, .018), rr.uniform(-.030, .0), rr.uniform(.085, .135); ph = rr.uniform(0, 6); sz = rr.uniform(.018, .032); t = f - t0 - s0; dx = rr.uniform(-.2, .2)
+        a = CR[i % len(CR)]; s0 = rr.uniform(0, 7); vx, vy, vz = rr.uniform(-.018, .018), rr.uniform(-.030, .0), rr.uniform(.085, .135); ph = rr.uniform(0, 6); sz = rr.uniform(.026, .044); t = f - t0 - s0; dx = rr.uniform(-.2, .2)
         if t <= 0: co += [0, 0, -9] * 4; continue
         z = a[4] + 1.35 + (vz / .075) * (1 - math.exp(-.075 * t)) * 1.0 - .011 * t; dr = (1 - math.exp(-.06 * t)) / .06; c = V((a[1] + dx + vx * dr + .03 * math.sin(t * .2 + ph), a[2] - .1 + vy * dr, max(.01, z))); a1 = t * .33 + ph; u = V((math.cos(a1 * .4), math.sin(a1 * .4), 0)) * sz; w = V((0, math.sin(a1), math.cos(a1))) * sz
         for p in (c - u - w, c + u - w, c + u + w, c - u + w): co += p[:]
@@ -465,7 +465,7 @@ def legs(a, l, r):
 # ================================================================ shot 1: the cloth
 def shot_cloth(f):
     hide(CUS, DIAM, BR, BK); show(ast, False); on_stand(); t = f - CLOTH
-    x, fl, fr = steps(f, ((CLOTH - 1, CLOTH + 8, -.40, -.58),)); y = .36; mk.at(x, y, lerp(-4, 8, ss(t / 8)), SH)
+    x, fl, fr = steps(f, ((CLOTH - 1, CLOTH + 8, -.42, -.60),)); y = .34; mk.at(x, y, lerp(-4, 8, ss(t / 8)), SH)
     g0 = drape(-CL + .02, 0) + V((0, .02, .018)); h1 = V((-.90, .20, SH + 1.12)); u = ss(t / 9) if t > 0 else 0
     hand = mix(g0, V((-.86, .05, SH + .96)), min(1, max(0, t / 6)) ** 1.3) if t < 6 else mix(V((-.86, .05, SH + .96)), h1, ss((t - 6) / 8)); hand.z += .02 * math.sin(f * .15) * ss((t - 14) / 6)
     reach = ss((f - (CLOTH - 26)) / 11); hr = mix(V((-.36 - .24, .10, SH + 1.02 + .03 * math.sin(f * .3))), g0, reach, .05) if t < 0 else hand
@@ -477,18 +477,17 @@ def shot_cloth(f):
     if t >= 0:
         for i, (s, o) in enumerate(((-.5, 8), (.1, 11), (.56, 14), (-.2, 24), (.4, 28))): twinkle(i, along(PC, PD, s, (0, -.05, .06)), f, CLOTH + o, .085)
 # ================================================================ shot 2: the gold
+GY = 24
 def shot_gold(f):
-    hide(CUS, DIAM, BR, BK, CLO); show(ast, False); UP, DN = SH + .62, GZ_ - .30
-    a0 = D2(63); t = f - DIP
-    ez = key(f, ((CUT2, UP), (DIP - 4, UP + .05), (DIP + 6, DN), (DIP + 11, DN), (GOLDW - 2, UP + .02)))[0]; k = ss((f - GOLDW + 5) / 11)
-    ex = POT.x - .075 + .012 * math.sin(max(0, min(1, (t - 5) / 7)) * math.tau) ; E = V((ex, POT.y, ez)); A = a0
-    E = mix(E, V((-1.14, POT.y + .02, SH + .86 + .012 * math.sin(f * .2))), k); A = lerp(a0, D2(-9), k); d = V((math.cos(A), 0, math.sin(A))); c = E + d * HL; set_pencil(c, d)
-    lv = (GZ_ - ez) / math.sin(a0); G_.v = max(G_.v, min(GB, lv)) if f <= DIP + 12 else GB
-    if f <= DIP + 12: G_.v = max(0, min(GB, max((GZ_ - key(q, ((CUT2, UP), (DIP - 4, UP + .05), (DIP + 6, DN), (DIP + 11, DN), (GOLDW - 2, UP + .02)))[0]) / math.sin(a0) for q in range(CUT2, f + 1))))
+    hide(CUS, DIAM, BR, BK, CLO); show(ast, False); UP, DN = SH + .53, GZ_ - .30
+    a0 = D2(60); t = f - DIP; EZ = ((CUT2, UP), (DIP - 4, UP + .015), (DIP + 6, DN), (DIP + 11, DN), (GOLDW - 7, UP))
+    ez = key(f, EZ)[0]; k = ss((f - GOLDW + 11) / 11); k2 = ss((f - GOLDW + 5) / 9)                                       # out of the pot, turn it below the chin, then lift it
+    ex = POT.x - .09 + .012 * math.sin(max(0, min(1, (t - 5) / 7)) * math.tau); E = V((lerp(ex, -1.20, k), POT.y + .02 * k, lerp(ez, SH + .84 + .012 * math.sin(f * .2), k2))); A = lerp(a0, D2(-7), k); d = V((math.cos(A), 0, math.sin(A))); c = E + d * HL; set_pencil(c, d)
+    G_.v = max(0, min(GB, max((GZ_ - key(q, EZ)[0]) / math.sin(a0) for q in range(CUT2, min(f, DIP + 12) + 1))))              # everything that has been under the surface stays gold
     PV["gold"].default_value = -HL + G_.v if G_.v > 0 else -9
-    mk.at(-.62, .0, lerp(24, 4, k), SH); s1, s2 = lerp(.52, .36, k), lerp(.72, .82, k)
+    mk.at(-.67, -.08, lerp(GY, 4, k), SH); s1, s2 = lerp(.47, .36, k), lerp(.60, .74, k)
     hr, hl = along(E, d, s1, (-.03 * (1 - k), .05, 0)), along(E, d, s2, (0, .06, 0))
-    mk.pose(f, "smile" if f < DIP - 2 else "nervous" if f < DIP + 5 else "smug" if f < GOLDW - 6 else "grin" if f < GOLDW + 2 else "laugh", armR=hr, armL=hl, look=1 if f < GOLDW - 4 else 0, lean=lerp(.12, 0, k) + .05 * ss((DIP + 8 - abs(t - 6)) / 8) * (1 - k), head_yaw=lerp(.10, -.10, k), head_nod=lerp(.12, -.06, k), head_tilt=.04 * math.sin(f * .13), bob=-.03 * ss((t + 3) / 6) * (1 - ss((t - 12) / 7)))
+    mk.pose(f, "smile" if f < DIP - 2 else "nervous" if f < DIP + 5 else "smug" if f < GOLDW - 6 else "grin" if f < GOLDW + 2 else "laugh", armR=hr, armL=hl, look=1 if f < GOLDW - 4 else 0, lean=lerp(.12, 0, k) + .05 * ss((DIP + 8 - abs(t - 6)) / 8) * (1 - k), head_yaw=lerp(.10, -.10, k), head_nod=lerp(.12, -.06, k), head_tilt=.04 * math.sin(f * .13), bob=-.10 * (1 - ss((ez - DN) / (UP - DN))) * (1 - k))
     grip(mk, "mk", f, R=hr, L=hl)
     for i, r in enumerate(ring_):
         u = (f - DIP - 3 * i) / 14; r.location = (POT.x + .02, POT.y, GZ_ + .006); r.scale = (lerp(.06, .15, u),) * 2 + (.10,) if 0 < u < 1 else (0,) * 3
@@ -537,7 +536,7 @@ def shot_show(f):
     if f > YEL:
         for i, s_ in enumerate((-.1, .15, .30, .0)): 
             if f > YEL + 14: twinkle(i, along(PC, PD, s_, (0, -.06, .06)), f, YEL + 14 + 4 * i, .10)
-CAMS = [(F0, 0, CUT2, (-.85, -7.8, 2.70), (-.02, 0, 1.70), 52, (.04, -4.95, 2.20), (-.04, 0, 1.50), 52, -.6, 4.0, V((0, 0, 1.2)), .12),
+CAMS = [(F0, 0, CUT2, (-.85, -6.9, 2.45), (-.02, 0, 1.68), 52, (.04, -4.95, 2.20), (-.04, 0, 1.50), 52, -.6, 4.0, V((0, 0, 1.2)), .12),
         (CUT2, 0, CUT3, (-.10, -3.35, 1.78), (-.50, 0, 1.33), 51, (-.42, -3.05, 1.68), (-.55, 0, 1.38), 51, .8, 4.0, V((-.6, -.2, 1.2)), .2),
         (CUT3, 0, PAINT, (.75, -4.45, 1.82), (.27, 0, 1.40), 52, (.46, -4.20, 1.76), (.23, 0, 1.40), 52, -.6, 4.0, V((.2, 0, 1.2)), .2),
         (PAINT - 12, 24, F1, (.46, -4.20, 1.76), (.23, 0, 1.40), 52, (-.25, -4.12, 1.62), (.23, 0, 1.44), 52, -.6, 4.0, V((0, 0, 1.2)), .2)]
