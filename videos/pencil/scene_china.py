@@ -10,7 +10,7 @@ F_EMP = 513       # cut to the throne, "In" 515
 F_YEL = 533       # "yellow" 535: he raises his sleeve
 F_BOW = 550       # "emperor's" 551: everyone bows
 F_MINE = 578      # cut to the mine, "And" 580
-F_HEAVE = 594     # "graphite" 597: the lump comes up
+F_HEAVE = 587     # the lump comes up, held out to camera on "graphite" 597
 F_DROP = 636      # "near" 637: the lump lands on the cart
 F_MK = 659        # cut to the maker, "So" 661
 F_UP = 701        # "The good stuff" 701: pencil up, rays
@@ -234,7 +234,7 @@ with group("pal"):
 # ------------------------------------------------ MINE
 ROCK = T.toon("rock", "#9a8a86", shadow=(0.50, 0.50, 0.78), ao=False); ROCK2 = T.toon("rock2", "#66749a", shadow=(0.58, 0.60, 0.88), ao=False); ROCKT = T.toon("rockt", "#ffffff", tex=P.plaster("rockt", "#a59590", seed=88, cracks=16, patches=0), shadow=(0.50, 0.50, 0.78), ao=False); SNOW = T.toon("snow", "#fbfdff", shadow=(0.62, 0.74, 0.98), ao=False, emit=0.15); SNOWG = T.toon("snowg", "#f4f8ff", shadow=(0.62, 0.72, 0.98))
 DIRT = T.toon("mdirt", "#ffffff", tex=P.plaster("mdirt", "#a57f66", seed=66, cracks=0, patches=0)); TIM = T.toon("timber", "#ffffff", tex=P.planks("timber", "#a8713f", "#4a2a1c", 3, seed=67)); IRONM = T.toon("ironm", "#66708a", gloss=0.5)
-G1, G2, G3 = T.toon("gr1", "#3a3d50", shadow=(0.55, 0.55, 0.8), ao=False, gloss=0.5), T.toon("gr2", "#5b6178", shadow=(0.55, 0.55, 0.8), ao=False, gloss=0.6), T.flat("gr3", "#c4cee6")
+G1, G2, G3 = T.toon("gr1", "#29292e", shadow=(0.62, 0.60, 0.70), ao=False, gloss=0.5), T.toon("gr2", "#505057", shadow=(0.62, 0.60, 0.70), ao=False, gloss=0.6), T.flat("gr3", "#e4e5ea")
 def lump(nm, r, seed, c="noline", ol=0.0, squash=0.85):
     """faceted graphite: dark planes, some of them bright like metal"""
     rr = random.Random(seed); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2 if ol else 1, radius=1)
@@ -311,7 +311,8 @@ def mine():
     T.box("crate", (0.52, 0.46, 0.36), (-1.45, 0.75, 0.19), TIM, rot=(0, 0, 0.2)); rr = random.Random(9)
     for i in range(9): o = lump(f"cl_{i}", rr.uniform(.09, .14), 60 + i, W); o.location = (-1.45 + rr.uniform(-.17, .17), 0.75 + rr.uniform(-.14, .14), 0.40 + (0.09 if i > 6 else 0)); o.rotation_euler = (0, 0, i)
     for i in range(16): a = rr.uniform(0, 6.28); r = rr.uniform(0.05, 0.42); o = lump(f"sp{i}", rr.uniform(.05, .11), 80 + i, W); o.location = (-0.98 + r * math.cos(a), 0.05 + r * math.sin(a), 0.05); 
-    pk_ = _em("pick"); pk_.location = (-0.62, -1.52, 0.035); pk_.rotation_euler = (0, 0, -0.42); rod("pk", (-0.04, 0, 0), (0.78, 0, 0), 0.022, TIM).parent = pk_
+    for i, (x, y, q_) in enumerate(((0.20, -0.72, .11), (0.24, -0.98, .07), (-0.98, -0.62, .13), (-0.10, -1.50, .13), (-0.55, -1.45, .15))): o = lump(f"fg{i}", q_, 180 + i, W); o.location = (x, y, q_ * .7)
+    pk_ = _em("pick"); pk_.location = (-0.50, -0.98, 0.035); pk_.rotation_euler = (0, 0, -0.42); rod("pk", (-0.04, 0, 0), (0.78, 0, 0), 0.022, TIM).parent = pk_
     b = bmesh.new(); pr = [(-.30, -.07), (-.15, .01), (0, .035), (.15, .01), (.30, -.07), (.14, -.045), (0, -.03), (-.14, -.045)]; f_ = [b.verts.new((x, -.02, z)) for x, z in pr]; g_ = [b.verts.new((x, .02, z)) for x, z in pr]; b.faces.new(f_[:]); b.faces.new(g_[::-1]); [b.faces.new((f_[i], g_[i], g_[(i + 1) % 8], f_[(i + 1) % 8])) for i in range(8)]; bmesh.ops.recalc_face_normals(b, faces=b.faces[:]); o = T.mesh_obj("pkh", b, IRONM, W, smooth=False); o.parent = pk_; o.rotation_euler = (math.pi / 2, 0, math.pi / 2)
     old = set(bpy.data.objects); hx, hy = -3.5, 3.0
     # log hut on the shelf at the left, snow roof
@@ -433,9 +434,9 @@ class Court:
             for o, a, b in ((u, sh, e), (f_, e, h)): d = b - a; o.location = a; o.rotation_euler = d.to_track_quat("Z", "Y").to_euler(); o.scale = (1, 1, d.length)
 def T_mix(c): return kit.T and "#" + "".join(f"{int(int(c[i:i + 2], 16) * 0.55):02x}" for i in (1, 3, 5))
 
-with group("mk"): mk = maker("mk", 1); PC = pencil("pc", "#ffc928", L=0.50, r=0.027, ol=0.008)
+with group("mk"): mk = maker("mk", 1); PC = pencil("pc", "#ffc928", L=0.66, r=0.038, ol=0.011)
 with group("court"):
-    EMP = Court("emp", "#ffc814", 4, 1.10, True, trim="#e2701a"); OF = [Court("ofa", "#2f6fd8", 7, trim="#16357a"), Court("ofb", "#2fa866", 11, trim="#155a3a")]; FB = [Court("fba", "#b8344e", 14, trim="#5e1830"), Court("fbb", "#8a56c4", 19, trim="#43256e")]
+    EMP = Court("emp", "#ffc814", 4, 1.28, True, trim="#e2701a"); OF = [Court("ofa", "#2f6fd8", 7, trim="#16357a"), Court("ofb", "#2fa866", 11, trim="#155a3a")]; FB = [Court("fba", "#b8344e", 14, trim="#5e1830"), Court("fbb", "#8a56c4", 19, trim="#43256e")]
     FAN = []
     for i in range(2):
         r = _em(f"fan{i}"); q = rod(f"fanp{i}", (0, 0, -0.62), (0, 0, 1.0), 0.016, tc("#8a2430"), c="noline"); q.parent = r; _hull(q, 0.4, taper=0.0)
@@ -443,16 +444,16 @@ with group("court"):
         o = lathe(f"fanb{i}", [(0, .72), (.03, .72), (.05, .80), (.10, .86), (.07, .90), (0, .90)], GILT, "noline", 16, True); o.parent = r; _hull(o, 0.008, taper=0.0)
         FAN.append(r)
 with group("miner"):
-    MN = Act(Char("mn", shirt="#d9622b", hair="#6a4326", hair_style="none", moustache=True), 5); shell_hat(MN.ch, "fur", "#8a5a34", 0.56, -0.35, -0.10, 1.08); o = T.mesh_obj("mn_dome", T.bm_sphere(1, 32, 18), soft("furd", "#8a5a34", shade=(0.62, 0.60, 0.76), lo=0.0, hi=1.4, gloss=0.15), "chars"); [setattr(v, "co", V((v.co.x * RX * 0.98, v.co.y * RY * 0.98, max(-0.1, v.co.z) * RZ * 0.80))) for v in o.data.vertices]; o.location = (0, 0.005, RZ * 0.62); _add(MN.ch, o)
+    MN = Act(Char("mn", shirt="#d9622b", hair="#6a4326", hair_style="none", moustache=True), 5); shell_hat(MN.ch, "fur", "#8a5a34", 0.66, -0.35, -0.05, 1.08); o = T.mesh_obj("mn_dome", T.bm_sphere(1, 32, 18), soft("furd", "#8a5a34", shade=(0.62, 0.60, 0.76), lo=0.0, hi=1.4, gloss=0.15), "chars"); [setattr(v, "co", V((v.co.x * RX * 0.98, v.co.y * RY * 0.98, max(-0.1, v.co.z) * RZ * 0.80))) for v in o.data.vertices]; o.location = (0, 0.005, RZ * 0.62); _add(MN.ch, o)
     fr = soft("furm", "#e6cda4", shade=(0.72, 0.62, 0.74)); bm = bmesh.new(); N = 72; rows = []
-    o = torus("mn_furb", RX * 1.03, 0.046, (0, 0.004, RZ * 0.50), (0.17, 0, 0), fr, c="chars", seg=40, rs=12)
+    o = torus("mn_furb", RX * 0.97, 0.040, (0, 0.012, RZ * 0.60), (-0.10, 0, 0), fr, c="chars", seg=40, rs=12)
     for v in o.data.vertices: a = math.atan2(v.co.y, v.co.x); v.co.z *= 1.25; v.co *= 1 + 0.018 * math.sin(a * 17)
     _add(MN.ch, o)
     for s in (-1, 1): e = T.mesh_obj(f"mn_flap{s}", T.bm_sphere(1, 18, 12), fr, "chars"); [setattr(v, "co", V((v.co.x * 0.034, v.co.y * 0.075, v.co.z * 0.115))) for v in e.data.vertices]; e.location = (s * RX * 1.02, 0.035, RZ * 0.02); _add(MN.ch, e)
     sc_ = torus("mn_scarf", 0.118, 0.036, (0, -0.005, 0.135), (0.10, 0, 0), soft("scarf", "#2f9a94"), c="noline", seg=32, rs=10); sc_.parent = MN.ch.torso; _hull(sc_, 0.011, taper=0.0)
     bt = lathe("mn_blt", [(.134, -.11), (.142, -.10), (.140, -.065), (.130, -.06)], T.flat("beltk", "#2a1c2c"), "noline", 28, True); bt.scale = (1, 0.86, 1); bt.parent = MN.ch.torso
-    BIG = lump("bigl", 0.20, 77, "noline", ol=0.013); PIT = [lump(f"pit{i}", 0.06 + 0.02 * (i % 3), 140 + i, W) for i in range(11)]
-    for i, o in enumerate(PIT): a = i * math.tau / 11; o.location = (-0.42 + 0.29 * math.cos(a), -0.36 + 0.20 * math.sin(a), 0.035)
+    BIG = lump("bigl", 0.27, 77, "noline", ol=0.013); PIT = [lump(f"pit{i}", 0.06 + 0.02 * (i % 3), 140 + i, W) for i in range(11)]
+    for i, o in enumerate(PIT): a = i * math.tau / 11; o.location = (-0.42 + 0.36 * math.cos(a), -0.38 + 0.24 * math.sin(a), 0.035)
 for o in GR["court"]:      # the court is seen from afar: its own dark hulls are outline enough (Freestyle needs two line sets per character)
     if o.name in T.coll("chars").objects: T.coll("chars").objects.unlink(o); T.link(o, "noline")
 STAR = [star(f"tw{i}", "#ffffff") for i in range(4)]; SW = [drop(f"sw{i}", "#8fd0ff", 1.9) for i in range(4)]; PF = puffs(8)
@@ -460,8 +461,8 @@ for o in PF: o.visible_shadow = False
 def ray_mat():
     """gold light that fades with the distance from the centre"""
     m = bpy.data.materials.new("raym"); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; [N.remove(n) for n in list(N)]
-    out = N.new("ShaderNodeOutputMaterial"); em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = T.hexrgb("#ffdc55"); em.inputs["Strength"].default_value = 1.15; tr = N.new("ShaderNodeBsdfTransparent"); mx = N.new("ShaderNodeMixShader"); tc_ = N.new("ShaderNodeTexCoord"); ln = N.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"; mr = N.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.1; mr.inputs["From Max"].default_value = 1.85; mr.inputs["To Min"].default_value = 0.95; mr.inputs["To Max"].default_value = 0.0; L.new(tc_.outputs["Object"], ln.inputs[0]); L.new(ln.outputs["Value"], mr.inputs["Value"]); L.new(mr.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0]); m.surface_render_method = "BLENDED"; return m
+    out = N.new("ShaderNodeOutputMaterial"); em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = T.hexrgb("#fff3d2"); em.inputs["Strength"].default_value = 1.0; tr = N.new("ShaderNodeBsdfTransparent"); mx = N.new("ShaderNodeMixShader"); tc_ = N.new("ShaderNodeTexCoord"); ln = N.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"; mr = N.new("ShaderNodeMapRange")
+    mr.inputs["From Min"].default_value = 0.1; mr.inputs["From Max"].default_value = 1.85; mr.inputs["To Min"].default_value = 0.62; mr.inputs["To Max"].default_value = 0.0; L.new(tc_.outputs["Object"], ln.inputs[0]); L.new(ln.outputs["Value"], mr.inputs["Value"]); L.new(mr.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0]); m.surface_render_method = "BLENDED"; return m
 cv = bpy.data.hair_curves.new("rays")      # curves, not a mesh: Freestyle does not see them, so the ink of the palace is not cut up by the rays
 cv.add_curves([2] * 14); _pt, _rd = [], []
 for i in range(14): a = (i + 0.5) * math.tau / 14; _pt += [0.20 * math.sin(a), 0, 0.20 * math.cos(a), 5 * math.sin(a), 0, 5 * math.cos(a)]; _rd += [0.20 * 0.105, 5 * 0.105]
@@ -475,47 +476,47 @@ def tw(i, p, s, rot=0.0): o = STAR[i]; o.location = p; o.scale = (s, s, s); o.ro
 def pulse(f, f0, n): u = (f - f0) / n; return math.sin(math.pi * u) if 0 < u < 1 else 0.0
 SEAT = ZT + 0.28 + 0.47
 def anim_court(f, idle=False):
-    y0 = 4.27; g = (lambda a, b: 0.0) if idle else (lambda a, n: ss((f - a) / n)); br = 0.004 * math.sin(f * 0.09)
-    EMP.a.at(0, y0, 0, SEAT - 0.56 * 1.10); lift = g(F_YEL - 5, 11) * (1 - g(F_BOW + 24, 12)); nod = g(F_BOW + 8, 8) * (1 - g(F_BOW + 24, 10))
+    y0 = 4.36; g = (lambda a, b: 0.0) if idle else (lambda a, n: ss((f - a) / n)); br = 0.004 * math.sin(f * 0.09)
+    EMP.a.at(0, y0, 0, SEAT - 0.56 * 1.28); lift = g(F_YEL - 5, 11) * (1 - g(F_BOW + 24, 12)); nod = g(F_BOW + 8, 8) * (1 - g(F_BOW + 24, 10))
     ex = "smile" if f < F_YEL or idle else "smug" if f < F_BOW + 6 else "happy" if f < F_BOW + 30 else "smile"
     kn = V((0.20, -0.25, 0.70)); up = V((0.34, -0.11, 1.03 + 0.012 * math.sin(f * 0.2)))
     EMP.pose(f, ex, armL=tuple(kn.lerp(up, lift)), armR=(-0.20, -0.25, 0.70), legs=((0.085, -0.36, 0.205), (-0.085, -0.36, 0.205)), head_nod=0.02 + 0.15 * nod, head_tilt=0.05 * lift, look=0)
     for i, (o, s) in enumerate(zip(OF, (-1, 1))):
-        t0 = F_BOW - 6 + 4 * i; b = eo((f - t0) / 15, 3) * (0 if idle else 1); b *= 1 - 0.0 * ss((f - F_BOW - 40) / 12); x = s * 0.99; o.a.at(x, 2.70, -72 * s, ZT); ho = V((0.030, -0.26, 0.80)); hb = V((0.030, -0.40, 0.66)); h = ho.lerp(hb, b)
+        t0 = F_BOW - 6 + 4 * i; b = eo((f - t0) / 15, 3) * (0 if idle else 1); b *= 1 - 0.0 * ss((f - F_BOW - 40) / 12); x = s * 0.94; o.a.at(x, 3.05, -72 * s, ZT); ho = V((0.030, -0.26, 0.80)); hb = V((0.030, -0.40, 0.66)); h = ho.lerp(hb, b)
         o.pose(f, ("smile" if f < t0 else "happy") if not idle else "smile", lean=0.06 + 0.60 * b + 0.02 * math.sin(f * 0.13 + i) * b, armL=(0.030, h.y, h.z), armR=(-0.030, h.y, h.z), head_nod=0.22 * b, look=0)
     for i, (o, s) in enumerate(zip(FB, (-1, 1))):
-        b = eo((f - F_BOW + 1 - 3 * i) / 14, 3) * (0 if idle else 1); x = s * 1.32; o.a.at(x, 4.10, -12 * s, ZT); p = V((x - s * 0.15, 3.86, ZT + 0.62)); sw = 0.02 * math.sin(f * 0.07 + i)
+        b = eo((f - F_BOW + 1 - 3 * i) / 14, 3) * (0 if idle else 1); x = s * 1.16; o.a.at(x, 4.10, -12 * s, ZT); p = V((x - s * 0.15, 3.86, ZT + 0.62)); sw = 0.02 * math.sin(f * 0.07 + i)
         FAN[i].location = p; FAN[i].rotation_euler = (0, sw - s * 0.07, 0); q = FAN[i].rotation_euler.to_matrix()
         o.pose(f, "smile", lean=0.05 + 0.16 * b, head_nod=0.26 * b, armL=p + q @ V((0, 0, 0.16 if s < 0 else 0.02)) + V((0, 0.02, 0)), armR=p + q @ V((0, 0, 0.02 if s < 0 else 0.16)) + V((0, 0.02, 0)))
 def anim_maker_a(f):
     k = eo((f - F0 - 5) / 7, 3); b = pulse(f, F0 + 3, 12); wob = 0.014 * math.sin((f - F0) * 0.33) * k; mk.at(0.10, -2.3, 4)
     hR = V((-0.19, -0.05, 0.58)).lerp(V((-0.40, -0.17, 0.86 + wob)), k); hL = V((0.18, 0.0, 0.55)).lerp(V((0.40, -0.17, 0.84 + wob)), k)
     mk.pose(f, "confused", nb=True, armL=tuple(hL), armR=tuple(hR), head_tilt=0.13 * k * math.cos((f - F0) * 0.09), bob=0.022 * k - 0.03 * b * 0, look=0)
-    w = mk.ch.hand_world("R"); hold(PC, w + V((-0.03, -0.012, 0.085)), V((-0.32, 0.0, 1.0)), rib_face())
+    w = mk.ch.hand_world("R"); hold(PC, w + V((-0.045, -0.02, 0.12)), V((-0.32, 0.0, 1.0)), rib_face())
 def anim_maker_d(f):
     mk.at(0.0, -2.3, 0); a = ss((f - F_MK + 6) / 12); k = eo((f - F_UP + 3) / 7, 3) if f > F_UP - 3 else 0.0; ant = pulse(f, F_UP - 12, 11); tap = 0.018 * abs(math.sin((f - F_MK) * 0.24)) * (1 - k)
-    pr = V((-0.255, -0.27, 0.70 + tap - 0.05 * ant)); up = V((-0.385, -0.12, 0.985 + 0.008 * math.sin(f * 0.3))); h = pr.lerp(up, k); hL = V((0.20, -0.22, 0.60)).lerp(V((0.20, -0.02, 0.62)), k)
+    pr = V((-0.255, -0.27, 0.70 + tap - 0.05 * ant)); up = V((-0.40, -0.12, 1.10 + 0.008 * math.sin(f * 0.3))); h = pr.lerp(up, k); hL = V((0.20, -0.22, 0.60)).lerp(V((0.20, -0.02, 0.62)), k)
     pt = V((-0.05, -0.31, 0.80 + 0.03 * math.sin((f - F_MK) * 0.24))); m = ss((f - F_MK - 2) / 9) * (1 - ss((f - F_UP + 12) / 8)); hL = hL.lerp(pt, m)
     mk.pose(f, "smile" if f < F_UP - 12 else "grin" if f < F_UP - 2 else "smug", nb=f > F_UP - 4, armR=tuple(h), armL=tuple(hL), look=-1 if f < F_UP - 6 else 0, head_yaw=-0.10 * (1 - k), head_nod=0.08 * (1 - k) - 0.03 * k, head_tilt=0.05 * math.sin(f * 0.11) + 0.07 * k, bob=0.014 * k - 0.03 * ant)
-    w = mk.ch.hand_world("R"); d = V((-0.30, -0.05, 1)).lerp(V((-0.10, -0.05, 1.0)), k); d.normalize(); hold(PC, w + d * 0.12 + V((0, -0.016, 0)), d, rib_face())
+    w = mk.ch.hand_world("R"); d = V((-0.30, -0.05, 1)).lerp(V((-0.06, -0.05, 1.0)), k); d.normalize(); hold(PC, w + d * 0.15 + V((0, -0.022, 0)), d, rib_face())
     if k > 0:
-        c = w + d * 0.12; RAY.scale = (k,) * 3; RAY.location = V((c.x, -1.35, c.z + 0.10)); RAY.rotation_euler = (0, (f - F_UP) * 0.012, 0)
-        for i, (dx, dz, t) in enumerate(((-0.13, 0.20, 0), (0.12, 0.08, 7), (-0.12, -0.05, 13))): s = 0.075 * abs(math.sin((f - F_UP - t) * 0.16)) * k if f > F_UP + t else 0; tw(i, c + V((dx, -0.06, dz)), s, f * 0.03)
+        c = w + d * 0.15; RAY.scale = (k,) * 3; RAY.location = V((c.x, -1.35, c.z + 0.10)); RAY.rotation_euler = (0, (f - F_UP) * 0.012, 0)
+        for i, (dx, dz, t) in enumerate(((-0.12, 0.30, 0), (0.10, 0.20, 7), (-0.12, 0.0, 13))): s = 0.075 * abs(math.sin((f - F_UP - t) * 0.16)) * k if f > F_UP + t else 0; tw(i, c + V((dx, -0.06, dz)), s, f * 0.03)
 def anim_mine(f):
-    X0, Y0 = -0.42, -0.02; g = ss((f - F_HEAVE + 4) / 20); tr = 0.006 * math.sin(f * 2.2) * (1 - ss((f - F_HEAVE - 22) / 6)) * (f > F_MINE + 5); sw = ss((f - F_DROP + 18) / 14); dn = min(1.0, max(0.0, (f - F_DROP + 4) / 4)) ** 2; rel = eo((f - F_DROP) / 9, 3)
-    lo = V((X0, Y0 - 0.34, 0.145)); hi = V((X0, Y0 - 0.29, 0.74 + 0.03 * pulse(f, F_HEAVE + 14, 10))); q = lo.lerp(hi, g) + V((tr, 0, 0)); ov = V((AX - 0.16, -0.10, 1.06)); rest = V((AX - 0.13, -0.05, 0.945))
+    X0, Y0 = -0.42, -0.02; g = ss((f - F_HEAVE + 4) / 13); tr = 0.006 * math.sin(f * 2.2) * (1 - ss((f - F_HEAVE - 22) / 6)) * (f > F_MINE + 5); sw = ss((f - F_DROP + 18) / 14); dn = min(1.0, max(0.0, (f - F_DROP + 4) / 4)) ** 2; rel = eo((f - F_DROP) / 9, 3)
+    lo = V((X0, Y0 - 0.36, 0.20)); hi = V((X0, Y0 - 0.37, 0.66 + 0.03 * pulse(f, F_HEAVE + 14, 10))); q = lo.lerp(hi, g) + V((tr, 0, 0)); ov = V((AX - 0.13, -0.10, 1.12)); rest = V((AX - 0.10, -0.05, 0.99))
     if f >= F_DROP - 18: q = V((lerp(q.x, ov.x, sw), lerp(q.y, ov.y - 0.10 * math.sin(math.pi * sw), sw), lerp(q.z, ov.z, sw ** 1.25)))
     if f >= F_DROP - 4: q = ov.lerp(rest, dn)
     sq = 0.02 * math.exp(-max(0, f - F_DROP) / 4) * math.sin((f - F_DROP) * 1.3) if f >= F_DROP else 0; BIG.location = q + V((0, 0, sq)); BIG.rotation_euler = (0.15 * (1 - g), 0.10 * tr * 30 + 0.35 * sw, 0.5 * sw)
-    CART.location = (AX, 0.10, 0.11 + sq * 0.35); cr = 1 - ss((f - F_HEAVE) / 20); stp = ss((f - F_DROP + 18) / 12); x = X0 + 0.40 * stp; yaw = 36 * stp * (1 - 0.65 * rel)
+    CART.location = (AX, 0.10, 0.11 + sq * 0.35); cr = 1 - ss((f - F_HEAVE + 3) / 13); stp = ss((f - F_DROP + 18) / 12); x = X0 + 0.40 * stp; yaw = 36 * stp * (1 - 0.65 * rel)
     # two steps toward the cart
     fa = ss((f - F_DROP + 18) / 7); fb_ = ss((f - F_DROP + 11) / 7); MN.at(x, Y0, yaw); wl = lambda wx, wy, l: tuple(V(MN.loc(V((wx, wy, 0)))) + V((0, 0, l)))
     fl = wl(lerp(X0 + 0.14, X0 + 0.40 + 0.11, fa), Y0 + lerp(0, 0.05, fa), 0.05 * math.sin(math.pi * fa)); frr = wl(lerp(X0 - 0.14, X0 + 0.40 - 0.10, fb_), Y0 - 0.02 * fb_, 0.05 * math.sin(math.pi * fb_))
-    c = BIG.location; ax = V((math.cos(D2(yaw)), math.sin(D2(yaw)), 0)); hl, hr = c + ax * 0.165 + V((0, 0.02, -0.05)), c - ax * 0.165 + V((0, 0.02, -0.05)); cel = 0.03 * math.sin(f * 0.45); up = rel if f >= F_DROP else 0
+    c = BIG.location; ax = V((math.cos(D2(yaw)), math.sin(D2(yaw)), 0)); hl, hr = c + ax * 0.262 + V((0, 0.08, 0.05)), c - ax * 0.262 + V((0, 0.08, 0.05)); cel = 0.03 * math.sin(f * 0.45); up = rel if f >= F_DROP else 0
     wv = lambda p, l: V(MN.loc(p)).lerp(V((0.36 * l, -0.06, 0.98 + l * cel)), up)
-    ex = "pained" if f < F_HEAVE + 18 else "grin" if f < F_DROP - 18 else "nervous" if f < F_DROP else "laugh"
+    ex = "nervous" if f < F_HEAVE + 8 else "smile" if f < F_DROP - 18 else "nervous" if f < F_DROP else "laugh" if f < F_DROP + 11 else "smile"
     hop = 0.05 * abs(math.sin((f - F_DROP) * 0.30)) * up * (1 - ss((f - F_DROP - 22) / 8))
-    MN.pose(f, ex, nb=True, armL=tuple(V(MN.loc(hl)).lerp(V(MN.loc(c + V((-0.13, -0.05, 0.155 + 0.03 * abs(math.sin(f * 0.35)))))), up)), armR=tuple(wv(hr, -1)), legs=(fl, frr), bob=-0.27 * cr + hop * 0.5, lean=0.52 * cr - 0.14 * g * (1 - sw) + 0.10 * sw * (1 - up), head_nod=-0.22 * cr, head_tilt=0.03 * math.sin(f * 0.9) * (1 - g), breathe=False, poles={"L": (0.4, 0.15, -0.3), "R": (-0.4, 0.15, -0.3)})
+    MN.pose(f, ex, nb=True, armL=tuple(V(MN.loc(hl)).lerp(V(MN.loc(c + V((-0.20, -0.05, 0.17 + 0.03 * abs(math.sin(f * 0.35)))))), up)), armR=tuple(wv(hr, -1)), legs=(fl, frr), bob=-0.27 * cr + hop * 0.5, lean=0.52 * cr - 0.14 * g * (1 - sw) + 0.10 * sw * (1 - up), head_nod=-0.42 * cr, head_tilt=0.03 * math.sin(f * 0.9) * (1 - g), breathe=False, poles={"L": (0.4, 0.15, -0.3), "R": (-0.4, 0.15, -0.3)})
     for i, o in enumerate(SW):
         o.scale = (0, 0, 0)
         if F_HEAVE - 6 <= f < F_HEAVE + 26:
@@ -523,7 +524,7 @@ def anim_mine(f):
             if f >= F_HEAVE - 6 + i * 4: o.scale = (1.1 * (1 - 0.5 * u),) * 3; o.location = MN.ch.head.matrix_world @ V((sd * (0.30 + 0.13 * u), -0.05, 0.02 + 0.16 * math.sin(math.pi * min(1, u * 0.9)) - 0.22 * u * u)); o.rotation_euler = (0, -sd * 0.7 * (1 - u), 0)
     pose_puffs(PF, V((AX - 0.1, -0.35, 0.80)), 0.30, (f - F_DROP) / 13)
     for i, (dx, dz, t) in enumerate(((-0.10, 0.12, 0), (0.10, 0.03, 8), (-0.02, 0.17, 17))):
-        s = 0.095 * max(0, math.sin((f - F_HEAVE - 14 - t) * 0.15)) if f > F_HEAVE + 14 + t else 0; tw(i, BIG.location + V((dx, -0.20, dz)), s, f * 0.02)
+        s = 0.095 * max(0, math.sin((f - F_HEAVE - 14 - t) * 0.15)) if f > F_HEAVE + 14 + t else 0; tw(i, BIG.location + V((dx * 1.4, -0.30, dz * 1.3)), s * 1.25, f * 0.02)
     for i, o in enumerate(FLK): u = ((f * (0.0045 + 0.0012 * (i % 3)) + i * 0.137) % 1); o.location = (-2.4 + 4.8 * ((i * 0.618) % 1) + 0.18 * math.sin(f * 0.05 + i), -2.2 + 4.0 * ((i * 0.381) % 1), 3.4 - 3.4 * u); o.scale = (min(1, 8 * u, 8 * (1 - u)),) * 3
 def anim(f):
     sh = 0 if f < F_EMP else 1 if f < F_MINE else 2 if f < F_MK else 3
@@ -531,6 +532,7 @@ def anim(f):
     for o in (*STAR, *SW, *PF, RAY): o.scale = (0, 0, 0)
     if pal:
         anim_court(f, sh != 1)
+        for o in SMK[1::2]: o.hide_render = sh == 3      # clear space behind the raised pencil
         for r, p in LAN: r.rotation_euler = (0.03 * math.sin(f * 0.06 + p), 0.05 * math.sin(f * 0.05 + p), 0)
         for i, o in enumerate(SMK): u = (f * 0.007 + (i // 2) / 12) % 1; s = -1 if i % 2 else 1; o.location = (s * 2.35 + 0.12 * math.sin(u * 7 + i) + 0.25 * u, 2.5, ZT + 0.85 + 1.5 * u); k = (0.055 + 0.13 * u) * min(1, (1 - u) * 2.2); o.scale = (k, k, k)
     if sh == 0: anim_maker_a(f)
@@ -538,7 +540,8 @@ def anim(f):
     elif sh == 3: anim_maker_d(f)
     cams(f, [(F0 - 8, 0, F_EMP, (-0.62, -5.75, 0.85), (-0.14, -2.0, 1.44), 62, (-0.42, -5.25, 0.92), (-0.08, -2.0, 1.48), 61, -1.0, 4.0, V((0, -2.3, 1.1)), 0.2),
              (F_EMP, 0, F_MINE, (0.50, -3.2, 1.98), (0.0, 4.0, 1.98), 50, (-0.22, -2.55, 2.10), (0.0, 4.1, 1.98), 50, 0.6, 5.0, V((0, 3.7, 2.1)), 0.2),
-             (F_MINE, 0, F_MK, (-0.75, -4.75, 1.15), (0.08, 0, 1.16), 56, (0.12, -4.15, 1.30), (0.12, 0, 1.12), 56, -1.0, 5.0, V((0, -0.1, 0.8)), 0.2),
+             (F_YEL - 4, 26, F_MINE, (0.08, -2.15, 2.02), (0.0, 4.1, 1.93), 47.5, (0.0, -1.85, 2.06), (0.0, 4.1, 1.93), 47.5, 0.6, 5.0, V((0, 4.0, 2.1)), 0.2),
+             (F_MINE, 0, F_MK, (-0.45, -4.05, 1.25), (0.08, 0, 1.02), 53, (0.14, -3.50, 1.36), (0.17, 0, 1.03), 53, -1.0, 5.0, V((0, -0.1, 0.8)), 0.2),
              (F_MK, 0, F1, (0.55, -5.25, 0.84), (-0.05, -2.2, 1.30), 56, (-0.05, -4.70, 0.76), (-0.12, -2.2, 1.36), 54, 1.0, 4.5, V((0, -2.3, 1.1)), 0.2)])
 KICKS.append((F_DROP, 0.25))
 if __name__ == "__main__": run(anim)
