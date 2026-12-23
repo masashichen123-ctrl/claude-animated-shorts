@@ -5,12 +5,13 @@ from char3d import FACES
 from PIL import Image, ImageDraw
 
 # ================================================================ timing: everything hangs on these numbers
-A0, A1 = 0, 60                      # part A
-B0, B1 = 1000, 1150                 # part B
-A_YELLOW = A0 + 36                  # "yellow" in the question
-B_BETTER = B0 + 62                  # "better": the smile dies
-B_ITS = B0 + 80                     # "It's yellow": slow turn to camera
-B_THINK = B0 + 112                  # "think": pencil taps the temple and its point snaps
+A0, A1 = 0, 49                      # part A (on screen 0-44)
+B0, B1 = 1118, 1250                 # part B (on screen 1122-1250)
+A_YELLOW = 38                       # "yellow" in the question
+B_BETTER = 1183                     # "better": the smile dies
+B_ITS = 1199                        # "It's yellow": slow turn to camera
+B_TAP = 1229                        # "think": first tap on the temple
+B_SNAP = 1236                       # second tap, on "is": the point snaps off
 
 # ================================================================ extra faces, same pen as the others
 def _face(name, fn):
@@ -238,47 +239,45 @@ def part_a(f):
     JAR.location = (0, 0, 0); APL.location = (0, 0, -9)
     JP[GREEN_I].scale = (0,) * 3; JP[GREEN_I + 1].scale = (1,) * 3
     show_tip(True); ftip.location = (0, 0, -9); t = f - A0; y = f - A_YELLOW
-    back = ss((t - 15) / 8) * (1 - ss((y + 9) / 8))                                 # leans back to take a second look, then dives in again
+    back = ss((t - 10) / 8) * (1 - ss((y + 9) / 8))                                 # leans back to take a second look, then dives in again
     hit = bump(y, 0, 5); k_.at(0, 0, 13, SZ)
     ex = "cross" if back < 0.55 else "skeptical"
-    kw = dict(expr=ex, legs=sit(), look=0, nb=ex == "cross", lean=0.05 - 0.13 * back + 0.05 * hit, head_tilt=-0.10 + 0.24 * back + 0.018 * math.sin(f * 0.25), head_nod=0.05 - 0.05 * back + 0.04 * hit, head_yaw=-0.04 + 0.10 * back)
+    kw = dict(expr=ex, legs=sit(), look=0, nb=ex == "cross", lean=0.05 - 0.13 * back + 0.02 * hit, head_tilt=-0.10 + 0.24 * back + 0.018 * math.sin(f * 0.25), head_nod=0.05 - 0.05 * back + 0.04 * hit, head_yaw=-0.04 + 0.10 * back)
     def fn():
         tip = hp((0.0 - 0.03 * back, -RY - 0.045 - 0.085 * back - 0.016 * math.sin(f * 0.30), 0.005 + 0.02 * back)); d = V((0.70 - 0.24 * back, 0.10, 0.70))
         h = put(tip, d, 0.315, spin=0.5 * math.sin(t * 0.10) + 2.2 * back)
         s = 0.010 * math.sin(f * 0.55); return dict(armR=h, armL=hp((RX * 0.86, -0.135, -0.115 + s)))
     solve(f, fn, **kw)
     # the question mark: there from the first frame, still springing; jumps on "yellow"
-    e = 1 + 0.13 * math.exp(-t / 5) * math.cos(t * 0.75) + 0.20 * math.exp(-max(0, y) / 5) * math.cos(max(0, y) * 0.6) * (y >= 0) + 0.10 * bump(y, 0, 4); c = head(k_)
+    e = 1 + 0.13 * math.exp(-t / 5) * math.cos(t * 0.75) + 0.09 * math.exp(-max(0, y) / 5) * math.cos(max(0, y) * 0.6) * (y >= 0) + 0.05 * bump(y, 0, 4); c = head(k_)
     Q.location = (0.03 + 0.012 * math.sin(f * 0.11), -0.03, 1.315 + 0.012 * math.sin(f * 0.17)); Q.scale = (1.02 * (2 - e) ** 0.5 * 1.0, 1.0, 1.02 * e); Q.rotation_euler = (D2(-4), 0.10 * math.sin(f * 0.16 + 0.6), D2(9))
     for o in stars + tick: o.scale = (0,) * 3
 
 # ================================================================ part B
 def b_pose(f):
-    t = f - B0; S0 = B_THINK; k_.at(0, 0, -6, SZ)
-    fade = ss((f - B_BETTER) / 9); turn = ss((f - B_ITS) / 20); up = ss((f - (S0 - 17)) / 9); jolt = math.exp(-(f - S0) / 3.0) * (f >= S0); love = 1 - fade
+    t = f - B0; S0 = B_SNAP; k_.at(0, 0, -6, SZ)
+    fade = ss((f - B_BETTER) / 9); turn = ss((f - B_ITS) / 18); up = ss((f - (B_TAP - 13)) / 11); jolt = math.exp(-(f - S0) / 3.0) * (f >= S0); love = 1 - fade
     if f < B_BETTER: ex, lk = "adore", -1
     elif f < B_ITS + 3: ex, lk = ("smile" if f < B_BETTER + 6 else "confused"), -1
-    elif f < S0 - 10: ex, lk = "blank", (-1 if turn < 0.30 else 0)
+    elif f < B_TAP - 2: ex, lk = "blank", (-1 if turn < 0.30 else 0)
     else: ex, lk = "dead", 0
     for a, b, q in GLANCE:
         if S0 + a <= f < S0 + b: lk = q
-    kw = dict(expr=ex, look=lk, legs=sit(), nb=ex == "blank" or f > S0 - 10, head_yaw=lerp(-0.52, 0.05, turn), head_tilt=(0.12 + 0.07 * math.sin(t * 0.13)) * love + 0.06 * jolt, head_nod=-0.06 * love + 0.05 * fade * (1 - turn), lean=-0.02 + 0.06 * fade * (1 - turn))
+    kw = dict(expr=ex, look=lk, legs=sit(), nb=ex == "blank" or f >= B_TAP - 2, head_yaw=lerp(-0.52, 0.05, turn), head_tilt=(0.12 + 0.07 * math.sin(t * 0.13)) * love + 0.06 * jolt, head_nod=-0.06 * love + 0.05 * fade * (1 - turn), lean=-0.02 + 0.06 * fade * (1 - turn))
     def fn():
         sway = 0.02 * math.sin(t * 0.13)
         p1 = V((-0.305 + sway, -0.245, 1.155 + 0.4 * sway)); d1 = V((0.10 + sway, -0.05, 1)).normalized()
-        n = hp((-RX * 1.0, -0.02, 0.05)); d2 = V((0.63, 0.02, 0.77)).normalized()          # tapping: the point comes at the temple from the side
-        gap = 0.085 * bump(f, S0 - 4.5, 4.5) if f < S0 else 0.0; p2 = n - d2 * (0.014 + gap); p3 = V((-0.335, -0.25, 1.115)); d3 = V((0.14, -0.05, 1)).normalized()
-        rel = ss((f - S0 - 2) / 12)
-        if rel > 0: p, d, g = p2.lerp(p3, rel), d2.slerp(d3, rel), lerp(0.26, 0.32, rel)
-        else: p, d, g = p1.lerp(p2, up), d1.slerp(d2, up), lerp(0.33, 0.26, up)
+        n = hp((-RX * 1.0, -0.02, 0.05)); d2 = V((0.55, 0.02, 0.835)).normalized()          # tapping: the point comes at the temple from the side
+        gap = 0.05 * (1 - ss((f - B_TAP + 5) / 5)) if f <= B_TAP else 0.065 * bump(f, S0 - 4, 4) if f < S0 else 0.035 * eo((f - S0) / 7, 3); p2 = n - d2 * (0.014 + gap);
+        p, d, g = p1.lerp(p2, up), d1.slerp(d2, up), lerp(0.33, 0.26, up)
         h = put(p, d, g, spin=t * 0.05 * love)
         return dict(armR=h, armL=mix3(world(k_, (0.02, -0.150, 0.80)), world(k_, (0.17, -0.355, DT - SZ + 0.030)), fade))
     solve(f, fn, **kw)
-GLANCE = ((12, 24, -1), (24, 32, 1))                                                 # after the snap: eyes to the broken pencil, then to the green one, then back to us
+GLANCE = ((7, 99, -1),)                                                              # after the snap only the eyes move: to the broken pencil, and stay there
 def part_b(f):
     JAR.location = (-0.055, 0.03, 0); APL.location = (0, 0, -9)   # apple kept out: it crowds the broken point
     JP[GREEN_I].scale = (1,) * 3; JP[GREEN_I + 1].scale = (0,) * 3
-    Q.location = (0, 0, -9); t = f - B0; S0 = B_THINK; n = f - S0
+    Q.location = (0, 0, -9); t = f - B0; S0 = B_SNAP; n = f - S0
     if n >= 0 and not SN: b_pose(S0); bpy.context.view_layer.update(); SN["p0"] = KP.matrix_world @ V((0, PL / 2 - 0.02, 0))
     b_pose(f); show_tip(n < 0); love = 1 - ss((f - B_BETTER) / 9)
     if n < 0: ftip.location = (0, 0, -9)                                            # the point breaks off, drops on the desk, bounces and rolls
@@ -287,17 +286,17 @@ def part_b(f):
         u = (n + 0.5) / 7; a = D2(100 + 38 * i); o.scale = (0,) * 3 if not 0 < u < 1 else (0.055 * math.sin(math.pi * min(1, u + 0.15)),) * 3
         if 0 < u < 1: o.location = SN["p0"] + V((math.cos(a), -0.6, math.sin(a))) * (0.06 + 0.07 * eo(u, 3))
     for i, o in enumerate(stars):                                                   # adoration sparkles around the pencil
-        ph = ((t + 11 * i) % 33) / 22; o.scale = (0,) * 3 if ph >= 1 or love < 0.05 else (0.045 * love * math.sin(math.pi * ph),) * 3; a = i * 2.4
+        ph = ((t + 11 * i) % 33) / 22; o.scale = (0,) * 3 if ph >= 1 or love * math.sin(math.pi * min(1, ph)) < 0.2 else (0.045 * love * math.sin(math.pi * ph),) * 3; a = i * 2.4
         o.location = V((-0.34 + 0.13 * math.copysign(1, math.cos(a)) + 0.03 * math.cos(a), -0.40, 1.02 + 0.17 * math.sin(a) + 0.03 * ph)); o.rotation_euler = (0, ph, 0)
 def mix3(a, b, k): return V(a).lerp(V(b), k) + V((0, -0.05 * math.sin(math.pi * k), 0))
 def fall(p, n):
-    g = 0.0042; vx, vy, vz = -0.004, -0.020, 0.012; z0 = DT + 0.012; x, y, z = p; tb = (vz + math.sqrt(vz * vz + 2 * g * (z - z0))) / g
+    g = 0.0125; vx, vy, vz = -0.006, -0.034, 0.012; z0 = DT + 0.012; x, y, z = p; tb = (vz + math.sqrt(vz * vz + 2 * g * (z - z0))) / g
     yl = lambda q: max(-0.66, y + vy * q)
     if n < tb: z = z + vz * n - g * n * n / 2; r = n * 0.55
     else:
-        m = n - tb; r = tb * 0.55; v2 = 0.026; T2 = 2 * v2 / g; z = z0 + (v2 * m - g * m * m / 2 if m < T2 else 0)
-    q = min(n, tb + 12); e = tb + 12 * eo((n - tb) / 16, 2) if n > tb else n
-    roll = 1 - min(1, max(0, (n - tb) / 9)); return V((x + vx * e, yl(e), z)), (r * roll + (1 - roll) * math.pi / 2, 0.4 * roll, 0.9)
+        m = n - tb; r = tb * 0.55; v2 = 0.014; T2 = 2 * v2 / g; z = z0 + (v2 * m - g * m * m / 2 if m < T2 else 0)
+    q = min(n, tb + 1.5); e = tb + 1.5 * eo((n - tb) / 3, 2) if n > tb else n
+    roll = 1 - min(1, max(0, (n - tb) / 2.5)); return V((x + vx * e, yl(e), z)), (r * roll + (1 - roll) * math.pi / 2, 0.4 * roll, 0.9)
 
 def check(f):
     lo = min((o.matrix_world @ V(b)).z for o in KP.children for b in o.bound_box if o.name.startswith("kp_"))
@@ -305,7 +304,7 @@ def check(f):
 def anim(f):
     classmates(f); (part_a if f <= (A1 + B0) / 2 else part_b)(f)
     check(f); fk = lambda: head(k_) + V((0, -0.2, 0))
-    cams(f, [(A0, 0, A1, (0.62, -2.34, 1.10), (0.0, 0, 0.965), 45, (0.46, -2.20, 1.05), (0.0, 0, 0.975), 45, -1.0, 3.2, fk, 0.2),
-             (B0, 0, B0 + 95, (-0.42, -2.72, 1.12), (-0.07, 0, 0.90), 45, (-0.10, -2.58, 1.06), (-0.05, 0, 0.905), 45, 1.0, 3.2, fk, 0.1),
-             (B_THINK - 24, 26, B1, (-0.10, -2.58, 1.06), (-0.05, 0, 0.905), 45, (0.0, -2.42, 1.03), (-0.045, 0, 0.90), 45, 0.0, 3.2, fk, 0.2)])
+    cams(f, [(A0, 0, A1, (0.62, -2.34, 1.10), (0.0, 0, 0.965), 45, (0.47, -2.24, 1.05), (0.0, 0, 0.975), 45, -1.0, 3.2, fk, 0.2),
+             (B0, 0, B0 + 104, (-0.42, -2.72, 1.12), (-0.07, 0, 0.90), 45, (-0.10, -2.58, 1.06), (-0.05, 0, 0.905), 45, 1.0, 3.2, fk, 0.1),
+             (B_ITS + 8, 26, B1, (-0.10, -2.58, 1.06), (-0.05, 0, 0.905), 45, (0.0, -2.48, 1.03), (-0.05, 0, 0.90), 45, 0.0, 3.2, fk, 0.2)])
 if __name__ == "__main__": run(anim)
