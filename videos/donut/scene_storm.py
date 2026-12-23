@@ -344,9 +344,7 @@ def beard(ch, col="#cdd2ea"):
     o = T.mesh_obj(f"{ch.name}_beard", bm, m, "chars"); o.parent = ch.head; _hull(o, .013)
 OG = Act(Char("og", shirt="#2f5fc4", hair="#c3c9e4", hair_style="none", moustache=True), 6); shell_hat(OG.ch, "oh", "#c9cee6", .52, -.62, -.18, 1.08); sailor_cap(OG.ch); beard(OG.ch)
 PBX, LID = pepper_box("fpb_", .105, .19)
-TIN2 = soft("fs_tin", "#90959e", shade=(.45, .48, .66), lo=0, hi=1.3, gloss=.7)
 for o in (*PBX.children_recursive, *LID.children_recursive):
-    if o.type == "MESH" and o.data.materials and o.data.materials[0] == TIN: o.data.materials[0] = TIN2
     if "_h" in o.name: o.scale = (3.1, 3.1, 1.2); PBP = V((GX_ + .40, GY_ - .13, .526))
 SPK = [star(f"fsp{i}", "#fff0a0") for i in range(3)]
 # ------------------------------------------------ the cardboard storm that is pulled apart

@@ -135,10 +135,11 @@ def dough_ball(name="db", r=0.13, half=False, c="noline", ol=0.007):
         o.parent = root
         if ol and i == 0: _hull(o, ol, taper=0.0)
     return root
-TIN = soft("tin", "#b9c4cf", shade=(0.48, 0.50, 0.70), lo=0.0, hi=1.2, gloss=0.85)
+TIN = soft("tin", "#7d8fa8", shade=(0.42, 0.44, 0.66), lo=0.0, hi=1.2, gloss=0.55); BRASS = soft("pb_brass", "#e8a520", shade=(0.62, 0.45, 0.42), lo=0.0, hi=1.2, gloss=0.5)
 def pepper_box(name="pb", r=0.045, h=0.13):
     """tin pepper box standing on z=0: returns (box root, lid root). The lid is a round tin cup, open side down, its origin at its rim; parent or place it on the box at z=h."""
     b = _em(name); _p(lathe(name + "_t", [(0, 0), (r, 0), (r * 1.04, .006), (r, .012), (r, h), (0, h)], TIN, "noline", 28), b, 0.006)
+    _p(lathe(name + "_b", [(r * 0.98, h * .30), (r * 1.05, h * .30), (r * 1.05, h * .48), (r * 0.98, h * .48)], BRASS, "noline", 28), b, 0.004)   # brass band: reads as the same box in every scene
     l = _em(name + "_lid"); _p(lathe(name + "_l", [(r * 1.0, 0), (r * 1.10, 0), (r * 1.10, .035), (r * 0.7, .062), (0, .070), (0, .064), (r * 0.66, .056), (r * 1.0, .032), (r * 1.0, 0)], TIN, "noline", 28), l, 0.006)
     for i in range(7):
         a = i * math.tau / 6; q = 0 if i == 6 else r * 0.36; d = T.cyl(f"{name}_h{i}", 0.0035, 0.004, (q * math.cos(a), q * math.sin(a), .0685 if i == 6 else .066), T.flat("limb_ink", INK), c="noline"); d.parent = l
