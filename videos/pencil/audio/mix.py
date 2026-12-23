@@ -23,13 +23,14 @@ CUES = [
     (196,  'small_crack',   -10.0,  0.05),   # ugly wood splits
     (285,  'cloth_whoosh',  -11.0,  0.00),   # cloth whipped off the stand
     (299,  'crowd_ooh',     -17.0,  0.00),   # crowd gasps (0.6 s)
-    (340,  'dip_bloop',      -9.0,  0.00),   # end goes into the gold
+    (333,  'dip_bloop',      -9.0,  0.00),   # end goes into the gold
     (367,  'gold_shimmer',  -15.0,  0.10),   # comes out gold
     (425,  'sparkle',       -14.0, -0.10),   # diamond glints
-    (455,  'brush_swish',   -13.0,  0.00),   # yellow stroke, lasts 18 frames
+    (451,  'brush_swish',   -13.0,  0.00),   # yellow stroke, lasts 18 frames
     (535,  'soft_gong',     -12.0,  0.00),   # throne room
-    (595,  'pick_chink',    -12.0,  0.15),   # pickaxe on graphite
-    (704,  'ta_da',         -15.0,  0.00),   # the good stuff (second chord 5 frames later)
+    (595,  'pick_chink',    -12.0,  0.15),   # graphite lump heaved up
+    (636,  'grumpy_thud',   -16.0,  0.15),   # lump lands on the cart
+    (701,  'ta_da',         -15.0,  0.00),   # the good stuff (second chord 5 frames later)
     (770,  'paint_stroke',  -12.0, -0.30),   # three rivals painting in rhythm
     (795,  'paint_stroke',  -12.0,  0.00),
     (820,  'paint_stroke',  -12.0,  0.30),
@@ -38,10 +39,11 @@ CUES = [
     (996,  'clatter',       -13.0,  0.25),   # green ones thrown back
     (1012, 'clatter',       -13.0, -0.10),
     (1030, 'clatter',       -14.0,  0.10),
-    (1056, 'grumpy_thud',    -9.0,  0.00),   # "junk"
-    (1088, 'clean_slice',   -12.0,  0.00),   # both pencils cut through
-    (1106, 'surprise',      -14.0,  0.00),   # jaw drops
-    (1244, 'pencil_snap',    -7.0,  0.05),   # tip breaks, after the last word
+    (1055, 'grumpy_thud',    -9.0,  0.00),   # "junk"
+    (1084, 'clean_slice',   -12.0,  0.00),   # both pencils cut through
+    (1105, 'surprise',      -14.0,  0.00),   # jaw drops
+    (1235, 'pencil_snap',   -15.0, -0.10),   # tip breaks
+    (1245, 'pencil_snap',    -9.0, -0.10),   # tip lands on the desk
 ]
 # music steps back further here: (from frame, to frame, dB)
 MUSIC_DIPS = [(1084, 1094, -5.0), (1240, 1251, -5.0)]
