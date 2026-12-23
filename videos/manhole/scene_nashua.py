@@ -56,7 +56,7 @@ def ring(name, n, r0, r1, z0, z1, mat, c="world"):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); return T.mesh_obj(name, bm, mat, c, smooth=False)
 TR = TS / math.sqrt(3); RR = RS / 2; TH = 0.075
 BLACK = T.flat("holeblack", "#1b1524")
-grp("tri", patch("pat_t", 3, TR + 0.02), ring("frm_t", 3, TR + 0.02, TR + 0.10, -0.09, 0.008, IRON))
+grp("tri", patch("pat_t", 3, TR + 0.02), ring("frm_t", 3, TR + 0.02, TR + 0.10, -0.09, 0.008, IRON, "noline"))
 grp("rnd", patch("pat_r", 48, RR + 0.015), ring("frm_r", 48, RR + 0.015, RR + 0.07, -0.09, 0.008, IRON), ring("lip_r", 48, RR - 0.05, RR + 0.015, -0.11, -0.085, IRON2))
 grp("dark", T.cyl("shaft_r", RR + 0.01, 0.02, (0, 0, -0.75), BLACK, c="noline"), ring("shaft_w", 48, RR + 0.012, RR + 0.02, -0.75, -0.10, M["brick2"], "noline"))
 for i in range(-3, 12):
@@ -184,7 +184,7 @@ for nm, a, b_ in (("l", -XE, SX0 - BW), ("r", SX1 + BW, XE)):
 sbox("s_drtb", -XE, XE, CUT, CUT + 0.4, -4.6, AZ - PR - PW, DIRT, 1.8)
 SB = T.toon("sbrick", "#ffffff", tex=P.brick("sbrick", "#c77a5a", "#6a4038", seed=95, n_rows=10, n_cols=4, size=512))
 sbox("s_wl", SX0 - BW, SX0, CUT, 0.62, AZ + PR - 0.02, -0.10, SB, 1.1); sbox("s_wr", SX1, SX1 + BW, CUT, 0.62, AZ + PR - 0.02, -0.10, SB, 1.1); sbox("s_wb", SX0, SX1, 0.50, 0.62, -1.3, -0.10, SB, 1.1)
-sbox("s_ledge", SX0 - 0.02, SX1 + 0.02, CUT + 0.30, 0.52, -1.35, -1.15, M["curb"])
+sbox("s_ledge", SX0 - 0.02, SX1 + 0.02, CUT + 0.30, 0.52, -1.62, -1.15, M["curb"])
 def pipe():
     bm = bmesh.new(); xs = [-XE + i * 0.5 for i in range(17)] + [SX0, 0.05, SX1] + [SX1 + 0.4 + i * 0.5 for i in range(17)]; A = [math.radians(-90 + 124 * i / 14) for i in range(15)] + [math.radians(34 + 56 * i / 6) for i in range(1, 7)]
     vv = [[bm.verts.new((x, CUT + PR * math.cos(a), AZ + PR * math.sin(a))) for a in A] for x in xs]
@@ -250,6 +250,7 @@ for s_ in (-1, 1):
     for v in o.data.vertices: v.co = V((v.co.x * 0.036, v.co.y * 0.006, v.co.z * 0.020))
     o.location = (0.142 * s_ + 0.008, -0.171, -0.055); o.rotation_euler = (0, 0, s_ * 0.72)
 tri = lid("tri", "tri", TS, TH, arrow=True); rnd = lid("rnd", "round", RS, TH)
+o = bpy.data.objects["tri_studs"]; T.coll("noline").objects.link(o); T.coll("world").objects.unlink(o)      # too small for ink in the wide shot
 sw = [drop(f"sw{i}", "#8fd0ff", 1.9) for i in range(4)]; pf = puffs(9); st_ = [star(f"st{i}") for i in range(6)]
 BANG = [T.mesh_obj(f"bang{i}", T.bm_box(0.026, 0.012, 0.12), T.flat("bangm", "#ffd23a"), "noline", smooth=False) for i in range(7)]
 for o in BANG: _hull(o, 0.007, taper=0.0)
@@ -303,10 +304,10 @@ def anim(f):
             hero.at(hx, hy + 0.12 * ss(j), -6, z).pose(f, "shock" if f >= 854 else "smile", nb=True, armL=tuple(RL.lerp(V((0.33, -0.10, 0.98)), k * dn) + V((0, 0, tr))), armR=tuple(RR_.lerp(V((-0.33, -0.10, 0.98)), k * dn) - V((0, 0, tr))), legs=lg, head_nod=0.12 + 0.05 * k)
             bangs(f, 855, head(hero) + V((0, 0, 0.10)))
         else:
-            hy += 0.12; a = ss((f - 884) / 10); w = f >= 930; k = ss((f - 922) / 9); k2 = ss((f - 944) / 8); scr = 0.014 * math.sin(f * 0.75) * (1 - k)
-            # scratches his head, then draws the three corners in the air / points at the cover
-            hd = V((-0.25, -0.05, HEAD_C + 0.05)) + V((scr, 0, scr)); ph = (f - 930) / 9.0; tp = [V((-0.27, -0.24, 1.02)), V((-0.40, -0.24, 0.74)), V((-0.15, -0.30, 0.74))]
-            i0 = int(max(0, ph)) % 3; pt = tp[i0].lerp(tp[(i0 + 1) % 3], ss(ph - int(ph))) if ph > 0 else tp[0]
+            hy += 0.12; a = ss((f - 884) / 10); k = ss((f - 922) / 9); scr = 0.014 * math.sin(f * 0.75) * (1 - k)
+            # scratches his head, then points down at the cover
+            hd = V((-0.25, -0.05, HEAD_C + 0.05)) + V((scr, 0, scr))
+            pt = V((-0.31, -0.20, 0.66 - 0.05 * abs(math.sin((f - 931) * 0.30)) * (f > 931)))
             hero.at(hx, hy, -6).pose(f, "confused" if f < 925 else "grin" if f > 948 else "smile", armR=tuple(RR_.lerp(hd, a).lerp(pt, k)), armL=tuple(RL.lerp(V((0.22, -0.05, 0.62)), a)), lean=0.20 * a - 0.08 * k, head_nod=0.17 * (1 - 0.4 * k), head_tilt=0.12 * math.sin(f * 0.07) * (1 - k) + 0.07, look=0)
     elif sh == 1:                                    # shows the way the water runs
         k = eo((f - 961) / 7); n = 0.03 * math.sin((f - 961) * 0.42) * k; ht = ss((f - 975) / 10)
@@ -330,7 +331,7 @@ def anim(f):
         crouch = lerp(0.10, 0.0, w / 0.42) * (1 - rel); jp = f - 1138; hop = lambda s_: 0.11 * abs(math.sin(max(0, jp - s_) * math.pi / 11)) if jp > s_ else 0
         hz = 0.28 * math.sin(math.pi * jp / 13) if 0 < jp < 13 else 0.06 * abs(math.sin((jp - 13) * math.pi / 9)) if jp >= 13 else 0; bz = hz * 0.35; five = ss((f - 1137) / 6)
         A = V((-0.50, 0.10, z + 0.56)); B = V((0.52, 0.10, z + 0.56)); mid = V((-0.02, 0.10, 1.38)); mv = ss((f - 1137) / 8); up_ = V((0, 0, 0.012 * mv))
-        hero.at(lerp(-0.68, -0.42, mv), lerp(0.32, 0.20, mv), lerp(42, 34, mv), hz + up_.z).pose(f, "neutral" if f < 1100 else "smile" if f < 1131 else "grin", nb=f >= 1131, look=1, bob=-crouch, lean=0.22 * (1 - rel), head_nod=0.12 * (1 - rel), head_yaw=0.1, armR=A.lerp(V((-0.72, -0.02, 1.16)), rel), armL=A.lerp(V((-0.40, 0.10, 0.70)), 0.0 if f < 1133 else rel * (1 - five)).lerp(mid.lerp(V((-0.17, 0.0, 1.20 + hz)), ss((f - 1147) / 6)), five) if f >= 1133 else A + V((0.03, 0, 0)))
+        hero.at(lerp(-0.68, -0.42, mv), lerp(0.32, 0.20, mv), lerp(42, 34, mv), hz + up_.z).pose(f, "neutral" if f < 1100 else "smile" if f < 1131 else "grin", nb=f >= 1131, look=1, bob=-crouch, lean=0.22 * (1 - rel), head_nod=0.12 * (1 - rel), head_yaw=0.1, armR=A.lerp(V((-0.72, -0.02, 1.16)), rel), armL=A.lerp(V((-0.40, 0.10, 0.70)), 0.0 if f < 1133 else rel * (1 - five)).lerp(mid.lerp(V((-0.09, -0.06, 1.02 + hz)), ss((f - 1147) / 6)), five) if f >= 1133 else A + V((0.03, 0, 0)))
         big.at(lerp(0.74, 0.49, mv), lerp(0.34, 0.24, mv), lerp(-40, -30, mv), bz + up_.z).pose(f, "smile" if f < 1131 else "grin", nb=f >= 1131, look=-1, bob=-crouch - 0.05 * (1 - rel), lean=0.30 * (1 - rel), head_nod=0.10 * (1 - rel), head_yaw=-0.1, armL=B.lerp(V((0.86, 0.02, 1.50)), rel), armR=(B + V((-0.03, 0, 0))).lerp(mid + V((0.05, 0, 0)), five))
         for r, ch, s_, p, sd in ((HK[0], hero, "R", hP, -1), (HK[1], big, "L", bP, 1)):
             h = ch.ch.hand_world(s_); d = (h - p).normalized().lerp(V((0.25 * sd, 0, 1)), rel).normalized(); r.scale = (1, 1, 1); r.location = h - d * 0.50; r.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
