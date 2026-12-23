@@ -6,15 +6,15 @@ import json
 from mathutils import Quaternion as Q
 
 # ================================================================ timing: everything hangs on these frames
-F0 = 0                    # first frame of the range
-HAND = 34                 # "handed out": the clerk grabs the first pencil
-YEL = 96                  # "half yellow"
-GRN = 124                 # "half green"
-BACK = 160                # cut: "sent the green ones back"
-JUNK = 228                # "junk"
-BUT = 258                 # cut: "But they were ..."
-SAME = 296                # "exact same": the cut is through
-END = 340                 # last frame
+F0 = 842                  # first frame of the range
+HAND = 872                # "handed out": the clerk grabs the first pencil
+YEL = 944                 # "half yellow"
+GRN = 969                 # "half green"
+BACK = 988                # cut: "sent the green ones back"
+JUNK = 1055               # "junk"
+BUT = 1069                # cut: "But they were ..."
+SAME = 1094               # "exact same": the cut is through
+END = 1126                # last frame
 
 # ================================================================ small helpers
 def key(f, ks, e=ss):
@@ -315,7 +315,7 @@ def camp(): return V((0, -4, 1.4))
 # ================================================================ shot 1: handing out
 for k_, q_ in (("Y", (0, 3)), ("G", (4, 3))): o = PB[k_].pop(q_); SET1.remove(o); bpy.data.objects.remove(o)      # gap where the first pencils come out
 WA = Walk([(-1.02, -0.10), (-0.70, -0.30)], F0 - 6, F0 + 26); WB = Walk([(1.06, -0.10), (0.70, -0.30)], F0, F0 + 40)
-Y_GIVE, G_GRAB, G_GIVE, WRITE = YEL - 12, YEL + 1, GRN - 8, YEL + 20
+Y_GIVE, G_GRAB, G_GIVE, WRITE = HAND + 24, HAND + 39, HAND + 56, YEL + 14
 def pcl_keys(o, f, ks):
     c, d = key(f, ks); put(o, c, d); return o
 def pad_at(p, n=(0.15, -0.22, 0.95), r=0.35): PAD.location = p; PAD.rotation_mode = "QUATERNION"; PAD.rotation_quaternion = V((0, 0, 1)).rotation_difference(V(n).normalized()) @ Q((0, 0, 1), r)
@@ -324,13 +324,13 @@ def shot_hand(f):
     up = V((0, 0, 1)); wr = ss((f - WRITE) / 8); w = 0.030 * math.sin((f - WRITE) * 0.62) * wr; row = min(3, max(0, int((f - WRITE - 4) / 11))); lin = ((f - WRITE - 4) % 11) / 11
     padp = V((-0.61, -0.515, 0.79)); tip = padp + V((-0.07 + 0.13 * lin + w * 0.3, 0.05 - 0.028 * row, 0.028 + 0.004 * abs(math.sin(f * 1.3)))); wd = V((-0.72, 0.16, -0.62)).normalized()
     love = V((-0.47, -0.50, 1.13 + 0.012 * math.sin(f * 0.35)))
-    pcl_keys(P1Y, f, ((HAND, P1Y0[0], P1Y0[1]), (HAND + 14, V((-0.29, -0.23, 1.11)), V((-0.1, 0, 1))), (HAND + 28, V((-0.27, -0.27, 1.13)), V((0.12, 0, 1))), (Y_GIVE - 8, V((-0.27, -0.27, 1.13)), V((-0.10, 0, 1))), (Y_GIVE + 1, V((-0.46, -0.24, 1.06)), V((-0.35, 0, 1))),
-             (Y_GIVE + 5, V((-0.46, -0.24, 1.06)), V((-0.35, 0, 1))), (YEL, love, V((0.12, 0, 1))), (WRITE - 4, love, V((-0.08, 0, 1))), (WRITE + 7, tip - wd * PL / 2 + V((0, 0, 0.0)), wd)))
+    hy, hg, hup = V((-0.37, -0.19, 1.01)), V((0.37, -0.19, 1.01)), V((-0.47, -0.50, 1.17))
+    pcl_keys(P1Y, f, ((HAND, P1Y0[0], P1Y0[1]), (HAND + 13, V((-0.28, -0.23, 1.10)), V((-0.05, 0, 1))), (Y_GIVE - 7, V((-0.28, -0.25, 1.11)), V((0.10, 0, 1))), (Y_GIVE + 1, hy, V((-0.35, 0, 1))), (Y_GIVE + 5, hy, V((-0.35, 0, 1))), (Y_GIVE + 14, love, V((0.12, 0, 1))),
+             (YEL - 6, love, V((-0.05, 0, 1))), (YEL - 1, hup, V((0.10, 0, 1))), (WRITE - 5, hup, V((-0.05, 0, 1))), (WRITE + 1, V((-0.47, -0.43, 0.99)), V((-0.75, 0.10, 0.10))), (WRITE + 7, tip - wd * PL / 2, wd)))
     if f > WRITE + 7: put(P1Y, tip - (wd + V((w, 0, 0))).normalized() * PL / 2, wd + V((w, 0, 0)))
-    P1Y.location.x += 0.05 * math.sin((f - HAND - 14) * 0.24) * ss((f - HAND - 14) / 6) * (1 - ss((f - Y_GIVE + 14) / 6))
-    glare = V((0.47, -0.50, 1.10)); gr = f - GRN; shk = 0.016 * math.sin(f * 1.5) * ss((gr - 12) / 5)
-    pcl_keys(P1G, f, ((G_GRAB, P1G0[0], P1G0[1]), (G_GRAB + 9, V((0.29, -0.23, 1.11)), V((0.1, 0, 1))), (G_GIVE, V((0.46, -0.24, 1.06)), V((0.35, 0, 1))), (G_GIVE + 3, V((0.46, -0.24, 1.06)), V((0.35, 0, 1))), (GRN + 2, glare, V((-0.12, 0, 1))),
-             (GRN + 10, glare, V((-0.12, 0, 1))), (GRN + 18, glare + V((-0.02, 0.0, -0.05)), V((-0.65, 0, 0.75)))))
+    glare = V((0.47, -0.50, 1.10)); gr = f - GRN; shk = 0.016 * math.sin(f * 1.5) * ss((gr - 8) / 5)
+    pcl_keys(P1G, f, ((G_GRAB, P1G0[0], P1G0[1]), (G_GRAB + 9, V((0.29, -0.23, 1.10)), V((0.1, 0, 1))), (G_GIVE, hg, V((0.35, 0, 1))), (G_GIVE + 4, hg, V((0.35, 0, 1))), (G_GIVE + 14, glare, V((-0.12, 0, 1))),
+             (GRN - 6, glare, V((0.12, 0, 1))), (GRN, glare + V((-0.03, 0, 0)), V((-0.20, 0, 1))), (GRN + 7, glare + V((-0.03, 0, 0)), V((-0.20, 0, 1))), (GRN + 14, glare + V((-0.02, 0.0, -0.05)), V((-0.65, 0, 0.75)))))
     P1G.location.x += shk
     # ---- clerk
     CL.at(0.0, 0.0, 0); CL.pose(f); bob = 0.006 * math.sin(f * 0.3)
@@ -338,30 +338,30 @@ def shot_hand(f):
     gY, gG = on(P1Y, 0.02, (0, 0.6, 1.0)), on(P1G, 0.02, (0, 0.6, 1.0))
     aR = mix(tR, gY, ss((f - HAND + 12) / 11)); aR = mix(aR, idleR, ss((f - Y_GIVE - 3) / 9))
     aL = mix(tL, idleL, ss((f - HAND + 6) / 10)); aL = mix(aL, gG, ss((f - G_GRAB + 11) / 10)); aL = mix(aL, idleL, ss((f - G_GIVE - 2) / 8))
-    CL.pose(f, "grin" if f < HAND - 4 else "smile" if f < Y_GIVE else "grin" if f < G_GRAB else "smile" if f < GRN + 4 else "confused" if f < GRN + 20 else "worried", armL=aL, armR=aR,
-            look=0 if f < HAND - 8 else -1 if f < YEL - 2 else 1, head_yaw=key(f, ((HAND - 10, 0.0), (HAND, -0.30), (HAND + 16, -0.15), (Y_GIVE - 6, -0.55), (YEL - 1, -0.5), (YEL + 8, 0.35), (G_GIVE, 0.6)))[0], head_nod=key(f, ((HAND - 10, 0.0), (HAND, 0.16), (HAND + 12, 0.0), (YEL, 0.0), (G_GRAB + 2, 0.12), (G_GRAB + 10, 0.0)))[0],
+    CL.pose(f, "grin" if f < HAND - 4 else "smile" if f < Y_GIVE else "grin" if f < G_GRAB else "smile" if f < GRN + 3 else "confused", armL=aL, armR=aR,
+            look=0 if f < HAND - 8 else -1 if f < G_GRAB - 6 or YEL - 6 <= f < GRN - 5 else 1, head_yaw=key(f, ((HAND - 10, 0.0), (HAND, -0.30), (HAND + 13, -0.2), (Y_GIVE - 2, -0.5), (G_GRAB - 9, -0.45), (G_GRAB, 0.30), (G_GIVE, 0.55), (YEL - 10, 0.5), (YEL - 2, -0.5), (GRN - 9, -0.45), (GRN - 1, 0.55)))[0], head_nod=key(f, ((HAND - 10, 0.0), (HAND, 0.16), (HAND + 12, 0.0), (G_GRAB - 9, 0.0), (G_GRAB + 2, 0.12), (G_GRAB + 10, 0.0)))[0],
             lean=0.10 * (ss((f - HAND + 9) / 8) - ss((f - HAND - 3) / 8)) + 0.10 * (ss((f - G_GRAB + 8) / 7) - ss((f - G_GRAB - 1) / 7)), head_tilt=0.04 * math.sin(f * 0.13))
     if HAND <= f <= Y_GIVE + 3: grip(CL, "clerk", f, "R", gY)
     if G_GRAB <= f <= G_GIVE + 2: grip(CL, "clerk", f, "L", gG)
     # ---- ann (left): loves the yellow one and starts writing
     tY = on(P1Y, -0.13, (-0.75, -0.9, 1.0)) if f < WRITE - 2 else on(P1Y, lerp(-0.13, 0.10, ss((f - WRITE + 2) / 8)), (-0.75, -0.9, 1.0)); idle = lambda a: rest(a, "L")
     ex_ = math.sin((f - HAND) * 0.30) * ss((f - HAND - 6) / 5) * (1 - ss((f - Y_GIVE + 12) / 5))
-    ek = dict(expr="smile" if f < YEL - 5 else "grin" if f < WRITE + 2 else "happy", head_nod=key(f, ((YEL, 0.0), (WRITE, 0.0), (WRITE + 8, 0.20)))[0], look=1)
+    ek = dict(expr="smile" if f < Y_GIVE + 4 else "happy" if f < YEL - 4 else "grin" if f < WRITE + 2 else "happy", head_nod=key(f, ((YEL, 0.0), (WRITE, 0.0), (WRITE + 8, 0.20)))[0], look=1)
     WA_done = f >= F0 + 26; WA.go(AN, f, yaw_end=60) if not WA_done else AN.at(-0.70, -0.30, 60)
     pk = wp(AN, (-0.03, -0.24, 0.79)); pad_at(mix(pk, padp, ss((f - WRITE + 8) / 8))); hp = V(PAD.location) + V((-0.10, -0.05, -0.022))
-    aL = mix(rest(AN, "L"), tY, ss((f - Y_GIVE + 9) / 9)); hug = math.sin(f * 0.35) * ss((f - YEL) / 4) * (1 - ss((f - WRITE + 4) / 5))
-    if WA_done: AN.pose(f, armL=aL, armR=hp, head_yaw=key(f, ((F0 + 24, -0.35), (Y_GIVE, -0.2), (YEL, -0.45), (WRITE + 8, -0.35)))[0], head_tilt=0.07 * hug + 0.05 * ex_, bob=0.012 * abs(hug) + 0.022 * abs(ex_), **ek)
+    aL = mix(rest(AN, "L"), tY, ss((f - Y_GIVE + 9) / 9)); hug = math.sin(f * 0.35) * ss((f - Y_GIVE - 10) / 5) * (1 - ss((f - WRITE + 4) / 5))
+    if WA_done: AN.pose(f, armL=aL, armR=hp, head_yaw=key(f, ((F0 + 24, -0.35), (Y_GIVE, -0.2), (Y_GIVE + 12, -0.45), (YEL, -0.45), (WRITE + 8, -0.35)))[0], head_tilt=0.07 * hug + 0.05 * ex_, bob=0.012 * abs(hug) + 0.022 * abs(ex_), **ek)
     else: WA.go(AN, f, yaw_end=60, armR=hp, head_yaw=-0.35 * ss((f - F0) / 20), expr="smile", look=1)
     if f >= Y_GIVE: grip(AN, "ann", f, "L", tY)
     grip(AN, "annpad", f, "R", hp)
     for i, s_ in enumerate(SCRIB): s_.scale = (max(0.001, min(1, (f - WRITE - 4) / 11 - i)), 1, 1); s_.location.x = -0.085 * (1 - s_.scale.x)
-    for i, (dx, dz, dt) in enumerate(((-0.16, 0.24, 0), (0.17, 0.12, 2), (0.10, 0.30, 5))): pop(i, love + V((dx, -0.05, dz)), f, YEL - 1 + dt, 0.075, 13)
+    for i, (dx, dz, dt) in enumerate(((-0.16, 0.24, 0), (0.17, 0.12, 2), (0.10, 0.30, 5))): pop(i, hup + V((dx, -0.05, dz)), f, YEL - 1 + dt, 0.075, 13)
     # ---- bob (right): gets the green one and hates it
     tG = on(P1G, -0.13, (0.75, -0.9, 1.0))
     if f < F0 + 40: WB.go(BO, f, yaw_end=-60, expr="smile", look=-1, head_yaw=0.35 * ss((f - F0) / 30))
     else:
-        BO.at(0.70, -0.30, -60); aR = mix(rest(BO, "R"), tG, ss((f - G_GIVE + 9) / 8)); q = ss((f - GRN - 10) / 7)
-        BO.pose(f, "smile" if f < GRN - 3 else "confused" if f < GRN + 3 else "skeptical" if f < GRN + 10 else "angry", armR=aR, armL=mix(rest(BO, "L"), wp(BO, (0.24, -0.02, 0.70)), q), look=-1, head_yaw=key(f, ((F0 + 40, 0.35), (Y_GIVE, 0.25), (GRN, 0.45), (GRN + 12, 0.5)))[0], lean=-0.10 * ss((f - GRN - 1) / 5), head_nod=0.05 * q, head_tilt=0.04 * math.sin(f * 1.5) * q)
+        BO.at(0.70, -0.30, -60); aR = mix(rest(BO, "R"), tG, ss((f - G_GIVE + 9) / 8)); q = ss((f - GRN - 5) / 7)
+        BO.pose(f, "smile" if f < G_GIVE + 7 else "confused" if f < GRN - 8 else "skeptical" if f < GRN - 1 else "angry", armR=aR, armL=mix(rest(BO, "L"), wp(BO, (0.24, -0.02, 0.70)), q), look=-1, head_yaw=key(f, ((F0 + 40, 0.35), (G_GIVE - 4, 0.25), (G_GIVE + 12, 0.45), (GRN, 0.45), (GRN + 12, 0.5)))[0], lean=-0.10 * ss((f - GRN - 1) / 5), head_nod=0.05 * q, head_tilt=0.04 * math.sin(f * 1.5) * q + 0.07 * math.sin((f - G_GIVE - 10) * 0.2) * ss((f - G_GIVE - 10) / 6) * (1 - ss((f - GRN + 6) / 6)))
         if f >= G_GIVE: grip(BO, "bob", f, "R", tG)
     # ---- people at the desks write or type
     for a, x, s_, p, m_ in ((CA, -1.05, 1, DESKP[1], 0), (DO, 1.05, 2, DESKP[2], 1)):
@@ -371,10 +371,10 @@ def shot_hand(f):
 # ================================================================ shot 2: the green ones come back
 SX2 = {"ed": (-0.82, -0.22, 62), "cal": (-1.02, 2.24, 14), "dot": (1.02, 2.24, -14)}
 THROWS = [  # who, hand, release frame after BACK, target on the box, flight frames, turns
-    ("ed", "R", 5, (RX2 + 0.05, RY2), 14, 0.5), ("cal", "R", 11, (RX2 - 0.10, RY2 + 0.05), 29, 1.5), ("dot", "L", 19, (RX2 + 0.12, RY2), 29, 1.5), ("ed", "L", 32, (RX2 - 0.02, RY2 + 0.04), 14, 0.5), ("dot", "R", 45, (RX2 + 0.02, RY2 - 0.06), 29, 1.5), ("cal", "L", 52, (RX2 + 0.04, RY2), 29, 1.5)]
+    ("ed", "R", 5, (RX2 + 0.05, RY2), 14, 0.5), ("cal", "R", 9, (RX2 - 0.10, RY2 + 0.05), 29, 1.5), ("dot", "L", 15, (RX2 + 0.12, RY2), 29, 1.5), ("ed", "L", 27, (RX2 - 0.02, RY2 + 0.04), 14, 0.5), ("dot", "R", 37, (RX2 + 0.02, RY2 - 0.06), 29, 1.5), ("cal", "L", 44, (RX2 + 0.04, RY2), 29, 1.5)]
 XTRA = [  # from colleagues outside the picture: start, target, frame, flight
-    ((1.9, -0.9, 1.0), (0.10, 0.0), 1, 21), ((-1.7, -1.35, 1.0), (-0.12, 0.05), 10, 23), ((1.9, 0.9, 1.2), (0.05, 0.03), 22, 24), ((-1.8, -1.0, 1.0), (0.0, -0.05), 27, 21), ((1.9, -1.45, 1.0), (-0.08, 0.0), 36, 22), ((-1.9, 0.2, 1.1), (0.14, 0.02), 42, 23), ((1.8, -1.6, 1.0), (0.16, -0.08), 54, 23), ((-1.9, -0.6, 1.1), (-0.20, -0.06), 60, 22), ((1.8, -1.1, 1.0), (0.02, -0.10), 66, 21),
-    ((1.9, 0.2, 1.0), (0.20, 0.05), 6, 22), ((-1.7, -1.6, 1.0), (-0.22, 0.0), 16, 22), ((-1.5, -1.8, 1.0), (-0.05, 0.02), 38, 25), ((1.9, -0.7, 1.0), (0.22, -0.05), 48, 21), ((-1.9, -0.9, 1.0), (-0.16, -0.12), 50, 22)]
+    ((1.9, -0.9, 1.0), (0.10, 0.0), 1, 21), ((-1.7, -1.35, 1.0), (-0.12, 0.05), 8, 23), ((1.9, 0.9, 1.2), (0.05, 0.03), 18, 24), ((-1.8, -1.0, 1.0), (0.0, -0.05), 22, 21), ((1.9, -1.45, 1.0), (-0.08, 0.0), 30, 22), ((-1.9, 0.2, 1.1), (0.14, 0.02), 35, 23), ((1.8, -1.6, 1.0), (0.16, -0.08), 45, 23), ((-1.9, -0.6, 1.1), (-0.20, -0.06), 50, 22), ((1.8, -1.1, 1.0), (0.02, -0.10), 55, 21),
+    ((1.9, 0.2, 1.0), (0.20, 0.05), 6, 22), ((-1.7, -1.6, 1.0), (-0.22, 0.0), 13, 22), ((-1.5, -1.8, 1.0), (-0.16, -0.02), 32, 25), ((1.8, -1.55, 1.0), (0.16, -0.05), 40, 21), ((-1.9, -0.9, 1.0), (-0.16, -0.12), 42, 22)]
 SLAM = JUNK - BACK; G_ = 9.81 / 900                                                    # gravity per frame^2
 WB2 = Walk([(1.75, -0.62), (0.66, -0.44)], BACK + 14, JUNK - 10)
 def frame_of(n): return BACK + n
@@ -497,8 +497,8 @@ def shot_same(f):
     rest_k = V((0.07, -0.20, TZ3 + 0.047))
     KNIFE.location = p; KNIFE.rotation_euler = (0, tilt, 0)
     if f > CUT1 + 3:                                                                 # swings back up out of the gap, over to his side, and drops flat on the table
-        q = f - CUT1 - 3; u = ss(q / 7); u2 = max(0.0, min(1.0, (q - 5) / 9)); tilt = D2(88) * u + D2(92) * u2 ** 1.6; fl = ss((q - 11) / 4)
-        KNIFE.location = V((lerp(0.0, 0.06, ss(q / 9)), PY - 0.085 * ss(q / 6), lerp(lerp(p.z, TZ3 + 0.16, u), TZ3 + 0.027, ss((q - 8) / 6)))); KNIFE.rotation_euler = (Matrix.Rotation(D2(90) * fl, 3, "X") @ Matrix.Rotation(tilt, 3, "Y")).to_euler()
+        q = f - CUT1 - 3; u = ss(q / 7); fw = D2(34) * ss((q - 4.5) / 2.5) * (1 - ss((q - 9.5) / 3.5)); u2 = max(0.0, min(1.0, (q - 6) / 8)); tilt = D2(88) * u + D2(92) * u2 ** 1.6; fl = ss((q - 11) / 4)
+        KNIFE.location = V((lerp(0.0, 0.06, ss(q / 9)), PY - 0.085 * ss(q / 6), lerp(lerp(p.z, TZ3 + 0.16, u), TZ3 + 0.027, ss((q - 8) / 6)))); KNIFE.rotation_euler = (Matrix.Rotation(D2(90) * fl + fw, 3, "X") @ Matrix.Rotation(tilt, 3, "Y")).to_euler()
     # ---- halves
     cutz = p.z - 0.04
     for i, k in enumerate(("Y", "G")):
@@ -511,7 +511,7 @@ def shot_same(f):
     shr = V((cx + 0.30, cy - 0.12, 1.02 + 0.02 * math.sin(f * 0.8) * J)); tab = V((cx + 0.17, cy - 0.21, 0.70)); hL = mix(V((cx + 0.23, cy - 0.10, 0.70)), shr, J)
     hop = 0.045 * math.sin(math.pi * max(0, min(1, (f - JAW) / 8)))
     CL.z += hop * 0.0
-    CL.pose(f, "skeptical" if f < CUT0 - 6 else "angry" if f < CUT1 + 2 else "confused" if not jaw else "shock", nb=jaw, armL=hL, armR=hR, look=-1 if f < SAME + 24 else 0, head_yaw=key(f, ((BUT, -0.25), (CUT0, -0.35), (SAME, -0.45), (SAME + 14, -0.40), (SAME + 20, -0.40), (SAME + 27, 0.10)))[0], head_nod=key(f, ((BUT, 0.08), (CUT0 - 2, 0.0), (CUT1, 0.24), (JAW - 1, 0.24), (JAW + 3, -0.06), (JAW + 9, 0.10), (SAME + 27, 0.0)))[0],
+    CL.pose(f, "skeptical" if f < CUT0 - 6 else "angry" if f < CUT1 + 2 else "confused" if not jaw else "shock", nb=jaw, armL=hL, armR=hR, look=-1 if f < SAME + 20 else 0, head_yaw=key(f, ((BUT, -0.25), (CUT0, -0.35), (SAME, -0.45), (SAME + 14, -0.40), (SAME + 17, -0.40), (SAME + 23, 0.10)))[0], head_nod=key(f, ((BUT, 0.08), (CUT0 - 2, 0.0), (CUT1, 0.24), (JAW - 1, 0.24), (JAW + 3, -0.06), (JAW + 9, 0.10), (SAME + 23, 0.0)))[0],
             lean=0.10 * dn * (1 - J) + 0.02, bob=-0.03 * dn * (1 - J), squash=1 + 0.05 * math.sin(math.pi * max(0, min(1, (f - JAW) / 8))), head_tilt=0.03 * math.sin(f * 0.9) * J * math.exp(-max(0, f - JAW) / 18))
     CL.ch.head.scale = (1 - 0.05 * J, 1, 1 + 0.07 * J + 0.07 * math.sin(math.pi * max(0, min(1, (f - JAW) / 7))))
     if kq < 12: grip(CL, "clerk3", f, "R", hR)
