@@ -1,0 +1,15 @@
+/home/user/tools/f5env/lib/python3.13/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Download Vocos from huggingface charactr/vocos-mel-24khz
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+vocab :  /home/user/tools/F5-TTS/src/f5_tts/infer/examples/vocab.txt
+token :  custom
+model :  /root/.cache/huggingface/hub/models--SWivid--F5-TTS/snapshots/84e5a410d9cead4de2f847e7c9369a6440bdfaca/F5TTS_v1_Base/model_1250000.safetensors 
+
+
+ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke volunteer fire captain in the early 1900s. Back then, horses pulled wooden fire wagons,. 
+gen_text 0 Why are pencils yellow? Back in the 1800s, the best pencils weren't painted at all.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]
