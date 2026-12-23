@@ -14,36 +14,44 @@ from instruments import pluck, vibes, brush, m2f
 # frame = when the sound STARTS (30 fps, whole video); hits sound at once, swishes and waves swell for a few frames.
 # gain = dB against the voice's loud syllables (0 = as loud as the voice). pan: -1 left .. 1 right.
 CUES = [
-    # frame, sound,          gain, pan
-    (6,    'question_pop', -13.0,  0.10),   # "?" above the teen
-    (75,   'coin_drop',    -11.0, -0.10),   # coin goes into the tiny pocket ("coins" 77)
-    (84,   'coin_bonk',     -9.0,  0.05),   # pops back out onto the head
+    # frame, sound,          gain, pan      (frames as reported from the finished pictures; camp ones still first pass)
+    (6,    'question_pop', -13.0,  0.10),   # "?" beside the teen
+    (70,   'coin_drop',    -11.0,  0.10),   # coin goes into the tiny pocket
+    (87,   'coin_bonk',     -9.0, -0.05),   # lands on the head
     (159,  'chain_clink',  -13.0,  0.10),   # gold watch shown
-    (197,  'chain_clink',  -13.0, -0.10),   # on a chain
-    (252,  'swing',        -11.0, -0.10),   # pickaxe
-    (324,  'crunch',        -7.0,  0.00),   # "crunch"
-    (338,  'spring_boing', -10.0,  0.10),   # broken watch
-    (408,  'pocket_slide', -10.0,  0.00),   # watch slides into the little pocket
-    (424,  'snug_tap',     -11.0,  0.00),   # "snug"
-    (469,  'pick_hit',     -12.0,  0.10),   # swings again, watch safe
+    (200,  'chain_clink',  -13.0, -0.10),   # on a chain
+    (244,  'pocket_slide', -13.0, -0.05),   # watch into the big pocket
+    (269,  'swing',        -13.0, -0.10),
+    (275,  'pick_hit',     -12.0,  0.10),
+    (325,  'crunch',        -7.0,  0.00),   # watch smashed
+    (335,  'spring_boing', -10.0,  0.10),   # broken watch
+    (407,  'pocket_slide', -10.0,  0.00),   # watch slides into the little pocket
+    (425,  'snug_tap',     -11.0,  0.00),   # "snug"
+    (451,  'pick_hit',     -13.0,  0.10),   # swings again, watch safe
+    (469,  'pick_hit',     -12.0,  0.10),
     (518,  'cloth_rip',     -9.0,  0.00),   # pocket tears
-    (602,  'rivet_rattle', -11.0, -0.10),   # bowl of rivets
+    (588,  'rivet_rattle', -11.0, -0.10),   # bowl of rivets
+    (650,  'rivet_tick',   -13.0,  0.00),   # rivet on the horse blanket
     (684,  'hammer_hit',    -9.0,  0.00),
-    (699,  'hammer_hit',   -10.0,  0.05),
-    (713,  'hammer_hit',    -9.0,  0.00),
-    (800,  'hand_clap',    -11.0,  0.00),   # handshake on the patent
+    (697,  'hammer_hit',   -10.0,  0.05),
+    (710,  'hammer_hit',    -9.0,  0.00),
+    (722,  'hammer_hit',   -10.0,  0.00),
+    (775,  'hand_clap',    -11.0,  0.00),   # handshake on the patent
     (841,  'rivet_tick',   -12.0,  0.00),   # the odd rivet
     (997,  'sizzle',       -11.0,  0.00),   # copper heats up
     (1013, 'hop',           -9.0,  0.00),   # they leap
     (1026, 'steam_puff',    -9.0,  0.10),   # into the bucket
     (1057, 'rivet_pop',    -10.0,  0.00),   # rivet pulled off
-    (1176, 'chain_clink',  -13.0,  0.10),   # old watch out of the box
-    (1238, 'pocket_slide', -10.0,  0.00),   # perfect fit
-    (1254, 'snug_tap',     -11.0,  0.00),   # proud pat
+    (1101, 'swing',        -12.0,  0.05),   # bandana whipped away
+    (1182, 'chain_clink',  -13.0, -0.05),   # old watch out of the box
+    (1207, 'rivet_pop',    -11.0,  0.10),   # coin shoots out of the pocket
+    (1217, 'pocket_slide', -10.0,  0.10),   # perfect fit
+    (1230, 'snug_tap',     -11.0,  0.10),   # clicks in
+    (1256, 'coin_bonk',     -9.0, -0.05),   # coin lands on the head
     (1276, 'button',        -9.0,  0.00),   # small comic button (must end by frame 1284)
 ]
 # music steps back further here: (from frame, to frame, dB)
-MUSIC_DIPS = [(323, 331, -5.0), (1275, 1284, -6.0)]
+MUSIC_DIPS = [(324, 332, -5.0), (1275, 1284, -6.0)]
 MUSIC_BELOW_VOICE = 17.0   # LU, before ducking
 MUSIC_DUCK_DB = 4.0        # extra dip of the music while words are spoken
 FX_DUCK_DB = 3.0           # effects dip a little under words too
