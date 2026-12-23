@@ -63,8 +63,8 @@ def _dead(mouth):
 def _gape(im, d, b, lk):
     """mouth wide open for a bite, eyes down on the prize"""
     for s in (-1, 1):
-        x, y = s * 0.25 + 0.02, -0.12
-        F.ell(d, x, y, 0.17, 0.18, fill=F.WHITE, outline=F.INK, width=0.045); F.ell(d, x - s * 0.04, y + 0.085, 0.055, 0.06); F.brow(d, x, -0.44, s, -0.03, 0.0, 0.05)
+        x, y = s * 0.25 + 0.02, -0.09
+        F.ell(d, x, y, 0.17, 0.18, fill=F.WHITE, outline=F.INK, width=0.045); F.ell(d, x - s * 0.04, y + 0.085, 0.055, 0.06); F.brow(d, x, -0.355, s, -0.03, 0.0, 0.05)
     F.open_mouth(im, 0.02, 0.14, 0.27, 0.44, teeth=0.09)
 def _chomp(im, d, b, lk):
     """teeth shut, eyes squeezed"""
@@ -116,16 +116,21 @@ def _mini_mesh(k):
         for i in range(n):
             for j in range(8): f_ = bm.faces.new((rows[i][j], rows[(i + 1) % n][j], rows[(i + 1) % n][j + 1], rows[i][j + 1])); f_.material_index = m; f_.smooth = True
     ring(r, 0, math.tau, 0, 26); ring(r * 1.07, 0.05, math.pi - 0.05, 1, 26, 0.16)
+    b0 = bm; bm = bmesh.new()                                                       # sprinkles: own mesh, no drawn lines (they would turn black)
     for q in range(12):
         t = q * math.tau / 12 + rr.uniform(-.2, .2); p = rr.uniform(0.8, 2.3); c = V(((R + r * 1.1 * math.cos(p)) * math.cos(t), (R + r * 1.1 * math.cos(p)) * math.sin(t), r * 1.1 * math.sin(p))); n0 = len(bm.faces)
         M_ = Matrix.Translation(c) @ Matrix.Rotation(rr.uniform(0, 3), 4, "Z") @ Matrix.Diagonal((0.17, 0.06, 0.05, 1)); bmesh.ops.create_cube(bm, size=1, matrix=M_); bm.faces.ensure_lookup_table()
         for f_ in bm.faces[n0:]: f_.material_index = 2 + q % 3
-    me = bpy.data.meshes.new(f"mini{k}"); bm.to_mesh(me); bm.free(); cr = T.toon("ds_crust", "#dd9040")
-    for m in (cr, T.toon(f"ds_ic{k}", ICE[k], gloss=0.5), tc("#ffffff"), tc("#ffd23f" if k not in (4,) else "#ff4f6d"), tc("#3fa7ff" if k != 5 else "#ff4f6d")): me.materials.append(m)
-    return me
+    cr = T.toon("ds_crust", "#dd9040"); out = []
+    for nm, b_ in (("", b0), ("s", bm)): me = bpy.data.meshes.new(f"mini{k}{nm}"); b_.to_mesh(me); b_.free(); out.append(me)
+    for me in out:
+      for m in (cr, T.toon(f"ds_ic{k}", ICE[k], gloss=0.5), tc("#ffffff"), tc("#ffd23f" if k not in (4,) else "#ff4f6d"), tc("#3fa7ff" if k != 5 else "#ff4f6d")): me.materials.append(m)
+    return out
 MINI = [_mini_mesh(k) for k in range(8)]; _mn = [0]
 def mini(k, loc, s=0.10, rot=(0, 0, 0), c=W):
-    o = bpy.data.objects.new(f"mn{_mn[0]}", MINI[k % 8]); _mn[0] += 1; T.link(o, c); o.location = loc; o.scale = (s,) * 3; o.rotation_euler = rot; return o
+    o = bpy.data.objects.new(f"mn{_mn[0]}", MINI[k % 8][0]); q = bpy.data.objects.new(f"mns{_mn[0]}", MINI[k % 8][1]); _mn[0] += 1; T.link(o, c); T.link(q, "noline")
+    for e in (o, q): e.location = loc; e.scale = (s,) * 3; e.rotation_euler = rot
+    return o
 def big_donut(loc, s):
     """the sign over the counter: a giant pink donut standing on the wall, with a bite-free ring of bulbs"""
     o = mini(0, loc, s, (D2(90), 0.3, 0)); o.name = "bigsign"
@@ -174,7 +179,7 @@ def case():
             x = -X + 0.14 + i * 0.245
             mini((i // 2 + j * 3) % 8, (x, yc - 0.02, z + 0.085), 0.108, (D2(48), 0, 0.12 * math.sin(i * 1.7 + j)))
     m = T.flat("glint", "#ffffff", 1.0, alpha=0.30)
-    for i, x in enumerate((-1.42, -0.52, 0.62, 1.40)):
+    for i, x in enumerate((-1.42, -1.02, 0.62, 1.40)):
         for q, w_ in ((0, 0.07), (0.12, 0.025)):
             bm = bmesh.new(); a = x + q; bm.faces.new([bm.verts.new(p_) for p_ in ((a, y0 - .004, .46), (a + w_, y0 - .004, .46), (a + w_ + .22, y0 - .004, 1.12), (a + .22, y0 - .004, 1.12))]); T.mesh_obj(f"gl{i}{q}", bm, m, "noline", smooth=False).visible_shadow = False
     # on top: cake stand, till, napkins, tip jar
@@ -193,7 +198,7 @@ def table():
     T.cyl("pl", 0.075, 0.014, (-0.17, ty - 0.17, z + 0.007), TEAL, seg=32, r2=0.125); T.cyl("pl2", 0.085, 0.003, (-0.17, ty - 0.17, z + 0.015), tc("#7fe0d8"), seg=32)
     mini(3, (-0.19, ty - 0.155, z + 0.042), 0.075, (0, 0, 0.6)); mini(6, (-0.135, ty - 0.19, z + 0.078), 0.075, (0.18, -0.42, 0.2)); rr = random.Random(9)
     for i in range(16):                                                             # spilt sprinkles
-        a, q = rr.uniform(0, math.tau), rr.uniform(0.15, 0.26); T.box(f"spk{i}", (0.017, 0.006, 0.005), (-0.12 + q * math.cos(a) * 1.1, ty - 0.16 + q * math.sin(a) * 0.8, z + 0.0025), tc(SPR[i % 4]), rot=(0, 0, a * 3)) if q * math.cos(a) * 1.1 < 0.11 else None
+        a, q = rr.uniform(0, math.tau), rr.uniform(0.15, 0.26); T.box(f"spk{i}", (0.017, 0.006, 0.005), (-0.12 + q * math.cos(a) * 1.1, ty - 0.16 + q * math.sin(a) * 0.8, z + 0.0025), tc(SPR[i % 4]), c="noline", rot=(0, 0, a * 3)) if q * math.cos(a) * 1.1 < 0.11 else None
 sun.rotation_euler = V((0.46, 0.80, -1.0)).to_track_quat("-Z", "Y").to_euler()
 room(); case(); table()
 for i, (x, y) in enumerate(((-1.72, 0.35), (1.72, 0.35))):                         # stools at the sides
@@ -201,7 +206,7 @@ for i, (x, y) in enumerate(((-1.72, 0.35), (1.72, 0.35))):                      
 finish_uv()
 
 # ================================================================ cast and moving props
-DR, Dr = 0.150, 0.066; DN = donut("bigdn", DR, Dr, "#ff6fae", 46, ol=0.010)
+DR, Dr = 0.150, 0.066; DN = donut("bigdn", DR, Dr, "#ff6fae", 46, ol=0.019)
 k_ = kid(); keeper = Act(Char("kp", shirt="#23aeb0", hair="#2a2430", apron="#ffffff", moustache=True, hair_style="none"), 17); shell_hat(keeper.ch, "paper", "#ff8fb4", 0.42, -0.30, -0.05, 1.09); 
 Q = qmark(); Q.data.materials[0] = soft("qm2", "#ffd021", shade=(0.96, 0.66, 0.40), lo=0.0, hi=0.9); _hull(Q, 0.020, taper=0.0)
 stars = [star(f"st{i}", "#ffe04a") for i in range(5)]; tick = [star(f"tk{i}", "#ffffff") for i in range(5)]
@@ -281,7 +286,7 @@ def part_b(f):
     k_.pose(f, **kw)
     # the donut: held out to the side, comes in to the chest as the kid turns to us
     c = V((-0.275, -0.225, 0.86)).lerp(V((-0.170, -0.215, 0.775)), turn) + V((0.012 * sway, 0, 0.010 * math.sin(t * 0.14 + 1) * love)); pk = ss((f - B_PICK + 3) / 6) * (1 - ss((f - B_LIFT - 2) / 9)); c += V((0.0, -0.045, 0)) * pk; n = V((-0.30, -1, 0.12)).lerp(V((-0.10, -1, 0.10)), turn).lerp(V((0.72, -1, 0.10)), pk) + V((0.10 * sway, 0, 0))
-    fr = face_dir(DN, c, n, 0.4 + 0.12 * sway); x, y, n = fr; r_ = rim(c, fr, 300) + n * 0.035
+    fr = face_dir(DN, c, n, 0.4 + 0.12 * sway); x, y, n = fr; r_ = rim(c, fr, lerp(316, 303, turn)) + n * 0.035
     # the left hand: rest -> behind the donut, finger through the hole -> round the side to the front, pinch -> mouth
     side = world(k_, (0.175, -0.10, 0.58)); beh = c - n * 0.105 + x * 0.030 - y * 0.012; tip0 = c + V((0, -0.375, 0)); pinch = c + n * 0.095 + x * 0.085 + y * 0.020; m = hp((0.02 * RX, -RY - 0.025, -0.36 * RZ)); atm = m + V((0.090, -0.045, -0.030))
     p_ = key(f, ((B_POKE - 12, world(k_, (0.17, -0.10, 0.60))), (B_POKE - 4, beh - n * 0.05 + x * 0.05), (B_POKE + 2, beh), (B_TURN - 2, beh), (B_TURN + 2, beh - n * 0.02 + x * 0.16), (B_TURN + 7, side), (B_PICK - 1, side), (B_PICK + 2, side.lerp(pinch, 0.5) + V((0.05, -0.10, 0.05))), (B_LIFT - 1, pinch), (B_LIFT, pinch), (B_BITE - 1, atm), (B_BITE + 4, atm), (B_HOLD, atm + V((0.050, -0.01, -0.050)))))
