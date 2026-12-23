@@ -133,7 +133,7 @@ def dressing():
 def table_front():
     """what stands on the floor in front of the table: rope, flour, a keg"""
     for k in range(4): torus(f"tcoil{k}", 0.150 - 0.010 * k, 0.027, (0.55 + 0.006 * (k % 2), -0.74, 0.03 + 0.045 * k), (0, 0, k), tc("#b06a35"), seg=30, rs=8)
-    rod("tcoile", (0.60, -0.90, 0.027), (0.30, -0.93, 0.027), 0.026, tc("#b06a35")); sack(8, 1.02, -0.76, 0.74, 21); barrel("tkeg", 1.42, -0.74, s_=0.62)
+    sack(8, 1.02, -0.76, 0.74, 21); barrel("tkeg", 1.42, -0.74, s_=0.62)
 room(); dressing(); table_front()
 LAMP = swing_root("lamp", 0.10, -0.05, H - 0.02, 0.10, 0.0)                              # the big lantern
 par(LAMP, rod("lmr", (0, 0, 0), (0, 0, -0.20), 0.010, IRON2), torus("lmt", 0.045, 0.010, (0, 0, -0.235), (D2(90), 0, 0), BRASS, seg=20), T.cyl("lm1", 0.095, 0.07, (0, 0, -0.30), BRASS, seg=18, r2=0.03), T.cyl("lm2", 0.080, 0.17, (0, 0, -0.42), GLOW2, seg=18), T.cyl("lm3", 0.10, 0.04, (0, 0, -0.52), BRASS, seg=18))
@@ -262,7 +262,7 @@ PLUG.parent = BLID
 PUFF = puffs(6)
 CAST = {}
 SL = sailor("sl", "#d8463c", seed=4); S2 = sailor("s2", "#f0a02e", "#6a3a20", seed=5, moustache=False); HG = hanson(seed=1)
-for v in bpy.data.objects["hg_hair"].data.vertices:              # tuck the hair under the cap band (it poked through from the side)
+for v in [*bpy.data.objects["hg_hair"].data.vertices, *bpy.data.objects["hg_hair_ol"].data.vertices]:              # tuck the hair under the cap band (it poked through from the side)
     d = math.hypot(v.co.x, v.co.y - .012); lim = .235 * (1.02 - .17 * ss((v.co.z - (.223 * .60 - .085)) / .035))
     if v.co.z > .223 * .60 - .085 and d > lim: v.co.x *= lim / d; v.co.y = .012 + (v.co.y - .012) * lim / d
 CK = Act(Char("ck", shirt="#7a4fae", hair="#4a3326", hair_style="none", moustache=True, apron="#fbf6ea"), 2); shell_hat(CK.ch, "kerch", "#e2453b", 0.50, -0.30, 0.02, 1.07)
