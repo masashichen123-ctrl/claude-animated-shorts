@@ -366,9 +366,9 @@ def shot_tie(f):
     sit(r, f, e, armL=tuple(mix(bk_l(r, 1), up(1), pr)), armR=tuple(mix(bk_l(r, -1), up(-1), pr)), lean=.03 * bn - .02 + .05 * lk, squash=1 - .07 * jolt * (t >= 0) - .04 * bn, head_nod=.20 * lk - .10 * dn * (not hung) + .03 * bn, head_yaw=key(f, [(F0, -.25), (TIE - 6, -.30), (TIE + 14, .10), (HANG - 6, .0)]), head_tilt=.05 * math.sin(f * .11) + .06 * jolt, look=0)
     kp = coil(tg if t < 0 else 1 + .02 * jolt); stays(r)
     # the man with the rope, foot against the runner
-    lean = -.20 * tg + .03 * math.sin(f * .3) * tg; rl = ss((f - HANG + 14) / 10); TM.at(-.70 - .02 * tg, .06, 52); h1 = mix(wp(TM, (.05, -.30, .72)), wp(TM, (.07, -.17, .74)), tg); h2 = mix(wp(TM, (-.05, -.20, .68)), wp(TM, (-.06, -.09, .70)), tg)
-    TM.pose(f, "smug" if f < TIE - 4 else "pained" if f < TIE + 9 else "grin", armL=mix(h1, wp(TM, (.10, -.20, .66)), rl), armR=mix(h2, wp(TM, (-.17, -.10, .60)), rl), lean=lean * (1 - .7 * rl), legs=((.11, -.16 * tg, .0), (-.10, .14, 0)), head_yaw=.10, head_tilt=.05 * math.sin(f * .14))
-    a1, a2 = TM.ch.hand_world("L"), TM.ch.hand_world("R"); TAIL.set(sag(kp, a1, .16 * (1 - tg) + .02 + .06 * rl, 8) + ([a2] if rl < .5 else []) + [a1.lerp(a2, .5) + V((-.05, 0, -.18)), a1.lerp(a2, .5) + V((-.09, -.03, -.36))], .0120)
+    lean = -.20 * tg + .03 * math.sin(f * .3) * tg; rl = ss((f - HANG + 14) / 10); TM.at(-.70 - .02 * tg, .06, 52); h1 = mix(wp(TM, (.05, -.30, .72)), wp(TM, (.07, -.27, .74)), tg); h2 = mix(wp(TM, (-.05, -.20, .68)), wp(TM, (-.03, -.21, .70)), tg)
+    TM.pose(f, "smug" if f < TIE - 4 else "pained" if f < TIE + 9 else "grin", armL=mix(h1, wp(TM, (.10, -.25, .68)), rl), armR=mix(h2, wp(TM, (-.17, -.10, .60)), rl), lean=lean * (1 - .7 * rl), legs=((.11, -.16 * tg, .0), (-.10, .14, 0)), head_yaw=.10, head_tilt=.05 * math.sin(f * .14))
+    a1, a2 = TM.ch.hand_world("L"), TM.ch.hand_world("R"); TAIL.set(sag(kp, a1, .16 * (1 - tg) + .02 + .06 * rl, 8) + ([a2] if rl < .5 else []) + [a1.lerp(a2, .5) + V((.01, -.05, -.18)), a1.lerp(a2, .5) + V((-.01, -.07, -.36))], .0120)
     bz = .165; by = r.p.y + .47; bl.at(.03, by, 0, bz); zt = bk.ch.torso.matrix_world.translation.z
     lift_ = ss((f - HANG + 14) / 10); hz = lerp(lerp(.62, 1.13, lift_), .90, dn); hx = lerp(.20, .275, max(lift_, dn)); hy = lerp(-.24, -.36, lift_); away = ss((f - NECK + 6) / 9)
     H = [V((q * hx, 0, 0)) + V((.03, by + hy, hz + bz)) for q in (1, -1)]; R_ = [wp(bl, (q * .20, -.10, .60 if q > 0 else .60)) for q in (1, -1)]; cr = [wp(bl, (.09, -.20, .72)), wp(bl, (-.09, -.20, .74))]
