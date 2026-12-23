@@ -367,8 +367,11 @@ def shot_ladder(f):
 
 # ================================================================ shot 4: the neat line
 SPC = 1.66; NOSE = G(1.86, .72)
+GRP4 = V((-.25, -.32, 0)); PW4 = [-.68, .22]; V4 = [.036]                       # last shot: signal and ladder stand a little closer to the kerb, for a tight group
+MOVE4 = [(o, o.location.copy()) for o in bpy.data.objects if o.name.startswith(("po_", "ld_")) and o.parent is None]
+CL1 = [o for o in bpy.data.objects if o.name.startswith("cl1_")]                              # only its grey underside would show at the top edge of the last shot
 def shot_line(f):
-    show(True, *CARS, *DR, wp_, YL); show(False, TRAM); peds(f); hole(False); v = .046; on, since = ("green", 0) if f < YEL4 else ("yellow", YEL4) if f < RED4 else ("red", RED4)
+    show(True, *CARS, *DR, wp_, YL); show(False, TRAM); peds(f); hole(False); v = V4[0]; on, since = ("green", 0) if f < YEL4 else ("yellow", YEL4) if f < RED4 else ("red", RED4)
     lamps(f, on, since); lamp_in_housing(); t0 = YEL4 + 2; n = STOP4 - t0
     for i, (c, a) in enumerate(zip(CARS, DR)):
         t1, m = t0 + 1.5 * i, n + 1.0 * i; vv = v * (1 + .0 * i); g = vv * (t1 - f) + vv * m / 2 if f < t1 else vv * (t1 + m - f) ** 2 / m / 2 if f < t1 + m else 0
@@ -377,7 +380,7 @@ def shot_line(f):
         hl = mix(wl, wp(a, (.31, -.15, 1.02 + .02 * math.sin(f * .6 + i))), wv, .02)
         a.pose(f, "smile" if not see else "neutral" if f < RED4 else "happy" if not ok else ("grin", "happy", "smile")[i], armL=hl if i != 1 else wl, armR=wr, legs=LEGS, lean=2.0 * pt, head_yaw=(.10 if see else -.12) + .12 * ss((f - YEL4) / 6) - .15 * wv, head_nod=-.05 * ss((f - YEL4) / 6) + .05 * math.sin(max(0, f - RED4) * .5) * (RED4 < f < RED4 + 13), head_tilt=.04 * math.sin(f * .15 + i * 2), look=1 if see and not ok else 0)
         grip(a, f, R=wr)
-    a = wp_; a.at(-.50, .46, 44 - 8 * ss((f - RED4) / 10), KERB); sw = .5 + .5 * math.sin(f * .16)
+    a = wp_; a.at(*PW4, 44 - 8 * ss((f - RED4) / 10), KERB); sw = .5 + .5 * math.sin(f * .16)
     pt_ = V((.26 + .02 * sw, .06, 1.12 + .03 * sw)); hip = wp(a, (-.19, -.05, .74)); u = f - TIP; up = ss((u + 8) / 7); peak = wp(a, (-.258, -.115, 1.205)); lift = ss((u - 1) / 5) * (1 - ss((u - 9) / 6)); point = ss((f - YEL4 + 4) / 6) * (1 - ss((f - TIP + 11) / 5))
     nod = .16 * lift; hr = mix(mix(hip, wp(a, (-.27, -.18, 1.02)), point, .02), peak + V((0, -.01, -.035 * lift)), up, .02)
     a.pose(f, "smile" if f < YEL4 else "smug" if f < RED4 else "happy" if f < TIP + 1 else "grin", armR=hr, armL=wp(a, (.19, -.04, .74)), look=-1 if YEL4 < f < TIP - 6 else 0, head_yaw=-.22 * ss((f - CUT4 - 6) / 10) * (1 - up) + .04 * up, head_nod=nod - .10, head_tilt=.03 * math.sin(f * .13) - .05 * up, bob=.004 * math.sin(f * .1))
@@ -392,11 +395,12 @@ def peds(f):
 CAMS = [(F0, 0, CUT2, (.45, -8.10, 1.92), (0, -1.2, 1.22), 39, (.10, -7.72, 1.84), (0, -1.2, 1.14), 39, -.6, 3.2, V((0, -1.5, 1.1)), .2),
         (CUT2, 0, CUT3, (-.20, -4.25, 1.50), (-.47, .7, 1.22), 38, (-.46, -3.75, 1.46), (-.51, .7, 1.22), 38, .6, 3.0, V((-.5, .62, 1.1)), .15),
         (CUT3, 0, CUT4, (-.95, -3.85, 1.50), (.52, .85, 1.32), 38, (-.72, -3.25, 1.50), (.40, .85, 1.46), 38, -.6, 3.0, V((.4, .75, 1.4)), .15),
-        (CUT4, 0, F1, (4.50, -3.82, 1.86), (-.28, .10, 1.10), 40, (4.38, -3.66, 1.78), (-.27, .10, 1.11), 40, .5, 3.4, V((-.3, .1, 1.1)), .2)]
+        (CUT4, 0, F1, (4.50, -3.82, 1.80), (-.45, .01, 1.20), 33, (4.38, -3.66, 1.74), (-.42, .015, 1.20), 32.5, .5, 3.4, V((-.3, .1, 1.1)), .2)]
 KICKS += [(STOP1, .35), (STOP2, .16), (IDEA + 1, .16), (PLACED, .20), (LITF, .16)]
 def anim(f):
-    cams(f, CAMS); SR.location = (PX, PY - .02, LZ); SR.rotation_euler = (0, 0, D2(42) if f >= CUT4 else D2(-6) if f >= CUT3 else 0)
-    show(f < CUT4, *CRATE)
+    cams(f, CAMS); SR.location = V((PX, PY - .02, LZ)) + (GRP4 if f >= CUT4 else V((0, 0, 0))); SR.rotation_euler = (0, 0, D2(42) if f >= CUT4 else D2(-6) if f >= CUT3 else 0)
+    show(f < CUT4, *CRATE, *CL1)
+    for o, l in MOVE4: o.location = l + (GRP4 if f >= CUT4 else V((0, 0, 0)))
     for s in stars + PF: s.scale = (0,) * 3
     for o in rays: o[0].hide_render = o[1].hide_render = True
     for o in SK: o.hide_render = True
