@@ -304,8 +304,8 @@ def armchair():
     r = grp_root("chair", GX_, GY_, W, 0); P_ = []
     def cush(n, s, loc, mat, b=.05, rot=(0, 0, 0)):
         bm = T.bm_box(*s); bmesh.ops.bevel(bm, geom=bm.edges[:], offset=b, segments=4, profile=.5, affect="EDGES"); o = T.mesh_obj(n, bm, mat, W); o.location = loc; o.rotation_euler = rot; P_.append(o); return o
-    cush("chb", (.74, .16, 1.10), (0, .30, .88), RED, .07, (-.08, 0, 0)); cush("chs", (.60, .44, .15), (0, .06, .345), RED2, .05); cush("chf", (.70, .42, .22), (0, .07, .19), RED, .03)
-    for s in (-1, 1): cush(f"cha{s}", (.15, .56, .52), (s * .38, -.01, .30), RED, .04); cush(f"cht{s}", (.22, .58, .06), (s * .395, -.02, .575), T.toon("fs_wood_t", "#9a5230", gloss=.3), .015); cush(f"chw{s}", (.09, .28, .58), (s * .385, .20, 1.02), RED, .04, (0, 0, s * -.12))
+    cush("chb", (.74, .16, 1.10), (0, .30, .88), RED, .07, (-.08, 0, 0)); cush("chs", (.60, .44, .15), (0, .06, .265), RED2, .05); cush("chf", (.70, .42, .16), (0, .07, .14), RED, .03)
+    for s in (-1, 1): cush(f"cha{s}", (.15, .56, .44), (s * .38, -.01, .26), RED, .04); cush(f"cht{s}", (.22, .58, .06), (s * .395, -.02, .495), T.toon("fs_wood_t", "#9a5230", gloss=.3), .015); cush(f"chw{s}", (.09, .28, .58), (s * .385, .20, 1.02), RED, .04, (0, 0, s * -.12))
     for i in range(3):
         for j in range(3): b = T.ell(f"chn{i}{j}", (.018, .012, .018), (-.2 + .2 * i, .215 + .006 * j - .02, .72 + .27 * j), BRS, seg=10, rings=6); P_.append(b)
     for sx in (-.29, .29):
@@ -343,7 +343,7 @@ def beard(ch, col="#cdd2ea"):
     bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.030); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     o = T.mesh_obj(f"{ch.name}_beard", bm, m, "chars"); o.parent = ch.head; _hull(o, .013)
 OG = Act(Char("og", shirt="#2f5fc4", hair="#c3c9e4", hair_style="none", moustache=True), 6); shell_hat(OG.ch, "oh", "#c9cee6", .52, -.62, -.18, 1.08); sailor_cap(OG.ch); beard(OG.ch)
-PBX, LID = pepper_box("fpb_", .092, .18); PBP = V((GX_ + .40, GY_ - .13, .606))
+PBX, LID = pepper_box("fpb_", .092, .18); PBP = V((GX_ + .40, GY_ - .13, .526))
 SPK = [star(f"fsp{i}", "#fff0a0") for i in range(3)]
 # ------------------------------------------------ the cardboard storm that is pulled apart
 def flat_board(name, pts, y, mat, edge, th=.03):
@@ -359,7 +359,7 @@ def strip(name, top, bot, y, mat, th):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); return T.mesh_obj(name, bm, mat, W, smooth=False)
 WCOL = (("#1f5fb8", "#8fe6e2"), ("#2492c6", "#bff4ee"), ("#35bccb", "#ffffff")); SLIDE = {-1: _em("slL"), 1: _em("slR")}
 def wave_board(s, k):
-    y = -.62 - .16 * k; h = .80 - .20 * k; x0, x1 = (-1.75, .06) if s < 0 else (-.02, 1.75); top = []; n = 72
+    y = -.62 - .16 * k; h = .70 - .18 * k; x0, x1 = (-1.75, .06) if s < 0 else (-.02, 1.75); top = []; n = 72
     for i in range(n + 1):
         x = x0 + (x1 - x0) * i / n; p = x * 1.9 + .37 * k + .02; top.append((x, h - .02 + .15 * (1 - abs(math.sin(math.pi * p))) ** 1.3))
     o = strip(f"wb{s}{k}", top, [(x, .06) for x, z in top], y + .004 * s, T.toon(f"fs_w{k}", WCOL[k][0], grad=.4), .03); o.parent = SLIDE[s]
@@ -456,13 +456,13 @@ def gregory(f):
     u = max(0, min(1, (f - OPEN) / 12)) ** 1.7; k = f - OPEN
     for s in (-1, 1): SLIDE[s].location = (s * 2.6 * u + .02 * math.sin(f * .9) * (k > 0), 0, 0)
     for i, (r, z) in enumerate(FLY): r.location.z = z + 2.2 * max(0, min(1, (f - OPEN - i) / 12)) ** 1.7; r.rotation_euler = (0, .05 * math.sin(f * .35 + i * 2), 0)
-    z = -.075; hr = V((GX_ - .385, GY_ - .15, .635)); rest = V((GX_ + .375, GY_ + .10, .635)); bt = PBP
+    z = -.205; hr = V((GX_ - .385, GY_ - .15, .555)); rest = V((GX_ + .375, GY_ + .10, .555)); bt = PBP
     sh = soft_ss((f - 1052) / 5) * (1 - soft_ss((f - 1084) / 5)); hy = .42 * math.sin((f - 1052) * .40) * sh; hy = lerp(hy, .34, ss((f - 1084) / 5) * (1 - ss((f - 1096) / 7)))
-    lidc = bt + V((0, 0, .18)); g0 = lidc + V((-.055, -.10, .045)); hi_ = V((GX_ + .315, GY_ - .245, .985)); hi_ += V((0, 0, .008 * math.sin(f * .3)))
+    lidc = bt + V((0, 0, .18)); g0 = lidc + V((-.055, -.10, .045)); hi_ = V((GX_ + .315, GY_ - .245, .90)); hi_ += V((0, 0, .008 * math.sin(f * .3)))
     if f < LIFT: hl = rest.lerp(g0, ss((f - 1081) / (LIFT - 1081))) + V((0, -.03, .10)) * math.sin(math.pi * max(0, min(1, (f - 1081) / (LIFT - 1081))))
     else: hl = g0.lerp(hi_, ss((f - LIFT) / 10)) + V((0, -.05, 0)) * math.sin(math.pi * min(1, (f - LIFT) / 10))
     ex = "bored" if f < 1052 else "skeptical" if f < 1064 else "bored" if f < 1084 else "smile" if f < 1098 else "grin"
-    OG.at(GX_, GY_ - .08, -4, z); OG.pose(f, ex, armL=hl, armR=hr, legs=((.11, -.40, -z), (-.10, -.37, -z)), head_yaw=hy, head_nod=.05 + .10 * sh * abs(math.cos((f - 1052) * .40)) * .4 + .07 * math.sin((f - 1100) * .35) * (f > 1100), head_tilt=.10 * ss((f - 1098) / 8), lean=0, look=(1 if 1082 < f < 1097 else round(max(-1, min(1, hy * 3)))))
+    OG.at(GX_, GY_ - .08, -4, z); OG.pose(f, ex, armL=hl, armR=hr, legs=((.12, -.36, -z), (-.11, -.33, -z)), head_yaw=hy, head_nod=.05 + .10 * sh * abs(math.cos((f - 1052) * .40)) * .4 + .07 * math.sin((f - 1100) * .35) * (f > 1100), head_tilt=.10 * ss((f - 1098) / 8), lean=0, look=(1 if 1082 < f < 1097 else round(max(-1, min(1, hy * 3)))))
     grip(OG, f, "L", hl); grip(OG, f, "R", hr); PBX.location = bt
     LID.rotation_mode = "QUATERNION"
     if f < LIFT: LID.location = lidc; LID.rotation_quaternion = Q()
@@ -476,7 +476,7 @@ HP = lambda: head(HG); GP = lambda: head(OG)
 CAMS = [(F0, 0, CUT2, (1.25, -3.35, 1.78), (.08, .3, .98), 48, (1.00, -2.98, 1.66), (.27, .3, .97), 48, 0, 4.0, HP, .1),
         (CUT2, 0, CUT3, (1.62, -2.35, 1.80), (.12, .1, .85), 47, (1.42, -2.18, 1.72), (.12, .1, .86), 47, 0, 4.0, HP, .3),
         (CUT3, 0, CUT4, (-.35, -2.85, 1.42), (.02, .2, .92), 50, (.30, -2.55, 1.36), (.02, .2, .92), 50, 0, 4.0, HP, .2),
-        (CUT4, 0, F1, (.02, -3.45, 1.45), (.06, .3, 1.00), 50, (.34, -2.45, 1.32), (.25, .3, .95), 50, 0, 4.0, GP, .35)]
+        (CUT4, 0, F1, (.02, -3.45, 1.45), (.06, .3, .94), 50, (.34, -2.45, 1.28), (.25, .3, .87), 50, 0, 4.0, GP, .35)]
 KICKS += [(892, .5), (JAM, .9), (GRAB, .35)]
 STATE = [None]
 def anim(f):
