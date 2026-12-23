@@ -11,7 +11,7 @@ A_YELLOW = 38                       # "yellow" in the question
 B_BETTER = 1183                     # "better": the smile dies
 B_ITS = 1199                        # "It's yellow": slow turn to camera
 B_TAP = 1229                        # "think": first tap on the temple
-B_SNAP = 1236                       # second tap, on "is": the point snaps off
+B_SNAP = 1235                       # second tap, on "is": the point snaps off
 
 # ================================================================ extra faces, same pen as the others
 def _face(name, fn):
@@ -244,7 +244,7 @@ def part_a(f):
     ex = "cross" if back < 0.55 else "skeptical"
     kw = dict(expr=ex, legs=sit(), look=0, nb=ex == "cross", lean=0.05 - 0.13 * back + 0.02 * hit, head_tilt=-0.10 + 0.24 * back + 0.018 * math.sin(f * 0.25), head_nod=0.05 - 0.05 * back + 0.04 * hit, head_yaw=-0.04 + 0.10 * back)
     def fn():
-        tip = hp((0.0 - 0.03 * back, -RY - 0.045 - 0.085 * back - 0.016 * math.sin(f * 0.30), 0.005 + 0.02 * back)); d = V((0.70 - 0.24 * back, 0.10, 0.70))
+        tip = hp((0.008 - 0.038 * back, -RY - 0.045 - 0.085 * back - 0.016 * math.sin(f * 0.30), -0.032 + 0.057 * back)); d = V((0.77 - 0.31 * back, 0.10, 0.61 + 0.09 * back))
         h = put(tip, d, 0.315, spin=0.5 * math.sin(t * 0.10) + 2.2 * back)
         s = 0.010 * math.sin(f * 0.55); return dict(armR=h, armL=hp((RX * 0.86, -0.135, -0.115 + s)))
     solve(f, fn, **kw)
@@ -268,12 +268,12 @@ def b_pose(f):
         sway = 0.02 * math.sin(t * 0.13)
         p1 = V((-0.305 + sway, -0.245, 1.155 + 0.4 * sway)); d1 = V((0.10 + sway, -0.05, 1)).normalized()
         n = hp((-RX * 1.0, -0.02, 0.05)); d2 = V((0.55, 0.02, 0.835)).normalized()          # tapping: the point comes at the temple from the side
-        gap = 0.05 * (1 - ss((f - B_TAP + 5) / 5)) if f <= B_TAP else 0.065 * bump(f, S0 - 4, 4) if f < S0 else 0.035 * eo((f - S0) / 7, 3); p2 = n - d2 * (0.014 + gap);
+        gap = 0.05 * (1 - ss((f - B_TAP + 5) / 5)) if f <= B_TAP else 0.055 * bump(f, S0 - 3, 3) if f < S0 else 0.035 * eo((f - S0) / 7, 3); p2 = n - d2 * (0.014 + gap);
         p, d, g = p1.lerp(p2, up), d1.slerp(d2, up), lerp(0.33, 0.26, up)
         h = put(p, d, g, spin=t * 0.05 * love)
         return dict(armR=h, armL=mix3(world(k_, (0.02, -0.150, 0.80)), world(k_, (0.17, -0.355, DT - SZ + 0.030)), fade))
     solve(f, fn, **kw)
-SP = ((-0.415, 1.08), (-0.385, 1.225), (-0.44, 0.90), (-0.235, 1.225), (-0.43, 0.99), (-0.45, 1.17))    # sparkle spots, clear of the faces
+SP = ((-0.415, 1.08), (-0.385, 1.225), (-0.44, 0.90), (-0.235, 1.225), (-0.425, 0.83), (-0.45, 1.17))    # sparkle spots, clear of the faces
 GLANCE = ((7, 99, -1),)                                                              # after the snap only the eyes move: to the broken pencil, and stay there
 def part_b(f):
     JAR.location = (-0.055, 0.03, 0); APL.location = (0, 0, -9)   # apple kept out: it crowds the broken point
