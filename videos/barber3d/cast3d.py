@@ -111,15 +111,23 @@ def bag():
     r = _em("bag"); _p(T.mesh_obj("bagm", T.bm_box(0.26, 0.12, 0.17), soft("bagmm", "#7a4a2c", shade=(0.5, 0.42, 0.6)), "noline", smooth=False), r, 0.010).location = (0, 0, -0.16)
     t = torus("bagh", 0.05, 0.010, (0, 0, -0.06), (math.radians(90), 0, 0), T.flat("limb_ink", INK), c="noline"); t.parent = r; return r
 def puffs(n=9):
-    m = soft("puffm", "#ffffff", shade=(0.84, 0.84, 0.95)); out = []
-    for i in range(n): o = blob(f"puff{i}", (1, 1, 0.9), (0, 0, 0), m, "noline", 300 + i, seg=24, rings=16); _hull(o, 0.10, taper=0.2); out.append(o)
+    """little cartoon clouds: four overlapping balls in one mesh, so the outline only shows on the outside"""
+    m = soft("puffm", "#ffffff", shade=(0.86, 0.86, 0.96)); out = []
+    for i in range(n):
+        bm = bmesh.new()
+        for q, (x, z, r) in enumerate(((-0.55, -0.12, 0.52), (0.0, 0.16, 0.68), (0.58, -0.08, 0.55), (0.05, -0.30, 0.5))):
+            b = T.bm_sphere(r, 20, 14); vm = {v: bm.verts.new(v.co + Vector((x * (-1 if i % 2 else 1), 0.05 * q, z))) for v in b.verts}
+            for fc in b.faces: bm.faces.new([vm[v] for v in fc.verts])
+            b.free()
+        o = T.mesh_obj(f"puff{i}", bm, m, "noline"); _hull(o, 0.09, taper=0.2); out.append(o)
     return out
 def pose_puffs(ps, c, r, u, up=0.0):
-    """dust burst: u 0..1"""
+    """dust burst: u 0..1, bursts open, then the clouds shrink away as they drift"""
     for i, o in enumerate(ps):
         if u <= 0 or u >= 1: o.scale = (0, 0, 0); continue
         a = i * 2.399; e = eo(u, 3); z = math.sin(i * 1.7) * 0.75
-        o.location = Vector(c) + Vector((math.cos(a) * r * 0.85 * e, math.sin(a) * r * 0.85 * e, z * r * (0.7 + 0.5 * e) + up * e)); k = r * 0.36 * (1 - u) ** 0.6 * min(1, u * 6 + 0.35); o.rotation_euler = (i, i * 2 + u, i * 3); o.scale = (k, k, k)
+        o.location = Vector(c) + Vector((math.cos(a) * r * 0.8 * e, math.sin(a) * r * 0.8 * e, z * r * (0.7 + 0.5 * e) + up * e))
+        k = r * 0.36 * max(0.0, 1 - u) ** 1.3 * min(1, u * 6 + 0.35); o.rotation_euler = (0, 0.25 * math.sin(i * 2.1) + u * 0.3, math.radians(-68)); o.scale = (k, k, k)
 def star(name, col="#ffd84a"):
     bm = bmesh.new(); pts = [((1.0 if q % 2 == 0 else 0.42) * math.sin(q * math.pi / 4), (1.0 if q % 2 == 0 else 0.42) * math.cos(q * math.pi / 4)) for q in range(8)]
     bm.faces.new([bm.verts.new((x, 0, z)) for x, z in pts]); return T.mesh_obj(name, bm, T.flat("star" + col[1:], col, 1.0), "noline")

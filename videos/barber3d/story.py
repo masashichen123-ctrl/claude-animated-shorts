@@ -92,7 +92,7 @@ if SET in ("us1", "us2"):
             return
         S["hinge"].rotation_euler = (0, 0, D2(95))
         # barber beside his pole, waves
-        by = barb.at(1.02, 0.60, -68)
+        by = barb.at(1.02, 0.60 - (0.5 * (1 - ss((f - 884) / 14)) if 860 <= f < 900 else 0), -68)
         wave = ss((f - 838) / 8) * (1 - ss((f - 880) / 10)); wv = V((-0.30 + 0.05 * math.sin(f * 0.5), -0.05, 1.18))
         sneak = ss((f - 985) / 14)
         if f < 975:
@@ -212,7 +212,7 @@ if SET == "shop":
           (182, 0, 227, (-0.45, -2.25, 1.00), (-0.21, 0.1, 0.88), 55, (-0.36, -2.05, 1.00), (-0.20, 0.1, 0.90), 55, 3.0, 2.8, H),
           (227, 0, 258, (0.35, -2.15, 0.92), (-0.22, 0.05, 0.95), 52, (0.25, -1.90, 0.92), (-0.22, 0.05, 0.97), 52, -4.0, 2.8, H),
           (258, 20, 290, (0.20, -2.25, 1.20), (-0.24, 0.0, 0.84), 52, (0.10, -1.95, 1.18), (-0.24, 0.0, 0.84), 51, 2.0, 2.8, H),
-          (290, 0, 383, (0.95, -2.35, 0.98), (-0.09, 0.05, 0.86), 56, (0.76, -2.0, 0.92), (-0.05, 0.02, 0.86), 54, -3.0, 2.8, H, 0.2),
+          (290, 0, 383, (0.95, -2.42, 0.98), (-0.13, 0.05, 0.87), 57, (0.80, -2.15, 0.93), (-0.13, 0.02, 0.87), 56, -3.0, 2.8, H, 0.2),
           (383, 14, 413, (0.80, -1.35, 0.86), (0.20, 0.02, 0.88), 50, (0.76, -1.24, 0.86), (0.21, 0.02, 0.89), 49, 4.0, 2.4, H)]
     def cam_pos(f): s = [q for q in SH if f >= q[0]][-1]; return V(s[3]).lerp(V(s[6]), 0.5)
 
@@ -239,7 +239,9 @@ if SET == "med":
         for a, b in zip(vv, vv[1:]): bm.faces.new((a[0], b[0], b[1], a[1]))
         streak.append(T.mesh_obj(f"wst{i}", bm, T.flat("windm", "#ffffff"), "noline", smooth=False))
     wa = Walk([(6.6, -1.6), (4.0, -1.2), (1.75, -0.68)], 646, 700, 0.36); wb = Walk([(7.4, 0.0), (4.8, 0.0), (3.1, 0.32)], 650, 706, 0.36)
+    BS0 = BS
     def anim(f):
+        off = 0.42 * (1 - ss((f - 654) / 16)) if f >= 624 else 0.0; BS = (BS0[0], BS0[1] - off); HIP = V((BS[0], BS[1] + 0.21, 0.62))
         for o in (*pf, *st_, c1, c2, *drp, *lf, *streak): o.scale = (0, 0, 0)
         for o in TUB: o.scale = (1, 1, 1) if f < 470 else (0, 0, 0)
         for r in ribs: r.scale = (1, 1, 1) if 476 <= f < 627 else (0, 0, 0)
@@ -275,7 +277,7 @@ if SET == "med":
             barb.pose(f, "grin" if f >= 668 else "happy", armR=HIP.lerp(V((BS[0] + 0.02, BS[1] + 0.36, 1.10 + wv)), k), look=-1 if f < 690 else 1, head_yaw=-0.2 + 0.4 * ss((f - 690) / 10))
         for i, o in enumerate(streak):
             u = (f - 533 - i * 13) / 26
-            if 0 < u < 1: o.location = (0.6 + 0.1 * i, lerp(1.5, -1.4, u), (1.95, 1.25, 2.25, 1.6, 2.1)[i]); g = math.sin(math.pi * u) ** 0.6; o.scale = (g * 0.7, 1, g * 0.7); o.rotation_euler = (0, 0, D2(-72))
+            if 0 < u < 1: o.location = (0.6 + 0.1 * i, lerp(1.5, -1.4, u), (1.95, 1.82, 2.25, 1.75, 2.1)[i]); g = math.sin(math.pi * u) ** 0.6; o.scale = (g * 0.7, 1, g * 0.7); o.rotation_euler = (0, 0, D2(-72))
         for i, o in enumerate(lf):
             u = ((f - 531 - i * 6.1) % 46) / 46
             if 531 <= f - i * 6.1 and f < 640: o.location = (0.3 + 1.4 * ((i * 0.37) % 1), lerp(1.45, -2.2, u), 0.5 + (i % 5) * 0.42 + 0.18 * math.sin(u * 9 + i)); o.rotation_euler = (f * 0.3 + i, f * 0.23, f * 0.17 + i); o.scale = (1, 1, 1)
@@ -320,6 +322,19 @@ if SET == "geo":
                  (766, 20, 805, (-2.6, -0.95, 0.98), (0.45, -0.02, 1.20), 56, (-2.8, -1.0, 1.0), (0.50, -0.05, 1.20), 56, 2.0, 4.0, P0),
                  (805, 0, 837, (-1.55, -0.55, 0.95), (0.33, 0.16, 1.26), 52, (-1.25, -0.45, 0.98), (0.33, 0.17, 1.26), 51, -4.0, 2.4, B0)])
 
+# Freestyle ignores faces that run past the camera as covers (hidden lines shine through them): slice long static pieces across the street
+def slice_long():
+    n = 0; soft_ = {S["flag"]} if SET in ("us1", "us2") else set(ribs) if SET == "med" else set()   # reshaped every frame: leave alone
+    for o in list(bpy.data.objects):
+        if o in soft_ or o.type != "MESH" or o.parent or SET == "shop" or any(c.name not in ("world",) for c in o.users_collection): continue
+        mw = o.matrix_world; xs = [(mw @ V(b)).x for b in o.bound_box]
+        if max(xs) - min(xs) < 1.4 or min(xs) > 0 or max(xs) < -3.4: continue
+        bm = bmesh.new(); bm.from_mesh(o.data); inv = mw.inverted(); nrm = (mw.to_3x3().transposed() @ V((1, 0, 0))).normalized()
+        for x in (-3.0, -2.2, -1.4, -0.6, 0.2, 1.0, 1.8):
+            if min(xs) + 0.05 < x < max(xs) - 0.05: bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=inv @ V((x, 0, 0)), plane_no=nrm, dist=1e-5)
+        bm.to_mesh(o.data); bm.free(); n += 1
+    print("sliced", n, flush=True)
+bpy.context.view_layer.update(); slice_long()
 bpy.context.view_layer.update()
 for o in bpy.data.objects:          # houses across the street never shade the stage
     if o.type == 'MESH' and SET in ('med', 'geo') and (o.matrix_world @ V(o.bound_box[0])).y < -4.5: o.visible_shadow = False
