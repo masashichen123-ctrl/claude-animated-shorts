@@ -491,9 +491,9 @@ def shot_gold(f):
     ex = POT.x - .09 + .012 * math.sin(max(0, min(1, (t - 5) / 10)) * math.tau); E = V((lerp(ex, -1.20, k), POT.y + .02 * k, lerp(ez, SH + .84 + .012 * math.sin(f * .2), k2))); A = lerp(a0, D2(-7), k); d = V((math.cos(A), 0, math.sin(A))); c = E + d * HL; set_pencil(c, d)
     G_.v = max(0, min(GB, max((GZ_ - key(q, EZ)[0]) / math.sin(a0) for q in range(CUT2, min(f, DIP + 16) + 1))))              # everything that has been under the surface stays gold
     PV["gold"].default_value = -HL + G_.v if G_.v > 0 else -9
-    mk.at(-.67, -.08, lerp(GY, 4, k), SH); s1, s2 = lerp(.47, .36, k), lerp(.60, .74, k)
+    mk.at(lerp(-.70, -.67, k), -.08, lerp(GY, 4, k), SH); s1, s2 = lerp(.47, .36, k), lerp(.60, .74, k)
     hr, hl = along(E, d, s1, (-.03 * (1 - k), .05, 0)), along(E, d, s2, (0, .06, 0))
-    mk.pose(f, "smile" if f < DIP - 2 else "nervous" if f < DIP + 5 else "smug" if f < GOLDW - 6 else "grin" if f < GOLDW + 2 else "laugh", armR=hr, armL=hl, look=1 if f < GOLDW - 4 else 0, lean=lerp(.12, 0, k) + .05 * ss((DIP + 8 - abs(t - 6)) / 8) * (1 - k), head_yaw=lerp(.10, -.10, k), head_nod=lerp(.12, -.06, k), head_tilt=.04 * math.sin(f * .13), bob=-.10 * (1 - ss((ez - DN) / (UP - DN))) * (1 - k))
+    mk.pose(f, "smile" if f < DIP - 2 else "nervous" if f < DIP + 5 else "smug" if f < GOLDW - 6 else "grin" if f < GOLDW + 2 else "laugh", armR=hr, armL=hl, look=1 if f < GOLDW - 4 else 0, lean=lerp(.12, 0, k) + .05 * ss((DIP + 8 - abs(t - 6)) / 8) * (1 - k), head_yaw=lerp(.10, -.10, k), head_nod=lerp(.12, -.06, k), head_tilt=.04 * math.sin(f * .13) - .13 * (1 - k), bob=-.10 * (1 - ss((ez - DN) / (UP - DN))) * (1 - k))
     grip(mk, "mk", f, R=hr, L=hl)
     for i, r in enumerate(ring_):
         u = (f - DIP - 3 * i) / 14; r.location = (POT.x + .02, POT.y, GZ_ + .006); r.scale = (lerp(.06, .15, u),) * 2 + (.10,) if 0 < u < 1 else (0,) * 3
@@ -547,9 +547,9 @@ def shot_show(f):
             if f > YEL + 4: twinkle(i, along(PC, PD, s_, (0, -.06, .06)), f, YEL + 4 + 3 * i, .08)
 CAMS = [(F0, 0, CUT2, (-.75, -6.1, 2.25), (-.02, 0, 1.62), 52, (.04, -4.55, 2.05), (-.04, 0, 1.50), 52, -.6, 4.0, V((0, 0, 1.2)), .12),
         (CUT2, 0, CUT3, (-.10, -3.35, 1.78), (-.50, 0, 1.33), 51, (-.42, -3.05, 1.68), (-.55, 0, 1.38), 51, .8, 4.0, V((-.6, -.2, 1.2)), .2),
-        (CUT3, 0, DIA + 6, (.75, -4.45, 1.82), (.22, 0, 1.42), 52, (.42, -3.72, 1.72), (.18, 0, 1.46), 52, -.6, 4.0, V((.3, 0, 1.3)), .1),
-        (DIA - 14, 22, CUT4 + 6, (.42, -3.72, 1.72), (.18, 0, 1.46), 52, (.36, -3.45, 1.70), (.20, 0, 1.48), 52, -.6, 4.0, V((.4, -.1, 1.4)), .1),
-        (CUT4, 0, F1, (-.28, -3.05, 1.72), (.00, 0, 1.24), 52, (.10, -2.90, 1.60), (.03, 0, 1.28), 52, .6, 4.0, V((0, 0, 1.2)), .2)]
+        (CUT3, 0, DIA + 6, (.75, -4.45, 1.82), (.22, 0, 1.42), 52, (.46, -3.78, 1.72), (.23, 0, 1.46), 52, -.6, 4.0, V((.3, 0, 1.3)), .1),
+        (DIA - 14, 22, CUT4 + 6, (.46, -3.78, 1.72), (.23, 0, 1.46), 52, (.42, -3.58, 1.70), (.24, 0, 1.48), 52, -.6, 4.0, V((.4, -.1, 1.4)), .1),
+        (CUT4, 0, F1, (-.42, -3.15, 1.72), (-.17, 0, 1.24), 52, (.10, -2.90, 1.60), (.03, 0, 1.28), 52, .6, 4.0, V((0, 0, 1.2)), .2)]
 KICKS += [(CLOTH + 7, .35), (DIA, .25), (YEL, .35)]
 def anim(f):
     for s in stars: s.scale = (0,) * 3
