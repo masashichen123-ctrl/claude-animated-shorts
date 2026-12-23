@@ -26,7 +26,7 @@ for p in parts:
     if chunks and len(chunks[-1].split()) < 6: chunks[-1] += ' ' + p
     else: chunks.append(p)
 
-import torch, torchaudio; torch.set_num_threads(os.cpu_count())
+import torch, torchaudio; torch.set_num_threads(int(os.environ.get("TTS_THREADS", os.cpu_count())))
 def _load(path, *a, **k):  # torchaudio's torchcodec backend doesn't load in this env; soundfile does the same job
     d, sr = sf.read(path, dtype='float32', always_2d=True); return torch.from_numpy(d.T.copy()), sr
 torchaudio.load = _load
