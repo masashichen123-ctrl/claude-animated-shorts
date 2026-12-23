@@ -14,7 +14,7 @@ from instruments import pluck, vibes, brush, m2f
 # frame = when the sound STARTS (30 fps, whole video); hits sound at once, swishes and waves swell for a few frames.
 # gain = dB against the voice's loud syllables (0 = as loud as the voice). pan: -1 left .. 1 right.
 CUES = [
-    # frame, sound,          gain, pan      (frames as reported from the finished pictures; camp ones still first pass)
+    # frame, sound,          gain, pan      (frames as reported from the finished pictures)
     (6,    'question_pop', -13.0,  0.10),   # "?" beside the teen
     (70,   'coin_drop',    -11.0,  0.10),   # coin goes into the tiny pocket
     (87,   'coin_bonk',     -9.0, -0.05),   # lands on the head
@@ -37,11 +37,12 @@ CUES = [
     (710,  'hammer_hit',    -9.0,  0.00),
     (722,  'hammer_hit',   -10.0,  0.00),
     (775,  'hand_clap',    -11.0,  0.00),   # handshake on the patent
-    (841,  'rivet_tick',   -12.0,  0.00),   # the odd rivet
-    (997,  'sizzle',       -11.0,  0.00),   # copper heats up
-    (1013, 'hop',           -9.0,  0.00),   # they leap
-    (1026, 'steam_puff',    -9.0,  0.10),   # into the bucket
-    (1057, 'rivet_pop',    -10.0,  0.00),   # rivet pulled off
+    (842,  'rivet_tick',   -12.0,  0.10),   # the odd rivet
+    (972,  'sizzle',       -13.0,  0.00),   # copper starts to heat
+    (985,  'sizzle',       -11.0,  0.00),
+    (1002, 'hop',           -9.0,  0.00),   # they leap, plates fly
+    (1021, 'steam_puff',    -9.0,  0.15),   # into the bucket
+    (1056, 'rivet_pop',    -10.0, -0.10),   # rivet pulled off
     (1101, 'swing',        -12.0,  0.05),   # bandana whipped away
     (1182, 'chain_clink',  -13.0, -0.05),   # old watch out of the box
     (1207, 'rivet_pop',    -11.0,  0.10),   # coin shoots out of the pocket

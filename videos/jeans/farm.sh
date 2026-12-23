@@ -10,9 +10,10 @@ if ! ldconfig -p | grep -q libEGL_mesa || ! command -v ffmpeg >/dev/null; then
   P="libegl1 libegl-mesa0 libgl1-mesa-dri libgles2 ffmpeg"; apt-get install -y -q $P >$W/log/apt.log 2>&1 || { apt-get update -q >/dev/null 2>&1; apt-get install -y -q $P >$W/log/apt.log 2>&1; }; fi
 echo "setup done $(date -u +%T)"
 $W/env/bin/python scene_$SET.py $F $A 1.0 >$W/log/first.log 2>&1       # paints the textures before the others start
-N=$((B-A+1)); T=$(( (N+2)/3 ))
+J=3; [ $SET = camp ] && J=2   # camp needs about 4 GB per process
+N=$((B-A+1)); T=$(((N+J-1)/J))
 for pass in 1 2 3; do
-  for k in 0 1 2; do a=$((A+k*T)); b=$((a+T-1)); ((b>B)) && b=$B; ((a>B)) && continue
+  for k in $(seq 0 $((J-1))); do a=$((A+k*T)); b=$((a+T-1)); ((b>B)) && b=$B; ((a>B)) && continue
     SKIP=1 $W/env/bin/python scene_$SET.py $F $a-$b 1.0 >$W/log/p$k.log 2>&1 & done; wait
   [ $(ls $F/f?????.png | wc -l) -ge $N ] && break
 done
