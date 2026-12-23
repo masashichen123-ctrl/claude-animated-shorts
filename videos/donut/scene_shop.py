@@ -208,6 +208,13 @@ finish_uv()
 # ================================================================ cast and moving props
 DR, Dr = 0.150, 0.066; DN = donut("bigdn", DR, Dr, "#ff6fae", 46, ol=0.019)
 k_ = kid(); keeper = Act(Char("kp", shirt="#23aeb0", hair="#2a2430", apron="#ffffff", moustache=True, hair_style="none"), 17); shell_hat(keeper.ch, "paper", "#ff8fb4", 0.42, -0.30, -0.05, 1.09); 
+DNP = [o for o in DN.children_recursive if o.type == "MESH"]
+def glow(mat, k, shade=None):
+    """emission strength of a character material (he stands in the dim corner of the lens)"""
+    n = bpy.data.materials[mat].node_tree.nodes
+    next(e for e in n if e.bl_idname == "ShaderNodeEmission").inputs["Strength"].default_value = k
+    if shade: next(m for m in n if m.bl_idname == "ShaderNodeMix").inputs["B"].default_value = shade
+glow("skin_kp", 1.32, (0.93, 0.92, 0.96, 1)); PO.P["vig"] *= 0.45                 # lighter lens corners: the low half of part A sat in them
 Q = qmark(); Q.data.materials[0] = soft("qm2", "#ffd021", shade=(0.96, 0.66, 0.40), lo=0.0, hi=0.9); _hull(Q, 0.020, taper=0.0)
 stars = [star(f"st{i}", "#ffe04a") for i in range(5)]; tick = [star(f"tk{i}", "#ffffff") for i in range(5)]
 for o in stars + tick + [Q]: o.visible_shadow = False
@@ -319,6 +326,8 @@ def anim(f):
     cams(f, [(A0, 0, A1, (0.10, -1.95, 1.21), (0.0, 0, 1.17), 45, (0.03, -1.80, 1.18), (0.0, 0, 1.175), 45, -1.5, 3.0, fk, 0.1),
              (B0, 0, B0 + 60, (-0.17, -2.46, 1.10), (-0.07, 0, 0.82), 45, (-0.08, -2.32, 1.08), (-0.05, 0, 0.82), 45, 1.0, 3.0, fk, 0.1),
              (B_TURN + 2, 26, B1, (-0.08, -2.32, 1.08), (-0.05, 0, 0.82), 45, (0.0, -2.18, 1.06), (-0.02, 0, 0.82), 45, 0.0, 3.0, fk, 0.2)])
+    glow("shirt_kid", 1.16 if a else 1.0)
+    for o in DNP: o.visible_shadow = not a                                          # held right before the face: its shadow would grey the shirt
     (part_a if a else part_b)(f)
     keeper.at(-0.66, 2.05, 14 if a else 16, -9 if a else 0.46)
     keeper.pose(f, ("smile" if a or f < B_TURN + 6 else "neutral"), look=1, head_yaw=0.15, head_tilt=0.04 * math.sin(f * 0.07), armL=(0.17, -0.12, 0.62), armR=(-0.17, -0.12, 0.62))
