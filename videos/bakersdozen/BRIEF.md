@@ -1,0 +1,35 @@
+# "Why is a baker's dozen thirteen?" - brief for everyone building a piece of it
+Vertical Short, 1080x1920, 30 fps. Words: voice/script.txt. Facts: FACTS.md. Frame ranges and total length: TIMING.md.
+Each scene is one file, scene_<name>.py, built on common.py; the engine and its helpers are in ../jeans/common.py, box() and hats in ../trafficlight/common.py (read the headers and helpers of all three first).
+Best worked examples of the quality wanted: ../trafficlight/scene_london.py, ../trafficlight/scene_rail.py, ../jeans/scene_tailor.py, ../jeans/scene_camp.py. Set/prop library: ../barber3d/kit.py (buildings, trees, lamps, benches), sets.py, cast3d.py.
+Framing that worked: characters large (a pair fills ~80 % of the width), hats fully in frame with at least 4 % free at the side edges, no big empty floor, hand props oversized so they read on a phone. The bread is the story: whenever a loaf is spoken about it must be the clearest thing in the picture (warm golden crust, white cross).
+
+## Scenes (every visual beat lands 0-3 frames before its word)
+| file | words | what we see |
+|---|---|---|
+| scene_shop.py part A | Why is a baker's dozen thirteen, and not twelve? | Today's donut shop, bright and full. First frame already striking: a big open pink box with 12 fat glossy frosted donuts in close-up, tilted to camera, clerk proudly behind it, shopper wide-eyed. On "thirteen" the clerk plonks a 13th donut on top (box bounces, sprinkles hop). On "not twelve" shopper counts on the fingers, puzzled, looks at camera. |
+| scene_market.py | Because bakers were terrified. In medieval England, the law set exactly how much a loaf of bread had to weigh. Sell one that was too light, and you were a cheat. | Colourful medieval market square: timbered houses, awnings, bunting, church tower, cobbles, barrels, stalls. The baker stands behind his bread stall sweating, teeth chattering, as a big shadow and then the bailiff arrives with the Scales. The honest loaf in one pan balances an iron weight; bailiff nods. Then the baker's next loaf is absurdly tiny: the pan shoots up on "too light"; bailiff's slow turn, everybody in the square points at him on "cheat". |
+| scene_drag.py | They could tie you to a sled, hang the tiny loaf around your neck, and drag you through the streets in front of the whole town. Do it again, and you went in the pillory. | A winding medieval street. baker sitting on the sled(), rope round his middle, tiny loaf on a string round the neck, pulled by a bored fat donkey (or two townsmen) past villagers who point, laugh and wave; bumps over cobbles make him hop; a chicken rides along. On "pillory": hard cut to the Pillory in the square, head and hands through, tiny loaf still hanging on him; a pigeon lands on his cap; one soft tomato splats on the board beside him, not on him. He looks at camera, resigned. Funny, never cruel or gory. |
+| scene_bakery.py | The problem was, bread shrinks in the oven, and nobody could bake every loaf the same. So the story goes, bakers found a trick. Order twelve, and they threw in one more, just to be safe. Now the bread could never be too light. | Warm medieval bakery: brick dome oven with a glowing mouth, long wooden peel, dough trough, flour sacks, shelves, small window. Big puffy dough goes in on the peel; view into the glowing oven: it visibly shrinks as it browns; he pulls out a row of loaves of all different sizes and despairs. Idea on "trick". A townswoman holds out a basket: twelve loaves in two rows, and on "one more" the baker tosses in a thirteenth, it lands with a bounce. The bailiff puts the full basket on big Scales: it goes down with a thump on the bread side, his weight side flies up; bailiff shrugs, gives thumbs up; baker wipes his brow. |
+| scene_shop.py part B | So that free extra donut is not a gift. It is a very old baker, begging you not to call the police. | Same donut shop. shopper happily holds the 13th donut. On "very old baker" the medieval baker himself (see-through pale blue ghost look only if it renders cleanly; otherwise solid) pops up beside the counter next to the clerk: same cap, same moustache. On "begging" he drops to his knees with folded hands, pushing another donut forward. On "police" the bailiff's red cap and feather rises behind the shop window; baker dives behind the counter, only the cap sticks out. shopper bites the donut, shrugs to camera. Hold a clean last frame. |
+
+Neighbouring scenes overlap by 8 frames, so render the whole range given.
+
+## Look (non-negotiable)
+- 3D cartoon stickmen in detailed 3D sets, black drawn outlines, saturated colours, warm sun with crisp soft-edged shadows, background slightly out of focus, many props. Never flat, empty or dull.
+- Mostly medium and wide shots. Never crop heads (hat included). Keep faces in the middle 80 % of the width and out of the band 62-78 % down the frame, where the captions go (feet, floor and props may be there).
+- Few cuts, no fancy transitions; the camera is always gently moving (cams() eases it). A shot should last 2 s or more unless it is a punchline.
+- Nothing floats, intersects, clips through, slides or pops. Hands really hold what they carry. Feet stay planted (use Walk). Things that are lifted have a cause. Objects never change state in view without a visible cause or a cut.
+- Expressions change with the story; blinks are automatic. Acting is broad and funny, never gory.
+- Cast and props come from common.py: baker() (our hero), bailiff() (town official), townsman(), townswoman() (villagers, vary the colours), shopper() and clerk() (today); loaf(), Scales, sled(), Pillory, donut(), box(). Do not restyle them. Period-correct medieval sets: no potatoes, glass shop fronts, modern signs or police uniforms in the old scenes. No text except real signs. No brand names or logos anywhere, also not on boxes.
+- Everything is original. Do not imitate any existing channel's characters or shots.
+
+## How to work
+1. bash videos/bakersdozen/setup.sh   (once, ~2 min), then PY=/tmp/farm/env/bin/python
+2. Preview: PREVIEW=1 $PY scene_<name>.py /tmp/out/pv 0,20,40 0.4   (~8 s a frame after ~30 s start; a frame list or a-b). Run up to 3 processes at once, not more (4 cores).
+3. Contact sheet: python3 ../barber3d/sheet.py out.jpg <thumb width> <columns> files...   LOOK at it, be harsh, fix, repeat.
+4. Before finishing: preview EVERY 3rd frame of your range at 0.3 and look at all of them, plus 6+ stills with ink (no PREVIEW) at 0.6 for line problems (hidden lines showing through, noisy hatching). Fix what you find.
+5. If the texture painters run in parallel at first start, one process may log "couldn't get mapping"; run one frame alone first.
+6. Only edit your own file(s). Need something shared? Put it in your own file. Do not edit common.py or ../barber3d.
+7. Do not render the full-size final; that is done on a render farm. A frame must take < 90 s at full size with 3 processes running (keep the scene under ~600k polygons).
+8. Commit and push to your own branch only. No pull request. No model names in commits or files.
