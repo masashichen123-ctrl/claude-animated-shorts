@@ -178,13 +178,30 @@ DRP = [drop(f"spy{i}", "#e9fbff", 1.0) for i in range(60)]
 for o in DRP: o.visible_shadow = False
 BURST = [(847, (.60, 2.25, .66), 1.25), (892, (-1.98, 1.25, .62), 1.0), (958, (1.98, 2.0, .62), .8), (1009, (-1.98, 1.7, .62), 1.0)]
 FOAM = puffs(9)
+STERN = 847; DRP2 = [drop(f"spz{i}", ("#e9fbff", "#7fe3e2")[i % 2], 1.0) for i in range(120)]
+FANS = [grid_obj(f"fan{i}", 240, 5, T.flat(f"st_fan{i}", c_), "noline") for i, c_ in enumerate(("#2aa7bd", "#7fe0df", "#f2fdff"))]
+for o in DRP2 + FANS: o.visible_shadow = False
+fu, fv = np.meshgrid(np.linspace(-1, 1, 241), np.linspace(0, 1, 6))
+def fan(n, cx):
+    """foam fan that shoots up behind the stern rail, spreads and sinks back behind it: teal at the back, white in front"""
+    for i, o in enumerate(FANS):
+        o.hide_render = not 0 <= n < 19
+        if o.hide_render: continue
+        h = (.72, .60, .46)[i] * math.sin(math.pi * min(1, (n + 1.5) / 20.5) ** .62); w = .55 + .20 * eo(n / 12, 2) - .05 * i
+        u_ = (fu + 1) * (4.5 + 1.2 * i) + i * .4; b = np.floor(u_).astype(int)     # round scallops of uneven height, like cartoon surf
+        tips = .62 + .20 * np.array([random.Random(77 + i * 50 + q).random() for q in range(20)])[b] + .16 * np.sqrt(np.maximum(0, 1 - (2 * (u_ - b) - 1) ** 2)); z = .50 + (h * tips * (1 - np.abs(fu) ** 2.4) + .02) * fv
+        setco(o, np.stack([cx + fu * w * (1 + .45 * fv), SY + .16 - .03 * i - .10 * fv, z], -1))
 def spray(f):
     t0, c, k = min(BURST, key=lambda b: abs(f - b[0] - 10)); n = f - t0
     for i, o in enumerate(DRP):
         r_ = random.Random(t0 + i); sx = -1 if c[0] > 0 else 1; m = n - r_.randint(0, 3)
         v = V((sx * r_.uniform(-.01, .055), r_.uniform(-.05, .04), r_.uniform(.05, .135))) * k; p = V(c) + V((0, r_.uniform(-.6, .6), 0)) + v * m - V((0, 0, .0052)) * m * m
         q = r_.uniform(.9, 2.0); o.location = p; o.scale = (q,) * 3 if 0 <= m and p.z > .02 and n < 40 else (0,) * 3
-    pose_puffs(FOAM, V(c) + V((0, 0, .10)), .60 * k, n / 22, .35)
+    st = t0 == STERN; pose_puffs(FOAM, V(c) + V((0, 0, .10)), .60 * k, 0 if st else n / 22, .35)
+    for i, o in enumerate(DRP + DRP2 if st else DRP2):                # the wave over the stern rail: a wide sheet of small drops
+        r_ = random.Random(900 + i); m = n - r_.randint(0, 6); x0 = r_.uniform(-.75, .75); v = V((x0 * .035 + r_.uniform(-.010, .010), r_.uniform(-.050, .004), r_.uniform(.035, .125)))
+        p = V((c[0] + x0, SY + .02, .60)) + v * m - V((0, 0, .0052)) * m * m; q = r_.uniform(.40, 1.05); o.location = p; o.scale = (q,) * 3 if st and 0 <= m and p.z > .02 and n < 45 else (0,) * 3
+    fan(n if st else -1, c[0])
 # ------------------------------------------------ the wheel
 WZ, WR = .56, .25
 WM = soft("wheel", "#a8432e", shade=(.55, .40, .55), lo=0, hi=1.2, gloss=.6); WM2 = soft("wheel2", "#c9603a", shade=(.6, .42, .55), lo=0, hi=1.2, gloss=.6); BR = soft("st_brass", "#ffc43a", shade=(.65, .48, .45), lo=0, hi=1.2, gloss=.8)
