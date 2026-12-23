@@ -12,4 +12,90 @@ ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke voluntee
 gen_text 0 Why are pencils yellow? Back in the 1800s, the best pencils weren't painted at all.
 
 
-  0%|          | 0/1 [00:00<?, ?it/s]
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:53<00:00, 173.44s/it]100%|██████████| 1/1 [02:53<00:00, 173.44s/it]
+[1/13] 174s  Why are pencils yellow? Back in the 1800s, the best pencils 
+
+ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke volunteer fire captain in the early 1900s. Back then, horses pulled wooden fire wagons,. 
+gen_text 0 Paint meant the maker was hiding cheap wood.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:10<00:00, 130.02s/it]100%|██████████| 1/1 [02:10<00:00, 130.03s/it]
+[2/13] 304s  Paint meant the maker was hiding cheap wood.
+
+ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke volunteer fire captain in the early 1900s. Back then, horses pulled wooden fire wagons,. 
+gen_text 0 Then, in 1889, one company showed off a fancy new pencil in Paris.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:29<00:00, 149.21s/it]100%|██████████| 1/1 [02:29<00:00, 149.21s/it]
+[3/13] 453s  Then, in 1889, one company showed off a fancy new pencil in 
+
+ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke volunteer fire captain in the early 1900s. Back then, horses pulled wooden fire wagons,. 
+gen_text 0 They dipped the end in real gold, named it after a famous diamond, and painted it bright yellow.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:56<00:00, 176.56s/it]100%|██████████| 1/1 [02:56<00:00, 176.56s/it]
+[4/13] 630s  They dipped the end in real gold, named it after a famous di
+
+ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke volunteer fire captain in the early 1900s. Back then, horses pulled wooden fire wagons,. 
+gen_text 0 Why yellow? In China, yellow was the emperor's color.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:18<00:00, 138.83s/it]100%|██████████| 1/1 [02:18<00:00, 138.83s/it]
+[5/13] 768s  Why yellow? In China, yellow was the emperor's color.
+
+ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke volunteer fire captain in the early 1900s. Back then, horses pulled wooden fire wagons,. 
+gen_text 0 And the best graphite was said to come from near China.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:22<00:00, 142.82s/it]100%|██████████| 1/1 [02:22<00:00, 142.82s/it]
+[6/13] 911s  And the best graphite was said to come from near China.
+
+ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke volunteer fire captain in the early 1900s. Back then, horses pulled wooden fire wagons,. 
+gen_text 0 So yellow meant one thing. The good stuff.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:04<00:00, 124.47s/it]100%|██████████| 1/1 [02:04<00:00, 124.47s/it]
+[7/13] 1036s  So yellow meant one thing. The good stuff.
+
+ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke volunteer fire captain in the early 1900s. Back then, horses pulled wooden fire wagons,. 
+gen_text 0 It was a hit. Soon, other companies were painting their pencils yellow, too.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:34<00:00, 154.14s/it]100%|██████████| 1/1 [02:34<00:00, 154.14s/it]
+[8/13] 1190s  It was a hit. Soon, other companies were painting their penc
+
+ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke volunteer fire captain in the early 1900s. Back then, horses pulled wooden fire wagons,. 
+gen_text 0 One story says a company handed out a thousand pencils, half yellow and half green.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:41<00:00, 161.86s/it]100%|██████████| 1/1 [02:41<00:00, 161.86s/it]
+[9/13] 1352s  One story says a company handed out a thousand pencils, half
+
+ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke volunteer fire captain in the early 1900s. Back then, horses pulled wooden fire wagons,. 
+gen_text 0 People sent the green ones back, and said they were junk.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:28<00:00, 148.88s/it]100%|██████████| 1/1 [02:28<00:00, 148.89s/it]
+[10/13] 1501s  People sent the green ones back, and said they were junk.
+
+ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke volunteer fire captain in the early 1900s. Back then, horses pulled wooden fire wagons,. 
+gen_text 0 But they were the exact same pencil.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:04<00:00, 124.60s/it]100%|██████████| 1/1 [02:04<00:00, 124.60s/it]
+[11/13] 1625s  But they were the exact same pencil.
+
+ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke volunteer fire captain in the early 1900s. Back then, horses pulled wooden fire wagons,. 
+gen_text 0 So your pencil isn't yellow because it's better.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:06<00:00, 126.76s/it]100%|██████████| 1/1 [02:06<00:00, 126.76s/it]
+[12/13] 1752s  So your pencil isn't yellow because it's better.
+
+ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke volunteer fire captain in the early 1900s. Back then, horses pulled wooden fire wagons,. 
+gen_text 0 It's yellow so you'll think it is.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [01:53<00:00, 113.61s/it]100%|██████████| 1/1 [01:53<00:00, 113.61s/it]
+[13/13] 1866s  It's yellow so you'll think it is.
+wrote voice/raw.wav  50.9s  in 1866s
