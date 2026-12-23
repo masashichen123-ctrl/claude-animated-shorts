@@ -404,10 +404,10 @@ def crowd(f, mood):
     CK.at(TX + .56, 1.10, -18)
     if mood == 0: h = wp(CK, (.17, -.10, .68)); CK.pose(f, "smile" if f < 440 else "confused" if f < SLAM else "shock", armL=h, armR=wp(CK, (-.17, -.10, .68)), look=-1, head_tilt=.05 * math.sin(f * .1), bob=.05 * bump(f, SLAM, SLAM + 8), lean=.03)
     if mood == 1:
-        SL.at(TX - 1.03, .76, 42); CK.at(TX - .20, 1.34, 28)
+        SL.at(TX - 1.01, .84, 42); CK.at(TX - .20, 1.34, 28)
         for a, s, t in ((SL, 1, PUNCH + 1), (CK, -1, PUNCH + 2)): a.pose(f, ("skeptical" if a is SL else "confused") if f < t else "shock" if f < OUT + 6 else "laugh" if a is SL else "smile", look=s, head_yaw=.10 * s, lean=.10, head_nod=.06, bob=.04 * bump(f, t, t + 7), head_tilt=.03 * math.sin(f * .1 + s))
     if mood == 2:
-        SL.at(TX - .47, 1.30, 14); CK.at(TX + .52, 1.30, -14)
+        SL.at(TX - .50, 1.46, 14); CK.at(TX + .51, 1.46, -14)
         for a, s, x in ((SL, 1, 0), (CK, -1, 1)): u = .5 + .5 * math.sin(f * .35 + x); a.pose(f, "grin" if a is SL else "laugh", look=s if a is CK else 0, armL=wp(a, (.27, -.12, 1.00 + .06 * u)), armR=wp(a, (-.27, -.12, 1.00 + .06 * u)), bob=.025 * u, head_tilt=.05 * math.sin(f * .17 + x))
 def rest_box(f):
     BOX.location = BXP + V((0, 0, hopz(f, .075, 1))); BOX.rotation_euler = (0, .16 * math.sin((f - SLAM) * .9) * math.exp(-(f - SLAM) / 6) if f >= SLAM else 0, 0); BLID.rotation_euler = BOX.rotation_euler; BLID.location = BOX.location + BOX.rotation_euler.to_matrix() @ V((0, 0, PBH - .030))
@@ -466,7 +466,7 @@ def shot_punch(f):
     HG.pose(f, ex, armL=aL, armR=aR, look=1 if f < 530 else 0, head_yaw=key(f, ((GRAB0, .28), (524, .24), (538, .0), (560, .02), (OUT, 0.), (OUT + 8, -.10)))[0], head_nod=key(f, ((GRAB0, .10), (530, .10), (540, -.02), (562, .0), (580, .08), (PUNCH - 5, -.06), (PUNCH, .10), (OUT, .10), (OUT + 9, -.02)))[0], lean=.04 + .17 * w, bob=-.035 * w + jig + .03 * ss((f - 576) / 8) * (1 - ss((f - PUNCH + 5) / 5)), head_tilt=.04 * math.sin(f * .12))
     grip(HG, f, "L", aL, .03); grip(HG, f, "R", aR, .03); crowd(f, 1)
     for i in range(3): pop(i, on + V(((-.12, .13, .15)[i], -.05, (.05, .02, -.09)[i])), f, LID, .05, 10)
-    for i in range(3, 7): pop(i, V((BC.x + (-.25, .27, -.17, .20)[i - 3], BC.y - .06, TOP + (.0, .02, .10, .02)[i - 3])), f, PUNCH, .06, 11)
+    for i in range(3, 7): pop(i, V((BC.x + (-.25, .27, -.17, .20)[i - 3], BC.y - .06, TOP + (.0, .05, .10, -.10)[i - 3])), f, PUNCH, .06, 11)
     for i, o in enumerate(CRU[:8]):
         n = f - PUNCH - i % 2; a = i * .8 + .3; r = .22 + .03 * (i % 3); e = V((BC.x + r * math.cos(a), BC.y + .7 * r * math.sin(a) * .8, (BZ if abs(r * math.cos(a) - .02) < .215 else TZ) + .007)); u = min(1, n / 10)
         if n < 0: o.location.z = -9
@@ -493,8 +493,8 @@ SHOTS = [(F0, 0, 124, (.02, -3.62, 1.72), (-.47, 0, .86), 50, (-.36, -2.86, 1.56
          (CUT, 0, ATE, (TX + .16, -2.22, 1.52), (TX, 0, .83), 50, (TX - .04, -1.95, 1.38), (TX + .01, 0, .84), 50, .6, 2.8, V((TX, -.10, .95)), .25),
          (ATE, 0, B0, (.30, -3.70, 1.36), (.0, -.9, .80), 50, (-.16, -3.42, 1.22), (-.02, -.9, .76), 50, -.7, 3.0, V((0, -1.05, 1.0)), .25),
          (B0, 0, GRAB0, (TX - .42, -3.50, 1.62), (TX - .02, 0, .80), 50, (TX + .02, -1.86, 1.30), (TX, 0, .87), 50, .6, 3.0, V((TX, .15, 1.0)), .1),
-         (GRAB0, 0, PROUD, (TX + 1.27, -1.36, 1.36), (TX + .06, .09, .84), 50, (TX + .90, -1.50, 1.30), (TX + .05, .07, .85), 50, -.6, 3.0, V((TX, .05, .95)), .25),
-         (PROUD, 0, 664, (TX - .22, -2.00, 1.26), (TX, 0, .95), 50, (TX + .03, -1.50, 1.18), (TX + .01, 0, 1.00), 50, .5, 3.0, V((TX, .0, 1.10)), .15),
+         (GRAB0, 0, PROUD, (TX + 1.27, -1.36, 1.36), (TX + .06, .09, .84), 50, (TX + .95, -1.58, 1.30), (TX + .02, .07, .85), 50, -.6, 3.0, V((TX, .05, .95)), .25),
+         (PROUD, 0, 664, (TX - .22, -2.00, 1.26), (TX, 0, .95), 50, (TX + .03, -1.57, 1.18), (TX + .01, 0, 1.00), 50, .5, 3.0, V((TX, .0, 1.10)), .15),
          (662, 16, F1, (TX + .06, -1.72, 1.20), (TX, 0, .94), 50, (TX + .02, -1.64, 1.18), (TX, 0, .95), 50, .3, 3.0, V((TX, .0, 1.05)), .1)]
 SHAPES = [q for g in SETS.values() for q in g]
 def anim(f):
