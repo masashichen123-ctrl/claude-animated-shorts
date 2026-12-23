@@ -5,16 +5,16 @@ from common import *
 from PIL import Image, ImageDraw
 import kit; from cast3d import _em, _p, _hull, _add
 # ------------------------------------------------ TIMING (frames of the whole video); one place to retime
-F0 = 0            # first frame: maker shrugs, "Why yellow?"
-F_EMP = 38        # cut to the throne, "In China"
-F_YEL = 62        # "yellow was"
-F_BOW = 78        # "the emperor's color": everyone bows
-F_MINE = 124      # cut to the mine, "And the best graphite"
-F_HEAVE = 142     # "graphite": the lump comes up
-F_DROP = 182      # "near China": lump lands on the cart
-F_MK = 210        # cut to the maker, "So yellow meant one thing"
-F_UP = 252        # "The good stuff": pencil up, rays
-F1 = 290          # last frame
+F0 = 485          # first frame rendered (on screen from 489): maker shrugs, "Why yellow?" 493
+F_EMP = 513       # cut to the throne, "In" 515
+F_YEL = 533       # "yellow" 535: he raises his sleeve
+F_BOW = 550       # "emperor's" 551: everyone bows
+F_MINE = 578      # cut to the mine, "And" 580
+F_HEAVE = 594     # "graphite" 597: the lump comes up
+F_DROP = 636      # "near" 637: the lump lands on the cart
+F_MK = 659        # cut to the maker, "So" 661
+F_UP = 701        # "The good stuff" 701: pencil up, rays
+F1 = 724          # last frame rendered (on screen to 719)
 
 GR = {}
 class group:
@@ -461,7 +461,7 @@ def ray_mat():
     """gold light that fades with the distance from the centre"""
     m = bpy.data.materials.new("raym"); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; [N.remove(n) for n in list(N)]
     out = N.new("ShaderNodeOutputMaterial"); em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = T.hexrgb("#ffdc55"); em.inputs["Strength"].default_value = 1.15; tr = N.new("ShaderNodeBsdfTransparent"); mx = N.new("ShaderNodeMixShader"); tc_ = N.new("ShaderNodeTexCoord"); ln = N.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"; mr = N.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.1; mr.inputs["From Max"].default_value = 1.7; mr.inputs["To Min"].default_value = 0.92; mr.inputs["To Max"].default_value = 0.52; L.new(tc_.outputs["Object"], ln.inputs[0]); L.new(ln.outputs["Value"], mr.inputs["Value"]); L.new(mr.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0]); m.surface_render_method = "BLENDED"; return m
+    mr.inputs["From Min"].default_value = 0.1; mr.inputs["From Max"].default_value = 1.85; mr.inputs["To Min"].default_value = 0.95; mr.inputs["To Max"].default_value = 0.0; L.new(tc_.outputs["Object"], ln.inputs[0]); L.new(ln.outputs["Value"], mr.inputs["Value"]); L.new(mr.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0]); m.surface_render_method = "BLENDED"; return m
 cv = bpy.data.hair_curves.new("rays")      # curves, not a mesh: Freestyle does not see them, so the ink of the palace is not cut up by the rays
 cv.add_curves([2] * 14); _pt, _rd = [], []
 for i in range(14): a = (i + 0.5) * math.tau / 14; _pt += [0.20 * math.sin(a), 0, 0.20 * math.cos(a), 5 * math.sin(a), 0, 5 * math.cos(a)]; _rd += [0.20 * 0.105, 5 * 0.105]
@@ -488,9 +488,9 @@ def anim_court(f, idle=False):
         FAN[i].location = p; FAN[i].rotation_euler = (0, sw - s * 0.07, 0); q = FAN[i].rotation_euler.to_matrix()
         o.pose(f, "smile", lean=0.05 + 0.16 * b, head_nod=0.26 * b, armL=p + q @ V((0, 0, 0.16 if s < 0 else 0.02)) + V((0, 0.02, 0)), armR=p + q @ V((0, 0, 0.02 if s < 0 else 0.16)) + V((0, 0.02, 0)))
 def anim_maker_a(f):
-    k = eo((f - F0 - 3) / 8, 3); b = pulse(f, F0 + 3, 12); wob = 0.014 * math.sin((f - F0) * 0.33) * k; mk.at(0.10, -2.3, 4)
+    k = eo((f - F0 - 5) / 7, 3); b = pulse(f, F0 + 3, 12); wob = 0.014 * math.sin((f - F0) * 0.33) * k; mk.at(0.10, -2.3, 4)
     hR = V((-0.19, -0.05, 0.58)).lerp(V((-0.40, -0.17, 0.86 + wob)), k); hL = V((0.18, 0.0, 0.55)).lerp(V((0.40, -0.17, 0.84 + wob)), k)
-    mk.pose(f, "confused", nb=True, armL=tuple(hL), armR=tuple(hR), head_tilt=0.13 * k * math.cos((f - F0) * 0.09), bob=0.022 * k - 0.03 * b * 0, look=-1 if f < F0 + 22 else 0)
+    mk.pose(f, "confused", nb=True, armL=tuple(hL), armR=tuple(hR), head_tilt=0.13 * k * math.cos((f - F0) * 0.09), bob=0.022 * k - 0.03 * b * 0, look=0)
     w = mk.ch.hand_world("R"); hold(PC, w + V((-0.03, -0.012, 0.085)), V((-0.32, 0.0, 1.0)), rib_face())
 def anim_maker_d(f):
     mk.at(0.0, -2.3, 0); a = ss((f - F_MK + 6) / 12); k = eo((f - F_UP + 3) / 7, 3) if f > F_UP - 3 else 0.0; ant = pulse(f, F_UP - 12, 11); tap = 0.018 * abs(math.sin((f - F_MK) * 0.24)) * (1 - k)
@@ -539,6 +539,6 @@ def anim(f):
     cams(f, [(F0 - 8, 0, F_EMP, (-0.62, -5.75, 0.85), (-0.14, -2.0, 1.44), 62, (-0.42, -5.25, 0.92), (-0.08, -2.0, 1.48), 61, -1.0, 4.0, V((0, -2.3, 1.1)), 0.2),
              (F_EMP, 0, F_MINE, (0.50, -3.2, 1.98), (0.0, 4.0, 1.98), 50, (-0.22, -2.55, 2.10), (0.0, 4.1, 1.98), 50, 0.6, 5.0, V((0, 3.7, 2.1)), 0.2),
              (F_MINE, 0, F_MK, (-0.75, -4.75, 1.15), (0.08, 0, 1.16), 56, (0.12, -4.15, 1.30), (0.12, 0, 1.12), 56, -1.0, 5.0, V((0, -0.1, 0.8)), 0.2),
-             (F_MK, 0, F1, (0.55, -5.25, 0.84), (-0.05, -2.2, 1.30), 56, (0.0, -4.85, 0.74), (-0.08, -2.2, 1.40), 56, 1.0, 4.5, V((0, -2.3, 1.1)), 0.2)])
+             (F_MK, 0, F1, (0.55, -5.25, 0.84), (-0.05, -2.2, 1.30), 56, (-0.05, -4.70, 0.76), (-0.12, -2.2, 1.36), 54, 1.0, 4.5, V((0, -2.3, 1.1)), 0.2)])
 KICKS.append((F_DROP, 0.25))
 if __name__ == "__main__": run(anim)
