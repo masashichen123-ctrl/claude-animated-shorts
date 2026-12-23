@@ -17,7 +17,7 @@ RI, RO = 0.86, 0.925                                     # pot, inside and outsi
 ZB, ZR, ZL = 0.88, 1.95, 1.79                            # pot bottom, rim, level of the fat
 ST = 0.75                                                # stove top
 RC = V((-0.30, 0.38, 1.37)); RR, Rr = 0.262, 0.103       # ring donut
-BC = V((0.46, 0.36, 1.35)); BR = 0.235                   # solid ball
+BC = V((0.455, 0.36, 1.35)); BR = 0.268                   # solid ball
 TILT = 60                                                # how far the ring faces us (0 = flat)
 
 def key(f, ks, e=ss):
@@ -97,8 +97,22 @@ RING = donut("rg", RR, Rr, icing=None, c="noline", ol=0.013); RM_ = own(RING, "r
 BALL = dough_ball("bl", BR, half=True, c="noline", ol=0.013); BM_ = own(BALL, "ball")
 CR_ = CRUMB.copy(); CR_.name = "crumb_ball"
 for o in BALL.children_recursive:
-    if o.type == "MESH" and o.data.materials[0] == CRUMB: o.data.materials[0] = CR_; o.scale = (0.90, 1, 0.90)
-bm = bmesh.new(); bm.faces.new([bm.verts.new((0.985 * BR * math.cos(math.tau * i / 48), -0.0004, 0.985 * BR * 0.80 * math.sin(math.tau * i / 48))) for i in range(48)]); CC_ = T.mesh_obj("bl_cc", bm, BM_, "noline", smooth=False); CC_.parent = BALL      # thick cut crust
+    if o.type == "MESH" and o.data.materials[0] == CRUMB: o.data.materials[0] = CR_; o.scale = (0.83, 1, 0.83); o.location.y = -0.004
+    if o.name.startswith("bl_raw"): o.hide_render = True                                                 # replaced by the soft one below
+def disc(name, mat, y, n=56):
+    bm = bmesh.new(); bm.faces.new([bm.verts.new((math.cos(math.tau * i / n), 0, math.sin(math.tau * i / n))) for i in range(n)]); o = T.mesh_obj(name, bm, mat, "noline", smooth=False); o.parent = BALL; o.location.y = y; o.visible_shadow = False; return o
+CC_ = disc("bl_cc", BM_, -0.002); CC_.scale = (BR, 1, BR * 0.80)                                         # thick cut crust
+GOOL, GOO, GOOH = disc("bl_gl", T.flat("fr_gool", "#c98a3c"), -0.008), disc("bl_go", T.flat("fr_goo", "#fff6dc"), -0.011), disc("bl_gh", T.flat("fr_gooh", "#ffffff", 1.25), -0.014)
+def pose_goo(f):
+    """the raw middle: wet, heavy, hangs a little and wobbles like a pudding"""
+    w = math.sin(f * 0.33); w2 = math.sin(f * 0.33 + 1.1)
+    for o, e in ((GOOL, 0.010), (GOO, 0.0)):
+        co = []
+        for i in range(56):
+            a = math.tau * i / 56; x, z = math.cos(a), math.sin(a); d = max(0, -z); k = 1 + 0.045 * math.sin(3 * a + 0.6) + 0.030 * math.sin(5 * a + 2 + 0.5 * w)
+            co += [BR * 0.60 * x * k * (1 + 0.10 * d + 0.035 * w) + 0.012 * w2 * d + e * x, 0, BR * 0.80 * (0.55 * z * k * (1 - 0.035 * w) - 0.10 * d * (1 + 0.35 * w) - 0.02) + e * z]
+        o.data.vertices.foreach_set("co", co); o.data.update()
+    GOOH.scale = (BR * 0.17, 1, BR * 0.055); GOOH.location = (-BR * 0.22 + 0.006 * w2, -0.014, BR * 0.26 + 0.004 * w); GOOH.rotation_euler.y = -0.35
 PULSE = torus("pulse", RR - Rr + 0.004, 0.017, (0, 0, 0), (0, 0, 0), T.flat("fr_pulse", "#fffbe0", 1.6), c="noline", seg=48, rs=10); PULSE.parent = RING; PULSE.location.z = 0.030
 def ring_at(f):
     z, t, ya = key(f, ((680, 0.44, 4, -14), (693, 0.10, 40, -8), (701, -0.035, TILT + 9, 3), (709, 0.0, TILT, 0)))
@@ -191,14 +205,14 @@ def around(x0, z, cx, cz, rho):
 rr = random.Random(12); RISE = []
 for i in range(50):
     x = rr.uniform(-0.66, 0.66); RISE.append((x, rr.uniform(0.18, 0.62) * math.sqrt(0.70 ** 2 - x * x), rr.uniform(0.013, 0.027), rr.choice((0.012, 0.016, 0.022, 0.030)), rr.uniform(0, 1), rr.uniform(0, 6)))
-B1, B2, B3, B4 = bubs(len(RISE), "r"), bubs(18, "h"), bubs(44, "f"), bubs(34, "t")
+B1, B2, B3, B4 = bubs(len(RISE), "r"), bubs(18, "h"), bubs(33, "f"), bubs(34, "t")
 HJ = [(rr.choice((-1, 1)) * rr.uniform(0.095, 0.130), rr.uniform(-0.04, 0.04), rr.uniform(0, 1), rr.choice((0.012, 0.016, 0.021)), 0) for _ in B2]
 TP = [(rr.uniform(0, math.pi), math.sqrt(rr.uniform(0.02, 0.95)), rr.uniform(0, 30), rr.uniform(0.016, 0.036)) for _ in B4]
 def pose_bubbles(f):
     ex = f + 0.5 * max(0, f - FAST); c, R = ring_at(f); b = ball_at(f)
     for o, (x, y, v, s, ph, w) in zip(B1, RISE):
         z = 0.97 + ((ph * 0.8 + ex * v) % 0.80); u = (z - 0.97) / 0.80; hz = 0.012 * math.sin(ex * 0.25 + w)
-        xx = around(x, z, c.x, c.z, 0.385) if x < 0.09 else around(x, z, b.x, b.z, 0.250); lim = math.sqrt(max(0.01, 0.80 ** 2 - y * y)) - (0.22 * max(0, 1 - (z - 0.95) / 0.22) ** 2)
+        xx = around(x, z, c.x, c.z, 0.385) if x < 0.09 else around(x, z, b.x, b.z, 0.285); lim = math.sqrt(max(0.01, 0.80 ** 2 - y * y)) - (0.22 * max(0, 1 - (z - 0.95) / 0.22) ** 2)
         xx = max(-lim, min(lim, xx + hz)); put(o, (xx, y, z), s * min(1, u * 8) * min(1, (1 - u) * 14) * (0.75 + 0.5 * u))
     for o, (dx, dz, ph, s, i) in zip(B2, HJ):                                                             # through the hole
         P_ = INNER[i]; n = (ph + ex * 0.031); n0 = ph + (INSIDE - 14) * 0.031
@@ -307,6 +321,8 @@ def lighten(a):
         elif "_hair" in o.name or "_knit" in o.name:
             bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=2e-4); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges[:], dist=2e-4); bm.to_mesh(o.data); bm.free(); print("lighter", o.name, len(o.data.polygons))
 for a in (HG, CK): lighten(a)
+for o in HG.ch.head.children:
+    if o.name.startswith(("hg_scb", "hg_sct")): o.rotation_euler.x = -0.24; o.location.z += 0.012                  # cap pushed back, so his brows show
 LAD = _em("ladle")
 def _ladle():
     m = TIN; o = rod("ld_h", (0, 0.02, 0), (0, -0.46, 0), 0.014, m, c="noline"); b = lathe("ld_b", [(0, -.075), (.05, -.062), (.085, -.02), (.095, .02), (.080, .02), (.07, -.01), (0, -.05)], m, "noline", 24)
@@ -351,8 +367,8 @@ SHOTS = [(F0, 0, 762, (0.16, -6.0, 2.62), (0.0, 0.0, 1.50), 35.5, (-0.10, -5.7, 
 RAWC, GOLD, DEEP = "#f7e6b8", "#e0923a", "#b85f1c"
 def anim(f):
     c, R = ring_at(f); RING.location = c; RING.rotation_euler = R.to_euler(); b = ball_at(f); BALL.location = b; BALL.rotation_euler = (D2(3 * math.sin(f * 0.08)), D2(4 * math.sin(f * 0.065)), D2(5))
-    k = key(f, ((730, 0.0), (SO, 0.24), (EVEN, 1.0)), lambda t: t)[0]
-    brown(RM_, mixc(RAWC, GOLD, k / 0.6) if k < 0.6 else mixc(GOLD, DEEP, (k - 0.6) / 0.4)); kb = 0.25 + 0.75 * k; brown(BM_, mixc(RAWC, GOLD, kb / 0.6) if kb < 0.6 else mixc(GOLD, DEEP, (kb - 0.6) / 0.4)); brown(CR_, mixc("#f2c67c", "#dc9238", kb))
+    k = key(f, ((730, 0.0), (772, 0.26), (790, 0.62), (EVEN, 1.0)), lambda t: t)[0]
+    brown(RM_, mixc(RAWC, GOLD, k / 0.6) if k < 0.6 else mixc(GOLD, DEEP, (k - 0.6) / 0.4)); kb = key(f, ((700, 0.0), (772, 0.45), (789, 0.85), (EVEN, 1.0)), lambda t: t)[0]; brown(BM_, mixc("#b06a28", "#421a0a", kb)); pose_goo(f); brown(CR_, mixc("#ffd98c", "#f2b04e", kb))
     u = (f - HOLE + 3) / 20; q = math.sin(math.pi * u) ** 0.7 * (0.8 + 0.2 * math.cos(u * 12)) if 0 < u < 1 else 0; PULSE.hide_render = q <= 0.02; PULSE.scale = (1 - 0.10 * (1 - q),) * 2 + (max(q, 0.02),)
     pose_arrows(f); pose_bubbles(f); pose_splash(f); pose_stars(f)
     for o, w, h, s in FL: o.scale = (w * (1 + 0.12 * math.sin(f * 0.5 + s * 2)), 1, h * (0.86 + 0.20 * math.sin(f * 0.62 + s) + 0.10 * math.sin(f * 1.1 + s * 3))); o.rotation_euler = (0, 0.10 * math.sin(f * 0.45 + s), 0)
