@@ -82,4 +82,20 @@ ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke voluntee
 gen_text 0 But they were the exact same pencil.
 
 
-  0%|          | 0/1 [00:00<?, ?it/s]
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:04<00:00, 124.60s/it]100%|██████████| 1/1 [02:04<00:00, 124.60s/it]
+[11/13] 1625s  But they were the exact same pencil.
+
+ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke volunteer fire captain in the early 1900s. Back then, horses pulled wooden fire wagons,. 
+gen_text 0 So your pencil isn't yellow because it's better.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:06<00:00, 126.76s/it]100%|██████████| 1/1 [02:06<00:00, 126.76s/it]
+[12/13] 1752s  So your pencil isn't yellow because it's better.
+
+ref_text   Why are fire trucks painted bright red? Meet Arthur, a broke volunteer fire captain in the early 1900s. Back then, horses pulled wooden fire wagons,. 
+gen_text 0 It's yellow so you'll think it is.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [01:53<00:00, 113.61s/it]100%|██████████| 1/1 [01:53<00:00, 113.61s/it]
+[13/13] 1866s  It's yellow so you'll think it is.
+wrote voice/raw.wav  50.9s  in 1866s
