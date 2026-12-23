@@ -270,7 +270,7 @@ if SET == "med":
                 u = max(0, (f - 472) / 7); p = barb.ch.hand_world("R").lerp(V((MPX, MPY - 0.1, MPZ + MPL / 2)), u) + V((0, 0, 0.35 * u * (1 - u) * 2))
                 for c, q in ((c1, 0.0), (c2, 0.05)): c.location = p + V((q, -q, 0)); c.scale = (1, 1, 1); c.rotation_euler = (-1.4 * u + 0.3, 0.8 * u, D2(-40))
         elif f < 640:       # the gust: holds his hat
-            k = ss((f - 531) / 6) * (1 - ss((f - 618) / 8)); barb.at(*BS, -72 - 6 * k); hat = V((BS[0] - 0.12, BS[1] - 0.20, 1.45))
+            k = ss((f - 531) / 6) * (1 - ss((f - 624) / 8)); barb.at(*BS, -72 - 6 * k); hat = V((BS[0] - 0.12, BS[1] - 0.20, 1.45))
             barb.pose(f, "shock" if f < 612 else "smile", nb=True, armL=tuple(V(barb.loc(HIP + V((0, -0.42, 0)))).lerp(V(barb.loc(hat)), k)), armR=HIP.lerp(V((BS[0] - 0.05, BS[1] + 0.33, 0.95 + 0.02 * math.sin(f * 0.9))), k), look=-1, head_yaw=-0.2, lean=-0.06 * k, head_tilt=0.10 * k + 0.02 * math.sin(f * 0.7) * k)
         else:
             k = ss((f - 664) / 8); wv = 0.03 * math.sin(f * 0.45); barb.at(*BS, -72)
@@ -311,7 +311,7 @@ if SET == "geo":
             if f < 775: surg.at(*U, lerp(-98, 20, k)).pose(f, "angry", armR=(gh + V((0, -0.07, 0.05))).lerp(V((U[0] - 0.12, U[1] - 0.12, 0.55)), k), look=1)
             else: ws.go(surg, f, yaw0=20, expr="angry", look=1)
         else:
-            ws.go(surg, f, yaw0=20, expr="angry", look=1); sq = 0.012 * math.sin(f * 0.5); k = eo((f - 804) / 6)
+            ws.go(surg, f, yaw0=20, expr="angry", look=1); sq = 0.012 * math.sin(f * 0.5); k = 1.0      # already hugging the pole at the cut
             barb.at(lerp(B[0], GPX - 0.02, k), lerp(B[1], GPY + 0.27, k), -52).pose(f, "happy", armL=V((GPX + 0.02, GPY - 0.10, 0.98 + sq)), armR=V((GPX - 0.10, GPY - 0.05, 0.82 + sq)), head_tilt=0.14, look=1, head_yaw=0.05)
             for i, h in enumerate(hrt):
                 u = ((f - 808 - i * 5) % 22) / 22
