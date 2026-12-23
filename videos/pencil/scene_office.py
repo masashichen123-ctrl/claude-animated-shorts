@@ -537,5 +537,21 @@ def anim(f):
     CL.ch.head.scale = (1, 1, 1)
     for a, w in ((AN, (1, 3)), (ED, (2,)), (CA, (1, 2)), (DO, (1, 2)), (BO, (1, 2, 3))): show(a.ch.root, s in w)
     FAN.rotation_euler = (0, 0, f * 0.21); (shot_hand if s == 1 else shot_back if s == 2 else shot_same)(f); cams(f, SHOTS)
+def drop_unseen():
+    """static props that no camera position ever sees only cost line-drawing time: take them out once, before the first frame"""
+    from bpy_extras.object_utils import world_to_camera_view as wv
+    bpy.context.view_layer.update(); keep = set(); rig = {q for a in CAST for q in (a.ch.root, *a.ch.root.children_recursive)}
+    st = [o for o in bpy.data.objects if o.type == "MESH" and o not in rig and not o.name.startswith(("fan", "st", "pad", "scr")) and any(c.name in ("world", "noline") for c in o.users_collection)]
+    st = [o for o in st if o not in RETP and o not in DESKP]; pts = {o: [o.matrix_world @ V(b) for b in o.bound_box] for o in st}
+    for f in range(F0, END + 1, 4):
+        cams(f, SHOTS)
+        for o in st:
+            if o in keep: continue
+            q = [wv(sc, cam, p) for p in pts[o]]
+            if any(p.z <= 0 for p in q) or (max(p.x for p in q) > -0.06 and min(p.x for p in q) < 1.06 and max(p.y for p in q) > -0.06 and min(p.y for p in q) < 1.06): keep.add(o)
+    own = {q for g in SET1 + SET2 + SET3 + list(HALF.values()) + [KNIFE] for q in (g, *g.children_recursive)}; gone = [o for o in st if o not in keep and o not in own]
+    print("unseen props removed:", len(gone), sorted({o.name for o in gone})[:60], flush=True)
+    for o in gone: bpy.data.objects.remove(o)
+drop_unseen()
 if os.environ.get("POLY"): dg = bpy.context.evaluated_depsgraph_get(); print("POLY", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH" and o.users_scene))
 if __name__ == "__main__": run(anim)
