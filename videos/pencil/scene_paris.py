@@ -12,6 +12,7 @@ GOLDW = 368                     # gold end shown ("gold" 369)
 CUT3 = 388                      # the diamond walks in ("named" 391)
 DIA = 425                       # diamond up ("diamond" 427)
 PAINT = 451                     # brush touches the wood ("painted" 452)
+CUT4 = 446                      # closer: the brush stroke
 YEL = 473                       # stroke done ("yellow" 473)
 
 SH = 0.42                       # stage floor height
@@ -229,6 +230,7 @@ def paint_mat():
             else: L.new(q, n.inputs[i])
         return n.outputs[0]
     ns = N.new("ShaderNodeTexNoise"); mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (42, 42, 5); L.new(tcn.outputs["Object"], mp.inputs[0]); L.new(mp.outputs[0], ns.inputs["Vector"]); ns.inputs["Scale"].default_value = 1.0
+    grain = N.new("ShaderNodeTexNoise"); mg = N.new("ShaderNodeMapping"); mg.inputs["Scale"].default_value = (60, 60, 2.2); L.new(tcn.outputs["Object"], mg.inputs[0]); L.new(mg.outputs[0], grain.inputs["Vector"]); grain.inputs["Scale"].default_value = 1.0
     vals = {}
     def edge(name, amp):
         v = N.new("ShaderNodeValue"); v.outputs[0].default_value = -9; vals[name] = v.outputs[0]; e = math_("SUBTRACT", math_("ADD", v.outputs[0], math_("MULTIPLY", math_("SUBTRACT", ns.outputs[0], .5), amp)), sp.outputs["Z"])
@@ -242,7 +244,9 @@ def paint_mat():
     ey, eg = edge("yel", .10), edge("gold", .022); fy = math_("GREATER_THAN", ey, 0); fg = math_("GREATER_THAN", eg, 0)
     ln = math_("MULTIPLY", math_("GREATER_THAN", eg, -.006), math_("LESS_THAN", eg, 0))
     r2 = math_("ADD", math_("MULTIPLY", sp.outputs["X"], sp.outputs["X"]), math_("MULTIPLY", sp.outputs["Y"], sp.outputs["Y"])); core = math_("MULTIPLY", math_("LESS_THAN", r2, (PR_ * .34) ** 2), math_("LESS_THAN", sp.outputs["Z"], -HL + .004))
-    def ramp(k): c = mixc(core, col3("#dab59f", 1), col3("#3a3a4a")); c = mixc(fy, c, col3("#ffd21c")); c = mixc(ln, c, col3("#7a4a2a")); return mixc(fg, c, col3("#f09a10"))
+    gr = math_("GREATER_THAN", grain.outputs[0], .57); ang = math_("ARCTAN2", sp.outputs["X"], sp.outputs["Y"]); sh_ = math_("SINE", math_("ADD", math_("MULTIPLY", ang, 3), .9), 0)
+    gold = mixc(math_("GREATER_THAN", sh_, .1), col3("#a85f06"), col3("#e39a14")); gold = mixc(math_("GREATER_THAN", sh_, .90), gold, col3("#fff2b0"))         # dark and light metal bands with a thin bright glint
+    def ramp(k): c = mixc(gr, col3("#d6bfa6"), col3("#bb9b7c")); c = mixc(core, c, col3("#3a3a4a")); c = mixc(fy, c, col3("#ffd814")); c = mixc(ln, c, col3("#7a4a2a")); return mixc(fg, c, gold)
     base = ramp(1); sh = N.new("ShaderNodeMix"); sh.data_type = "RGBA"; sh.blend_type = "MULTIPLY"; sh.inputs["Factor"].default_value = 1; L.new(base, sh.inputs["A"]); sh.inputs["B"].default_value = (.74, .52, .48, 1)
     L.new(base, mx[0].inputs["A"]); L.new(sh.outputs["Result"], mx[0].inputs["B"])
     hl = mixc(fg, (1, .93, .78, 1), (1, .95, .55, 1)); L.new(hl, mx[1].inputs["B"]); return m, vals
@@ -299,7 +303,7 @@ def parasol(n, c1, c2):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.006); p = T.mesh_obj(n + "_c", bm, [soft("ps" + c[1:], c, shade=(.7, .64, .8)) for c in (c1, c2)], "noline", smooth=False); p.parent = r; _hull(p, .009, taper=0); return r
 
 # ================================================================ story props
-def diamond(r=.15):
+def diamond(r=.205):
     """brilliant cut stone, point down: flat facets in ice blues"""
     root = _em("dia"); bm = bmesh.new(); N = 8; ring = lambda q, z, o: [bm.verts.new((q * r * math.cos(math.tau * (i + o) / N), q * r * math.sin(math.tau * (i + o) / N), z * r)) for i in range(N)]
     t, m, g, p, c = ring(.56, .42, 0), ring(.84, .26, .5), ring(1., 0, 0), ring(.52, -.52, .5), bm.verts.new((0, 0, -1.02 * r)); F_ = []
@@ -308,7 +312,10 @@ def diamond(r=.15):
         j = (i + 1) % N; F_ += [bm.faces.new(q) for q in ((t[i], m[i], t[j]), (t[j], m[i], g[j]), (t[i], g[i], m[i]), (m[i], g[i], g[j]), (g[i], p[i], g[j]), (g[j], p[i], p[j]), (p[i], c, p[j]))]
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); rr = random.Random(5)
     for k, fc in enumerate(F_): fc.material_index = 0 if k == 0 else (k * 5 + rr.randint(0, 2)) % 5
-    o = T.mesh_obj("dia_m", bm, [T.flat(f"dia{i}", c_, 1.0) for i, c_ in enumerate(("#f4fdff", "#9fe4fb", "#5cc4f2", "#c9f3ff", "#3a9fe0"))], W, smooth=False); o.parent = root; _hull(o, .010, taper=0); return root
+    eb = bmesh.new()
+    for e in bm.edges: bar(eb, e.verts[0].co * 1.004, e.verts[1].co * 1.004, .0055)
+    q = T.mesh_obj("dia_e", eb, T.flat("diae", "#174a86", 1.0), "noline", smooth=False); q.parent = root
+    o = T.mesh_obj("dia_m", bm, [T.flat(f"dia{i}", c_, 1.0) for i, c_ in enumerate(("#ffffff", "#7fe9ff", "#27bdf0", "#c8f8ff", "#1590da"))], "noline", smooth=False); o.parent = root; _hull(o, .013, taper=0); return root
 def cushion():
     root = _em("cus"); bm = T.bm_sphere(1, 36, 18)
     for v in bm.verts:
@@ -346,7 +353,7 @@ def drape(x, v):
     d = s - 1.45 * R_; k = d / .5; y = R_ + .02 + .085 * k ** 1.2 + .030 * k * math.sin(x * 26 + sg) + .012 * k * math.sin(x * 51 + 2); return V((x + .02 * k * math.sin(x * 9), sg * y, zc + R_ * .12 - d))
 def pose_cloth(o, f, hand):
     t = f - CLOTH; D_ = 0 if t <= 0 else 2 * CL * min(1.0, (t / 7.0)) ** 1.5; free = max(0, t - 7); co = []; end = V((-CL, 0, PC.z - CL * math.tan(SLOPE) + .02)); att = 1 - ss(free / 4)
-    if free > 0: ph = D2(16) - D2(66) * math.sin(min(free / 11, 1) * math.pi) * (1 if free < 11 else 0) - D2(16) * ss(free / 6) + D2(12) * math.sin((free - 11) * .28) * math.exp(-(free - 11) / 16) * (free > 11); LN = lerp(.50, .74, ss(free / 8)); tail = hand + V((math.sin(ph) * LN, -.03, -math.cos(ph) * LN)); tail = end.lerp(tail, ss(free / 3.5))
+    if free > 0: ph = D2(16) - D2(42) * math.sin(min(free / 11, 1) * math.pi) * (1 if free < 11 else 0) - D2(16) * ss(free / 6) + D2(12) * math.sin((free - 11) * .28) * math.exp(-(free - 11) / 16) * (free > 11); LN = lerp(.50, .74, ss(free / 8)); tail = hand + V((math.sin(ph) * LN, -.03, -math.cos(ph) * LN)); tail = end.lerp(tail, ss(free / 3.5))
     else: tail = end
     L_ = (tail - hand).length; mid = (hand + tail) / 2 + V((-.10, 0, .12)) * (att + .15) + V((-.10 * math.exp(-free / 6), 0, 0))
     for i in range(NU + 1):
@@ -376,8 +383,7 @@ CR = [(man("ca", "#d2622a", 11, bo("#2f56b8"), "#2f56b8", True), -1.24, 2.30, 10
       (lady("ci", "#3fb08a", 19, "#fbf0e0", "#5a2f1e", "#ff9f3a"), -.52, 3.10, 3, .20, "par2"), (man("cj", "#3a5fb8", 20, kepi, "#fbf6ee", True), .05, 3.10, 0, .20, None),
       (man("ck", "#e0b03a", 21, bo("#d8323a"), "#d8323a", False), .64, 3.08, -4, .20, None), (lady("cl", "#d8463c", 22, "#8fd0e8", "#6a3a22", "#ffd23a"), 1.22, 3.05, -9, .20, None),
       (boy("cm", "#ffd23a", 23), -2.45, .55, 62, 0, "flag"), (boy("cn", "#e0506a", 24, "#3f8f4a"), 2.55, .60, -62, 0, None)]
-FG = [(boy("fa5", "#ffb62e", 35, "#2f8f6a", .70), -.20, -2.14, 178, 0, None), (Act(Char("fa6", shirt="#8a5fd0", hair="#8a4a26", scale=.68), 36), .20, -2.12, 184, 0, None),
-      (boy("fa7", "#e0506a", 37, "#c23a2e", .66), -.56, -2.06, 170, 0, None), (Act(Char("fa8", shirt="#3f9fd0", hair="#e0a83a", scale=.64), 38), .55, -2.05, 192, 0, None)]
+FG = [(boy("fa5", "#ffb62e", 35, "#2f8f6a", .60), -.46, -2.02, 172, 0, None), (Act(Char("fa6", shirt="#8a5fd0", hair="#8a4a26", scale=.58), 36), .50, -2.02, 188, 0, None)]
 PROP = {}
 for a, x, y, yw, z, p in CR + FG:
     if p == "flag": PROP[a.ch.name] = hand_flag("hf" + a.ch.name)
@@ -502,7 +508,8 @@ def shot_gold(f):
     for i, (s, o) in enumerate(((-.04, 1), (.24, 5), (.06, 9), (.34, 12))): twinkle(i, along(E, d, s, (0, -.06, .085)), f, GOLDW + o - 3, .065, 11)
 class G_: v = 0
 # ================================================================ shot 3: diamond, then yellow
-AX0, AX1, AY = 1.52, .97, -.02
+AX0, AX1, AY = 1.52, .88, -.02
+CUS.scale = (1.2,) * 3
 wk = Walk([(AX0, AY), (AX1, AY)], CUT3 - 6, DIA - 10)
 S0, S1_ = -HL + GB - .02, HL - PR_ * 5 + .01                                    # the stroke along the pencil
 def front_at(f): return lerp(S0, S1_, (lambda u: u * u * (3 - 2 * u) * .5 + u * .5)(max(0, min(1, (f - PAINT) / (YEL - PAINT)))))
@@ -510,15 +517,17 @@ def shot_show(f):
     show(ast, True); hide(CLO); on_stand(); PV["gold"].default_value = -HL + GB; ring_[0].scale = ring_[1].scale = (0,) * 3
     PV["yel"].default_value = front_at(f) if f > PAINT else -9
     # ---- assistant with the cushion
-    up = ss((f - DIA + 7) / 9); hs = .012 * math.sin(f * .16); yw = -14
+    up = ss((f - DIA + 7) / 9); hs = .012 * math.sin(f * .16); yw = -60
     d_ = wk.dist(f); p = wk.pos(d_); u = ss((f - DIA + 14) / 9); ast.at(p.x, p.y, lerp(-52, yw, u), SH); mv = 1 - ss((f - DIA + 11) / 5); bobw = .014 * abs(math.sin(d_ * 9)) * mv
-    cq = Matrix.Rotation(lerp(D2(-52), D2(yw), u), 3, "Z"); cc = V((p.x, p.y, SH)) + cq @ V((lerp(0, -.10, up), lerp(-.335, -.325, up), lerp(.62, .745, up) + hs + bobw)); CUS.location = cc; CUS.rotation_euler = (0, 0, cq.to_euler().z); DIAM.location = cc + V((0, 0, .168)); DIAM.rotation_euler = (0, 0, .35 * math.sin((f - DIA) * .06) + .2)
-    hl, hr = cc + cq @ V((.125, .10, -.062)), cc + cq @ V((-.125, .10, -.062)); ch = f > YEL - 4
-    ast.pose(f, "smile" if f < DIA - 3 else "happy" if f < PAINT + 4 else "shock" if f < YEL - 2 else "laugh", armL=hl, armR=hr, look=-1 if f > PAINT - 4 else 0, lean=.05 * mv - .03 * up, bob=bobw, head_tilt=.05 * math.sin(f * .1), head_yaw=lerp(.25, -.05, u) - .15 * ss((f - PAINT) / 8), legs=None)
+    cq = Matrix.Rotation(lerp(D2(-52), D2(yw), u), 3, "Z"); cc = V((p.x, p.y, SH)) + cq @ V((0, lerp(-.335, -.345, up), lerp(.64, .985, up) + hs + bobw)); CUS.location = cc; CUS.rotation_euler = (0, 0, cq.to_euler().z); DIAM.location = cc + V((0, 0, .222)); DIAM.rotation_euler = (0, 0, .35 * math.sin((f - DIA) * .06) + .2)
+    hl, hr = cc + cq @ V((.13, .10, -.074)), cc + cq @ V((-.13, .10, -.074)); show(ast, f < CUT4)
+    if f >= CUT4: hide(CUS, DIAM)
+    ast.pose(f, "smile" if f < DIA - 3 else "happy", armL=hl, armR=hr, look=0, lean=.05 * mv - .03 * up, bob=bobw, head_tilt=.05 * math.sin(f * .1), head_yaw=lerp(.25, .72, u))
     grip(ast, "ast", f, L=hl, R=hr)
-    for i, (o, dx, dz, s) in enumerate(((-1, -.10, .13, .09), (3, .12, .03, .07), (7, -.05, .06, .11), (13, -.16, -.02, .08), (19, .08, .05, .08), (27, -.10, .06, .09))): twinkle(i, DIAM.location + V((dx, -.16, dz)), f, DIA + o, s, 13)
+    if f < CUT4:
+        for i, (o, dx, dz, sz) in enumerate(((-3, -.17, .13, .15), (2, .15, .10, .11), (6, -.04, .17, .12), (10, -.19, .00, .10), (14, .17, .12, .13), (18, -.12, .15, .12))): twinkle(i, DIAM.location + V((dx, -.20, dz)), f, DIA + o, sz, 10)
     # ---- maker: brush in the bucket, admires the stone, then one long stroke
-    x, fl, fr = steps(f, ((PAINT - 14, PAINT - 3, -.66, -.60), (PAINT, PAINT + 10, -.60, -.27), (PAINT + 10, PAINT + 21, -.27, .06))); y = .37; fin = ss((f - YEL - 1) / 8)
+    x, fl, fr = steps(f, ((PAINT - 14, PAINT - 3, -.66, -.60), (PAINT, PAINT + 10, -.60, -.27), (PAINT + 10, PAINT + 21, -.27, .06))); y = .37; x, fl, fr = (-.50, (-.415, 0), (-.585, 0)) if f < CUT4 else (x, fl, fr); fin = ss((f - YEL - 1) / 8)
     mk.at(x, y, lerp(16, 22, ss((f - PAINT + 10) / 8)) * (1 - fin), SH); dip_ = .5 + .5 * math.sin(f * .28)
     bk0 = wp(mk, (-.13, -.25, .80)); bk1 = wp(mk, (-.30, -.12, .72)); kb = ss((f - PAINT + 12) / 8); bk = mix(bk0, bk1, kb); bk = mix(bk, wp(mk, (-.30, -.08, 1.10)), fin)
     BK.location = bk; BK.rotation_euler = (.0, .10 * math.sin(f * .2) + .12 * fin * math.sin(f * .33), .2)
@@ -536,10 +545,11 @@ def shot_show(f):
     if f > YEL:
         for i, s_ in enumerate((-.1, .15, .30, .0)): 
             if f > YEL + 4: twinkle(i, along(PC, PD, s_, (0, -.06, .06)), f, YEL + 4 + 3 * i, .08)
-CAMS = [(F0, 0, CUT2, (-.85, -6.9, 2.45), (-.02, 0, 1.68), 52, (.04, -4.95, 2.20), (-.04, 0, 1.50), 52, -.6, 4.0, V((0, 0, 1.2)), .12),
+CAMS = [(F0, 0, CUT2, (-.75, -6.1, 2.25), (-.02, 0, 1.62), 52, (.04, -4.55, 2.05), (-.04, 0, 1.50), 52, -.6, 4.0, V((0, 0, 1.2)), .12),
         (CUT2, 0, CUT3, (-.10, -3.35, 1.78), (-.50, 0, 1.33), 51, (-.42, -3.05, 1.68), (-.55, 0, 1.38), 51, .8, 4.0, V((-.6, -.2, 1.2)), .2),
-        (CUT3, 0, PAINT, (.75, -4.45, 1.82), (.27, 0, 1.40), 52, (.46, -4.20, 1.76), (.23, 0, 1.40), 52, -.6, 4.0, V((.2, 0, 1.2)), .2),
-        (PAINT - 12, 24, F1, (.46, -4.20, 1.76), (.23, 0, 1.40), 52, (-.25, -4.12, 1.62), (.23, 0, 1.44), 52, -.6, 4.0, V((0, 0, 1.2)), .2)]
+        (CUT3, 0, DIA + 6, (.75, -4.45, 1.82), (.22, 0, 1.42), 52, (.42, -3.72, 1.72), (.18, 0, 1.46), 52, -.6, 4.0, V((.3, 0, 1.3)), .1),
+        (DIA - 14, 22, CUT4 + 6, (.42, -3.72, 1.72), (.18, 0, 1.46), 52, (.36, -3.45, 1.70), (.20, 0, 1.48), 52, -.6, 4.0, V((.4, -.1, 1.4)), .1),
+        (CUT4, 0, F1, (-.28, -3.05, 1.72), (.00, 0, 1.24), 52, (.10, -2.90, 1.60), (.03, 0, 1.28), 52, .6, 4.0, V((0, 0, 1.2)), .2)]
 KICKS += [(CLOTH + 7, .35), (DIA, .25), (YEL, .35)]
 def anim(f):
     for s in stars: s.scale = (0,) * 3
