@@ -252,12 +252,12 @@ def lump(a, name):
     t = torus(name + "_r", 1.0, 0.075, (0, .012, 0), (D2(90), 0, 0), T.flat("limb_ink", INK), c="noline", seg=40, rs=8); t.scale = (.080, .070, .070); t.parent = o
     g = T.ell(name + "_g", (.022, .006, .013), (-.030, -.062, .034), T.flat("ga_shine", "#ff9a8a"), c="noline", seg=14, rings=8); g.parent = o; return o
 LUM = lump(SL, "lum")
-SETS = {1: [LAD, PLT, *FB, *STEAM], 3: [BIG, HB, HF, KN, *GOO, *GRS, *CRU], 4: [B1, B1B, B2, B2B, LUM], 5: [HBALL, HOL, PLUG]}
+SETS = {1: [LAD, PLT, *FB, *STEAM], 3: [BIG, HB, HF, KN, *GOO, *GRS, *CRU], 4: [B1, B1B, B2, B2B, LUM], 5: [HBALL, HOL, PLUG, *GRS]}
 
 # ================================================================ shots 1-2: the pot
 CK1 = (PX + 0.03, 0.575); SA1 = (-0.03, 0.275)
-LK = ((39, V((PX, PY - .02, .60)), 26, 0.), (47, V((PX, PY - .02, .60)), 26, 0.), (60, V((PX + .10, PY - .04, .86)), 0, 0.), (68, V((PX + .16, PY - .04, .87)), -12, 0.), (80, V((-.42, .06, .84)), -52, 0.), (PLOP - 4, V((-.42, .06, .84)), -52, 0.), (PLOP + 1, V((-.42, .06, .84)), -52, 1.35),
-      (PLOP + 10, V((-.42, .06, .85)), -52, 1.25), (102, V((PX + .10, PY - .04, .84)), -10, 0.), (110, V((PX, PY - .02, .60)), 26, 0.), (118, V((PX, PY - .02, .60)), 26, 0.), (126, V((PX + .12, PY - .12, .86)), -8, 0.), (133, V((PX + .30, PY - .06, .925)), -34, 0.), (BALL, V((PX + .31, PY - .06, .95)), -34, 0.), (153, V((PX + .31, PY - .06, .94)), -34, 0.), (159, V((PX + .24, PY - .12, .88)), -22, 0.), (FRY - 1, V((PX + .03, PY - .08, .80)), 10, 0.), (FRY + 4, V((PX, PY - .06, .60)), 26, 0.), (F1, V((PX, PY - .06, .60)), 26, 0.))
+LK = ((39, V((PX, PY - .02, .60)), 26, 0.), (47, V((PX, PY - .02, .60)), 26, 0.), (60, V((PX + .10, PY - .03, .86)), 24, 0.), (68, V((PX + .15, PY - .03, .87)), 18, 0.), (80, V((-.42, .06, .84)), -52, 0.), (PLOP - 4, V((-.42, .06, .84)), -52, 0.), (PLOP + 1, V((-.42, .06, .84)), -52, 1.35),
+      (PLOP + 10, V((-.42, .06, .85)), -52, 1.25), (102, V((PX + .10, PY - .04, .84)), -10, 0.), (110, V((PX, PY - .02, .60)), 26, 0.), (118, V((PX, PY - .02, .60)), 26, 0.), (126, V((PX + .14, PY - .04, .87)), 22, 0.), (133, V((PX + .28, PY - .05, .93)), 10, 0.), (BALL, V((PX + .295, PY - .05, .965)), 8, 0.), (153, V((PX + .295, PY - .05, .955)), 8, 0.), (159, V((PX + .20, PY - .06, .88)), 16, 0.), (FRY - 1, V((PX + .03, PY - .08, .80)), 10, 0.), (FRY + 4, V((PX, PY - .06, .60)), 26, 0.), (F1, V((PX, PY - .06, .60)), 26, 0.))
 FLOAT = [(0, 0), (-.17, .05), (.16, .09), (-.03, .18), (.17, -.10), (-.15, -.14)]
 def shot_pot(f):
     b, az, tip = key(f, LK); b = V(b); dip = b.z < 0.66
@@ -279,10 +279,10 @@ def shot_pot(f):
                 o.rotation_euler = (0, 0.35 * math.sin((f - 125) * 0.10) if 122 < f < FRY else 0, 0)
     PLT.location = pc; PLT.rotation_euler = (0.10 * bump(f, PLOP + 1, PLOP + 12), 0, 0)
     # cook
-    CK.at(*CK1, key(f, ((39, 4), (62, 14), (PLOP, 26), (102, 6), (132, 12), (FRY, 4)))[0]); hR = V((PX - .28, .20, .90))
+    CK.at(CK1[0] + key(f, ((39, 0.), (47, 0.), (57, -.09), (97, -.09), (108, 0.), (117, 0.), (124, -.03), (134, .045), (153, .045), (164, 0.)))[0], CK1[1], key(f, ((39, 4), (62, 14), (PLOP, 26), (102, 6), (132, 12), (FRY, 4)))[0]); hR = V((PX - .28, .20, .90))
     ex = "smile" if f < 60 else "grin" if f < 106 else "smile" if f < 134 else "smug" if f < FRY - 6 else "smile" if f < HOT - 1 else "laugh"
     hipR = wp(CK, (-.19, -.03, .66)); hR = mix(hipR, wp(CK, (-.30, -.20, 1.02)), ss((f - 128) / 8) - ss((f - 158) / 8)); hR.z += 0.02 * math.sin(f * .5) * (128 < f < 165)
-    CK.pose(f, ex, armL=h, armR=hR, look=1 if 64 < f < 98 else 0, head_yaw=key(f, ((39, .0), (62, .25), (98, .25), (108, 0), (F1, 0)))[0], head_nod=key(f, ((39, .16), (47, .16), (60, 0), (102, .0), (110, .16), (118, .14), (132, -.02), (FRY - 6, -.02), (FRY + 2, .12), (HOT, .02)))[0], head_tilt=0.07 * math.sin(f * .12), lean=0.05 + 0.10 * (1 if dip else 0) * 0 + key(f, ((62, 0), (80, .10), (96, .10), (104, 0)))[0])
+    CK.pose(f, ex, armL=h, armR=hR, look=1 if 64 < f < 98 else 0, head_yaw=key(f, ((39, .0), (62, .25), (98, .25), (108, 0), (F1, 0)))[0], head_nod=key(f, ((39, .16), (47, .16), (60, 0), (102, .0), (110, .16), (118, .14), (132, -.02), (FRY - 6, -.02), (FRY + 2, .12), (HOT, .02)))[0], head_tilt=0.07 * math.sin(f * .12), lean=0.05 + 0.10 * (1 if dip else 0) * 0 + key(f, ((62, 0), (80, .10), (96, .10), (104, 0), (124, 0), (134, .14), (154, .14), (164, 0)))[0])
     grip(CK, f, "L", h)
     # sailor with the plate
     SL.at(*SA1, -38); hl, hr = pc + V((.135, .08, .012)), pc + V((-.02, .145, .012)); hl, hr = pc + V((.13, -.04, .014)), pc + V((.03, .14, .014))
@@ -315,7 +315,7 @@ def shot_cut(f):
     for i, r in enumerate(raps): pop(i, V((c.x + .10 * (1 - i), c.y - .06, top + .10)), f, r, .055, 10); pop(i + 3, V((c.x - .14 + .16 * i, c.y - .08, top + .02)), f, r + 1, .035, 8)
     # front half topples toward us, cut side up; back half is lifted and shown
     n = f - SLICE - 1; a = min(1.0, max(0, n) / 8) ** 1.8
-    th = -math.pi / 2 * a + (0.10 * bump(f, SLICE + 9, SLICE + 15)); m = Matrix.Rotation(-th, 3, "X"); fc = c + V((-.0, -.002, 0)); slide = V((-.13 * a, -.03 * a, 0)); rotm(HF, m @ Matrix.Rotation(math.pi, 3, "Z")); HF.location = V((fc.x, fc.y, 0)) + slide + V((0, -.045 * a, lerp(c.z, BZ + R3 * 0.985, a) - R3 * 0.0)); HF.scale = (1, 1, 1)
+    th = -math.pi / 2 * a + (0.10 * bump(f, SLICE + 9, SLICE + 15)); m = Matrix.Rotation(-th, 3, "X"); fc = c + V((-.0, -.002, 0)); slide = V((-.07 * a, -.03 * a, 0)); rotm(HF, m @ Matrix.Rotation(math.pi, 3, "Z")); HF.location = V((fc.x, fc.y, 0)) + slide + V((0, -.045 * a, lerp(c.z, BZ + R3 * 0.985, a) - R3 * 0.0)); HF.scale = (1, 1, 1)
     lift = ss((f - SLICE - 1) / 10); hp = V((TX + .05, -.175, .945)); sway = V((.012 * math.sin(f * .11), 0, .008 * math.sin(f * .17))) * lift; HB.location = mix(c + V((0, .002, 0)), hp, lift) + sway
     tl = key(f, ((SLICE + 1, 0., 0.), (MID + 3, -.10, .12), (RAWF, -.16, -.06), (GREASE, -.06, .05), (304, -.10, -.03)))
     hm = Matrix.Rotation(tl[1], 3, "Z") @ Matrix.Rotation(tl[0], 3, "X"); rotm(HB, hm)
@@ -336,8 +336,8 @@ def shot_cut(f):
     away = ss((f - GREASE + 6) / 7)
     CK.pose(f, ex, armL=aL, armR=aR, head_nod=key(f, ((CUT, .10), (CRISP + 10, .10), (SLICE - 7, -.02), (SLICE, .18), (MID + 2, .06), (RAWF, .12), (GREASE, -.12)))[0], head_yaw=key(f, ((CUT, 0), (MID, .0), (RAWF, .10), (GREASE - 4, .10), (GREASE + 4, -.22)))[0], look=1 if RAWF - 4 < f < GREASE - 6 else 0, lean=key(f, ((CUT, .06), (SLICE - 6, .02), (SLICE, .14), (MID + 4, .10), (GREASE - 4, .10), (GREASE + 4, -.02)))[0], head_tilt=.06 * math.sin(f * .13) + .10 * away, bob=.01 * math.sin(f * 1.6) * away)
     grip(CK, f, "L", aL); grip(CK, f, "R", aR)
-    SL.at(TX - .555, 1.04, 18); SL.pose(f, "smile" if f < CRISP + 4 else "grin" if f < SLICE else "confused" if f < RAWF - 2 else "worried", head_tilt=.05 * math.sin(f * .1), lean=.05)
-    S2.at(TX + .555, 1.04, -18); S2.pose(f, "smile" if f < MID + 2 else "shock" if f < GREASE + 6 else "worried", look=-1, lean=.05)
+    SL.at(TX - .52, 1.06, 18); SL.pose(f, "smile" if f < CRISP + 4 else "grin" if f < SLICE else "confused" if f < RAWF - 2 else "worried", head_tilt=.05 * math.sin(f * .1), lean=.05)
+    S2.at(TX + .53, 1.06, -18); S2.pose(f, "smile" if f < MID + 2 else "shock" if f < GREASE + 6 else "worried", look=-1, lean=.05)
 
 # ================================================================ shot 4: like swallowing a rock
 M4 = (-.29, -1.02); N4 = (.32, -.86)
@@ -373,13 +373,13 @@ def shot_eat(f):
     boil(f, 0)
 
 # ================================================================ part B, shot 5: Hanson has had enough
-HP = (TX, .20); BC = V((TX - .02, -.11, BZ + RH * .8)); BXP = V((TX + .33, -.05, TZ))
+HP = (TX, .20); BC = V((TX - .02, -.11, BZ + RH * .8)); BXP = V((TX + .295, -.035, TZ))
 def hopz(f, k, s): return k * abs(math.sin((f - SLAM) * .42 + s * .0)) * math.exp(-(f - SLAM) / 5.0) if f >= SLAM else 0.0
 def crowd(f, mood):
     """red sailor nurses his belly, the cook stands by"""
-    SL.at(TX - .555, 1.04, 18); g = .5 + .5 * math.sin(f * .12)
+    SL.at(TX - .52, 1.06, 18); g = .5 + .5 * math.sin(f * .12)
     if mood == 0: SL.pose(f, "pained" if f < SLAM else "shock", armL=wp(SL, (.05, -.16, .70 + .01 * g)), armR=wp(SL, (-.05, -.16, .73 - .01 * g)), lean=.16 * (f < SLAM) + .02, bob=-.04 + .05 * bump(f, SLAM, SLAM + 8), head_nod=.12 * (f < SLAM), head_tilt=.07 * math.sin(f * .09), look=1 if f > SLAM else 0)
-    CK.at(TX + .555, 1.04, -18)
+    CK.at(TX + .53, 1.06, -18)
     if mood == 0: h = wp(CK, (.17, -.10, .68)); CK.pose(f, "smile" if f < 440 else "confused" if f < SLAM else "shock", armL=h, armR=wp(CK, (-.17, -.10, .68)), look=-1, head_tilt=.05 * math.sin(f * .1), bob=.05 * bump(f, SLAM, SLAM + 8), lean=.03)
     if mood == 1:
         for a, s, t in ((SL, 1, PUNCH + 1), (CK, -1, PUNCH + 2)): a.pose(f, ("skeptical" if a is SL else "confused") if f < t else "shock" if f < OUT + 6 else "laugh" if a is SL else "smile", look=s, head_yaw=.12 * s, lean=.10, head_nod=.06, bob=.04 * bump(f, t, t + 7), head_tilt=.03 * math.sin(f * .1 + s))
@@ -393,14 +393,20 @@ def shot_enough(f):
     HG.at(*HP, 0); up = key(f, ((B0, 1.), (486, 1.), (493, 0.)))[0]; show(HBALL, True); show(HOL, False)
     p = V((TX - .225, -.10, .915)) + V((.012 * math.sin(f * .10), 0, .014 * math.sin(f * .13))); turn = key(f, ((B0, 0), (415, .0), (430, 1.0), (446, .5), (462, 1.5), (F1, 1.5)))[0]
     HBALL.location = mix(BC, p, up) + V((0, 0, hopz(f, .11, 0))); HBALL.rotation_euler = (0, .10 * up * math.sin(f * .1), turn * up)
+    sqz = ss((f - 430) / 5) - ss((f - 468) / 5); HBALL.scale = (1 - .13 * sqz * (.85 + .15 * math.sin(f * .7)), 1, 1 + .07 * sqz)                                    # he squeezes it: grease runs out
+    for i, o in enumerate(GRS):
+        n = f - 436 - i * 7; g = min(1, max(0, n) / 5); q = HBALL.location + V(((-.05, .04, -.01, .06, -.07)[i], -.05, -RH * .80 - .012)); z = q.z - .0045 * max(0, n - 5) ** 2; o.rotation_euler = (0, 0, 0)
+        if n < 0 or f > 490: o.location.z = -9; continue
+        o.location = (q.x, q.y, z); o.scale = (1.1 * g,) * 3
+        if z < TZ + .02: o.location = (p.x + (-.05, .04, -.01, .06, -.07)[i], -.15, (BZ if p.x + (-.05, .04, -.01, .06, -.07)[i] > TX - .25 else TZ) + .004); o.scale = (1.5, 1.5, .15)
     wind = ss((f - 490) / 6); sl = min(1, max(0, (f - 496) / 4)) ** 2; sr = lambda sx: V((TX + sx * .26, -.07, TZ + .028))
     raised = lambda sx: wp(HG, (sx * .30, -.10, 1.10)); hb = HBALL.location + V((-RH * .35, .02, -RH * .74 - .012)) * 1.0
-    hipL = wp(HG, (.19, -.02, .66)); aR = HBALL.location + V((-RH - .012, .0, -.01)); aL0 = mix(hipL, HBALL.location + V((RH + .012, 0, -.01)), ss((f - 420) / 9) - ss((f - 470) / 9))
+    hipL = wp(HG, (.19, -.02, .66)); aR = HBALL.location + V((-RH - .012, .0, -.01)); aL0 = mix(hipL, HBALL.location + V(((RH + .012) * (1 - .10 * (430 < f < 472)), 0, -.01)), ss((f - 420) / 9) - ss((f - 470) / 9))
     if f > 486: aL0 = hipL
     fist = lambda s0, sx: mix(mix(s0, raised(sx), wind), sr(sx), sl); aR2 = fist(aR, -1); aL2 = fist(aL0, 1); re = ss((f - 508) / 8); aL2 = mix(aL2, BXP + V((-.09, .02, .10)), re, .03)
-    ex = "skeptical" if f < 430 else "bored" if f < 446 else "skeptical" if f < 474 else "bored" if f < 488 else "angry" if f < 507 else "smug"
+    ex = "skeptical" if f < 430 else "pained" if 434 <= f < 452 else "skeptical" if f < 474 else "bored" if f < 488 else "angry" if f < 507 else "smug"
     shake = .02 * math.sin(f * 2.2) * wind * (1 - sl)
-    HG.pose(f, ex, armL=aL2, armR=aR2, look=(-1 if f < 474 else 0 if f < 505 else 1), head_yaw=key(f, ((B0, -.22), (440, -.28), (468, -.22), (476, .0), (505, .0), (511, .32)))[0], head_nod=key(f, ((B0, .02), (488, .02), (496, -.10), (SLAM, .20), (506, .10)))[0], head_tilt=key(f, ((B0, -.05), (430, .06), (446, -.06), (462, .06), (476, -.03), (496, 0)))[0], lean=key(f, ((B0, .02), (490, .02), (496, -.06), (SLAM, .17), (508, .10)))[0], bob=.03 * wind * (1 - sl) - .03 * sl * math.exp(-max(0, f - SLAM) / 8) + shake * .3)
+    HG.pose(f, ex, armL=aL2, armR=aR2, look=(-1 if f < 474 else 0 if f < 505 else 1), head_yaw=key(f, ((B0, -.22), (440, -.28), (468, -.22), (476, .0), (505, .0), (511, .32)))[0], head_nod=key(f, ((B0, .02), (488, .02), (496, -.10), (SLAM, .20), (506, .10)))[0], head_tilt=key(f, ((B0, -.05), (430, .06), (440, .14), (452, .10), (462, .06), (476, -.03), (496, 0)))[0], lean=key(f, ((B0, .02), (490, .02), (496, -.06), (SLAM, .17), (508, .10)))[0], bob=.03 * wind * (1 - sl) - .03 * sl * math.exp(-max(0, f - SLAM) / 8) + shake * .3)
     if f < 488: grip(HG, f, "R", aR)
     if sl == 1: grip(HG, f, "R", aR2); grip(HG, f, "L", aL2, .05)
     table_hop(f); rest_box(f); show(PLUG, False); crowd(f, 0)
@@ -408,15 +414,15 @@ def shot_enough(f):
 
 # ================================================================ shot 6: the lid, the punch, the plug
 def shot_punch(f):
-    HG.at(*HP, 0); hit = f >= PUNCH; show(HBALL, not hit); show(HOL, hit); show(PLUG, f >= PUNCH + 4); table_hop(9999); TOP = BC.z + RH * .8
+    HG.at(*HP, 0); HBALL.scale = (1, 1, 1); hit = f >= PUNCH; show(HBALL, not hit); show(HOL, hit); show(PLUG, f >= PUNCH + 4); table_hop(9999); TOP = BC.z + RH * .8
     rest_b = BXP; up_b = V((TX + .16, -.10, .80)); bu = ss((f - GRAB) / 8) - ss((f - 566) / 11); tb_ = key(f, ((GRAB, 0.), (GRAB + 8, .16), (560, .10), (574, 0.)))[0]; BOX.location = mix(rest_b, up_b, bu); BOX.rotation_euler = (0, tb_, 0); bm_ = BOX.rotation_euler.to_matrix()
     on = BOX.location + bm_ @ V((0, 0, PBH - .030))
     # lid path
-    off = V((TX - .15, -.10, .95)); high = V((BC.x, BC.y - .02, 1.02)); hov = V((BC.x, BC.y, TOP + .16)); ins = V((BC.x, BC.y, BZ + .070)); upz = V((TX - .16, -.10, .97))
+    off = V((TX - .15, -.10, .95)); high = V((BC.x, BC.y - .03, .925)); hov = V((BC.x, BC.y, TOP + .16)); ins = V((BC.x, BC.y, BZ + .070)); upz = V((TX - .16, -.10, .97))
     if f < LID: l = on; rl = V((0, tb_, 0))
-    elif f < PUNCH - 5: k = key(f, ((LID, 0.), (LID + 9, 1.)), lambda u: eo(u, 3))[0]; l = mix(on, off, k) + V((0, 0, .006 * math.sin(f * .2))); l = mix(l, high, ss((f - 562) / 14)); l = mix(l, high + V((0, 0, .03)), ss((f - 578) / 7)); rl = V((-.5 * k * (1 - ss((f - 560) / 14)), lerp(tb_, -.25, k) * (1 - ss((f - 560) / 14)), 0))
+    elif f < PUNCH - 5: k = key(f, ((LID, 0.), (LID + 9, 1.)), lambda u: eo(u, 3))[0]; l = mix(on, off, k) + V((0, 0, .006 * math.sin(f * .2))); l = mix(l, high, ss((f - 562) / 14)); l = mix(l, high + V((0, 0, .06)), ss((f - 581) / 4)); rl = V((-.5 * k * (1 - ss((f - 560) / 14)), lerp(tb_, -.25, k) * (1 - ss((f - 560) / 14)), 0))
     elif f < OUT:
-        q = f - PUNCH; a = high + V((0, 0, .03)); s = V((BC.x, BC.y, BZ + .185))
+        q = f - PUNCH; a = high + V((0, 0, .06)); s = V((BC.x, BC.y, BZ + .185))
         l = a.lerp(s, min(1, (f - PUNCH + 5) / 5) ** 1.8) if q <= 0 else s.lerp(ins, ss(q / 11)); rl = V((0, 0, .35 * math.sin(q * .55) * (q > 0)))
     else: k = ss((f - OUT) / 9); l = mix(ins, upz, k); wag = ss((f - OUT - 6) / 6); rl = V((.42 * wag + .05 * math.sin(f * .25) * wag, .16 * wag, 0))
     BLID.location = l; rotm(BLID, Matrix.Rotation(rl.y, 3, "Y") @ Matrix.Rotation(rl.x, 3, "X") @ Matrix.Rotation(rl.z, 3, "Z")); lm = BLID.rotation_euler.to_matrix(); hl = l + lm @ V((-.005, .012, .070 + .024))
@@ -430,7 +436,7 @@ def shot_punch(f):
     if f < GRAB: aL = mix(BXP + V((PBR + .05, .02, .13)), hbx, ss((f - GRAB0) / 3))
     if f > 577:                                                                             # second hand comes on top for the push, then holds the ball's rim
         both = BLID.location + V((.045, .012, .100)); rim = V((BC.x + RH + .010, BC.y + .01, BZ + .085)); aL = mix(hbx, wp(HG, (.30, -.10, 1.06)), ss((f - 577) / 7)); aL = mix(aL, both, ss((f - PUNCH + 4) / 5)); aL = mix(aL, rim, ss((f - PUNCH - 11) / 6), .03)
-    ex = "smile" if f < LID else "grin" if f < LID + 14 else "smug" if f < 574 else "angry" if f < PUNCH + 9 else "skeptical" if f < OUT + 2 else "shock" if f < OUT + 9 else "grin"
+    ex = "smile" if f < LID else "grin" if f < LID + 14 else "smug" if f < 574 else "angry" if f < PUNCH + 4 else "pained" if f < OUT + 2 else "shock" if f < OUT + 9 else "grin"
     w = ss((f - PUNCH + 5) / 5) * (1 - ss((f - OUT) / 8)); jig = .012 * math.sin((f - PUNCH) * 1.1) * (PUNCH + 2 < f < OUT)
     HG.pose(f, ex, armL=aL, armR=aR, look=1 if f < 530 else 0, head_yaw=key(f, ((GRAB0, .28), (524, .24), (538, .0), (560, .02), (OUT, 0.), (OUT + 8, -.10)))[0], head_nod=key(f, ((GRAB0, .10), (530, .10), (540, -.02), (562, .0), (580, .08), (PUNCH - 5, -.06), (PUNCH, .10), (OUT, .10), (OUT + 9, -.02)))[0], lean=.04 + .17 * w, bob=-.035 * w + jig + .03 * ss((f - 576) / 8) * (1 - ss((f - PUNCH + 5) / 5)), head_tilt=.04 * math.sin(f * .12))
     grip(HG, f, "L", aL, .03); grip(HG, f, "R", aR, .03); crowd(f, 1)
@@ -443,7 +449,7 @@ def shot_punch(f):
     KN.location.z = -9
 
 # ================================================================ shot 7: the first hole
-CAMS7 = ((TX - .10, -2.20, 1.24), (TX + .0, 0, .92), 50, (TX + .02, -1.94, 1.17), (TX + .0, 0, .93), 50)
+CAMS7 = ((TX - .10, -2.20, 1.24), (TX + .0, 0, .92), 50, (TX + .02, -2.04, 1.17), (TX + .0, 0, .93), 50)
 def shot_proud(f):
     HG.at(*HP, 0); show(HBALL, False); show(HOL, True); show(PLUG, True); rest_box(0); BLID.rotation_euler = (0, 0, 0); table_hop(9999)
     ku = ss((f - PROUD + 7) / 9); low = ss((f - 668) / 9)
@@ -459,12 +465,12 @@ def shot_proud(f):
 # ================================================================ story
 KICKS += [(PLOP + 1, .30), (HOT, .20), (SLICE, .30), (ROCK, .9), (SLAM, 1.0), (PUNCH, .9)]
 SHOTS = [(F0, 0, 124, (-.10, -3.25, 1.62), (-.48, 0, .86), 50, (-.30, -2.95, 1.55), (-.50, 0, .85), 50, -.6, 3.2, V((-.5, .1, 1.0)), .25),
-         (106, 34, CUT, (-.58, -2.74, 1.72), (-.51, 0, .84), 50, (-.42, -2.54, 1.66), (-.50, 0, .84), 50, .5, 3.0, V((-.6, .1, 1.0)), .2),
+         (106, 34, CUT, (-.66, -2.52, 2.02), (-.49, 0, .80), 50, (-.40, -2.36, 1.96), (-.48, 0, .80), 50, .5, 3.0, V((-.6, .1, 1.0)), .2),
          (CUT, 0, ATE, (TX + .16, -2.22, 1.52), (TX, 0, .83), 50, (TX - .04, -1.95, 1.38), (TX + .01, 0, .84), 50, .6, 2.8, V((TX, -.10, .95)), .25),
          (ATE, 0, B0, (.30, -3.70, 1.36), (.0, -.9, .80), 50, (-.16, -3.42, 1.22), (-.02, -.9, .76), 50, -.7, 3.0, V((0, -1.05, 1.0)), .25),
          (B0, 0, GRAB0, (TX - .26, -2.62, 1.55), (TX, 0, .85), 50, (TX + .02, -2.14, 1.42), (TX, 0, .85), 50, .6, 3.0, V((TX, .15, 1.0)), .2),
-         (GRAB0, 0, 584, (TX + .24, -2.25, 1.60), (TX + .02, 0, .82), 50, (TX + .06, -2.08, 1.56), (TX, 0, .82), 50, -.5, 3.0, V((TX, .05, .95)), .2),
-         (570, 26, PROUD, (TX + .04, -2.10, 1.66), (TX, 0, .82), 50, (TX - .10, -1.96, 1.58), (TX - .01, 0, .83), 50, .5, 3.0, V((TX, .0, .85)), .2),
+         (GRAB0, 0, 584, (TX + .12, -2.27, 1.60), (TX + .02, 0, .82), 50, (TX + .06, -2.08, 1.56), (TX, 0, .82), 50, -.5, 3.0, V((TX, .05, .95)), .2),
+         (570, 26, PROUD, (TX + .04, -2.10, 1.66), (TX, 0, .82), 50, (TX - .08, -2.02, 1.58), (TX - .01, 0, .83), 50, .5, 3.0, V((TX, .0, .85)), .2),
          (PROUD, 0, F1, *CAMS7, .5, 3.0, V((TX, .1, 1.05)), .3)]
 SHAPES = [q for g in SETS.values() for q in g]
 def anim(f):
@@ -472,6 +478,7 @@ def anim(f):
     for o in SHAPES: show(o, False)
     for k, g in SETS.items():
         if k == min(s, 5): [show(o, True) for o in g]
+    for o in GRS: o.location.z = -9
     if s >= 6: [show(o, True) for o in CRU]; [setattr(o.location, "z", -9) for o in CRU]
     for o in STARS + PUFF + STEAM: o.scale = (0,) * 3
     for o in SPL: o.location.z = -9
