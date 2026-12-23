@@ -76,7 +76,7 @@ def glass():
     bm = bmesh.new(); p = [(-r, z) for r, z in PI_[:-1]][::-1] + [(r, z) for r, z in PI_[1:-1]]; p = [(-RI, ZL)] + p + [(RI, ZL)]
     bm.faces.new([bm.verts.new((x, 0.0, z)) for x, z in p]); o = T.mesh_obj("glass", bm, T.flat("fr_glass", "#ffb52a", 1.0, alpha=0.10), "noline", smooth=False); o.visible_shadow = False
     bm = bmesh.new()
-    for x, w, h in ((-0.815, 0.055, 0.40), (-0.735, 0.022, 0.30)): bm.faces.new([bm.verts.new(q) for q in ((x, -0.006, ZL - 0.09 - h), (x + w, -0.006, ZL - 0.09 - h), (x + w, -0.006, ZL - 0.07), (x, -0.006, ZL - 0.07))])
+    for x, w, h in ((-0.815, 0.055, 0.40), (-0.735, 0.022, 0.30)): bm.faces.new([bm.verts.new(q) for q in ((x, 0.075, ZL - 0.09 - h), (x + w, 0.075, ZL - 0.09 - h), (x + w, 0.075, ZL - 0.07), (x, 0.075, ZL - 0.07))])
     o = T.mesh_obj("sheen", bm, T.flat("fr_sheen", "#ffffff", 1.0, alpha=0.22), "noline", smooth=False); o.visible_shadow = False
 glass()
 
@@ -130,20 +130,20 @@ class Arrow:
             bm = bmesh.new(); v = [[bm.verts.new((i, j, 0)) for j in (0, 1)] for i in range(len(SHAPE))]
             for a, b in zip(v, v[1:]): bm.faces.new((a[0], a[1], b[1], b[0]))
             o = T.mesh_obj(f"arr{n}_{k}", bm, m, "noline", smooth=False); o.visible_shadow = False; s.o.append(o)
-    def pose(s, path, h, L=0.27, w=0.068, k=1.0):
+    def pose(s, path, h, L=0.27, w=0.068, k=1.0, lo=-9):
         """h = distance of the tip along the path, k = size (0 hides it)"""
         for i, o in enumerate(s.o):
-            o.hide_render = k < 0.03
-            if k < 0.03: continue
+            o.hide_render = k < 0.14
+            if k < 0.14: continue
             e = 0.017 * i * k; LL = L * k; co = []
             hb = path.at(h - LL * 0.41); ht = (path.at(h) - hb).normalized()                                 # the head stays straight
             for u, q in SHAPE:
-                d = h - LL * (1 - u) + (-e if u == 0 else e * 2.1 if u == 1 else -e if u == 0.59 else 0); p, t = (path.at(d), (path.at(d + 0.012) - path.at(d - 0.012)).normalized()) if u < 0.59 else (hb + ht * (d - h + LL * 0.41), ht); n = t.cross(VIEW)
+                d = h - LL * (1 - u) + (-e if u == 0 else e * 2.1 if u == 1 else -e if u == 0.59 else 0); d = max(d, lo - e); p, t = (path.at(d), (path.at(d + 0.012) - path.at(d - 0.012)).normalized()) if u < 0.59 else (hb + ht * (d - h + LL * 0.41), ht); n = t.cross(VIEW)
                 n = n.normalized() if n.length > 0.05 else V((1, 0, 0)); ww = q * w * k + e * (1.0 if u < 0.59 else 1.5 if u < 1 else 0.05)
                 for g in (-1, 1): r = p + n * g * ww + VIEW * (0.010 * i); co += [r.x, r.y, r.z]
             o.data.vertices.foreach_set("co", co); o.data.update()
 # up from below, behind the lower half of the ring, out through the hole and over its upper half
-def hole_path(x): return Path([RC + V(q) for q in ((x * 0.5, 0.12, -0.37), (x, 0.08, -0.22), (x, 0.00, -0.06), (x, -0.08, 0.09), (x, -0.13, 0.23), (x, -0.13, 0.385))])
+def hole_path(x): return Path([RC + V(q) for q in ((x * 0.5, 0.12, -0.29), (x, 0.08, -0.22), (x, 0.00, -0.06), (x, -0.08, 0.09), (x, -0.13, 0.23), (x, -0.13, 0.385))])
 OUTER = [Path([(-0.44, 0.06, 1.035), (-0.62, 0.05, 1.19), (-0.752, 0.04, 1.32), (-0.72, 0.04, 1.53), (-0.56, 0.04, 1.71)]),
          Path([(-0.14, 0.06, 1.035), (0.03, 0.05, 1.18), (0.145, 0.04, 1.31), (0.12, 0.04, 1.53), (-0.02, 0.04, 1.71)]),
          Path([(0.44, 0.06, 1.035), (0.65, 0.05, 1.18), (0.775, 0.04, 1.32), (0.73, 0.04, 1.53), (0.56, 0.04, 1.69)])]
@@ -158,21 +158,19 @@ def pose_arrows(f):
             if h < 0: a.pose(P_, 0, k=0); continue
             h %= per; a.pose(P_, h, k=ss(h / 0.20) * (1 - ss((h - P_.L + 0.12) / 0.13)))
     for i, (P_, A) in enumerate(zip(INNER, ARI)):
-        per = P_.L + 0.16; h0 = flow(f, INSIDE - 13)
+        per = P_.L + 0.16; h0 = flow(f, INSIDE - 10)
         for j, a in enumerate(A):
             h = h0 - j * per / 2
             if h < 0: a.pose(P_, 0, k=0); continue
-            h %= per; a.pose(P_, h, L=0.34, w=0.098, k=ss(h / 0.12) * (1 - ss((h - P_.L + 0.13) / 0.14)))
+            h %= per; a.pose(P_, h, L=0.34, w=0.098, lo=0.0, k=ss(h / 0.12) * (1 - ss((h - P_.L + 0.13) / 0.14)))
 
 # ================================================================ bubbles
 def bubble_mesh():
+    """flat discs facing the camera (outline, fill, glint): same look as shaded balls, almost free for the line drawing"""
     bm = bmesh.new()
-    def add(r, off, mi, flip=False):
-        b = T.bm_sphere(r, 8 if mi == 2 else 12, 5 if mi == 2 else 7); vm = {v: bm.verts.new(v.co + V(off)) for v in b.verts}
-        for fc in b.faces: q = bm.faces.new([vm[v] for v in (reversed(fc.verts) if flip else fc.verts)]); q.material_index = mi; q.smooth = True
-        b.free()
-    add(1.0, (0, 0, 0), 0); add(1.26, (0, 0, 0), 1, True); add(0.36, (-0.34, -0.78, 0.36), 2)
-    me = bpy.data.meshes.new("bubble"); bm.to_mesh(me); bm.free(); ol = T.flat("fr_bol", "#a8500e"); ol.use_backface_culling = True
+    for r, x, y, z, mi, n in ((1.0, 0, 0, 0, 0, 20), (1.24, 0, 0.12, 0, 1, 20), (0.30, -0.34, -0.12, 0.36, 2, 10)):
+        fc = bm.faces.new([bm.verts.new((x + r * math.cos(math.tau * k / n), y, z + r * math.sin(math.tau * k / n))) for k in range(n)]); fc.material_index = mi
+    me = bpy.data.meshes.new("bubble"); bm.to_mesh(me); bm.free(); ol = T.flat("fr_bol", "#a8500e")
     for m in (T.flat("fr_bub", "#ffeea0"), ol, T.flat("fr_bhi", "#ffffff", 1.2)): me.materials.append(m)
     return me
 BME = bubble_mesh()
@@ -225,6 +223,7 @@ def pose_splash(f):
         t = f - 684 - i % 3; a = math.pi * (0.08 + 0.84 * i / 9); v = 0.9 + 0.35 * math.sin(i * 2.3); z = ZL + 0.056 * v * t - 0.0045 * t * t
         put(o, (RC.x + 0.020 * math.cos(a) * t, 0.38 - 0.012 * math.sin(a) * t, z), 0.026 * (0.7 + 0.4 * (i % 2)) if t > 0 and z > ZL else 0)
 STARS = [star(f"st{i}", "#fffbe0") for i in range(5)]
+for o in STARS: o.visible_shadow = False
 def pose_stars(f):
     for i, (o, (dx, dz, s)) in enumerate(zip(STARS, ((-0.27, 0.20, 0.085), (0.25, -0.12, 0.070), (0.10, 0.27, 0.055), (-0.20, -0.24, 0.055), (0, 0, 0.15)))):
         u = (f - EVEN + 2 - 2 * i) / 13 if i < 4 else (f - EVEN + 0.5) / 7; k = math.sin(math.pi * u) if 0 < u < 1 else 0; o.location = RC + V((dx, -0.33, dz)) if i < 4 else V((0, 0.98, 2.38)); o.scale = (s * k,) * 3; o.rotation_euler = (0, 0.5 * u, 0)
@@ -274,13 +273,13 @@ def galley():
     w = T.box("gwall", (8, 0.2, 5), (0, YW + 0.1, 2.5), WALLT); T.uv_box(w, 2.2)
     b = MB()
     for x in (-2.35, -1.02, 1.02, 2.35): b.box((0.20, 0.18, 5), (x, YW - 0.08, 2.5))
-    b.box((8, 0.16, 0.20), (0, YW - 0.08, 1.75)); o = b.obj("grib", TIMBER, W, 0.8)
+    b.box((8, 0.16, 0.20), (0, YW - 0.08, 1.75)); o = b.obj("grib", TIMBER, "noline", 0.8)        # no ink behind the heads
     o = T.box("gbeam", (8, 0.26, 0.26), (0, 2.75, 3.86), TIMBER); o.visible_shadow = False
     T.cyl("ph_g", 0.42, 0.02, (0, YW - 0.03, 3.02), emit_tex("fr_sea", sea_tex(), 1.0), rot=(D2(90), 0, 0), seg=40, c="noline")
     v = bpy.data.objects["ph_g"].data; v.uv_layers.new() if not v.uv_layers else None; u = v.uv_layers.active.data
     for p in v.polygons:
         for li in p.loop_indices: q = v.vertices[v.loops[li].vertex_index].co; u[li].uv = (0.5 + q.x / 0.9, 0.5 + q.y / 0.9)
-    torus("ph_r", 0.45, 0.075, (0, YW - 0.07, 3.02), (D2(90), 0, 0), BRASS, seg=44, rs=12)
+    _hull(torus("ph_r", 0.45, 0.075, (0, YW - 0.07, 3.02), (D2(90), 0, 0), BRASS, c="noline", seg=44, rs=12), 0.014, taper=0.0)
     for i in range(8): a = math.tau * (i + .5) / 8; T.ell(f"ph_b{i}", (0.028,) * 3, (0.45 * math.cos(a), YW - 0.15, 3.02 + 0.45 * math.sin(a)), M["dark"], seg=10, rings=6, c="noline")
     r2 = random.Random(5); C_ = ("#2f8f86", "#d8453a", "#f0dcae", "#3f6fb8", "#e8a83a"); sh = MB()
     for s in (-1, 1):
@@ -300,6 +299,14 @@ K = 1.27; CZ = 0.97
 HG, CK = hanson(), sailor("ck", seed=4)
 for a in (HG, CK):
     a.ch.root.scale = (K,) * 3; a.loc = (lambda a: lambda p: tuple(V(Act.loc(a, p)) / K))(a)
+def lighten(a):
+    """the shells of hair and cap are collapsed below their edge: weld that part, and leave out the legs nobody sees; both only slow the line drawing"""
+    for o in a.ch.root.children_recursive:
+        if o.type != "MESH": continue
+        if any(k in o.name for k in ("thigh", "shin", "knee", "foot")): o.hide_render = True
+        elif "_hair" in o.name or "_knit" in o.name:
+            bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=2e-4); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges[:], dist=2e-4); bm.to_mesh(o.data); bm.free(); print("lighter", o.name, len(o.data.polygons))
+for a in (HG, CK): lighten(a)
 LAD = _em("ladle")
 def _ladle():
     m = TIN; o = rod("ld_h", (0, 0.02, 0), (0, -0.46, 0), 0.014, m, c="noline"); b = lathe("ld_b", [(0, -.075), (.05, -.062), (.085, -.02), (.095, .02), (.080, .02), (.07, -.01), (0, -.05)], m, "noline", 24)
