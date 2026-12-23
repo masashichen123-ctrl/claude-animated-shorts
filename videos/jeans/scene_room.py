@@ -170,7 +170,7 @@ def furnish():
     T.cyl("dlb", .07, .02, (1.62, YB - .25, .815), REDM, seg=20); rod("dl1", (1.62, YB - .25, .82), (1.70, YB - .25, 1.10), .010, REDM); rod("dl2", (1.70, YB - .25, 1.10), (1.52, YB - .27, 1.26), .010, REDM); T.cyl("dls", .085, .11, (1.48, YB - .28, 1.24), REDM, seg=20, r2=.03, rot=(0, .5, 0)); T.cyl("mug", .035, .08, (.90, YB - .32, .845), YEL, seg=18)
     b = T.bm_sphere(1, 32, 18)
     for v in b.verts: q = 1 - .35 * max(0, v.co.z) ** 1.5; v.co = V((v.co.x * .40 * q, v.co.y * .38 * q, v.co.z * (.30 if v.co.z > 0 else .20) + (.05 * max(0, v.co.y) if v.co.z > 0 else 0)))
-    o = T.mesh_obj("bean", b, TEAL, W); o.location = (1.36, .22, .20)
+    o = T.mesh_obj("bean", b, TEAL, W); o.location = (1.60, -.10, .20)
     # guitar on its stand, right of the jeans
     gx, gy = 1.02, .62; b = bmesh.new(); N_ = 48; ring = []
     for i in range(N_): a = math.tau * i / N_; r = .155 * (1 + .16 * math.cos(2 * a) - .10 * math.cos(a)); ring.append((r * math.sin(a), -r * 1.15 * math.cos(a)))
@@ -207,11 +207,11 @@ def furnish():
     for i, x in enumerate((-.22, .22)):
         for q in (-1, 1): o = T.cyl(f"skw{i}{q}", .032, .035, (x, q * .075, .034), YEL, seg=16, rot=(D2(90), 0, 0)); o.parent = s
         o = T.box(f"skt{i}", (.04, .13, .03), (x, 0, .055), MET); o.parent = s
-    s.location = (.95, -.42, 0); s.rotation_euler = (0, 0, .5)
+    s.location = (1.50, -.95, 0); s.rotation_euler = (0, 0, .5)
     for i, (m, a) in enumerate(((TEAL, .3), (YEL, -.2), (REDM, .1))): T.box(f"mag{i}", (.26, .34, .02), (-1.62 + .02 * i, -.95 + .01 * i, .012 + .021 * i), m, rot=(0, 0, a))
 
 # ---------------------------------------------------------------- the rail and the giant jeans
-S_ = 1.95; YAWJ = D2(14); PH = .93; BARZ = 2.31
+S_ = 3.0; YAWJ = D2(14); PH = .93; PKX, PKZ = .10, 1.72; BARZ = PKZ + (.086 + .062) * S_ + .16
 JN, JP = jeans("jn", S_, tiny=False); _m = bpy.data.objects["jn_body"].data; _b = bmesh.new(); _b.from_mesh(_m); JBV = BVHTree.FromBMesh(_b); _b.free()
 def jfront(x, z): return JBV.ray_cast(V((x, -1, z)), V((0, 1, 0)))[0].y
 for k_ in ("jn_pk", "jn_ps", "jn_fly"):          # the seams of the big pair again, finely divided: at this size their straight pieces dive into the cloth
@@ -224,7 +224,7 @@ for sx in (-1, 1):
     seam(f"sm_pk{sx}", [(sx * x, z) for x, z in _mo], .001, .0032, _ik)
     for g in (.010, .018): seam(f"sm_ps{sx}{g}", [(sx * (x - g * .8), z - g) for x, z in _mo[:-1]], .002, .0015, STITCH)
 seam("sm_fly", [(0, -.03), (0, -.255)], .001, .0024, _ik); seam("sm_flys", [(.036, -.03), (.036, -.15), (.026, -.19), (.004, -.215)], .002, .0018, STITCH)
-JX = .02 + .164 * S_ * math.cos(YAWJ) + jfront(-.164, -.085) * S_ * math.sin(YAWJ); JLOC = V((JX, .0, 2.03)); JM = Matrix()
+JX = PKX + .164 * S_ * math.cos(YAWJ) + jfront(-.164, -.085) * S_ * math.sin(YAWJ); JLOC = V((JX, .0, PKZ + .086 * S_)); JM = Matrix()
 def pose_jeans(rx=0.0, rz=0.0, ry=0.0):
     global JM
     JN.location = JLOC; JN.rotation_euler = (rx, ry, YAWJ + rz); JM = Matrix.LocRotScale(JLOC, Euler((rx, ry, YAWJ + rz)), V((S_, S_, S_)))
@@ -240,20 +240,20 @@ class Pocket:
             for j in range(NV):
                 for i in range(NU): a = j * (NU + 1) + i; bm.faces.new((vs[a], vs[a + NU + 1], vs[a + NU + 2], vs[a + 1]))
             o = T.mesh_obj(nm, bm, mat, "noline"); o.parent = JN; s.o.append((o, [v.co.copy() for v in o.data.vertices], off, stat)); return o
-        sheet("tp_in", INKM, .055, .0030, True); sheet("tp_ink", INKM, .055, .0050); sheet("tp_f", DENIM2, 0, .0066)
-        for k in (.075, .125):                                                      # two rows of orange stitches
-            pth = [(k, k * .9 + .02), (k, 1 - k), (1 - k, 1 - k), (1 - k, k * .9 + .02), (k, k * .9 + .02)]; bm = bmesh.new(); w = .011
+        sheet("tp_in", INKM, .055, .0030, True); sheet("tp_ink", INKM, .055, .0050); sheet("tp_f", soft("rm_tiny", "#6f9cf6", shade=(.62, .66, .86), lo=0.0, hi=1.1), 0, .0066)
+        for k in (.085, .165):                                                      # two rows of orange stitches
+            pth = [(k, k * .9 + .02), (k, 1 - k), (1 - k, 1 - k), (1 - k, k * .9 + .02), (k, k * .9 + .02)]; bm = bmesh.new(); w = .020
             for (a, b), (c, d) in zip(pth, pth[1:]):
                 L_ = 26; hv = abs(c - a) < 1e-6; prev = None
                 for q in range(L_ + 1):
                     u, v = lerp(a, c, q / L_), lerp(b, d, q / L_); e = [bm.verts.new((u - w * hv, v - w * (not hv), 0)), bm.verts.new((u + w * hv, v + w * (not hv), 0))]
                     if prev: bm.faces.new((prev[0], prev[1], e[1], e[0]))
                     prev = e
-            o = T.mesh_obj(f"tp_st{k}", bm, STITCH, "noline"); o.parent = JN; s.o.append((o, [v.co.copy() for v in o.data.vertices], .0082, False))
+            o = T.mesh_obj(f"tp_st{k}", bm, T.flat("rm_stitch", "#ffb400", 1.0), "noline"); o.parent = JN; s.o.append((o, [v.co.copy() for v in o.data.vertices], .0082, False))
         for q, u in enumerate((.045, .955)):
-            r = _cyl(f"tp_rv{q}", .0080, .010, s.loc(u, .07, .011), COPPER, None, "noline"); r.rotation_euler = s.n.to_track_quat("Z", "Y").to_euler(); r.parent = JN; _hull(r, .002, taper=0.0)
+            r = _cyl(f"tp_rv{q}", .0125, .012, s.loc(u, .05, .011), COPPER, None, "noline"); r.rotation_euler = s.n.to_track_quat("Z", "Y").to_euler(); r.parent = JN; _hull(r, .003, taper=0.0)
         s.set(0.0)
-    def xz(s, u, v): z = lerp(-.044, -.128, v); return lerp(lerp(-.206, -.196, v), lerp(-.122, -.129, v), u), z
+    def xz(s, u, v): z = lerp(-.038, -.140, v); return lerp(lerp(-.2145, -.2025, v), lerp(-.1135, -.1220, v), u), z
     def loc(s, u, v, off): x, z = s.xz(u, v); return V((x, jfront(x, z), z)) + s.n * off
     def set(s, B):
         if s.B is not None and abs(B - s.B) < 1e-5: return
@@ -267,16 +267,16 @@ class Pocket:
     def axes(s): R = JM.to_3x3().normalized(); return R @ s.r, R @ s.n, R @ s.t
 PK = Pocket(); pose_jeans()
 def rail():
-    for i, x in enumerate((-.98, 1.14)):
+    for i, x in enumerate((-.98, 1.50)):
         rod(f"rlp{i}", (x, .06, .05), (x, .06, BARZ), .020, MET); T.box(f"rlf{i}", (.05, .62, .04), (x, .06, .06), MET); T.ell(f"rlk{i}", (.034,) * 3, (x, .06, BARZ), REDM, seg=16, rings=10)
         for q in (-1, 1): T.cyl(f"rlw{i}{q}", .035, .03, (x, .06 + q * .27, .035), DARKM, seg=16, rot=(0, D2(90), 0))
-    rod("rlb", (-.98, .06, BARZ), (1.14, .06, BARZ), .018, MET); h = V((JLOC.x, .0, 0))
-    rod("hgb", JM @ V((-.17, -.0, .062)), JM @ V((.17, .0, .062)), .012, PINE); q = [V((h.x, 0, 2.15)), V((h.x, 0, 2.27)), V((h.x + .01, .015, 2.32)), V((h.x + .01, .05, 2.345)), V((h.x + .01, .09, 2.33)), V((h.x + .01, .10, 2.29))]
+    rod("rlb", (-.98, .06, BARZ), (1.50, .06, BARZ), .018, MET); h = V((JLOC.x, .0, 0))
+    rod("hgb", JM @ V((-.17, -.0, .062)), JM @ V((.17, .0, .062)), .012, PINE); q = [V((h.x, 0, BARZ - .16)), V((h.x, 0, BARZ - .04)), V((h.x + .01, .015, BARZ + .01)), V((h.x + .01, .05, BARZ + .035)), V((h.x + .01, .09, BARZ + .02)), V((h.x + .01, .10, BARZ - .02))]
     for i, (a, b) in enumerate(zip(q, q[1:])): rod(f"hgh{i}", a, b, .008, MET)
     for i, x in enumerate((-.085, .085)):
         p = JM @ V((x, jfront(x, -.012) - .012, .030)); o = T.box(f"hgc{i}", (.075, .05, .11), p, REDM, rot=(0, 0, YAWJ)); 
     # a few more clothes at the far ends of the rail
-    for i, (x, m) in enumerate(((-.84, PURP), (-.72, GREEN), (1.00, YEL))):
+    for i, (x, m) in enumerate(((-.84, PURP), (-.72, GREEN), (1.40, YEL))):
         b = bmesh.new(); w_ = [(.02, .00), (.20, .06), (.23, .14), (.20, .30), (.19, .62)]; R = []
         for k, (hw, dz) in enumerate(w_): R.append([b.verts.new((.030 * math.sin(a * 2 + k) * .3 + .035 * math.cos(math.tau * a / 16), hw * math.sin(math.tau * a / 16), -dz)) for a in range(16)])
         for p, q_ in zip(R, R[1:]):
@@ -308,20 +308,20 @@ CAT = cat(); CAT.location = (XL + .74, .62, .555); CAT.rotation_euler = (0, 0, .
 # ================================================================ cast and moving props
 tn = teen(); CH = tn.ch
 def glow(mat, k): next(e for e in bpy.data.materials[mat].node_tree.nodes if e.bl_idname == "ShaderNodeEmission").inputs["Strength"].default_value = k
-Q = qmark(); Q.data.materials[0] = soft("qm2", "#ffa010", shade=(1.0, 0.78, 0.40), lo=-.4, hi=0.7); glow("qm2", 1.7); _hull(Q, 0.024, taper=0.0); Q.visible_shadow = False
+Q = qmark(); Q.data.materials[0] = T.flat("qm2", "#ffd000", 2.0); PO.P["vig"] *= .4; _hull(Q, 0.024, taper=0.0); Q.visible_shadow = False
 stars = [star(f"st{i}", "#ffe04a") for i in range(6)]; ping = [star(f"pg{i}", "#fff6c0") for i in range(5)]
 for o in stars + ping: o.visible_shadow = False
-SILV = soft("rm_silver", "#dfe6f2", shade=(.55, .58, .78), lo=0.0, hi=1.15, gloss=.8); CR = .064
+SILV = soft("rm_silver", "#ffb81c", shade=(.80, .55, .40), lo=0.0, hi=1.0, gloss=.7); CR = .088
 COIN = _em("coin")
-for o, ol in ((_cyl("co_b", CR, .017, (0, 0, 0), SILV, (math.pi / 2, 0, 0)), .007), (_cyl("co_f", CR * .80, .0195, (0, 0, 0), soft("rm_silver2", "#b9c4da", shade=(.55, .58, .78), lo=0, hi=1.15), (math.pi / 2, 0, 0)), 0)): o.parent = COIN; ol and _hull(o, ol, taper=0.0)
+for o, ol in ((_cyl("co_b", CR, .022, (0, 0, 0), SILV, (math.pi / 2, 0, 0)), .007), (_cyl("co_f", CR * .80, .025, (0, 0, 0), soft("rm_silver2", "#ffd23a", shade=(.85, .62, .40), lo=0, hi=1.0), (math.pi / 2, 0, 0)), 0)): o.parent = COIN; ol and _hull(o, ol, taper=0.0)
 for s in (-1, 1):
-    bm = bmesh.new(); bm.faces.new([bm.verts.new(((.60 if q % 2 == 0 else .27) * CR * math.sin(q * math.pi / 5), s * .0112, (.60 if q % 2 == 0 else .27) * CR * math.cos(q * math.pi / 5))) for q in range(10)]); T.mesh_obj(f"co_s{s}", bm, T.flat("limb_ink", INK), "noline", smooth=False).parent = COIN
-WR = .072; WT = watch("wt", WR); WC = Chain("wc", 10, .0085)
+    bm = bmesh.new(); bm.faces.new([bm.verts.new(((.60 if q % 2 == 0 else .27) * CR * math.sin(q * math.pi / 5), s * .0140, (.60 if q % 2 == 0 else .27) * CR * math.cos(q * math.pi / 5))) for q in range(10)]); T.mesh_obj(f"co_s{s}", bm, T.flat("limb_ink", INK), "noline", smooth=False).parent = COIN
+WR = .100; WT = watch("wt", WR); WC = Chain("wc", 10, .0085)
 PHONE = _em("phone"); PW, PHH = .125, .235
 for o, ol in ((T.mesh_obj("ph_b", T.bm_box(PW, .018, PHH), soft("rm_ph", "#3a3558", gloss=.5), "noline", smooth=False), .007), (T.box("ph_s", (PW * .88, .003, PHH * .90), (0, -.0105, 0), emit_tex("rm_scr", tex("rm_scr", (256, 480), _screen), 1.05), c="noline"), 0)): o.parent = PHONE; ol and _hull(o, ol, taper=0.0)
 uvplane(bpy.data.objects["ph_s"])
 BOX = _em("box")                    # old wooden box: root = centre of its bottom, open lid at the back
-BXW, BXD, BXH = .225, .15, .085
+KB = 1.35; BOX.scale = (KB,) * 3; BXW, BXD, BXH = .225, .15, .085
 _wd = soft("rm_oldwood", "#8a4f2a", shade=(.55, .42, .55), lo=0, hi=1.2); _vel = soft("rm_velvet", "#c8203f", shade=(.60, .35, .55), lo=0, hi=1.2)
 for i, (sz, l, m, r) in enumerate((((BXW, BXD, .014), (0, 0, .007), _wd, 0), ((BXW, .014, BXH), (0, -BXD / 2, BXH / 2), _wd, 0), ((BXW, .014, BXH), (0, BXD / 2, BXH / 2), _wd, 0), ((.014, BXD, BXH), (-BXW / 2, 0, BXH / 2), _wd, 0), ((.014, BXD, BXH), (BXW / 2, 0, BXH / 2), _wd, 0), ((BXW * .9, BXD * .88, .03), (0, 0, .045), _vel, 0), ((BXW, .016, BXD), (0, BXD / 2 + .030, BXH + .062), _wd, -.35), ((BXW * .86, .010, BXD * .82), (0, BXD / 2 + .020, BXH + .062), _vel, -.35), ((.035, .010, .035), (0, -BXD / 2 - .010, BXH * .72), GOLD, 0))):
     o = T.mesh_obj(f"bx{i}", T.bm_box(*sz), m, "noline", smooth=False); o.location = l; o.rotation_euler = (r, 0, 0); o.parent = BOX
@@ -383,7 +383,7 @@ _hm = bpy.data.objects[CH.name + "_hair"].data.vertices; HTOP = max(v.co.z for v
 def throw(p0, p1, h, u):
     """ballistic path from p0 to p1, h = height of the top above p0"""
     d = p1.z - p0.z; a = math.sqrt(h); b = math.sqrt(max(1e-4, h - d)); tt = a + b; q = p0.lerp(p1, u); q.z = p0.z + h - (a - u * tt) ** 2; return q
-def in_pocket(v, depth=.022): return PK.w(.5, v, depth)
+def in_pocket(v, depth=.024): return PK.w(.5, v, depth)
 
 # ================================================================ part A
 def part_a(f):
@@ -402,13 +402,13 @@ def part_a(f):
     kw = dict(expr=ex, look=lk, nb=f < 12 or pop > -3, head_yaw=-.08 + .42 * LOOKP, head_tilt=.09 * (1 - LOOKP) * (1 - ss((f - 48) / 8)) + .02 * math.sin(f * .11), head_nod=-.02 + .05 * LOOKP - .20 * up + .10 * sq * 5, lean=.03 + .06 * LOOKP - .04 * up, squash=1 - sq)
     tn.pose(f, **kw)
     # left hand: finger on the pocket -> takes the coin at the chest -> carries it over the pocket, lets go
-    tip = PK.w(-.05, .42, .016) - r * .030 * (1 - tap) * (.5 + .5 * math.sin(f * .16)) * .8 + n * .004; ph = tip - r * .125 + n * .065 - t * .030
+    tip = PK.w(.05, .45, .018) - r * .030 * (1 - tap) * (.5 + .5 * math.sin(f * .16)) * .8 + n * .004; ph = tip - r * .125 + n * .065 - t * .030
     chest = world(tn, (.055, -.215, .80)); over = PK.w(.5, 0, .022) + V((0, 0, CR + .016)); cg = CR * .82                # coin is held at its upper left edge
     side = V((-.62, -.10, .62)).normalized()
     gdir = side * cg + V((0, -.012, .010)); rest = world(tn, (.19, -.20, .74))
-    hl = key(f, ((49, ph), (56, world(tn, (.13, -.20, .80))), (60, chest + gdir), (62, chest + gdir), (A_DROP - 1, over + gdir), (A_DROP + 1, over + gdir * 1.35 + V((0, 0, .03))), (A_DROP + 6, world(tn, (.30, -.22, .92))), (A_POP + 1, world(tn, (.30, -.22, .92))), (A_POP + 6, world(tn, (.27, -.14, .92))), (A_BONK + 1, world(tn, (.27, -.14, .92))), (A_BONK + 6, world(tn, (.283, -.09, 1.07)))))
+    hl = key(f, ((49, ph), (56, world(tn, (.13, -.20, .80))), (60, chest + gdir), (62, chest + gdir), (A_DROP - 1, over + gdir), (A_DROP + 1, over + gdir * 1.35 + V((0, 0, .03))), (A_DROP + 9, world(tn, (.25, -.24, .64))), (A_POP + 4, world(tn, (.25, -.24, .64))), (A_POP + 9, world(tn, (.27, -.18, .74))), (A_BONK + 1, world(tn, (.27, -.18, .74))), (A_BONK + 6, world(tn, (.283, -.09, 1.07)))))
     # right hand: scratching the head -> behind the back -> brings the coin to the chest
-    scr = world(tn, (-.292, -.09, 1.03 + .018 * math.sin(f * .75) * (1 - ss((f - 40) / 5)))); back = world(tn, (-.10, .13, .60)); cr = V((-.70, .05, -.45)).normalized() * (CR * .9)
+    scr = world(tn, (-.10, -.262, .905 + .010 * math.sin(f * .75) * (1 - ss((f - 40) / 5)))); back = world(tn, (-.10, .13, .60)); cr = V((-.70, .05, -.45)).normalized() * (CR * .9)
     hr = key(f, ((39, scr), (45, world(tn, (-.30, .02, .80))), (49, back), (51, back), (56, world(tn, (-.27, -.10, .68))), (60, chest + cr), (62, chest + cr), (71, world(tn, (-.25, -.10, .66))), (A_POP, world(tn, (-.25, -.10, .66))), (A_POP + 6, world(tn, (-.30, -.10, .95))), (A_BONK + 1, world(tn, (-.30, -.10, .95))), (A_BONK + 6, world(tn, (-.283, -.09, 1.07)))))
     tn.pose(f, armL=hl, armR=hr, poles={"L": V((.35, .05, -.35)), "R": V((-.4, .15, -.25))}, **kw); reach(f, ("L", hl), ("R", hr)); L, R = CH.hand_world("L"), CH.hand_world("R")
     for g in FG: g.hide()
@@ -417,8 +417,8 @@ def part_a(f):
     # the coin
     cam_n = V((.10, -1, .12))
     if f < 50: off(COIN)
-    elif f < 61: face_n(COIN, R - cr, cam_n); pinch(FG[2], FG[3], R, R - cr * .45, V((0, -1, 0)), .010)
-    elif f <= A_DROP: u = ss((f - 62) / 5); face_n(COIN, L - gdir, cam_n.lerp(n, u)); pinch(FG[0], FG[1], L, L - gdir * .45, V((0, -1, 0)), .010); (f <= 62) and pinch(FG[2], FG[3], R, R - cr * .45, V((0, -1, 0)), .010)
+    elif f < 61: face_n(COIN, R - cr, cam_n); pinch(FG[2], FG[3], R, R - cr * .45, V((0, -1, 0)), .013)
+    elif f <= A_DROP: u = ss((f - 62) / 5); face_n(COIN, L - gdir, cam_n.lerp(n, u)); pinch(FG[0], FG[1], L, L - gdir * .45, V((0, -1, 0)), .013); (f <= 62) and pinch(FG[2], FG[3], R, R - cr * .45, V((0, -1, 0)), .013)
     elif f < A_POP:
         u = min(1, (f - A_DROP) / 4); face_n(COIN, over.lerp(in_pocket(.52), u * u), n)
     elif hit <= 0:
@@ -428,7 +428,7 @@ def part_a(f):
     # question mark
     e = 1 + .14 * math.exp(-f / 5) * math.cos(f * .75) + .16 * math.exp(-max(0, f - A_TAP2) / 5) * math.cos((f - A_TAP2) * .7) * (f >= A_TAP2); z = 1 - ss((f - 53) / 5); e *= z
     if z < .15: off(Q); Q.scale = (0,) * 3
-    else: Q.location = (LX - .02, LY - .02, 2.425 + .012 * math.sin(f * .17)); Q.scale = (1.16 * e, 1.1, 1.16 * e); Q.rotation_euler = (0, .10 * math.sin(f * .16 + .6), D2(5))
+    else: Q.location = (.165, LY - .02, 2.255 + .012 * math.sin(f * .17)); Q.scale = (1.24 * e, 1.1, 1.24 * e); Q.rotation_euler = (0, .10 * math.sin(f * .16 + .6) + .12, D2(3))
     burst(stars, hp((0, -.10, HTOP - .02)), (hit + 1) / 11, .27, .060, V((0, -1, 0)), .3)
 
 # ================================================================ part B
@@ -449,7 +449,7 @@ def b_trick(f):
     tn.pose(f, armL=hl, armR=hr, poles={"L": V((.4, .15, -.35)), "R": V((-.4, .2, -.3))}, **kw); reach(f, ("L", hl), ("R", hr)); L, R = CH.hand_world("L"), CH.hand_world("R")
     rt = Matrix.Rotation(tn.yaw, 3, "Z") @ V((1, 0, 0)); fw = Matrix.Rotation(tn.yaw, 3, "Z") @ V((0, -1, 0)); tilt = V((-.10 * (1 - near), 0, 1)).normalized()
     if f < B_SWAP:
-        c = R + tilt * (WR + .012); face_n(WT, c + fw * .004, fw + V((.10 * math.sin(f * .12), 0, .10)), tilt); off(PHONE); WC.hide(False); top = c + tilt * WR * 1.45; WC.hang(top, R - fw * .012 + rt * -.01, .16); pinch(FG[2], FG[3], R, R + tilt * .022, fw, .016)
+        c = R + tilt * (WR + .012); face_n(WT, c + fw * .004, fw + V((.10 * math.sin(f * .12), 0, .10)), tilt); off(PHONE); WC.hide(False); top = c + tilt * WR * 1.45; WC.hang(top, R - fw * .012 + rt * -.01, .16); pinch(FG[2], FG[3], R, R + tilt * .022, fw, .020)
     else:
         c = R + tilt * (PHH / 2 - .012); face_n(PHONE, c + fw * .006, fw + V((.08 * math.sin(f * .12), 0, .06)), tilt); off(WT); WC.hide(); FG[2].put(R, R + fw * .035 + tilt * .015, R + tilt * .055 + fw * .024 + rt * .015); FG[3].hide()
     for g in FG[:2]: g.hide()
@@ -469,8 +469,8 @@ def b_stay(f):
 def coin_fly(f):
     """thrown out at B_EVICT, back on the head at B_BONK2"""
     p0 = in_pocket(.45); p1 = V((LX, LY, PH)) + V((.01, 0, HEAD_C + HTOP)); u = (f - B_EVICT) / (B_BONK2 - B_EVICT); q = throw(p0, p1, 1.45, max(0, u)); face_n(COIN, q + V((0, -.10 * math.sin(math.pi * min(1, max(0, u) * 1.0)), 0)), PK.axes()[1]); COIN.rotation_euler.rotate_axis("X", -9.5 * math.pi * max(0, u))
-def watch_in(v): r, n, t = PK.axes(); face_n(WT, PK.w(.5, v, .024), n, t)
-V_FIT = .17                         # how deep the watch sits (centre of the watch, in pocket heights)
+def watch_in(v): r, n, t = PK.axes(); face_n(WT, PK.w(.5, v, .030), n, t)
+V_FIT = .06                         # how deep the watch sits (centre of the watch, in pocket heights)
 def b_box(f):
     """the watch comes out of the old box; the coin has to move out first"""
     off(PHONE); CL.hide(); WC.hide(); burst(stars, V((0, 0, 0)), 0, 1, 1); ev = f - B_EVICT; push = ss((f - B_IN) / (B_FIT - B_IN)); fit = f - B_FIT
@@ -482,17 +482,17 @@ def b_box(f):
     elif fit < 0: ex, lk = "smile", 1
     else: ex, lk = "grin", 1
     lp = ss((f - B_TAKE - 4) / 10); up = ss((ev - 1) / 3) * (1 - ss((ev - 8) / 5)); kw = dict(expr=ex, look=lk, nb=True if ev > -2 else False, head_yaw=lerp(-.02, .36, lp), head_tilt=.05 * math.sin(f * .09), head_nod=lerp(.20, .08, lp) - .24 * up, lean=.05 + .04 * lp - .04 * up)
-    hr = world(tn, (-.11, -.27, lerp(.725, .66, ss((f - B_TAKE - 8) / 16)))) + V((0, 0, .004 * math.sin(f * .13))); bq = hr + V((.035, -.030, .022)); fw = Matrix.Rotation(D2(6), 3, "Z")
-    inbox = bq + fw @ V((.0, -.005, .058 + WR * .80)); grip = V((-.66, -.06, .62)).normalized() * (WR + .004); hov = PK.w(.5, 0, .024) + t * (WR + .006); hov2 = hov + V((.015, -.06, .010))
-    c = key(f, ((B_TAKE, inbox), (B_TAKE + 6, inbox + V((.05, -.05, .075))), (B_TAKE + 12, world(tn, (.17, -.37, .90))), (B_TAKE + 20, hov2), (B_EVICT - 3, hov2), (B_EVICT, hov), (B_EVICT + 3, hov + V((.030, -.105, -.005))), (B_IN - 5, hov + V((.030, -.105, -.005))), (B_IN, hov))); 
-    if f > B_IN: c = hov.lerp(PK.w(.5, V_FIT, .024), push)
+    hr = world(tn, (-.11, -.27, lerp(.640, .56, ss((f - B_TAKE - 8) / 16)))) + V((0, 0, .004 * math.sin(f * .13))); bq = hr + V((.035, -.030, .022)); fw = Matrix.Rotation(D2(6), 3, "Z")
+    inbox = bq + fw @ V((.0, -.005, .058 * KB + WR * .80)); grip = V((-.66, -.06, .62)).normalized() * (WR + .004); hov = PK.w(.5, 0, .030) + t * (WR + .006); hov2 = hov + V((.015, -.06, .010))
+    c = key(f, ((B_TAKE, inbox), (B_TAKE + 6, inbox + V((.05, -.09, .060))), (B_TAKE + 12, world(tn, (.17, -.37, .80))), (B_TAKE + 20, hov2), (B_EVICT - 3, hov2), (B_EVICT, hov), (B_EVICT + 3, hov + V((.030, -.105, -.005))), (B_IN - 5, hov + V((.030, -.105, -.005))), (B_IN, hov))); 
+    if f > B_IN: c = hov.lerp(PK.w(.5, V_FIT, .030), push)
     nn = V((.05, -1, .22)).lerp(n, ss((f - B_TAKE - 4) / 12)); g = c + grip; gp = V((-.66, -.30, .62)).normalized() * .020; restl = world(tn, (.19, -.23, .82)); reachin = ss((f - C3 - 1) / 10)
     hl = restl.lerp(g + gp, reachin) if fit < 1 else key(f, ((B_FIT + 1, g + gp), (B_FIT + 7, g + V((-.08, -.11, -.09)))))
     tn.pose(f, armL=hl, armR=hr, poles={"L": V((.35, .05, -.35)), "R": V((-.45, .05, -.20))}, **kw); reach(f, ("L", hl), ("R", hr)); L = CH.hand_world("L"); d_ = L - (g + gp); held = f < B_IN and reachin >= 1; c, g = (c + d_, g + d_) if held else (c, g); BOX.location = bq; BOX.rotation_euler = (0, 0, D2(6))
     face_n(WT, c, nn, t.lerp(V((0, 0, 1)), 1 - ss((f - B_TAKE - 4) / 12)))
     for q in FG: q.hide()
-    if reachin > .9 and fit < 2: pinch(FG[0], FG[1], L, c + grip * .80, nn.normalized(), .016)
-    R = CH.hand_world("R"); FG[2].put(R, R + V((.0, -.105, -.004)), R + V((.018, -.121, .045)))
+    if reachin > .9 and fit < 2: pinch(FG[0], FG[1], L, c + grip * .80, nn.normalized(), .020)
+    R = CH.hand_world("R"); FG[2].put(R, R + V((.0, -.138, -.004)), R + V((.018, -.150, .052)))
     if ev < 0: face_n(COIN, in_pocket(.45), n)
     else: coin_fly(f)
     if f < B_TAKE + 6: burst(ping, c, ((f - C3) % 14) / 14, .13, .045, V((0, -1, 0)), .6 + (f - C3) // 14)
@@ -505,11 +505,11 @@ def b_end(f):
     elif hit < 4: ex, lk = "pained", 0
     else: ex, lk = "rm_dead", 0
     turn = ss((f - B_BONK2) / 5); kw = dict(expr=ex, look=lk, nb=not 1269 < f < 1276, head_yaw=lerp(.26, -.04, turn), head_tilt=.06 * (1 - turn) + .012 * math.sin(f * .10) * turn, head_nod=lerp(.03, 0, turn), lean=.05, squash=1 - sq)
-    tn.pose(f, **kw); patp = PK.w(.42, 1.28, .030) + n * .055 * (1 - pat) * (1 - ss((f - B_PAT - 5) / 4)); hr = world(tn, (-.20, -.215, .62)) + V((0, 0, .003 * math.sin(f * .13)))
+    tn.pose(f, **kw); patp = PK.w(.14, .84, .085) + n * .055 * (1 - pat) * (1 - ss((f - B_PAT - 5) / 4)); hr = world(tn, (-.13, -.25, .56)) + V((0, 0, .003 * math.sin(f * .13)))
     patp += -r * .05
     tn.pose(f, armL=patp, armR=hr, poles={"L": V((.35, -.05, -.40)), "R": V((-.45, .1, -.20))}, **kw); reach(f, ("L", patp), ("R", hr)); R, L = CH.hand_world("R"), CH.hand_world("L"); BOX.location = R + V((.035, -.030, .022))
     for q in FG: q.hide()
-    FG[2].put(R, R + V((.0, -.105, -.004)), R + V((.018, -.121, .045)))
+    FG[2].put(R, R + V((.0, -.138, -.004)), R + V((.018, -.150, .052)))
     for i, a in enumerate((.25, .95)): FG[i].put(L, L + (r * math.cos(a) + t * math.sin(a)) * .035 + n * .012, L + (r * math.cos(a) + t * math.sin(a)) * .068 - n * .004)
     if hit < 0: coin_fly(f)
     else:
@@ -517,11 +517,11 @@ def b_end(f):
     burst(stars, hp((0, -.10, HTOP - .02)), (hit + 1) / 11, .27, .055, V((0, -1, 0)), .3); burst(ping, PK.w(.5, .1, .05), (f - B_PAT - 3) / 12, .20, .055, n, .3)
 def anim(f):
     fk = lambda: hp((0, -RY, -.05)); fp = lambda: V((-.12, -.42, 1.9))
-    cams(f, [(A0, 0, A1, (-.06, -3.80, 1.66), (-.075, 0, 1.67), 43, (-.10, -3.20, 1.72), (-.11, 0, 1.83), 43, -1.2, 3.2, fp, .15),
+    cams(f, [(A0, 0, A1, (-.02, -2.98, 1.82), (-.080, -.45, 1.85), 43, (-.06, -2.92, 1.86), (-.090, -.45, 1.90), 43, -1.2, 3.2, fp, .15),
              (B0, 0, C2 - 1, (.12, -3.15, 1.22), (-.98, -.9, .84), 43, (.0, -2.95, 1.12), (-.98, -.9, .84), 43, 1.5, 3.0, fk, .15),
              (C2, 0, C3 - 1, (1.02, -2.16, 2.42), (-.27, -.30, 1.78), 43, (.84, -2.10, 2.32), (-.28, -.30, 1.80), 43, -2.0, 3.0, fp, .15),
-             (C3, 0, C4 - 1, (.06, -2.60, 1.62), (-.25, -.25, 1.86), 43, (.08, -2.40, 1.66), (-.22, -.25, 1.88), 43, 1.5, 3.2, fp, .15),
-             (C4, 0, B1, (-.40, -3.35, 1.72), (-.06, 0, 1.74), 43, (-.26, -3.10, 1.74), (-.08, 0, 1.78), 43, -1.0, 3.2, fp, .15)])
+             (C3, 0, C4 - 1, (.06, -2.70, 1.62), (-.19, -.25, 1.83), 43, (.08, -2.50, 1.66), (-.17, -.25, 1.85), 43, 1.5, 3.2, fp, .15),
+             (C4, 0, B1, (-.24, -2.86, 1.80), (-.12, -.40, 1.87), 43, (-.18, -2.70, 1.82), (-.14, -.40, 1.89), 43, -1.0, 3.2, fp, .15)])
     if f <= 580: return part_a(f)
     off_a(); (b_trick if f < C2 else b_stay if f < C3 else b_box if f < C4 else b_end)(f)
 if __name__ == "__main__": run(anim, soft={CL.o})
