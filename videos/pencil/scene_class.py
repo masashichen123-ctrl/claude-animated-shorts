@@ -208,7 +208,7 @@ k_ = kid(); PL, PR = 0.53, 0.035; KP = pencil("kp", "#ffc928", L=PL, r=PR, end="
 SN = {}; TIP = [bpy.data.objects["kp_tip"]]; TT = PR * 5.0                                    # the point: 30 % of the sharpened cone
 ftip = _em("ftip"); o_ = lathe("ftip_m", [(0, -0.026), (PR * 0.30, -0.022), (PR * 0.03, 0.023)], LEAD, "noline", 12); o_.parent = ftip; _hull(o_, 0.007, taper=0.0)       # the same point, loose
 stub = lathe("stub", [(PR * 0.30, 0), (PR * 0.13, 0.007), (0, 0.001)], soft("stubm", "#5a4a4a", shade=(0.5, 0.5, 0.7)), "noline", 7); stub.parent = KP; stub.rotation_euler = (-math.pi / 2, 0, 0); stub.location = (0, PL / 2 - TT * 0.30, 0)
-Q = qmark(); Q.data.materials[0] = soft("qm2", "#ffd021", shade=(0.96, 0.66, 0.40), lo=0.0, hi=0.9); _hull(Q, 0.020, taper=0.0); stars = [star(f"st{i}", "#fff3b0") for i in range(6)]; tick = [star(f"tk{i}", "#ffffff") for i in range(3)]
+Q = qmark(); Q.data.materials[0] = soft("qm2", "#ffd021", shade=(0.96, 0.66, 0.40), lo=0.0, hi=0.9); _hull(Q, 0.020, taper=0.0); stars = [star(f"st{i}", "#ffe04a") for i in range(6)]; tick = [star(f"tk{i}", "#ffffff") for i in range(3)]
 for o in stars + tick + [Q]: o.visible_shadow = False
 mates = [Act(Char("ma", shirt="#8a5fb8", hair="#d88a3c"), 11), Act(Char("mb", shirt="#f08a3c", hair="#6a3a2a"), 31), Act(Char("mc", shirt="#3fa06a", hair="#2a2430"), 23), Act(Char("md", shirt="#3f7fc4", hair="#b8562e"), 41)]
 for m_, p_, w_ in zip(mates, ROW, (12, 6, -4, -10)): m_.at(*p_, w_, SZ)
@@ -273,6 +273,7 @@ def b_pose(f):
         h = put(p, d, g, spin=t * 0.05 * love)
         return dict(armR=h, armL=mix3(world(k_, (0.02, -0.150, 0.80)), world(k_, (0.17, -0.355, DT - SZ + 0.030)), fade))
     solve(f, fn, **kw)
+SP = ((-0.415, 1.08), (-0.385, 1.225), (-0.44, 0.90), (-0.235, 1.225), (-0.43, 0.99), (-0.45, 1.17))    # sparkle spots, clear of the faces
 GLANCE = ((7, 99, -1),)                                                              # after the snap only the eyes move: to the broken pencil, and stay there
 def part_b(f):
     JAR.location = (-0.055, 0.03, 0); APL.location = (0, 0, -9)   # apple kept out: it crowds the broken point
@@ -286,8 +287,8 @@ def part_b(f):
         u = (n + 0.5) / 7; a = D2(100 + 38 * i); o.scale = (0,) * 3 if not 0 < u < 1 else (0.055 * math.sin(math.pi * min(1, u + 0.15)),) * 3
         if 0 < u < 1: o.location = SN["p0"] + V((math.cos(a), -0.6, math.sin(a))) * (0.06 + 0.07 * eo(u, 3))
     for i, o in enumerate(stars):                                                   # adoration sparkles around the pencil
-        ph = ((t + 11 * i) % 33) / 22; o.scale = (0,) * 3 if ph >= 1 or love * math.sin(math.pi * min(1, ph)) < 0.2 else (0.045 * love * math.sin(math.pi * ph),) * 3; a = i * 2.4
-        o.location = V((-0.34 + 0.13 * math.copysign(1, math.cos(a)) + 0.03 * math.cos(a), -0.40, 1.02 + 0.17 * math.sin(a) + 0.03 * ph)); o.rotation_euler = (0, ph, 0)
+        ph = ((t + 11 * i) % 33) / 22; o.scale = (0,) * 3 if ph >= 1 or love * math.sin(math.pi * min(1, ph)) < 0.2 else (0.045 * love * math.sin(math.pi * ph),) * 3
+        o.location = V((SP[i][0], -0.30, SP[i][1] + 0.03 * ph)); o.rotation_euler = (0, ph, 0)
 def mix3(a, b, k): return V(a).lerp(V(b), k) + V((0, -0.05 * math.sin(math.pi * k), 0))
 def fall(p, n):
     g = 0.0125; vx, vy, vz = -0.006, -0.034, 0.012; z0 = DT + 0.012; x, y, z = p; tb = (vz + math.sqrt(vz * vz + 2 * g * (z - z0))) / g
