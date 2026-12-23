@@ -4,15 +4,15 @@ from common import *
 from common import _em, _hull, _add
 
 # ================================================================ timing: the only numbers to change when the voice moves
-F0, F1 = 0, 290
-CLOTH = 66                      # the cloth starts to fly ("fancy new pencil")
-CUT2 = 112                      # closer: the gold pot
-DIP = 122                       # the end touches the gold ("dipped")
-GOLDW = 144                     # gold end shown ("gold")
-CUT3 = 158                      # the diamond walks in
-DIA = 188                       # diamond up ("diamond")
-PAINT = 226                     # brush touches the wood ("painted")
-YEL = 250                       # stroke done ("yellow")
+F0, F1 = 208, 493
+CLOTH = 284                     # the cloth starts to fly ("fancy" 285, "new pencil" 293)
+CUT2 = 328                      # closer: the gold pot ("They" 331)
+DIP = 333                       # the end touches the gold ("dipped" 334)
+GOLDW = 368                     # gold end shown ("gold" 369)
+CUT3 = 388                      # the diamond walks in ("named" 391)
+DIA = 425                       # diamond up ("diamond" 427)
+PAINT = 451                     # brush touches the wood ("painted" 452)
+YEL = 473                       # stroke done ("yellow" 473)
 
 SH = 0.42                       # stage floor height
 PL_, PR_ = 1.30, 0.062          # big pencil: length, radius
@@ -176,7 +176,7 @@ def stand():
     m = tc("#a83a34"); g = tc("#f2b632"); T.box("sd_b", (.86, .24, .04), (0, 0, SH + .031), m); T.box("sd_b2", (.72, .16, .04), (0, 0, SH + .07), m)
     for i, x in enumerate(FORKS):
         z = PC.z + x * math.tan(SLOPE) - PR_ / math.cos(SLOPE) - .012; o = lathe(f"sd_p{i}", [(0, SH + .09), (.055, SH + .09), (.055, SH + .13), (.026, SH + .18), (.026, z - .20), (.042, z - .17), (.026, z - .14), (.022, z - .035), (0, z - .035)], m, W, 16, smooth=False); o.location = (x, 0, 0)
-        bm = bmesh.new(); pts = [V((x, (PR_ + .026) * math.sin(t), z + PR_ + .012 - (PR_ + .026) * math.cos(t))) for t in np.linspace(-1.75, 1.75, 11)]
+        bm = bmesh.new(); pts = [V((x, (PR_ + .026) * math.sin(t), z + PR_ + .012 - (PR_ + .026) * math.cos(t))) for t in np.linspace(-1.45, 1.45, 11)]
         for a, b in zip(pts, pts[1:]): bar(bm, a, b, .034)
         _hull(T.mesh_obj(f"sd_f{i}", bm, g, "noline", smooth=False), .007, taper=0)
 def goldpot():
@@ -341,7 +341,7 @@ def cloth_mesh():
     return T.mesh_obj("cloth", bm, [T.toon("clthr", "#8a2fb0", shadow=(.52, .44, .74), ao=False), T.toon("clthg", "#f2b632", shadow=(.7, .58, .6), ao=False)], W)
 def drape(x, v):
     """point of the cloth hanging over the resting pencil; v -1..1 across"""
-    s = abs(v) * .60; sg = 1 if v > 0 else -1; R_ = PR_ + .022; a = s / R_; zc = PC.z + x * math.tan(SLOPE)
+    s = abs(v) * .60; sg = 1 if v > 0 else -1; R_ = PR_ + .052; a = s / R_; zc = PC.z + x * math.tan(SLOPE)
     if a < 1.45: return V((x, sg * R_ * math.sin(a), zc + R_ * math.cos(a)))
     d = s - 1.45 * R_; k = d / .5; y = R_ + .02 + .085 * k ** 1.2 + .030 * k * math.sin(x * 26 + sg) + .012 * k * math.sin(x * 51 + 2); return V((x + .02 * k * math.sin(x * 9), sg * y, zc + R_ * .12 - d))
 def pose_cloth(o, f, hand):
@@ -438,7 +438,7 @@ def crowd(f):
             o = PROP[a.ch.name]; w = a.ch.hand_world("R"); sw = .35 * math.sin(f * .28 + i) if p == "flag" else .05 * math.sin(f * .06 + i)
             hold(o, w, V((sw - (.30 if p != "flag" else 0), .12 if p != "flag" else 0, 1)), w + V((0, -1, .0)))
 def confetti_pose(f):
-    t0 = YEL + 1; co = []; rr = random.Random(3)
+    t0 = YEL - 2; co = []; rr = random.Random(3)
     for i in range(CONF):
         a = CR[i % len(CR)]; s0 = rr.uniform(0, 7); vx, vy, vz = rr.uniform(-.018, .018), rr.uniform(-.030, .0), rr.uniform(.085, .135); ph = rr.uniform(0, 6); sz = rr.uniform(.026, .044); t = f - t0 - s0; dx = rr.uniform(-.2, .2)
         if t <= 0: co += [0, 0, -9] * 4; continue
@@ -480,10 +480,10 @@ def shot_cloth(f):
 GY = 24
 def shot_gold(f):
     hide(CUS, DIAM, BR, BK, CLO); show(ast, False); UP, DN = SH + .53, GZ_ - .30
-    a0 = D2(60); t = f - DIP; EZ = ((CUT2, UP), (DIP - 4, UP + .015), (DIP + 6, DN), (DIP + 11, DN), (GOLDW - 7, UP))
+    a0 = D2(60); t = f - DIP; EZ = ((CUT2, UP), (DIP - 4, UP + .015), (DIP + 6, DN), (DIP + 15, DN), (GOLDW - 7, UP))
     ez = key(f, EZ)[0]; k = ss((f - GOLDW + 11) / 11); k2 = ss((f - GOLDW + 5) / 9)                                       # out of the pot, turn it below the chin, then lift it
-    ex = POT.x - .09 + .012 * math.sin(max(0, min(1, (t - 5) / 7)) * math.tau); E = V((lerp(ex, -1.20, k), POT.y + .02 * k, lerp(ez, SH + .84 + .012 * math.sin(f * .2), k2))); A = lerp(a0, D2(-7), k); d = V((math.cos(A), 0, math.sin(A))); c = E + d * HL; set_pencil(c, d)
-    G_.v = max(0, min(GB, max((GZ_ - key(q, EZ)[0]) / math.sin(a0) for q in range(CUT2, min(f, DIP + 12) + 1))))              # everything that has been under the surface stays gold
+    ex = POT.x - .09 + .012 * math.sin(max(0, min(1, (t - 5) / 10)) * math.tau); E = V((lerp(ex, -1.20, k), POT.y + .02 * k, lerp(ez, SH + .84 + .012 * math.sin(f * .2), k2))); A = lerp(a0, D2(-7), k); d = V((math.cos(A), 0, math.sin(A))); c = E + d * HL; set_pencil(c, d)
+    G_.v = max(0, min(GB, max((GZ_ - key(q, EZ)[0]) / math.sin(a0) for q in range(CUT2, min(f, DIP + 16) + 1))))              # everything that has been under the surface stays gold
     PV["gold"].default_value = -HL + G_.v if G_.v > 0 else -9
     mk.at(-.67, -.08, lerp(GY, 4, k), SH); s1, s2 = lerp(.47, .36, k), lerp(.60, .74, k)
     hr, hl = along(E, d, s1, (-.03 * (1 - k), .05, 0)), along(E, d, s2, (0, .06, 0))
@@ -497,13 +497,13 @@ def shot_gold(f):
             u = (f - DIP) / 9
             if 0 < u < 1: a = i * 1.3 + 2.6; o.location = V((POT.x + (.06 + .07 * u) * math.cos(a), POT.y + (.06 + .05 * u) * math.sin(a), GZ_ + .13 * 4 * u * (1 - u))); o.rotation_euler = (0, 0, 0)
         else:                                                                 # drips fall back into the pot
-            u = f - (DIP + 15 + (i - 5) * 3)
-            if 0 <= u and GOLDW - 4 > f - 3: z = ez - .012 * u * u - .02; o.location = (ex, POT.y, z) if z > GZ_ else (0, 0, -20)
+            b0 = GOLDW - 14 + (i - 5) * 2; u = f - b0; z = key(b0, EZ)[0] - .02 - .010 * u * u
+            if u >= 0 and z > GZ_: o.location = (lerp(ex, -1.20, ss((b0 - GOLDW + 11) / 11)), POT.y, z)
     for i, (s, o) in enumerate(((-.04, 1), (.24, 5), (.06, 9), (.34, 12))): twinkle(i, along(E, d, s, (0, -.06, .085)), f, GOLDW + o - 3, .065, 11)
 class G_: v = 0
 # ================================================================ shot 3: diamond, then yellow
 AX0, AX1, AY = 1.52, .97, -.02
-wk = Walk([(AX0, AY), (AX1, AY)], CUT3 - 14, DIA - 8)
+wk = Walk([(AX0, AY), (AX1, AY)], CUT3 - 6, DIA - 10)
 S0, S1_ = -HL + GB - .02, HL - PR_ * 5 + .01                                    # the stroke along the pencil
 def front_at(f): return lerp(S0, S1_, (lambda u: u * u * (3 - 2 * u) * .5 + u * .5)(max(0, min(1, (f - PAINT) / (YEL - PAINT)))))
 def shot_show(f):
@@ -516,13 +516,13 @@ def shot_show(f):
     hl, hr = cc + cq @ V((.125, .10, -.062)), cc + cq @ V((-.125, .10, -.062)); ch = f > YEL - 4
     ast.pose(f, "smile" if f < DIA - 3 else "happy" if f < PAINT + 4 else "shock" if f < YEL - 2 else "laugh", armL=hl, armR=hr, look=-1 if f > PAINT - 4 else 0, lean=.05 * mv - .03 * up, bob=bobw, head_tilt=.05 * math.sin(f * .1), head_yaw=lerp(.25, -.05, u) - .15 * ss((f - PAINT) / 8), legs=None)
     grip(ast, "ast", f, L=hl, R=hr)
-    for i, (o, dx, dz, s) in enumerate(((-1, -.15, .05, .10), (3, .12, .03, .07), (7, -.05, .06, .11), (13, -.16, -.02, .08), (19, .08, .05, .08), (27, -.10, .06, .09))): twinkle(i, DIAM.location + V((dx, -.16, dz)), f, DIA + o, s, 13)
+    for i, (o, dx, dz, s) in enumerate(((-1, -.10, .13, .09), (3, .12, .03, .07), (7, -.05, .06, .11), (13, -.16, -.02, .08), (19, .08, .05, .08), (27, -.10, .06, .09))): twinkle(i, DIAM.location + V((dx, -.16, dz)), f, DIA + o, s, 13)
     # ---- maker: brush in the bucket, admires the stone, then one long stroke
-    x, fl, fr = steps(f, ((PAINT - 14, PAINT - 3, -.66, -.60), (PAINT + 1, PAINT + 12, -.60, -.28), (PAINT + 12, PAINT + 24, -.28, .04))); y = .37; fin = ss((f - YEL - 1) / 8)
+    x, fl, fr = steps(f, ((PAINT - 14, PAINT - 3, -.66, -.60), (PAINT, PAINT + 10, -.60, -.27), (PAINT + 10, PAINT + 21, -.27, .06))); y = .37; fin = ss((f - YEL - 1) / 8)
     mk.at(x, y, lerp(16, 22, ss((f - PAINT + 10) / 8)) * (1 - fin), SH); dip_ = .5 + .5 * math.sin(f * .28)
     bk0 = wp(mk, (-.13, -.25, .80)); bk1 = wp(mk, (-.30, -.12, .72)); kb = ss((f - PAINT + 12) / 8); bk = mix(bk0, bk1, kb); bk = mix(bk, wp(mk, (-.30, -.08, 1.10)), fin)
     BK.location = bk; BK.rotation_euler = (.0, .10 * math.sin(f * .2) + .12 * fin * math.sin(f * .33), .2)
-    s = front_at(f); P_ = along(PC, PD, s, (.0, -.012, PR_ * .97)); bd = V((.30, -.52, -.80)).normalized(); hb = P_ - bd * (BRL - .012)                 # bristles rest on the top edge, slightly bent
+    s = front_at(f); P_ = along(PC, PD, s, (.0, -.012, PR_ * .97)); bd = V((.06, -.60, -.80)).normalized(); hb = P_ - bd * (BRL - .012)                 # bristles rest on the top edge, slightly bent
     stir = bk0 + V((.022 * math.cos(f * .3), .012 * math.sin(f * .3), -.137 + .235 + .010 * dip_ - .02)); kd = ss((f - PAINT + 11) / 10.5)
     h_ = mix(stir, hb, kd, .05) + V((0, -.06 * math.sin(math.pi * kd), 0)); dr = V((-.05, -.05, -1)).lerp(bd, ss((f - PAINT + 9) / 8)).normalized(); fu = wp(mk, (.30, -.10, 1.13 + .03 * math.sin(f * .33))); h_ = mix(h_, fu, fin, .05); dr = dr.lerp(V((.25, -.15, 1)), ss((f - YEL - 1) / 7)).normalized()
     hold(BR, h_, dr, h_ + V((0, -1, .25)))
@@ -535,7 +535,7 @@ def shot_show(f):
             q = along(PC, PD, front_at(t0), (.03, -.05, PR_)); vx = .010 + .006 * (i % 3); z = q.z + (.035 + .008 * (i % 2)) * u - .0052 * u * u; o.location = (q.x + vx * u, q.y - .008 * u, z) if z > SH + .02 else (0, 0, -20)
     if f > YEL:
         for i, s_ in enumerate((-.1, .15, .30, .0)): 
-            if f > YEL + 14: twinkle(i, along(PC, PD, s_, (0, -.06, .06)), f, YEL + 14 + 4 * i, .10)
+            if f > YEL + 4: twinkle(i, along(PC, PD, s_, (0, -.06, .06)), f, YEL + 4 + 3 * i, .08)
 CAMS = [(F0, 0, CUT2, (-.85, -6.9, 2.45), (-.02, 0, 1.68), 52, (.04, -4.95, 2.20), (-.04, 0, 1.50), 52, -.6, 4.0, V((0, 0, 1.2)), .12),
         (CUT2, 0, CUT3, (-.10, -3.35, 1.78), (-.50, 0, 1.33), 51, (-.42, -3.05, 1.68), (-.55, 0, 1.38), 51, .8, 4.0, V((-.6, -.2, 1.2)), .2),
         (CUT3, 0, PAINT, (.75, -4.45, 1.82), (.27, 0, 1.40), 52, (.46, -4.20, 1.76), (.23, 0, 1.40), 52, -.6, 4.0, V((.2, 0, 1.2)), .2),
