@@ -7,6 +7,7 @@ import common
 # ================================================================ timing: everything hangs on these frames
 F0, F1 = 39, 694
 PLOP = 85                 # "they didn't": the first ball thuds onto the sailor's plate
+JUMP = 104                # the ladle smacks down: a ball hops out of the fat, plops back at JUMP + 11 and the sailor ducks
 BALL = 139                # "solid ball" shown in the ladle
 FRY = 166                 # "fried": it goes back into the fat
 HOT = 179                 # "hot fat": boils over
@@ -126,10 +127,14 @@ def dressing():
     barrel("ba0", 2.12, 1.30); barrel("ba1", 1.62, 1.42, s_=0.9); barrel("ba2", -2.10, -0.85, s_=0.95); barrel("ba3", 0.0, 1.42, s_=0.86); T.ell("bacheese", (0.17, 0.17, 0.09), (1.62, 1.42, 0.71), tc("#f6c53a"), seg=24, rings=12)
     for i, (x, y, k, s) in enumerate(((2.16, 0.62, 1.05, 3), (2.08, 0.22, 0.9, 5), (-1.95, 1.35, 1.0, 8), (0.45, 1.45, 0.9, 11))): sack(i, x, y, k, s)
     for k in range(4): torus(f"coil{k}", 0.17 - 0.012 * k, 0.026, (-1.78, -1.35, 0.03 + 0.045 * k), (0, 0, k), ROPE, seg=28, rs=8)
-    T.box("crate", (0.46, 0.42, 0.34), (1.98, -0.98, 0.17), TBL); q = MB(); [q.box((0.48, 0.44, 0.045), (1.98, -0.98, z)) for z in (0.05, 0.17, 0.29)]; q.obj("crateb", RIB, W, 0.6)
-    for k, (x, y) in enumerate(((1.88, -1.04), (2.04, -0.92), (2.06, -1.10), (1.92, -0.88))): T.ell(f"apple{k}", (0.07, 0.07, 0.065), (x, y, 0.39), tc(("#e2453a", "#f0a53a")[k % 2]), seg=16, rings=10)
+    T.box("crate", (0.46, 0.42, 0.34), (-2.10, -0.20, 0.17), TBL); q = MB(); [q.box((0.48, 0.44, 0.045), (-2.10, -0.20, z)) for z in (0.05, 0.17, 0.29)]; q.obj("crateb", RIB, W, 0.6)
+    for k, (x, y) in enumerate(((-2.20, -0.26), (-2.04, -0.14), (-2.02, -0.32), (-2.16, -0.10))): T.ell(f"apple{k}", (0.07, 0.07, 0.065), (x, y, 0.39), tc(("#e2453a", "#f0a53a")[k % 2]), seg=16, rings=10)
     rod("brm", (-2.28, 0.35, 0.05), (-2.33, 0.75, 1.45), 0.018, M["bench"]); T.cyl("brh", 0.10, 0.22, (-2.28, 0.36, 0.11), ROPE, seg=16, r2=0.05)
-room(); dressing()
+def table_front():
+    """what stands on the floor in front of the table: rope, flour, a keg"""
+    for k in range(4): torus(f"tcoil{k}", 0.150 - 0.010 * k, 0.027, (0.55 + 0.006 * (k % 2), -0.74, 0.03 + 0.045 * k), (0, 0, k), tc("#b06a35"), seg=30, rs=8)
+    rod("tcoile", (0.60, -0.90, 0.027), (0.30, -0.93, 0.027), 0.026, tc("#b06a35")); sack(8, 1.02, -0.76, 0.74, 21); barrel("tkeg", 1.42, -0.74, s_=0.62)
+room(); dressing(); table_front()
 LAMP = swing_root("lamp", 0.10, -0.05, H - 0.02, 0.10, 0.0)                              # the big lantern
 par(LAMP, rod("lmr", (0, 0, 0), (0, 0, -0.20), 0.010, IRON2), torus("lmt", 0.045, 0.010, (0, 0, -0.235), (D2(90), 0, 0), BRASS, seg=20), T.cyl("lm1", 0.095, 0.07, (0, 0, -0.30), BRASS, seg=18, r2=0.03), T.cyl("lm2", 0.080, 0.17, (0, 0, -0.42), GLOW2, seg=18), T.cyl("lm3", 0.10, 0.04, (0, 0, -0.52), BRASS, seg=18))
 par(LAMP, *[rod(f"lmb{i}", (0.088 * math.cos(i * math.pi / 2 + .5), 0.088 * math.sin(i * math.pi / 2 + .5), -0.33), (0.088 * math.cos(i * math.pi / 2 + .5), 0.088 * math.sin(i * math.pi / 2 + .5), -0.51), 0.008, IRON2) for i in range(4)])
@@ -190,10 +195,21 @@ for a in (-0.55, 0.55):
 tb.box((1.1, 0.05, 0.05), (TX, TY, 0.14)); TAB = tb.obj("gtable", TBL, W, 0.8)
 BRD = T.box("board", (0.44, 0.34, 0.028), (TX, TY + 0.04, TZ + 0.014), LOW); T.uv_box(BRD, 0.5); BZ = TZ + 0.028
 TPROP = []                                                                                # table props that hop at the slam
+def runner(w=0.72, n=9):
+    """striped cloth across the table, hanging over the front edge in soft folds"""
+    bm = bmesh.new(); C_ = ("#e2453b", "#fbf0d6"); K = 4; yf = TY - 0.26; path = [(TY + 0.25, TZ + .003), (TY, TZ + .003), (yf - .004, TZ + .003), (yf - .012, TZ - .008)] + [(yf - .016, TZ - .03 - .25 * j / 5) for j in range(6)]; rows = []
+    for i in range(n * K + 1):
+        u = i / (n * K); row = []
+        for j, (y, z) in enumerate(path): h = max(0, (j - 3) / 6); row.append(bm.verts.new((TX + (u - .5) * w * (1 + .03 * h), y - .016 * h * (1 + math.sin(u * 27)), z - (.014 * math.sin(u * 27 + 1) if j == len(path) - 1 else 0))))
+        rows.append(row)
+    for i in range(n * K):
+        for j in range(len(path) - 1): fc = bm.faces.new((rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1])); fc.material_index = (i // K) % 2
+    bm.normal_update(); return T.mesh_obj("runner", bm, [T.toon("rn" + c[1:], c, shadow=(.72, .66, .84), ao=False) for c in C_], W)
+RUN = runner()
 def tprop(name, x, y, *parts): e = _em(name); e.location = (x, y, TZ); par(e, *parts); TPROP.append(e); return e
-tprop("mug", TX - 0.50, TY + 0.10, lathe("mugb", [(0, 0), (.055, 0), (.058, .12), (.050, .12), (.047, .02), (0, .02)], PEW, W, 24), torus("mugh", .035, .009, (-.075, 0, .06), (D2(90), 0, 0), PEW, seg=18))
-_bw = [lathe("bwlb", [(0, 0), (.07, 0), (.14, .08), (.13, .085), (.06, .02), (0, .02)], tc("#3f7fc8"), W, 28)] + [T.ell(f"bwd{i}", (.052, .052, .045), (.05 * math.cos(i * 2.1), .05 * math.sin(i * 2.1), .085 + .03 * (i == 3)), RAW, seg=16, rings=10) for i in range(4)]; tprop("bwl", TX - 0.36, TY + 0.13, *_bw)
-tprop("bun", TX - 0.47, TY - 0.12, *[T.ell(f"egg{i}", (.036, .036, .046), (.06 * math.cos(i * 1.7), .05 * math.sin(i * 1.7), .045), tc("#fbeedd"), seg=14, rings=10) for i in range(4)])
+tprop("mug", TX - 0.50, TY + 0.10, lathe("mugb", [(0, 0), (.055, 0), (.058, .12), (.050, .12), (.047, .02), (0, .02)], tc("#7a4fae"), W, 24), torus("mugh", .035, .009, (-.075, 0, .06), (D2(90), 0, 0), tc("#7a4fae"), seg=18))
+_bw = [lathe("bwlb", [(0, 0), (.07, 0), (.14, .08), (.13, .085), (.06, .02), (0, .02)], tc("#3f7fc8"), W, 28)] + [T.ell(f"bwd{i}", (.052, .052, .045), (.05 * math.cos(i * 2.1), .05 * math.sin(i * 2.1), .085 + .03 * (i == 3)), tc("#f59a2c"), seg=16, rings=10) for i in (0, 1, 3)]; tprop("bwl", TX - 0.36, TY + 0.13, *_bw)
+tprop("bun", TX - 0.47, TY - 0.12, *[T.ell(f"egg{i}", (.040, .040, .046), (.056 * math.cos(i * 2.1), .05 * math.sin(i * 2.1), .045), tc(("#7fb03f", "#e2453a", "#7fb03f")[i]), seg=16, rings=10) for i in range(3)])
 # --- shot 3: the big ball, whole and in halves, and the knife
 R3 = 0.155; BIG = dough_ball("big", R3); HB = dough_ball("hb", R3, half=True); HF = dough_ball("hf", R3, half=True)
 def wet(root, r):
@@ -246,6 +262,9 @@ PLUG.parent = BLID
 PUFF = puffs(6)
 CAST = {}
 SL = sailor("sl", "#d8463c", seed=4); S2 = sailor("s2", "#f0a02e", "#6a3a20", seed=5, moustache=False); HG = hanson(seed=1)
+for v in bpy.data.objects["hg_hair"].data.vertices:              # tuck the hair under the cap band (it poked through from the side)
+    d = math.hypot(v.co.x, v.co.y - .012); lim = .235 * (1.02 - .17 * ss((v.co.z - (.223 * .60 - .085)) / .035))
+    if v.co.z > .223 * .60 - .085 and d > lim: v.co.x *= lim / d; v.co.y = .012 + (v.co.y - .012) * lim / d
 CK = Act(Char("ck", shirt="#7a4fae", hair="#4a3326", hair_style="none", moustache=True, apron="#fbf6ea"), 2); shell_hat(CK.ch, "kerch", "#e2453b", 0.50, -0.30, 0.02, 1.07)
 def lump(a, name):
     o = T.ell(name, (0.082, 0.070, 0.074), (0, 0, 0), a.ch.torso.data.materials[0], c="noline", seg=26, rings=18); o.parent = a.ch.torso; _hull(o, 0.012, taper=0.2)
@@ -257,20 +276,22 @@ SETS = {1: [LAD, PLT, *FB, *STEAM], 3: [BIG, HB, HF, KN, *GOO, *GRS, *CRU], 4: [
 # ================================================================ shots 1-2: the pot
 CK1 = (PX + 0.03, 0.575); SA1 = (-0.03, 0.275)
 LK = ((39, V((PX, PY - .02, .60)), 26, 0.), (47, V((PX, PY - .02, .60)), 26, 0.), (60, V((PX + .10, PY - .03, .86)), 24, 0.), (68, V((PX + .15, PY - .03, .87)), 18, 0.), (80, V((-.42, .06, .84)), -52, 0.), (PLOP - 4, V((-.42, .06, .84)), -52, 0.), (PLOP + 1, V((-.42, .06, .84)), -52, 1.35),
-      (PLOP + 10, V((-.42, .06, .85)), -52, 1.25), (102, V((PX + .10, PY - .04, .84)), -10, 0.), (110, V((PX, PY - .02, .60)), 26, 0.), (118, V((PX, PY - .02, .60)), 26, 0.), (126, V((PX + .14, PY - .04, .87)), 22, 0.), (133, V((PX + .28, PY - .05, .93)), 10, 0.), (BALL, V((PX + .295, PY - .05, .965)), 8, 0.), (153, V((PX + .295, PY - .05, .955)), 8, 0.), (159, V((PX + .20, PY - .06, .88)), 16, 0.), (FRY - 1, V((PX + .03, PY - .08, .80)), 10, 0.), (FRY + 4, V((PX, PY - .06, .60)), 26, 0.), (F1, V((PX, PY - .06, .60)), 26, 0.))
+      (PLOP + 10, V((-.42, .06, .85)), -52, 1.25), (99, V((PX + .10, PY - .04, .85)), -10, 0.), (JUMP, V((PX, PY - .02, .60)), 26, 0.), (118, V((PX, PY - .02, .60)), 26, 0.), (126, V((PX + .14, PY - .04, .87)), 22, 0.), (133, V((PX + .28, PY - .05, .93)), 10, 0.), (BALL, V((PX + .295, PY - .05, .965)), 8, 0.), (153, V((PX + .295, PY - .05, .955)), 8, 0.), (159, V((PX + .20, PY - .06, .88)), 16, 0.), (FRY - 1, V((PX + .03, PY - .08, .80)), 10, 0.), (FRY + 4, V((PX, PY - .06, .60)), 26, 0.), (F1, V((PX, PY - .06, .60)), 26, 0.))
 FLOAT = [(0, 0), (-.17, .05), (.16, .09), (-.03, .18), (.17, -.10), (-.15, -.14)]
 def shot_pot(f):
     b, az, tip = key(f, LK); b = V(b); dip = b.z < 0.66
     if FRY + 4 < f: b += V((0.045 * math.sin((f - FRY) * 0.22), 0.03 * math.cos((f - FRY) * 0.22) - 0.03, 0)) * ss((f - FRY - 4) / 8)
     h = pose_ladle(b, az, tip); inlad = LAD.location + LAD.rotation_euler.to_matrix() @ V((0, 0, 0.030))
-    heat = ss((f - FRY) / 5); boil(f, heat); steam(f, 0.8 + 0.5 * heat); splash(f, HOT if f >= HOT - 1 else FRY + 1, PX, PY - .05, 1.5 if f >= HOT - 1 else 1.0)
-    pc = V((-.345, -.02, .715)); wob = -0.05 * bump(f, PLOP + 1, PLOP + 9) - 0.045 * ss((f - PLOP) / 4) + 0.045 * ss((f - 104) / 12); pc.z += wob
+    heat = ss((f - FRY) / 5); boil(f, heat); steam(f, 0.8 + 0.5 * heat); splash(f, HOT if f >= HOT - 1 else FRY + 1 if f > 150 else JUMP + 11 if f >= JUMP + 11 else JUMP - 1, PX + (.17 if JUMP + 11 <= f < 150 else 0), PY - .05, 1.5 if f >= HOT - 1 or JUMP + 11 <= f < 150 else 1.0)
+    pc = V((-.345, -.02, .715)); wob = -0.05 * bump(f, PLOP + 1, PLOP + 9) - 0.045 * ss((f - PLOP) / 4) + 0.045 * ss((f - 118) / 10); duck = ss((f - JUMP - 2) / 4) * (1 - ss((f - JUMP - 15) / 9)); pc.z += wob - .05 * duck
     for i, o in enumerate(FB):
         x, y = FLOAT[i]; j = 0.012 * math.sin(f * (0.16 + 0.12 * heat) + i * 1.7); r = 1 if i > 0 else 0
         o.location = (PX + x + 0.01 * math.sin(f * 0.07 + i), PY + y, FZ + 0.005 + j); o.rotation_euler = (0.15 * math.sin(f * 0.09 + i), 0.12 * math.cos(f * 0.08 + i * 2), i)
         if i == 0 and f >= 44:                                                             # first ball: ladle -> plate
             fl = FB[0].location.copy(); k = max(0, min(1, (f - PLOP + 3) / 4)); o.location = V((fl.x, fl.y, max(fl.z, inlad.z))) if f < 52 else inlad
             if f >= PLOP - 3: s = LAD.location if False else V((-.42, .06, .87)); e = pc + V((0, 0, .098)); o.location = V((lerp(s.x, e.x, k), lerp(s.y, e.y, k), lerp(s.z, e.z, k * k))) + V((0, 0, .02 * bump(f, PLOP + 1, PLOP + 6))); o.rotation_euler = (1.2 * k, 0, 0)
+        if i == 4 and JUMP <= f <= JUMP + 11: u = (f - JUMP) / 11; o.location.z += .50 * 4 * u * (1 - u); o.location.x += .02 * math.sin(math.pi * u); o.rotation_euler = (u * 5, .4 * math.sin(u * 3), i)
+        if i == 4 and f > JUMP + 11: o.location.z -= .05 * math.exp(-(f - JUMP - 11) / 5) * math.cos((f - JUMP - 11) * .7)
         if i == 1:                                                                        # second ball drifts to the middle and is lifted to be admired
             u = ss((f - 88) / 18); o.location.x = PX + lerp(x, 0, u); o.location.y = PY + lerp(y, -.02, u)
             if f >= 114:
@@ -280,14 +301,14 @@ def shot_pot(f):
     PLT.location = pc; PLT.rotation_euler = (0.10 * bump(f, PLOP + 1, PLOP + 12), 0, 0)
     # cook
     CK.at(CK1[0] + key(f, ((39, 0.), (47, 0.), (57, -.09), (97, -.09), (108, 0.), (117, 0.), (124, -.03), (134, .045), (153, .045), (164, 0.)))[0], CK1[1], key(f, ((39, 4), (62, 14), (PLOP, 26), (102, 6), (132, 12), (FRY, 4)))[0]); hR = V((PX - .28, .20, .90))
-    ex = "smile" if f < 60 else "grin" if f < 106 else "smile" if f < 134 else "smug" if f < FRY - 6 else "smile" if f < HOT - 1 else "laugh"
+    ex = "smile" if f < 60 else "grin" if f < JUMP else "laugh" if f < JUMP + 18 else "smile" if f < 134 else "smug" if f < FRY - 6 else "smile" if f < HOT - 1 else "laugh"
     hipR = wp(CK, (-.19, -.03, .66)); hR = mix(hipR, wp(CK, (-.30, -.20, 1.02)), ss((f - 128) / 8) - ss((f - 158) / 8)); hR.z += 0.02 * math.sin(f * .5) * (128 < f < 165)
     CK.pose(f, ex, armL=h, armR=hR, look=1 if 64 < f < 98 else 0, head_yaw=key(f, ((39, .0), (62, .25), (98, .25), (108, 0), (F1, 0)))[0], head_nod=key(f, ((39, .16), (47, .16), (60, 0), (102, .0), (110, .16), (118, .14), (132, -.02), (FRY - 6, -.02), (FRY + 2, .12), (HOT, .02)))[0], head_tilt=0.07 * math.sin(f * .12), lean=0.05 + 0.10 * (1 if dip else 0) * 0 + key(f, ((62, 0), (80, .10), (96, .10), (104, 0), (124, 0), (134, .14), (154, .14), (164, 0)))[0])
     grip(CK, f, "L", h)
     # sailor with the plate
     SL.at(*SA1, -38); hl, hr = pc + V((.135, .08, .012)), pc + V((-.02, .145, .012)); hl, hr = pc + V((.13, -.04, .014)), pc + V((.03, .14, .014))
-    sag = ss((f - PLOP) / 4) * (1 - ss((f - 104) / 12)); ex = "smile" if f < 60 else "laugh" if f < PLOP + 1 else "shock" if f < 112 else "worried" if f < HOT else "nervous"
-    SL.pose(f, ex, armL=hl, armR=hr, look=-1 if f < PLOP or f > 122 else 0, lean=0.05 + 0.10 * sag, bob=-0.055 * sag, head_nod=0.02 + 0.16 * ss((f - PLOP) / 5) - 0.14 * ss((f - 112) / 8), head_yaw=key(f, ((39, -.10), (PLOP, -.10), (PLOP + 5, .10), (116, .10), (124, -.05)))[0], head_tilt=0.05 * math.sin(f * .3) * (f < PLOP))
+    sag = ss((f - PLOP) / 4) * (1 - ss((f - 118) / 10)); ex = "smile" if f < 60 else "laugh" if f < PLOP + 1 else "shock" if f < JUMP + 5 else "pained" if f < JUMP + 17 else "worried" if f < HOT else "nervous"
+    SL.pose(f, ex, armL=hl, armR=hr, look=-1 if f < PLOP or f > 122 else 0, lean=0.05 + 0.10 * sag, bob=-0.055 * sag - .085 * duck, squash=1 - .06 * duck, head_nod=0.02 + .22 * duck + 0.16 * ss((f - PLOP) / 5) - 0.14 * ss((f - 112) / 8), head_yaw=key(f, ((39, -.10), (PLOP, -.10), (PLOP + 5, .10), (116, .10), (124, -.05)))[0], head_tilt=0.05 * math.sin(f * .3) * (f < PLOP))
     grip(SL, f, "L", hl); grip(SL, f, "R", hr)
 
 # ================================================================ shot 3: crispy outside, raw inside
@@ -378,12 +399,15 @@ def hopz(f, k, s): return k * abs(math.sin((f - SLAM) * .42 + s * .0)) * math.ex
 def crowd(f, mood):
     """red sailor nurses his belly, the cook stands by"""
     SL.at(TX - .52, 1.06, 18); g = .5 + .5 * math.sin(f * .12)
+    if mood == 0: SL.at(TX - .46, 1.10, 18)
     if mood == 0: SL.pose(f, "pained" if f < SLAM else "shock", armL=wp(SL, (.05, -.16, .70 + .01 * g)), armR=wp(SL, (-.05, -.16, .73 - .01 * g)), lean=.16 * (f < SLAM) + .02, bob=-.04 + .05 * bump(f, SLAM, SLAM + 8), head_nod=.12 * (f < SLAM), head_tilt=.07 * math.sin(f * .09), look=1 if f > SLAM else 0)
-    CK.at(TX + .53, 1.06, -18)
+    CK.at(TX + .56, 1.10, -18)
     if mood == 0: h = wp(CK, (.17, -.10, .68)); CK.pose(f, "smile" if f < 440 else "confused" if f < SLAM else "shock", armL=h, armR=wp(CK, (-.17, -.10, .68)), look=-1, head_tilt=.05 * math.sin(f * .1), bob=.05 * bump(f, SLAM, SLAM + 8), lean=.03)
     if mood == 1:
-        for a, s, t in ((SL, 1, PUNCH + 1), (CK, -1, PUNCH + 2)): a.pose(f, ("skeptical" if a is SL else "confused") if f < t else "shock" if f < OUT + 6 else "laugh" if a is SL else "smile", look=s, head_yaw=.12 * s, lean=.10, head_nod=.06, bob=.04 * bump(f, t, t + 7), head_tilt=.03 * math.sin(f * .1 + s))
+        SL.at(TX - 1.03, .76, 42); CK.at(TX - .20, 1.34, 28)
+        for a, s, t in ((SL, 1, PUNCH + 1), (CK, -1, PUNCH + 2)): a.pose(f, ("skeptical" if a is SL else "confused") if f < t else "shock" if f < OUT + 6 else "laugh" if a is SL else "smile", look=s, head_yaw=.10 * s, lean=.10, head_nod=.06, bob=.04 * bump(f, t, t + 7), head_tilt=.03 * math.sin(f * .1 + s))
     if mood == 2:
+        SL.at(TX - .47, 1.30, 14); CK.at(TX + .52, 1.30, -14)
         for a, s, x in ((SL, 1, 0), (CK, -1, 1)): u = .5 + .5 * math.sin(f * .35 + x); a.pose(f, "grin" if a is SL else "laugh", look=s if a is CK else 0, armL=wp(a, (.27, -.12, 1.00 + .06 * u)), armR=wp(a, (-.27, -.12, 1.00 + .06 * u)), bob=.025 * u, head_tilt=.05 * math.sin(f * .17 + x))
 def rest_box(f):
     BOX.location = BXP + V((0, 0, hopz(f, .075, 1))); BOX.rotation_euler = (0, .16 * math.sin((f - SLAM) * .9) * math.exp(-(f - SLAM) / 6) if f >= SLAM else 0, 0); BLID.rotation_euler = BOX.rotation_euler; BLID.location = BOX.location + BOX.rotation_euler.to_matrix() @ V((0, 0, PBH - .030))
@@ -404,17 +428,18 @@ def shot_enough(f):
     hipL = wp(HG, (.19, -.02, .66)); aR = HBALL.location + V((-RH - .012, .0, -.01)); aL0 = mix(hipL, HBALL.location + V(((RH + .012) * (1 - .10 * (430 < f < 472)), 0, -.01)), ss((f - 420) / 9) - ss((f - 470) / 9))
     if f > 486: aL0 = hipL
     fist = lambda s0, sx: mix(mix(s0, raised(sx), wind), sr(sx), sl); aR2 = fist(aR, -1); aL2 = fist(aL0, 1); re = ss((f - 508) / 8); aL2 = mix(aL2, BXP + V((-.09, .02, .10)), re, .03)
-    ex = "skeptical" if f < 430 else "pained" if 434 <= f < 452 else "skeptical" if f < 474 else "bored" if f < 488 else "angry" if f < 507 else "smug"
+    ex = "skeptical" if f < 430 else "pained" if 434 <= f < 452 else "skeptical" if f < 474 else "bored" if f < 488 else "angry" if f < 503 else "smile"
     shake = .02 * math.sin(f * 2.2) * wind * (1 - sl)
-    HG.pose(f, ex, armL=aL2, armR=aR2, look=(-1 if f < 474 else 0 if f < 505 else 1), head_yaw=key(f, ((B0, -.22), (440, -.28), (468, -.22), (476, .0), (505, .0), (511, .32)))[0], head_nod=key(f, ((B0, .02), (488, .02), (496, -.10), (SLAM, .20), (506, .10)))[0], head_tilt=key(f, ((B0, -.05), (430, .06), (440, .14), (452, .10), (462, .06), (476, -.03), (496, 0)))[0], lean=key(f, ((B0, .02), (490, .02), (496, -.06), (SLAM, .17), (508, .10)))[0], bob=.03 * wind * (1 - sl) - .03 * sl * math.exp(-max(0, f - SLAM) / 8) + shake * .3)
+    HG.pose(f, ex, armL=aL2, armR=aR2, look=(-1 if f < 474 else 0 if f < 503 else 1), head_yaw=key(f, ((B0, -.22), (440, -.28), (468, -.22), (476, .0), (503, .0), (508, .42)))[0], head_nod=key(f, ((B0, .02), (488, .02), (496, -.10), (SLAM, .20), (506, .10)))[0], head_tilt=key(f, ((B0, -.05), (430, .06), (440, .14), (452, .10), (462, .06), (476, -.03), (496, 0)))[0], lean=key(f, ((B0, .02), (490, .02), (496, -.06), (SLAM, .17), (508, .10)))[0], bob=.03 * wind * (1 - sl) - .03 * sl * math.exp(-max(0, f - SLAM) / 8) + shake * .3)
     if f < 488: grip(HG, f, "R", aR)
     if sl == 1: grip(HG, f, "R", aR2); grip(HG, f, "L", aL2, .05)
     table_hop(f); rest_box(f); show(PLUG, False); crowd(f, 0)
+    for i in range(2): pop(5 + i, BXP + V((-.03 + .085 * i, -.08, PBH + .02 - .07 * i)), f, 506 + 3 * i, .055 - .01 * i, 11)               # glint on the tin
     for i in range(4): pop(i, V((TX + (-.36, .36, -.24, .22)[i], TY - .10, TZ + (.12, .12, .24, .26)[i])), f, SLAM, .06, 11)
 
 # ================================================================ shot 6: the lid, the punch, the plug
 def shot_punch(f):
-    HG.at(*HP, 0); HBALL.scale = (1, 1, 1); hit = f >= PUNCH; show(HBALL, not hit); show(HOL, hit); show(PLUG, f >= PUNCH + 4); table_hop(9999); TOP = BC.z + RH * .8
+    HG.at(*HP, 11); HBALL.scale = (1, 1, 1); hit = f >= PUNCH; show(HBALL, not hit); show(HOL, hit); show(PLUG, f >= PUNCH + 4); table_hop(9999); TOP = BC.z + RH * .8
     rest_b = BXP; up_b = V((TX + .16, -.10, .80)); bu = ss((f - GRAB) / 8) - ss((f - 566) / 11); tb_ = key(f, ((GRAB, 0.), (GRAB + 8, .16), (560, .10), (574, 0.)))[0]; BOX.location = mix(rest_b, up_b, bu); BOX.rotation_euler = (0, tb_, 0); bm_ = BOX.rotation_euler.to_matrix()
     on = BOX.location + bm_ @ V((0, 0, PBH - .030))
     # lid path
@@ -440,8 +465,8 @@ def shot_punch(f):
     w = ss((f - PUNCH + 5) / 5) * (1 - ss((f - OUT) / 8)); jig = .012 * math.sin((f - PUNCH) * 1.1) * (PUNCH + 2 < f < OUT)
     HG.pose(f, ex, armL=aL, armR=aR, look=1 if f < 530 else 0, head_yaw=key(f, ((GRAB0, .28), (524, .24), (538, .0), (560, .02), (OUT, 0.), (OUT + 8, -.10)))[0], head_nod=key(f, ((GRAB0, .10), (530, .10), (540, -.02), (562, .0), (580, .08), (PUNCH - 5, -.06), (PUNCH, .10), (OUT, .10), (OUT + 9, -.02)))[0], lean=.04 + .17 * w, bob=-.035 * w + jig + .03 * ss((f - 576) / 8) * (1 - ss((f - PUNCH + 5) / 5)), head_tilt=.04 * math.sin(f * .12))
     grip(HG, f, "L", aL, .03); grip(HG, f, "R", aR, .03); crowd(f, 1)
-    for i in range(3): pop(i, on + V(((-.13, .02, .14)[i], -.05, (.10, .16, .09)[i])), f, LID, .05, 10)
-    for i in range(3, 7): pop(i, V((BC.x + (-.25, .25, -.17, .18)[i - 3], BC.y - .06, TOP + (.0, .02, .12, .13)[i - 3])), f, PUNCH, .06, 11)
+    for i in range(3): pop(i, on + V(((-.12, .13, .15)[i], -.05, (.05, .02, -.09)[i])), f, LID, .05, 10)
+    for i in range(3, 7): pop(i, V((BC.x + (-.25, .27, -.17, .20)[i - 3], BC.y - .06, TOP + (.0, .02, .10, .02)[i - 3])), f, PUNCH, .06, 11)
     for i, o in enumerate(CRU[:8]):
         n = f - PUNCH - i % 2; a = i * .8 + .3; r = .22 + .03 * (i % 3); e = V((BC.x + r * math.cos(a), BC.y + .7 * r * math.sin(a) * .8, (BZ if abs(r * math.cos(a) - .02) < .215 else TZ) + .007)); u = min(1, n / 10)
         if n < 0: o.location.z = -9
@@ -449,29 +474,28 @@ def shot_punch(f):
     KN.location.z = -9
 
 # ================================================================ shot 7: the first hole
-CAMS7 = ((TX - .10, -2.20, 1.24), (TX + .0, 0, .92), 50, (TX + .02, -2.04, 1.17), (TX + .0, 0, .93), 50)
 def shot_proud(f):
     HG.at(*HP, 0); show(HBALL, False); show(HOL, True); show(PLUG, True); rest_box(0); BLID.rotation_euler = (0, 0, 0); table_hop(9999)
     ku = ss((f - PROUD + 7) / 9); low = ss((f - 668) / 9)
     ex = "smile" if f < 668 else "grin"; hn = key(f, ((PROUD, .04), (668, .0), (678, -.05)))[0]; ht = key(f, ((PROUD, .02), (650, -.05), (668, .05), (680, .0)))[0]
     # lid with the plug, held up beside the head
-    lp = V((TX - .29, -.02, .99)) + V((0, 0, .015 * math.sin(f * .2))); BLID.location = lp; rotm(BLID, Matrix.Rotation(.12 + .10 * math.sin(f * .16), 3, "Y") @ Matrix.Rotation(.30, 3, "X")); hl = lp + BLID.rotation_euler.to_matrix() @ V((0, .012, .094))
+    lp = V((TX - .275, -.03, .96)) + V((0, 0, .015 * math.sin(f * .2))); BLID.location = lp; rotm(BLID, Matrix.Rotation(.12 + .10 * math.sin(f * .16), 3, "Y") @ Matrix.Rotation(.30, 3, "X")); hl = lp + BLID.rotation_euler.to_matrix() @ V((0, .012, .094))
     HG.pose(f, ex, armL=V((TX + .2, 0, .9)), armR=hl, head_nod=hn, head_tilt=ht, nb=True, lean=.03); bpy.context.view_layer.update()
-    eye = HG.ch.head.matrix_world @ V((.068, -.215, .0)); cp = V(CAMS7[0]).lerp(V(CAMS7[3]), .5 * ((f - PROUD) / 60) + .25); d = (cp - eye).normalized(); c0 = eye + d * .125; c1 = V((TX + .16, -.10, .855)); c = mix(mix(V((TX + .12, TY, .80)), c0, ku), c1, low); ax = d.lerp(V((-.12, -.9, .42)), low).normalized()
+    eye = HG.ch.head.matrix_world @ V((.068, -.215, .0)); cams(f, SHOTS); cp = cam.location.copy(); d = (cp - eye).normalized(); c0 = eye + d * .125; c1 = V((TX + .165, -.11, .885)); c = mix(mix(V((TX + .12, TY, .80)), c0, ku), c1, low); ax = d.lerp(V((-.12, -.9, .42)), low).normalized()
     HOL.scale = (1, 1, 1); HOL.location = c; HOL.rotation_euler = ax.to_track_quat("Z", "Y").to_euler(); hr = c + V((RH * .74, .035, -RH * .74 - .004)) if False else c + V((RH + .010, .03, -.03))
     HG.pose(f, ex, armL=hr, armR=hl, head_nod=hn, head_tilt=ht, nb=True, lean=.03); grip(HG, f, "L", hr); grip(HG, f, "R", hl); crowd(f, 2)
     BOX.location = BXP; BOX.rotation_euler = (0, 0, 0); KN.location.z = -9
 
 # ================================================================ story
 KICKS += [(PLOP + 1, .30), (HOT, .20), (SLICE, .30), (ROCK, .9), (SLAM, 1.0), (PUNCH, .9)]
-SHOTS = [(F0, 0, 124, (-.10, -3.25, 1.62), (-.48, 0, .86), 50, (-.30, -2.95, 1.55), (-.50, 0, .85), 50, -.6, 3.2, V((-.5, .1, 1.0)), .25),
-         (106, 34, CUT, (-.66, -2.52, 2.02), (-.49, 0, .80), 50, (-.40, -2.36, 1.96), (-.48, 0, .80), 50, .5, 3.0, V((-.6, .1, 1.0)), .2),
+SHOTS = [(F0, 0, 124, (.02, -3.62, 1.72), (-.47, 0, .86), 50, (-.36, -2.86, 1.56), (-.49, 0, .85), 50, -.6, 3.2, V((-.5, .1, 1.0)), .15),
+         (102, 38, CUT, (-.82, -2.78, 2.02), (-.49, 0, .80), 50, (-.36, -2.36, 1.94), (-.48, 0, .80), 50, .5, 3.0, V((-.6, .1, 1.0)), .1),
          (CUT, 0, ATE, (TX + .16, -2.22, 1.52), (TX, 0, .83), 50, (TX - .04, -1.95, 1.38), (TX + .01, 0, .84), 50, .6, 2.8, V((TX, -.10, .95)), .25),
          (ATE, 0, B0, (.30, -3.70, 1.36), (.0, -.9, .80), 50, (-.16, -3.42, 1.22), (-.02, -.9, .76), 50, -.7, 3.0, V((0, -1.05, 1.0)), .25),
-         (B0, 0, GRAB0, (TX - .26, -2.62, 1.55), (TX, 0, .85), 50, (TX + .02, -2.14, 1.42), (TX, 0, .85), 50, .6, 3.0, V((TX, .15, 1.0)), .2),
-         (GRAB0, 0, 584, (TX + .12, -2.27, 1.60), (TX + .02, 0, .82), 50, (TX + .06, -2.08, 1.56), (TX, 0, .82), 50, -.5, 3.0, V((TX, .05, .95)), .2),
-         (570, 26, PROUD, (TX + .04, -2.10, 1.66), (TX, 0, .82), 50, (TX - .08, -2.02, 1.58), (TX - .01, 0, .83), 50, .5, 3.0, V((TX, .0, .85)), .2),
-         (PROUD, 0, F1, *CAMS7, .5, 3.0, V((TX, .1, 1.05)), .3)]
+         (B0, 0, GRAB0, (TX - .42, -3.50, 1.62), (TX - .02, 0, .80), 50, (TX + .02, -1.86, 1.30), (TX, 0, .87), 50, .6, 3.0, V((TX, .15, 1.0)), .1),
+         (GRAB0, 0, PROUD, (TX + 1.27, -1.36, 1.36), (TX + .06, .09, .84), 50, (TX + .90, -1.50, 1.30), (TX + .05, .07, .85), 50, -.6, 3.0, V((TX, .05, .95)), .25),
+         (PROUD, 0, 664, (TX - .22, -2.00, 1.26), (TX, 0, .95), 50, (TX + .03, -1.50, 1.18), (TX + .01, 0, 1.00), 50, .5, 3.0, V((TX, .0, 1.10)), .15),
+         (662, 16, F1, (TX + .06, -1.72, 1.20), (TX, 0, .94), 50, (TX + .02, -1.64, 1.18), (TX, 0, .95), 50, .3, 3.0, V((TX, .0, 1.05)), .1)]
 SHAPES = [q for g in SETS.values() for q in g]
 def anim(f):
     s = 1 if f < CUT else 3 if f < ATE else 4 if f < B0 else 5 if f < GRAB0 else 6 if f < PROUD else 7
