@@ -14,6 +14,7 @@ CUT2 = 908                # closer: the donut goes on the spoke
 JAM = 923                 # impact ("jammed" 925)
 CUT3 = 983                # "so he could steer with both hands"
 GRAB = 1016               # both hands on the wheel ("both" 1021)
+SPIN = 1012               # the wild wheel has gone once round
 CUT4 = 1040               # the cardboard storm is pulled apart, old Gregory by the fire ("But" 1051)
 OPEN = 1043
 LIFT = 1089               # the lid comes off the box, up by 1099 ("pepper box" 1101)
@@ -131,7 +132,7 @@ def sea_mat():
     e[0].position = 0; e[0].color = T.hexrgb(pts[0][1]); e[1].position = 1; e[1].color = T.hexrgb(pts[-1][1])
     for p, col in pts[1:-1]: q = e.new(p); q.color = T.hexrgb(col)
     L.new(h, r.inputs[0]); L.new(r.outputs[0], em.inputs[0]); L.new(em.outputs[0], out.inputs[0]); return m
-SEAO = grid_obj("sea", 150, 120, sea_mat(), W); SEAO.data.attributes.new("h", "FLOAT", "POINT"); SEAO.parent = SEA; SEAO.visible_shadow = False
+SEAO = grid_obj("sea", 150, 120, sea_mat(), FAR); SEAO.data.attributes.new("h", "FLOAT", "POINT"); SEAO.parent = SEA; SEAO.visible_shadow = False
 def crest(p, k=2.2): return 2 * ((np.sin(p) + 1) / 2) ** k - .62
 def sea(f):
     t = f - F0; x, y = GX, GY; far = np.clip((y - 2) / 16, 0, 1)
@@ -159,7 +160,7 @@ def bolt():
     o = T.mesh_obj("bolt", bm, T.flat("st_bolt", "#fffbd0", 2.2), "noline", smooth=False); o.location = (-5.4, 43, 13.5); o.parent = SEA; return o
 BOLT = bolt()
 # ------------------------------------------------ rain, deck splashes, spray
-rr = np.random.default_rng(5); NR = 260; RP = rr.random((NR, 3)) * np.array([6.4, 5.4, 5.4]) + np.array([-3.2, -1.2, 0]); RL = rr.uniform(.20, .36, NR); RS = rr.uniform(.9, 1.15, NR)
+rr = np.random.default_rng(5); NR = 260; RP = rr.random((NR, 3)) * np.array([6.4, 4.9, 5.4]) + np.array([-3.2, -.7, 0]); RL = rr.uniform(.20, .36, NR); RS = rr.uniform(.9, 1.15, NR)
 bm = bmesh.new()
 for i in range(NR): bm.faces.new([bm.verts.new((i, 0, q)) for q in range(4)])
 RAIN = T.mesh_obj("rain", bm, T.flat("st_rain", "#d3f1ff", 1.0, .62), "noline", smooth=False); RAIN.visible_shadow = False
@@ -194,7 +195,7 @@ SP0 = (15, 60, 105, 150, 195, 240, 285, 330)
 for a in SP0:
     d = V((math.cos(D2(a)), 0, math.sin(D2(a)))); wadd(rod(f"wsp{a}", d * .05, d * WR, .017, WM2, c="noline"), .005)
     h = lathe(f"wh{a}", [(0, WR), (.026, WR + .01), (.022, WR + .045), (.044, WR + .10), (.047, WR + .13), (.036, WR + .18), (.022, WR + .212), (0, WR + .22)], WM2, "noline", 18, smooth=True); h.rotation_euler = d.to_track_quat("Z", "Y").to_euler(); wadd(h, .006)
-STAND = MB(); STAND.box((.34, .16, .07), (0, -.16, .035)); STAND.box((.13, .07, .50), (0, -.13, .28)); STAND.obj("wstand", DKW, W); T.cyl("wstk", .085, .07, (0, -.13, WZ), DKW, rot=(math.pi / 2, 0, 0), seg=24)
+STAND = MB(); STAND.box((.34, .18, .07), (0, -.23, .035)); STAND.box((.13, .055, .50), (0, -.222, .28)); STAND.obj("wstand", DKW, W); T.cyl("wstax", .035, .20, (0, -.12, WZ), GOLD, rot=(math.pi / 2, 0, 0), seg=16); T.cyl("wstk", .085, .06, (0, -.222, WZ), DKW, rot=(math.pi / 2, 0, 0), seg=24)
 def wdir(a): return V((math.cos(D2(a)), 0, math.sin(D2(a))))
 def handle(a, r=.385, out=.052):
     """where a hand holds the handle that stands at angle a: on its front, a little on top"""
@@ -238,6 +239,7 @@ def picture(name, kind, size=(420, 320)):
             d.ellipse([300 * S, 40 * S, 360 * S, 100 * S], fill=(255, 243, 196)); d.polygon(g((0, 270), (120, 232), (260, 262), (420, 226), (420, 320), (0, 320)), fill=(214, 228, 250))
         im = im.resize(size); im.save(fn + f".{os.getpid()}.png"); os.replace(fn + f".{os.getpid()}.png", fn)
     return emit_tex(name, fn, 1.0)
+WOOD3 = T.toon("fs_wood3", "#8a4526")
 BY = 1.95; FX, FW = -.92, 1.50           # back wall, fireplace centre and width
 GX_, GY_ = .20, .42                      # old Gregory's chair
 def parlour():
@@ -259,13 +261,13 @@ def parlour():
     # on the mantel: candle, clock, ship model; painting above
     z = 1.21; y = BY - .30
     for i, x in enumerate((-.66, .64)): T.cyl(f"cs{i}", .05, .03, (FX + x, y, z + .015), BRS, seg=16); T.cyl(f"cn{i}", .026, .20, (FX + x, y, z + .13), CRM, seg=12); T.ell(f"cf{i}", (.020, .020, .048), (FX + x, y, z + .27), T.flat("fs_flm", "#ffd878", 2.6), c="noline", seg=12, rings=8)
-    T.box("ck", (.26, .13, .24), (FX - .36, y, z + .12), WOOD2); T.cyl("ckt", .13, .13, (FX - .36, y, z + .24), WOOD2, rot=(math.pi / 2, 0, 0), seg=28); T.cyl("ckf", .09, .02, (FX - .36, y - .07, z + .19), T.flat("fs_cf", "#fff6dc"), rot=(math.pi / 2, 0, 0), seg=24)
+    T.box("ck", (.26, .13, .24), (FX - .36, y, z + .12), WOOD2); T.cyl("ckt", .13, .13, (FX - .36, y, z + .24), WOOD3, rot=(math.pi / 2, 0, 0), seg=28); T.cyl("ckf", .09, .02, (FX - .36, y - .07, z + .19), T.flat("fs_cf", "#fff6dc"), rot=(math.pi / 2, 0, 0), seg=24)
     for i, (a, l) in enumerate(((-40, .045), (70, .068))): rod(f"ckh{i}", (FX - .36, y - .085, z + .19), (FX - .36 + l * math.sin(D2(a)), y - .085, z + .19 + l * math.cos(D2(a))), .006, M["dark"], c="noline")
     hx = FX + .22; hl = T.mesh_obj("smh", T.bm_sphere(1, 20, 12), T.toon("fs_hull", "#3f6fd0"), W)
     for v in hl.data.vertices: v.co = V((v.co.x * (.21 + .03 * max(0, v.co.z)), v.co.y * .055, min(.25, v.co.z) * .085))
     hl.location = (hx, y, z + .10); T.box("sms", (.16, .07, .03), (hx, y, z + .015), WOOD2)
     for i, x in enumerate((-.09, .05)):
-        rod(f"smm{i}", (hx + x, y, z + .1), (hx + x, y, z + .46 - .05 * i), .007, WOOD2)
+        rod(f"smm{i}", (hx + x, y, z + .1), (hx + x, y, z + .46 - .05 * i), .007, WOOD3)
         for j in range(2): o = T.cyl(f"smsl{i}{j}", .062 - .008 * j, .125, (hx + x, y + .02, z + .22 + .135 * j - .02 * i), CRM, seg=20, r2=.05); o.scale = (1.0, .45, 1)
     fr = MB()
     for a, b_ in (((.86, .06, .06), (FX, BY - .34, 2.40)), ((.86, .06, .06), (FX, BY - .34, 1.84)), ((.06, .06, .60), (FX - .40, BY - .34, 2.12)), ((.06, .06, .60), (FX + .40, BY - .34, 2.12))): fr.box(a, b_)
@@ -288,7 +290,7 @@ def parlour():
     # rug
     for i, (r_, c) in enumerate(((1.42, "#c93a48"), (1.28, "#ffd98a"), (1.20, "#3a5fb0"), (.72, "#ffd98a"), (.66, "#c93a48"))): T.cyl(f"prug{i}", r_, .004, (.0, -.25, .003 + .003 * i), T.toon(f"fs_rug{i}", c, grad=.5), seg=56, c="noline")
     # side table with lamp and a plate of ring donuts
-    x, y = 1.02, .30; T.cyl("stt", .27, .04, (x, y, .54), WOOD2, seg=32); T.cyl("sts", .035, .5, (x, y, .27), WOOD2, seg=14); T.cyl("stf", .17, .04, (x, y, .02), WOOD2, seg=24, r2=.10)
+    x, y = 1.02, .30; T.cyl("stt", .27, .04, (x, y, .54), WOOD3, seg=32); T.cyl("sts", .035, .5, (x, y, .27), WOOD3, seg=14); T.cyl("stf", .17, .04, (x, y, .02), WOOD3, seg=24, r2=.10)
     T.cyl("olb", .075, .10, (x + .12, y + .10, .61), T.toon("fs_ol", "#3f8fd0", gloss=.5), seg=20, r2=.05); T.cyl("olg", .035, .13, (x + .12, y + .10, .72), T.flat("fs_olg", "#ffe39a", 1.8), c="noline", seg=14); T.cyl("ols", .15, .14, (x + .12, y + .10, .83), T.flat("fs_ols", "#ffcf6e", 1.15), W, seg=28, r2=.075); halo("olh", (x + .12, y + .22, .82), .42)
     T.cyl("pl", .13, .015, (x - .10, y - .10, .568), CRM, seg=28, r2=.15)
     for i, (dx, dy, dz) in enumerate(((-.05, .02, 0), (.055, -.03, 0), (0, .0, .045))): dn = donut(f"pdn{i}", .045, .023, icing=None, ol=.004); dn.location = (x - .10 + dx, y - .10 + dy, .60 + dz); dn.rotation_euler = (.25 * (i == 2), 0, 0)
@@ -307,7 +309,7 @@ def armchair():
     for i in range(3):
         for j in range(3): b = T.ell(f"chn{i}{j}", (.018, .012, .018), (-.2 + .2 * i, .215 + .006 * j - .02, .72 + .27 * j), BRS, seg=10, rings=6); P_.append(b)
     for sx in (-.29, .29):
-        for sy in (-.23, .24): P_.append(T.cyl(f"chl{sx}{sy}", .03, .10, (sx, sy, .045), WOOD2, seg=12, r2=.036))
+        for sy in (-.23, .24): P_.append(T.cyl(f"chl{sx}{sy}", .03, .10, (sx, sy, .045), WOOD3, seg=12, r2=.036))
     for p in P_: p.parent = r
 armchair()
 FLM = []
@@ -323,7 +325,7 @@ def cat():
     pr = None
     for i in range(9): a = 1.2 - .28 * i; p = V((.02 + .23 * math.cos(a) * 1.0, -.02 - .19 * math.sin(a + .9) * .9, .035)); pr and _p(rod(f"catt{i}", pr, p, .026, m, c="noline"), r, .006); pr = p
     return r
-CAT = cat(); CAT.location = (-.28, -.36, .018)
+CAT = cat(); CAT.location = (.04, -.34, .018); CAT.rotation_euler = (0, 0, .25)
 # ------------------------------------------------ old Gregory: same cap, white beard, armchair
 def beard(ch, col="#cdd2ea"):
     m = soft("fs_beard", col, shade=(.70, .70, .86), lo=.1, hi=1.5); bm = bmesh.new(); nt, nv = 48, 16; rows = []
@@ -348,13 +350,20 @@ def flat_board(name, pts, y, mat, edge, th=.03):
     bm = bmesh.new(); a = [bm.verts.new((x, y, z)) for x, z in pts]; b = [bm.verts.new((x, y + th, z)) for x, z in pts]; n = len(pts); fa = bm.faces.new(a); fa.normal_update(); bm.faces.new(b[::-1])
     for i in range(n): j = (i + 1) % n; bm.faces.new((a[i], b[i], b[j], a[j]))
     bmesh.ops.triangulate(bm, faces=[q for q in bm.faces if len(q.verts) > 4]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(name, bm, mat, W, smooth=False); return o
+def strip(name, top, bot, y, mat, th):
+    """board between two edge lines, as clean quads"""
+    bm = bmesh.new(); R_ = [[bm.verts.new((x, y + q, z)) for x, z in e] for e, q in ((top, 0), (bot, 0), (bot, th), (top, th))]; n = len(top)
+    for i in range(n - 1):
+        for a in range(4): A_, B_ = R_[a], R_[(a + 1) % 4]; bm.faces.new((A_[i], B_[i], B_[i + 1], A_[i + 1]))
+    for i in (0, n - 1): bm.faces.new([q[i] for q in R_])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); return T.mesh_obj(name, bm, mat, W, smooth=False)
 WCOL = (("#1f5fb8", "#8fe6e2"), ("#2492c6", "#bff4ee"), ("#35bccb", "#ffffff")); SLIDE = {-1: _em("slL"), 1: _em("slR")}
 def wave_board(s, k):
     y = -.62 - .16 * k; h = .80 - .20 * k; x0, x1 = (-1.75, .06) if s < 0 else (-.02, 1.75); top = []; n = 72
     for i in range(n + 1):
         x = x0 + (x1 - x0) * i / n; p = x * 1.9 + .37 * k + .02; top.append((x, h - .02 + .15 * (1 - abs(math.sin(math.pi * p))) ** 1.3))
-    o = flat_board(f"wb{s}{k}", [(x0, .06)] + top + [(x1, .06)], y + .004 * s, T.toon(f"fs_w{k}", WCOL[k][0], grad=.4), None); o.parent = SLIDE[s]
-    c = flat_board(f"wc{s}{k}", [(x, z - .055) for x, z in top] + top[::-1], y + .004 * s - .018, T.toon(f"fs_wc{k}", WCOL[k][1], grad=.4), None, .012); c.parent = SLIDE[s]
+    o = strip(f"wb{s}{k}", top, [(x, .06) for x, z in top], y + .004 * s, T.toon(f"fs_w{k}", WCOL[k][0], grad=.4), .03); o.parent = SLIDE[s]
+    c = strip(f"wc{s}{k}", [(x, z + .004) for x, z in top], [(x, z - .06) for x, z in top], y + .004 * s - .018, T.toon(f"fs_wc{k}", WCOL[k][1], grad=.4), .012); c.parent = SLIDE[s]
     for q in (.25, .75): x = lerp(x0, x1, q); b = T.box(f"wf{s}{k}{q}", (.24, .13, .06), (x, y + .02, .03), T.toon("fs_ply", "#e0b070")); b.parent = SLIDE[s]
 for s_ in (-1, 1):
     for k_ in range(3): wave_board(s_, k_)
@@ -380,10 +389,11 @@ def roll(f):
     a = 5.0 * math.sin((f - 831) * .075); a = lerp(a, key(f, ((870, 0), (886, 13), (903, -10), (912, -2))), soft_ss((f - 864) / 10) * (1 - soft_ss((f - 904) / 12)))
     b = lerp(5.0, 2.5, ss((f - GRAB) / 14)); return a if f < 916 else b * math.sin((f - 916) * .085 + .2)
 def phi(f):
-    if f < CUT2: return key(f, ((831, -6), (846, 7), (862, -7), (873, 3), (887, -74), (893, -70), (905, 5)))
+    if f < CUT2: return key(f, ((831, -6), (846, 7), (862, -7), (873, 3), (887, -62), (893, -58), (905, 5)))
     if f < CUT3: return key(f, ((908, 0), (918, 3), (JAM, 0), (JAM + 2, -7), (JAM + 6, 3), (JAM + 10, 0), (952, -9), (970, 6), (982, 0)))
-    if f < 994: return 0.0
-    if f <= GRAB + 4: u = (f - 994) / (GRAB + 4 - 994); return -360 * (soft_ss(u * .5 + .0) * 2 * (1 - u) + u * soft_ss(u))
+    if f < 991: return 0.0
+    if f <= SPIN: u = (f - 991) / (SPIN - 991); return -360 * (soft_ss(u * .5 + .0) * 2 * (1 - u) + u * soft_ss(u))
+    if f <= GRAB + 4: return -360.0
     return -360 + 16 * math.sin((f - GRAB - 4) * .30) * (1 - .3 * ss((f - 1030) / 10))
 def show_wheel(f): a = phi(f); WH.rotation_euler = (0, -D2(a), 0); return a
 def side_foot(x, dx, z=0): return (x + dx, 0, z)
@@ -419,12 +429,12 @@ def shot_jam(f):
         q = i / 7 * math.tau + .3; u = n_ / 10; o.location = base + wdir(15) * DR + V((math.cos(q), -.25, math.sin(q))) * (.17 + .17 * eo(u, 3)); k = .055 * (1 - u) ** .7 * min(1, n_ / 2 + .5) if 0 <= n_ < 10 else 0; o.scale = (k, k, k); o.rotation_euler = (0, n_ * .15 + i, D2(12))
 def shot_both(f):
     a = show_wheel(f); hR, hL = handle(150 + a), handle(60 + a); donut_on(15 + a)
-    back = ss((f - 990) / 7) * (1 - ss((f - 1008) / 7)); y = .22 + .22 * back; X = .0; up = ss((f - 985) / 6); dw = ss((f - (GRAB - 6)) / 6); sw = math.sin((f - GRAB - 4) * .30) if f > GRAB + 4 else 0; X = -.03 - .06 * sw * ss((f - GRAB - 4) / 5)
+    back = ss((f - 988) / 7) * (1 - ss((f - 1009) / 7)); y = .22 + .22 * back; X = .0; up = ss((f - 985) / 6); dw = ss((f - (GRAB - 6)) / 6); sw = math.sin((f - GRAB - 4) * .30) if f > GRAB + 4 else 0; X = -.03 - .06 * sw * ss((f - GRAB - 4) / 5)
     wig = .03 * math.sin(f * .9) * (f > 997); aL, aR = V((X + .37, y - .10, 1.10 + wig)), V((X - .37, y - .10, 1.10 - wig)); s0 = V((.33, .07, 1.06)); fin = f >= GRAB
     HL = s0.lerp(aL, up); HR = handle(150).lerp(aR, up)
     if f >= GRAB - 6: HL, HR = aL.lerp(handle(60 + a if fin else 60 + phi(GRAB)), dw), aR.lerp(handle(150 + a if fin else 150 + phi(GRAB)), dw)
     ex = "laugh" if f < 996 else "shock" if f < 1011 else "angry" if f < 1021 else "laugh"
-    hop = lambda t0: .045 * math.sin(math.pi * max(0, min(1, (f - t0) / 7))); z = hop(990) + hop(1008)
+    hop = lambda t0: .045 * math.sin(math.pi * max(0, min(1, (f - t0) / 7))); z = hop(988) + hop(1009)
     HG.at(X, y, 0, z); HG.pose(f, ex, armL=HL, armR=HR, bob=-.05 * soft_ss((f - GRAB + 3) / 5) * (1 - .6 * ss((f - 1026) / 8)), lean=-.05 * back + .10 * dw, look=0, head_tilt=-.10 * sw, head_nod=.02, legs=((.10 + .06 * dw - (X + .03), -.03 * dw, 0), (-.10 - .06 * dw - (X + .03), .03 * dw, 0)))
     if fin: grip(HG, f, "L", HL); grip(HG, f, "R", HR)
 def storm(f):
@@ -446,13 +456,13 @@ def gregory(f):
     u = max(0, min(1, (f - OPEN) / 12)) ** 1.7; k = f - OPEN
     for s in (-1, 1): SLIDE[s].location = (s * 2.6 * u + .02 * math.sin(f * .9) * (k > 0), 0, 0)
     for i, (r, z) in enumerate(FLY): r.location.z = z + 2.2 * max(0, min(1, (f - OPEN - i) / 12)) ** 1.7; r.rotation_euler = (0, .05 * math.sin(f * .35 + i * 2), 0)
-    z = -.10; hr = V((GX_ - .385, GY_ - .15, .635)); rest = V((GX_ + .375, GY_ + .10, .635)); bt = PBP
+    z = -.075; hr = V((GX_ - .385, GY_ - .15, .635)); rest = V((GX_ + .375, GY_ + .10, .635)); bt = PBP
     sh = soft_ss((f - 1052) / 5) * (1 - soft_ss((f - 1084) / 5)); hy = .42 * math.sin((f - 1052) * .40) * sh; hy = lerp(hy, .34, ss((f - 1084) / 5) * (1 - ss((f - 1096) / 7)))
     lidc = bt + V((0, 0, .18)); g0 = lidc + V((-.055, -.10, .045)); hi_ = V((GX_ + .315, GY_ - .245, .985)); hi_ += V((0, 0, .008 * math.sin(f * .3)))
     if f < LIFT: hl = rest.lerp(g0, ss((f - 1081) / (LIFT - 1081))) + V((0, -.03, .10)) * math.sin(math.pi * max(0, min(1, (f - 1081) / (LIFT - 1081))))
     else: hl = g0.lerp(hi_, ss((f - LIFT) / 10)) + V((0, -.05, 0)) * math.sin(math.pi * min(1, (f - LIFT) / 10))
     ex = "bored" if f < 1052 else "skeptical" if f < 1064 else "bored" if f < 1084 else "smile" if f < 1098 else "grin"
-    OG.at(GX_, GY_ - .04, -4, z); OG.pose(f, ex, armL=hl, armR=hr, legs=((.11, -.37, -z), (-.10, -.34, -z)), head_yaw=hy, head_nod=.05 + .10 * sh * abs(math.cos((f - 1052) * .40)) * .4 + .07 * math.sin((f - 1100) * .35) * (f > 1100), head_tilt=.10 * ss((f - 1098) / 8), lean=0, look=(1 if 1082 < f < 1097 else round(max(-1, min(1, hy * 3)))))
+    OG.at(GX_, GY_ - .08, -4, z); OG.pose(f, ex, armL=hl, armR=hr, legs=((.11, -.40, -z), (-.10, -.37, -z)), head_yaw=hy, head_nod=.05 + .10 * sh * abs(math.cos((f - 1052) * .40)) * .4 + .07 * math.sin((f - 1100) * .35) * (f > 1100), head_tilt=.10 * ss((f - 1098) / 8), lean=0, look=(1 if 1082 < f < 1097 else round(max(-1, min(1, hy * 3)))))
     grip(OG, f, "L", hl); grip(OG, f, "R", hr); PBX.location = bt
     LID.rotation_mode = "QUATERNION"
     if f < LIFT: LID.location = lidc; LID.rotation_quaternion = Q()
@@ -463,10 +473,10 @@ def gregory(f):
     CAT.scale = (1, 1, 1 + .025 * math.sin(f * .12)); FIREL.data.energy = 13 + 2.0 * math.sin(f * .5) + 1.2 * math.sin(f * .83)
 # ================================================================ camera
 HP = lambda: head(HG); GP = lambda: head(OG)
-CAMS = [(F0, 0, CUT2, (1.25, -3.35, 1.78), (.08, .3, .98), 48, (.95, -2.95, 1.66), (.16, .3, .97), 48, 0, 4.0, HP, .1),
+CAMS = [(F0, 0, CUT2, (1.25, -3.35, 1.78), (.08, .3, .98), 48, (1.00, -2.98, 1.66), (.27, .3, .97), 48, 0, 4.0, HP, .1),
         (CUT2, 0, CUT3, (1.62, -2.35, 1.80), (.12, .1, .85), 47, (1.42, -2.18, 1.72), (.12, .1, .86), 47, 0, 4.0, HP, .3),
         (CUT3, 0, CUT4, (-.35, -2.85, 1.42), (.02, .2, .92), 50, (.30, -2.55, 1.36), (.02, .2, .92), 50, 0, 4.0, HP, .2),
-        (CUT4, 0, F1, (.02, -3.45, 1.45), (.06, .3, 1.00), 50, (.30, -2.70, 1.34), (.22, .3, .92), 50, 0, 4.0, GP, .35)]
+        (CUT4, 0, F1, (.02, -3.45, 1.45), (.06, .3, 1.00), 50, (.34, -2.45, 1.32), (.25, .3, .95), 50, 0, 4.0, GP, .35)]
 KICKS += [(892, .5), (JAM, .9), (GRAB, .35)]
 STATE = [None]
 def anim(f):
