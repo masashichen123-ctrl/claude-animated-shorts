@@ -269,16 +269,24 @@ def cloudlets(name, n, mat):
     for i, o in enumerate(ps): o.name = f"{name}{i}"; [setattr(c, "name", f"{name}{i}_ol") for c in o.children]; _slot(o, mat)
     return ps
 
-# ================================================================ soot face
+# ================================================================ face after the blast: white skin, black lines, a few grey smudges
 def soot_faces():
-    out = []; d_ = os.path.join(tempfile.gettempdir(), "tl_soot"); os.makedirs(d_, exist_ok=True)
-    for b in (0, 1, 2):
+    """0 = eyes wide open, 1 = blink"""
+    out = []; d_ = os.path.join(tempfile.gettempdir(), "tl_soot2"); os.makedirs(d_, exist_ok=True); D_, L_ = (112, 106, 116, 255), (150, 144, 154, 255)
+    for b in (0, 1):
         im = Image.new("RGBA", (FC.N, FC.N), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        for i, (x, y, r, a) in enumerate(((-.64, .20, .115, -35), (.67, .16, .105, 30), (-.26, -.63, .115, 10), (.36, -.58, .095, -15), (-.42, .66, .100, 40), (.45, .68, .090, -40))):
+            for col, k in ((L_, 1.0), (D_, .68)):                                 # a rubbed patch: uneven blot with two finger streaks
+                q = random.Random(i + 3); pts = []
+                for n in range(28): t = math.tau * n / 28; rr = r * k * (1 + .16 * math.sin(3 * t + i) + .10 * math.sin(5 * t + 2 * i) + q.uniform(-.04, .04)); pts.append(FC.rot((x + 1.30 * rr * math.cos(t), y + .80 * rr * math.sin(t)), (x, y), a))
+                FC.poly(d, pts, col)
+            for o in (-.35, .35): FC.stroke(d, [FC.rot((x + r * .7, y + r * o), (x, y), a), FC.rot((x + r * 1.75, y + r * o * 1.2), (x, y), a)], .035, taper=.3, col=L_)
         for sx in (-1, 1):
             x = .02 + sx * .25
-            if b != 1: FC.ell(d, x, -.17, .225, .235, fill=(36, 23, 38, 255)); FC.ell(d, x, -.17, .19, .20, fill=(255, 255, 255, 255)); FC.ell(d, x + (.02 if b == 0 else 0), -.16, .060, .068, fill=(36, 23, 38, 255))
-            else: FC.ell(d, x, -.17, .225, .18, fill=(255, 246, 236, 255)); FC.stroke(d, FC.arc(x, -.21, .16, .10, 15, 165), .06, taper=.5)
-        FC.ell(d, .0, .72, .105, .070, fill=(36, 23, 38, 255)); FC.ell(d, .0, .72, .075, .042, fill=(226, 104, 116, 255))
+            if b: FC.eye_closed(d, x, -.15, w=.16, down=.05)
+            else: FC.eye_wide(d, x, -.17, 0, .20, .055)
+            FC.brow(d, x + sx * .02, -.47, sx, -.05, .03, .02)
+        FC.ell(d, 0, .72, .100, .075); FC.ell(d, 0, .725, .065, .042, fill=FC.MOUTH)
         p = os.path.join(d_, f"s{b}.png"); im.resize((FC.S, FC.S), Image.LANCZOS).save(p + f".{os.getpid()}.png"); os.replace(p + f".{os.getpid()}.png", p); out.append(bpy.data.images.load(p))
     return out
 
@@ -293,7 +301,7 @@ MO_E = _em("moroot"); MO_E.parent = bb.ch.head; MOP = V((.012, 0, -RZ * .27)); M
 for q in (-1, 1): o = bpy.data.objects[f"bb_mo{q}"]; o.parent = MO_E; o.location = V(o.location) - MOP
 MOR = bpy.data.objects["bb_mo1"]; MOR0 = V(MOR.location)
 snowcap("bbs", (0, 0, RZ * 1.10), (.105, .105, .05), HAT_E); HATS = [snowcap(f"gs_{a.ch.name}", (0, .012, RZ * .56 + .155), (.115, .105, .05), a.ch.head) for a in (g1, g2, g3)]
-SKIN, SHIRT = bb.ch.head.data.materials[0], bb.ch.torso.data.materials[0]; SOOTS, SOOTC = sm("soot", "#5a5450", shade=(.60, .58, .62)), sm("sootc", "#33343c", shade=(.6, .6, .66)); SF = soot_faces()
+SKIN, SHIRT = bb.ch.head.data.materials[0], bb.ch.torso.data.materials[0]; SOOTC = sm("sootc", "#33343c", shade=(.6, .6, .66)); SF = soot_faces()
 # step ladder for lighting the lamp
 LADX, LADY = -.50, -.02; LAD = _em("ladder"); LT_ = .84
 for q in (-1, 1): par(LAD, rod(f"ld{q}", (LADX - .34, LADY + q * .20, 0), (LADX - .11, LADY + q * .15, LT_), .024, OAK), rod(f"le{q}", (LADX + .30, LADY + q * .20, 0), (LADX + .11, LADY + q * .15, LT_), .020, OAK))
@@ -424,7 +432,7 @@ def shot_boom(f):
         rr = (((i + .5) / 26) ** .5); a = i * 2.39996; e = eo((q + .6) / 5, 2.6); x, z = math.cos(a) * rr, math.sin(a) * rr; late = 6 + 5.5 * rr + 1.2 * (i % 3); go = ss((q - late) / 9); r = .60 * e + .014 * max(0, q - 4) + .42 * go
         k = (.30 - .07 * rr) * min(1, (q + 1.2) / 4) * (1 - go) * (1 + .05 * math.sin(q * .5 + i)); return cx + V((x * r * 1.02, .10 * (1 - rr) - .02 * (i % 5), z * r * 1.30 + .02 * q + .30 * go * (z > -.2))), k, .30 * math.sin(i) + .03 * q
     put(BOOM, f, BLAST, sm_); stars_at(f, BLAST, cx + V((0, -.40, 0)), .95, .115, 12, 17, .1)
-    s = t >= 5; bb.ch.head.data.materials[0] = SOOTS if s else SKIN; bb.ch.torso.data.materials[0] = SOOTC if s else SHIRT; show(s, *SOOTP)
+    s = t >= 5; bb.ch.torso.data.materials[0] = SOOTC if s else SHIRT; show(s, *SOOTP)
     # the signal has had enough: arms swing loose, lamp dark and crooked
     sw = math.exp(-max(0, t) / 22); SIG.set(f, 1, 1, lit=() if t > 2 else ("red", "green"))
     if t >= 0:

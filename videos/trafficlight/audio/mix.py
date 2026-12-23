@@ -14,24 +14,29 @@ from instruments import pluck, brush, m2f
 # frame = when the sound STARTS (30 fps, whole video); hits sound at once, puffs and slides swell for a frame or two.
 # gain = dB against the voice's loud syllables (0 = as loud as the voice). pan: -1 left .. 1 right.
 CUES = [
-    # frame, sound,          gain, pan      (from the finished pictures; rail 113-565 still from the word timing)
+    # frame, sound,          gain, pan      (from the finished pictures)
     (30,   'lamp_click',    -11.0,  0.15),   # red
     (46,   'lamp_click',    -11.0,  0.15),   # yellow
     (65,   'lamp_click',    -11.0,  0.15),   # green
     (80,   'toot',          -12.0, -0.25),   # train behind the crossing
     (90,   'chuffs',        -13.0, -0.10),   # 
-    (166,  'lamp_click',   -12.0,  0.10),   # station lamp: red
-    (195,  'lamp_click',   -12.0,  0.10),   # green
-    (238,  'lamp_click',   -12.0,  0.10),   # white
-    (266,  'bad_idea_wah', -12.0,  0.00),
-    (335,  'glass_wobble', -11.5,  0.10),
-    (346,  'glass_pop',    -10.0,  0.10),   # out of the brass ring
-    (358,  'glass_bounce', -11.0,  0.05),
-    (366,  'glass_bounce', -14.0,  0.00),
-    (458,  'toot',         -11.0, -0.15),   # driver pulls the cord
-    (474,  'boom',          -5.0,  0.00),   # nose to nose
-    (503,  'lamp_click',   -12.0,  0.10),   # new green
-    (536,  'lamp_click',   -12.0,  0.10),   # new yellow
+    (122,  'chuffs',        -14.0,  0.20),   # train rolls in
+    (164,  'lamp_click',    -12.0,  0.10),   # red
+    (178,  'chuffs',        -15.0,  0.20),   # steam as it stops
+    (200,  'lamp_click',    -12.0,  0.10),   # green
+    (237,  'lamp_click',    -12.0,  0.10),   # white
+    (246,  'chuffs',        -13.0,  0.10),   # full steam
+    (266,  'bad_idea_wah',  -12.0,  0.00),   # 
+    (330,  'glass_wobble',  -11.5,  0.10),   # lens loose
+    (344,  'glass_pop',     -10.0,  0.10),   # drops
+    (356,  'glass_bounce',  -11.0,  0.05),   # 
+    (370,  'glass_bounce',  -14.0,  0.05),   # 
+    (384,  'glass_bounce',  -17.0,  0.10),   # 
+    (458,  'toot',          -11.0, -0.15),   # driver pulls the cord
+    (473,  'boom',           -5.0,  0.00),   # nose to nose
+    (488,  'button',        -13.0,  0.00),   # hats land
+    (496,  'lamp_click',    -12.0, -0.10),   # green hung
+    (530,  'lamp_click',    -12.0, -0.10),   # yellow hung
     (566,  'hoof_clops',    -15.0, -0.20),   # cab
     (604,  'hoof_clops',    -12.0,  0.25),   # omnibus passes close
     (620,  'hoof_clops',    -13.0, -0.20),   # omnibus leaves, the signal is there
