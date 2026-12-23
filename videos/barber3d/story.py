@@ -138,7 +138,7 @@ if SET == "shop":
         for o in (sc_, pl, sw, bw, th, band, band2, swt, *ds, *veins, *BIT, *st_): o.scale = (0, 0, 0)
         pat.at(CHX, CHY, 0, CZ); hc0 = V((CHX, CHY, HEAD_C + CZ))
         # ---------------- patient
-        k_arm = ss((f - 254) / 9) * (1 - ss((f - 290) / 1)) if f < 290 else 0
+        k_arm = ss((f - 255) / 9) * (1 - ss((f - 290) / 1)) if f < 290 else 0
         ex = "smile" if f < 118 else "shock" if f < 160 else "worried" if f < 200 else "nervous" if f < 236 else "shock" if f < 256 else "pained" if f < 290 else "nervous" if f < 299 else "pained" if f < 386 else "shock"
         aR = V((CHX - 0.20, CHY - 0.16, 0.44)); aL = V((CHX + 0.20, CHY - 0.16, 0.44)); tr = 0.004 * math.sin(f * 1.7) if f > 225 else 0
         arm_out = V((CHX - 0.36, CHY - 0.24, 0.80))
@@ -175,12 +175,12 @@ if SET == "shop":
         elif f < 256:       # pliers
             mouth = pat.ch.head.matrix_world @ V((-0.03, -0.235, -0.09)); barb.at(*BP, 42); up = eo((f - 227) / 6); pk = eo((f - 240) / 4) if f >= 240 else 0
             d = (mouth - V((BP[0] + 0.16, BP[1] - 0.25, 0.92))).normalized(); grab = mouth - d * 0.215 + V((0.0, 0, 0.004 * math.sin(f * 2.2) * (232 < f < 240)))
-            tgt = V((BP[0] + 0.15, BP[1] - 0.2, 0.7)).lerp(grab, up).lerp(V((BP[0] + 0.12, BP[1] - 0.28, 1.12)), pk)
+            tgt = V((BP[0] + 0.15, BP[1] - 0.2, 0.7)).lerp(grab, up).lerp(V((BP[0] + 0.36, BP[1] - 0.26, 0.64 + 0.012 * math.sin(f * 0.9))), pk)
             barb.pose(f, "angry" if f < 240 else "laugh", armL=tgt, look=1, lean=-0.10 * (232 < f < 240) * ss((f - 232) / 4) + 0.0)
-            hw = barb.ch.hand_world("L"); dd = d.lerp(V((0.35, -0.1, 0.9)), pk); pl.scale = (1.25,) * 3; hold(pl, hw, dd, face)
+            hw = barb.ch.hand_world("L"); dd = d.lerp(V((0.22, -0.12, 0.95)), pk).normalized(); pl.scale = (1.25,) * 3; hold(pl, hw, dd, face)
             for g, e in zip((1, -1), pj): e.rotation_euler = (0, 0, 0.05 * g + 0.25 * g * (1 - ss((f - 230) / 3)))
             if f >= 240:
-                u = f - 240; th.scale = (1.0,) * 3; th.location = mouth + V((-0.05 - 0.020 * u, -0.06 - 0.022 * u, 0.062 * u - 0.0036 * u * u)); th.rotation_euler = (u * 0.25, u * 0.33, u * 0.1)
+                u = f - 240; th.scale = (1.0,) * 3; th.location = hw + dd * 0.262; th.rotation_euler = (0.1, 0.25 * math.sin(f * 0.9), 0.1)   # stays in the jaws
                 for i, s_ in enumerate(st_):
                     v = u / 11
                     if v < 1: a = i * 1.256 + 0.4; s_.location = mouth + V((math.cos(a) * 0.32 * eo(v), -0.12, math.sin(a) * 0.32 * eo(v))); k = 0.055 * math.sin(math.pi * min(1, v + 0.15)); s_.scale = (k, k, k); s_.rotation_euler = (0, a + v, 0)
@@ -210,8 +210,8 @@ if SET == "shop":
     H = lambda: V((CHX, CHY - 0.1, 1.0))
     SH = [(83, 0, 182, (1.05, -3.10, 1.12), (-0.22, 0.35, 0.95), 60, (0.62, -2.45, 1.02), (-0.24, 0.2, 0.92), 58, 2.0, 5.6, H, 0.35),
           (182, 0, 227, (-0.45, -2.25, 1.00), (-0.21, 0.1, 0.88), 55, (-0.36, -2.05, 1.00), (-0.20, 0.1, 0.90), 55, 3.0, 2.8, H),
-          (227, 0, 258, (0.35, -2.15, 0.92), (-0.22, 0.05, 0.95), 52, (0.25, -1.90, 0.92), (-0.22, 0.05, 0.97), 52, -4.0, 2.8, H),
-          (258, 20, 290, (0.20, -2.25, 1.20), (-0.24, 0.0, 0.84), 52, (0.10, -1.95, 1.18), (-0.24, 0.0, 0.84), 51, 2.0, 2.8, H),
+          (227, 0, 256, (0.35, -2.15, 0.92), (-0.22, 0.05, 0.95), 52, (0.25, -1.90, 0.92), (-0.22, 0.05, 0.97), 52, -4.0, 2.8, H),
+          (256, 0, 290, (-0.42, -2.30, 1.24), (-0.26, 0.0, 0.84), 52, (0.10, -1.95, 1.18), (-0.24, 0.0, 0.84), 51, 2.0, 2.8, H),
           (290, 0, 383, (0.95, -2.42, 0.98), (-0.13, 0.05, 0.87), 57, (0.80, -2.15, 0.93), (-0.13, 0.02, 0.87), 56, -3.0, 2.8, H, 0.2),
           (383, 14, 413, (0.80, -1.35, 0.86), (0.20, 0.02, 0.88), 50, (0.76, -1.24, 0.86), (0.21, 0.02, 0.89), 49, 4.0, 2.4, H)]
     def cam_pos(f): s = [q for q in SH if f >= q[0]][-1]; return V(s[3]).lerp(V(s[6]), 0.5)
