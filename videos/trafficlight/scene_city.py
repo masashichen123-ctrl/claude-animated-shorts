@@ -7,7 +7,7 @@ from common import _em, _hull, _cyl, _add
 from cast3d import puffs, pose_puffs, star
 # ================================================================ timing: the only numbers to change when the voice moves
 OFF, RED, YEL, GRN = 21, 30, 46, 65        # lamps: all dark, then one by one ("red" 32, "yellow" 48, "green" 67)
-TOOT, TRAIN0 = 80, 76                      # whistle; loco reaches the left edge ("Blame" 83, "trains" 92)
+TOOT, TRAIN0 = 80, 71                      # whistle; loco reaches the left edge ("Blame" 83, "trains" 92)
 PULL = 74                                  # camera starts to rise
 B0 = 1085
 WARN, STOPB, RED2 = 1097, 1117, 1136       # yellow, car stands ("stop" 1119), red ("red" 1139)
@@ -300,7 +300,7 @@ def part_b(f):
     # acting
     think = ss((f - THINK) / 6) * (1 - ss((f - CUTB + 6) / 6)); m = HC["body"].matrix_world; b = lambda p: m @ V(p); hR = 1; hL = 1
     grip = lambda s, t: HC["steer"].matrix_world @ V((-.012, (WHR + .012) * math.cos(t), (WHR + .012) * math.sin(t))); gR, gL = grip(0, 2.52), grip(0, .62)
-    root = m @ V((HERO_X, 0, UPH)); w = lambda p: root + Matrix.Rotation(D2(YAW), 3, "Z") @ V(p); chin = w((-.20, -.24, .915)); seat = w((-.24, -.02, .70)); capR = w((-.29, -.05, 1.205)); cordU, cordD = w((-.31, -.10, 1.18)), w((-.31, -.17, .955))
+    root = m @ V((HERO_X, 0, UPH)); w = lambda p: root + Matrix.Rotation(D2(YAW), 3, "Z") @ V(p); chin = w((-.20, -.24, .915)); seat = w((-.27, -.06, .665)); capR = w((-.29, -.05, 1.205)); cordU, cordD = w((-.31, -.10, 1.18)), w((-.31, -.17, .955))
     if think > 0: hR = mix(gR, chin, think)
     if f >= CUTB: hR = mix(gR, seat, ss((f - CUTB) / 4), .03)
     if f >= CAPUP + 1: hR = mix(seat, capR + V((-.01, -.04, .03)), ss((f - CAPUP - 1) / 6), .0) if f < CAPON - 3 else mix(capR + V((-.01, -.04, .03)), capR, ss((f - CAPON + 3) / 3))
@@ -315,7 +315,7 @@ def part_b(f):
     hd = h.ch.head.matrix_world; seatT = hd @ Matrix.Translation((0, .018, RZ * .5 + .045)) @ Matrix.Rotation(-.20, 4, 'X'); onh = f >= CAPON; show(not onh, HAIR); show(onh, HAIR2); hl = bpy.data.objects["hr_hairline"]; hl.hide_render = False
     if onh: CAP.matrix_world = seatT @ Matrix.Diagonal((1.115, 1.115, 1.115 * (1 - .12 * math.exp(-(f - CAPON) / 2.5)), 1))
     elif f >= CAPUP:
-        k = ss((f - CAPON + 4) / 4); hw = h.ch.hand_world("R"); q0 = seatT.to_quaternion(); q1 = (seatT.to_3x3().normalized() @ Euler((-.25, -.55 * (1 - k), .1)).to_matrix()).to_quaternion(); off = V((.262, .02, -.01)); pos = hw + q1 @ off; pos = pos.lerp(seatT.translation, k ** 2); CAP.matrix_world = Matrix.LocRotScale(pos, q1.slerp(q0, k), V((1.115,) * 3))
+        k = ss((f - CAPON + 4) / 4); hw = h.ch.hand_world("R"); q0 = seatT.to_quaternion(); q1 = (seatT.to_3x3().normalized() @ Euler((-.25, -.55 * (1 - k) - .55 * (1 - ss((f - CAPUP) / 6)), .1)).to_matrix()).to_quaternion(); off = V((.262, .02, -.01)); pos = hw + q1 @ off; pos = pos.lerp(seatT.translation, k ** 2); CAP.matrix_world = Matrix.LocRotScale(pos, q1.slerp(q0, k), V((1.115,) * 3))
     # smoke
     src = lambda t: L(drive(t), 0) + Matrix.Rotation(HD, 3, "Z") @ V((CHX_, 0, HOOD + .32)); u = (f - RING) / 24
     RG.hide_render = not 0 <= u; [setattr(q, "hide_render", u < 0) for q in RG.children]
