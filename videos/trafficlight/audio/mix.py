@@ -14,12 +14,12 @@ from instruments import pluck, brush, m2f
 # frame = when the sound STARTS (30 fps, whole video); hits sound at once, puffs and slides swell for a frame or two.
 # gain = dB against the voice's loud syllables (0 = as loud as the voice). pan: -1 left .. 1 right.
 CUES = [
-    # frame, sound,          gain, pan      (first pass, from the word timing; retime from the finished pictures)
-    (32,   'lamp_click',   -11.0,  0.15),   # red
-    (47,   'lamp_click',   -11.0,  0.15),   # yellow
-    (66,   'lamp_click',   -11.0,  0.15),   # green
-    (90,   'toot',         -12.0, -0.25),   # train behind the crossing
-    (96,   'chuffs',       -12.0, -0.10),
+    # frame, sound,          gain, pan      (from the finished pictures; rail 113-565 still from the word timing)
+    (30,   'lamp_click',    -11.0,  0.15),   # red
+    (46,   'lamp_click',    -11.0,  0.15),   # yellow
+    (65,   'lamp_click',    -11.0,  0.15),   # green
+    (80,   'toot',          -12.0, -0.25),   # train behind the crossing
+    (90,   'chuffs',        -13.0, -0.10),   # 
     (166,  'lamp_click',   -12.0,  0.10),   # station lamp: red
     (195,  'lamp_click',   -12.0,  0.10),   # green
     (238,  'lamp_click',   -12.0,  0.10),   # white
@@ -32,21 +32,32 @@ CUES = [
     (474,  'boom',          -5.0,  0.00),   # nose to nose
     (503,  'lamp_click',   -12.0,  0.10),   # new green
     (536,  'lamp_click',   -12.0,  0.10),   # new yellow
-    (632,  'lever_clunk',  -10.0,  0.00),
-    (690,  'hoof_clops',   -13.0, -0.25),
-    (726,  'lever_clunk',  -10.0,  0.00),
-    (768,  'applause',     -12.0,  0.10),
-    (823,  'gas_hiss',     -12.0,  0.05),
-    (838,  'sniff',        -11.0,  0.00),
-    (857,  'puff_boom',     -5.0,  0.00),   # "blew"
-    (877,  'button',        -9.0,  0.00),
-    (975,  'idea_ding',    -12.0,  0.00),
-    (1001, 'lamp_click',   -11.0,  0.00),   # Detroit yellow
-    (1033, 'tyre_squeak',  -15.0, -0.15),
-    (1138, 'lamp_click',   -11.0,  0.10),   # red
-    (1176, 'toot',         -12.0,  0.00),
-    (1196, 'chuffs',       -12.0,  0.00),
-    (1212, 'button',        -9.0,  0.00),   # must end before frame 1224
+    (566,  'hoof_clops',    -15.0, -0.20),   # cab
+    (604,  'hoof_clops',    -12.0,  0.25),   # omnibus passes close
+    (620,  'hoof_clops',    -13.0, -0.20),   # omnibus leaves, the signal is there
+    (677,  'lamp_click',    -11.0,  0.10),   # gas lamp lights
+    (725,  'lever_clunk',   -10.0,  0.00),   # arms drop, green
+    (740,  'hoof_clops',    -15.0,  0.10),   # cab goes
+    (757,  'lever_clunk',   -11.0,  0.00),   # stop
+    (766,  'applause',      -12.0,  0.10),   # crowd
+    (784,  'lever_clunk',   -14.0,  0.00),   # months pass
+    (800,  'lever_clunk',   -15.0,  0.00),   # 
+    (820,  'gas_hiss',      -12.0,  0.05),   # 
+    (832,  'sniff',         -11.0,  0.00),   # 
+    (856,  'puff_boom',      -5.0,  0.00),   # "blew"
+    (876,  'button',         -9.0,  0.00),   # helmet lands
+    (895,  'tyre_squeak',   -15.0, -0.15),   # both cars
+    (925,  'lamp_click',    -13.0,  0.00),   # red again
+    (951,  'idea_ding',     -12.0,  0.00),   # idea
+    (997,  'lamp_click',    -10.0, -0.10),   # yellow lamp clicks in
+    (1056, 'lamp_click',    -12.0,  0.15),   # yellow
+    (1066, 'lamp_click',    -12.0,  0.15),   # red
+    (1097, 'lamp_click',    -12.0,  0.10),   # yellow
+    (1109, 'tyre_squeak',   -17.0,  0.00),   # gentle stop
+    (1136, 'lamp_click',    -11.0,  0.10),   # red
+    (1183, 'toot',          -12.0,  0.00),   # cord
+    (1206, 'lamp_click',    -12.0,  0.15),   # green
+    (1210, 'button',         -9.0,  0.00),   # must end before frame 1224
 ]
 # music steps back further here: (from frame, to frame, dB)
 MUSIC_DIPS = [(474, 488, -8.0), (857, 872, -8.0), (1211, 1224, -6.0)]
