@@ -16,40 +16,41 @@ from instruments import pluck, m2f
 CUES = [
     # frame, sound,           gain, pan
     (40,   'question_pop',   -9.0,  0.10),   # "?" pops out
-    (200,  'turn_square',    -7.0,  0.00),   # lid turns square
+    (183,  'turn_square',    -7.0,  0.00),   # lid turns square
     (225,  'strip',         -11.0, -0.10),   # measuring strip, corner to corner
     (283,  'strip_short',   -11.0,  0.10),   # measuring strip, along the side
     (320,  'scrape',        -11.0,  0.10),   # lid turned on the road
     (338,  'scrape',        -10.0,  0.05),   # ... dragged
     (352,  'tip',            -9.0,  0.00),   # tipped up on its edge
-    (396,  'fall_whistle',  -15.0,  0.00),   # starts falling (lasts 23 frames: keep it 23-24 before the clang)
-    (420,  'clang',          -3.0,  0.00),   # square lid slams down
-    (420,  'heavy_thud',     -2.5,  0.00),
+    (384,  'fall_whistle',  -15.0,  0.00),   # starts falling (lasts 23 frames: keep it 23-24 before the clang)
+    (407,  'clang',          -3.0,  0.00),   # square lid slams down
+    (407,  'heavy_thud',     -2.5,  0.00),
+    (422,  'landing',        -8.0, -0.10),   # keels over flat
     (535,  'strip',         -15.0,  0.00),   # strip across the round lid
-    (604,  'iron_tap',      -11.0, -0.20),   # round lid catches on the ring
-    (617,  'iron_tap',      -12.0,  0.20),
-    (631,  'iron_tap',      -11.0, -0.10),
-    (644,  'iron_tap',       -9.0,  0.10),
-    (652,  'hop',           -13.0,  0.00),   # hero jumps
-    (661,  'landing',        -6.0,  0.00),   # lands on the lid
-    (720,  'roll_tick',     -11.0, -0.35),   # lid rolls away on its edge
-    (732,  'roll_tick',     -12.0, -0.25),
-    (744,  'roll_tick',     -12.0, -0.15),
+    (608,  'iron_tap',      -11.0, -0.20),   # round lid catches on the ring
+    (622,  'iron_tap',      -12.0,  0.20),
+    (636,  'iron_tap',      -15.0, -0.10),
+    (645,  'iron_tap',       -9.0,  0.10),
+    (651,  'hop',           -13.0,  0.00),   # hero jumps
+    (660,  'landing',        -6.0,  0.00),
+    (675,  'landing',       -10.0,  0.00),   # stamps once more
+      # lands on the lid
+    (726,  'scrape',        -13.0, -0.10),   # lid heaved up on its edge
     (756,  'roll_tick',     -12.0, -0.05),
     (768,  'roll_tick',     -13.0,  0.10),
     (780,  'roll_tick',     -14.0,  0.25),
     (792,  'roll_tick',     -15.0,  0.40),
     (804,  'roll_tick',     -17.0,  0.50),
-    (925,  'surprise',      -11.0,  0.00),   # triangle!
+    (856,  'surprise',      -11.0,  0.00),   # triangle!
     (966,  'trickle',       -12.0, -0.30),   # water runs the way it points
     (984,  'trickle',       -13.0,  0.00),
     (1001, 'trickle',       -14.0,  0.30),
     (1033, 'squeak_up',     -15.0,  0.05),   # stuck in the small hole
     (1051, 'squeak_down',   -13.0, -0.05),
     (1070, 'squeak_up',     -13.0,  0.05),
-    (1125, 'set_down',       -9.0,  0.00),   # round lid goes in
-    (1165, 'wobble',        -12.0,  0.00),   # lid wobbles 45 frames and settles
-    (1268, 'bonk',          -11.0,  0.10),   # pebble on the helmet
+    (1128, 'set_down',       -9.0,  0.00),   # round lid goes in
+    (1213, 'wobble',        -12.0,  0.00),   # lid wobbles 37 frames and settles
+    (1271, 'bonk',          -11.0,  0.10),   # pebble on the helmet
 ]
 MUSIC_BELOW_VOICE = 17.0   # LU, before ducking
 MUSIC_DUCK_DB = 4.0        # extra dip of the music while words are spoken
@@ -124,9 +125,9 @@ def squeak_down(r): return _squeak(700, 420, r)
 def set_down(r): return add((0, .8, iron(.45, 225, r, .6, .4)), (0, 1.2, body(.3, 140, 65, .07, r)), (.1, .22, iron(.25, 245, r, .35, .2)))
 def wobble(r):   # rocking plate: knocks get closer and weaker, last one seats it
     parts, t, gap, i = [], 0., .25, 0
-    while t < 1.42:
-        parts.append((t, 1 - .5 * t / 1.42, iron(.16, (250, 282)[i % 2], r, .28, .25))); t += gap; gap = max(.05, gap * .85); i += 1
-    return add(*parts, (1.5, .75, iron(.3, 215, r, .4, .3)), (1.5, .8, body(.2, 130, 70, .05, r)))
+    while t < 1.15:
+        parts.append((t, 1 - .5 * t / 1.15, iron(.16, (250, 282)[i % 2], r, .28, .25))); t += gap; gap = max(.05, gap * .85); i += 1
+    return add(*parts, (1.23, .75, iron(.3, 215, r, .4, .3)), (1.23, .8, body(.2, 130, 70, .05, r)))
 def bonk(r):   # hollow helmet "tok", tiny second bounce
     tok = lambda f: modal(.12, [(f, 1, .024), (f * 1.51, .5, .015), (f * 2.6, .25, .007)], r)
     return add((0, 1, tok(640)), (.12, .3, tok(760)))
@@ -191,7 +192,7 @@ def build():
     mus = music(); mus = lp(hp(mus, 45), 9000)
     slow = uniform_filter1d(speak, ns(.25))
     mus *= dbg(integrated(voice) - MUSIC_BELOW_VOICE - integrated(mus)) * dbg(-MUSIC_DUCK_DB * slow)[None]
-    hit = curve(N, [(0, 1), (T(414), 1), (T(419), .5), (T(436), .5), (T(456), 1), (N / SR, 1)]); mus *= hit[None]
+    hit = curve(N, [(0, 1), (T(401), 1), (T(406), .5), (T(423), .5), (T(443), 1), (N / SR, 1)]); mus *= hit[None]
     bed = fades(fx + mus, .003, .12)
 
     # peak safety that never touches the voice: where voice + bed would pass the ceiling, only the bed dips (3 ms ramps)
