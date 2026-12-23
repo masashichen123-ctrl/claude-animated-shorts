@@ -5,19 +5,19 @@ import os; os.environ["BLIGHT"] = "interior"
 from common import *; from common import _em, _hull, _add
 
 # ================================================================ timing: every beat of the acting in one place
-A0, A1 = 0, 240                       # part A, whole range
-A_LIFT = 26                           # the bare pencil goes up
-A_WOW = 44                            # customer lights up, sparkles
-A_CUT = 118                           # cut to the rival
-A_P1, A_P1E = 126, 142                # first red stroke along the wood
-A_P2, A_P2E = 148, 160                # second stroke, covers the streaks
-A_SHOW = 164                          # pencil offered to the customer
-A_S, A_SE = 186, 206                  # knife scrapes the paint off
-A_UGH = 212                           # disgust
-B0, B1 = 300, 430                     # part B, whole range
-B_WALK, B_ARR = 306, 338              # maker strolls up outside
-B_SEE = 346                           # sees them: shock
-B_MAD = 368                           # annoyed
+A0, A1 = 41, 216                      # part A, whole range (on screen 45-211)
+A_LIFT = 72                           # the bare pencil goes up, stands tall on "best" (88)
+A_WOW = 89                            # customer lights up, sparkles
+A_CUT = 146                           # cut to the rival, "Paint" (148)
+A_P1, A_P1E = 149, 160                # first red stroke along the wood
+A_P2, A_P2E = 164, 172                # second stroke, covers the streaks
+A_SHOW = 172                          # pencil offered to the customer
+A_S, A_SE = 184, 197                  # knife scrapes the paint off: "cheap" (187) "wood" (196)
+A_UGH = 200                           # disgust
+B0, B1 = 716, 850                     # part B, whole range (on screen 720-845)
+B_WALK, B_ARR = 722, 750              # maker strolls up outside
+B_SEE = 757                           # sees them: shock ("other companies", 764)
+B_MAD = 788                           # annoyed ("painting their pencils", 790)
 
 # ================================================================ set (camera looks toward +y)
 BT = 0.60                             # bench top
@@ -210,14 +210,14 @@ def ugly_tex():
     fn = os.path.join(P.OUT, "sh_ugly.png"); w, h = 1024, 512; im = Image.new("RGB", (w, h), "#a98560"); d = ImageDraw.Draw(im); r = random.Random(4)
     for i in range(38):                                                              # coarse uneven grain along x
         y = r.uniform(0, h); a = r.uniform(3, 9); p = r.uniform(0, 6); d.line([(x, y + a * math.sin(x * 0.012 + p) + a * 0.5 * math.sin(x * 0.03 + p * 2)) for x in range(0, w + 8, 8)], fill=r.choice(("#96683f", "#8a5c38", "#cfa674", "#a57748")), width=r.choice((3, 4, 6)))
-    for x, y, s in ((120, 110, 46), (330, 170, 54), (570, 110, 48), (790, 170, 58), (930, 90, 36), (200, 400, 36), (460, 380, 40), (680, 420, 40)):
+    for x, y, s in ((120, 110, 46), (330, 170, 54), (570, 110, 48), (790, 170, 58), (930, 90, 36), (200, 400, 36), (460, 380, 40), (715, 380, 58), (925, 385, 46)):
         for k, c in ((2.0, "#a87a4a"), (1.6, "#7a4c2c"), (1.3, "#9a6a3e"), (0.95, "#5a3420"), (0.45, "#2e1a14")): d.ellipse((x - s * k * 1.25, y - s * k * 0.8, x + s * k * 1.25, y + s * k * 0.8), fill=c)
     def crack(x, y, L, a):
         pts = [(x, y)]
         while x < pts[0][0] + L: x += r.uniform(18, 34); y += r.uniform(-a, a); pts.append((x, y))
         for (p, q), n in zip(zip(pts, pts[1:]), range(99)): d.line((p, q), fill="#24130f", width=int(4 + 9 * math.sin(math.pi * min(1, (n + 0.6) / len(pts)))))
         for q in pts[2::3]: d.line((q, (q[0] + r.uniform(18, 34), q[1] + r.choice((-1, 1)) * r.uniform(14, 30))), fill="#24130f", width=4)
-    crack(10, 60, 330, 16); crack(380, 70, 320, 18); crack(640, 215, 330, 18); crack(150, 230, 300, 14); crack(250, 20, 240, 12); crack(560, 400, 200, 12); im.save(fn); return fn
+    crack(10, 60, 330, 16); crack(380, 70, 320, 18); crack(640, 215, 330, 18); crack(150, 230, 300, 14); crack(500, 325, 500, 14); crack(560, 450, 420, 12); crack(250, 20, 240, 12); crack(560, 400, 200, 12); im.save(fn); return fn
 def fine_tex():
     from PIL import Image, ImageDraw
     fn = os.path.join(P.OUT, "sh_fine.png"); w, h = 512, 256; im = Image.new("RGB", (w, h), "#eebb80"); d = ImageDraw.Draw(im); r = random.Random(2)
@@ -293,7 +293,7 @@ def brush(name, col, k=1.0):
     return e, BR
 def knife():
     e = _em("knife"); h = T.mesh_obj("kn_h", T.bm_box(0.034, 0.13, 0.026), soft("sh_knh", "#7a4630", shade=(0.55, 0.45, 0.6)), "noline", smooth=False); h.location = (0, 0.0, 0)
-    bm = bmesh.new(); pr = [(-0.020, 0.06), (0.022, 0.06), (0.022, 0.17), (-0.004, 0.205), (-0.020, 0.19)]; a = [bm.verts.new((x, y, 0.004)) for x, y in pr]; b = [bm.verts.new((x, y, -0.004)) for x, y in pr]; bm.faces.new(a); bm.faces.new(b[::-1])
+    bm = bmesh.new(); pr = [(-0.020, 0.06), (0.022, 0.06), (0.026, 0.225), (-0.002, 0.265), (-0.022, 0.25)]; a = [bm.verts.new((x, y, 0.004)) for x, y in pr]; b = [bm.verts.new((x, y, -0.004)) for x, y in pr]; bm.faces.new(a); bm.faces.new(b[::-1])
     for q in range(5): bm.faces.new((a[q], b[q], b[(q + 1) % 5], a[(q + 1) % 5]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bl = T.mesh_obj("kn_b", bm, soft("scis_steel", "#a9b4c8", gloss=0.9), "noline", smooth=False)
     for o in (h, bl): o.parent = e; _hull(o, 0.006, taper=0.0)
@@ -314,7 +314,7 @@ b2 = Act(Char("rb", shirt="#d23f5a", hair="#4a2418", hair_style="none", hat="cap
 b3 = Act(Char("rc", shirt="#ee6f26", hair="#4a3026", apron="#f4ead6"), 17); felt_hat(b3.ch, "#3f7f4a")
 stars = [star(f"ys{i}", "#fff0a0") for i in range(4)]
 GOOD = pencil("good", None, L=0.56, r=0.034, end=None, ol=0.009); fg = GOOD.children[0]
-RAG = blob("rag", (0.055, 0.04, 0.045), (0, 0, 0), soft("sh_rag", "#f3ead8", shade=(0.78, 0.74, 0.86)), "noline", 5, seg=16, rings=10); _hull(RAG, 0.008, taper=0.0)
+RAG = blob("rag", (0.055, 0.04, 0.045), (0, 0, 0), soft("sh_rag", "#ef6a5c", shade=(0.66, 0.46, 0.60)), "noline", 5, seg=16, rings=10); _hull(RAG, 0.008, taper=0.0)
 BAD = PaintPencil("bad", 0.66, 0.050, RED, True, 0.009); BRA, BRL = brush("bra", RED, 1.0); KN = knife()
 CURL = curl("pcurl", 0, 0, 0, 0.085, 3, "noline", soft("sh_pc", RED, shade=(0.6, 0.35, 0.45))); _hull(CURL, 0.006, taper=0.0)
 DR = [drop(f"rd{i}", RED, 1.0) for i in range(6)]
@@ -376,7 +376,7 @@ def shot_proud(f):
     mk.at(-0.42, 0.35, 20); cu.at(0.47, 0.37, -24)
     k = ss((f - A_LIFT) / 14); over = 0.04 * math.sin(math.pi * max(0, min(1, (f - A_LIFT - 8) / 12)))
     # pencil: level in front of his chest while he rubs it, butt end in the right hand; then the left hand takes it and swings it up between the two heads
-    c = mix((-0.30, 0.03, 0.80), (-0.05, 0.13, 1.10 + over), k); an = lerp(D2(2), D2(80), k) + 0.05 * math.sin((f - A_LIFT) * 0.11) * k; d = V((math.cos(an), 0, math.sin(an)))
+    c = mix((-0.30, 0.03, 0.80), (-0.05, 0.13, 1.10 + over), k); an = lerp(D2(2), D2(80), k) + 0.05 * math.sin((f - A_LIFT) * 0.11) * k + 0.10 * math.sin((f - A_WOW - 32) * 0.55) * ss((f - A_WOW - 32) / 5) * (1 - ss((f - A_WOW - 46) / 7)); d = V((math.cos(an), 0, math.sin(an)))
     hold(GOOD, c, d, CAMP); fr = V((0, -0.036, 0)); G0 = A_LIFT - 9                    # G0: rubbing stops, the cloth is dropped
     rub = 0.09 * math.sin((f - A0) * 0.62) * ss((G0 + 1 - f) / 4); rg = c + d * (0.05 + rub) + V((0, -0.030, 0.050)); drop_ = V((-0.17, 0.05, BT + 0.045)); rg0 = V((-0.25, 0.0, 0.85)); up = V((0, -0.01, 0.03)); q = ss((f - G0) / 5)
     RAG.location = rg if f <= G0 else mix(rg0, drop_, q); RAG.rotation_euler = (0, rub * 4, 0); lg = c - d * 0.12 + fr
@@ -390,7 +390,7 @@ def shot_proud(f):
     cl = 0.045 * abs(math.sin((f - A_WOW) * 0.42)) * (1 - ss((f - A_WOW - 40) / 10)) * (f > A_WOW + 6)
     Q = lambda p: V((cu.x, cu.y, cu.z)) + Matrix.Rotation(cu.yaw, 3, "Z") @ V(p)
     aL, aR = mix(Q((0.17, -0.12, 0.62)), Q((0.03 + cl, -0.25, 0.86)), j), mix(Q((-0.17, -0.12, 0.62)), Q((-0.03 - cl, -0.25, 0.86)), j)
-    cu.pose(f, "neutral" if f < A_LIFT + 8 else "shock" if f < A_WOW + 3 else "laugh" if f < A_WOW + 34 else "happy", armL=aL, armR=aR, look=-1, head_yaw=-0.10, head_nod=lerp(0.12, -0.06, ss((f - A_LIFT) / 12)), lean=0.06 * ss((f - A_WOW - 38) / 12), head_tilt=0.05 * math.sin(f * 0.13) * j)
+    cu.pose(f, "neutral" if f < A_LIFT + 8 else "shock" if f < A_WOW + 3 else "laugh" if f < A_WOW + 34 else "happy", armL=aL, armR=aR, look=-1, head_yaw=-0.10, head_nod=lerp(0.12, -0.06, ss((f - A_LIFT) / 12)), lean=0.06 * ss((f - A_WOW - 38) / 12), head_tilt=0.05 * math.sin(f * 0.13) * j, bob=0.012 * math.sin((f - A_WOW - 32) * 0.55) * ss((f - A_WOW - 32) / 5) * (1 - ss((f - A_WOW - 46) / 7)))
     tip = c + d * 0.28
     for i, (o_, t) in enumerate((((0.13, -0.06, 0.02), 0), ((-0.11, -0.06, -0.12), 5), ((0.12, -0.06, -0.26), 10), ((-0.02, -0.08, 0.10), 26))): pop(i, tip + V(o_), f, A_WOW - 2 + t)
 def red_front(f):
@@ -402,11 +402,11 @@ def shot_rival(f):
     away(GOOD, RAG)
     for s in stars: s.scale = (0,) * 3
     rv.at(-0.41, 0.29, 14); cu.at(0.47, 0.31, -30); cu.z = 0
-    show = ss((f - A_SHOW) / 12); sc_ = max(0, min(1, (f - A_S) / (A_SE - A_S))); rec = ss((f - A_UGH) / 6)
+    show = ss((f - A_SHOW) / 11); sc_ = max(0, min(1, (f - A_S) / (A_SE - A_S))); rec = ss((f - A_UGH) / 6)
     # the pencil: held level by its butt end, then pushed across to the customer
     c = mix((-0.36, 0.00, 0.79), (-0.01, -0.01, 0.85), show) + V((0, 0, 0.006 * math.sin(f * 0.8) * (A_S < f < A_SE))); c = mix(c, c + V((-0.06, 0, -0.05)), rec)
     an = lerp(0.04, 0.10, show); d = V((math.cos(an), 0, math.sin(an))); hold(BAD.root, c, d, CAMP); up = V((-math.sin(an), 0, math.cos(an)))
-    x1, x2, a, b = red_front(f); s0 = BAD.body - 0.02 - (BAD.body - 0.32) * ss(sc_)
+    x1, x2, a, b = red_front(f); s0 = BAD.body - 0.02 - (BAD.body - 0.28) * ss(sc_)
     BAD.paint(x1 if f >= A_P1 else -1, x2 if f >= A_P2 else -1, s0 if f >= A_S else 9, 9)
     at = lambda q: c + d * (q - BAD.L / 2)
     R_ = at(0.045) + V((0, -0.045, -0.005))
@@ -428,18 +428,18 @@ def shot_rival(f):
     grip(rv, "rv", f, L=L_, R=R_)
     # customer: watches, takes his knife to it, sees the wood, recoils
     Q = lambda p: V((cu.x, cu.y, cu.z)) + Matrix.Rotation(cu.yaw, 3, "Z") @ V(p)
-    ks = at(s0) + V((0, -0.035, BAD.r * 0.55)); kd = V((-0.84, -0.10, -0.45)).normalized(); kh = ks - kd * 0.185; wait = Q((-0.20, -0.16, 0.66)); kk = ss((f - (A_S - 11)) / 10)
+    ks = at(s0) + V((0, -0.035, BAD.r * 0.55)); kd = V((-0.92, -0.14, -0.20)).normalized(); kh = ks - kd * 0.245; wait = Q((-0.20, -0.16, 0.66)); kk = ss((f - (A_S - 11)) / 10)
     if f <= A_SE: kp = mix(wait, kh, kk, 0.03); kq = V((-0.2, -0.3, 0.9)).lerp(kd, kk)
     else: k = ss((f - A_SE - 1) / 8); kp = mix(kh, Q((-0.27, -0.12, 0.72)), k, 0.05); kq = kd.lerp(V((-0.3, -0.2, 0.9)), k)
     hold(KN, kp, kq.normalized(), CAMP); jolt = max(0, 1 - abs(f - A_UGH - 2) / 5)
     aL = mix(Q((0.17, -0.12, 0.62)), Q((0.20, -0.26, 0.90)), rec)
-    cu.at(0.47 + 0.07 * rec, 0.31, -30); cu.pose(f, "confused" if f < A_SHOW + 4 else "skeptical" if f < A_SE - 6 else "shock" if f < A_UGH + 6 else "pained" if f < A_UGH + 16 else "angry", armL=aL, armR=kp, look=-1, head_yaw=lerp(-0.12, -0.02, rec), head_nod=0.10 * ss((f - A_SHOW) / 8) * (1 - rec), lean=0.20 * kk * (1 - rec) - 0.10 * rec, bob=0.02 * jolt, head_tilt=0.06 * rec + 0.03 * math.sin(f * 0.9) * jolt)
+    cu.at(0.47 + 0.02 * rec, 0.31, -30); cu.pose(f, "confused" if f < A_SHOW + 4 else "skeptical" if f < A_SE - 6 else "shock" if f < A_UGH + 6 else "pained" if f < A_UGH + 16 else "angry", armL=aL, armR=kp, look=-1, head_yaw=lerp(-0.12, -0.02, rec), head_nod=0.10 * ss((f - A_SHOW) / 8) * (1 - rec), lean=0.25 * kk * (1 - rec) - 0.10 * rec, bob=0.02 * jolt, head_tilt=0.06 * rec + 0.03 * math.sin(f * 0.9) * jolt)
     grip(cu, "cu", f, R=kp)
     # the red curl grows on the blade and drops when the knife stops
     if A_S < f: g = max(0.15, ss(sc_)); CURL.scale = (g,) * 3; p = ks + V((-0.03, -0.03, 0.02 + 0.03 * g)); t = max(0, f - A_SE); z = max(BT + 0.055, p.z + 0.012 * t - 0.0055 * t * t); fell = min(1, t / 9); CURL.location = (p.x - 0.03 * fell, p.y - 0.09 * fell, z); CURL.rotation_euler = (0, -0.25 * (f - A_S) if f < A_SE else -0.25 * (A_SE - A_S) - 0.2 * min(t, 9), 0.5)
     else: away(CURL)
     for i, o in enumerate(DR):                                                       # red drops flicked off at the end of both strokes
-        t = f - ((A_P1E, A_P2E)[i % 2] - 2 + i // 2); q0 = con(at(b)); vx = 0.018 + 0.008 * (i % 3); vz = 0.030 + 0.008 * (i // 2)
+        t = f - ((A_P1E, A_P2E)[i % 2] - 2 + i // 2); q0 = con(at(b)); vx = 0.006 + 0.004 * (i % 3); vz = 0.030 + 0.008 * (i // 2)
         p = q0 + V((vx * t, -0.006 * t * (1 + i % 2), vz * t - 0.0045 * t * t))
         if 0 < t and p.z > BT: o.location = p; o.scale = (1.0,) * 3
         else: away(o)
@@ -467,8 +467,8 @@ def shot_row(f):
             else: pc.paint()
             if m == n: cur = p; cdv = dv.normalized()
         # R hand: takes the pencil at its butt end, lets go, reaches for the next one
-        off = V((-0.17, -0.030, 0.0))
-        if g < rel: R_ = cur + cdv * -0.17 + V((0, -0.030, 0))
+        off = V((-0.14, -0.030, 0.0))
+        if g < rel: R_ = cur + cdv * -0.14 + V((0, -0.030, 0))
         else: R_ = mix(w + V((0, -0.05, 0.09)) + off, slot(i, min(NP - 1, n + 1)) + off, ss((g - rel) / (CYC - rel)), 0.03)
         # L hand: brush on the wood, dips into the pot while the other hand throws
         pt = V((x + 0.23, y - 0.25, BT + 0.115)); dv = V((1, 0, 0.10)).normalized()
@@ -489,7 +489,7 @@ def shot_row(f):
     # our maker strolls past outside, looks in, cannot believe it
     out = lambda x_, y_, yw, z=0.0: Act.at(mk, x_, y_, yw, OZ + z); mk.at = out
     MY = YW + 0.50
-    if f < B_ARR: STROLL.go(mk, f, yaw_end=0, expr="smug" if f < B_ARR - 6 else "neutral", look=0)
+    if f < B_ARR: STROLL.go(mk, f, yaw_end=0, expr="smile" if f < B_ARR - 6 else "neutral", look=0, head_yaw=0.95 * (1 - ss((f - B_ARR + 7) / 8)))
     else:
         jump = max(0, math.sin(math.pi * (f - B_SEE) / 8)) if B_SEE <= f < B_SEE + 8 else 0; md = ss((f - B_MAD) / 7); st = ss((f - B_ARR) / 7)
         sh = 0.008 * math.sin(f * 1.7) * md; mk.at(sh, MY, 0, 0.05 * jump); sill = lambda s: V((s * 0.21 + sh, YW + 0.30, WZ0 + 0.045))
@@ -518,7 +518,7 @@ def cull():
 def anim(f):
     global CAMP
     A = f < (A1 + B0) / 2; one = f < A_CUT; GA.show(A); GA1.show(A and one); GA2.show(A and not one); GB.show(not A); FLY.rotation_euler = (0.0 + f * 0.02, D2(90), 0)
-    CAMP = cam.location.copy()
+    cams(f, SHOTS); CAMP = cam.location.copy()                                    # camera first: props turn toward it, and a frame must not depend on the one before
     if A:
         for p in PB:
             for q in p: away(q.root)
@@ -531,10 +531,10 @@ def anim(f):
     else:
         for s in stars: s.scale = (0,) * 3
         away(GOOD, RAG, BAD.root, BRA, KN, CURL, *DR); cu.hide(); shot_row(f)
-    cull(); cams(f, SHOTS)
+    cull(); bpy.context.view_layer.update()
 SHOTS = [(A0, 0, A_CUT, (0.48, -2.95, 1.55), (0.0, 0.35, 0.95), 62, (-0.12, -2.45, 1.30), (0.02, 0.3, 0.92), 60, -1.0, 4.0, V((0, 0.25, 1.0)), 0.25),
-         (A_CUT, 0, A1, (-0.45, -2.85, 1.18), (0.02, 0.3, 0.92), 60, (0.30, -2.42, 1.42), (0.04, 0.3, 0.90), 60, 1.0, 4.0, V((0, 0.15, 0.9)), 0.1),
-         (B0, 0, B1, (-0.50, -3.05, 1.75), (0.0, 0.3, 0.84), 60, (0.25, -3.25, 2.25), (0.0, 0.5, 0.93), 60, -1.0, 6.0, V((0, 0.6, 1.0)), 0.3)]
+         (A_CUT, 0, A1, (-0.45, -2.85, 1.18), (0.02, 0.3, 0.92), 60, (0.30, -2.46, 1.42), (0.05, 0.3, 0.90), 61, 1.0, 4.0, V((0, 0.15, 0.9)), 0.1),
+         (B0, 0, B1, (-0.50, -3.15, 1.75), (-0.03, 0.3, 0.84), 60.5, (0.25, -3.25, 2.25), (0.0, 0.5, 0.93), 60, -1.0, 6.0, V((0, 0.6, 1.0)), 0.3)]
 if __name__ == "__main__":
     if os.environ.get("DRY"):                                                        # no pictures, only the check that hands reach what they hold
         for f in frames: sc.frame_set(f); anim(f)
