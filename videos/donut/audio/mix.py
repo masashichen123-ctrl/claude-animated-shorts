@@ -16,37 +16,37 @@ from instruments import pluck, vibes, brush, m2f
 CUES = [
     # frame, sound,          gain, pan
     (7,    'question_pop', -13.0,  0.10),   # "?" above the kid
-    (128,  'ladle_clink',  -13.0,  0.15),   # ladle lifts the dough ball out, taps the pot
-    (164,  'bubble_pops',  -11.0, -0.10),   # hot fat (pause before "fried")
-    (187,  'bubble_pops',  -13.0,  0.10),   # (pause after "fat")
+    (85,   'plop',         -13.0,  0.10),   # first ball lands on the plate
+    (104,  'ladle_clink',  -13.0, -0.10),   # ladle smacks the fat, a ball hops out
+    (115,  'plop',         -11.0, -0.10),   # ball splashes back, sailor ducks
+    (166,  'bubble_pops',  -11.0, -0.10),   # hot fat (pause before "fried")
+    (179,  'bubble_pops',  -13.0,  0.10),   # boils over on "hot fat"
     (226,  'crust_tap',    -11.0,  0.00),   # crispy outside
     (243,  'wet_split',    -10.0,  0.00),   # cut half turned to camera, raw middle
-    (316,  'bite',         -10.0,  0.05),   # sailor bites
-    (341,  'gulp',          -7.0,  0.05),   # swallows
-    (396,  'belly_clank',   -8.0,  0.05),   # clanks like he swallowed a rock
+    (317,  'bite',         -10.0,  0.05),   # sailor bites
+    (347,  'gulp',          -7.0,  0.05),   # swallows
+    (386,  'belly_clank',   -8.0,  0.05),   # clanks like he swallowed a rock
     (500,  'table_slam',    -8.0,  0.00),   # "enough"
     (533,  'lid_pop',      -10.0,  0.10),   # lid off the pepper box
     (590,  'punch',         -8.0,  0.00),   # lid punched through the dough
-    (618,  'plug_pop',     -10.0,  0.05),   # lid lifts out with the plug
-    (691,  'plop',         -10.0,  0.00),   # ring donut in the fat
+    (612,  'plug_pop',     -10.0,  0.05),   # lid lifts out with the plug
+    (687,  'plop',         -10.0,  0.00),   # ring donut in the fat
     (716,  'bubble_pops',  -11.0, -0.15),   # bubbles around the outside ...
-    (764,  'bubble_pops',  -11.0,  0.15),   # ... and through the hole
-    (776,  'plop',         -12.0,  0.00),   # ring turns over
-    (841,  'wave_splash',  -13.0, -0.30),   # storm set, first wave
-    (880,  'thunder_thud', -10.0,  0.15),   # lightning flash
-    (904,  'thunder_thud', -14.0, -0.20),   # answer, further away
-    (915,  'deck_skid',    -13.0,  0.00),   # Hanson skids
-    (952,  'wheel_thunk',   -8.0,  0.05),   # donut jammed onto the spoke
-    (985,  'wave_splash',  -13.0,  0.30),   # second wave
-    (1020, 'wood_grab',    -10.0,  0.00),   # both hands on the wheel
+    (749,  'bubble_pops',  -11.0,  0.15),   # ... and through the hole
+    (843,  'wave_splash',  -13.0, -0.30),   # storm set, first wave
+    (876,  'deck_skid',    -13.0,  0.00),   # Hanson skids
+    (899,  'thunder_thud', -10.0,  0.15),   # lightning flash
+    (908,  'thunder_thud', -14.0, -0.20),   # answer, further away
+    (922,  'wheel_thunk',   -8.0,  0.05),   # donut jammed onto the spoke
+    (1014, 'wood_grab',    -10.0,  0.00),   # both hands on the wheel
     (1044, 'set_whisk',    -11.0,  0.00),   # storm set pulled apart
     (1099, 'tin_tap',      -15.0,  0.10),   # old Gregory holds up the lid
-    (1145, 'finger_pop',   -11.0,  0.00),   # finger through the hole
-    (1197, 'teeth_clack',  -11.0,  0.00),   # bites thin air
+    (1142, 'finger_pop',   -11.0,  0.00),   # finger through the hole
+    (1190, 'teeth_clack',  -11.0,  0.00),   # bites thin air
     (1205, 'button',        -9.0,  0.00),   # small comic button (must end by frame 1209)
 ]
 # music steps back further here: (from frame, to frame, dB)
-MUSIC_DIPS = [(395, 401, -5.0), (1196, 1199, -4.0), (1204, 1209, -6.0)]
+MUSIC_DIPS = [(385, 391, -5.0), (1189, 1192, -4.0), (1204, 1209, -6.0)]
 MUSIC_BELOW_VOICE = 17.0   # LU, before ducking
 MUSIC_DUCK_DB = 4.0        # extra dip of the music while words are spoken
 FX_DUCK_DB = 3.0           # effects dip a little under words too
