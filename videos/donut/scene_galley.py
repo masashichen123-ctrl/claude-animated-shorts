@@ -188,7 +188,7 @@ tb = MB(); tb.box((1.24, 0.52, 0.05), (TX, TY, TZ - 0.025)); tb.box((1.12, 0.03,
 for a in (-0.55, 0.55):
     for b in (-0.20, 0.20): tb.box((0.08, 0.08, TZ - 0.05), (TX + a, TY + b, (TZ - 0.05) / 2))
 tb.box((1.1, 0.05, 0.05), (TX, TY, 0.14)); TAB = tb.obj("gtable", TBL, W, 0.8)
-BRD = T.box("board", (0.50, 0.34, 0.028), (TX, TY + 0.04, TZ + 0.014), LOW); T.uv_box(BRD, 0.5); BZ = TZ + 0.028
+BRD = T.box("board", (0.44, 0.34, 0.028), (TX, TY + 0.04, TZ + 0.014), LOW); T.uv_box(BRD, 0.5); BZ = TZ + 0.028
 TPROP = []                                                                                # table props that hop at the slam
 def tprop(name, x, y, *parts): e = _em(name); e.location = (x, y, TZ); par(e, *parts); TPROP.append(e); return e
 tprop("mug", TX - 0.50, TY + 0.10, lathe("mugb", [(0, 0), (.055, 0), (.058, .12), (.050, .12), (.047, .02), (0, .02)], PEW, W, 24), torus("mugh", .035, .009, (-.075, 0, .06), (D2(90), 0, 0), PEW, seg=18))
@@ -311,7 +311,7 @@ def shot_cut(f):
         t0 = raps[i % 3]; n = f - t0
         if n < 0: o.location.z = -9; continue
         a = i * 2.4; r = .20 + .022 * (i % 4); L_ = 9 + i % 4; u = min(1, n / L_); sx = .06 * math.cos(a) + .04; e = V((c.x + r * math.cos(a) * .98, c.y - .02 + (r - .035) * math.sin(a) * .62, BZ + .007)); s = V((c.x + sx, c.y + .02 * math.sin(a), top)); o.location = s.lerp(e, u) + V((0, 0, .13 * 4 * u * (1 - u))); o.rotation_euler = (n * .5 * (u < 1), n * .7 * (u < 1), a)
-        if abs(e.x - TX) > .245: o.location.z -= .028 * u
+        if abs(e.x - TX) > .215: o.location.z -= .028 * u
     for i, r in enumerate(raps): pop(i, V((c.x + .10 * (1 - i), c.y - .06, top + .10)), f, r, .055, 10); pop(i + 3, V((c.x - .14 + .16 * i, c.y - .08, top + .02)), f, r + 1, .035, 8)
     # front half topples toward us, cut side up; back half is lifted and shown
     n = f - SLICE - 1; a = min(1.0, max(0, n) / 8) ** 1.8
@@ -396,9 +396,9 @@ def shot_enough(f):
     sqz = ss((f - 430) / 5) - ss((f - 468) / 5); HBALL.scale = (1 - .13 * sqz * (.85 + .15 * math.sin(f * .7)), 1, 1 + .07 * sqz)                                    # he squeezes it: grease runs out
     for i, o in enumerate(GRS):
         n = f - 436 - i * 7; g = min(1, max(0, n) / 5); q = HBALL.location + V(((-.05, .04, -.01, .06, -.07)[i], -.05, -RH * .80 - .012)); z = q.z - .0045 * max(0, n - 5) ** 2; o.rotation_euler = (0, 0, 0)
-        if n < 0 or f > 490: o.location.z = -9; continue
+        if n < 0: o.location.z = -9; continue
         o.location = (q.x, q.y, z); o.scale = (1.1 * g,) * 3
-        if z < TZ + .02: o.location = (p.x + (-.05, .04, -.01, .06, -.07)[i], -.15, (BZ if p.x + (-.05, .04, -.01, .06, -.07)[i] > TX - .25 else TZ) + .004); o.scale = (1.5, 1.5, .15)
+        if z < TZ + .02: o.location = (p.x + (-.05, .04, -.01, .06, -.07)[i], -.15, (BZ if p.x + (-.05, .04, -.01, .06, -.07)[i] > TX - .22 else TZ) + .004); o.scale = (1.5, 1.5, .15)
     wind = ss((f - 490) / 6); sl = min(1, max(0, (f - 496) / 4)) ** 2; sr = lambda sx: V((TX + sx * .26, -.07, TZ + .028))
     raised = lambda sx: wp(HG, (sx * .30, -.10, 1.10)); hb = HBALL.location + V((-RH * .35, .02, -RH * .74 - .012)) * 1.0
     hipL = wp(HG, (.19, -.02, .66)); aR = HBALL.location + V((-RH - .012, .0, -.01)); aL0 = mix(hipL, HBALL.location + V(((RH + .012) * (1 - .10 * (430 < f < 472)), 0, -.01)), ss((f - 420) / 9) - ss((f - 470) / 9))
@@ -443,7 +443,7 @@ def shot_punch(f):
     for i in range(3): pop(i, on + V(((-.13, .02, .14)[i], -.05, (.10, .16, .09)[i])), f, LID, .05, 10)
     for i in range(3, 7): pop(i, V((BC.x + (-.25, .25, -.17, .18)[i - 3], BC.y - .06, TOP + (.0, .02, .12, .13)[i - 3])), f, PUNCH, .06, 11)
     for i, o in enumerate(CRU[:8]):
-        n = f - PUNCH - i % 2; a = i * .8 + .3; r = .22 + .03 * (i % 3); e = V((BC.x + r * math.cos(a), BC.y + .7 * r * math.sin(a) * .8, (BZ if abs(r * math.cos(a)) < .24 else TZ) + .007)); u = min(1, n / 10)
+        n = f - PUNCH - i % 2; a = i * .8 + .3; r = .22 + .03 * (i % 3); e = V((BC.x + r * math.cos(a), BC.y + .7 * r * math.sin(a) * .8, (BZ if abs(r * math.cos(a) - .02) < .215 else TZ) + .007)); u = min(1, n / 10)
         if n < 0: o.location.z = -9
         else: o.location = V((BC.x + .05 * math.cos(a), BC.y + .05 * math.sin(a), TOP)).lerp(e, u) + V((0, 0, .5 * u * (1 - u))); o.rotation_euler = (n * .5 * (u < 1), 0, a)
     KN.location.z = -9
