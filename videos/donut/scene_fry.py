@@ -346,8 +346,8 @@ def cast(f):
 
 # ================================================================ camera and frame
 FOC = lambda: V((0.0, 0.85, 1.6))
-SHOTS = [(F0, 0, 762, (0.16, -6.0, 2.62), (0.0, 0.0, 1.50), 35.5, (-0.10, -5.7, 2.46), (-0.045, 0.0, 1.475), 33.0, 0.0, 0.55, FOC, 0.35),
-         (762, 34, F1, (-0.10, -5.7, 2.46), (-0.045, 0.0, 1.475), 33.0, (0.12, -5.65, 2.40), (0.01, 0.0, 1.485), 33.9, 0.0, 0.55, FOC, 0.2)]
+SHOTS = [(F0, 0, 762, (0.16, -6.0, 2.62), (0.0, 0.0, 1.50), 35.5, (-0.10, -5.7, 2.46), (-0.02, 0.0, 1.475), 34.0, 0.0, 0.55, FOC, 0.35),
+         (762, 34, F1, (-0.10, -5.7, 2.46), (-0.02, 0.0, 1.475), 34.0, (0.12, -5.65, 2.40), (0.01, 0.0, 1.48), 34.0, 0.0, 0.55, FOC, 0.2)]
 RAWC, GOLD, DEEP = "#f7e6b8", "#e0923a", "#b85f1c"
 def anim(f):
     c, R = ring_at(f); RING.location = c; RING.rotation_euler = R.to_euler(); b = ball_at(f); BALL.location = b; BALL.rotation_euler = (D2(3 * math.sin(f * 0.08)), D2(4 * math.sin(f * 0.065)), D2(5))
@@ -358,5 +358,6 @@ def anim(f):
     for o, w, h, s in FL: o.scale = (w * (1 + 0.12 * math.sin(f * 0.5 + s * 2)), 1, h * (0.86 + 0.20 * math.sin(f * 0.62 + s) + 0.10 * math.sin(f * 1.1 + s * 3))); o.rotation_euler = (0, 0.10 * math.sin(f * 0.45 + s), 0)
     for e, a, s in SWING: e.rotation_euler = (0, a * math.sin(f * 0.055 + s), 0)
     cast(f); cams(f, SHOTS)
+sc.eevee.shadow_ray_count = 1; sc.eevee.shadow_step_count = 4                            # cheaper frames, no visible difference with this narrow sun
 if os.environ.get("POLY"): print("POLY", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"))
 if __name__ == "__main__": run(anim)
