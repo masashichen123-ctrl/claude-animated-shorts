@@ -105,7 +105,7 @@ def hip_roof(nm, yc, A, B, z0, rise, a1, b1, up=0.55, rib=0.25, ridge=True):
         for i in range(N):
             for j in range(8): bm.faces.new((vv[i][j], vv[i + 1][j], vv[i + 1][j + 1], vv[i][j + 1]))
             bm.faces.new((und[i], und[i + 1], vv[i + 1][0], vv[i][0]))
-    bm.normal_update(); T.mesh_obj(nm + "_s", bm, TILE_D, W)
+    bm.normal_update(); T.mesh_obj(nm + "_s", bm, TILE_D, FAR)
     bm = bmesh.new(); dm = bmesh.new(); r = rib * 0.30
     for sd in range(4):
         H, h1 = (A, a1) if sd % 2 == 0 else (B, b1); n = int(H / rib)
@@ -453,13 +453,15 @@ with group("miner"):
     bt = lathe("mn_blt", [(.134, -.11), (.142, -.10), (.140, -.065), (.130, -.06)], T.flat("beltk", "#2a1c2c"), "noline", 28, True); bt.scale = (1, 0.86, 1); bt.parent = MN.ch.torso
     BIG = lump("bigl", 0.20, 77, "noline", ol=0.013); PIT = [lump(f"pit{i}", 0.06 + 0.02 * (i % 3), 140 + i, W) for i in range(11)]
     for i, o in enumerate(PIT): a = i * math.tau / 11; o.location = (-0.42 + 0.29 * math.cos(a), -0.36 + 0.20 * math.sin(a), 0.035)
+for o in GR["court"]:      # the court is seen from afar: its own dark hulls are outline enough (Freestyle needs two line sets per character)
+    if o.name in T.coll("chars").objects: T.coll("chars").objects.unlink(o); T.link(o, "noline")
 STAR = [star(f"tw{i}", "#ffffff") for i in range(4)]; SW = [drop(f"sw{i}", "#8fd0ff", 1.9) for i in range(4)]; PF = puffs(8)
 for o in PF: o.visible_shadow = False
 def ray_mat():
     """gold light that fades with the distance from the centre"""
     m = bpy.data.materials.new("raym"); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; [N.remove(n) for n in list(N)]
     out = N.new("ShaderNodeOutputMaterial"); em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = T.hexrgb("#ffdc55"); em.inputs["Strength"].default_value = 1.15; tr = N.new("ShaderNodeBsdfTransparent"); mx = N.new("ShaderNodeMixShader"); tc_ = N.new("ShaderNodeTexCoord"); ln = N.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"; mr = N.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.1; mr.inputs["From Max"].default_value = 1.7; mr.inputs["To Min"].default_value = 0.92; mr.inputs["To Max"].default_value = 0.66; L.new(tc_.outputs["Object"], ln.inputs[0]); L.new(ln.outputs["Value"], mr.inputs["Value"]); L.new(mr.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0]); m.surface_render_method = "BLENDED"; return m
+    mr.inputs["From Min"].default_value = 0.1; mr.inputs["From Max"].default_value = 1.7; mr.inputs["To Min"].default_value = 0.92; mr.inputs["To Max"].default_value = 0.52; L.new(tc_.outputs["Object"], ln.inputs[0]); L.new(ln.outputs["Value"], mr.inputs["Value"]); L.new(mr.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0]); m.surface_render_method = "BLENDED"; return m
 cv = bpy.data.hair_curves.new("rays")      # curves, not a mesh: Freestyle does not see them, so the ink of the palace is not cut up by the rays
 cv.add_curves([2] * 14); _pt, _rd = [], []
 for i in range(14): a = (i + 0.5) * math.tau / 14; _pt += [0.20 * math.sin(a), 0, 0.20 * math.cos(a), 5 * math.sin(a), 0, 5 * math.cos(a)]; _rd += [0.20 * 0.105, 5 * 0.105]
@@ -502,7 +504,7 @@ def anim_maker_d(f):
 def anim_mine(f):
     X0, Y0 = -0.42, -0.02; g = ss((f - F_HEAVE + 4) / 20); tr = 0.006 * math.sin(f * 2.2) * (1 - ss((f - F_HEAVE - 22) / 6)) * (f > F_MINE + 5); sw = ss((f - F_DROP + 18) / 14); dn = min(1.0, max(0.0, (f - F_DROP + 4) / 4)) ** 2; rel = eo((f - F_DROP) / 9, 3)
     lo = V((X0, Y0 - 0.34, 0.145)); hi = V((X0, Y0 - 0.29, 0.74 + 0.03 * pulse(f, F_HEAVE + 14, 10))); q = lo.lerp(hi, g) + V((tr, 0, 0)); ov = V((AX - 0.16, -0.10, 1.06)); rest = V((AX - 0.13, -0.05, 0.945))
-    if f >= F_DROP - 18: q = q.lerp(ov, sw) + V((0, 0, 0.05 * math.sin(math.pi * sw)))
+    if f >= F_DROP - 18: q = V((lerp(q.x, ov.x, sw), lerp(q.y, ov.y - 0.10 * math.sin(math.pi * sw), sw), lerp(q.z, ov.z, sw ** 1.25)))
     if f >= F_DROP - 4: q = ov.lerp(rest, dn)
     sq = 0.02 * math.exp(-max(0, f - F_DROP) / 4) * math.sin((f - F_DROP) * 1.3) if f >= F_DROP else 0; BIG.location = q + V((0, 0, sq)); BIG.rotation_euler = (0.15 * (1 - g), 0.10 * tr * 30 + 0.35 * sw, 0.5 * sw)
     CART.location = (AX, 0.10, 0.11 + sq * 0.35); cr = 1 - ss((f - F_HEAVE) / 20); stp = ss((f - F_DROP + 18) / 12); x = X0 + 0.40 * stp; yaw = 36 * stp * (1 - 0.65 * rel)
