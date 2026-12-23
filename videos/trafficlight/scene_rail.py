@@ -252,9 +252,13 @@ for o, k in ((lathe("mugb", [(0, 0), (.045, 0), (.05, .10), (.042, .10), (.040, 
 # ================================================================ smoke, steam, stars
 SMK = puffs(12); STM = puffs(8)
 for o in STM: o.name = "st" + o.name
-BIG = []
-for i in range(16):
-    b = blob(f"bigp{i}", (1, 1, .92), (0, 0, 0), soft("puffm", "#ffffff"), "noline", 400 + i, seg=26, rings=16); _hull(b, .05, taper=.2); BIG.append(b)
+def _cloud(n, c, sh): return soft("bm_" + n, c, shade=sh, lo=.1, hi=1.65)
+CLD = [_cloud("w", "#ffffff", (.70, .66, .82)), _cloud("p", "#ffe2ae", (.80, .62, .62)), _cloud("l", "#d9d2e6", (.68, .64, .80)), _cloud("f", "#ffb52e", (1, .55, .30))]
+BIG = puffs(26); FIRE = puffs(7)
+for i, o in enumerate(BIG + FIRE): o.name = f"boom{i}"; o.data.materials[0] = CLD[3] if i >= 26 else CLD[(1, 0, 2)[i % 3]]
+def _flash(name, n, col, r0=.62):
+    bm = bmesh.new(); bm.faces.new([bm.verts.new((math.sin(math.pi * i / n) * (1 if i % 2 == 0 else r0) * (1 + .12 * math.sin(i * 2.4)), 0, math.cos(math.pi * i / n) * (1 if i % 2 == 0 else r0) * (1 + .12 * math.sin(i * 2.4)))) for i in range(2 * n)]); o = T.mesh_obj(name, bm, T.flat("bst" + col[1:], col, 1.0), "noline", smooth=False); o.visible_shadow = False; return o
+FLASH = [_flash("fl0", 13, INK), _flash("fl1", 13, "#ff7a2b"), _flash("fl2", 13, "#ffe03a"), _flash("fl3", 13, "#fffbe0")]
 STARS = [star(f"sp{i}", ("#ffd84a", "#fff3b0", "#ff9d3c")[i % 3]) for i in range(12)]; DZ = [star(f"dz{i}", "#ffd84a") for i in range(12)]
 for o in DZ + STARS: _hull(o, .10, taper=0)
 def zero(os_):
@@ -357,11 +361,16 @@ def shot_boom(f):
     t = ss((f - 464) / 4); SM.at(-3.42, -1.15, 40, ZP); SM.pose(f, "happy" if f < 466 else "shock", armL=wp(SM, (.20, -.10, .60)).lerp(wp(SM, (.34, -.08, 1.12)), t), armR=wp(SM, (-.20, -.10, .60)).lerp(wp(SM, (-.34, -.08, 1.12)), t), head_yaw=.3 * t, bob=(.10 * math.sin(min(1, n / 5) * math.pi) if hit else 0))
     for a in MEN: hat(a, .30 * math.sin(min(1, n / 9) * math.pi) if hit else 0)
     chimney(f, hx, 4, size=1.1); steam(f, HL.w(HL.whl), (.2, -.1, 1), CUT5 - 16, 999, .12)
-    if hit: burst(f, V((XB, -.75, 1.25)), 1.25)
+    if hit: burst(f, V((XB + .02, -.95, 1.30)), 1.62)
 def burst(f, c, k, spread=1.0):
-    n = f - BOOM + 1; g = eo(n / 5, 2.5); out = ss((f - CUT6) / 9)
+    """star flash, a ball of fire, then a round wall of cloud that thins out from the middle"""
+    n = f - BOOM; c = V(c)
+    for i, (o, r) in enumerate(zip(FLASH, (1.15, 1.06, .80, .50))): q = 1.25 * k * r * eo((n + 1) / 3, 2) * (1 - ss((n - 2) / 3)); o.scale = (max(q, 1e-4),) * 3; o.hide_render = q < .02; o.location = c + V((0, -.12 - .02 * i, 0)); o.rotation_euler = (0, .12 * n, 0)
+    for i, o in enumerate(FIRE):
+        a = i * 2.4; e = eo((n + 1) / 5, 2.4); q = .36 * k * min(1, (n + 1.5) / 3) * (1 - ss((n - 1.5) / 3.5)); o.location = c + V((math.cos(a) * .36, -.24 / k, math.sin(a) * .36)) * k * e; o.scale = (max(0, q),) * 3; o.rotation_euler = (0, i, 0)
     for i, o in enumerate(BIG):
-        a = i * 2.399; q = math.sqrt((i + .5) / 16); d = V((math.cos(a) * q * 1.25, -.25 * (1 - q), math.sin(a) * q * 1.55)); o.location = V(c) + d * k * (g + .9 * out) ; s = k * (.62 - .16 * q) * g * (1 - ss((f - CUT6 + 1 - (i % 4) * .6) / 6)); o.scale = (max(0, s),) * 3; o.rotation_euler = (0, i, 0)
+        rr = ((i + .5) / 26) ** .5; a = i * 2.39996; e = eo((n + .6) / 5, 2.6); x, z = math.cos(a) * rr, math.sin(a) * rr; go = ss((f - CUT6 - .6 - 2.4 * rr - .5 * (i % 3)) / 7.5); r = .62 * e + .012 * max(0, n - 4) + .42 * go
+        q = (.33 - .07 * rr) * min(1, (n + 1.2) / 4) * (1 - go) * (1 + .05 * math.sin(n * .5 + i)); o.location = c + V((x * r * 1.02, .10 * (1 - rr) - .02 * (i % 5), z * r * 1.45 + .012 * n + .30 * go * (z > -.2))) * k; o.scale = (max(0, q) * k,) * 3; o.rotation_euler = (0, .30 * math.sin(i) + .03 * n, 0)
     for i, o in enumerate(STARS):
         a = i * math.tau / 12 + .2; u = n / 12; k_ = .15 * k * math.sin(math.pi * min(1, u)); r = (.5 + 1.5 * eo(u, 2)) * k; o.location = V(c) + V((math.cos(a) * r * .75, -.95 * k, math.sin(a) * r)); o.scale = (k_,) * 3; face_cam(o); o.rotation_euler.rotate_axis("Y", u * 2 + i)
 AX = XB + .02                             # middle of the sooty trio
@@ -371,7 +380,7 @@ def shot_soot(f):
     for i, (a, x, yw, ex) in enumerate(((SM, -.53, 10, "shock"), (E2, .0, 0, "confused"), (EN, .53, -10, "shock"))):
         w = math.sin(f * .24 + i * 2.1); a.at(AX + x, -1.42, yw, zs); lg = ((.12, -.592, .575), (-.12, -.592, .575)); ex = ex if s < 11 else ("confused", "nervous", "worried")[i]
         a.pose(f, ex, armL=(.20, -.02, .60), armR=(-.20, -.02, .60), legs=lg, head_tilt=.13 * w, head_nod=.05 * math.cos(f * .24 + i), lean=-.04, nb=False); sooty(a, True); t = (s - 1 - i) / 8; hat(a, .42 * (1 - min(1, max(0, t)) ** 2) + (.05 * math.sin(math.pi * (t - 1) / .6) if 1 < t < 1.6 else 0), 0, .10 * (1, -1, 1)[i]); dizzy(f, i * 4, a)
-    burst(f, V((AX, -2.35, 1.10)), 1.0); chimney(f, lambda q: hx(f), 11, size=.7)
+    burst(f, V((AX, -2.35, 1.22)), 1.12); chimney(f, lambda q: hx(f), 11, size=.7)
 def lampw(l, p, tilt=0.0, yaw=-6): l.root.location = p; l.root.rotation_euler = (0, tilt, D2(yaw))
 def shot_new(f):
     ti = min(6, (f - 505) / 9.5); x = hx(f); HL.at(x, z=.028 * abs(math.sin(ti * math.pi)) if 505 < f else 0, tilt=.012 * math.sin(ti * math.pi) if f > 505 else 0); HL.ch.rotation_euler = (0, -.10, 0); h = lever(.10)
@@ -403,7 +412,7 @@ def off():
     for a in MEN: a.hide(); sooty(a, False); hat(a)
     HL.show(True); PL.show(CUT5 <= CF < CUT7); hide(POST, CF >= CUT6); hide(NM + [LG.root, LY.root, STEP], CF < CUT7); hide([NP, *PLA.values()], CF < CUT7); hide(CORD, not (CUT4 <= CF < CUT6)); hide([MUG], not (CUT3 <= CF < CUT4))
     if CUT3 <= CF < CUT4: HL.show(False)
-    movepost(); zero(SMK + STM + BIG + STARS + DZ + GS + TH + list(HAL.values())); HL.ch.rotation_euler = PL.ch.rotation_euler = (0, 0, 0); LA.root.scale = (LK_,) * 3; LA.disc.matrix_basis = Matrix.Translation((0, -.012, 0))
+    movepost(); zero(SMK + STM + BIG + FIRE + FLASH + STARS + DZ + GS + TH + list(HAL.values())); HL.ch.rotation_euler = PL.ch.rotation_euler = (0, 0, 0); LA.root.scale = (LK_,) * 3; LA.disc.matrix_basis = Matrix.Translation((0, -.012, 0))
 def anim(f):
     global CF; CF = f; cams(f, CAMS); off()
     (shot_signal if f < CUT2 else shot_bad if f < CUT3 else shot_lens if f < CUT4 else shot_saw if f < CUT5 else shot_boom if f < CUT6 else shot_soot if f < CUT7 else shot_new)(f)
