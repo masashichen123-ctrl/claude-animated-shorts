@@ -138,7 +138,7 @@ def office():
     for x in (-1.25, 1.25):
         window3d(fr, gl, x, BW, 1.98, 1.15, 1.35, 1, hood=False, ft=0.09)
         for q in range(8): bl.box((1.13, 0.05, 0.035), (x, BW - 0.075, 2.60 - 0.062 * q))
-    fr.obj("wf", CREAM, W); gl.obj("wg", VIEW, W, "plane"); bl.obj("wbl", tc("#f3c98a"), W); tr.obj("trm", CREAM, W)
+    fr.obj("wf", CREAM, W); gl.obj("wg", VIEW, W, "plane"); bl.obj("wbl", tc("#f3c98a"), "noline"); tr.obj("trm", CREAM, W)
     T.cyl("clk", 0.27, 0.07, (0, BW - 0.04, 2.55), M["dark"], seg=32, rot=(D2(90), 0, 0)); T.cyl("clkf", 0.225, 0.03, (0, BW - 0.085, 2.55), T.flat("clkfm", "#fffbee"), seg=32, rot=(D2(90), 0, 0))
     for a, l, w_ in ((-50, 0.13, 0.026), (62, 0.185, 0.018)): rod(f"ch{a}", (0, BW - 0.107, 2.55), (l * math.sin(D2(a)), BW - 0.107, 2.55 + l * math.cos(D2(a))), w_ / 2, M["dark"], c="noline")
     # charts on the wall between the windows
@@ -225,13 +225,13 @@ for i, o in enumerate((T.cyl("ink1", 0.05, 0.07, (-0.66, -0.12, TZ3 + 0.035), T.
 finish_uv()
 
 # ================================================================ sliced pencils
-SL, SR = 0.56, 0.070
+SL, SR = 0.57, 0.070
 WOODC = T.toon("of_cutwood", "#f9d3a0", grad=0.3, ao=False); LEADC = T.flat("of_cutlead", "#37364a")
 def half(name, col, side):
     """one half (side -1 = front, toward -y; +1 = back) of a standing pencil cut lengthwise along y = 0; origin at the foot of the cut, point up"""
-    r = SR; h = SL; ze, zf, zc, zl = r * 1.2, r * 2.4, h - r * 4.2, h - r * 1.15; rl = r * 0.17
+    r = SR; h = SL; ze, zf, zc, zl = r * 1.0, r * 1.9, h - r * 2.9, h - r * 0.75; rl = r * 0.17
     body = soft("pp" + col[1:], col); fer = soft("pfer", "#b9c4cf"); ers = soft("pers", "#f07a86"); mats = [body, WOODP, LEAD, fer, ers, WOODC, LEADC, T.flat("limb_ink", INK)]
-    prof = [(r * 0.80, 0, 4), (r, r * 0.25, 4), (r, ze, 4), (r * 1.10, ze, 3), (r * 1.10, r * 1.7, 3), (r * 1.02, r * 1.8, 3), (r * 1.10, r * 1.9, 3), (r * 1.10, zf, 3), (r, zf, 3), (r, zc, 0), (rl, zl, 1), (r * 0.03, h, 2)]
+    prof = [(r * 0.80, 0, 4), (r, r * 0.25, 4), (r, ze, 4), (r * 1.10, ze, 3), (r * 1.10, r * 1.35, 3), (r * 1.02, r * 1.45, 3), (r * 1.10, r * 1.55, 3), (r * 1.10, zf, 3), (r, zf, 3), (r, zc, 0), (rl, zl, 1), (r * 0.03, h, 2)]
     bm = bmesh.new(); N = 6; rows = []
     for i in range(N + 1):
         a = math.pi * i / N; q = 1 / math.cos((a % (math.pi / 3)) - math.pi / 6) * math.cos(math.pi / 6)      # hexagon, corner on the cut plane
