@@ -4,6 +4,7 @@ from common import *
 from cast3d import _em, _p, _hull, _add
 from PIL import Image, ImageDraw
 
+PO.P["vig"] = 0.05                         # no round light pool on the road; same as the cutaway scene
 G_ = 0.12                                   # kerb height
 CX, CY = 0.0, -5.9                          # the hole
 S_ = 0.70; R = S_ / 2; TH = 0.075           # the lid
@@ -31,7 +32,7 @@ def road():
         bm.faces.new((c[k], cor[q], c[(k + 1) % n])) if q == q2 else bm.faces.new((c[k], cor[q], cor[q2], c[(k + 1) % n]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update()
     if sum(f.normal.z for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
-    o = T.mesh_obj("road", bm, T.toon("st_road", "#ffffff", tex=P.asphalt("st_road", "#8c8684", seed=14)), "noline", smooth=False); T.uv_box(o, 3.0)
+    o = T.mesh_obj("road", bm, T.toon("st_road", "#ffffff", tex=P.asphalt("st_road", "#6d6a7c", seed=14)), "noline", smooth=False); T.uv_box(o, 3.0)
 def lathe(name, prof, mat, n=48, c=W):
     bm = bmesh.new(); rg = [[bm.verts.new((r_ * math.cos(2 * math.pi * k / n), r_ * math.sin(2 * math.pi * k / n), z)) for k in range(n)] for r_, z in prof]
     for a, b in zip(rg, rg[1:]):
@@ -49,11 +50,6 @@ def paint_quad(name, x, y, w, d, mat, c=FAR, yaw=0):
 for k, yy in enumerate((-6.86, -7.02)): paint_quad(f"mid{k}", 25, yy, 130, 0.075, YEL, "noline")
 paint_quad("edge", 25, -4.62, 130, 0.09, WHT, "noline")
 for i in range(8): paint_quad(f"zeb{i}", 13.0, -3.3 - i * 0.92, 2.6, 0.5, WHT, "noline")
-for k in range(4):                                     # sprayed survey marks round the cover
-    bm = bmesh.new(); a0 = math.radians(20 + 90 * k); r1, r2 = ro + 0.07, ro + 0.115
-    q = [[bm.verts.new((CX + r_ * math.cos(a0 + math.radians(50) * i / 14), CY + r_ * math.sin(a0 + math.radians(50) * i / 14), 0.005)) for r_ in (r1, r2)] for i in range(15)]
-    for a, b in zip(q, q[1:]): bm.faces.new((a[0], a[1], b[1], b[0]))
-    T.mesh_obj(f"mark{k}", bm, YEL, "noline", smooth=False)
 
 # ------------------------------------------------ everything on the sidewalks is built at z = 0 and lifted by the kerb height
 BEFORE = set(bpy.data.objects)
@@ -154,7 +150,7 @@ def gridtex(name, wall, glass, nx=6, ny=12):
     return T.toon("gt" + name, "#ffffff", tex=tex(name, im), ao=False, shadow=(.66, .68, .90))
 TW = [gridtex("a", "#a9c6e6", "#e6f2fb"), gridtex("b", "#e9cfb0", "#8fb0d0", 5, 14), gridtex("c", "#86a9cf", "#cfe4f6", 8, 16), gridtex("d", "#dba996", "#8aa6c6", 5, 12)]
 for k, (tx, ty, w, h) in enumerate(((66, 7, 9, 26), (78, 0, 10, 38), (70, -8, 8, 20), (92, -12, 12, 46), (80, -20, 10, 30), (74, 16, 10, 33), (100, 6, 13, 54), (64, -17, 8, 16), (96, 24, 14, 42), (88, -32, 12, 36))):
-    b = T.box(f"tow{k}", (w, w, h), (tx, ty, h / 2), TW[k % 4], c=FAR); uvplane(b); T.box(f"towt{k}", (w * .5, w * .5, 2.4), (tx, ty, h + 1.2), M["trim"], c=FAR)
+    h *= .48; b = T.box(f"tow{k}", (w, w, h), (tx, ty, h / 2), TW[k % 4], c=FAR); uvplane(b); T.box(f"towt{k}", (w * .5, w * .5, 2.4), (tx, ty, h + 1.2), M["trim"], c=FAR)
 T.box("plaza", (70, 90, .1), (XF + 5, -6, -.12), tc("#9a96a6"), c=FAR)
 for k, a in enumerate(((175, 30, 52, 8), (240, 42, 80, 12), (150, 6, 60, 6), (270, -2, 88, 12), (205, 64, 62, 9), (150, 50, 40, 6), (190, 90, 60, 10), (160, 75, 84, 7))): cloud(f"cl{k}", *a, 300 + k)
 
@@ -214,10 +210,16 @@ def van(nm="van", c=W):
     ps.append(T.box(nm + "bp", (.2, 1.7, .16), (-2.16, 0, .36), M["dark"], c=c))
     for o in ps: o.parent = r
     wheels(nm + "x", r, (-1.35, 1.45), .37, .78, c); return r
-vn = van(); vn.location = (4.3, -5.75, 0); vn.rotation_euler = (0, 0, D2(4))
-for k, (xx, col) in enumerate(((-6.4, "#d8433a"), (5.6, "#3f9ad0"), (9.3, "#f0b93a"), (17.8, "#5aa86a"), (22.3, "#d8433a"), (27, "#e9e2d2"), (36, "#3f6fb8"))):
+vn = van(); vn.location = (6.6, -3.78, 0)
+for k, (xx, col) in enumerate(((-6.4, "#d8433a"), (12.4, "#3f9ad0"), (17.0, "#f0b93a"), (21.6, "#5aa86a"), (26.0, "#d8433a"), (30.5, "#e9e2d2"), (36, "#3f6fb8"))):
     a, _ = auto(f"pk{k}", col, W if k == 1 else FAR); a.location = (xx, -3.72, 0)
 for k, (xx, col) in enumerate(((19, "#8a5ab0"), (24.0, "#f0b93a"), (33, "#d8433a"))): a, _ = auto(f"ps{k}", col); a.location = (xx, -9.4, 0); a.rotation_euler = (0, 0, math.pi)
+
+MOV = [auto("mv0", "#ffc21e"), auto("mv1", "#e0563a")]
+def drive(i, x, y):
+    """oncoming traffic: wheels turn with the distance driven"""
+    r, ws = MOV[i]; r.location = (x, y, 0)
+    for w in ws: w.rotation_euler = (0, x / .31, 0)
 
 # ------------------------------------------------ works zone
 def cone(nm, x, y, c=W, yaw=0.3, s=1.0):
@@ -243,7 +245,7 @@ for o in (T.box("tbx", (.46, .24, .22), (0, 0, .11), paintm("#d8322c")), T.box("
 tb.location = (1.12, -4.92, 0); tb.rotation_euler = (0, 0, D2(70))
 
 # worn road: a tarred patch, a few leaves blown off the trees
-bm = bmesh.new(); bm.faces.new([bm.verts.new((x, y, .0025)) for x, y in ((-4.4, -6.62), (-2.75, -6.56), (-2.70, -5.55), (-4.46, -5.62))]); T.mesh_obj("patch", bm, T.toon("st_tar", "#ffffff", tex=P.asphalt("st_tar", "#77727a", seed=31)), "noline", smooth=False)
+bm = bmesh.new(); bm.faces.new([bm.verts.new((x, y, .0025)) for x, y in ((-4.4, -6.62), (-2.75, -6.56), (-2.70, -5.55), (-4.46, -5.62))]); T.mesh_obj("patch", bm, T.toon("st_tar", "#ffffff", tex=P.asphalt("st_tar", "#5c5872", seed=31)), "noline", smooth=False)
 T.uv_box(bpy.data.objects["patch"], 3.0); lr = random.Random(5)
 for k in range(46):
     x, y = lr.uniform(-4.6, 2.2), lr.choice((lr.uniform(-7.6, -6.5), lr.uniform(-5.0, -2.95)))
@@ -266,7 +268,11 @@ for q, k in zip(PG, (1.25, 1.15, 1.2)): q[0].scale = (k,) * 3
 
 # ------------------------------------------------ cast
 finish_uv()
-hero = worker(); LID = lid("cover", "round", S_, TH); LID.rotation_mode = "QUATERNION"; qm = qmark()
+hero = worker()
+for o in [o for o in hero.ch.head.children if "_mo" in o.name]:      # the thick character ink blotted the small moustache: give it a thin hull instead
+    for c in list(o.users_collection): c.objects.unlink(o)
+    T.link(o, "noline"); _hull(o, .006, taper=.2)
+LID = lid("cover", "round", S_, TH); LID.rotation_mode = "QUATERNION"; qm = qmark(); qm.data.materials[0] = T.flat("st_q", "#ffd21a", 1.0); _hull(qm, .021, taper=.15)
 walkA = Act(Char("ped1", shirt="#9a4fb0", hair="#7a4426", coll_name=FAR), 3); walkB = Act(Char("ped2", shirt="#2f9a6a", hair="#2b211e", hat="cap", hat_col="#e0b040", coll_name=FAR), 9)
 for a in (hero, walkA, walkB):                         # faces stay white in the shade
     for n in bpy.data.materials["skin_" + a.ch.name].node_tree.nodes:
@@ -339,27 +345,30 @@ def feet_yaw(a, yl, yr):
 def hook(f):
     LID.location = SETLID; LID.rotation_quaternion = (1, 0, 0, 0); wood.location.z = -5
     # chin in hand, leans over the cover, then taps it with his toe
-    hero.at(CX + .56, CY + .36, -72)
+    hero.at(CX + .58, CY + .09, -86)
     ln = K(f, ((0, .10), (16, .20), (30, .12), (44, .06))); tap = 0; cyc = 0
     if 12 <= f < 34: tap = ss((f - 12) / 5) * (1 - ss((f - 28) / 6)); cyc = abs(math.sin((f - 17) / 11 * 2 * math.pi)) if 17 <= f < 28 else 0
-    fl = V((.085, 0, 0)).lerp(V((.060, -.35, .016 + .055 * cyc)), tap) + V((0, 0, .05 * math.sin(math.pi * tap) if tap < 1 else 0))
+    fl = V((.085, 0, 0)).lerp(V((.070, -.25, .016 + .055 * cyc)), tap) + V((0, 0, .05 * math.sin(math.pi * tap) if tap < 1 else 0))
     rub = .006 * math.sin(f * .55); hx = HEAD_C; nod = K(f, ((0, .13), (30, .11), (40, -.04), (63, .02))); tilt = K(f, ((0, .05), (14, .12), (32, .10), (42, -.13), (63, -.09)))
     kw = dict(armL=(.0, -.185 - ln * .06, .725), lean=ln, head_nod=nod, head_tilt=tilt, head_yaw=K(f, ((0, .12), (30, .10), (44, -.10))), look=0 if f < 38 else -1,
-              legs=(tuple(fl), (-.10, .02, 0)), bob=-.008 + .005 * math.sin(f * .15), poles={"L": (.55, -.1, -.35), "R": (-.45, -.05, -.45)})
+              legs=(tuple(fl), (-.10, .02, 0)), bob=-.008 - .022 * tap + .005 * math.sin(f * .15), poles={"L": (.55, -.1, -.35), "R": (-.45, -.05, -.45)})
     hero.pose(f, "confused", **kw); chin = hero.ch.head.matrix_world @ V((.03 + rub, -.222, -.178))      # fingers on the chin, whatever the head does
     hero.pose(f, "confused", armR=chin, **kw)
     qm.scale = (0, 0, 0)
     if f >= 35:
-        u = f - 35; s_ = min(1, u / 4) * (1 + .4 * math.exp(-u / 3) * math.sin(u * .9)) * .84; qm.scale = (s_,) * 3; qm.location = head(hero) + V((.0, 0, .385 + .012 * math.sin(u * .22))); qm.rotation_euler = (0, .14 * math.sin(u * .16), D2(-62))
-    for k, (q, x, y, yw) in enumerate(((PG[0], .20, CY + .72, -20), (PG[1], .60, -3.35, 60), (PG[2], 1.0, -7.6, -20))):
+        u = f - 35; s_ = min(1, u / 5) * (1 + .45 * math.exp(-u / 3.5) * math.sin(u * .85)) * 1.32; qm.scale = (s_,) * 3      # springs up out of the helmet
+        qm.location = head(hero) + V((.02, 0, lerp(.16, .395, eo(u / 6)) + .012 * math.sin(u * .22))); qm.rotation_euler = (0, .12 * math.sin(u * .16), D2(-78))
+    drive(0, 33 - f * .22, -8.75); drive(1, 47 - f * .22, -8.75)
+    for k, (q, x, y, yw) in enumerate(((PG[0], .74, CY + .46, -50), (PG[1], .60, -3.35, 60), (PG[2], 1.0, -7.6, -20))):
         r, n = q; r.location = (x, y, 0); r.rotation_euler = (0, 0, D2(yw)); pk = max(0, math.sin(f * .30 + k * 2)) ** 3 if k else 0
         n.rotation_euler = (1.0 * pk + (.25 if k == 0 else 0), (K(f, ((0, .0), (6, .0), (10, .45), (30, .45), (34, -.45), (63, -.45))) if k == 0 else 0), 0)
     W1.go(walkA, f, expr="smile"); W2.go(walkB, f, expr="neutral")
     for a in (walkA, walkB): a.ch.root.location.z = G_
     hd = lambda: head(hero)
-    cams(f, [(0, 0, 63, (-1.60, -6.52, 1.42), (.34, -5.68, .56), 63, (-1.16, -7.22, 1.02), (.36, -5.62, .69), 63, -2.0, 5.0, hd)])
+    cams(f, [(0, 0, 63, (-1.24, -5.66, .46), (.60, -5.97, .57), 69, (-1.78, -6.55, 1.12), (.55, -5.80, .92), 62, -2.0, 5.0, hd)])
 
 def rolling(f):
+    for m, _ in MOV: m.location.z = -30
     qm.scale = (0, 0, 0); wood.location = (XP + S_ - .10, YL, .035)
     M_ = lid_mat(f); LID.location = M_.translation; LID.rotation_quaternion = M_.to_quaternion(); h = hands(f, M_)
     x = root_x(f); y = YL; hero.at(x, y, -90); down = ss((f - 692) / 18) if f < 720 else 1
@@ -385,8 +394,8 @@ def rolling(f):
     W3.go(walkA, f, expr="smile"); W4.go(walkB, f, expr="neutral")
     for a in (walkA, walkB): a.ch.root.location.z = G_
     hd = lambda: head(hero); X = XP
-    cams(f, [(678, 0, 749, (X - 1.25, YL - 2.30, 1.38), (X + .62, YL + .08, .52), 51, (X - 1.85, YL - 1.62, .88), (X + .30, YL + .06, .50), 51, 2.0, 4.0, hd),
-             (749, 0, 811, (X - 1.75, YL - 2.45, .55), (X + .16, YL + .05, .49), 49, (X - 3.72, YL - 1.78, .98), (X - 1.34, YL + .05, .47), 49, -2.0, 4.0, hd, 0.0)])
+    cams(f, [(678, 0, 749, (X - 1.25, YL - 2.30, 1.38), (X + .62, YL + .08, .52), 51, (X - 1.85, YL - 1.62, .88), (X + .24, YL + .06, .60), 45, 2.0, 4.0, hd),
+             (749, 0, 811, (X - 1.75, YL - 2.45, .55), (X + .16, YL + .05, .54), 47, (X - 3.72, YL - 1.78, .98), (X - 1.32, YL + .05, .59), 39, -2.0, 4.0, hd, 0.0)])
 def anim(f): hook(f) if f < 300 else rolling(f)
 
 def cut_long():
