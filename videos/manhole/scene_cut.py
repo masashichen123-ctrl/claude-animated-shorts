@@ -280,7 +280,7 @@ def kf(f, *ks):
     return ks[-1][1]
 # --- the square lid, 316-499
 YAWL = lambda f: D2(kf(f, (322, 0), (336, 45)))
-TILT = lambda f: D2(kf(f, (338, 0), (359, 90)))
+TILT = lambda f: D2(kf(f, (338, 0), (361, 64), (371, 80), (374, 90)))
 REL = 0
 def build_square():
     """walks through the frames once: lid is carried / rests / slides / falls. returns {frame: (location, matrix)}"""
@@ -289,7 +289,7 @@ def build_square():
         f = i / 4; yaw, th = YAWL(f), TILT(f); n = V((-math.sin(yaw), math.cos(yaw), 0))
         if rel is None or z > -1.5:
             # lower edge slides from the far side to the middle of the hole as the lid is tipped up
-            d = kf(f, (338, 0.0), (344, 0.0), (361, 1.0)) ; edge = -(S_ / 2) * (1 - d) - 0.20 * d * (1 - ss((f - 364) / 9)) ; c = edge + S_ / 2 * math.cos(th)
+            d = kf(f, (338, 0.0), (344, 0.0), (361, 1.0)) ; edge = -(S_ / 2) * (1 - d) + d * kf(f, (361, -0.20), (371, -0.125), (375, 0.0)) ; c = edge + S_ / 2 * math.cos(th)
             loc = n * c; loc = loc + n * 0.0
             R = rotm(yaw, th)
             sup = support("square", R, loc.x, loc.y)
@@ -361,27 +361,33 @@ L_ = lambda act, p: V(p)
 def tape(f):
     """anchored corner, direction, position of the case, drawn length"""
     A = V((S_ / 2, -S_ / 2, 0.012)); L = kf(f, (225, 0.36), (258, DG)); a = D2(kf(f, (268, 135), (285, 90))); d = V((math.cos(a), math.sin(a), 0)); return A, a, A + d * (L + 0.07), L, d
+GRIPX = 0.15
+def hgrip(f):
+    """where he must stand, and how low, for both hands to be on the lid's rising edge: (distance from the hole, bob, lean)"""
+    f = int(min(373, max(316, round(f)))); l, R = SQ[f]; m = l + R @ V((0, S_ / 2, 0.02)); a = YAWL(f); n = V((-math.sin(a), math.cos(a), 0))
+    bob = max(-0.46, min(0.0, m.z + 0.28 - 0.87)); ln = kf(f, (316, 0.50), (338, 0.50), (352, 0.22), (366, 0.26)); dz = 0.768 + 0.10 * math.cos(ln) + bob - m.z
+    return max(0.37, m.dot(n) + 0.10 * math.sin(ln) + math.sqrt(max(0.0025, 0.375 ** 2 - 0.05 ** 2 - dz * dz))), bob, ln
 # helper: always behind the lid, then round with it
 def hpath(f):
     if END(f):
-        a = kf(f, (1214, 0.0), (1222, 0.10)); return (0.0 + a, 0.50 + a * 1.6, 0)
+        a = kf(f, (1214, 0.0), (1222, 0.10)); return (0.0 + a, 0.38 + a * 2.8, 0)
     if f < 222: return (0.0, 0.80, 0)
     if f < 316: c = tape(f)[2]; return (c.x + 0.02, c.y + 0.25, kf(f, (222, 16), (268, 16), (285, -8)))
-    yw = math.degrees(YAWL(f)); r = kf(f, (318, 0.70), (340, 0.70), (358, 0.44), (372, 0.44), (384, 0.60)); n = V((-math.sin(D2(yw)), math.cos(D2(yw)), 0)); return (n.x * r, n.y * r, yw)
-hst = Stand(hpath, 3, (lambda f: 0.10 if f < 336 or END(f) else kf(f, (336, 0.10), (350, 0.19), (372, 0.19), (384, 0.12))), f0=0)
+    yw = math.degrees(YAWL(f)); r = hgrip(f)[0] if f <= 373 else lerp(hgrip(373)[0], 0.60, ss((f - 373) / 11)); n = V((-math.sin(D2(yw)), math.cos(D2(yw)), 0)); return (n.x * r, n.y * r, yw)
+hst = Stand(hpath, 3, (lambda f: kf(f, (1214, 0.26), (1222, 0.10)) if END(f) else 0.10 if f < 336 else kf(f, (336, 0.10), (350, 0.19), (372, 0.19), (384, 0.12))), f0=0)
 def helper_at(f):
     a = hlp
     if END(f):
         l, R = round_pose(f); top = l.z + S_ / 2
         if f < SPIN0:                                       # admiring and polishing it
             e = "happy" if f < 1172 or f > 1196 else "grin"; w_ = math.sin(f * 0.42)
-            T0 = l + V((0, 0, S_ / 2)); lp = R @ V((-0.20, 0.33, 0.02)) + l; pol = R @ V((0.17 + 0.09 * w_, 0.13 + 0.05 * math.cos(f * 0.42), TH / 2 + 0.05)) + l
+            T0 = l + V((0, 0, S_ / 2)); lp = R @ V((-0.20, 0.33, 0.02)) + l; pa_ = D2(77 + 13 * w_); pol = R @ V((0.43 * math.cos(pa_), 0.43 * math.sin(pa_), 0.01)) + l
             tw = ss((f - 1206) / 7); g1 = R @ V((0.395, 0.02, 0)) + l; g2 = R @ V((-0.395, 0.10, 0)) + l
-            hst.go(a, f, e if f < 1206 else "smug", bob=-0.20, lean=0.28, head_nod=0.02, head_tilt=0.10 * math.sin(f * 0.1), look=0, armR=lp, armL=pol)
+            hst.go(a, f, e if f < 1206 else "smug", bob=-0.27, lean=0.38, head_nod=-0.10, head_tilt=0.10 * math.sin(f * 0.1), look=0, armR=lp, armL=pol)
             rag.location = a.ch.hand_world("L") + V((0, -0.02, 0)); rag.rotation_euler = (0.2, 0.4 * w_, 0.3); rag.scale = (1, 1, 1)
         else:
-            t = f - SPIN0; e = "laugh" if f < 1240 else "grin" if f < 1262 else "happy"; b = kf(f, (1213, -0.20), (1217, -0.24), (1224, 0.0)); k = ss(t / 7)
-            hst.go(a, f, e, bob=b + (0.02 * abs(math.sin(f * 0.35)) if 1226 < f < 1246 else 0), lean=lerp(0.28, 0.0, k), armR=(V((-0.20, 0.33, 0.35)).lerp(V((-0.30, 0.42, 0.62)), ss(t / 5))).lerp(V((-0.20, 0.52, 0.55)), ss((t - 8) / 8)), armL=V((0.17, 0.2, 0.3)).lerp(V((0.42, 0.45, 0.62)), ss(t / 5)).lerp(V((0.33, 0.62, 0.55)), ss((t - 8) / 8)), look=0)
+            t = f - SPIN0; e = "laugh" if f < 1240 else "grin" if f < 1262 else "happy"; b = kf(f, (1213, -0.27), (1217, -0.28), (1224, 0.0)); k = ss(t / 7)
+            hst.go(a, f, e, bob=b + (0.02 * abs(math.sin(f * 0.35)) if 1226 < f < 1246 else 0), lean=lerp(0.38, 0.0, k), armR=(V((-0.20, 0.33, 0.35)).lerp(V((-0.30, 0.42, 0.62)), ss(t / 5))).lerp(V((-0.20, 0.52, 0.55)), ss((t - 8) / 8)), armL=V((0.17, 0.2, 0.3)).lerp(V((0.42, 0.45, 0.62)), ss(t / 5)).lerp(V((0.33, 0.62, 0.55)), ss((t - 8) / 8)), look=0)
             rag.location = a.ch.hand_world("L") + V((0, -0.02, 0)); rag.scale = (1, 1, 1); rag.rotation_euler = (0.2, 0, 0.3)
         return
     if f < 157: a.hide(); return
@@ -397,16 +403,14 @@ def helper_at(f):
         e = "smile" if f < 262 else "happy" if f < 284 else "grin"
         hst.go(a, f, e, bob=sq, lean=0.42, head_nod=-0.72, armL=cs + V((0.050, 0.035, 0.11)), armR=cs + V((-0.050, 0.035, 0.11)), look=0)
     else:
-        l, R = SQ[f]; gl, gr = l + R @ V((-0.24, S_ / 2, 0.02)), l + R @ V((0.24, S_ / 2, 0.02))     # both hands on the rising edge (L = his left)
-        gl, gr = l + R @ V((0.24, S_ / 2, 0.02)), l + R @ V((-0.24, S_ / 2, 0.02))
-        low = kf(f, (316, -0.36), (324, -0.36), (338, -0.36), (357, 0.0))
-        lean = kf(f, (316, 0.50), (338, 0.50), (352, 0.22), (366, 0.26), (376, 0.10))
+        l, R = SQ[f]; gl, gr = l + R @ V((GRIPX, S_ / 2, 0.02)), l + R @ V((-GRIPX, S_ / 2, 0.02))     # both hands on the rising edge (L = his left)
+        _, low, lean = hgrip(f); k_ = ss((f - 373) / 5); low *= 1 - k_; lean = lerp(lean, 0.10, k_)
         e = "smile" if f < 321 else "pained" if f < 337 else "angry" if f < 360 else "smile" if f < 373 else "shock"
         if f < 374: aL, aR = gl, gr
         else:
             k = ss((f - 374) / 8); x, y, yw = hpath(f)[:3]; n = V((-math.sin(D2(yw)), math.cos(D2(yw)), 0)); p = V((math.cos(D2(yw)), math.sin(D2(yw)), 0)); c = V((x, y, 0))
             h0 = V((0, 0, 0.80)); up = 1.02
-            aL, aR = (n * 0.02 + p * 0.24 + h0).lerp(c + p * 0.27 - n * 0.10 + V((0, 0, up)), k), (n * 0.02 - p * 0.24 + h0).lerp(c - p * 0.27 - n * 0.10 + V((0, 0, up)), k)
+            aL, aR = (n * 0.02 + p * GRIPX + h0).lerp(c + p * 0.27 - n * 0.10 + V((0, 0, up)), k), (n * 0.02 - p * GRIPX + h0).lerp(c - p * 0.27 - n * 0.10 + V((0, 0, up)), k)
         dz = kf(f, (384, 0.0), (404, -0.16)); hst.go(a, f, e, bob=low + dz, lean=lean + (0.18 * ss((f - 388) / 14)), head_nod=0.0 if f < 372 else 0.22 * ss((f - 374) / 8), armL=aL, armR=aR, look=0, nb=True)
 
 # hero
@@ -415,7 +419,7 @@ def heropath(f):
     if END(f): return (kf(f, (1222, 0.0), (1230, 0.10), (1246, 0.10), (1254, 0.04)), 0.02, 18)
     if f < 380: return (0.14, 0.02, 62)
     if f < 440: k = min(1, max(0, (f - 382) / 10)); return (lerp(0.14, 0.66, k), lerp(0.02, -0.14, k), kf(f, (376, 62), (381, 20), (392, -30)))
-    return (kf(f, (440, 0.66), (456, 0.55)), kf(f, (440, -0.14), (456, 0.20)), kf(f, (440, -30), (454, -62)))
+    return (kf(f, (440, 0.66), (456, 0.40), (490, 0.40), (497, 0.52)), kf(f, (440, -0.14), (456, 0.25)), kf(f, (440, -30), (454, -62)))
 herost = Stand(heropath, 5, 0.09, base=FL)
 def hero_at(f):
     a = hero
@@ -428,7 +432,7 @@ def hero_at(f):
         hd = lambda s_: V((s_ * 0.25 + sh, -0.06, 1.12))
         aL, aR = hp(1).lerp(hd(1), duck), hp(-1).lerp(hd(-1), duck)
         aL = aL.lerp(V((0.37, -0.08, 1.10)), up)
-        herost.go(a, f, e, lift=lambda q: -0.70 * (1 - ss((q - 1199) / 13)), bob=-0.24 * duck - 0.05 * hit, armL=tuple(aL), armR=tuple(aR), head_nod=-0.24 * ss((f - 1160) / 8) * (1 - ss((f - 1218) / 5)) - 0.22 * ss((f - 1246) / 6) * (1 - ss((f - 1256) / 6)) + 0.10 * duck + 0.14 * hit, head_yaw=-0.25, look=0, nb=e != "neutral", head_tilt=0.06 * up)
+        herost.go(a, f, e, lift=lambda q: -1.05 * (1 - ss((q - 1199) / 13)), bob=-0.24 * duck - 0.05 * hit, armL=tuple(aL), armR=tuple(aR), head_nod=-0.24 * ss((f - 1160) / 8) * (1 - ss((f - 1218) / 5)) - 0.22 * ss((f - 1246) / 6) * (1 - ss((f - 1256) / 6)) + 0.10 * duck + 0.14 * hit, head_yaw=-0.25, look=0, nb=e != "neutral", head_tilt=0.06 * up)
         h = a.ch.hand_world("L"); thumb.location = h + V((0, -0.004, 0.044)); thumb.scale = (up,) * 3; return
     if 222 <= f < 316:
         q = 0.02 * math.sin(f * 0.11); herost.go(a, f, "confused", bob=-0.27 + q, head_nod=-0.62, head_yaw=0.12 * math.sin(f * 0.05), head_tilt=0.10, armL=(0.21, -0.12, 0.42 + q), armR=(-0.27, -0.10, 1.02 + q), look=0, nb=True); return
@@ -453,12 +457,12 @@ def hero_at(f):
     # tries to lift one corner of it: no chance
     g = SQ[499][0] + V((0.566, 0, 0.02)); st = ss((f - 452) / 6); str_ = ss((f - 460) / 4) * (1 - ss((f - 489) / 5)); j = 0.010 * math.sin(f * 1.9) * str_
     e = "worried" if f < 448 else "skeptical" if f < 458 else "pained" if f < 491 else "shock"
-    rl = ss((f - 490) / 5); bob = kf(f, (440, -0.09), (452, -0.10), (459, -0.36), (464, -0.33), (489, -0.27), (495, -0.10))
-    gL, gR = g + V((-0.02, -0.07, 0)), g + V((-0.02, 0.07, 0))
+    rl = ss((f - 490) / 5); bob = kf(f, (440, -0.09), (452, -0.10), (459, -0.47), (464, -0.46), (489, -0.43), (495, -0.10))
+    gL, gR = g + V((-0.07, -0.07, 0.02)), g + V((-0.07, 0.07, 0.02))
     x, y, yw = heropath(f)[:3]; r0 = lambda s_: V(a.loc((0, 0, 0)))
     a.at(x, y, yw, FL); al = V(a.loc(gL)).lerp(V((0.22, -0.05, 0.55)), rl); ar = V(a.loc(gR)).lerp(V((-0.22, -0.05, 0.55)), rl)
     lo = V((0.19, -0.02, 0.50)); ro = V((-0.19, -0.02, 0.50))
-    herost.go(a, f, e, bob=bob, lean=kf(f, (450, 0.0), (459, 0.46), (463, 0.30), (489, 0.12), (496, 0.0)) + j, armL=tuple(lo.lerp(al, st)), armR=tuple(ro.lerp(ar, st)), head_yaw=0.55 + j * 3, head_nod=-0.10 * st, look=1 if f < 458 else 0, nb=True)
+    herost.go(a, f, e, bob=bob, lean=kf(f, (450, 0.0), (459, 0.50), (463, 0.44), (489, 0.36), (496, 0.0)) + j, armL=tuple(lo.lerp(al, st)), armR=tuple(ro.lerp(ar, st)), head_yaw=0.55 + j * 3, head_nod=-0.10 * st, look=1 if f < 458 else 0, nb=True)
 
 # ------------------------------------------------ everything together
 def dust(ps, *a, **k):
@@ -538,6 +542,21 @@ def anim(f):
                  (222, 0, 316, (0.75, -3.25, 2.70), (0.0, 0.22, -0.02), 46, (-0.70, -2.85, 2.72), (0.02, 0.26, 0.0), 46, 1.0, 6.0, LP, 0.15),
                  (316, 0, 430, (1.10, -6.05, 1.65), (-0.02, 0.10, -0.68), 47.5, (-0.40, -5.45, 1.10), (0.0, 0.10, -0.70), 47.5, -1.0, 7.0, MID, 0.15),
                  (426, 30, 499, (0.85, -4.15, 0.0), (0.04, 0.12, -1.66), 46, (-0.35, -3.40, -0.35), (0.10, 0.12, -1.66), 46, 1.0, 6.0, HD, 0.15)])
+def settle_textures():
+    """other processes starting at the same moment repaint the same texture files: read each one whole, then keep it in memory"""
+    from PIL import Image
+    for im in list(bpy.data.images):
+        fn = bpy.path.abspath(im.filepath)
+        if im.source != "FILE" or not fn: continue
+        for k in range(40):
+            try:
+                with Image.open(fn) as q: q.load()
+                im.reload()
+                if im.size[0] > 0: im.pack(); break
+            except Exception: pass
+            time.sleep(0.5)
+        else: raise RuntimeError("texture not readable: " + fn)
+settle_textures()
 PO.P["vig"] = 0.05
 print("OBJ", len(bpy.data.objects), "POLY", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), flush=True)
 run(anim, soft=())
