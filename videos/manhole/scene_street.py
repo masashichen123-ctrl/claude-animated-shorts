@@ -268,6 +268,9 @@ for q, k in zip(PG, (1.25, 1.15, 1.2)): q[0].scale = (k,) * 3
 finish_uv()
 hero = worker(); LID = lid("cover", "round", S_, TH); LID.rotation_mode = "QUATERNION"; qm = qmark()
 walkA = Act(Char("ped1", shirt="#9a4fb0", hair="#7a4426", coll_name=FAR), 3); walkB = Act(Char("ped2", shirt="#2f9a6a", hair="#2b211e", hat="cap", hat_col="#e0b040", coll_name=FAR), 9)
+for a in (hero, walkA, walkB):                         # faces stay white in the shade
+    for n in bpy.data.materials["skin_" + a.ch.name].node_tree.nodes:
+        if n.bl_idname == "ShaderNodeMix" and not n.inputs["B"].is_linked: n.inputs["B"].default_value = (.90, .89, .95, 1)
 wood = T.box("chock", (.09, .085, .07), (0, 0, .035), M["bench"], c=W)
 SETLID = V((CX, CY, -.0385))
 W1 = Walk([(9.4, -1.0), (2.6, -1.0)], -40, 130, .33); W2 = Walk([(-2.0, -.15), (8.0, -.15)], -30, 210, .33)
@@ -354,7 +357,7 @@ def hook(f):
     W1.go(walkA, f, expr="smile"); W2.go(walkB, f, expr="neutral")
     for a in (walkA, walkB): a.ch.root.location.z = G_
     hd = lambda: head(hero)
-    cams(f, [(0, 0, 63, (-1.46, -6.96, 1.06), (.46, -5.60, .67), 64, (-1.37, -6.89, 1.12), (.47, -5.59, .69), 63.5, -2.0, 5.0, hd)])
+    cams(f, [(0, 0, 63, (-1.60, -6.52, 1.42), (.34, -5.68, .56), 63, (-1.16, -7.22, 1.02), (.36, -5.62, .69), 63, -2.0, 5.0, hd)])
 
 def rolling(f):
     qm.scale = (0, 0, 0); wood.location = (XP + S_ - .10, YL, .035)
@@ -377,13 +380,13 @@ def rolling(f):
               poles={"L": (.5, .12, -.05), "R": (-.5, .12, -.05)})
     e = max((hero.ch.hand_world(s) - h[s]).length for s in "LR"); MAXERR[0] = max(MAXERR[0], e)
     if e > .012: print("  hand off by", round(e, 3), "at", f, flush=True)
-    for k, (q, x, y, yw) in enumerate(((PG[0], -.95, -6.95, 200), (PG[1], .60, -3.35, 60), (PG[2], .1, -7.6, -20))):
+    for k, (q, x, y, yw) in enumerate(((PG[0], 1.1, -6.55, 200), (PG[1], .60, -3.35, 60), (PG[2], .1, -7.6, -20))):
         r, n = q; r.location = (x, y, 0); r.rotation_euler = (0, 0, D2(yw)); pk = max(0, math.sin(f * .30 + k * 2)) ** 3; n.rotation_euler = (1.0 * pk, 0, 0)
     W3.go(walkA, f, expr="smile"); W4.go(walkB, f, expr="neutral")
     for a in (walkA, walkB): a.ch.root.location.z = G_
     hd = lambda: head(hero); X = XP
-    cams(f, [(678, 0, 749, (X - 1.75, YL - 1.75, 1.10), (X + .58, YL + .10, .50), 51, (X - 1.60, YL - 1.95, 1.02), (X + .32, YL + .06, .50), 51, 2.0, 4.0, hd),
-             (749, 0, 811, (X - 2.05, YL - 2.05, .72), (X + .16, YL + .05, .47), 49, (X - 3.62, YL - 2.05, .80), (X - 1.34, YL + .05, .47), 49, -2.0, 4.0, hd, 0.0)])
+    cams(f, [(678, 0, 749, (X - 1.25, YL - 2.30, 1.38), (X + .62, YL + .08, .52), 51, (X - 1.85, YL - 1.62, .88), (X + .30, YL + .06, .50), 51, 2.0, 4.0, hd),
+             (749, 0, 811, (X - 1.75, YL - 2.45, .55), (X + .16, YL + .05, .49), 49, (X - 3.72, YL - 1.78, .98), (X - 1.34, YL + .05, .47), 49, -2.0, 4.0, hd, 0.0)])
 def anim(f): hook(f) if f < 300 else rolling(f)
 
 def cut_long():
@@ -401,18 +404,16 @@ def cut_long():
         bm.to_mesh(o.data); bm.free()
 def cull():
     """delete still things that no camera of either range ever sees (same result in every process)"""
-    sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; planes = []
-    for f in (0, 20, 40, 63, 678, 700, 724, 748, 749, 765, 780, 795, 811):
-        anim(f); bpy.context.view_layer.update(); mi = cam.matrix_world.inverted(); ty = 12 / cam.data.lens * 1.06; tx = 12 / cam.data.lens * 9 / 16 * 1.06; planes.append((mi, tx, ty))
-    def seen(o):
-        pts = [o.matrix_world @ V(b) for b in o.bound_box]
-        for mi, tx, ty in planes:
-            q = [mi @ p for p in pts]
-            if not (all(v.z > -.05 for v in q) or all(v.x > -v.z * tx for v in q) or all(v.x < v.z * tx for v in q) or all(v.y > -v.z * ty for v in q) or all(v.y < v.z * ty for v in q)): return True
-        return False
+    vis = set()
+    for f in (0, 10, 20, 30, 40, 52, 63, 678, 690, 706, 724, 738, 748, 749, 757, 765, 780, 795, 811):
+        anim(f); bpy.context.view_layer.update(); mi = cam.matrix_world.inverted(); ty = 12 / cam.data.lens * 1.08; tx = ty * 9 / 16
+        for o in bpy.data.objects:                       # judged where it stands in this frame
+            if o.type != "MESH" or o.name in vis: continue
+            m = mi @ o.matrix_world; q = [m @ V(b) for b in o.bound_box]
+            if not (all(v.z > -.05 for v in q) or all(v.x > -v.z * tx for v in q) or all(v.x < v.z * tx for v in q) or all(v.y > -v.z * ty for v in q) or all(v.y < v.z * ty for v in q)): vis.add(o.name)
     keep = {o.name for a in (hero, walkA, walkB) for o in [a.ch.root] + list(a.ch.root.children_recursive)} | {"qmark"}; n = 0
     for o in list(bpy.data.objects):
-        if o.type == "MESH" and o.name not in keep and not seen(o): bpy.data.objects.remove(o); n += 1
+        if o.type == "MESH" and o.name not in keep and o.name not in vis: bpy.data.objects.remove(o); n += 1
     print("culled", n, flush=True)
 cull(); bpy.context.view_layer.update(); cut_long(); print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), flush=True)
 run(anim, cut=False)
