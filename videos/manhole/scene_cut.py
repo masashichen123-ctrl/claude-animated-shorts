@@ -366,22 +366,22 @@ def hgrip(f):
     """where he must stand, and how low, for both hands to be on the lid's rising edge: (distance from the hole, bob, lean)"""
     f = int(min(373, max(316, round(f)))); l, R = SQ[f]; m = l + R @ V((0, S_ / 2, 0.02)); a = YAWL(f); n = V((-math.sin(a), math.cos(a), 0))
     bob = max(-0.46, min(0.0, m.z + 0.28 - 0.87)); ln = kf(f, (316, 0.50), (338, 0.50), (352, 0.22), (366, 0.26)); dz = 0.768 + 0.10 * math.cos(ln) + bob - m.z
-    return max(0.37, m.dot(n) + 0.10 * math.sin(ln) + math.sqrt(max(0.0025, 0.375 ** 2 - 0.05 ** 2 - dz * dz))), bob, ln
+    return max(0.60 if f < 324 else 0.37, m.dot(n) + 0.10 * math.sin(ln) + math.sqrt(max(0.0025, 0.375 ** 2 - 0.05 ** 2 - dz * dz))), bob, ln
 # helper: always behind the lid, then round with it
 def hpath(f):
     if END(f):
-        a = kf(f, (1214, 0.0), (1222, 0.10)); return (0.0 + a, 0.38 + a * 2.8, 0)
+        a = kf(f, (1210, 0.0), (1218, 0.10)); return (0.0 + a, 0.38 + a * 2.8, 0)
     if f < 222: return (0.0, 0.80, 0)
     if f < 316: c = tape(f)[2]; return (c.x + 0.02, c.y + 0.25, kf(f, (222, 16), (268, 16), (285, -8)))
     yw = math.degrees(YAWL(f)); r = hgrip(f)[0] if f <= 373 else lerp(hgrip(373)[0], 0.60, ss((f - 373) / 11)); n = V((-math.sin(D2(yw)), math.cos(D2(yw)), 0)); return (n.x * r, n.y * r, yw)
-hst = Stand(hpath, 3, (lambda f: kf(f, (1214, 0.26), (1222, 0.10)) if END(f) else 0.10 if f < 336 else kf(f, (336, 0.10), (350, 0.19), (372, 0.19), (384, 0.12))), f0=0)
+hst = Stand(hpath, 3, (lambda f: kf(f, (1212, 0.26), (1220, 0.10)) if END(f) else 0.10 if f < 336 else kf(f, (336, 0.10), (350, 0.19), (372, 0.19), (384, 0.12))), f0=0)
 def helper_at(f):
     a = hlp
     if END(f):
         l, R = round_pose(f); top = l.z + S_ / 2
         if f < SPIN0:                                       # admiring and polishing it
             e = "happy" if f < 1172 or f > 1196 else "grin"; w_ = math.sin(f * 0.42)
-            T0 = l + V((0, 0, S_ / 2)); lp = R @ V((-0.20, 0.33, 0.02)) + l; pa_ = D2(77 + 13 * w_); pol = R @ V((0.43 * math.cos(pa_), 0.43 * math.sin(pa_), 0.01)) + l
+            T0 = l + V((0, 0, S_ / 2)); lp = R @ V((-0.20, 0.34, -TH / 2 - 0.026)) + l; pa_ = D2(77 + 13 * w_); pol = R @ V((0.43 * math.cos(pa_), 0.43 * math.sin(pa_), 0.01)) + l
             tw = ss((f - 1206) / 7); g1 = R @ V((0.395, 0.02, 0)) + l; g2 = R @ V((-0.395, 0.10, 0)) + l
             hst.go(a, f, e if f < 1206 else "smug", bob=-0.27, lean=0.38, head_nod=-0.10, head_tilt=0.10 * math.sin(f * 0.1), look=0, armR=lp, armL=pol)
             rag.location = a.ch.hand_world("L") + V((0, -0.02, 0)); rag.rotation_euler = (0.2, 0.4 * w_, 0.3); rag.scale = (1, 1, 1)
@@ -393,7 +393,7 @@ def helper_at(f):
     if f < 157: a.hide(); return
     if f < 222:                                             # swings the mallet: the lid turns square
         ph = kf(f, (157, 118.0), (165, 118), (178, 168), (181, 168)) if f < 181 else (168 + (-6 - 168) * min(1, ((f - 181) / 5)) ** 2 if f <= 186 else kf(f, (186, -6), (194, 34), (206, 26)))
-        pv = V((0.0, 0.74, 0.86)); an = D2(ph - 40); dr = V((0, -math.cos(an), math.sin(an)))      # radial direction in the plane through the lid
+        pv = V((0.0, 0.74, 0.86)); an = D2(ph - 40); sd = kf(f, (157, 1.0), (179, 1.0), (185, 0.0)) if f < 185 else 0.0; pv = pv + V((-0.20, -0.06, 0.02)) * sd; dr = V((-0.70 * sd, -math.cos(an), math.sin(an))).normalized()      # wound up over his right shoulder; radial direction in the plane through the lid
         g = pv + dr * 0.30; hold(mal, g, dr, g + V((1, 0, 0))); mal.scale = (1, 1, 1)
         e = "smile" if f < 176 else "angry" if f < 186 else "shock" if f < 203 else "happy"
         lean = kf(f, (165, 0.0), (178, -0.12), (181, -0.12), (186, 0.30), (196, 0.10))
@@ -403,7 +403,7 @@ def helper_at(f):
         e = "smile" if f < 262 else "happy" if f < 284 else "grin"
         hst.go(a, f, e, bob=sq, lean=0.42, head_nod=-0.72, armL=cs + V((0.050, 0.035, 0.11)), armR=cs + V((-0.050, 0.035, 0.11)), look=0)
     else:
-        l, R = SQ[f]; gl, gr = l + R @ V((GRIPX, S_ / 2, 0.02)), l + R @ V((-GRIPX, S_ / 2, 0.02))     # both hands on the rising edge (L = his left)
+        l, R = SQ[f]; gl, gr = l + R @ V((GRIPX, S_ / 2 + 0.012, 0.02)), l + R @ V((-GRIPX, S_ / 2 + 0.012, 0.02))     # both hands on the rising edge (L = his left)
         _, low, lean = hgrip(f); k_ = ss((f - 373) / 5); low *= 1 - k_; lean = lerp(lean, 0.10, k_)
         e = "smile" if f < 321 else "pained" if f < 337 else "angry" if f < 360 else "smile" if f < 373 else "shock"
         if f < 374: aL, aR = gl, gr
@@ -419,7 +419,7 @@ def heropath(f):
     if END(f): return (kf(f, (1222, 0.0), (1230, 0.10), (1246, 0.10), (1254, 0.04)), 0.02, 18)
     if f < 380: return (0.14, 0.02, 62)
     if f < 440: k = min(1, max(0, (f - 382) / 10)); return (lerp(0.14, 0.66, k), lerp(0.02, -0.14, k), kf(f, (376, 62), (381, 20), (392, -30)))
-    return (kf(f, (440, 0.66), (456, 0.40), (490, 0.40), (497, 0.52)), kf(f, (440, -0.14), (456, 0.25)), kf(f, (440, -30), (454, -62)))
+    return (kf(f, (440, 0.66), (456, 0.40), (486, 0.40), (493, 0.52)), kf(f, (440, -0.14), (456, 0.25)), kf(f, (440, -30), (454, -62)))
 herost = Stand(heropath, 5, 0.09, base=FL)
 def hero_at(f):
     a = hero
@@ -534,13 +534,14 @@ def anim(f):
     HD = lambda: head(hero); LP = lambda: V((0, 0, 0.05)); MID = V((0, -0.1, -0.9))
     if END(f):
         cams(f, [(1150, 0, 1216, (0.95, -3.75, 1.65), (0.03, 0.10, 0.38), 40, (-0.20, -3.25, 1.35), (0.03, 0.10, 0.36), 40, 1.0, 5.0, LP, 0.15),
-                 (1212, 26, 1281, (-0.85, -6.05, 1.45), (0.0, 0.10, -0.68), 47.5, (0.35, -5.45, 0.98), (0.0, 0.10, -0.66), 47.5, -1.0, 7.0, MID, 0.2)])
+                 (1212, 26, 1281, (-1.50, -6.35, 2.00), (0.0, 0.10, -0.62), 47.5, (0.65, -5.00, 0.72), (0.0, 0.10, -0.66), 47, -1.0, 7.0, MID, 0.1)])
     else:
         cams(f, [(56, 0, 90, (0.25, -3.5, 1.75), (0.0, 0.1, -0.05), 40, (0.2, -3.7, 1.4), (0.0, 0.1, -0.35), 41, 0.0, 5.0, LP),
-                 (64, 46, 157, (1.10, -5.20, 1.35), (0.0, 0.1, -1.08), 45, (-0.45, -4.25, 0.85), (0.02, 0.1, -1.12), 43, 1.0, 6.0, HD, 0.1),
-                 (157, 0, 222, (-1.35, -4.05, 1.90), (0.0, 0.25, 0.66), 42, (0.35, -3.55, 1.62), (0.0, 0.25, 0.58), 42, -1.0, 5.0, LP, 0.15),
+                 (64, 46, 157, (1.70, -5.45, 1.60), (0.0, 0.1, -1.00), 45, (-0.80, -3.75, 0.62), (0.05, 0.1, -1.00), 43.5, 1.0, 6.0, HD, 0.1),
+                 (157, 0, 222, (-1.35, -4.05, 1.90), (-0.24, 0.25, 0.66), 42, (0.35, -3.55, 1.62), (0.0, 0.25, 0.58), 42, -1.0, 5.0, LP, 0.15),
                  (222, 0, 316, (0.75, -3.25, 2.70), (0.0, 0.22, -0.02), 46, (-0.70, -2.85, 2.72), (0.02, 0.26, 0.0), 46, 1.0, 6.0, LP, 0.15),
-                 (316, 0, 430, (1.10, -6.05, 1.65), (-0.02, 0.10, -0.68), 47.5, (-0.40, -5.45, 1.10), (0.0, 0.10, -0.70), 47.5, -1.0, 7.0, MID, 0.15),
+                 (316, 0, 364, (1.70, -6.15, 1.60), (0.0, 0.10, -0.68), 47.5, (0.55, -5.15, 1.95), (0.0, 0.10, -0.52), 46, -1.0, 7.0, MID, 0.0),
+                 (362, 16, 411, (0.55, -5.15, 1.95), (0.0, 0.10, -0.52), 46, (-0.85, -5.30, 0.38), (0.0, 0.10, -0.74), 47, -1.0, 7.0, MID, 0.25),
                  (426, 30, 499, (0.85, -4.15, 0.0), (0.04, 0.12, -1.66), 46, (-0.35, -3.40, -0.35), (0.10, 0.12, -1.66), 46, 1.0, 6.0, HD, 0.15)])
 def settle_textures():
     """other processes starting at the same moment repaint the same texture files: read each one whole, then keep it in memory"""
