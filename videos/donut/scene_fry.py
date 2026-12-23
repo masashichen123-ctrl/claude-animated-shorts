@@ -144,9 +144,9 @@ class Arrow:
             o.data.vertices.foreach_set("co", co); o.data.update()
 # up from below, behind the lower half of the ring, out through the hole and over its upper half
 def hole_path(x): return Path([RC + V(q) for q in ((x * 0.5, 0.12, -0.37), (x, 0.08, -0.22), (x, 0.00, -0.06), (x, -0.08, 0.09), (x, -0.13, 0.23), (x, -0.13, 0.385))])
-OUTER = [Path([(-0.36, 0.20, 0.99), (-0.58, 0.18, 1.09), (-0.752, 0.16, 1.32), (-0.72, 0.16, 1.53), (-0.56, 0.16, 1.71)]),
-         Path([(-0.22, 0.20, 0.99), (-0.02, 0.18, 1.08), (0.145, 0.16, 1.31), (0.12, 0.16, 1.53), (-0.02, 0.16, 1.71)]),
-         Path([(0.42, 0.20, 0.99), (0.62, 0.18, 1.08), (0.775, 0.16, 1.32), (0.73, 0.16, 1.53), (0.56, 0.16, 1.69)])]
+OUTER = [Path([(-0.44, 0.06, 1.035), (-0.62, 0.05, 1.19), (-0.752, 0.04, 1.32), (-0.72, 0.04, 1.53), (-0.56, 0.04, 1.71)]),
+         Path([(-0.14, 0.06, 1.035), (0.03, 0.05, 1.18), (0.145, 0.04, 1.31), (0.12, 0.04, 1.53), (-0.02, 0.04, 1.71)]),
+         Path([(0.44, 0.06, 1.035), (0.65, 0.05, 1.18), (0.775, 0.04, 1.32), (0.73, 0.04, 1.53), (0.56, 0.04, 1.69)])]
 INNER = [hole_path(0.0)]
 ARR = [[Arrow(f"o{i}{j}") for j in range(2)] for i in range(3)]; ARI = [[Arrow(f"i{i}{j}") for j in range(2)] for i in range(1)]
 def flow(f, f0, v=0.0215): return v * (f - f0) + v * 0.55 * max(0, f - FAST) * ss((f - FAST) / 10)
@@ -156,19 +156,19 @@ def pose_arrows(f):
         for j, a in enumerate(A):
             h = h0 - j * per / 2
             if h < 0: a.pose(P_, 0, k=0); continue
-            h %= per; a.pose(P_, h, k=ss(h / 0.20) * (1 - ss((h - P_.L + 0.05) / 0.13)))
+            h %= per; a.pose(P_, h, k=ss(h / 0.20) * (1 - ss((h - P_.L + 0.12) / 0.13)))
     for i, (P_, A) in enumerate(zip(INNER, ARI)):
         per = P_.L + 0.16; h0 = flow(f, INSIDE - 13)
         for j, a in enumerate(A):
             h = h0 - j * per / 2
             if h < 0: a.pose(P_, 0, k=0); continue
-            h %= per; a.pose(P_, h, L=0.34, w=0.098, k=ss(h / 0.12) * (1 - ss((h - P_.L + 0.02) / 0.16)))
+            h %= per; a.pose(P_, h, L=0.34, w=0.098, k=ss(h / 0.12) * (1 - ss((h - P_.L + 0.13) / 0.14)))
 
 # ================================================================ bubbles
 def bubble_mesh():
     bm = bmesh.new()
     def add(r, off, mi, flip=False):
-        b = T.bm_sphere(r, 14, 9); vm = {v: bm.verts.new(v.co + V(off)) for v in b.verts}
+        b = T.bm_sphere(r, 8 if mi == 2 else 12, 5 if mi == 2 else 7); vm = {v: bm.verts.new(v.co + V(off)) for v in b.verts}
         for fc in b.faces: q = bm.faces.new([vm[v] for v in (reversed(fc.verts) if flip else fc.verts)]); q.material_index = mi; q.smooth = True
         b.free()
     add(1.0, (0, 0, 0), 0); add(1.26, (0, 0, 0), 1, True); add(0.36, (-0.34, -0.78, 0.36), 2)
@@ -192,7 +192,7 @@ def around(x0, z, cx, cz, rho):
     return cx + g * hi
 rr = random.Random(12); RISE = []
 for i in range(50):
-    x = rr.uniform(-0.66, 0.66); RISE.append((x, rr.uniform(0.10, 0.62) * math.sqrt(0.70 ** 2 - x * x), rr.uniform(0.013, 0.027), rr.choice((0.012, 0.016, 0.022, 0.030)), rr.uniform(0, 1), rr.uniform(0, 6)))
+    x = rr.uniform(-0.66, 0.66); RISE.append((x, rr.uniform(0.18, 0.62) * math.sqrt(0.70 ** 2 - x * x), rr.uniform(0.013, 0.027), rr.choice((0.012, 0.016, 0.022, 0.030)), rr.uniform(0, 1), rr.uniform(0, 6)))
 B1, B2, B3, B4 = bubs(len(RISE), "r"), bubs(18, "h"), bubs(44, "f"), bubs(34, "t")
 HJ = [(rr.choice((-1, 1)) * rr.uniform(0.095, 0.130), rr.uniform(-0.04, 0.04), rr.uniform(0, 1), rr.choice((0.012, 0.016, 0.021)), 0) for _ in B2]
 TP = [(rr.uniform(0, math.pi), math.sqrt(rr.uniform(0.02, 0.95)), rr.uniform(0, 30), rr.uniform(0.016, 0.036)) for _ in B4]
@@ -297,7 +297,7 @@ galley()
 
 # ================================================================ cast: bigger than life, so that the faces read over the big pot
 K = 1.27; CZ = 0.97
-HG, CK = hanson(), sailor("ck", seed=5)
+HG, CK = hanson(), sailor("ck", seed=4)
 for a in (HG, CK):
     a.ch.root.scale = (K,) * 3; a.loc = (lambda a: lambda p: tuple(V(Act.loc(a, p)) / K))(a)
 LAD = _em("ladle")
@@ -338,9 +338,9 @@ def cast(f):
     h = CK.ch.hand_world("L"); hold(LAD, h, V((0.10 + 0.10 * math.sin(f * 0.1), -0.10, 1)), h + V((0, -1, 0.2)))
 
 # ================================================================ camera and frame
-FOC = lambda: V((0.0, 0.25, 1.6))
-SHOTS = [(F0, 0, 762, (0.16, -6.0, 2.62), (0.0, 0.0, 1.50), 35.5, (-0.10, -5.7, 2.46), (-0.045, 0.0, 1.475), 33.0, 0.0, 0.45, FOC, 0.35),
-         (762, 34, F1, (-0.10, -5.7, 2.46), (-0.045, 0.0, 1.475), 33.0, (0.12, -5.65, 2.40), (0.01, 0.0, 1.49), 33.0, 0.0, 0.45, FOC, 0.2)]
+FOC = lambda: V((0.0, 0.85, 1.6))
+SHOTS = [(F0, 0, 762, (0.16, -6.0, 2.62), (0.0, 0.0, 1.50), 35.5, (-0.10, -5.7, 2.46), (-0.045, 0.0, 1.475), 33.0, 0.0, 0.55, FOC, 0.35),
+         (762, 34, F1, (-0.10, -5.7, 2.46), (-0.045, 0.0, 1.475), 33.0, (0.12, -5.65, 2.40), (0.01, 0.0, 1.485), 33.9, 0.0, 0.55, FOC, 0.2)]
 RAWC, GOLD, DEEP = "#f7e6b8", "#e0923a", "#b85f1c"
 def anim(f):
     c, R = ring_at(f); RING.location = c; RING.rotation_euler = R.to_euler(); b = ball_at(f); BALL.location = b; BALL.rotation_euler = (D2(3 * math.sin(f * 0.08)), D2(4 * math.sin(f * 0.065)), D2(5))
