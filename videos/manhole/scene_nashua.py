@@ -151,7 +151,7 @@ shops(((3.4, 5.2, 3), (3.6, 6.6, 28), (3.8, 5.0, 2), (4.0, 6.2, 11), (4.0, 5.4, 
 # maples
 GREEN = kit.LEAF[:]
 kit.LEAF[:] = [T.toon(f"maple{i}", "#ffffff", tex=P.leaves(f"mapleT{i}", c, seed=160 + i), shadow=(0.56, 0.40, 0.62), gloss=0.12) for i, c in enumerate(("#ec7a24", "#d94a26", "#f4b02e"))]
-tree("mp0", -3.3, 3.05, 2.6, c=W, r=0.95, seed=1); tree("mp1", 4.0, 3.0, 2.5, c=W, r=0.85, seed=5); tree("mp2", -7.4, 2.9, 2.6, c=FAR, seed=3); tree("mp3", 10.6, 2.6, 2.4, c=FAR, seed=7)
+tree("mp0", -3.75, 3.05, 2.6, c=W, r=0.95, seed=1); tree("mp1", 4.0, 3.0, 2.5, c=W, r=0.85, seed=5); tree("mp2", -7.4, 2.9, 2.6, c=FAR, seed=3); tree("mp3", 10.6, 2.6, 2.4, c=FAR, seed=7)
 for i, (x, y, h, r) in enumerate(((24.5, 17.5, 4.0, 2.0), (28.5, 18.5, 4.6, 2.3), (-20.0, 17.0, 4.4, 2.2), (-24.5, 18.0, 4.0, 2.4), (33, 19, 4.4, 2.3))): tree(f"mpf{i}", x, y, h, c=FAR, r=r, seed=20 + i, low=True)
 kit.LEAF[:] = GREEN
 for i, (x, y, h, r) in enumerate(((26.5, 21, 5.5, 2.4), (-22, 21, 5.6, 2.6), (37, 22, 5, 2.6))): tree(f"grf{i}", x, y, h, c=FAR, r=r, seed=50 + i, low=True)
@@ -161,7 +161,7 @@ for i, a in enumerate(((-26, 150, 62, 9), (30, 170, 84, 11), (62, 160, 60, 9), (
 lamp("lp0", 2.75, 2.0, c=W); lamp("lp1", -5.6, 2.0, c=FAR); lamp("lp2", 9.0, 2.0, c=FAR)
 bench("bench0", 0.55, 3.25, c=W, yaw=0); planter("pl0", 1.75, 3.35, c=W, r=0.24, h=0.40, flowers="#f6d24a"); planter("pl1", -0.65, 3.4, c=W, r=0.24, h=0.40, flowers="#f2a0c0")
 hydrant("hyd0", 1.95, 1.9, c=W); planter("pl2", 5.4, 3.4, c=FAR, flowers="#f2a0c0"); car("car0", 7.6, 0.4, "#3f8f9a", c=FAR); car("car1", -8.0, 0.4, "#d9a441", c=FAR)
-sg = MB(); SGX, SGY = -1.98, 2.35
+sg = MB(); SGX, SGY = -2.30, 2.35
 for s_ in (-0.62, 0.62): sg.box((0.09, 0.09, 1.72), (SGX + s_, SGY, 0.86))
 sg.box((1.60, 0.09, 0.07), (SGX, SGY, 1.76)); sg.obj("tsign_p", M["trim"], W)
 b = T.box("tsign", (1.50, 0.06, 0.30), (SGX, SGY - 0.06, 1.50), emit_tex("tsignm", P.sign("tsign", "NASHUA, N.H.", bg="#1f6b4a", fg="#fbf6e6", size=(1500, 300)), 1.0), c=W); uvplane(b)
@@ -249,6 +249,7 @@ for s_ in (-1, 1):
     o = T.mesh_obj(f"blush{s_}", T.bm_sphere(1, 16, 8), T.flat("blushm", "#ff9d94"), "noline"); o.parent = big.ch.head; BLUSH.append(o)
     for v in o.data.vertices: v.co = V((v.co.x * 0.036, v.co.y * 0.006, v.co.z * 0.020))
     o.location = (0.142 * s_ + 0.008, -0.171, -0.055); o.rotation_euler = (0, 0, s_ * 0.72)
+FILL = [n for n in bpy.data.materials["skin_hero"].node_tree.nodes if n.bl_idname == "ShaderNodeMix"][0].inputs["B"]; FILL0 = tuple(FILL.default_value)      # soft fill: colour of the shaded side of his face
 tri = lid("tri", "tri", TS, TH, arrow=True); rnd = lid("rnd", "round", RS, TH)
 o = bpy.data.objects["tri_studs"]; T.coll("noline").objects.link(o); T.coll("world").objects.unlink(o)      # too small for ink in the wide shot
 sw = [drop(f"sw{i}", "#8fd0ff", 1.9) for i in range(4)]; pf = puffs(9); st_ = [star(f"st{i}") for i in range(6)]
@@ -286,7 +287,7 @@ def anim(f):
         pose_water(f)
         for o, x0, d, L, fr in DS:
             x = -3.5 + (x0 + 0.04 * f) % 7; o.location = (x, CUT - 0.008, wh(x, f) - d * 0.95 - 0.03); o.scale = (L * min(1, d and 1), 1, 1)
-        bx = -1.15 + 0.04 * (f - 956) if sh == 1 else -1.35 + 0.04 * (f - 1019); BT.location = (bx, CUT + 0.12, wh(bx, f) + 0.015); BT.rotation_euler = (0, -0.9 * (wh(bx + 0.1, f) - wh(bx - 0.1, f)) * 5, 0.12)
+        bx = -1.15 + 0.034 * (f - 956) if sh == 1 else -1.35 + 0.04 * (f - 1019); BT.location = (bx, CUT + 0.12, wh(bx, f) + 0.015); BT.rotation_euler = (0, -0.9 * (wh(bx + 0.1, f) - wh(bx - 0.1, f)) * 5, 0.12)
         for i, o in enumerate(WLF): x = -3 + (1.1 + 2.1 * i + 0.04 * f) % 6; o.location = (x, CUT + 0.05 + 0.08 * i, wh(x, f) + 0.012); o.rotation_euler = (0, 0, i + f * 0.03)
     for o in (*HK, rnd): o.scale = (0, 0, 0)
     for o in st_: o.scale = (0, 0, 0)
@@ -294,6 +295,7 @@ def anim(f):
     pose_puffs(pf, V((0, 0, 0.05)), 0.4, 2)
     big.hide() if sh < 2 else None
     for o in BLUSH: o.hide_render = sh != 2
+    FILL.default_value = (1.10, 1.08, 1.09, 1) if cut else FILL0
     sweat(big.ch, f, 1030, 1088, 1.25); [setattr(o, "scale", (0, 0, 0)) for o in BANG]
     if sh == 0:
         hx, hy = 0.12, 0.74; RL, RR_ = V((0.18, 0, 0.52)), V((-0.18, 0, 0.52))
@@ -311,7 +313,7 @@ def anim(f):
             hero.at(hx, hy, -6).pose(f, "confused" if f < 925 else "grin" if f > 948 else "smile", armR=tuple(RR_.lerp(hd, a).lerp(pt, k)), armL=tuple(RL.lerp(V((0.22, -0.05, 0.62)), a)), lean=0.20 * a - 0.08 * k, head_nod=0.17 * (1 - 0.4 * k), head_tilt=0.12 * math.sin(f * 0.07) * (1 - k) + 0.07, look=0)
     elif sh == 1:                                    # shows the way the water runs
         k = eo((f - 961) / 7); n = 0.03 * math.sin((f - 961) * 0.42) * k; ht = ss((f - 975) / 10)
-        hero.at(-0.44, 0.52, 10).pose(f, "smile" if f < 980 else "grin", look=1, armL=tuple(V((0.18, 0, 0.52)).lerp(V((0.44 + n, -0.16, 0.74)), k)), armR=tuple(V((-0.18, 0, 0.52)).lerp(V((-0.24, -0.05, 0.60)), k)), head_yaw=0.30 * k, head_nod=0.12, head_tilt=0.05 * math.sin(f * 0.2), bob=0.012 * abs(math.sin(f * 0.21)))
+        hero.at(-0.44, 0.52, 2).pose(f, "smile" if f < 980 else "grin", look=1, armL=tuple(V((0.18, 0, 0.52)).lerp(V((0.44 + n, -0.16, 0.74)), k)), armR=tuple(V((-0.18, 0, 0.52)).lerp(V((-0.24, -0.05, 0.60)), k)), head_yaw=0.10 * k, head_nod=0.10, head_tilt=0.05 * math.sin(f * 0.2), bob=0.012 * abs(math.sin(f * 0.21)))
     elif sh == 2:
         drp_ = eo((f - 1017) / 6, 2); z = lerp(0.30, 0.0, min(1, drp_)); bn = 0.05 * math.exp(-max(0, f - 1023) / 5) * math.sin((f - 1023) * 1.1) if f >= 1023 else 0
         tug = max(0.0, math.sin((f - 1046) * 2 * math.pi / 15)) if f >= 1046 else 0; Z0 = -0.93 + z + bn + 0.035 * tug
@@ -321,7 +323,7 @@ def anim(f):
         ex = "shock" if f < 1032 else "nervous" if f < 1048 or f >= 1074 else "pained" if tug > 0.02 else "nervous"
         big.at(0.05, 0.02, 0 , Z0).pose(f, ex, nb=True, armR=aR, armL=aL, legs=lg, breathe=False, look=-1 if 1036 < f < 1060 else 0, head_yaw=-0.10 * gr, head_tilt=0.05 * math.sin(f * 0.5) - 0.05 * tug, squash=1 - 0.9 * bn, lean=0)
         hw = big.ch.hand_world("R")
-        hero.at(-0.72, 0.10, 26).pose(f, "shock" if f < 1034 else "worried" if tug < 0.02 else "pained", nb=tug > 0.02, look=1, lean=0.10 * gr - 0.18 * tug * gr, armL=V((-0.55, -0.12, 0.95)).lerp(hw + V((-0.02, -0.01, 0.02)), gr), armR=V((-0.80, -0.32, 0.86)).lerp(hw + V((-0.03, -0.03, -0.03)), gr), head_yaw=0.12, legs=((0.12, -0.04, 0), (-0.12, 0.05, 0)))
+        hero.at(-0.72, 0.10, 14).pose(f, "shock" if f < 1034 else "worried" if tug < 0.02 else "pained", nb=tug > 0.02, look=1, lean=0.10 * gr - 0.18 * tug * gr, armL=V((-0.55, -0.12, 0.95)).lerp(hw + V((-0.02, -0.01, 0.02)), gr), armR=V((-0.80, -0.32, 0.86)).lerp(hw + V((-0.03, -0.03, -0.03)), gr), head_yaw=-0.06, legs=((0.12, -0.04, 0), (-0.12, 0.05, 0)))
         tri.location = (0.98, 0.55, TH / 2); tri.rotation_euler = (0, 0, D2(24))
     else:
         tri.location = (-0.42, -1.18, TH / 2); tri.rotation_euler = (0, 0, D2(-28))
@@ -329,23 +331,36 @@ def anim(f):
         wb = (1 - ss((f - 1112) / 14)); rnd.scale = (1, 1, 1); rnd.location = (0, 0, z); rnd.rotation_euler = (0.03 * math.sin(f * 0.23) * wb, 0.05 * math.sin(f * 0.31) * wb, 0.3); bpy.context.view_layer.update()
         hP = V((-0.33, 0.06, z + 0.045)); bP = V((0.33, 0.06, z + 0.045)); rel = ss((f - 1133) / 7); w = z - FLUSH
         crouch = lerp(0.10, 0.0, w / 0.42) * (1 - rel); jp = f - 1138; hop = lambda s_: 0.11 * abs(math.sin(max(0, jp - s_) * math.pi / 11)) if jp > s_ else 0
-        hz = 0.28 * math.sin(math.pi * jp / 13) if 0 < jp < 13 else 0.06 * abs(math.sin((jp - 13) * math.pi / 9)) if jp >= 13 else 0; bz = hz * 0.35; five = ss((f - 1137) / 6)
-        A = V((-0.50, 0.10, z + 0.56)); B = V((0.52, 0.10, z + 0.56)); mid = V((-0.02, 0.10, 1.38)); mv = ss((f - 1137) / 8); up_ = V((0, 0, 0.012 * mv))
-        hero.at(lerp(-0.68, -0.42, mv), lerp(0.32, 0.20, mv), lerp(42, 34, mv), hz + up_.z).pose(f, "neutral" if f < 1100 else "smile" if f < 1131 else "grin", nb=f >= 1131, look=1, bob=-crouch, lean=0.22 * (1 - rel), head_nod=0.12 * (1 - rel), head_yaw=0.1, armR=A.lerp(V((-0.72, -0.02, 1.16)), rel), armL=A.lerp(V((-0.40, 0.10, 0.70)), 0.0 if f < 1133 else rel * (1 - five)).lerp(mid.lerp(V((-0.09, -0.06, 1.02 + hz)), ss((f - 1147) / 6)), five) if f >= 1133 else A + V((0.03, 0, 0)))
-        big.at(lerp(0.74, 0.49, mv), lerp(0.34, 0.24, mv), lerp(-40, -30, mv), bz + up_.z).pose(f, "smile" if f < 1131 else "grin", nb=f >= 1131, look=-1, bob=-crouch - 0.05 * (1 - rel), lean=0.30 * (1 - rel), head_nod=0.10 * (1 - rel), head_yaw=-0.1, armL=B.lerp(V((0.86, 0.02, 1.50)), rel), armR=(B + V((-0.03, 0, 0))).lerp(mid + V((0.05, 0, 0)), five))
+        hz = 0.28 * math.sin(math.pi * jp / 13) if 0 < jp < 13 else 0.06 * abs(math.sin((jp - 13) * math.pi / 9)) if jp >= 13 else 0; bz = hz * 0.35; five = ss((f - 1136) / 7)
+        A = V((-0.50, 0.10, z + 0.56)); B = V((0.52, 0.10, z + 0.56)); mid = V((-0.06, 0.12, 1.09)); mv = ss((f - 1137) / 8); up_ = V((0, 0, 0.012 * mv))
+        mid.z += hz
+        hero.at(lerp(-0.68, -0.42, mv), lerp(0.32, 0.20, mv), lerp(42, 34, mv), hz + up_.z).pose(f, "neutral" if f < 1100 else "smile" if f < 1131 else "grin", nb=f >= 1131, look=1, bob=-crouch, lean=0.22 * (1 - rel), head_nod=0.12 * (1 - rel), head_yaw=0.1, armR=A.lerp(V((-0.72, -0.02, 1.16)), rel), armL=A.lerp(V((-0.40, 0.10, 0.70)), 0.0 if f < 1133 else rel * (1 - five)).lerp(mid - V((0.022, 0, 0)), five) if f >= 1133 else A + V((0.03, 0, 0)))
+        big.at(lerp(0.74, 0.49, mv), lerp(0.34, 0.24, mv), lerp(-40, -30, mv), bz + up_.z).pose(f, "smile" if f < 1131 else "grin", nb=f >= 1131, look=-1, bob=-crouch - 0.05 * (1 - rel), lean=0.30 * (1 - rel), head_nod=0.10 * (1 - rel), head_yaw=-0.1, armL=B.lerp(V((0.86, 0.02, 1.50)), rel), armR=(B + V((-0.03, 0, 0))).lerp(mid + V((0.022, 0, 0)), five))
         for r, ch, s_, p, sd in ((HK[0], hero, "R", hP, -1), (HK[1], big, "L", bP, 1)):
             h = ch.ch.hand_world(s_); d = (h - p).normalized().lerp(V((0.25 * sd, 0, 1)), rel).normalized(); r.scale = (1, 1, 1); r.location = h - d * 0.50; r.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
         pose_puffs(pf, V((0, -0.05, 0.03)), 0.55, (f - 1128) / 12)
         for i, s2 in enumerate(st_):
             v = (f - 1145) / 12
             if 0 < v < 1: a = i * 1.047 + 0.3; s2.location = mid + V((math.cos(a) * 0.26 * eo(v), 0.42, math.sin(a) * 0.26 * eo(v))); k = 0.055 * math.sin(math.pi * v); s2.scale = (k, k, k); s2.rotation_euler = (0, a + v, 0)
-    cams(f, SHOTS)
+    fly(f)
+def fly(f):
+    """camera path of the shot: smooth curve through its keys (frame, position, look-at, fov, roll)"""
+    K, fs, foc = [q for q in PATHS if f >= q[0][0][0]][-1] if f >= 804 else PATHS[0]
+    f_ = max(K[0][0], min(K[-1][0], f)); X = [V((*k[1], *k[2], k[3], k[4])) for k in K]; n = len(K); T_ = [k[0] for k in K]
+    def tan(i):
+        if i == 0: return (X[1] - X[0]) / (T_[1] - T_[0]) * 0.55
+        if i == n - 1: return (X[-1] - X[-2]) / (T_[-1] - T_[-2]) * 0.45
+        return (X[i + 1] - X[i - 1]) / (T_[i + 1] - T_[i - 1])
+    i = min(n - 2, max(j for j in range(n) if f_ >= T_[j])); h = T_[i + 1] - T_[i]; u = (f_ - T_[i]) / h
+    c = X[i] * (2 * u**3 - 3 * u**2 + 1) + tan(i) * h * (u**3 - 2 * u**2 + u) + X[i + 1] * (3 * u**2 - 2 * u**3) + tan(i + 1) * h * (u**3 - u**2)
+    pt, t = V(c[0:3]), V(c[3:6]); a = sum(kick(f, *q) for q in KICKS); t = t + V((0.012, 0, 0.018)) * a * (t - pt).length * 0.35
+    fo = V(foc() if callable(foc) else foc); T.aim(cam, pt, t, roll=D2(c[7] + a * 0.4), lens=LENS(c[6]), focus=(fo - pt).length, fstop=fs); bpy.context.view_layer.update()
 KICKS += [(1022, 0.8), (1129, 0.6)]
 P0 = lambda: head(hero)
-SHOTS = [(804, 0, 884, (-0.75, -5.2, 1.55), (-0.62, 3.0, 2.05), 60, (-0.70, -4.7, 1.45), (-0.64, 3.0, 1.90), 59, -1.0, 4.0, P0, 0.25),
-         (884, 0, 956, (-1.30, -2.70, 2.05), (0.10, 0.42, 0.60), 52, (-1.05, -2.35, 2.00), (0.08, 0.40, 0.58), 50, 2.0, 3.2, P0, 0.2),
-         (956, 0, 1019, (-1.65, -6.1, 2.35), (0.0, -0.2, -0.22), 38.5, (-1.35, -5.9, 2.15), (0.0, -0.2, -0.24), 38, 0.5, 5.0, P0, 0.2),
-         (1019, 0, 1088, (-1.55, -5.2, 1.45), (-0.25, 0.0, 0.02), 38, (-1.30, -4.95, 1.35), (-0.25, 0.0, 0.04), 37.5, 1.5, 4.0, (0, 0, 0.6), 0.2),
-         (1088, 0, 1158, (-1.65, -4.6, 1.75), (0.03, 0.2, 0.74), 45, (-1.35, -4.25, 1.60), (0.03, 0.2, 0.84), 45, -1.5, 4.0, (0, 0.2, 0.9), 0.2)]
+PATHS = [([(804, (-0.95, -5.7, 2.30), (-0.70, 3.0, 2.30), 60, -1.0), (826, (-0.50, -4.5, 1.95), (-0.32, 1.9, 1.55), 58, -0.5), (850, (0.30, -2.85, 1.55), (0.08, 0.55, 0.72), 53, 0.5), (884, (0.62, -2.50, 1.45), (0.08, 0.55, 0.74), 52, 1.0)], 4.0, P0),
+         ([(884, (-1.45, -2.60, 1.95), (0.10, 0.42, 0.62), 53, 2.0), (920, (-0.55, -2.55, 2.15), (0.09, 0.36, 0.56), 50, 0.5), (956, (0.45, -2.15, 2.30), (0.07, 0.30, 0.54), 49, -1.5)], 3.2, P0),
+         ([(956, (-1.90, -6.0, 2.25), (-0.26, -0.2, -0.24), 38, 0.5), (988, (-0.70, -5.8, 2.10), (-0.05, -0.2, -0.26), 37, 0.0), (1019, (0.45, -5.6, 1.95), (0.17, -0.2, -0.28), 37, -0.8)], 5.0, P0),
+         ([(1019, (-1.15, -6.2, 1.70), (-0.12, 0.0, -0.02), 39, 1.5), (1052, (-0.80, -5.2, 1.40), (-0.18, 0.0, 0.10), 37, 0.6), (1088, (-0.50, -4.65, 1.20), (-0.27, 0.0, 0.14), 36.5, -0.5)], 4.0, (0, 0, 0.6)),
+         ([(1088, (-2.05, -4.5, 1.90), (0.03, 0.2, 0.66), 45, -1.5), (1125, (-1.00, -4.45, 1.60), (0.04, 0.2, 0.74), 43, 0.0), (1158, (0.10, -3.95, 1.35), (0.04, 0.2, 0.90), 42, 1.2)], 4.0, (0, 0.2, 0.9))]
 print("OBJ", len(bpy.data.objects), "POLY", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), flush=True)
 run(anim, soft={wat})
