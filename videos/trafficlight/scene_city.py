@@ -311,11 +311,11 @@ def part_b(f):
     yaw = k1(f, (B0, .10), (WARN, .10), (WARN + 5, .30), (STOPB, .20), (RED2 - 4, .10), (RED2 + 3, .30), (THINK, .30), (THINK + 7, -.15), (CUTB - 4, -.20), (CUTB + 5, -.30), (CAPON, -.25), (CORD, -.38), (POP - 2, -.38), (POP + 4, .05), (RING + 3, -.05), (GO - 1, -.30), (GO + 3, .28), (GO + 9, -.32))
     nod = k1(f, (WARN, 0), (WARN + 5, -.05), (STOPB - 2, .10), (STOPB + 6, 0), (RED2, 0), (RED2 + 4, -.12), (THINK, -.10), (THINK + 6, .03), (CUTB, .02), (CAPUP, .10), (CAPON - 2, .02), (CAPON + 1, .09), (CAPON + 6, 0)) + .05 * beat(0)
     sit(h, HC, f, e, up=UPH, hands=(hL, hR), look=1 if WARN <= f < STOPB or RED2 <= f < THINK or THINK + 2 <= f < CUTB - 8 else 0, head_yaw=yaw, head_nod=nod, head_tilt=.10 * think + .03 * math.sin(f * .14) + .05 * math.sin((f - POP) * math.tau / 18) * ss((f - POP) / 6), lean=.10 * ss((f - WARN - 4) / 8) * (1 - ss((f - STOPB) / 5)) - .05 * run, bob=.012 * beat(0))
-    # cap: in his hand, then on the head (hair pressed flat below it)
+    # cap: hangs from his hand beside the seat, twirls outwards and over, lands on the head (hair pressed flat below it)
     hd = h.ch.head.matrix_world; seatT = hd @ Matrix.Translation((0, .018, RZ * .5 + .045)) @ Matrix.Rotation(-.20, 4, 'X'); onh = f >= CAPON; show(not onh, HAIR); show(onh, HAIR2); hl = bpy.data.objects["hr_hairline"]; hl.hide_render = False
     if onh: CAP.matrix_world = seatT @ Matrix.Diagonal((1.115, 1.115, 1.115 * (1 - .12 * math.exp(-(f - CAPON) / 2.5)), 1))
     elif f >= CAPUP:
-        k = ss((f - CAPON + 4) / 4); hw = h.ch.hand_world("R"); q0 = seatT.to_quaternion(); q1 = (seatT.to_3x3().normalized() @ Euler((-.25, -.55 * (1 - k) - .55 * (1 - ss((f - CAPUP) / 6)), .1)).to_matrix()).to_quaternion(); off = V((.262, .02, -.01)); pos = hw + q1 @ off; pos = pos.lerp(seatT.translation, k ** 2); CAP.matrix_world = Matrix.LocRotScale(pos, q1.slerp(q0, k), V((1.115,) * 3))
+        k = ss((f - CAPON + 4) / 4); tw = ss((f - CAPUP - 2) / 7.5); hw = h.ch.hand_world("R"); q0 = seatT.to_quaternion(); q1 = (seatT.to_3x3().normalized() @ Euler((0, lerp(1.45, math.tau - .40, tw), .1)).to_matrix()).to_quaternion(); off = V((.262, .02, -.01)); pos = hw + q1 @ off; pos = pos.lerp(seatT.translation, k ** 2); CAP.matrix_world = Matrix.LocRotScale(pos, q1.slerp(q0, k), V((1.115,) * 3))
     # smoke
     src = lambda t: L(drive(t), 0) + Matrix.Rotation(HD, 3, "Z") @ V((CHX_, 0, HOOD + .32)); u = (f - RING) / 24
     RG.hide_render = not 0 <= u; [setattr(q, "hide_render", u < 0) for q in RG.children]
