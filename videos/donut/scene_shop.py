@@ -271,10 +271,10 @@ def key(f, ks):
         if f <= b: return V(p).lerp(V(q), ss((f - a) / (b - a)))
     return V(ks[-1][1])
 def part_b(f):
-    t = f - B0; off(Q); turn = ss((f - B_TURN + 1) / 9); love = 1 - ss((f - B_REAL + 2) / 6); sway = math.sin(t * 0.14) * love; bite = f - B_BITE; still = 1 - ss((f - B_HOLD + 6) / 6)
+    t = f - B0; off(Q); turn = ss((f - B_TURN + 2) / 13); love = 1 - ss((f - B_REAL + 2) / 6); sway = math.sin(t * 0.14) * love; bite = f - B_BITE; still = 1 - ss((f - B_HOLD + 6) / 6)
     k_.at(0.07, 0, lerp(-20, -18, turn))
     if f < B_REAL: ex, lk = "sh_adore", -1
-    elif f < B_TURN + 4: ex, lk = "sh_blank", -1
+    elif turn < 0.72: ex, lk = "sh_blank", (-1 if turn < 0.35 else 0)
     elif f < B_LIFT - 3: ex, lk = "sh_dead", 0
     elif f < B_LIFT + 1: ex, lk = "sh_dead", -1
     elif bite < 0: ex, lk = "sh_gape", 0
