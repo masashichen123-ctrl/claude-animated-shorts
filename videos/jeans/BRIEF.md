@@ -1,5 +1,5 @@
 # "Why do jeans have that tiny pocket?" - brief for everyone building a piece of it
-Vertical Short, 1080x1920, 30 fps, about 43 s. Words: voice/script.txt. Facts: FACTS.md. Frame ranges: TIMING.md.
+Vertical Short, 1080x1920, 30 fps, 42.8 s. Words: voice/script.txt. Facts: FACTS.md. Frame ranges: TIMING.md.
 Each scene is one file, scene_<name>.py, built on common.py (read its header and helpers first).
 Best worked examples of the quality wanted: ../donut/scene_storm.py, ../donut/scene_fry.py, ../pencil/scene_paris.py. Set/prop library: ../barber3d/kit.py, sets.py, cast3d.py.
 Framing that worked: characters large (a pair fills ~80 % of the width), hats fully in frame, no big empty floor, hand props oversized so they read on a phone.
