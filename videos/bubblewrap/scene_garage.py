@@ -280,7 +280,7 @@ def sheet(f):
         s = L - v * BW.h; y, z = path(OUTP if f >= N_CUT else OUT2, np.clip(s, -.02, 9) + .045); q = np.clip(s / max(L, .05), 0, 1); uu = np.clip(u + .10 * math.sin(f * .52) * np.sin(math.pi * u) * (B > .02), 0, 1)
         rr = ((uu - .5) / .5) ** 2 + ((np.clip(q, 0, 1) - .53) / .47) ** 2; dome = np.sqrt(np.clip(1 - rr * (1 - .04 * wob), 0, 1)) * .85 + .15 * np.sin(math.pi * uu) * np.sin(math.pi * q); z = z + B * dome * (.10 + .16 * wob * (1 - q)); y = y - B * dome * (1 + .16 * wob * np.cos(uu * math.pi * 2 + q * 2)); fat = 1 + (.36 + .10 * wob) * B * np.sin(math.pi * np.clip(q, 0, 1))
         d = np.clip(v * BW.h, 0, 9); live = min(1, max(0, (f - N_POUR) / 8)); on = np.clip((s - .3) / .3, 0, 1) * np.clip((y + 1.78) / .25, 0, 1)
-        z = z + live * on * .045 * (1 + np.sin(s * 7.5 - f * .42)) * (.6 + .4 * np.cos(u * 3 + f * .1)); z = z + (.10 * np.exp(-d / .10)) * np.clip(L / .5, 0, 1) * (z > .3) * (f >= N_CUT)
+        z = z + live * on * .045 * (1 + np.sin(s * 7.5 - f * .42)) * (.6 + .4 * np.cos(u * 3 + f * .1)); z = z + (.10 * np.exp(-d / .10)) * np.clip(L / .5, 0, 1) * np.clip((z - .25) / .35, 0, 1) * (f >= N_CUT)
         x = (u - .5) * BW.w * fat + .03 * live * np.sin(s * 2.6 - f * .11) * np.clip(s - .3, 0, 1); return x, y, z
     BW.shape(fn); on = N_JUMP + 1 <= f < N_SPLIT + 1; BW.o.data.materials[1] = FILM if on else FLAT_; GLM.hide_render = not on
     if on: p, q, r = (np.array(fn(np.array([a]), np.array([b]))).ravel() for a, b in ((.27, (L * .70) / BW.h), (.29, (L * .70) / BW.h), (.27, (L * .72) / BW.h))); n = V(np.cross(q - p, r - p)); n = -n if n.y > 0 else n; GLM.location = V(p) + n.normalized() * .012; GLM.rotation_euler = n.to_track_quat('Z', 'Y').to_euler(); GLM.scale = (.095 * min(1, B * 2.5), .045 * min(1, B * 2.5), 1)
@@ -363,7 +363,7 @@ KICKS += [(N_JUMP, .5), (N_SPLIT, .5), (P_UP + 10, .5)]
 def anim(f):
     fa = lambda: V((0, PY - .1, 1.1)); fb = lambda: V((0, -.1, 1.2)); fc = lambda: V((0, -.6, 1.0))
     cams(f, [(F0, 0, M0 - 1, (.16, -4.85, 1.62), (.02, PY, 1.24), 45, (-.02, -4.62, 1.56), (0, PY, 1.17), 45, .7, 2.8, fa, .1),
-             (M0, 0, N_CUT - 1, (.24, -4.95, 1.78), (.02, 0, 1.26), 45, (.02, -4.70, 1.62), (0, 0, 1.10), 45, -.7, 2.8, fb, .05),
+             (M0, 0, N_CUT - 1, (.24, -4.95, 1.78), (.02, 0, 1.26), 45, (.01, -4.74, 1.62), (.01, 0, 1.10), 45.8, -.7, 2.8, fb, .05),
              (N_CUT, 0, P0 - 1, (-.10, -4.80, 2.42), (0, 0, 1.08), 45.5, (.04, -4.66, 2.36), (0, -.10, 1.00), 46.5, .6, 4.0, fc, .1),
              (P0, 0, F1, (-.08, -4.80, 1.62), (0, PY, .99), 45, (.04, -4.56, 1.58), (0, PY, 1.0), 45, -.6, 2.8, fa, .3)])
     s1, s4 = f < M0, f >= P0; mid = not s1 and not s4; MC.location = (0, 0, 0); MC.rotation_euler = (0, 0, 0)
