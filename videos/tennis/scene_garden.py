@@ -148,7 +148,7 @@ def set_():
     hedge("he0", -8.0, -1.25, 5.3, .95); hedge("he1", 1.55, 8.5, 5.3, .95)
     for i, (x, y) in enumerate(((-1.25, 5.25), (1.55, 5.25), (-2.3, 9.8), (2.9, 9.8))):                                     # clipped trees in tubs
         T.box(f"tub{i}", (.46, .46, .42), (x, y - .1, .21), tc("#3f8f9a"), c=W); T.cyl(f"tubt{i}", .05, .7, (x, y - .1, .70), BARK, seg=10); blob(f"tubb{i}", (.40, .40, .40), (x, y - .1, 1.25), HEDGE, W, 50 + i, 22, 14); blob(f"tubc{i}", (.25, .25, .25), (x, y - .1, 1.80), HEDGE, W, 60 + i, 18, 12)
-    for i, (x, y, h, r) in enumerate(((-5.7, 8.8, 2.0, 1.35), (5.3, 8.9, 2.1, 1.4), (-7.4, 12.5, 2.6, 1.9), (8.3, 13, 2.6, 1.9), (-9.2, 18, 3.2, 2.5), (9.8, 18.5, 3.2, 2.5), (-5.2, 27, 2.4, 2.3), (6.4, 27, 2.4, 2.4), (1.0, 28, 2.2, 2.2))): tree(f"tr{i}", x, y, h, W if y < 9 else FAR, r, i, low=y > 9)
+    for i, (x, y, h, r) in enumerate(((-6.4, 8.8, 2.0, 1.45), (5.3, 8.9, 2.1, 1.4), (-8.7, 12.5, 2.6, 2.1), (8.3, 13, 2.6, 1.9), (-9.2, 18, 3.2, 2.5), (9.8, 18.5, 3.2, 2.5), (-5.2, 27, 2.4, 2.3), (6.4, 27, 2.4, 2.4), (1.0, 28, 2.2, 2.2))): tree(f"tr{i}", x, y, h, W if y < 9 else FAR, r, i, low=y > 9)
     for i, (x, y, rx, rz, col) in enumerate(((-22, 46, 22, 7, "#6db36a"), (22, 50, 26, 8, "#7fb6a4"))): T.ell(f"hill{i}", (rx, 9, rz), (x, y, 0), tc(col), c=FAR, seg=40, rings=18)
     for i, a in enumerate(((-24, 110, 30, 6), (7, 120, 37, 7), (28, 112, 28, 6), (-46, 116, 36, 8), (56, 118, 36, 9))): cloud(f"cl{i}", *a, 310 + i)
     for o in bpy.data.objects:
@@ -160,7 +160,7 @@ def set_():
     for i, (col, n) in enumerate((("#ff5f7e", 16), ("#ffffff", 22), ("#ffd23f", 16), ("#b06be0", 12))): flowers(f"fl{i}", scatter(rr, n, -3.4, 3.4, -3.0, 4.4, lambda x, y: not court(x, y)), col, rr)
     for i, (col, n) in enumerate((("#ff5f9e", 34), ("#fff2f6", 26), ("#ff8a3f", 20))): flowers(f"ro{i}", [(x, y - .36) for x, y in scatter(rr, n, -4.6, 4.8, 5.28, 5.34, lambda x, y: not -1.6 < x < 1.9)], col, rr, z0=.12 + .22 * i, big=1.9)
 set_()
-TBL = teatable("tt", 0, 0); BIG = brolly("big", 1.0, ("#ff6f7f", "#fff6e6"), pole=2.15, h=.42, c="noline", r=.026)
+TBL = teatable("tt", 0, 0); BIG = brolly("big", 1.0, ("#ff6f8f", "#ffd15a"), pole=2.15, h=.42, c="noline", r=.026)
 SMALLT = _em("tray"); _q = _cyl("tray_d", .17, .012, (0, 0, 0), SILV); _q.parent = SMALLT; _hull(_q, .005, taper=0.0)
 _p = lathe("tray_p", [(0, .20), (.018, .20), (.020, .18), (.05, .165), (.09, .12), (.10, .075), (.075, .02), (.05, 0), (0, 0)], SILV, "noline", 28, smooth=True); _p.scale = (.85,) * 3; _p.parent = SMALLT; _p.location = (-.03, 0, .006); _hull(_p, .006, taper=0.0)
 _s = rod("tray_s", V((-.10, 0, .06)), V((-.17, 0, .14)), .012, SILV, c="noline"); _s.parent = SMALLT; _hull(_s, .004, taper=0.0); _s = torus("tray_h", .038, .009, (.075, 0, .085), (math.pi / 2, 0, 0), SILV, c="noline", seg=20, rs=8); _s.parent = SMALLT; _hull(_s, .004, taper=0.0)
@@ -200,14 +200,27 @@ def set_racket(o, h, d, n):
     z = V(d).normalized(); y = -(V(n) - z * V(n).dot(z)).normalized(); o.location = h; o.rotation_euler = Matrix((y.cross(z), y, z)).transposed().to_euler()
 DC, NC = V((.38, .42, .82)).normalized(), V((1, .1, .25))
 HC = V(CT) - V((1, 0, .22)).normalized() * RB * .9 - DC * .40 * KR
-SW = [(-14, V((.20, .24, .72)), V((.45, .30, .84)), V((1, 0, 0))), (-5, V((-.24, .34, .76)), V((-.62, .52, .58)), V((.7, .7, .3))), (0, HC, DC, NC), (5, V((.36, .12, .98)), V((.62, -.10, .78)), V((.6, -.8, .3))), (15, V((.20, .24, .72)), V((.45, .30, .84)), V((1, 0, 0)))]
-def swing(t):
-    """hand, racket axis, string normal in the player frame, t frames from the hit"""
-    if t <= SW[0][0]: return SW[0][1:]
-    for i, (a, b) in enumerate(zip(SW, SW[1:])):
-        if t <= b[0]: u = (t - a[0]) / (b[0] - a[0]); u = (ss(u), u ** 1.4, 1 - (1 - u) ** 2, ss(u))[i]; return a[1].lerp(b[1], u), a[2].lerp(b[2], u).normalized(), a[3].lerp(b[3], u).normalized()
-    return SW[-1][1:]
-def near(f, hits): return min((f - h for h in hits), key=lambda t: abs(t + 1.5) if t < 0 else abs(t))
+READY, SIDE_, BACK, HITK, FOLLOW = (V((.20, .24, .72)), V((.45, .30, .84)), V((1, 0, 0)), 0), (V((.02, .31, .67)), V((-.05, .86, .46)), V((.9, .3, .2)), -.5), (V((-.24, .34, .76)), V((-.62, .52, .58)), V((.7, .7, .3)), -1), (HC, DC, NC, .55), (V((.36, .12, .98)), V((.62, -.10, .78)), V((.6, -.8, .3)), 1)
+def strokes(hits):
+    """one unbroken timeline of racket keys for all hits; the way back runs low past the hip, never in front of the face"""
+    K = []
+    for i, h in enumerate(hits):
+        gap = h - hits[i - 1] if i else 99
+        if gap >= 29: K += [(h - 14, READY, ss), (h - 10, SIDE_, lambda u: u ** 1.4), (h - 5, BACK, lambda u: 1 - (1 - u) ** 1.4)]
+        elif gap >= 22: K += [(h - 10, SIDE_, ss), (h - 5, BACK, lambda u: 1 - (1 - u) ** 1.4)]
+        else: K += [(h - 8, SIDE_, lambda u: u ** 1.2), (h - 4, BACK, lambda u: 1 - (1 - u) ** 1.4)]
+        K += [(h, HITK, lambda u: u ** 1.4), (h + 5, FOLLOW, lambda u: 1 - (1 - u) ** 2)]
+        if i == len(hits) - 1 or hits[i + 1] - h >= 29: K.append((h + 15, READY, ss))
+        elif hits[i + 1] - h >= 22: K.append((h + 11, READY, ss))
+    return K
+def swing(f, hits, wait=False):
+    """hand, racket axis, string normal in the player frame, body turn -1 .. 1. wait = he already stands with the racket back"""
+    K = strokes(hits)
+    if wait: f = max(f, hits[0] - 5)
+    if f <= K[0][0]: return K[0][1]
+    for a, b in zip(K, K[1:]):
+        if f <= b[0]: u = b[2]((f - a[0]) / (b[0] - a[0])); A, B = a[1], b[1]; return A[0].lerp(B[0], u), A[1].lerp(B[1], u).normalized(), A[2].lerp(B[2], u).normalized(), lerp(A[3], B[3], u)
+    return K[-1][1]
 def arc(p0, p1, u, T_, h):
     """parabola from p0 to p1 with its top at height h"""
     a, b = math.sqrt(2 * max(1e-6, h - p0.z)), math.sqrt(2 * max(1e-6, h - p1.z)); g = ((a + b) / T_) ** 2; t = u * T_; p = p0.lerp(p1, u); p.z = p0.z + a * math.sqrt(g) * t - g * t * t / 2; return p
@@ -243,10 +256,10 @@ def trail(segs, f, f_min, n=16, back=5.0, z=None):
 
 # ================================================================ acting
 LOW = (V((.02, .36, .64)), V((.10, .42, -.90)).normalized(), V((.9, .3, .3)))     # racket lowered to free the other hand
-def play(a, rk, s, home, f, hits, yaw0, ball_p, expr, other=None, gaze=1.0, low=0.0, **k):
+def play(a, rk, s, home, f, hits, yaw0, ball_p, expr, other=None, gaze=1.0, low=0.0, wait=False, **k):
     """one player in a rally: side stance, swing at every frame in hits, eyes on the ball. other = hand of the free arm (world)"""
-    t = near(f, hits); h, d, n = swing(t); h, d, n = (h.lerp(LOW[0], low), d.lerp(LOW[1], low).normalized(), n.lerp(LOW[2], low)); w = k1(t, (-14, 0), (-5, -1), (0, .55), (5, 1), (15, 0)); y = yaw0 + s * 15 * w; q = home + (U if s > 0 else -U) * .055 * w; a.at(q.x, q.y, y)
-    st = Matrix.Rotation(D2(yaw0), 3, "Z"); fw = [home + st @ V(p) * KM for p in ((.135, -.05, 0), (-.135, .04, 0))]; bz = -.022 - .030 * math.exp(-((t + 4) / 4) ** 2) + .012 * math.sin(f * .33 + s); hw = rf(s, home, h) ; rk_ = rd(s, d)
+    h, d, n, w = swing(f, hits, wait); h, d, n = (h.lerp(LOW[0], low), d.lerp(LOW[1], low).normalized(), n.lerp(LOW[2], low)); y = yaw0 + s * 15 * w; q = home + (U if s > 0 else -U) * .055 * w; a.at(q.x, q.y, y)
+    st = Matrix.Rotation(D2(yaw0), 3, "Z"); fw = [home + st @ V(p) * KM for p in ((.135, -.05, 0), (-.135, .04, 0))]; bz = -.022 - .030 * max(math.exp(-((f - q_ + 4) / 4) ** 2) for q_ in hits) + .012 * math.sin(f * .33 + s); hw = rf(s, home, h) ; rk_ = rd(s, d)
     set_racket(rk, hw, rk_, rd(s, n)); hd = V((a.x, a.y, 1.33)); hy = math.atan2(ball_p.x - hd.x, -(ball_p.y - hd.y)) - a.yaw; hy = (hy + math.pi) % math.tau - math.pi; pit = math.atan2(ball_p.z - hd.z, math.hypot(ball_p.x - hd.x, ball_p.y - hd.y))
     free = other if other is not None else a_loc(a, (.20 * s, -.20, .74 + .05 * w))
     arms = {"armR" if s > 0 else "armL": hw, "armL" if s > 0 else "armR": free}
@@ -273,7 +286,7 @@ def shot_rally(f):
     YR0 = -62
     if f < WR.f0: play(R, RKR, -1, RP, f, (HIT_R0, HIT_R1), YR0, p, "smile" if f < HIT_R1 - 6 else "grin")
     else:
-        t = f - WR.f0; hd = ss(t / 12); h0, d0, n0 = swing(WR.f0 - HIT_R1 if t < 0 else f - HIT_R1); up = eo((f - BLACK + 7) / 8, 3) if f > BLACK - 7 else 0; ov = .025 * math.exp(-max(0, f - BLACK) / 5) * math.sin((f - BLACK) * 1.0) if f > BLACK else 0
+        t = f - WR.f0; hd = ss(t / 12); h0, d0, n0, _ = swing(f, (HIT_R0, HIT_R1)); up = eo((f - BLACK + 7) / 8, 3) if f > BLACK - 7 else 0; ov = .025 * math.exp(-max(0, f - BLACK) / 5) * math.sin((f - BLACK) * 1.0) if f > BLACK else 0
         fid = .02 * math.sin(f * 1.1) * ss((f - WHITE) / 4) * (1 - up)                                               # he rummages behind his back
         q = WR.pos(WR.dist(f)); yw = k1(f, (WR.f0, YR0), (WR.f1, -14)); R.at(q.x, q.y, yw); hang = wp(R, (.235, -.04, .60)); h = rf(-1, V((q.x, q.y, 0)), h0).lerp(hang, hd); d = rd(-1, d0).lerp(V((.16, -.10, -1)), hd).normalized() if hd < .999 else V((.16, -.10, -1))
         back = wp(R, (-.115, .150, .62 + fid)); show = V((.190, -.41, .845 + .010 * math.sin(f * .16) + ov)); side_ = wp(R, (-.33, .0, .66)); hb = back.lerp(side_, up / .45) if up < .45 else side_.lerp(show, (up - .45) / .55)
@@ -307,12 +320,12 @@ def shot_tea(f):
     p = path(SEG2, f); put_ball(WB, p, f, IMP2); trail(SEG2, f, last(f, HIT1 - 18, HIT1, HIT2, HIT3))
     sip = k1(f, (HIT1 + 3, 0), (HIT1 + 12, 1), (HIT2 + 4, 1), (HIT2 + 11, 0)); us = ss((f - HIT2 - 4) / 7)                      # cup at his lips / he turns to us
     ex = "neutral" if f < HIT1 - 3 else "smile" if f < HIT1 + 8 else "happy" if f < HIT2 + 5 else "smug"; yaw0 = 40
-    t = near(f, (HIT1, HIT2, HIT3)); w = k1(t, (-14, 0), (-5, -1), (0, .55), (5, 1), (15, 0)); q = LP + U * .055 * w; L.at(q.x, q.y, yaw0 + 15 * w); gz = 1 - ss((f - HIT1 - 6) / 6)
+    w = swing(f, (HIT1, HIT2, HIT3), True)[3]; q = LP + U * .055 * w; L.at(q.x, q.y, yaw0 + 15 * w); gz = 1 - ss((f - HIT1 - 6) / 6)
     hy = lerp(-.12, -D2(yaw0 + 15 * w) + .16, us); lean = .05 + .04 * w; hd = V((q.x, q.y, 0)) + Matrix.Rotation(L.yaw, 3, "Z") @ (V((0, -.20 * lean, 0)) * KM)
     lips = V((q.x, q.y, 0)) + Matrix.Rotation(L.yaw + hy * sip, 3, "Z") @ (V((.02, -.315, .985)) * KM); low = wp(L, (.245, -.235, .80)); c = low.lerp(lips, sip); tip = -.50 * sip * (1 + .15 * math.sin(f * .5)); yw = L.yaw + hy * sip
     TEAC.location = c; TEAC.rotation_euler = Euler((tip, 0, yw)); hnd = c + Matrix.Rotation(yw, 3, "Z") @ V((.105, .0, .045))
     d = p - V((q.x, q.y, 1.33)); by = (math.atan2(d.x, -d.y) - L.yaw + math.pi) % math.tau - math.pi; by = max(-.75, min(.75, by * .9)); pit = -.45 * math.atan2(d.z, math.hypot(d.x, d.y))
-    play(L, RKL, 1, LP, f, (HIT1, HIT2, HIT3), yaw0, p, ex, other=hnd, hy=lerp(hy, by, gz), nod=lerp(lerp(-.10 * sip, .02, us), max(-.35, min(.3, pit)), gz), tilt=.08 * us, look=0); grip(L, f, L=hnd)
+    play(L, RKL, 1, LP, f, (HIT1, HIT2, HIT3), yaw0, p, ex, other=hnd, hy=lerp(hy, by, gz), nod=lerp(lerp(-.10 * sip, .02, us), max(-.35, min(.3, pit)), gz), tilt=.08 * us, look=0, wait=True); grip(L, f, L=hnd)
     amaz = f > HIT2 + 1; ca = clap(LA, f)
     watcher(GA, -.22, 1.90, 4, f, p, "smile" if f < HIT2 - 4 else "shock" if f < HIT2 + 12 else "smile", armL=(.13, -.27, .70), armR=(-.10, -.27, .70)); SMALLT.location = wp1(GA, (.015, -.31, .735)); SMALLT.rotation_euler = (0, 0, GA.yaw)
     watcher(LA, -.90, 3.0, 6, f, p, "smile" if f < HIT2 else "shock" if f < HIT2 + 8 else "laugh", armL=ca[0] if amaz else (.10, -.18, .72), armR=ca[1] if amaz else (-.10, -.18, .72))
