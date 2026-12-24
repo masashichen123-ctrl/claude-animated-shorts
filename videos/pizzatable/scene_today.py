@@ -225,7 +225,7 @@ def pinch(p, d):
         if p is not None: T.stick(o, p, p + d * .080 + V((0, 0, .020 - .040 * i)), .012)
 
 # ================================================================ shot 1: the table in the pizza
-REST0 = V((0, BY, PZT - .004)); HOLD = V((-.05, .05, .985))
+REST0 = V((0, BY, PZT - .004)); HOLD = V((.0, .03, .955))
 def table1(f):
     """place and tilt of the tiny table"""
     j = math.exp(-max(0, f - S_POKE) / 5) * math.sin((f - S_POKE) * 1.15) * (f >= S_POKE); tilt = V((0, .13 * j, 0)); p = REST0.copy()
@@ -249,7 +249,7 @@ def shot1(f):
     if g > .97: reach(f, DD, ("L", gp)); pinch(gp, (M_ @ V((-.44, .10, .50)) - gp).normalized())
     else: pinch(hl, V((.75, -.45, -.5)).normalized() if g > .3 else V((.2, -.9, -.2)).normalized()) if g > .3 else pinch(None, None)
     # mum, right: scratches her head
-    C.ARM_L = .20; MM.at(.46, .78, -14); sc_ = .02 * math.sin(f * .9) * (1 - hi); MM.pose(f, "pt_ooh" if f > S_LIFT + 2 else "confused" if look2 > .4 else "pt_huh", armR=V((.32, .48, TZ + .035)), armL=(.27, -.02 + sc_, 1.20 + sc_), look=-1, lean=.36 + .16 * ln - .26 * hi, head_yaw=-lerp(.12, .40, look2), head_nod=-.22 - .06 * ln + .06 * hi, head_tilt=.10 + .06 * ln + br(3), nb=f > S_LIFT or f < 8)
+    C.ARM_L = .20; MM.at(.425, .80, -14); sc_ = .02 * math.sin(f * .9) * (1 - hi); MM.pose(f, "pt_ooh" if f > S_LIFT + 2 else "confused" if look2 > .4 else "pt_huh", armR=V((.32, .48, TZ + .035)), armL=(.27, -.02 + sc_, 1.20 + sc_), look=-1, lean=.36 + .16 * ln - .26 * hi, head_yaw=-lerp(.12, .40, look2), head_nod=-.22 - .06 * ln + .06 * hi, head_tilt=.10 + .06 * ln + br(3), nb=f > S_LIFT or f < 8)
     CAT.pose(CP, 0, 0, 1, look=(-.25, .28), pupil=(-.4, -.8), tail=catail(f), breath=.02 * math.sin(f * .1))
 def catail(f, puff=0): w = .06 * math.sin(f * .16); return [V((.16, 0, .09)), V((.24, -.10, .05)), V((.25 + w * .3, -.17, -.06)), V((.23 + w, -.18, -.18))] if not puff else [V((.16, 0, .10)), V((.22, 0, .20)), V((.20 + w * .3, 0, .32)), V((.24 + w * .5, 0, .42))]
 
@@ -307,7 +307,7 @@ def anim(f):
     fa = lambda: V(TT.location) + V((0, -.05, .1)); fb = lambda: V((0, .1, 1.0))
     if f < CUT: shot1(f)
     else: shot2(f)
-    cams(f, [(F0, 0, S_REACH + 6, (.05, -1.66, 1.80), (.0, .08, .87), 60, (-.05, -1.60, 1.76), (-.03, .08, .87), 60, .6, 4.0, fa, .1),
-             (S_REACH, 28, CUT - 1, (-.05, -1.66, 1.75), (-.04, .14, .93), 60, (-.05, -1.61, 1.71), (-.04, .14, .93), 60, .2, 4.0, fa, .1),
+    cams(f, [(F0, 0, S_REACH + 6, (.04, -1.70, 1.83), (.01, .08, .87), 60, (-.03, -1.65, 1.79), (-.01, .08, .87), 60, .6, 4.0, fa, .1),
+             (S_REACH, 28, CUT - 1, (-.03, -1.71, 1.78), (-.01, .14, .93), 60, (-.03, -1.66, 1.74), (-.01, .14, .93), 60, .2, 4.0, fa, .1),
              (CUT, 0, F1, (.10, -2.74, 1.84), (.0, .30, .93), 55, (-.04, -2.60, 1.80), (.0, .30, .95), 55, -.5, 4.0, fb, .1)])
 if __name__ == "__main__": run(anim, soft=SOFT)
