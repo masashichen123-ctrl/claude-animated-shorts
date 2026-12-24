@@ -229,7 +229,7 @@ def clarinet(m, d, v, r):   # small hollow reed: odd harmonics, soft tongue
 def tap(v, r, d=.05): return snap(1500, 5200, .011, r, d) * v      # brush tip on the snare: a dot, never a hiss
 
 D, G, A, BM, EM, FS = (38, [62, 66, 69, 73]), (43, [59, 62, 66, 69]), (45, [61, 64, 67, 71]), (47, [59, 62, 66, 69]), (40, [59, 62, 64, 67]), (42, [61, 64, 66, 69])
-C, B7, AM = (36, [60, 64, 67, 71]), (47, [59, 63, 66, 69]), (45, [60, 64, 67, 69])
+B7 = (47, [59, 63, 66, 69])
 F, DM, BB, GM, A7 = (41, [60, 64, 65, 69]), (38, [60, 62, 65, 69]), (46, [58, 62, 65, 69]), (43, [58, 62, 65, 67]), (45, [61, 64, 67, 69])
 C7 = (36, [58, 60, 64, 67])
 END = FRAMES - 34     # last chord as the hand comes back to the cap, before the loop
