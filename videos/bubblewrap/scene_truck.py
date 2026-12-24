@@ -32,6 +32,28 @@ def tex(name, size, fn):
     p = os.path.join(P.OUT, name + ".png")
     if not os.path.exists(p) or os.environ.get("RETEX"): im = Image.new("RGB", size); fn(im, ImageDraw.Draw(im)); q = f"{p}.{os.getpid()}.png"; im.save(q); os.replace(q, p)
     return p
+def fuse(root):
+    """melt all still parts under a root into a few meshes (by line collection, outline or not): far fewer objects to update per frame"""
+    if not root.children: return
+    bpy.context.view_layer.update(); inv = root.matrix_world.inverted(); G = {}
+    for o in root.children_recursive:
+        if o.type == "MESH": G.setdefault((o.users_collection[0].name, "_ol" in o.name, o.visible_shadow), []).append(o)
+    kill = list(root.children_recursive)
+    for n, ((c, ol, sh), L) in enumerate(G.items()):
+        bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap"); mats = []; k0 = 0
+        for o in L:
+            me = o.data; k0 = len(bm.faces); mw = inv @ o.matrix_world; flip = mw.determinant() < 0; vs = [bm.verts.new(mw @ v.co) for v in me.vertices]; uv = me.uv_layers.active.data if me.uv_layers else None; mi = []
+            for m in o.data.materials:
+                if m not in mats: mats.append(m)
+                mi.append(mats.index(m))
+            for q in me.polygons:
+                f = bm.faces.new([vs[i] for i in q.vertices]); f.smooth = q.use_smooth; f.material_index = mi[q.material_index] if mi else 0
+                if uv:
+                    for lp, li in zip(f.loops, q.loop_indices): lp[uvl].uv = uv[li].uv
+                if flip: f.normal_flip()
+        q = T.mesh_obj(f"{root.name}_fz{n}", bm, mats, c, smooth=False); q.parent = root; q.visible_shadow = sh
+    for o in kill: bpy.data.objects.remove(o)
+def roots(S): return [o for o in S if o.type == "EMPTY" and o.parent is None and o.children]
 CP = Computer("cp")
 S0 = objs()
 
@@ -78,6 +100,7 @@ pts = [V((.55, .32, .06)), V((.95, .55, .035)), V((1.35, .50, .035)), V((1.45, 1
 cr = lambda i, t: .5 * ((2 * pts[i]) + (pts[i + 1] - pts[max(0, i - 1)]) * t + (2 * pts[max(0, i - 1)] - 5 * pts[i] + 4 * pts[i + 1] - pts[min(5, i + 2)]) * t * t + (-pts[max(0, i - 1)] + 3 * pts[i] - 3 * pts[i + 1] + pts[min(5, i + 2)]) * t ** 3)
 Q = [cr(i, t / 6) for i in range(5) for t in range(6)]; [A(CB, rod(f"lb_cbl{i}", a, b, .026, sf("cbl", "#4a4468"), c="noline"), .005) for i, (a, b) in enumerate(zip(Q, Q[1:]))]
 
+[fuse(e) for e in roots(objs() - S0)]
 # --- the price tag: rolled up at the top, then long as a towel (made-up sum)
 TGX, TGZ, TGY, TGW, TGL = .57, 1.74, -.405, .40, 1.32
 def _tag(im, d):
@@ -101,7 +124,7 @@ def pose_tag(f):
         for v in o.data.vertices: z = min(TGL * (v.index // 2) / NT, l); v.co.z = -z; v.co.y = y - abs(sw) * (z / TGL) ** 2
         o.data.update()
     r = .020 + .052 * (1 - l / TGL) ** .5; TROL.scale = (r, r, 1); TROL.location = (0, -abs(sw) * (l / TGL) ** 2 - r * .3, -l - r * .6)
-    e = V((0, TROL.location.y - .01, TROL.location.z - r)); tug = .05 * bump(f, T_PULL - 1, 6); c = .34 if f < T_PULL else lerp(.34, .17, ss((f - T_PULL) / 6)); p = e - V((0, .02, c)); T.stick(TCORD, e, p, .007); TRING.location = p - V((0, 0, .035)); return V((TGX, TGY, TGZ)) + p - V((0, .01, .04))
+    e = V((0, TROL.location.y - .01, TROL.location.z - r)); tug = .05 * bump(f, T_PULL - 1, 6); hd_ = 1 - ss((f - T_PULL - 4) / 6); c = .17 + .30 * hd_; p = e + V((.13 * hd_, -.02 - .05 * hd_, -c)); T.stick(TCORD, e, p, .007); TRING.location = p - V((0, 0, .035)); return V((TGX, TGY, TGZ)) + p - V((0, .01, .04))
 
 # --- technicians in white coats
 def tech(name, hair, tcol, seed, m=False):
@@ -120,12 +143,13 @@ def rag(n, col):
 RG = [rag("rga", "#ffd23f"), rag("rgb", "#ff7fa6")]
 def screw(n):
     e = _em(n); A(e, _cyl(n + "h", .042, .028, (0, 0, .01), GOLD), .006); A(e, _cyl(n + "s", .017, .09, (0, 0, -.045), IRONP), .005); A(e, box(n + "l", .066, .012, .008, (0, 0, .025), INKM), 0); return e
-TB = _em("lb_tb"); TB.location = (-.95, -2.45, 0); TB.rotation_euler = (0, 0, .35)         # open tool box and a crate of spare reels in front
+TB = _em("lb_tb"); TB.location = (-.72, -2.35, 0); TB.rotation_euler = (0, 0, .35)         # open tool box and a crate of spare reels in front
 A(TB, box("tb_b", .72, .36, .26, (0, 0, .14), sf("tbx", "#e8404c", gloss=.3), .025), .009); A(TB, box("tb_i", .64, .28, .02, (0, 0, .272), sf("tdkk", "#4a4468"), 0), 0); A(TB, rod("tb_h", V((-.30, 0, .52)), V((.30, 0, .52)), .024, GOLD, c="noline"), .006)
 for x in (-.30, .30): A(TB, rod(f"tb_s{x}", V((x, 0, .24)), V((x, 0, .52)), .018, IRONP, c="noline"), .006)
 for i, (x, c, h) in enumerate(((-.20, "#ffd23f", .22), (-.06, "#3f7fd8", .28), (.10, "#ff8a3c", .20), (.22, "#2f9a55", .25))): A(TB, _cyl(f"tb_t{i}", .038, h, (x, .02 * (-1) ** i, .24 + h / 2), sf("tl" + c[1:], c, gloss=.3), (.10 * (-1) ** i, .12 * (i - 1.5), 0)), .006)
-RB_ = _em("lb_rb"); RB_.location = (1.0, -2.35, 0); RB_.rotation_euler = (0, 0, -.30); A(RB_, box("rb_b", .66, .46, .30, (0, 0, .16), PLK2_ := sf("rbx", "#d9975a", (.62, .48, .62)), .015), .009)
+RB_ = _em("lb_rb"); RB_.location = (.70, -2.30, 0); RB_.rotation_euler = (0, 0, -.30); A(RB_, box("rb_b", .66, .46, .30, (0, 0, .16), PLK2_ := sf("rbx", "#d9975a", (.62, .48, .62)), .015), .009)
 for i in range(4): A(RB_, _cyl(f"rb_r{i}", .20, .045, (-.21 + .14 * i, 0, .36), sf(f"rr{i % 3}", ("#fff3e0", "#ffd23f", "#8fbdf0")[i % 3]), (0, math.pi / 2 + .12, 0)), .008); A(RB_, _cyl(f"rb_k{i}", .06, .055, (-.21 + .14 * i, 0, .36), IRONP, (0, math.pi / 2 + .12, 0)), .004)
+[fuse(e) for e in (TB, RB_)]
 LABO = objs() - S0
 SCR = [screw(f"scw{i}") for i in range(4)]
 S1 = objs()
@@ -163,6 +187,9 @@ for i in range(16):                                           # clumps of flower
     bm = bmesh.new()
     for j in range(9): x = -.55 + .14 * j; h = rr.uniform(.16, .30); t = rr.uniform(-.08, .08); bm.faces.new([bm.verts.new(q) for q in ((x - .03, -.12, 0), (x + .03, -.12, 0), (x + t, -.14, h))])
     A(e, T.mesh_obj(f"rd_tf{i}", bm, tt("tuft", "#3f9a34", ao=False), "noline", smooth=False), 0)
+for i in range(14):                                           # bigger flowers close to us
+    e = mover(f"rd_ff{i}", -18 + 2.57 * i, -3.75); C_ = ("#ffd23f", "#ff5f7e", "#ffffff", "#ff8a3c")[i % 4]
+    for j in range(3): flower(f"rd_g{i}{j}", e, -.34 + .34 * j, rr.uniform(-.1, .1), C_, rr.uniform(.20, .42), 1.5)
 for i in range(22): e = mover(f"rd_st{i}", -18 + 1.63 * i, rr.choice((-1.75, -.25, .1, 1.4, -1.6))); A(e, blob(f"rd_sb{i}", (rr.uniform(.05, .10), .06, .05), (0, 0, .02), tt("stone", "#b9b0c4"), "noline", i, 10, 6), .008)
 for i in range(6): e = mover(f"rd_hb{i}", -16 + 6.0 * i, 10.3 + (i % 2)); A(e, _cyl(f"rd_hbc{i}", .62, .95, (0, 0, .62), tt("hay", "#ffcf4a", (.70, .56, .58)), (math.pi / 2, 0, .5)), .022)
 for i in range(4):                                            # telegraph poles
@@ -187,7 +214,7 @@ for i, a in enumerate(((-20, 90, 27, 5.5), (13, 95, 35, 6.5), (-2, 100, 47, 6)))
     for o in e.children: o.data.materials[0] = CM
 
 # --- the truck: root TRK on the road between the axles; load bed on top at z = BZ, near side cut away
-BZ, FX, RX_ = .84, 2.30, -.88; HX0, HX1, CX0, CX1, HW = -1.55, 1.78, 1.86, 2.98, 1.08; CPX = .22
+BZ, FX, RX_ = .84, 2.30, -.88; HX0, HX1, CX0, CX1, HW = -1.55, 1.78, 1.86, 2.98, 1.08; CPX, CPX3 = .22, .06
 TRK = _em("trk"); RED = sf("tred", "#ef5a3c", (.62, .46, .62), gloss=.35); CREAM = sf("tcream", "#fff0cf", (.76, .68, .82), gloss=.2); DKF = sf("tdk", "#4a4468"); PLK = T.toon("tr_plk", "#ffffff", tex=P.planks("tr_plk", "#d9975a", "#7a4228", 4, size=512, vertical=False, nails=False)); PLK2 = sf("plk2", "#c97f48", (.62, .48, .62))
 b_ = box("tk_bed", HX1 - HX0, HW * 2, .12, ((HX0 + HX1) / 2, 0, BZ - .06), PLK2, .015); A(TRK, b_, .010)
 for i in range(9): A(TRK, box(f"tk_pl{i}", HX1 - HX0 - .02, HW * 2 / 9 - .02, .012, ((HX0 + HX1) / 2, -HW + (i + .5) * HW * 2 / 9, BZ + .001), sf("plk3", "#e0a264", (.66, .52, .64)), 0), 0)
@@ -206,7 +233,7 @@ A(TRK, box("tk_seat", .46, 1.7, .18, (CX0 + .33, 0, 1.30), sf("seat", "#7a4a3a")
 SW = torus("tk_sw", .19, .020, (CX1 - .32, -.42, 1.80), (0, D(-62), 0), DKF, c="noline", seg=32, rs=10); A(TRK, SW, .006); A(TRK, rod("tk_sc", V((CX1 - .32, -.42, 1.80)), V((CX1 - .02, -.42, 1.50)), .022, DKF, c="noline"), .005)
 A(TRK, rod("tk_mr", V((CX1 - .02, -YC, 2.05)), V((CX1 + .06, -YC - .16, 2.12)), .012, DKF, c="noline"), .005); A(TRK, box("tk_mg", .035, .16, .24, (CX1 + .06, -YC - .17, 2.16), CHROME, .012), .007)
 WH = []; WR = .44
-for i, (x, y) in enumerate(((FX, -.98), (RX_, -.98), (FX, .98), (RX_, .98))):
+for i, (x, y) in enumerate(((FX, -1.24), (RX_, -1.24), (FX, 1.24), (RX_, 1.24))):
     e = _em(f"wh{i}"); WH.append((e, x, y)); A(e, lathe(f"wh{i}t", [(.20, .13), (WR - .05, .13), (WR, .08), (WR, -.08), (WR - .05, -.13), (.20, -.13)], sf("tyre", "#4a4460"), "noline", 40), .011); A(e, _cyl(f"wh{i}h", .235, .22, (0, 0, 0), CREAM), .008); A(e, _cyl(f"wh{i}c", .09, .30, (0, 0, 0), CHROME), .007)
     for j in range(5): a = math.tau * j / 5; A(e, _cyl(f"wh{i}n{j}", .026, .245, (.155 * math.cos(a), .155 * math.sin(a), 0), DKF), 0)
     for o in e.children: o.rotation_euler = (math.pi / 2, 0, 0)
@@ -216,17 +243,26 @@ for i, x in enumerate((FX, RX_)):                              # mudguards
     bm = bmesh.new(); R = []
     for j in range(17): a = math.pi * j / 16; R.append([bm.verts.new((r * math.cos(a), y, r * math.sin(a))) for r, y in ((.56, -.20), (.60, -.20), (.60, .16), (.56, .16))])
     for p, q in zip(R, R[1:]): [bm.faces.new((p[t], p[(t + 1) % 4], q[(t + 1) % 4], q[t])) for t in range(4)]
-    bm.faces.new(R[0]); bm.faces.new(R[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(f"tk_mud{i}", bm, CREAM if i else CREAM, "noline"); o.location = (x, -.98, .50); A(TRK, o, .009) if i == 0 else A(TRK, o, .009)
-DUST = [blob(f"dust{i}", (1, 1, .9), (0, 0, 0), tt("dust", "#f6dfb4", (.82, .74, .84), ao=False, emit=.15), "noline", i, 14, 9) for i in range(12)]; [_hull(o, .05, taper=0.0) for o in DUST]
+    bm.faces.new(R[0]); bm.faces.new(R[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(f"tk_mud{i}", bm, CREAM if i else CREAM, "noline"); o.location = (x, -1.24, .50); A(TRK, o, .009) if i == 0 else A(TRK, o, .009)
+DUST = [blob(f"dust{i}", (1, 1, .9), (0, 0, 0), tt("dust", "#f3d6a4", (.86, .80, .86), ao=False, emit=.15), "noline", i, 14, 9) for i in range(12)]
 # a road hump per hit: the frame the FRONT wheel is on it; the rear wheel follows 10.6 frames later
 HITS = [(690, 1), (704, 1), (716, 1.1), (727, 1), (BIG - 10.6, 2.0), (753, 1), (765, 1.1), (776, 1), (788, 1), (800, 1.1), (811, 1), (822, 1)]
 HMP = []
-for i, (h, a) in enumerate(HITS): e = _em(f"hump{i}"); o = T.ell(f"humpo{i}", (.40 + .08 * a, 1.70, .12 * a), (0, -.12, 0), tt("hump", "#c08a52", (.66, .56, .74)), c="noline", seg=28, rings=14); A(e, o, .018); HMP.append((e, h))
+def ridge(n, w, h):
+    """a hump right across the road, ragged at the edges"""
+    bm = bmesh.new(); R = []; N, M_ = 26, 12
+    for j in range(N + 1):
+        y = lerp(-1.95, 1.70, j / N); e = min(1, .25 + 2.2 * math.sin(math.pi * j / N)); k = 1 + .07 * math.sin(j * 1.9 + w * 40); dx = .05 * math.sin(j * .8)
+        R.append([bm.verts.new((dx - w * k * e * math.cos(math.pi * i / M_), y, -.01 + (h * min(1, e) + .01) * math.sin(math.pi * i / M_))) for i in range(M_ + 1)])
+    for p, q in zip(R, R[1:]): [bm.faces.new((p[i], p[i + 1], q[i + 1], q[i])) for i in range(M_)]
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); return T.mesh_obj(n, bm, tt("hump", "#c98f55", (.66, .56, .74)), "noline")
+for i, (h, a) in enumerate(HITS): e = _em(f"hump{i}"); o = ridge(f"humpo{i}", .40 + .08 * a, .12 * a); A(e, o, .016); HMP.append((e, h))
 LAG = (FX - RX_) / SPD
 def hump_z(f, x): return max([0] + [.12 * a * math.sqrt(max(0, 1 - ((FX - (f - h) * SPD - x) / (.40 + .08 * a)) ** 2)) for h, a in HITS])
 def spring(f, lag): return sum(.085 * a * math.exp(-(f - h - lag) / 5.5) * math.sin((f - h - lag) * .80 + .15) for h, a in HITS if 0 <= f - h - lag < 40)
 def truck(f):
     zf, zr = spring(f, 0), spring(f, LAG); p = math.atan2(zf - zr, FX - RX_); return zr + (zf - zr) * (-RX_) / (FX - RX_), -p
+[fuse(e) for e in roots(objs() - S1)]
 DR = driver("dr"); RDCH = [DR]
 
 # ================================================================ the inventors, the bubble wrap
@@ -245,7 +281,7 @@ for w in (WR1, HOOD, CUSH): w.o.parent = CPR
 RL = roll("rl", .17, .98, .125, .048); RL.parent = TRK
 PADT = box("padt", 1.80, .86, .03, (0, 0, 0), FLAT_, .01); PADT.parent = CPR
 WRO = {*WR1.objs, *HOOD.objs, *CUSH.objs}
-MCRATE = box("mcrate", .62, .40, 1.42, (CPX, .84, BZ + .71), PLK2, .02); A(TRK, MCRATE, .008)
+MCRATE = A(TRK, box("mcrate", .62, .40, 1.42, (CPX3, .84, BZ + .71), PLK2, .02), .008)
 SHOT3 = {o for a in (AL, MC_) for o in [a.ch.root, *a.ch.root.children_recursive]} | WRO | {RL, *RL.children_recursive, PADT, *PADT.children, MCRATE, *MCRATE.children}
 ROADO = objs() - S1 - SHOT3
 for a in (DR,):                                                # half hidden in the cab: modelled outline is enough
@@ -270,10 +306,11 @@ def lab(f):
     # the cloth goes from the polishing hand to the other one at 652-658
     r0 = TL.ch.hand_world("L") + V((.02, -.012, 0)); r1 = TL.ch.hand_world("R") + V((-.01, -.02, -.04)); RG[0].location = r0 if f < 659 else r0.lerp(r1, ss((f - 659) / 4)); RG[0].rotation_euler = (0, .4 * math.sin(f * .42), 0)
     # right: polishes, pulls the tag, is proud, then frightened
-    c = V((.945, -.40, .92)) + V((0.045 * math.sin(f * .40 + 2), 0, .085 * math.cos(f * .40 + 2))); grab = ring; TR_.at(1.20, -.42, -32); low = V((1.02, -.60, .70))
-    hR = key(f, (612, c), (622, grab)) if f < 622 else grab if f < T_PULL + 4 else key(f, (T_PULL + 4, grab), (T_PULL + 12, low), (T_PULL + 18, V((.93, -.58, .95))), (T_TOUCH, V((.93, -.58, .95))), (T_TOUCH + 6, V((1.06, -.60, 1.0))))
-    hL = key(f, (640, V((1.38, -.48, .66))), (T_TOUCH + 1, V((1.38, -.48, .66))), (T_TOUCH + 6, V((1.40, -.52, 1.04))))
+    c = V((.945, -.40, .92)) + V((0.045 * math.sin(f * .40 + 2), 0, .085 * math.cos(f * .40 + 2))); grab = ring; TR_.at(1.09, -.56, -32); low = V((.93, -.74, .70))
+    hR = key(f, (612, c), (622, grab)) if f < 622 else grab if f < T_PULL + 4 else key(f, (T_PULL + 4, grab), (T_PULL + 12, low), (T_PULL + 18, V((.84, -.72, .95))), (T_TOUCH, V((.84, -.72, .95))), (T_TOUCH + 6, V((.95, -.74, 1.0))))
+    hL = key(f, (640, V((1.27, -.62, .66))), (T_TOUCH + 1, V((1.27, -.62, .66))), (T_TOUCH + 6, V((1.29, -.66, 1.04))))
     TR_.pose(f, "smile" if f < 624 else "smug" if f < T_PULL + 4 else "grin" if f < T_TOUCH + 2 else "shock" if f < 692 else "worried", armR=hR, armL=hL, look=-1, lean=.03 - .05 * ss((f - T_TOUCH - 2) / 5), head_tilt=-.03 * math.sin(f * .19), bob=.03 * bump(f, T_TOUCH + 6, 5))
+    if 622 <= f < T_PULL + 4 and (TR_.ch.hand_world("R") - ring).length > .03: print("REACH", f, (TR_.ch.hand_world("R") - ring).length)
     r0 = TR_.ch.hand_world("R") + V((-.02, -.02, 0)); r1 = TR_.ch.hand_world("L") + V((.01, -.03, -.04)); RG[1].location = r0 if f < 611 else r0.lerp(r1, ss((f - 611) / 5)); RG[1].rotation_euler = (0, .4 * math.sin(f * .4), 0)
     # the screw: sits in the panel, turns, pops out, bounces twice, rolls
     s = SCR[0]; hide1(SCR[1:], True); hide1([s], False); d = f - T_SCREW; SX = V((-.735, -.345, 1.63))
@@ -297,7 +334,7 @@ def ride(f):
     for i, e in enumerate(PST): e.location.x = 1.6 * (i - 8) - (SPD * f) % 1.6
     for e, h in HMP: e.location.x = FX - (f - h) * SPD
     for i, (e, q) in enumerate(CL_): e.location = q - V((.02 * (f - 700), 0, 0))
-    for i, o in enumerate(DUST): a = (f * .5 + i) % 12; k = a / 12; o.location = (RX_ - .35 - 1.9 * k - .06 * (i % 3), (-1.0, .9, -.75)[i % 3], .10 + .50 * k); q = .05 + .24 * math.sin(math.pi * min(1, k * 1.02)) ** .8 * (1 - .3 * k); o.scale = (q,) * 3
+    for i, o in enumerate(DUST): a = (f * .5 + i) % 12; k = a / 12; o.location = ((RX_, FX)[i % 2] - .40 - .75 * k - .05 * (i % 3), (-1.3, .9, -1.0)[i % 3], .05 + .24 * k ** 1.5); q = .015 + .115 * math.sin(math.pi * min(1, k * 1.02)) ** .8 * (1 - .3 * k) * (1 - k ** 4); o.scale = (q,) * 3
     DR.at(2.30, -.42, 34, 1.36 - .56 + .06 * math.sin(f * .6) * .3); w = V((CX1 - .36, -.56, 1.92)); th = f % 24
     DR.pose(f, "laugh" if f % 40 < 24 else "grin", legs=((.09, -.30, .22), (-.09, -.30, .22)), armR=V((2.40, -.60, 1.80)), armL=V((2.60, -.50, 1.93)), bob=.018 * math.sin(f * .75), head_tilt=.10 * math.sin(f * .26), look=0)
 JMP = []                                                       # the computer is thrown up when the rear wheels hit
@@ -314,8 +351,9 @@ def rough(f):
     CP.face("scared" if BIG - 3 <= f < BIG + 14 or f < CUT1 + 8 else "sick"); CP.reels(.5 * math.sin(f * .8)); CP.blink(f, 2); TG.scale = (0, 0, 0)
     for i, s in enumerate(SCR):                                # small parts fly off on the big one
         t0 = BIG + 1 + i; d = f - t0; hide1([s], not 0 <= d < 26)
-        s.location = (CPX - .3 + .5 * i - (.10 + .025 * i) * d, -.42 - .02 * d, BZ + 1.7 + .13 * d - .0085 * d * d); s.rotation_euler = (d * .7, d * .5, i); s.scale = (1.9,) * 3
+        s.location = (CPX - .1 + .27 * i - (.10 + .025 * i) * d, -.42 - .02 * d, BZ + 2.0 + .13 * d - .0085 * d * d); s.rotation_euler = (d * .7, d * .5, i); s.scale = (1.9,) * 3
 def soft_ride(f):
+    CPX = CPX3                                                # a little further back, so that Al can run round it
     ride(f); z, p = truck(f); hide1(SCR, True); TG.scale = (0, 0, 0)
     calm = ss((f - W0 - 6) / 14); fl = .05 * math.sin((f - 797) * .16) ; zc = z - CPX * math.sin(p)
     gap = .255 + fl * calm - zc * lerp(.55, .92, calm); gap = max(.10, min(.42, gap)); CPR.location = (CPX, 0, BZ); CPR.rotation_euler = (0, -p * lerp(.4, .9, calm) + .018 * calm * math.sin((f - 797) * .13), 0)
@@ -336,7 +374,7 @@ def soft_ride(f):
         yy = yw * 1.0; d = k * (PL + 2); ph = d / .56; lg = walk_feet(ph, .30, .10); AL.at(ap.x, ap.y, yy, BZ)
         AL.pose(f, "grin", armL=V((rc.x, rc.y, BZ + .62)) + ou * .17 + tn * .05, armR=V((rc.x, rc.y, BZ + .80)) + ou * .17 - tn * .05, legs=lg, bob=.02 * abs(math.sin(ph * math.tau)), lean=.10)
     else:
-        u = ss((f - W1) / 7); e = V((1.42, -.62, 0)); p_ = ap.lerp(e, u); AL.at(p_.x, p_.y, lerp(yw % 360 - 360 if yw % 360 > 180 else yw, -20, u), BZ); top = V((rc.x - .02, rc.y - .06, BZ + 1.02))
+        u = ss((f - W1) / 7); e = V((1.33, -.62, 0)); p_ = ap.lerp(e, u); AL.at(p_.x, p_.y, lerp(yw % 360 - 360 if yw % 360 > 180 else yw, -20, u), BZ); top = V((rc.x - .02, rc.y - .06, BZ + 1.02))
         ph = u * .5; lg = walk_feet(ph, .28 * math.sin(math.pi * u), .06) if u < 1 else None; wv = math.sin((f - W1) * .32)
         AL.pose(f, "laugh" if f < 812 else "smile", armR=V((CPX + .99, -.46, BZ + .92 + fl)), armL=(.28 + .03 * wv, -.10, lerp(.6, 1.04, u) + .04 * wv), legs=lg, head_tilt=.05 * wv, look=0)
     # Marc behind it on a crate: throws the hood over the top, then hugs it
@@ -352,8 +390,8 @@ def soft_ride(f):
     MC_.pose(f, "shock" if f < W0 + 2 else "grin" if f < 806 else "happy", armL=hold_[0] + V((0, 0, pt)), armR=hold_[1], head_tilt=.07 * math.sin((f - H1) * .16) * hk, lean=.10 * hk, look=0)
 
 CAMS = [(F0, 0, CUT1, (.20, -7.35, 1.85), (.03, 0, 1.22), 46, (-.12, -6.75, 1.72), (.03, 0, 1.18), 46, 0, 5.0, V((0, -.35, 1.2)), .25),
-        (CUT1, 0, CUT2, (.55, -9.7, 2.85), (1.03, 0, 1.62), 46, (1.25, -9.1, 2.75), (1.04, 0, 1.62), 46, 0, 5.0, V((CPX, -.4, 1.9)), .2),
-        (CUT2, 0, F1, (.10, -7.7, 3.35), (.30, 0, 1.92), 46, (.45, -7.1, 3.25), (.36, 0, 1.94), 46, 0, 5.0, V((CPX, -.5, 1.9)), .3)]
+        (CUT1, 0, CUT2, (.55, -9.7, 2.85), (.97, 0, 1.62), 46, (1.00, -9.2, 2.75), (.93, 0, 1.62), 46, 0, 5.0, V((CPX, -.4, 1.9)), .2),
+        (CUT2, 0, F1, (.02, -7.9, 3.35), (.08, 0, 1.92), 46, (.48, -6.95, 3.2), (.31, 0, 1.90), 46, 0, 5.0, V((CPX, -.5, 1.9)), .3)]
 KICKS += [(T_TOUCH + 1, .10), (BIG, .55), (CUT2 + 2, .12)]
 _on = [None]
 def anim(f):
