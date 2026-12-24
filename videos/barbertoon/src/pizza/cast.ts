@@ -413,7 +413,7 @@ const buenos = (f: number, cam: CamInfo, out: Stage) => {
 const newyork = (f: number, cam: CamInfo, out: Stage) => {
   const X = SET_X.ny, wx = X - 0.53, z = -0.72, T = herMini(f);
   let expr: Expr = "smile", armR: ArmCtl | undefined = aim(cam, wNY, wx, z, 0, [T[0], T[1] + 0.085, T[2] + 0.02], 1, { tool: "fist", bend: f >= 566 && f < 624 ? 0 : 0.35 }), armL: ArmCtl | undefined;
-  if (f >= 566 && f < 624 && (f < 579 || f >= 611)) armR = { dx: -0.12, dy: 0.15, bend: 0, tool: "open" };
+  if (f >= 566 && f < 624 && (f < 579 || f >= 611)) armR = { dx: -0.12, dy: 0.15, hide: true };
   if (f < 516) armR = { dx: 0.2, dy: 0.95, bend: 0.3, tool: "open" };
   if (f >= 548 && f < 566) expr = "grin";
   if (f >= 579 && f < 611) { armR = { dx: 0.25, dy: 0.62, bend: 0.6, tool: "open" }; expr = "smile"; }
@@ -422,7 +422,11 @@ const newyork = (f: number, cam: CamInfo, out: Stage) => {
   front(cam, out, wNY, wx, z, { expr, armR, armL, headTilt: f >= 636 && f < 668 ? 4 * Math.sin((f - 636) * 0.3) : 0 }, f, { wide: true });
   if (f >= 566 && f < 624 && (f < 579 || f >= 611)) armOver(out, cam, wNY, wx, z, 0, [T[0], T[1] + 0.085, T[2] + 0.02], 1, ARM_NY, 0.3);
   const S = stampAt(f), ce: Expr = f < 551 ? "stern" : f < 562 ? "smile" : "neutral";
-  front(cam, out, wClerk, X + 0.55, z - 0.02, { expr: ce, facing: -1, headTilt: f >= 584 && f < 606 ? -7 : 0, armR: aim(cam, wClerk, X + 0.55, z - 0.02, 0, [S[0], S[1] + 0.14, S[2]], 1, { tool: "fist", bend: 0.35 }) }, f, { wide: true });
+  front(cam, out, wClerk, X + 0.55, z - 0.02, { expr: ce, facing: -1, headTilt: f >= 584 && f < 606 ? -7 : 0, armR: f >= 532 && f < 582 ? { dx: -0.12, dy: 0.15, hide: true } : aim(cam, wClerk, X + 0.55, z - 0.02, 0, [S[0], S[1] + 0.14, S[2]], 1, { tool: "fist", bend: 0.35 }) }, f, { wide: true });
+  if (f >= 532 && f < 582) { // his hand on the stamp's knob: takes it, slams it, puts it back
+    const g = seg(f, 532, 540) * (1 - seg(f, 573, 581)), R: V3 = [X + 0.86, 0.8, -0.5];
+    armOver(out, cam, wClerk, X + 0.55, z - 0.02, 0, [lerp(R[0], S[0], g), lerp(R[1], S[1] + 0.15, g), lerp(R[2], S[2], g)], 1, INK);
+  }
   lines(out, f, 557, 9, X + 0.5, 0.98, 0.25, 0.5);
   if (f >= 640 && f < 668) { const t = (f - 640) / 28; pushFx(out, `sr${q30(t)}`, 420, 210, (p) => fxStars(p, t), T[0], T[1] + 0.12, T[2] + 0.1, 0.62, 0.31); }
   // the crowd that does not call it that
@@ -460,9 +464,9 @@ const easeIn = (u: number) => u * u;
 const garden = (f: number, cam: CamInfo, out: Stage) => {
   const X = SET_X.garden, x = girlX(f), moving = f < 874 || (f >= 905 && f < 929), z = f < 905 ? 0.1 : lerp(0.1, -0.75, seg(f, 905, 928)), dist = x - X;
   if (moving) {
-    const v = { side: true, mirror: false };
-    const p = person(cam, wGirl, x, 0, z, v, {}, { mode: "march", phase: q(dist / 0.86, 48), stomp: 1, stride: 0.46, blink: lidAt(f / FPS, 3), expr: f < 874 ? "smile" : "grin" }); out.places.push(p); blob(out, x, 0, z);
-    out.places.push({ key: "miniHeld", draw: (pp) => fxMini(pp), x: x + 0.24, y: 0.42 + 0.02 * Math.sin(dist * 14), z: z + 0.03, size: [600, 1000, 1], scale: 0.2, noShadow: true });
+    const v = { side: true, mirror: false }, my = 0.42 + 0.02 * Math.sin(dist * 14);
+    const p = person(cam, wGirl, x, 0, z, v, {}, { mode: "march", phase: q(dist / 0.86, 48), stomp: 1, stride: 0.46, blink: lidAt(f / FPS, 3), expr: f < 874 ? "smile" : "grin", hand: [300 + 0.2 / SU, 975 - (my + 0.135) / SU] }); out.places.push(p); blob(out, x, 0, z);
+    out.places.push({ key: "miniHeld", draw: (pp) => fxMini(pp), x: x + 0.24, y: my, z: z - 0.03, size: [600, 1000, 1], scale: 0.2, noShadow: true });
   } else if (f < 905) {
     const up = pop(f, 879, 8), wink = f >= 883 && f < 899;
     front(cam, out, wGirl, x, z, { expr: wink ? "wink" : "smile", headTilt: 5 * seg(f, 880, 886), armR: { dx: 0.24, dy: lerp(0.6, 0.12, up), bend: 0.6, tool: "mini", front: true }, armL: { dx: lerp(0.15, -0.28, up), dy: lerp(0.8, -0.28, up), bend: 0.9, tool: "fist", front: true } }, f, { lid: !wink });

@@ -469,7 +469,7 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
 };
 
 export type Tool = "scissors" | "pliers" | "lancet" | "bowl" | "cloth" | "fist" | "open" | "tooth" | "none" | "glass" | "mini" | "paper" | "pinch";
-export type ArmCtl = { dx: number; dy: number; bend?: number; tool?: Tool; k?: number; front?: boolean };
+export type ArmCtl = { dx: number; dy: number; bend?: number; tool?: Tool; k?: number; front?: boolean; /** not drawn (another card draws this arm) */ hide?: boolean };
 export type FrontOpts = {
   phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall" | "chair"; look?: number; blink?: boolean | number; lift?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
@@ -665,6 +665,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else arms.push({ pts: hang(1, sw), front: false });
   }
   const drawArm = (a: Arm) => {
+    if (a.c?.hide) return;
     const pl = curve(a.pts[0], a.pts[1], a.pts[2]);
     p.stroke(a.pts, 0.88 * IW * u, armCol);
     if (a.side === 1 && veins > 0) { // bulging veins: blue squiggles along the forearm, popping out with `veins`
@@ -773,7 +774,7 @@ export type SideOpts = {
   phase?: number; expr?: Expr; mode?: "march" | "stand" | "swing" | "push"; blink?: boolean | number; stomp?: number; pose?: number;
   /** step length as a multiple of 0.8 m (370 units): matches 1.6 m/s at 2 steps/s; scale by the view's foreshortening */
   stride?: number; light?: number; seed?: number; ink?: number;
-  /** push mode: where the hands land at pose 1, in final canvas units (e.g. the swing kid's back) */
+  /** march mode: the near hand holds this point; push mode: where the hands land at pose 1, in final canvas units (e.g. the swing kid's back) */
   hand?: [number, number];
 };
 
@@ -867,6 +868,11 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     near = [S, [(S[0] + hN[0]) / 2, (S[1] + hN[1]) / 2 + 0.06 * HH], hN];
     far = [S, [(S[0] + hN[0]) / 2 - 4 * u, (S[1] + hN[1]) / 2 - 0.02 * HH], [hN[0] - 6 * u, hN[1] - 0.08 * HH]];
   } else if (rifle) { near = [S, [S[0] - 4 * u, S[1] + 0.42 * HH], B0]; far = mode === "march" ? swingArm(rad(30) * nearFwd) : swingArm(0); }
+  else if (opts.hand) { // walking while carrying something: the near hand stays on it (target in final canvas units, undo the lean)
+    const th = -rad(lean), dx = opts.hand[0] - 300, dy = opts.hand[1] - hipY;
+    const h: P2 = [300 + dx * Math.cos(th) - dy * Math.sin(th), hipY + dx * Math.sin(th) + dy * Math.cos(th)];
+    near = [S, [(S[0] + h[0]) / 2 - 7 * u, (S[1] + h[1]) / 2 + 9 * u], h]; far = mode === "march" ? swingArm(rad(30) * nearFwd) : null;
+  }
   else { near = swingArm(rad(-30) * nearFwd); far = mode === "march" ? swingArm(rad(30) * nearFwd) : null; }
   if (far) { p.stroke(far, 0.88 * IW * u, farArm); p.dot(far[2][0], far[2][1], 1.05 * IW * u); }
   p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
