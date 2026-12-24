@@ -5,7 +5,7 @@ word@frame = the frame the word starts. Beats land 0-3 frames before their word.
 Why@0 is@8 a@12 baker's@16 dozen@28 thirteen,@34 and@59 not@62 twelve?@68
 
 ## scene_market.py: render 80-352 (on screen 84-348)
-Because@86 bakers@94 were@105 terrified.@112 In@138 medieval@142 England,@149 the@172 law@174 said@180 exactly@188 how@203 much@213 a@218 loaf@223 of@230 bread@237 had@248 to@256 weigh.@261 Sell@282 one@282 that@290 was@295 too@299 light,@307 and@320 you@325 were@329 a@334 cheat.@338
+Because@86 bakers@94 were@105 terrified.@112 In@138 medieval@142 England,@149 the@172 law@174 said@180 exactly@188 how@203 much@213 a@218 loaf@223 of@230 bread@237 had@248 to@256 weigh.@261 Sell@275 one@284 that@290 was@295 too@299 light,@307 and@320 you@325 were@329 a@334 cheat.@338
 
 ## scene_drag.py: render 345-625 (on screen 349-621)
 They@352 could@355 tie@359 you@367 to@374 a@379 sled,@383 hang@402 the@406 tiny@413 loaf@424 around@434 your@446 neck,@453 and@467 drag@474 you@485 through@493 the@500 streets@505 in@514 front@523 of@530 the@536 whole@539 town.@546 Do@565 it@569 again,@572 and@587 you@592 went@597 in@602 the@607 pillory.@611
