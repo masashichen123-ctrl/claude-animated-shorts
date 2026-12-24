@@ -190,7 +190,7 @@ export class World {
       if (o.tape) for (const [x, y, a] of [[-0.3, 0.62, 0.5], [0.33, 0.45, -0.4], [0.1, 0.8, 0.2]]) for (const q of [0.8, -0.8]) b.add(boxGeo(V(-0.1, -0.02, 0), V(0.1, 0.02, 0.012)).rotateZ(a + q).rotateY(x * 1.9).translate(x * 1.02, y, 0.53 * Math.sqrt(Math.max(0.02, 1 - (x / 0.45) ** 2 - ((y - 0.5) / 0.4) ** 2))), col("tape", "#f6efdf"));
     });
     const eyes = [-1, 1].map((s) => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.042, 16, 12), new THREE.MeshBasicMaterial({ color: "#241726" })); e.scale.z = 0.4; e.position.set(s * 0.165, 0.645, 0.455); e.layers.set(NOINK); g.add(e); return e; });
-    return { g, set: (x: number, y: number, z: number, s: number, yaw = 0, f = 0, wide = 1, seed = 0) => { g.position.set(x, y, z); g.scale.setScalar(s); g.rotation.y = yaw; const k = (Math.floor(f) + seed * 17) % 84, l = k < 6 ? [0.5, 0.15, 0.1, 0.1, 0.2, 0.6][k] : 1; eyes.forEach((e) => e.scale.set(wide, wide * l, 0.4)); } };
+    return { g, set: (x: number, y: number, z: number, s: number, yaw = 0, f = 0, wide = 1, seed = 0) => { g.position.set(x, y, z); g.scale.setScalar(s); g.rotation.y = yaw; const k = (((Math.floor(f) + seed * 17) % 84) + 84) % 84, l = k < 6 ? [0.5, 0.15, 0.1, 0.1, 0.2, 0.6][k] : 1; eyes.forEach((e) => e.scale.set(wide, wide * l, 0.4)); } };
   }
   private coin(G0: THREE.Object3D, r = 0.075) {
     return grp(G0, (b) => { b.add(new THREE.CylinderGeometry(r, r, r * 0.24, 28).rotateX(Math.PI / 2), gold()); b.add(new THREE.TorusGeometry(r * 0.72, r * 0.07, 6, 24).translate(0, 0, r * 0.12), col("coinD", "#b9832f")); });
