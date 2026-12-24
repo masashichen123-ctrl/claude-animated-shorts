@@ -1,0 +1,3 @@
+// made by cues_coins.py from the voice timing: first frame of each cue word
+export const TOTAL = 1098;
+export const C = {why: 0, coins: 11, tiny: 25, grip: 58, nope: 78, they: 91, stop: 102, thieves: 110, old: 134, silver: 160, so: 178, shaved: 191, edge: 226, spent: 243, kept: 265, shave2: 292, coins3: 307, whole: 347, lump: 353, who: 376, slightly: 399, nobody: 442, mint: 467, clever: 478, pressed: 498, around: 538, shave3: 560, edge2: 569, gone: 614, busted: 633, england: 650, man: 668, crooks: 695, isaac: 710, yes: 738, gravity: 755, but: 781, pennies: 785, smooth: 798, nobody2: 817, rob: 842, today: 858, quarters: 884, no: 917, silver3: 924, but2: 952, stayed: 968, all: 986, go: 1045, count: 1059, wait: 1077};
