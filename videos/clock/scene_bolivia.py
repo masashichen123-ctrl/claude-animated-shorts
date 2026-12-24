@@ -8,16 +8,17 @@ from common import _em, _hull, _add, _cyl, _p
 
 # ================================================================ timing: the only numbers to change when the voice moves (provisional: 3.6 words a second)
 F0, F1 = 859, 1043
+CRANE = 880                # the camera leaves the plaza and glides up to the clock
 DIDIT = 900                # "actually did it" 900: he grins at us and rubs his hands
 GRIP = 918                 # hands on the rim
-FLIP = 930                 # "flipped" 933: the heave starts, edge-on about 3 frames later
+FLIP = 928                 # "flipped" 933: the heave starts, edge-on about 3 frames later
 SPIN = 30                  # frames until the dial comes to rest, mirrored side out
 RUN = 966                  # hands set off counterclockwise
 CUTC = 985                 # cut to the plaza ("now" 1000)
 TILT = 998                 # all heads tilt together
 ARROW = 1013               # curved arrow sweeps round ("runs" 1017)
 TURN = 1008                # the phone goes round
-TOUS = 1028                # "reverse" 1033: two of them turn to us
+TOUS = 1024                # "reverse" 1033: two of them turn to us
 
 # ================================================================ helpers
 def key(f, ks, e=ss):
@@ -51,7 +52,7 @@ def roll(a, hy, phi):
 # ================================================================ palace
 CZ, R_, HOLE = 3.50, .86, .965             # height of the clock's middle, dial radius, round opening
 PZ = 2.36                                  # top of the scaffold planks
-YEL = T.toon("lp_yel", "#ffffff", tex=P.plaster("lp_yel", "#ffdf82", seed=4, cracks=0, patches=0)); WHT = T.toon("lp_wht", "#fff8e8"); WSH = T.toon("lp_wsh", "#f1e3c8")
+YEL = T.toon("lp_yel", "#ffffff", tex=P.tiles("lp_yel3", "#fae6ae", "#e9cc88", 5, bond=.5, seed=4, jit=3)); WHT = T.toon("lp_wht", "#fff8e8"); WSH = T.toon("lp_wsh", "#f1e3c8")
 PAVE = T.toon("lp_pave", "#ffffff", tex=P.tiles("lp_pave", "#ecd3ae", "#b08f78", 4, bond=0, seed=8)); STEP = T.toon("lp_step", "#f3e4cc"); ROOF = T.toon("lp_roof", "#d9694a"); DOOR = T.toon("lp_door", "#ffffff", tex=P.planks("lp_door", "#2f8f7a", "#175247", 4))
 DARK = T.toon("lp_dark", "#4a3a6a"); PIPE = T.toon("lp_pipe", "#ff9f2e", gloss=.4); BRD = T.toon("lp_brd", "#ffffff", tex=P.planks("lp_brd", "#e0a256", "#8a5a2c", 3, vertical=False)); GRN = T.toon("lp_grn", "#2f7f5a", gloss=.3)
 def holed_wall(name, x0, x1, z0, z1, y, r, cz, mat, n=64):
@@ -71,12 +72,12 @@ def palace():
     bm = bmesh.new(); n = 64; a = [[bm.verts.new((HOLE * math.cos(math.tau * i / n), y, CZ + HOLE * math.sin(math.tau * i / n))) for i in range(n)] for y in (0, 1.15)]; [bm.faces.new((a[0][i], a[1][i], a[1][(i + 1) % n], a[0][(i + 1) % n])) for i in range(n)]; bm.faces.new(a[1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bmesh.ops.reverse_faces(bm, faces=bm.faces[:]); T.mesh_obj("pbarrel", bm, DARK, "noline")
     torus("pring", HOLE + .035, .055, (0, -.01, CZ), (math.pi / 2, 0, 0), WHT, seg=64, rs=10)
     t = MB()
-    for s in (-1, 1): t.box((.20, .10, z1 - z0 - .24), (s * 1.26, -.05, (z0 + z1) / 2)); t.box((.28, .15, .12), (s * 1.26, -.06, z1 - .18)); t.box((.28, .15, .14), (s * 1.26, -.06, z0 + .15))
+    for s in (-1, 1): t.box((.20, .14, z1 - z0 - .24), (s * 1.26, -.03, (z0 + z1) / 2)); t.box((.28, .21, .12), (s * 1.26, -.03, z1 - .18)); t.box((.28, .21, .14), (s * 1.26, -.03, z0 + .15))
     t.box((2 * bx + .22, .34, .16), (0, -.03, z1)); t.box((2 * bx + .06, .22, .07), (0, -.02, z1 - .11)); [t.box((.09, .16, .09), (-1.30 + .20 * i, -.12, z1 - .11)) for i in range(14)]
     t.box((2 * bx + .5, .62, .20), (0, .02, 2.12)); t.box((2 * bx + .34, .5, .10), (0, .02, 1.97)); t.obj("ptrim", WHT, W)
     prism("ppedi", [(-bx - .12, z1 + .08), (bx + .12, z1 + .08), (0, z1 + .80)], .02, 2.4, YEL)                              # pediment over the clock
     for s in (-1, 1): m = MB(); m.beam((s * (bx + .22), z1 + .09), (0, z1 + .90), .13, .34, 0.0); m.obj(f"prake{s}", WHT, W)
-    X = (math.pi / 2, 0, 0); T.cyl("pros", .17, .05, (0, .0, z1 + .38), WHT, seg=28, rot=X); T.cyl("pros2", .11, .06, (0, -.01, z1 + .38), T.toon("lp_blue", "#4f9fe0", gloss=.5), seg=24, rot=X)
+    T.box("papex", (.30, .40, .24), (0, 0, z1 + .92), WHT); X = (math.pi / 2, 0, 0); T.cyl("pros", .17, .05, (0, .0, z1 + .38), WHT, seg=28, rot=X); T.cyl("pros2", .11, .06, (0, -.01, z1 + .38), T.toon("lp_blue", "#4f9fe0", gloss=.5), seg=24, rot=X)
     zt = z1 + .55                                                                                                             # little lantern tower
     T.cyl("ptw0", .62, .34, (0, 1.0, zt + .17), WHT, seg=8); T.cyl("ptw1", .46, .80, (0, 1.0, zt + .70), YEL, seg=8); T.cyl("ptw2", .58, .10, (0, 1.0, zt + 1.12), WHT, seg=8)
     for i in range(8): a = math.tau * (i + .5) / 8; T.box(f"ptww{i}", (.20, .05, .50), (math.sin(a) * .43, 1.0 - math.cos(a) * .43, zt + .70), T.flat("lp_win", "#3f78c8"), rot=(0, 0, a))
@@ -104,7 +105,7 @@ def backdrop():
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); T.mesh_obj("hill", bm, T.toon("lp_hill", "#b98a5a"), FAR)
     r = random.Random(12); cols = ("#e8794a", "#d9623f", "#f0a05a", "#f6c766", "#ef8f7a", "#7fc4c0", "#f3e2c0", "#e06a5a"); wl = [MB() for _ in cols]; win, rf = MB(), MB()
     for j in range(13):
-        y = 8.4 + 1.45 * j; w = 1.15 + .02 * j; n = int((14 + 2.2 * j) / w)
+        y = 8.4 + 1.45 * j; w = 1.15 + .02 * j; n = int((11.4 + .62 * j) / w)
         for i in range(n):
             x = (i - n / 2 + .5 * (j % 2)) * w + r.uniform(-.12, .12); ww = w * r.uniform(.74, .94); h = r.uniform(.75, 1.35); z = hz(x, y - .6) - .25; k = r.randrange(len(cols)) if r.random() < .55 else r.randrange(3); wl[k].box((ww, 1.2, h + .25), (x, y, z + h / 2)); top = z + h + .125
             rf.box((ww + .08, 1.26, .07), (x, y, top + .02))
@@ -117,13 +118,15 @@ def backdrop():
     pk = [(-13, 46, 24), (2, 37, 19), (15, 49, 23), (33, 36, 22), (-36, 36, 24), (54, 30, 20), (-58, 28, 22)]
     def mz(x, y):
         h = max(p[1] * max(0, 1 - ((abs(x - p[0]) / p[2]) ** .92 * .8 + (abs(y - 92) / 24) ** 1.1 * .62)) for p in pk); return h * (1 + .07 * math.sin(x * 1.1 + y * .5) + .05 * math.sin(x * 2.3 - y * .8)) if h > 0 else 0
-    bm = bmesh.new(); xs = [-80 + 2.0 * i for i in range(81)]; ys = [66 + 2.0 * j for j in range(15)]; G = [[bm.verts.new((x + r.uniform(-.5, .5), y, mz(x, y) + r.uniform(-.5, .5))) for x in xs] for y in ys]
+    bm = bmesh.new(); xs = [-34 + 2.0 * i for i in range(35)]; ys = [66 + 2.0 * j for j in range(15)]; G = [[bm.verts.new((x + r.uniform(-.5, .5), y, mz(x, y) + r.uniform(-.5, .5))) for x in xs] for y in ys]
     for p, q in zip(G, G[1:]):
         for i in range(len(xs) - 1):
-            for t_ in ((p[i], p[i + 1], q[i + 1]), (p[i], q[i + 1], q[i])): fc = bm.faces.new(t_); c = fc.calc_center_median(); fc.material_index = int(c.z > 17 + 4 * math.sin(c.x * .55) + 2.5 * math.sin(c.x * 1.7 + 1))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); T.mesh_obj("mount", bm, [T.toon("lp_rock", "#7f93d6", shadow=(.66, .66, .90), ao=False), T.toon("lp_snow", "#ffffff", shadow=(.68, .78, 1.0), ao=False)], FAR, smooth=False)
+            for t_ in ((p[i], p[i + 1], q[i + 1]), (p[i], q[i + 1], q[i])): fc = bm.faces.new(t_); c = fc.calc_center_median(); fc.material_index = int(c.z > 24 + 4 * math.sin(c.x * .55) + 3.5 * math.sin(c.x * 1.7 + 1))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); T.mesh_obj("mount", bm, [T.toon("lp_rock", "#7f93d6", shadow=(.66, .66, .90), ao=False), T.toon("lp_snow", "#ffffff", shadow=(.66, .82, 1.0), ao=False, emit=.12)], W, smooth=False)
     for i, (x, y, z, s) in enumerate(((-24, 88, 50, 4.5), (28, 84, 46, 5), (4, 100, 66, 4.5), (-46, 100, 42, 7), (52, 95, 60, 7))): cloud(f"cl{i}", x, y, z, s, 90 + i)
 
+for n_ in CLOUD.node_tree.nodes:
+    if n_.bl_idname == "ShaderNodeEmission": n_.inputs["Strength"].default_value = 1.22
 # ================================================================ plaza
 def lamp3(name, x, y):
     T.cyl(name + "0", .11, .22, (x, y, .11), GRN, seg=10, r2=.07); T.cyl(name + "1", .032, 2.1, (x, y, 1.05), GRN, seg=10); rod(name + "2", (x - .30, y, 1.92), (x + .30, y, 1.92), .02, GRN)
@@ -132,7 +135,7 @@ def plaza():
     g = T.box("ground", (40, 24, .1), (0, -4.0, -.05), PAVE); T.uv_box(g, 2.2); T.box("ground2", (60, 10, .1), (0, 12.4, -.06), T.toon("lp_gr2", "#d9a878"), c=FAR)
     for i, (x, y) in enumerate(((-2.15, -1.55), (2.15, -1.55), (-2.55, -5.4), (2.55, -5.4))): lamp3(f"lm{i}", x, y)
     for i, (x, y, c) in enumerate(((-1.95, -.75, "#ff4f7a"), (1.95, -.75, "#ffd23f"), (-2.9, -2.6, "#ffd23f"), (2.9, -2.6, "#ff4f7a"))): planter(f"pl{i}", x, y, r=.27, h=.40, flowers=c)
-    for i, (x, y, h) in enumerate(((-3.6, -1.8, 1.5), (3.6, -1.8, 1.55), (-4.6, -4.4, 1.7), (4.6, -4.4, 1.7))): tree(f"tr{i}", x, y, h, r=.62, seed=i)
+    for i, (x, y, h) in enumerate(((-3.15, -1.3, 1.5), (3.15, -1.3, 1.55))): tree(f"tr{i}", x, y, h, r=.62, seed=i)
     bench("be0", -1.75, -2.75, yaw=D2(62)); bench("be1", 1.80, -2.75, yaw=D2(-62))
 FW, FH = 1.45, .90
 class Flag:
@@ -191,7 +194,7 @@ def TH(f):
     q = t - SPIN; return 540 + 11.0 * math.exp(-q / 5.0) * math.sin(q * .55)
 _hrs = {}
 def _hours():
-    a = 9.62
+    a = 9.10
     for f in range(F0 - 40, F1 + 60): _hrs[f] = a; a += (1 / 46) * (1 - ss((f - GRIP + 6) / 8)) + (1 / 40) * ss((f - RUN) / 10)
 _hours(); HOURS = lambda f: _hrs[f]
 
@@ -241,14 +244,14 @@ ft = fitter(); la = local("la", "#e2466a", "#3a2a30", 8); lc = local("lc", "#19a
 PG = [pigeon("pga"), pigeon("pgb", "#c9b7a8"), pigeon("pgc", "#a9b4cc"), pigeon("pgd"), pigeon("pge", "#d8d2dc", 1.35)]; PH = Phone()
 
 # ================================================================ shots
-FX, FY, FYAW = -1.20, -.40, 34
+FX, FY, FYAW = -1.13, -.32, 50
 RIMR = R_ + .02
 def rim_pt(x, z, th):
     """point on the front edge of the rim after the dial has turned by th degrees"""
     return CLK.r.location + Matrix.Rotation(-math.radians(th), 3, "X") @ V((x, -.13, z))
 def shot_flip(f):
     a = ft.at(FX, FY, FYAW, PZ); t = f - FLIP; th = TH(f); gr = ss((f - GRIP + 7) / 7); lt = ss((t - 3) / 5)      # gr: hands go to the rim, lt: hands let go
-    pl, pr = rim_pt(-.80, -.36, th), rim_pt(-.62, -.62, th)
+    pl, pr = rim_pt(-.80, -.36, th), rim_pt(-.875, -.07, th)
     hip = (V((.20, -.08, .66)), V((-.20, -.08, .66)))
     rb = ss((f - DIDIT + 4) / 5) * (1 - gr); c = .035 * math.sin(f * 1.1)                                         # rubbing hands
     hl, hr = mix(hip[0], (.020 + .01 * math.sin(f), -.27, .86 + c), rb), mix(hip[1], (-.020, -.275, .86 - c), rb)
@@ -260,10 +263,10 @@ def shot_flip(f):
     if t > 0:
         hl, hr = mix(hl, up[0], lt), mix(hr, up[1], lt); cl = .05 + .05 * abs(math.sin(f * .8))
         hl, hr = mix(hl, wp(a, (cl, -.27, .88)), ld_), mix(hr, wp(a, (-cl, -.27, .88)), ld_); pd = ss((f - RUN - 5) / 6)
-        hl, hr = mix(hl, wp(a, (.37, -.10, 1.02 + .015 * math.sin(f * .4))), pd), mix(hr, wp(a, hip[1]), pd)
+        hl, hr = mix(hl, wp(a, (.24, -.27, 1.02 + .015 * math.sin(f * .4))), pd), mix(hr, wp(a, hip[1]), pd)
     ant = gr * (1 - ss((t + 1) / 4)); hv = math.exp(-((t - 4) / 5) ** 2) if t > -4 else 0
     e = "smile" if f < 878 else "grin" if f < GRIP - 5 else "smug" if f < GRIP + 2 else "pained" if t < 5 else "shock" if t < 17 else "happy" if f < RUN else "grin"
-    hy = key(f, ((862, .55), (876, -.42), (GRIP - 8, -.42), (GRIP - 1, .62), (RUN + 2, .62), (RUN + 9, -.42)))
+    hy = key(f, ((862, .35), (876, -.72), (GRIP - 8, -.72), (GRIP - 1, .30), (RUN + 2, .30), (RUN + 9, -.72)))
     a.pose(f, e, armL=hl, armR=hr, look=1 if hy > .3 and e not in ("grin",) else 0, head_yaw=hy, head_nod=.10 * ant - .22 * lt * (1 - ld_), head_tilt=.05 * math.sin(f * .17) * (1 - gr) + .05 * (f > RUN), lean=.16 * ant - .10 * hv, bob=-.085 * ant + .035 * hv + .008 * abs(math.sin(f * .5)) * rb, legs=((.115, -.03, 0), (-.115, .04, 0)))
     if f >= GRIP and t <= 3: grip(a, f, L=pl, R=pr)
 def shot_plaza_far(f):
@@ -275,20 +278,20 @@ def shot_plaza_far(f):
     lb.pose(f, "smile", bob=.025 * abs(math.sin(f * .33)), head_nod=-.14)
 def crowd(f):
     p = math.sin(f * .07)
-    for a, x, y, w in ((ld, -1.02, -1.75, 150), (le, 1.02, -1.75, -150)): a.at(x, y, w)
+    for a, x, y, w in ((ld, -1.00, -1.75, 150), (le, 1.02, -1.75, -150)): a.at(x, y, w)
 def tilt(f, d=0):
     """all heads lean the way the clock runs, with a little overshoot"""
     t = f - TILT - d; return 0 if t <= 0 else -.40 * (ss(t / 6) + .16 * math.exp(-t / 5) * math.sin(t * .75))
 def shot_plaza(f):
     tl = tilt(f); bk = ss((f - TOUS) / 7); wob = .02 * math.sin(f * .2)
-    a = la.at(-.545, -3.45, 118); hy = lerp(.12, -1.25, bk); a.pose(f, "confused" if f < TOUS + 3 else "shock", look=0 if bk > .5 else 1, **roll(a, hy, tl * (1 - .35 * bk) + wob), armL=(.19, -.06, .60), armR=mix((-.19, -.05, .58), (-.20, -.20, .84), ss((f - TILT - 3) / 7)))
+    a = la.at(-.55, -3.45, 104); hy = lerp(.05, -1.12, bk); a.pose(f, "confused" if f < TOUS + 3 else "shock", look=0 if bk > .5 else 1, **roll(a, hy, tl * (1 - .35 * bk) + wob), armL=(.19, -.06, .60), armR=mix((-.19, -.05, .58), (-.20, -.20, .84), ss((f - TILT - 3) / 7)))
     # the phone: held up next to the clock, then turned upside down in both hands
-    a = lc.at(.565, -3.45, -128); u = ss((f - CUTC - 3) / 9); tn = math.pi * (ss((f - TURN) / 12) + .06 * math.exp(-max(0, f - TURN - 12) / 4) * math.sin(max(0, f - TURN - 12) * .8)); c = V((.115, -3.02, lerp(1.12, 1.30, u) + .006 * math.sin(f * .3)))
-    PH.r.location = c; PH.r.rotation_euler = (.10, -tn, .10); PH.time(HOURS(CUTC)); g = PH.r.rotation_euler.to_matrix() @ V((.100, .005, -.10)); k = c + g
-    hy = lerp(-.05, 1.25, ss((f - TOUS - 2) / 7)); bk2 = ss((f - TOUS - 2) / 7); a.pose(f, "skeptical" if f < TURN + 3 else "confused" if f < TOUS + 5 else "grin", look=-1 if bk2 < .5 else 0, **roll(a, hy, tilt(f, 1) * (1 - .3 * bk2) - wob), armR=k, armL=(.19, -.05, .58), lean=.03); grip(a, f, R=k)
-    a = lb.at(.02, -3.42 + .0, 176); a.pose(f, "smile", **roll(a, 0, tilt(f, 2)), armL=(.20, -.08, .62), armR=(-.20, -.08, .62), bob=.012 * abs(math.sin(f * .3)))
+    a = lc.at(.58, -3.55, -118); u = ss((f - CUTC - 3) / 9); tn = math.pi * (ss((f - TURN) / 12) + .06 * math.exp(-max(0, f - TURN - 12) / 4) * math.sin(max(0, f - TURN - 12) * .8)); dn = ss((f - TOUS - 1) / 7); c = V((.225 - .03 * dn, -3.80, lerp(.98, 1.12, u) - .22 * dn + .006 * math.sin(f * .3)))
+    PH.r.location = c; PH.r.rotation_euler = (.06, -tn, .06); PH.time(HOURS(CUTC)); k = c + V((.02, .035, -.01))
+    bk2 = ss((f - TOUS - 2) / 7); hy = lerp(-.05, 1.25, bk2); a.pose(f, "skeptical" if f < TURN + 3 else "confused" if f < TOUS + 5 else "grin", look=-1 if bk2 < .5 else 0, **roll(a, hy, tilt(f, 1) * (1 - .3 * bk2) - wob), armL=k, armR=(-.19, -.05, .58), lean=.03); grip(a, f, L=k)
+    a = lb.at(-.09, -3.10, 178); a.pose(f, "smile", **roll(a, 0, tilt(f, 2)), armL=(.20, -.08, .62), armR=(-.20, -.08, .62), bob=.012 * abs(math.sin(f * .3)))
     # the fitter up there, very pleased
-    a = ft.at(FX, FY, 16, PZ); wv = .06 * math.sin(f * .55); a.pose(f, "grin" if f < 1012 else "smug" if f < TOUS else "grin", armL=wp(a, (.36, -.12, 1.02)), armR=wp(a, (-.20, -.08, .66)) if f < TOUS - 4 else mix(wp(a, (-.20, -.08, .66)), wp(a, (-.28 + wv, -.10, 1.24)), ss((f - TOUS + 4) / 6)), head_tilt=.06 * math.sin(f * .2), head_yaw=.10 * math.sin(f * .11))
+    a = ft.at(FX, FY, FYAW, PZ); wv = .06 * math.sin(f * .55); a.pose(f, "grin" if f < 1012 else "smug" if f < TOUS else "grin", head_yaw=-.75 + .10 * math.sin(f * .11), armL=wp(a, (.24, -.27, 1.02)), armR=wp(a, (-.20, -.08, .66)) if f < TOUS - 4 else mix(wp(a, (-.20, -.08, .66)), wp(a, (-.36 + wv, .10, 1.24)), ss((f - TOUS + 4) / 6)), head_tilt=.06 * math.sin(f * .2))
 def birds(f, s):
     P_ = ((-.25, -4.6, 40), (.40, -4.9, -60), (1.05, -4.3, 200), (-.95, -4.9, 120)) if s == 0 else ((-1.0, -2.3, 40), (1.05, -2.5, -60), (.30, -1.9, 200), (-.35, -2.0, 120))
     for i, ((r, n), (x, y, w)) in enumerate(zip(PG, P_)):
@@ -296,20 +299,20 @@ def birds(f, s):
     r, n = PG[4]                                                                # the fifth sits on a head and tilts along
     if s == 0: r.parent = None; r.location = (1.30, .02, 4.78 + .08); r.rotation_euler = (0, 0, .5); n.rotation_euler = (0, 0, .4 * math.sin(f * .08))
     else: bpy.context.view_layer.update(); m = la.ch.head.matrix_world; r.location = m @ V((0, .02, RZ * 1.10)); q = tilt(f, 3); r.rotation_euler = (0, tilt(f) * .8, .75); n.rotation_euler = (0, q * 1.3, 0)
-CAMS = [(F0, 0, GRIP + 4, (.55, -14.2, 1.55), (.0, 0, 3.72), 38, (-.12, -7.7, 3.05), (-.20, 0, 3.52), 38, .5, 4.0, V((-.6, -.2, 3.4)), .0),
-        (GRIP + 4, 12, CUTC, (-.12, -7.7, 3.05), (-.20, 0, 3.52), 38, (-.02, -7.2, 3.10), (-.18, 0, 3.52), 38, .2, 4.0, V((-.6, -.2, 3.4)), .0),
-        (CUTC, 0, F1, (.10, -8.15, .62), (-.04, 0, 2.22), 38, (-.04, -7.85, .62), (-.04, 0, 2.24), 38, -.5, 5.0, V((0, -2.6, 1.6)), .2)]
+CAMS = [(F0, 0, CRANE + 42, (.60, -13.6, 1.50), (.0, 0, 3.66), 38, (.25, -12.9, 1.60), (-.03, 0, 3.60), 38, .4, 4.0, V((-.6, -.2, 3.4)), .0),
+        (CRANE, 42, CUTC, (-.20, -8.1, 3.02), (-.30, 0, 3.50), 38, (-.12, -7.35, 3.10), (-.27, 0, 3.52), 38, .2, 4.0, V((-.6, -.2, 3.4)), .0),
+        (CUTC, 0, F1, (.10, -8.30, .36), (-.05, 0, 2.10), 38, (-.04, -8.0, .36), (-.05, 0, 2.12), 38, -.5, 5.0, V((0, -2.6, 1.6)), .2)]
 KICKS.append((FLIP + 2, .5))
 def anim(f):
     s = 0 if f < CUTC else 1; CLK.set(f); FLAG.pose(f); FLAG2.pose(f + 9); crowd(f)
     if s == 0:
         # one smooth crane move instead of the shared ease
         shot_flip(f); shot_plaza_far(f); show(False, *ARR.o)
-        for a, x, y, w in ((ld, -1.05, -1.7, 150), (le, 1.05, -1.7, -150)): a.pose(f, "smile", head_nod=-.22, head_yaw=.10 * math.sin(f * .1 + x))
+        for a, x, y, w in ((ld, -1.05, -2.3, 150), (le, 1.05, -2.3, -150)): a.at(x, y, w); a.pose(f, "smile", head_nod=-.22, head_yaw=.10 * math.sin(f * .1 + x))
     else:
         shot_plaza(f)
         for i, a in enumerate((ld, le)): a.pose(f, "smile", **roll(a, 0, tilt(f, 1 + i)))
-        g = eo((f - ARROW) / 9, 2); show(g > .02, *ARR.o); a0, a1 = D2(62), D2(-52); pu = 1 + .10 * math.sin(max(0, f - ARROW - 9) * .45); ARR.pose(a0, lerp(a0 - .02, a1, max(.02, g)) - D2(4) * (pu - 1) * 10, (.5 + .5 * g) * pu)
+        g = eo((f - ARROW) / 9, 2); show(g > .02, *ARR.o); a0, a1 = D2(60), D2(-44); pu = 1 + .10 * math.sin(max(0, f - ARROW - 9) * .45); ARR.pose(a0, lerp(a0 - .02, a1, max(.02, g)) - D2(4) * (pu - 1) * 10, (.5 + .5 * g) * pu)
     birds(f, s); cams(f, CAMS)
 if __name__ == "__main__":
     print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), len(bpy.data.objects))
