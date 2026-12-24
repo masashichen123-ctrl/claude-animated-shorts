@@ -6,19 +6,21 @@ look.PRESETS["lapaz"] = dict(top="#0f56d6", mid="#3f92f2", hor="#c4e6ff", gnd="#
 from common import *
 from common import _em, _hull, _add, _cyl, _p
 
-# ================================================================ timing: the only numbers to change when the voice moves (provisional: 3.6 words a second)
-F0, F1 = 859, 1043
-CRANE = 880                # the camera leaves the plaza and glides up to the clock
-DIDIT = 900                # "actually did it" 900: he grins at us and rubs his hands
-GRIP = 918                 # hands on the rim
-FLIP = 928                 # "flipped" 933: the heave starts, edge-on about 3 frames later
-SPIN = 30                  # frames until the dial comes to rest, mirrored side out
-RUN = 962                  # hands set off counterclockwise
-CUTC = 985                 # cut to the plaza ("now" 1000)
-TILT = 998                 # all heads tilt together
-ARROW = 1013               # curved arrow sweeps round ("runs" 1017)
-TURN = 1008                # the phone goes round
-TOUS = 1024                # "reverse" 1033: two of them turn to us
+# ================================================================ timing: the only numbers to change when the voice moves (TIMING.md)
+F0, F1 = 930, 1125
+POINT = 944                # "2014" 941: he turns to us, somebody below points up
+CRANE = 956                # the camera leaves the plaza and glides up to the clock ("Bolivia" 967, flag still in view)
+DIDIT = 971                # "actually did it" 971: he grins at us and rubs his hands
+GRIP = 991                 # hand on the rim
+FLIP = 999                 # "flipped" 1003: the heave starts, the dial visibly swings at 1002, edge-on at 1008
+SPIN = 23                  # frames for the half turn; then it rocks to rest by "congress" 1035
+RUN = 1041                 # hands set off counterclockwise
+CUTC = 1067                # cut to the plaza ("and now" 1069)
+TILT = 1072                # all heads tilt together ("now" 1074)
+TURN = 1077                # the phone goes round
+ARROW = 1083               # curved arrow sweeps round ("runs in reverse" 1085-1102)
+TOUS = 1090                # by "reverse" 1102 two of them have turned to us
+LAUGH = 1108               # and then they find it funny
 
 # ================================================================ helpers
 def key(f, ks, e=ss):
@@ -105,7 +107,7 @@ def backdrop():
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); T.mesh_obj("hill", bm, T.toon("lp_hill", "#b98a5a"), FAR)
     r = random.Random(12); cols = ("#e8794a", "#d9623f", "#f0a05a", "#f6c766", "#ef8f7a", "#7fc4c0", "#f3e2c0", "#e06a5a"); wl_ = [[MB() for _ in cols] for _ in range(2)]; win, rf = MB(), MB()
     for j in range(13):
-        wl = wl_[j > 5]; y = 8.4 + 1.45 * j; w = 1.15 + .02 * j; n = int((11.4 + .62 * j) / w)
+        wl = wl_[j > 3]; y = 8.4 + 1.45 * j; w = 1.15 + .02 * j; n = int((11.4 + .62 * j) / w)
         for i in range(n):
             x = (i - n / 2 + .5 * (j % 2)) * w + r.uniform(-.12, .12); ww = w * r.uniform(.74, .94); h = r.uniform(.75, 1.35); z = hz(x, y - .6) - .25; k = r.randrange(len(cols)) if r.random() < .55 else r.randrange(3); up_ = r.random() < .22
             if abs(x + .03 * y) + ww / 2 < .078 * (y + 13.6) or z + h + .7 < 2.5: continue                                    # always behind the palace
@@ -183,21 +185,21 @@ class Clock:
     def set(s, f):
         s.r.rotation_euler = (-math.radians(TH(f)), 0, 0); t = HOURS(f); s.a.time(t); s.b.time(t); q = f * .05; s.g[0].rotation_euler = (0, q, 0); s.g[1].rotation_euler = (0, -q * 1.6 + .2, 0); s.g[2].rotation_euler = (0, -q * 2, 0)
 def _spin():
-    """angle table: four frames of heave, then the dial coasts and rocks to rest after one and a half turns"""
+    """angle table: four frames of heave, then the dial coasts and rocks to rest after half a turn"""
     w = [min(1, (i + 1) / 4.5) for i in range(5)] + [None] * (SPIN - 5); ve = 6.0
     f_ = lambda vm: [vm * w[i] if i < 5 else lerp(vm, ve, ((i - 4) / (SPIN - 5)) ** .75) for i in range(SPIN)]
     lo, hi = 5, 80
-    for _ in range(40): m = (lo + hi) / 2; lo, hi = (m, hi) if sum(f_(m)) < 540 else (lo, m)
+    for _ in range(40): m = (lo + hi) / 2; lo, hi = (m, hi) if sum(f_(m)) < 180 else (lo, m)
     v = f_(lo); c = [0]; [c.append(c[-1] + q) for q in v]; return c
 SPT = _spin()
 def TH(f):
     t = f - FLIP
     if t <= 0: return -7 * ss((f - GRIP - 4) / 7)
     if t <= SPIN: return SPT[int(t)] - 7 * (1 - ss(t / 5))
-    q = t - SPIN; return 540 + 11.0 * math.exp(-q / 5.0) * math.sin(q * .55)
+    q = t - SPIN; return 180 + 11.0 * math.exp(-q / 5.0) * math.sin(q * .55)
 _hrs = {}
 def _hours():
-    a = 9.10
+    a = 9.05
     for f in range(F0 - 40, F1 + 60): _hrs[f] = a; a += (1 / 46) * (1 - ss((f - GRIP + 6) / 8)) + (1 / 40) * ss((f - RUN) / 10)
 _hours(); HOURS = lambda f: _hrs[f]
 
@@ -254,7 +256,7 @@ def rim_pt(x, z, th):
     """point on the front edge of the rim after the dial has turned by th degrees"""
     return CLK.r.location + Matrix.Rotation(-math.radians(th), 3, "X") @ V((x, -.188, z))
 def shot_flip(f):
-    a = ft.at(FX, FY, FYAW, PZ); t = f - FLIP; th = TH(f); gr = ss((f - GRIP + 7) / 7); lt = ss((t - 3) / 5)      # gr: hands go to the rim, lt: hands let go
+    a = ft.at(FX, FY, FYAW, PZ); t = f - FLIP; th = TH(f); gr = ss((f - GRIP + 7) / 7); lt = ss((t - 6) / 6)      # gr: hands go to the rim, lt: hands let go
     pl, pr = rim_pt(-.80, -.36, th), wp(a, (-.25, .07, lerp(.66, .60, gr)))         # left hand takes the rim, the right arm winds up behind him
     hip = (V((.20, -.08, .66)), V((-.20, -.08, .66)))
     rb = ss((f - DIDIT + 4) / 5) * (1 - gr); c = .035 * math.sin(f * 1.1)                                         # rubbing hands
@@ -269,15 +271,15 @@ def shot_flip(f):
         hl, hr = mix(hl, wp(a, (cl, -.27, .88)), ld_), mix(hr, wp(a, (-cl, -.27, .88)), ld_); pd = ss((f - RUN - 5) / 6)
         hl, hr = mix(hl, wp(a, (.24, -.27, 1.02 + .015 * math.sin(f * .4))), pd), mix(hr, wp(a, hip[1]), pd)
     ant = gr * (1 - ss((t + 1) / 4)); hv = math.exp(-((t - 4) / 5) ** 2) if t > -4 else 0
-    e = "smile" if f < 878 else "grin" if f < GRIP - 5 else "smug" if f < GRIP + 2 else "pained" if t < 5 else "shock" if t < 17 else "happy" if f < RUN else "grin"
-    hy = key(f, ((862, .35), (876, -.72), (GRIP - 8, -.72), (GRIP - 1, .22), (FLIP + 2, .22), (FLIP + 9, -.18), (RUN + 2, -.18), (RUN + 9, -.72)))
+    e = "smile" if f < POINT + 7 else "grin" if f < GRIP - 5 else "smug" if f < GRIP + 2 else "pained" if t < 5 else "shock" if t < 20 else "happy" if f < RUN else "grin"
+    hy = key(f, ((POINT - 12, .35), (POINT + 5, -.72), (GRIP - 8, -.72), (GRIP - 1, .22), (FLIP + 2, .22), (FLIP + 9, -.18), (RUN + 2, -.18), (RUN + 9, -.72)))
     a.pose(f, e, armL=hl, armR=hr, look=1 if hy > .3 and e not in ("grin",) else 0, head_yaw=hy, head_nod=.10 * ant - .22 * lt * (1 - ld_), head_tilt=.05 * math.sin(f * .17) * (1 - gr) + .05 * (f > RUN), lean=.16 * ant - .10 * hv, bob=-.085 * ant + .035 * hv + .008 * abs(math.sin(f * .5)) * rb, legs=((.115, -.03, 0), (-.115, .04, 0)))
-    if f >= GRIP and t <= 3: grip(a, f, L=pl)
+    if f >= GRIP and t <= 6: grip(a, f, L=pl)
 def shot_plaza_far(f):
     """before the flip: people below, one points up at the scaffold"""
-    p = ss((f - 872) / 7); la.at(-.62, -3.5, 78); lc.at(.66, -3.45, -72); lb.at(.04, -3.0, 172)
-    la.pose(f, "smile" if f < 876 else "shock", head_yaw=lerp(-.25, .35, p), head_nod=-.18 * p, look=1)
-    lc.pose(f, "happy" if f < 874 else "grin", armR=mix((-.20, -.06, .60), (-.30, -.20, 1.13 + .02 * math.sin(f * .6)), p), armL=(.12, -.24, .80), head_yaw=.20 * p, head_tilt=.05 * math.sin(f * .3))
+    p = ss((f - POINT) / 7); la.at(-.62, -3.5, 78); lc.at(.66, -3.45, -72); lb.at(.04, -3.0, 172)
+    la.pose(f, "smile" if f < POINT + 4 else "shock", head_yaw=lerp(-.25, .35, p), head_nod=-.18 * p, look=1)
+    lc.pose(f, "happy" if f < POINT + 2 else "grin", armR=mix((-.20, -.06, .60), (-.30, -.20, 1.13 + .02 * math.sin(f * .6)), p), armL=(.12, -.24, .80), head_yaw=.20 * p, head_tilt=.05 * math.sin(f * .3))
     q = wp(lc, (.12, -.24, .84)); PH.r.location = q; PH.r.rotation_euler = (-.5, 0, lc.yaw)
     lb.pose(f, "smile", bob=.025 * abs(math.sin(f * .33)), head_nod=-.14)
 def tilt(f, d=0):
@@ -285,14 +287,14 @@ def tilt(f, d=0):
     t = f - TILT - d; return 0 if t <= 0 else -.40 * (ss(t / 6) + .16 * math.exp(-t / 5) * math.sin(t * .75))
 def shot_plaza(f):
     tl = tilt(f); bk = ss((f - TOUS) / 7); wob = .02 * math.sin(f * .2)
-    a = la.at(-.55, -3.45, 104); hy = lerp(-.58, -1.12, bk); a.pose(f, "confused" if f < TOUS + 3 else "shock", look=0 if bk > .5 else 1, **roll(a, hy, tl * (1 - .35 * bk) + wob), armL=(.19, -.06, .60), armR=mix((-.19, -.05, .58), (-.20, -.20, .84), ss((f - TILT - 3) / 7)))
+    a = la.at(-.55, -3.45, 104); hy = lerp(-.58, -1.12, bk); a.pose(f, "confused" if f < TOUS + 3 else "shock" if f < LAUGH else "laugh", bob=.014 * abs(math.sin(f * .6)) * ss((f - LAUGH) / 4), look=0 if bk > .5 else 1, **roll(a, hy, tl * (1 - .35 * bk) + wob), armL=(.19, -.06, .60), armR=mix((-.19, -.05, .58), (-.20, -.20, .84), ss((f - TILT - 3) / 7)))
     # the phone: held up next to the clock, then turned upside down in both hands
     a = lc.at(.58, -3.55, -118); u = ss((f - CUTC - 3) / 9); tn = math.pi * (ss((f - TURN) / 12) + .06 * math.exp(-max(0, f - TURN - 12) / 4) * math.sin(max(0, f - TURN - 12) * .8)); dn = ss((f - TOUS - 1) / 7); c = V((.225 - .03 * dn, -3.80, lerp(.98, 1.12, u) - .22 * dn + .006 * math.sin(f * .3)))
     PH.r.location = c; PH.r.rotation_euler = (.06, -tn, .06); PH.time(HOURS(CUTC)); k = c + V((.02, .035, -.01))
-    bk2 = ss((f - TOUS - 2) / 7); hy = lerp(.55, 1.25, bk2); a.pose(f, "skeptical" if f < TURN + 3 else "confused" if f < TOUS + 5 else "grin", look=-1 if bk2 < .5 else 0, **roll(a, hy, tilt(f, 1) * (1 - .3 * bk2) - wob), armL=k, armR=(-.19, -.05, .58), lean=.03); grip(a, f, L=k)
+    bk2 = ss((f - TOUS - 2) / 7); hy = lerp(.55, 1.25, bk2); a.pose(f, "skeptical" if f < TURN + 3 else "confused" if f < TOUS + 5 else "grin" if f < LAUGH + 3 else "laugh", bob=.014 * abs(math.sin(f * .6 + 1)) * ss((f - LAUGH - 3) / 4), look=-1 if bk2 < .5 else 0, **roll(a, hy, tilt(f, 1) * (1 - .3 * bk2) - wob), armL=k, armR=(-.19, -.05, .58), lean=.03); grip(a, f, L=k)
     a = lb.at(-.09, -3.10, 178); a.pose(f, "smile", **roll(a, 0, tilt(f, 2)), armL=(.20, -.08, .62), armR=(-.20, -.08, .62), bob=.012 * abs(math.sin(f * .3)))
     # the fitter up there, very pleased
-    a = ft.at(FX, FY, FYAW, PZ); wv = .06 * math.sin(f * .55); a.pose(f, "grin" if f < 1012 else "smug" if f < TOUS else "grin", head_yaw=-.75 + .10 * math.sin(f * .11), armL=wp(a, (.24, -.27, 1.02)), armR=wp(a, (-.20, -.08, .66)) if f < TOUS - 4 else mix(wp(a, (-.20, -.08, .66)), wp(a, (-.33 + wv, .26, 1.16)), ss((f - TOUS + 4) / 6)), head_tilt=.06 * math.sin(f * .2))
+    a = ft.at(FX, FY, FYAW, PZ); wv = .06 * math.sin(f * .55); a.pose(f, "grin" if f < ARROW - 2 else "smug" if f < TOUS else "grin", head_yaw=-.75 + .10 * math.sin(f * .11), armL=wp(a, (.24, -.27, 1.02)), armR=wp(a, (-.20, -.08, .66)) if f < TOUS - 4 else mix(wp(a, (-.20, -.08, .66)), wp(a, (-.33 + wv, .26, 1.16)), ss((f - TOUS + 4) / 6)), head_tilt=.06 * math.sin(f * .2))
 def birds(f, s):
     P_ = ((-.25, -4.6, 40), (.40, -4.9, -60), (1.05, -4.3, 200), (-.95, -4.9, 120)) if s == 0 else ((-.92, -2.2, 40), (.86, -2.0, -60), (.30, -1.9, 200), (-.36, -2.0, 120))
     for i, ((r, n), (x, y, w)) in enumerate(zip(PG, P_)):
