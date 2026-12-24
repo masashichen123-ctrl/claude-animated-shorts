@@ -11,6 +11,8 @@ import { PiggyPreview, previewFrames as piggyFrames } from "./piggy/Preview";
 import { PencapShort, PENCAP_FRAMES } from "./pencap/Pencap";
 import { CoinShort, COIN_FRAMES } from "./coin/Coin";
 import { KeysShort, KEYS_FRAMES } from "./keys/Keys";
+import { CornShort, CORN_FRAMES } from "./corn/Corn";
+import { CornPreview, previewFrames as cornFrames } from "./corn/Preview";
 import { KeysPreview, previewFrames as keysFrames } from "./keys/Preview";
 import { CoinPreview, previewFrames as coinFrames } from "./coin/Preview";
 import { ManholeShort, MANHOLE_FRAMES } from "./manhole/Manhole";
@@ -24,6 +26,8 @@ export const Root: React.FC = () => <>
   <Composition id="PiggyShort" component={PiggyShort} durationInFrames={PIGGY_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="PiggyPreview" component={PiggyPreview} durationInFrames={piggyFrames().length} fps={30} width={1080} height={1920} />
   <Composition id="PencapShort" component={PencapShort} durationInFrames={PENCAP_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="CornShort" component={CornShort} durationInFrames={CORN_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="CornPreview" component={CornPreview} durationInFrames={cornFrames().length} fps={30} width={1080} height={1920} />
   <Composition id="KeysShort" component={KeysShort} durationInFrames={KEYS_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="KeysPreview" component={KeysPreview} durationInFrames={keysFrames().length} fps={30} width={1080} height={1920} />
   <Composition id="CoinShort" component={CoinShort} durationInFrames={COIN_FRAMES} fps={30} width={1080} height={1920} />
