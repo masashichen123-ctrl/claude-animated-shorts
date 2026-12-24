@@ -73,7 +73,7 @@ export const shopCoin = (f: number): CoinPose & { on: boolean } => {
 };
 /** the file in the workshop: 0 = lying on the bench, 1 = on the coin; handle end = hand */
 export const shopFile = (f: number) => {
-  const k = Math.max(seg(f, C.shaved - 14, C.shaved - 4) * (1 - seg(f, C.edge + 8, C.edge + 18)), seg(f, T3[0] - 8, T3[0]) * (1 - seg(f, T3[2] + 12, T3[2] + 20)));
+  const k = Math.max(seg(f, C.shaved - 14, C.shaved - 4) * (1 - seg(f, C.edge + 6, C.edge + 14)), seg(f, T3[0] - 8, T3[0]) * (1 - seg(f, T3[2] + 12, T3[2] + 20)));
   const c = shopCoin(f), near = Math.abs(c.p[0] - XP - WX) < 0.05 && c.on, top = near ? c.p[1] + CR * c.s : TOPS + 0.03 + 2 * CR * SS;
   const rub = 0.075 * Math.sin(f * 1.35) * (k > 0.98 ? 1 : 0);
   return { k, p: [lerp(XP - 0.42, XP + WX - 0.02 + rub, k), lerp(TOPS + 0.016, top + 0.016, k), lerp(0.14, -0.08, k)] as V3 };

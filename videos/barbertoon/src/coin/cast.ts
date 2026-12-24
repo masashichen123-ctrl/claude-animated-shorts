@@ -359,9 +359,9 @@ const shop = (f: number, cam: CamInfo, out: Stage) => {
   if (hug) { const k = seg(f, LUMP - 5, LUMP + 2); for (const s of [-1, 1] as const) armOver(out, cam, wT, x, z, 0, [L[0] + s * lerp(0.4, 0.21, k), L[1], L[2] - 0.02], s, INK); }
   else {
     // left hand steadies the coin or waits on the bench, right hand has the file, pushes the coin off or pulls at the bowl
-    const file = tf.k > 0.02 || f < C.edge, push: V3 = [Math.min(c.p[0], X + 0.72) - CR * c.s * 0.9, c.p[1] + 0.06, c.p[2]], bw: V3 = [BOWL[0] - 0.14, BOWL[1] + 0.11, BOWL[2]], rest: V3 = [x + 0.32, TOPS + 0.02, 0.1];
-    const kP = seg(f, C.spent - 12, C.spent - 3) * (1 - seg(f, C.spent + 12, C.spent + 20)), kB = seg(f, C.kept - 6, C.kept + 3) * (1 - seg(f, C.shave2 - 12, C.shave2 - 6));
-    let R: V3 = file && kP < 0.01 && kB < 0.01 ? h : mixV(rest, h, tf.k); R = mixV(R, push, kP); R = mixV(R, bw, kB); if (f > C.shave2 - 14 && f < C.shave2 - 2) R = mixV(R, h, seg(f, C.shave2 - 14, C.shave2 - 10)); if (f >= C.shave2 - 2) R = h;
+    const file = tf.k > 0.02 || f < C.spent, push: V3 = [Math.min(c.p[0], X + 0.72) - CR * c.s * 0.9, c.p[1] + 0.06, c.p[2]], bw: V3 = [BOWL[0] - 0.14, BOWL[1] + 0.11, BOWL[2]], rest: V3 = [x + 0.32, TOPS + 0.02, 0.1];
+    const kP = seg(f, C.spent - 4, C.spent + 1) * (1 - seg(f, C.spent + 12, C.spent + 20)), kB = seg(f, C.kept - 6, C.kept + 3) * (1 - seg(f, C.shave2 - 12, C.shave2 - 6));
+    let R: V3 = (file && kP < 0.01 && kB < 0.01) || (f > C.spent - 6 && f < C.spent + 6) ? h : mixV(rest, h, tf.k); R = mixV(R, push, kP); R = mixV(R, bw, kB); if (f > C.shave2 - 14 && f < C.shave2 - 2) R = mixV(R, h, seg(f, C.shave2 - 14, C.shave2 - 10)); if (f >= C.shave2 - 2) R = h;
     armOver(out, cam, wT, x, z, 0, R, 1, INK); armOver(out, cam, wT, x, z, 0, [x - 0.24, TOPS + 0.02, 0.12], -1, INK); void roll; void bowl;
   }
   lines(out, f, C.silver - 2, 9, c.p[0], c.p[1], 0.05, 0.95); lines(out, f, LUMP, 10, L[0], L[1], L[2] + 0.1, 0.95); lines(out, f, LUMP + 12, 9, L[0], L[1], L[2] + 0.1, 0.85); puff(out, f, LUMP, L[0], L[1], L[2] + 0.12, 0.6, 12);
