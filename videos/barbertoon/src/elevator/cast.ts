@@ -234,8 +234,8 @@ let wi = 1;
 const W = (o: Outfit): Who => ({ i: wi, o, okey: "w" + wi++ });
 const wHair = W(HAIRMAN), wDrv = W(DRIVER), wCare = W(CARETAKER), wE1 = W(ENG1), wE2 = W(ENG2), wCr = CROWD.map(W);
 /** lobby mirror centres (x), the engineer's paper (top middle) */
-export const LOBBY_M = [-3.4, -1.9, 1.9, 3.4];
-export const PLAN_T: V3 = [SET_X.roof - 0.75, 1.12, -0.05];
+export const LOBBY_M = [-2.98, -1.66, 1.66, 2.98];
+export const PLAN_T: V3 = [SET_X.roof - 0.4, 1.12, -0.05];
 
 /** metres per head-height on a card (adult head blob a = 118 units -> 222 units) */
 const HHM = 222 * SU;
@@ -333,7 +333,7 @@ const fxSnail = (p: Pen, k: number) => { // crawling to the right, belly at y = 
 const snail = (out: Stage, f: number, x: number, y: number, z: number, s: number, rot = Math.PI / 2) => pushFx(out, `sn${Math.round(f / 2) % 12}`, 400, 300, (p) => fxSnail(p, (Math.round(f / 2) % 12) / 12), x, y, z, s * 1.333, s, false, rot);
 const fxBanana = (p: Pen) => { for (const [a, b] of [[[150, 90], [40, 210]], [[150, 90], [262, 206]], [[150, 90], [120, 232]], [[150, 90], [196, 228]]] as [number, number][][]) p.line([a, [(a[0] + b[0]) / 2 + (b[0] - 150) * 0.24, (a[1] + b[1]) / 2 - 14], b], "#f5cf3e", 30); p.dot(150, 84, 20, INK); p.dot(150, 84, 11, "#8a6a34"); };
 const fxStar = (p: Pen, k: number) => { const pts: [number, number][] = []; for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832, r = i % 4 === 0 ? 190 * k : i % 2 === 0 ? 92 * k : 34 * k; pts.push([200 + r * Math.sin(a), 200 - r * Math.cos(a)]); } p.poly(pts, "#fffdf0", 7); };
-const star = (out: Stage, f: number, a: number, n: number, x: number, y: number, z: number, s: number) => { if (f < a || f >= a + n) return; const u = (f - a) / n, k = q30(Math.sin(Math.PI * Math.min(1, u * 1.05 + 0.08))); if (k > 0.05) pushFx(out, `star${k}`, 400, 400, (p) => fxStar(p, k), x, y, z, s, s, false, 0.5 * u); };
+const star = (out: Stage, f: number, a: number, n: number, x: number, y: number, z: number, s: number) => { if (f < a || f >= a + n) return; const u = (f - a) / n, k = q30(Math.sin(Math.PI * Math.min(1, u * 1.05 + 0.08))); if (k > 0.32) pushFx(out, `star${k}`, 400, 400, (p) => fxStar(p, k), x, y, z, s, s, false, 0.5 * u); };
 /** a comb stroke: hand by the hair, moving back and forth */
 const combArm = (f: number, still = false): ArmCtl => { const s = still ? 0.6 : Math.sin(f * 0.36); return { dx: 0.36 + 0.07 * s, dy: -0.78 - 0.09 * s, bend: 0.9, tool: "comb", front: true }; };
 const sway = (f: number) => q30(0.5 * Math.sin(f * 0.36 + 0.8));
@@ -350,8 +350,8 @@ const carShot = (f: number, cam: CamInfo, out: Stage) => {
     return;
   }
   const c = chairAt(f), tap = seg(f, 1000, 1005) * (1 - seg(f, 1012, 1018)), turned = f >= 1009, knock = 0.03 * Math.max(0, Math.sin((f - 1004) * 1.5)) * tap;
-  pair(cam, out, wHair, -0.42, -0.1, { mode: "stand", back: !turned, facing: turned ? 1 : 0, expr: turned ? (f < 1016 ? "shock" : "nervous") : "smile_closed", quiff: [turned ? 0.3 * Math.sin((f - 1009) * 0.8) * Math.exp(-(f - 1009) / 8) : sway(f), 0], ...(turned ? { armL: combArm(f, true) } : { armR: { ...combArm(f, f > 1003), dx: 0.3 } }), headTilt: turned ? 3 : 3 * Math.sin(f * 0.18) }, f, zm, { y: 0.04 * Math.sin(Math.PI * clamp01((f - 1008) / 6)) });
-  const T: V3 = [lerp(c.x - 0.33, -0.17 + knock, tap), lerp(0.63, 0.98, tap), lerp(c.z, 0.0, tap)], l = tap > 0.01 ? aim(cam, wDrv, c.x, c.z, 0.03, T, -1, { bend: 0.2, front: true }, 1, 0.42) : undefined;
+  pair(cam, out, wHair, -0.46, -0.1, { mode: "stand", back: !turned, facing: turned ? 1 : 0, expr: turned ? (f < 1016 ? "shock" : "nervous") : "smile_closed", quiff: [turned ? 0.3 * Math.sin((f - 1009) * 0.8) * Math.exp(-(f - 1009) / 8) : sway(f), 0], ...(turned ? { armL: combArm(f, true) } : { armR: { ...combArm(f, f > 1003), dx: 0.3 } }), headTilt: turned ? 3 : 3 * Math.sin(f * 0.18) }, f, zm, { y: 0.04 * Math.sin(Math.PI * clamp01((f - 1008) / 6)) });
+  const T: V3 = [lerp(c.x - 0.33, -0.21 + knock, tap), lerp(0.63, 0.98, tap), lerp(c.z, 0.0, tap)], l = tap > 0.01 ? aim(cam, wDrv, c.x, c.z, 0.03, T, -1, { bend: 0.2, front: true }, 1, 0.42) : undefined;
   rider(cam, out, wDrv, c, f, { expr: f < 1010 ? "smile" : f < 1014 ? "smile_closed" : "laugh", headTilt: -5 * seg(f, 996, 1006), facing: 0 }, { l }, zm);
 };
 
@@ -361,7 +361,7 @@ const city = (f: number, cam: CamInfo, out: Stage) => {
   front(cam, out, wCr[1], X - 0.5, -3.95, { mode: "stand", expr: late ? "stern" : "neutral", armR: { dx: 0.12, dy: 0.1 + 0.03 * Math.sin(f * 0.5), bend: 0.8, front: true } }, f, { y, blob: 0, scale: 0.97 });
   front(cam, out, wCr[0], X + 0.03, -3.8, { mode: "stand", expr: "stern", look: late ? -1 : 0 }, f, { y, blob: 0, scale: 0.97 });
   front(cam, out, wCr[2], X + 0.53, -3.95, { mode: "stand", expr: late ? "pained" : "neutral", look: -1 }, f, { y, blob: 0, scale: 0.97 });
-  snail(out, f, X - 1.75, snailY(f), -2.75, 0.72);
+  snail(out, f, X - 1.32, snailY(f), -2.75, 0.6);
 };
 
 // ---------------- 3 + 5: the lobby ----------------
@@ -369,24 +369,24 @@ const lobby = (f: number, cam: CamInfo, out: Stage) => {
   const X = SET_X.lobby, zm = ZM.lobby;
   if (f < 280) { // the angry queue
     const tap = (i: number) => 0.022 * Math.max(0, Math.sin(f * 0.9 + i * 2));
-    const watch: ArmCtl = { dx: -0.06, dy: 0.12 + 0.05 * Math.sin(f * 1.1), bend: 1.0, front: true }, fist = (s: number): ArmCtl => ({ dx: 0.3, dy: -0.6 + 0.12 * Math.sin(f * 0.9 + s), bend: 0.6, tool: "fist" });
-    const L: [number, number, number, FrontOpts][] = [[1, -2.4, 0.9, { expr: "stern", armR: watch, look: 1 }], [4, -1.45, 1.25, { expr: "neutral" }], [2, -0.5, 0.95, { expr: "stern", armL: HIP, armR: fist(0) }], [0, 0.4, 1.3, { expr: "pained", armL: HIP, armR: HIP }], [5, 1.3, 0.95, { expr: "stern", armL: watch }], [3, 2.15, 1.3, { expr: "stern", armR: fist(2), armL: HIP }]];
-    for (const [i, x, z, fo] of L) front(cam, out, wCr[i], X + x, z, { mode: "stand", headTilt: 4 * Math.sin(f * 0.22 + i), ...fo }, f, { y: tap(i) });
+    const watch: ArmCtl = { dx: 0.1, dy: -0.42 + 0.05 * Math.sin(f * 0.8), bend: 0.45, front: true }, fist = (s: number): ArmCtl => ({ dx: 0.3, dy: -0.6 + 0.12 * Math.sin(f * 0.9 + s), bend: 0.6, tool: "fist" });
+    const L: [number, number, number, FrontOpts][] = [[1, -2.4, 0.9, { expr: "stern", armR: watch, look: 1 }], [4, -1.45, 1.25, { expr: "neutral" }], [2, -0.5, 0.95, { expr: "stern", armL: HIP, armR: fist(0) }], [0, 0.4, 1.3, { expr: "pained", armL: HIP, armR: HIP }], [5, 1.6, 0.95, { expr: "stern", armL: watch }], [3, 2.5, 1.3, { expr: "stern", armR: fist(2), armL: HIP }]];
+    for (const [i, x, z, fo] of L) front(cam, out, wCr[i], X + 0.06 + x * 0.74, z, { mode: "stand", headTilt: 4 * Math.sin(f * 0.22 + i), ...fo }, f, { y: tap(i) });
     return;
   }
   const hk = hammerK(f), all = f >= 425;
-  if (f < 432) pair(cam, out, wCare, X - 2.86, 0.42, { mode: "stand", expr: f < 356 ? "neutral" : "smile", facing: 1, ...(f < 358 ? { prop: ["hammer", hk] as ["hammer", number] } : { armR: HIP, armL: HIP }) }, f, zm);
-  if (f >= HUNG - 2 && f < HUNG + 12) star(out, f, HUNG - 2, 14, X - 1.62, 2.1, 0.2, 0.85);
-  for (const [a, y] of [[337, 1.05], [347, 1.05]]) lines(out, f, a, 7, X - 2.5, y, 0.35, 0.5);
-  if (f >= 384 && f < 446) snail(out, f, X - 1.32, 2.05 + 0.02 * (f - 388), 0.2, 0.4);
+  if (f < 432) pair(cam, out, wCare, X - 2.62, 0.42, { mode: "stand", expr: f < 356 ? "neutral" : "smile", facing: 1, ...(f < 358 ? { prop: ["hammer", hk] as ["hammer", number] } : { armR: HIP, armL: HIP }) }, f, zm, { wide: true });
+  if (f >= HUNG - 3 && f < HUNG + 12) star(out, f, HUNG - 3, 14, X - 1.5, 1.9, 0.2, 1.5);
+  for (const [a, y] of [[337, 1.05], [347, 1.05]]) lines(out, f, a, 7, X - 2.22, y, 0.35, 0.5);
+  if (f >= 384 && f < 446) snail(out, f, X - 0.83, 2.35 + 0.016 * (f - 384), 0.2, 0.26);
   // everybody admires themselves
-  if (f < 436) { front(cam, out, wCr[1], X + 0.1, 1.6, { mode: "stand", expr: f < 354 ? "stern" : "neutral", facing: -1, look: -1 }, f); front(cam, out, wCr[0], X - 0.75, 1.35, { mode: "stand", expr: f < 354 ? "stern" : "shock", facing: -1, look: -1, armL: HIP }, f); }
+  if (f < 436) { front(cam, out, wCr[1], X - 0.12, 1.2, { mode: "stand", expr: f < 354 ? "stern" : "neutral", facing: -1, look: -1 }, f); front(cam, out, wCr[0], X - 0.72, 1.0, { mode: "stand", expr: f < 354 ? "stern" : "shock", facing: -1, look: -1, armL: HIP }, f); }
   if (all) {
     const s = (w: number, i = 0) => Math.sin(f * w + i), z = 1.0;
-    pair(cam, out, wCr[1], X + 1.72, z, { mode: "stand", back: true, expr: "smile_closed", headTilt: 5 * s(0.16), armR: { dx: 0.24, dy: -0.72 + 0.03 * s(0.3), bend: 0.8, front: true } }, f, zm); // tips the hat
-    pair(cam, out, wCr[2], X + 2.62, z + 0.12, { mode: "stand", back: true, expr: "grin", headTilt: -4 * s(0.13, 1), armL: { dx: 0.42, dy: -0.34 + 0.05 * s(0.4), bend: 1.0, tool: "fist" }, armR: { dx: 0.42, dy: -0.34 + 0.05 * s(0.4), bend: 1.0, tool: "fist" } }, f, zm); // flexes
-    pair(cam, out, wCr[3], X + 3.5, z, { mode: "stand", back: true, expr: f % 40 < 24 ? "smile" : "wink", headTilt: 6 * s(0.12, 2), armL: { dx: 0.3, dy: -0.4 + 0.05 * s(0.35), bend: 0.8, front: true } }, f, zm);
-    if (f > 486) { pair(cam, out, wCr[0], X - 1.8, z, { mode: "stand", back: true, expr: "smile_closed", headTilt: 5 * s(0.15), armR: { dx: 0.3, dy: -0.45 + 0.06 * s(0.35), bend: 0.8, front: true } }, f, zm); pair(cam, out, wCr[5], X - 2.75, z + 0.1, { mode: "stand", back: true, expr: "grin", headTilt: -5 * s(0.14), armL: { dx: 0.28, dy: -0.55 + 0.05 * s(0.4), bend: 0.8, front: true } }, f, zm); }
+    pair(cam, out, wCr[1], X + 1.5, z, { mode: "stand", back: true, expr: "smile_closed", headTilt: 5 * s(0.16), armR: { dx: 0.24, dy: -0.72 + 0.03 * s(0.3), bend: 0.8, front: true } }, f, zm); // tips the hat
+    pair(cam, out, wCr[2], X + 2.36, z + 0.12, { mode: "stand", back: true, expr: "grin", headTilt: -4 * s(0.13, 1), armL: { dx: 0.42, dy: -0.34 + 0.05 * s(0.4), bend: 1.0, tool: "fist" }, armR: { dx: 0.42, dy: -0.34 + 0.05 * s(0.4), bend: 1.0, tool: "fist" } }, f, zm); // flexes
+    pair(cam, out, wCr[3], X + 3.2, z, { mode: "stand", back: true, expr: f % 40 < 24 ? "smile" : "wink", headTilt: 6 * s(0.12, 2), armL: { dx: 0.3, dy: -0.4 + 0.05 * s(0.35), bend: 0.8, front: true } }, f, zm);
+    if (f > 486) { pair(cam, out, wCr[0], X - 1.52, z, { mode: "stand", back: true, expr: "smile_closed", headTilt: 5 * s(0.15), armR: { dx: 0.3, dy: -0.45 + 0.06 * s(0.35), bend: 0.8, front: true } }, f, zm); pair(cam, out, wCr[5], X - 2.45, z + 0.1, { mode: "stand", back: true, expr: "grin", headTilt: -5 * s(0.14), armL: { dx: 0.28, dy: -0.55 + 0.05 * s(0.4), bend: 0.8, front: true } }, f, zm); }
   }
 };
 
@@ -395,7 +395,7 @@ const roof = (f: number, cam: CamInfo, out: Stage) => {
   const X = SET_X.roof, [px, py, pz] = PLAN_T, x = px, z = -0.42, t = Math.sin(f * 0.42);
   front(cam, out, wE1, x, z, { mode: "stand", expr: f < 292 ? "stern" : "shock", look: 0, armL: { dx: 0, dy: 0, hide: true }, armR: { dx: 0, dy: 0, hide: true }, headTilt: f < 292 ? 3 * Math.sin(f * 0.1) : -4 }, f);
   for (const s of [-1, 1] as const) armOver(out, cam, wE1, x, z, 0, [px + s * 0.36, py - 0.02, pz], s, INK);
-  front(cam, out, wE2, X + 1.95, 0.05, { mode: "stand", expr: t > 0 ? "pained" : "stern", facing: -1, armL: { dx: 0.5, dy: 0.12 + 0.2 * t, bend: 0.3, tool: "spanner" }, armR: HIP }, f, { wide: true });
+  front(cam, out, wE2, X + 1.8, 0.05, { mode: "stand", expr: t > 0 ? "pained" : "stern", facing: -1, armL: { dx: 0.5, dy: 0.12 + 0.2 * t, bend: 0.3, tool: "spanner" }, armR: HIP }, f, { wide: true });
 };
 
 // ---------------- 6: only a story ----------------

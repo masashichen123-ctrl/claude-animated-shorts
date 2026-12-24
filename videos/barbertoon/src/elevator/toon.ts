@@ -371,15 +371,16 @@ const hatBehind = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: nu
 
 /** a huge swept-up quiff: a tapering tube of hair that stands on the head, sways, and can flop down over one side */
 const quiff = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: number, ow: number, [sw, flop]: [number, number]) => {
-  const HH = 2 * H.b, W = 2 * H.a, u = W / 100, n = 14, c: P2[] = [], L: P2[] = [], Rr: P2[] = [], len = (0.62 + 0.3 * flop) * HH;
+  const HH = 2 * H.b, W = 2 * H.a, u = W / 100, n = 14, c: P2[] = [], L: P2[] = [], Rr: P2[] = [], len = (0.86 + 0.08 * flop) * HH;
   let x = cx - 0.04 * W, y = hc - H.b + 0.2 * HH;
   for (let i = 0; i <= n; i++) {
-    const t = i / n, a = rad(-90 - 14 + sw * 16 * t + 78 * t * t * (1 - flop) + flop * (18 + 215 * Math.min(1, t * 1.15) ** 1.2)), r = W * (0.4 * (1 - t) ** 0.55 * 0.55 + 0.2 + 0.05 * Math.sin(t * 9)) * (t > 0.86 ? Math.sqrt(Math.max(0.05, 1 - ((t - 0.86) / 0.15) ** 2)) : 1) * (1 - 0.18 * flop);
+    const t = i / n, a = rad(-90 - 34 * (1 - flop) - 14 * flop + sw * 16 * t + 165 * t ** 1.4 * (1 - flop) + flop * (18 + 215 * Math.min(1, t * 1.15) ** 1.2)), r = W * (0.2 * (1 - t) ** 0.6 + 0.21) * (t > 0.86 ? Math.sqrt(Math.max(0.05, 1 - ((t - 0.86) / 0.15) ** 2)) : 1) * (1 - 0.18 * flop);
     c.push([x, y]); L.push([x + Math.sin(a) * r, y - Math.cos(a) * r]); Rr.push([x - Math.sin(a) * r, y + Math.cos(a) * r]);
     x += (Math.cos(a) * len) / n; y += (Math.sin(a) * len) / n;
   }
   const pts = [...L, ...Rr.reverse()], col = o.hair!;
-  p.shadedFill(pts, col, mul(col, SH_CLOTH), light, 0.6 * W); p.poly(pts, null, ow);
+  p.shadedFill(pts, col, mul(col, SH_CLOTH), light, 0.6 * W);
+  p.path(pts, false); p.g.lineWidth = ow; p.g.strokeStyle = INK; p.g.lineJoin = p.g.lineCap = "round"; p.g.stroke();
   for (const k of [-0.42, 0.1, 0.55]) p.stroke(c.slice(3, n - 1).map(([a, b], i) => [a + (L[i + 3][0] - a) * k, b + (L[i + 3][1] - b) * k] as P2), 2.6 * u, mix(col, INK, 0.55));
 };
 
@@ -412,6 +413,9 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
       const [tx, ty] = R([[cx, yb - ht - 6 * u]])[0];
       p.ell(tx, ty, 7 * u, 7 * u, "#2b7a4b", 2.5 * u); // green tuft
     }
+  } else if (o.hat === "hair" && back) {
+    const up = hp.map(([x, y]) => { const d = (Math.atan2(x - cx, hc - y) * 180) / Math.PI, m = 1.07 + 0.13 * Math.exp(-(((d + 19) / 7.5) ** 2)) + 0.2 * Math.exp(-((d / 8) ** 2)) + 0.12 * Math.exp(-(((d - 20) / 7.5) ** 2)); return [cx + (x - cx) * m, hc + (y - hc) * m] as P2; }).filter(([, y]) => y < hc).sort((q, r) => Math.atan2(q[0] - cx, hc - q[1]) - Math.atan2(r[0] - cx, hc - r[1]));
+    const g = p.g; p.shadedFill(up, o.hair!, mul(o.hair!, SH_CLOTH), light, H.a); g.lineCap = g.lineJoin = "round"; p.path(up, false); g.strokeStyle = INK; g.lineWidth = ow; g.stroke();
   } else if (o.hat === "hair") {
     const f = side ? 1 : facing, col = o.hair!, tilt0 = (rnd(seed, 22) - 0.5) * 14;
     // hairline height at x (-1..1 across the head): high over the brows, low at the temples / at the back in the side view
@@ -795,9 +799,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
   p.inkRing(hp, ow, thick);
   if (back) { // the back of the head: hair down to the neck
-    const c = o.hair ?? "#5e3626", yb = crown + 0.8 * HH, cut: P2[] = [[300 - 2 * H.a, crown - HH], [300 + 2 * H.a, crown - HH]];
-    for (let i = 0; i <= 14; i++) cut.push([300 + (1 - (2 * i) / 14) * H.a * 1.2, yb + (i % 2 ? 4 : -4) * u]);
-    p.clip(hp, () => { p.poly(cut, c, 0); p.stroke(cut.slice(2), 2.4 * u); });
+    const c = o.hair ?? "#5e3626", dk = mix(c, INK, 0.5);
+    p.shadedFill(hp, c, mul(c, SH_CLOTH), light, H.a);
+    p.clip(hp, () => { for (const k of [-0.55, -0.18, 0.2, 0.58]) p.stroke(curve([300 + k * 0.7 * H.a, hc + 0.05 * H.b], [300 + k * 1.05 * H.a, hc + 0.4 * H.b], [300 + k * 0.85 * H.a, hc + (0.86 - 0.2 * Math.abs(k)) * H.b]), 2.6 * u, dk); });
     p.inkRing(hp, ow, thick);
   }
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false, back);

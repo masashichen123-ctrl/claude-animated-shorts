@@ -215,11 +215,11 @@ export class World {
   }
   /** wall in the z = z0 plane with rectangular openings [x0, y0, x1, y1] */
   private holed(b: Batch, m: THREE.Material, x0: number, x1: number, h: number, z0: number, holes: number[][], tile = 3) {
-    const xs = [...new Set([x0, x1, ...holes.flatMap((q) => [q[0], q[2]])])].sort((p, q) => p - q);
-    for (let i = 0; i + 1 < xs.length; i++) {
-      const a = xs[i], c = xs[i + 1], ys = holes.filter((q) => q[0] < c - 1e-6 && q[2] > a + 1e-6).sort((p, q) => p[1] - q[1]); let y = 0;
-      const put = (y0: number, y1: number) => { if (y1 - y0 > 1e-4) b.add(quad(V(a, y0, z0), V(c, y0, z0), V(c, y1, z0), V(a, y1, z0), c / tile, y1 / tile, a / tile, y0 / tile), m); };
-      for (const q of ys) { put(y, q[1]); y = q[3]; } put(y, h);
+    // full grid (no T-junctions: they leave pin-holes that the ink pass turns into dots)
+    const U = (l: number[]) => [...new Set(l.map((v) => Math.round(v * 1e4) / 1e4))].sort((p, q) => p - q), xs = U([x0, x1, ...holes.flatMap((q) => [q[0], q[2]])]), ys = U([0, h, ...holes.flatMap((q) => [q[1], q[3]])]);
+    for (let i = 0; i + 1 < xs.length; i++) for (let j = 0; j + 1 < ys.length; j++) {
+      const a = xs[i], c = xs[i + 1], y0 = ys[j], y1 = ys[j + 1], mx = (a + c) / 2, my = (y0 + y1) / 2; if (holes.some((q) => mx > q[0] && mx < q[2] && my > q[1] && my < q[3])) continue;
+      b.add(quad(V(a, y0, z0), V(c, y0, z0), V(c, y1, z0), V(a, y1, z0), c / tile, y1 / tile, a / tile, y0 / tile), m);
     }
   }
   private frame(b: Batch, m: THREE.Material, x0: number, y0: number, x1: number, y1: number, z: number, t = 0.09, d = 0.07) {
@@ -313,17 +313,17 @@ export class World {
     const w = new Batch(), door = [X - 0.8, 0, X + 0.8, 2.25], C = LOBBY_M, ms = C.map((x) => [X + x - 0.52, 0.42, X + x + 0.52, 2.42]); this.holed(w, wall, X - 7, X + 7, H, 0, [door, ...ms], 2.4); box(w, mar, X - 7, 0, 0, X - 0.95, 0.24, 0.05, 2); box(w, mar, X + 0.95, 0, 0, X + 7, 0.24, 0.05, 2); box(w, mar, X - 7, H - 0.35, 0, X + 7, H, 0.14, 2);
     for (const s of [-1, 1]) box(w, mar, s > 0 ? X + 0.8 : X - 1.02, 0, -0.1, s > 0 ? X + 1.02 : X - 0.8, 2.25, 0.12, 1); box(w, mar, X - 1.02, 2.25, -0.1, X + 1.02, 2.45, 0.12, 1);
     // floor dial: half disc, ticks, hub
-    w.add(new THREE.CylinderGeometry(0.62, 0.62, 0.06, 48, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI / 2 - Math.PI / 2).translate(0, 0, 0), gold(), M4(X, 2.56, 0.03)); w.build(G0);
+    w.add(new THREE.CircleGeometry(0.62, 48, 0, Math.PI), gold(), M4(X, 2.565, 0.06)); w.add(new THREE.TorusGeometry(0.6, 0.045, 10, 48, Math.PI), gold(), M4(X, 2.565, 0.06)); box(w, gold(), X - 0.66, 2.5, 0, X + 0.66, 2.57, 0.12); w.build(G0);
     const dl = new THREE.Mesh(new THREE.CircleGeometry(0.55, 48, 0, Math.PI), lam("dialF", () => ({ map: ctex("dialF", 512, 512, (g) => { g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 512, 512); g.strokeStyle = "#3a2b30"; for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12, k = i % 3 ? 0.84 : 0.76; g.lineWidth = i % 3 ? 7 : 13; g.beginPath(); g.moveTo(256 + 246 * Math.cos(a) * 0.95, 256 - 246 * Math.sin(a) * 0.95); g.lineTo(256 + 246 * k * Math.cos(a), 256 - 246 * k * Math.sin(a)); g.stroke(); } }) }))); dl.position.set(X, 2.575, 0.068); G0.add(dl);
     const needle = grp(G0, (q) => { q.add(new THREE.ConeGeometry(0.035, 0.47, 4).scale(1, 1, 0.4).translate(0, 0.235, 0), col("needle", "#c23a3a")); q.add(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 20).rotateX(Math.PI / 2), gold()); }); needle.position.set(X, 2.6, 0.1);
     const doors = [-1, 1].map((s) => grp(G0, (q) => { box(q, lam("doorL", () => ({ map: panelTex("doorL", "#d9a64c", "#b98538", "#f0cf82") })), s > 0 ? 0 : -0.81, 0.01, -0.09, s > 0 ? 0.81 : 0, 2.25, -0.05, 0.81); for (const y of [0.55, 1.2]) q.add(new THREE.TorusGeometry(0.2, 0.018, 8, 30).translate(s * 0.4, y, -0.045), gold()); }));
-    const car = grp(G0, (q) => { const m = lam("carIn", () => ({ map: panelTex("carIn", "#efc98e", "#d8a868", "#fbe3b4") })); box(q, m, X - 0.95, 0, -1.8, X + 0.95, 2.4, -1.75, 1); for (const s of [-1, 1]) box(q, m, s > 0 ? X + 0.9 : X - 0.95, 0, -1.8, s > 0 ? X + 0.95 : X - 0.9, 2.4, -0.12, 1); box(q, col("carFlo", "#8f4f4c"), X - 0.95, 0.01, -1.8, X + 0.95, 0.03, -0.05); box(q, m, X - 0.95, 2.35, -1.8, X + 0.95, 2.4, -0.12); box(q, gold(), X - 0.88, 0.95, -1.75, X + 0.88, 1.0, -1.7); });
-    const bare = grp(G0, (q) => { for (const m of ms) q.add(quad(V(m[0], m[1], 0.001), V(m[2], m[1], 0.001), V(m[2], m[3], 0.001), V(m[0], m[3], 0.001), m[2] / 2.4, m[3] / 2.4, m[0] / 2.4, m[1] / 2.4), wall); });
-    const bare1 = grp(G0, (q) => { const m = ms[1]; q.add(quad(V(m[0], m[1], 0.002), V(m[2], m[1], 0.002), V(m[2], m[3], 0.002), V(m[0], m[3], 0.002), m[2] / 2.4, m[3] / 2.4, m[0] / 2.4, m[1] / 2.4), wall); });
+    const car = grp(G0, (q) => { const m = lam("carIn", () => ({ map: panelTex("carIn", "#7fbab0", "#5c968e", "#a9d8cc") })); box(q, m, X - 0.95, 0, -1.8, X + 0.95, 2.4, -1.75, 1); for (const s of [-1, 1]) box(q, m, s > 0 ? X + 0.9 : X - 0.95, 0, -1.8, s > 0 ? X + 0.95 : X - 0.9, 2.4, -0.12, 1); box(q, col("carFlo", "#8f4f4c"), X - 0.95, 0.01, -1.8, X + 0.95, 0.03, -0.05); box(q, m, X - 0.95, 2.35, -1.8, X + 0.95, 2.4, -0.12); box(q, gold(), X - 0.88, 0.95, -1.75, X + 0.88, 1.0, -1.7); });
+    const bare = grp(G0, (q) => { const e = 0.03; for (const m of ms) q.add(quad(V(m[0] - e, m[1] - e, 0.004), V(m[2] + e, m[1] - e, 0.004), V(m[2] + e, m[3] + e, 0.004), V(m[0] - e, m[3] + e, 0.004), (m[2] + e) / 2.4, (m[3] + e) / 2.4, (m[0] - e) / 2.4, (m[1] - e) / 2.4), wall); });
+    const bare1 = grp(G0, (q) => { const m = ms[1]; const e = 0.03; q.add(quad(V(m[0] - e, m[1] - e, 0.004), V(m[2] + e, m[1] - e, 0.004), V(m[2] + e, m[3] + e, 0.004), V(m[0] - e, m[3] + e, 0.004), (m[2] + e) / 2.4, (m[3] + e) / 2.4, (m[0] - e) / 2.4, (m[1] - e) / 2.4), wall); });
     const frames = grp(G0, (q) => ms.forEach((m, i) => { if (i !== 1) this.frame(q, gold(), m[0], m[1], m[2], m[3], 0, 0.1, 0.07); }));
     const glassT = lam("glassP", () => ({ map: ctex("glassP", 256, 512, (g) => { const gr = g.createLinearGradient(0, 0, 256, 512); gr.addColorStop(0, "#f7d9b4"); gr.addColorStop(0.5, "#e6b894"); gr.addColorStop(1, "#b98f94"); g.fillStyle = gr; g.fillRect(0, 0, 256, 512); g.fillStyle = "rgba(255,255,255,0.4)"; for (const a of [40, 120]) { g.beginPath(); g.moveTo(a + 110, 0); g.lineTo(a + 160, 0); g.lineTo(a - 60, 512); g.lineTo(a - 110, 512); g.fill(); } }) }));
-    const hung = grp(G0, (q) => this.frame(q, gold(), -0.52, -2.05, 0.52, -0.05, 0, 0.1, 0.07)), pane = grp(G0, (q) => q.add(quad(V(-0.52, -2.05, 0.02), V(0.52, -2.05, 0.02), V(0.52, -0.05, 0.02), V(-0.52, -0.05, 0.02)), glassT));
-    const nail = grp(G0, (q) => q.add(new THREE.CylinderGeometry(0.025, 0.025, 0.14, 10).rotateX(Math.PI / 2), col("rail", "#6f7180"))); nail.position.set(X + C[1], 2.62, 0.07);
+    const hung = grp(G0, (q) => this.frame(q, gold(), -0.52, -2.05, 0.52, -0.05, 0.006, 0.1, 0.07)), pane = grp(G0, (q) => q.add(quad(V(-0.52, -2.05, 0.02), V(0.52, -2.05, 0.02), V(0.52, -0.05, 0.02), V(-0.52, -0.05, 0.02)), glassT));
+    const nail = grp(G0, (q) => q.add(new THREE.CylinderGeometry(0.025, 0.025, 0.14, 10).rotateX(Math.PI / 2), col("rail", "#6f7180"))); nail.position.set(X + C[1], 2.5, 0.09);
     const sh = ms.map((m) => this.sheen(G0, (m[0] + m[2]) / 2, 1.42, -0.004, 1.04, 2.0));
     this.pose.lobby = (f) => {
       const day = f < 280, k = doorLobby(f); G1.visible = !day; bare.visible = day; frames.visible = !day; sh.forEach((s, i) => { s.visible = !day && (i !== 1 || f >= HUNG); });
@@ -335,7 +335,7 @@ export class World {
 
   /** machine room on the roof, open to the sunset: the winch, the endless plan */
   private buildRoof() {
-    const X = SET_X.roof, G0 = this.sets.roof, b = new Batch(), r = rng(21), ir = col("iron2", "#6a6476"), H = 4.4;
+    const X = SET_X.roof, G0 = this.sets.roof, b = new Batch(), r = rng(21), ir = col("iron2", "#8d8078"), H = 4.4;
     ground(b, lam("plankR", () => ({ map: planksHD(), color: "#d8b494" })), X - 7, X + 7, -3.4, 9, 3.2);
     // window wall: posts, sills and thin glazing bars, city haze behind
     for (let i = -4; i <= 4; i++) box(b, ir, X + i * 1.6 - 0.07, 0, -3.5, X + i * 1.6 + 0.07, H, -3.34); for (const y of [0, 2.3, H - 0.16]) box(b, ir, X - 7, y, -3.52, X + 7, y + (y ? 0.1 : 0.55), -3.3); for (let i = -9; i <= 9; i++) box(b, ir, X + i * 0.8 - 0.02, 0.5, -3.44, X + i * 0.8 + 0.02, H, -3.4);
@@ -347,6 +347,7 @@ export class World {
     b.add(new THREE.CylinderGeometry(0.06, 0.06, 1.9, 14).rotateZ(Math.PI / 2).translate(1.2, 1.35, -1.1), col("rail", "#6f7180"), M4(X, 0, 0)); box(b, col("holeB", "#3c3444"), X + 0.62, 0.005, -0.5, X + 1.38, 0.012, -0.1);
     // tool box, crates, gauge
     box(b, col("tbox", "#c2473f"), X + 1.7, 0, 0.75, X + 2.35, 0.34, 1.1); b.add(rod(V(1.8, 0.42, 0.92), V(2.25, 0.42, 0.92), 0.025), ir, M4(X, 0, 0)); for (const x of [1.8, 2.25]) b.add(rod(V(x, 0.32, 0.92), V(x, 0.42, 0.92), 0.02), ir, M4(X, 0, 0)); box(b, wood(), X - 3.6, 0, -2.6, X - 2.6, 0.9, -1.7, 1); box(b, wood(), X - 3.4, 0.9, -2.5, X - 2.8, 1.45, -1.9, 1); b.build(G0);
+    this.lamps.roof = [[X - 0.4, 2.6, 2.6, 6.5], [X + 1.6, 2.4, 1.4, 5]]; this.lampCol.roof = [1.15, 0.8, 0.5];
     const wh = grp(G0, (q) => { const m = col("winch", "#d99a44"); q.add(new THREE.TorusGeometry(0.72, 0.09, 12, 48).rotateY(Math.PI / 2), m); for (const s of [-0.12, 0.12]) q.add(new THREE.TorusGeometry(0.8, 0.03, 8, 48).rotateY(Math.PI / 2).translate(s, 0, 0), m); q.add(new THREE.CylinderGeometry(0.16, 0.16, 0.5, 20).rotateZ(Math.PI / 2), m); for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832; q.add(rod(V(0, 0, 0), V(0, 0.7 * Math.cos(a), 0.7 * Math.sin(a)), 0.045), m); } }); wh.position.set(X + 1.0, 1.35, -1.1);
     const cable = grp(G0, (q) => { for (const x of [-0.07, 0, 0.07]) cyl(q, col("rail", "#6f7180"), 0.0 + x, 0, 0, 0.018, 1.35, 8); }); cable.position.set(X + 1.0, 0.0, -0.32);
     // the plan: from the engineer's hands to the floor, then along it, with the roll at the end
@@ -372,9 +373,9 @@ export class World {
     // book: back cover + page block, open to the right; the left cover is hinged at x = -0.05
     const cv = col("cover", "#b23f48"), pp = lam("page", () => ({ map: stainTex("page", ["#f6ecd4", "rgba(255,255,255,0.3)", "rgba(180,140,90,0.10)"]) })); box(b, cv, X - 0.05, Y, -0.62, X + 0.98, Y + 0.015, 0.56); box(b, pp, X - 0.03, Y + 0.015, -0.59, X + 0.94, Y + 0.05, 0.53); b.build(G0);
     const cover = grp(G0, (q) => { box(q, cv, -1.03, 0, -0.62, 0, 0.015, 0.56); box(q, pp, -0.98, 0.015, -0.59, 0, 0.03, 0.53); }); cover.position.set(X - 0.05, Y + 0.002, 0);
-    const pop3 = grp(G0, (q) => { const m = lam("lobW", () => ({ map: panelTex("lobW", "#d9b48a", "#c79c70", "#ecd2ac") })), dr = lam("doorL", () => ({ map: panelTex("doorL", "#d9a64c", "#b98538", "#f0cf82") })); q.add(boxGeo(V(-0.44, 0, -0.012), V(0.44, 0.52, 0), 0.6, true), m); box(q, cv, -0.46, 0.52, -0.02, 0.46, 0.555, 0.02); box(q, dr, -0.11, 0, 0.001, 0.11, 0.33, 0.012, 0.11); box(q, col("needle2", "#3a2b30"), -0.004, 0, 0.012, 0.004, 0.33, 0.014); this.frame(q, gold(), -0.36, 0.08, -0.2, 0.38, 0.001, 0.018, 0.014); this.frame(q, gold(), 0.2, 0.08, 0.36, 0.38, 0.001, 0.018, 0.014); for (const x of [-0.28, 0.28]) box(q, col("glassB", "#a9d3e0"), x - 0.08, 0.08, 0.001, x + 0.08, 0.38, 0.004); q.add(new THREE.CylinderGeometry(0.09, 0.09, 0.012, 28, 1, false, 0, Math.PI).rotateX(Math.PI / 2).translate(0, 0.37, 0.006), gold()); for (const s of [-1, 1]) q.add(quad(V(s * 0.44, 0, 0), V(s * 0.44, 0, 0.16), V(s * 0.44, 0.3, 0), V(s * 0.44, 0.52, 0)), lam("popS", () => ({ color: "#d9b48a", side: THREE.DoubleSide }))); });
+    const pop3 = grp(G0, (q) => { const m = lam("lobW", () => ({ map: panelTex("lobW", "#d9b48a", "#c79c70", "#ecd2ac") })), dr = lam("doorL", () => ({ map: panelTex("doorL", "#d9a64c", "#b98538", "#f0cf82") })); q.add(boxGeo(V(-0.44, 0, -0.012), V(0.44, 0.52, 0), 0.6, true), m); box(q, cv, -0.46, 0.52, -0.02, 0.46, 0.555, 0.02); box(q, dr, -0.11, 0, 0.001, 0.11, 0.33, 0.012, 0.11); box(q, col("needle2", "#3a2b30"), -0.004, 0, 0.012, 0.004, 0.33, 0.014); this.frame(q, gold(), -0.36, 0.08, -0.2, 0.38, 0.001, 0.018, 0.014); this.frame(q, gold(), 0.2, 0.08, 0.36, 0.38, 0.001, 0.018, 0.014); for (const x of [-0.28, 0.28]) box(q, col("glassB", "#a9d3e0"), x - 0.08, 0.08, 0.001, x + 0.08, 0.38, 0.004); q.add(new THREE.CircleGeometry(0.09, 28, 0, Math.PI).translate(0, 0.37, 0.006), gold()); box(q, col("needle2", "#3a2b30"), -0.004, 0.37, 0.007, 0.004, 0.44, 0.01); for (const s of [-1, 1]) q.add(quad(V(s * 0.44, 0, 0), V(s * 0.44, 0, 0.16), V(s * 0.44, 0.3, 0), V(s * 0.44, 0.52, 0)), lam("popS", () => ({ color: "#d9b48a", side: THREE.DoubleSide }))); });
     pop3.position.set(X + 0.45, Y + 0.05, -0.3);
-    this.pose.book = (f) => { const a = coverA(f), k = popUp(f) * (1 - seg(f, 608, 616)); cover.rotation.z = -a; pop3.scale.set(1, Math.max(0.02, k), 1); pop3.rotation.x = -0.5 * (1 - k); };
+    this.pose.book = (f) => { const a = coverA(f), k = popUp(f) * (1 - seg(f, 608, 616)); cover.rotation.z = -a; cover.position.y = Y + 0.002 + 0.09 * (a / Math.PI); pop3.scale.set(1, Math.max(0.02, k), 1); pop3.rotation.x = -0.5 * (1 - k); };
   }
 
   /** a small elevator in an apartment house at night */
@@ -396,7 +397,7 @@ export class World {
     const lps = LX.map((x) => { const m = glow(1, 1, 1), sh = [G0, G1].map((g) => { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 0.24, 20), m); s.position.set(X + x, 2.12, 0.16); g.add(s); return s; }); grp(G0, (q) => { box(q, gold(), X + x - 0.03, 1.93, 0, X + x + 0.03, 2.0, 0.16); }); void sh; return m; });
     const M = [X - 0.44, 0.62, X + 0.44, 2.05], bk = new Batch(); this.holed(bk, pan, X - W, X + W, 2.45, zm, [M], 0.8); this.frame(bk, gold(), M[0], M[1], M[2], M[3], zm, 0.07, 0.05); bk.build(G0); this.sheen(G0, X, 1.335, zm + 0.004, 0.88, 1.43);
     // cutaway roof slab around the car (hides the mirror room from above)
-    const sl = new Batch(), sm = lam("slab", () => ({ map: stainTex("slab", ["#5c5480", "rgba(180,170,230,0.14)", "rgba(30,20,60,0.16)"]) })); for (const [x0, z0, x1, z1] of [[-9, -14, 9, zm - 0.02], [-9, zm - 0.02, -W - 0.07, -0.0], [W + 0.07, zm - 0.02, 9, -0.0]]) box(sl, sm, X + x0, H, z0, X + x1, H + 0.12, z1, 3); for (const s of [-1, 1]) box(sl, pan, s > 0 ? X + W : X - W - 0.07, 2.45, zm, s > 0 ? X + W + 0.07 : X - W, H + 0.12, -0.0, 0.8); box(sl, pan, X - W, 2.45, zm - 0.05, X + W, H + 0.12, zm, 0.8); sl.build(G0, false);
+    const sl = new Batch(), sm = lam("slab", () => ({ map: stainTex("slab", ["#5c5480", "rgba(180,170,230,0.14)", "rgba(30,20,60,0.16)"]) })); for (const [x0, z0, x1, z1] of [[-9, -14, 9, zm - 0.02], [-9, zm - 0.02, -W - 0.07, -0.03], [W + 0.07, zm - 0.02, 9, -0.03]]) box(sl, sm, X + x0, H, z0, X + x1, H + 0.12, z1, 3); for (const s of [-1, 1]) box(sl, pan, s > 0 ? X + W : X - W - 0.07, 2.45, zm, s > 0 ? X + W + 0.07 : X - W, H + 0.12, -0.05, 0.8); box(sl, pan, X - W, 2.45, zm - 0.05, X + W, H + 0.12, zm, 0.8); sl.build(G0, false);
     const doors = [-1, 1].map((s) => this.both(G0, G1, (q) => box(q, lam("doorF", () => ({ map: panelTex("doorF", "#d9a64c", "#b98538", "#f0cf82") })), s > 0 ? 0 : -0.505, 0.015, -0.05, s > 0 ? 0.505 : 0, 2.15, -0.015, 0.5)));
     const ch = this.chair(G0, G1);
     const hdr = grp(G0, (q) => { box(q, gold(), X - 0.6, 2.15, -0.06, X + 0.6, 2.25, 0.05); }); void hdr;
@@ -413,7 +414,7 @@ export class World {
     ground(b, lam("asphalt", () => ({ map: stoneHD("asHD", ["#7f828b", "#7a7d86", "#868991", "#757881"], "#6c6f78") })), X - 3.4, X + 3.4, -160, 30, 3, 0.0); for (const s of [-1, 1]) { box(b, lam("copeHD", () => ({ map: stoneHD("copeHD") })), s > 0 ? X + 3.4 : X - 6.4, 0, -160, s > 0 ? X + 6.4 : X - 3.4, 0.14, 30, 2); }
     for (let i = -40; i < 8; i++) box(b, col("lane", "#e2cf98"), X - 0.07, 0.004, i * 3, X + 0.07, 0.01, i * 3 + 1.5);
     this.avenue(G0, X, 6.4, 8, 12, [4, 1, 6, 0, 2], [7, 8.4, 9.8], 33, true);
-    for (const z of [-3.5, -13, -24, -38]) for (const s of [-1, 1]) lampPost(b, G0, X + s * 3.9, z, 3.4, true); for (const s of [-1, 1]) pot(b, X + s * 0.78, 1.7, 1.25, s > 0 ? "#c86a72" : "#d8b25a");
+    for (const z of [-3.5, -13, -24, -38]) for (const s of [-1, 1]) lampPost(b, G0, X + s * 3.9, z, 3.4, true); for (const s of [-1, 1]) pot(b, X + s * 0.74, 1.7, 1.0, s > 0 ? "#c86a72" : "#d8b25a");
     b.build(G0); const G1 = new THREE.Group(); G1.visible = false; G0.add(G1); const ch = this.chair(G0, G1); this.lamps.road = [[X - 2.4, 2.6, 1.8, 6], [X + 2.8, 2.8, -2.6, 6], [X, 2.4, 3.4, 5], [X, 4, -14, 12]];
     this.pose.road = (f) => ch(f, true);
   }
