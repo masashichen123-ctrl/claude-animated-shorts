@@ -14,3 +14,6 @@
 ## sofa (0-115, 973-1099)
 23 catch | 31 rubber squeak | 42 grab | 75 whoosh | 86 remote click | 92 racket pock | 95 pop out of TV, whoosh | 101 BIG BONK | 102 popcorn, cat yowl | 112 whoosh
 980 995 1010 racket hits; bounces 976 991 1006 | 1026 thumbs-up ding | 1047 pock, 1048 burst whoosh | 1068 soft poof | 1072 creak | 1080 gulp | 1085 happy ding
+## garden (108-268)
+119 bounce | 126 hit | 138 bounce | 145 hit | 157 bounce | 164 catch pat | 165 soft whoosh | 177 WHITE pop/ting | 188 swish | 192 BLACK lower pop | 206 cut
+210 bounce | 217 hit | 230-236 slurp | 236 bounce | 243 hit | 244-255 gasp + light applause | 260 hit
