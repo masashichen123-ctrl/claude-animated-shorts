@@ -12,11 +12,12 @@ S_UP = 166                          # curtains lifted high ("New Jersey")
 M0 = 179                            # cut to the machine
 M_CRANK = 183                       # crank turns ("sealed")
 M_OUT = 212                         # first flat bit of the sheet comes out ("together")
-N0 = 236                            # cut to the table ("Air")
+N0 = 236                            # they look up at the curtains ("Air")
 N_BELLY = 239                       # air pocket in the curtain
 N_JUMP = 249                        # the roller jumps, the pocket squeezes through ("trapped")
 N_SPLIT = 290                       # one big pocket becomes many bubbles ("whole")
 N_POUR = 297                        # sheet pours towards the camera ("thing came out")
+N_CUT = 296                         # cut to the table in front of the machine
 N_LOOK = 332                        # they look at each other ("bubbles")
 P0 = 351                            # cut
 P_UP = 354                          # arms up ("Perfect")
@@ -111,6 +112,11 @@ def fuse(root):
         for o in g: bpy.data.objects.remove(o)
 def W3(a, p): return V((a.x, a.y, a.z)) + Matrix.Rotation(a.yaw, 3, "Z") @ V(p)
 def add(root, o, ol=.007): o.parent = root; _hull(o, ol, taper=0.0) if ol else None; return o
+def put(root, o, ol=.007, loc=None, rot=None):
+    add(root, o, ol)
+    if loc: o.location = loc
+    if rot: o.rotation_euler = rot
+    return o
 def follow(a, p, ky=.95, kn=.75):
     d = Matrix.Rotation(-a.yaw, 3, "Z") @ (V(p) - W3(a, (0, 0, 1.155))); y = max(-.78, min(.78, math.atan2(d.x, max(.25, -d.y)) * ky)); n = max(-.42, min(.40, -math.atan2(d.z, math.hypot(d.x, d.y)) * kn)); return y, n
 def lk_(y): return -1 if y < -.22 else 1 if y > .22 else 0
@@ -132,7 +138,7 @@ add(BG, box("beam0", 6.5, .12, .16, (0, YB - .08, 3.42), sWD2, .015)); add(BG, b
 WN = _em("win"); WN.parent = BG; WN.location = (-1.32, YB - .04, 2.36); q = pbox(WN, "wn_g", (.86, .02, .90), (0, -.02, 0), PANE, ol=0)
 for n, sx, sz, x, z in (("t", .98, .09, 0, .47), ("b", 1.06, .11, 0, -.48), ("l", .09, 1.0, -.45, 0), ("r", .09, 1.0, .45, 0), ("m", .05, .92, 0, 0), ("h", .90, .05, 0, 0)): add(WN, box("wn_" + n, sx, .08, sz, (x, -.05, z), sCRE, .01))
 # the calendar with the year, very big
-CAL = _em("cal"); CAL.location = (0, YB - .10, 2.72); pbox(CAL, "cal_p", (1.02, .03, 1.22), (0, 0, 0), CALM, ol=.012); add(CAL, rod("cal_r", V((-.54, -.02, .62)), V((.54, -.02, .62)), .035, sBRS, c="noline")); add(CAL, torus("cal_h", .06, .013, (0, 0, .70), X90, sGRY, c="noline", seg=20, rs=8), .004); fuse(CAL)
+CAL = _em("cal"); CAL.location = (0, YB - .10, 2.50); pbox(CAL, "cal_p", (1.02, .03, 1.22), (0, 0, 0), CALM, ol=.012); add(CAL, rod("cal_r", V((-.54, -.02, .62)), V((.54, -.02, .62)), .035, sBRS, c="noline")); add(CAL, torus("cal_h", .06, .013, (0, 0, .70), X90, sGRY, c="noline", seg=20, rs=8), .004); fuse(CAL)
 # shelves with jars, tins, a radio
 def shelf(n, x, z, w): add(BG, box(n, w, .34, .05, (x, YB - .20, z), sWOD, .008)); [add(BG, box(f"{n}k{s}", .05, .24, .16, (x + s * w * .38, YB - .15, z - .10), sWD2, .01)) for s in (-1, 1)]
 def jar(n, x, z, k, m):
@@ -144,7 +150,7 @@ for i in range(4): jar(f"jb{i}", .96 + .23 * i, 2.645, (1.2, .95, 1.1, 1.25)[i],
 for i, (x, k, m) in enumerate(((-1.5, 1.6, sYEL), (-1.1, 1.3, sTEA), (.9, 1.5, sPNK), (1.25, 1.2, sGRN), (.45, 1.3, sORG))): jar(f"jc{i}", x, 3.645, k, m)
 RD = _em("radio"); RD.parent = BG; RD.location = (-.42, YB - .22, 3.645); add(RD, box("rd_b", .62, .24, .40, (0, 0, .20), sRED, .06)); add(RD, _cyl("rd_s", .13, .02, (-.13, -.125, .20), sCRE, X90)); [add(RD, _cyl(f"rd_k{i}", .035, .04, (.17, -.13, .12 + .14 * i), sBRS, X90), .004) for i in (0, 1)]
 # pegboard with big tools
-PG = _em("peg"); PG.parent = BG; PG.location = (0, YB - .06, 1.52); add(PG, box("pg_b", 1.24, .03, .92, (0, 0, 0), sTEA, .01))
+PG = _em("peg"); PG.parent = BG; PG.location = (0, YB - .06, 1.36); add(PG, box("pg_b", 1.24, .03, .92, (0, 0, 0), sTEA, .01))
 for i in range(11): [add(PG, _cyl(f"pg_h{i}{j}", .010, .004, (-.55 + .11 * i, -.017, -.36 + .12 * j), CINK, X90), 0) for j in range(7)]
 h_ = hammer("pgh", .44); h_.parent = PG; h_.location = (-.45, -.06, -.28); h_.rotation_euler = (math.pi / 2, 0, 0); h_.scale = (1.3,) * 3
 s_ = saw()[0] if isinstance(saw(), tuple) else saw(); s_.parent = PG; s_.location = (-.10, -.05, -.34); s_.rotation_euler = (math.pi / 2, 0, 0); s_.scale = (1.35,) * 3
@@ -156,16 +162,16 @@ def pendant(n, x, y, z, m):
 LP = [pendant("lp0", -.82, .75, 2.72, sGRN), pendant("lp1", .90, .75, 3.02, sYEL)]
 # the tail of an old car, seen from the side, sticks in from the left
 CR = _em("car"); CR.location = (-.98, 1.05, .16); prof = [(0, .30), (.04, .62), (.13, .98), (.05, 1.04), (-.28, .90), (-.80, .80), (-1.05, .82), (-1.40, 1.25), (-2.4, 1.25), (-2.4, .20), (-.10, .20)]
-bm = bmesh.new(); bm.faces.new([bm.verts.new((x, -.30, z)) for x, z in prof]); r_ = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:]); bmesh.ops.translate(bm, verts=[v for v in r_["geom"] if isinstance(v, bmesh.types.BMVert)], vec=(0, .60, 0)); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bmesh.ops.bevel(bm, geom=bm.edges[:], offset=.03, segments=3, affect="EDGES", profile=.5); add(CR, T.mesh_obj("cr_b", bm, sTEA, "noline", smooth=False), .009)
+bm = bmesh.new(); bm.faces.new([bm.verts.new((x, -.30, z)) for x, z in prof]); r_ = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:]); bmesh.ops.translate(bm, verts=[v for v in r_["geom"] if isinstance(v, bmesh.types.BMVert)], vec=(0, .60, 0)); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bmesh.ops.bevel(bm, geom=bm.edges[:], offset=.03, segments=3, affect="EDGES", profile=.5); add(CR, T.mesh_obj("cr_b", bm, sPNK, "noline", smooth=False), .009)
 bm = bmesh.new(); bm.faces.new([bm.verts.new((x, -.325, z)) for x, z in ((-.02, .46), (-.02, .56), (-1.6, .70), (-2.4, .70), (-2.4, .46))]); bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.02); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); add(CR, T.mesh_obj("cr_s", bm, sCRE, "noline", smooth=False), .005)
-add(CR, box("cr_bp", .14, .74, .13, (.05, 0, .28), sGRY, .04)); add(CR, lathe("cr_l", [(0, .16), (.03, .12), (.065, .03), (.07, 0), (0, 0)], T.flat("gr_tail", "#ff3a30"), "noline", 24, smooth=True)); CR.children[-1].rotation_euler = Y90; CR.children[-1].location = (.05, -.20, .78)
+add(CR, box("cr_bp", .14, .74, .13, (.05, 0, .28), sGRY, .04)); add(CR, lathe("cr_l", [(0, .16), (.03, .12), (.065, .03), (.07, 0), (0, 0)], T.flat("gr_tail", "#ff3a30"), "noline", 24, smooth=True)).location = (.05, -.20, .78); bpy.data.objects["cr_l"].rotation_euler = Y90
 add(CR, torus("cr_lr", .075, .016, (.05, -.20, .78), Y90, sGRY, c="noline", seg=24, rs=8), .004)
 for r, y, m in ((.27, -.30, sDRK), (.17, -.38, sCRE), (.09, -.39, sGRY)): add(CR, _cyl(f"cr_w{r}", r, .14, (-.62, y, .11), m, X90))
 fuse(CR)
 # tyres, tins and boxes on the right
 TY = _em("tyres"); TY.location = (1.22, .95, 0)
 for i in range(3): add(TY, torus(f"ty{i}", .23, .095, (.02 * (-1) ** i, 0, .095 + .19 * i), (0, 0, 0), sDRK, c="noline", seg=36, rs=14), .008)
-add(TY, lathe("bk", [(0, .30), (.17, .30), (.19, .32), (.19, .28), (.15, 0), (0, 0)], sRED, "noline", 28)); TY.children[-1].location = (0, 0, .57); add(TY, rod("bk_r", V((.02, 0, .70)), V((.17, .02, 1.12)), .018, sWOD, c="noline")); add(TY, lathe("bk_t", [(0, .13), (.045, .10), (.05, 0), (0, 0)], sCRE, "noline", 16)); TY.children[-1].location = (.17, .02, 1.10); fuse(TY)
+add(TY, lathe("bk", [(0, .30), (.17, .30), (.19, .32), (.19, .28), (.15, 0), (0, 0)], sRED, "noline", 28)).location = (0, 0, .57); add(TY, rod("bk_r", V((.02, 0, .70)), V((.17, .02, 1.12)), .018, sWOD, c="noline")); add(TY, lathe("bk_t", [(0, .13), (.045, .10), (.05, 0), (0, 0)], sCRE, "noline", 16)).location = (.17, .02, 1.10); fuse(TY)
 CX = _em("ctn"); CX.location = (-1.2, .20, 0); add(CX, box("ct0", .46, .42, .36, (0, 0, .18), TUBC, .01)); add(CX, box("ct1", .36, .34, .28, (.02, 0, .50), sWOD, .01)); add(CX, box("ct2", .10, .425, .365, (0, 0, .18), sCRE, .008), 0); fuse(CX)
 fuse(BG)
 
@@ -177,24 +183,29 @@ for s in (-1, 1):
     for z in (.98, .62): add(FR, _cyl(f"mc_b{s}{z}", .062, .05, (s * (HW + .075), -.25, z), sBRS, X90), .005)
     for z in (.20, .36, 1.11): add(FR, _cyl(f"mc_r{s}{z}", .020, .03, (s * (HW + .075), -.24, z), sGRY, X90), .003)
 add(FR, box("mc_bd", HW * 2, .40, .38, (0, .06, .24), sRD2, .02))
+add(FR, box("mc_pn", .74, .03, .24, (0, -.15, .24), sCRE, .012), .005)
+for i in range(4): add(FR, _cyl(f"mc_lm{i}", .040, .03, (-.27 + .13 * i, -.172, .29), (LAMPS["red"], LAMPS["amber"], LAMPS["green"], LAMPS["amber"])[i], X90), .005)
+for i in range(3): add(FR, box(f"mc_vt{i}", .34, .01, .018, (-.14, -.168, .21 - .036 * i), sDRK), 0)
+add(FR, torus("mc_vw", .065, .016, (.25, -.20, .24), X90, sRED, c="noline", seg=24, rs=8), .005); add(FR, _cyl("mc_vh", .022, .07, (.25, -.18, .24), sBRS, X90), .004)
+for a in (0, 1): add(FR, rod(f"mc_vs{a}", V((.25 - .06 * a, -.20, .24 - .06 * (1 - a))), V((.25 + .06 * a, -.20, .24 + .06 * (1 - a))), .010, sRED, c="noline"), 0)
 add(FR, box("mc_br", HW * 2 + .05, .05, .07, (0, .24, 1.10), sBRS, .015))
 # boiler with its steaming funnel, behind on the right
-add(FR, lathe("bo", [(0, 1.18), (.10, 1.16), (.20, 1.06), (.23, .95), (.23, .12), (.20, .04), (0, .04)], sBRS, "noline", 36, smooth=True), .009); BO = FR.children[-1]; BO.location = (.92, .78, 0)
+add(FR, lathe("bo", [(0, 1.18), (.10, 1.16), (.20, 1.06), (.23, .95), (.23, .12), (.20, .04), (0, .04)], sBRS, "noline", 36, smooth=True), .009).location = (.92, .78, 0)
 for z in (.30, .85): add(FR, torus(f"bo_r{z}", .232, .018, (.92, .78, z), (0, 0, 0), sRD2, c="noline", seg=40, rs=8), .004)
 PTS = [V((.92, .78, 1.10)), V((.92, .78, 1.72)), V((.80, .70, 1.84)), V((.78, .70, 2.02))]
 for i, (a, b) in enumerate(zip(PTS, PTS[1:])): add(FR, rod(f"bo_p{i}", a, b, .055, sGRY, c="noline")); add(FR, T.ell(f"bo_j{i}", (.068,) * 3, tuple(b), sGRY, c="noline", seg=18, rings=12))
-add(FR, lathe("fun", [(0, .02), (.055, 0), (.06, .10), (.20, .32), (.215, .32), (.21, .36), (.19, .36), (.05, .14), (0, .12)], sRED, "noline", 36, smooth=True), .008); FR.children[-1].location = (.78, .70, 2.0); FUN = V((.78, .70, 2.38))
+add(FR, lathe("fun", [(0, .02), (.055, 0), (.06, .10), (.20, .32), (.215, .32), (.21, .36), (.19, .36), (.05, .14), (0, .12)], sRED, "noline", 36, smooth=True), .008).location = (.78, .70, 2.0); FUN = V((.78, .70, 2.38))
 for i, (a, b) in enumerate(((V((.70, .72, .66)), V((.52, .40, .66))), (V((.52, .40, .66)), V((.50, .24, .80))))): add(FR, rod(f"bo_q{i}", a, b, .035, sTEA, c="noline"))
 fuse(FR)
 RO = []
 for n, z in (("top", ZN + RR_ + .012), ("bot", ZN - RR_ - .012)):
     e = _em("ro_" + n); e.parent = MC; e.location = (0, 0, z); add(e, _cyl("ro_c" + n, RR_, HW * 2 - .01, (0, 0, 0), sCRE, Y90)); RO.append(e)
-    for i in range(8): a = math.tau * i / 8; add(e, box(f"ro_s{n}{i}", HW * 2 - .02, .018, .034, (0, (RR_ + .001) * math.cos(a), (RR_ + .001) * math.sin(a)), sORG, .004), 0); e.children[-1].rotation_euler = (a, 0, 0)
+    for i in range(8): a = math.tau * i / 8; add(e, box(f"ro_s{n}{i}", HW * 2 - .02, .018, .034, (0, (RR_ + .001) * math.cos(a), (RR_ + .001) * math.sin(a)), sORG, .004), 0).rotation_euler = (a, 0, 0)
     for s in (-1, 1): add(e, _cyl(f"ro_e{n}{s}", RR_ + .012, .035, (s * (HW - .022), 0, 0), sBRS, Y90), .005)
     fuse(e)
 CK = _em("crank"); CK.parent = MC; CK.location = (-HW - .16, .0, ZN + .18); CR_R = .14
 add(CK, _cyl("ck_h", .05, .05, (0, 0, 0), sBRS, Y90)); add(CK, rod("ck_a", V((-.03, 0, 0)), V((-.03, 0, CR_R)), .022, sGRY, c="noline")); add(CK, rod("ck_k", V((-.03, 0, CR_R)), V((-.15, 0, CR_R)), .028, sYEL, c="noline")); fuse(CK)
-GA = _em("gauge"); GA.parent = MC; GA.location = (HW + .075, -.10, 1.36); add(GA, rod("ga_s", V((0, .02, -.20)), V((0, .02, 0)), .025, sGRY, c="noline")); add(GA, _cyl("ga_b", .135, .06, (0, .01, 0), sBRS, X90), .008); add(GA, _cyl("ga_f", .112, .01, (0, -.022, 0), T.flat("gr_dial", "#fff8e6"), X90), 0)
+GA = _em("gauge"); GA.parent = MC; GA.location = (HW + .095, -.27, 1.02); add(GA, _cyl("ga_b", .135, .06, (0, .01, 0), sBRS, X90), .008); add(GA, _cyl("ga_f", .112, .01, (0, -.022, 0), T.flat("gr_dial", "#fff8e6"), X90), 0)
 for i in range(7): a = DEG(-120 + 40 * i); add(GA, rod(f"ga_t{i}", V((math.sin(a) * .075, -.030, math.cos(a) * .075)), V((math.sin(a) * .100, -.030, math.cos(a) * .100)), .007, T.flat("gr_hot", "#ff3b30") if i > 4 else CINK, c="noline"), 0)
 fuse(GA); ND = _em("needle"); ND.parent = GA; ND.location = (0, -.036, 0); add(ND, rod("nd", V((0, 0, -.02)), V((0, 0, .085)), .010, T.flat("gr_hot", "#ff3b30"), c="noline"), 0); add(ND, _cyl("nd_c", .018, .01, (0, 0, 0), CINK, X90), 0); fuse(ND)
 # table in front
@@ -206,6 +217,13 @@ fuse(TB)
 CRT = []
 for s in (-1, 1): e = _em(f"crate{s}"); e.location = (s * .86, .10, 0); [add(e, box(f"ci{s}{i}", .46, .44, .066, (0, 0, .036 + .072 * i), (sWOD, sWD2)[i % 2], .008), .006) for i in range(3)]; fuse(e); CRT.append(e)
 CZ = .22
+# things on the floor in front: open toolbox, oil can, a roll of tape
+TOOL = _em("tool"); q = _em("tl_a"); q.parent = TOOL; q.location = (-.46, -1.72, 0); q.rotation_euler = (0, 0, .25)
+add(q, box("tl_b", .46, .22, .15, (0, 0, .085), sRED, .02)); add(q, box("tl_i", .40, .17, .02, (0, 0, .160), sDRK, .005), 0); add(q, rod("tl_h", V((-.20, 0, .27)), V((.20, 0, .27)), .018, sGRY, c="noline"))
+for i in (-1, 1): add(q, rod(f"tl_u{i}", V((i * .20, 0, .15)), V((i * .20, 0, .27)), .014, sGRY, c="noline"), .005)
+for i, (x, m) in enumerate(((-.11, sYEL), (.02, sGRY), (.13, sBLU))): add(q, rod(f"tl_t{i}", V((x, .02, .12)), V((x + .05, -.02, .24)), .020, m, c="noline"), .005)
+q = _em("tl_c"); q.parent = TOOL; q.location = (.50, -1.66, 0); add(q, lathe("oc_a", [(0, .16), (.03, .15), (.085, .06), (.09, 0), (0, 0)], sGRN, "noline", 28, smooth=True)); add(q, rod("oc_s", V((0, 0, .14)), V((-.10, 0, .27)), .012, sGRY, c="noline"))
+q = _em("tl_d"); q.parent = TOOL; q.location = (.20, -1.80, 0); add(q, lathe("tp", [(.055, 0), (.055, .06), (.10, .06), (.10, 0), (.055, 0)], sGRY, "noline", 32)); fuse(TOOL)
 
 # ================================================================ curtains, rails, rings
 class Curtain:
@@ -238,7 +256,7 @@ def hang(i, f):
     return fn
 def fed(f): return ss((f - M_CRANK - 2) / 60) * .30 + .10 * ss((f - 246) / 100)          # how far the rails have come down
 def rail_at(i, f): j = .006 * math.sin(f * 1.3 + i) * (f > M_CRANK); return (.30, .52)[i], (1.80, 2.22)[i] - fed(f) + j
-def belly(f): return key(f, ((N_BELLY, 0), (N_JUMP - 1, .24), (N_JUMP + 8, .05), (N_JUMP + 14, 0))) * (1 + .12 * math.sin(f * 1.5))
+def belly(f): return key(f, ((N_BELLY, 0), (N_JUMP - 1, .34), (N_JUMP + 8, .06), (N_JUMP + 14, 0))) * (1 + .12 * math.sin(f * 1.5))
 
 # ================================================================ bubble sheets with an ink edge
 class Sheet(Wrap):
@@ -251,20 +269,23 @@ class Sheet(Wrap):
     def show(s, on): [setattr(o, "hide_render", not on) for o in (*s.objs, s.ed)]
 BW = Sheet("bwA", w=.80, h=3.25, pitch=.132, r=.056); RND = np.random.default_rng(3).uniform(0, 1, len(BW.c)); BCV = np.array([c[1] for c in BW.c]) * BW.h; BCU = np.array([c[0] for c in BW.c])
 OUTP = [(.02, .84), (0, ZN), (-.16, ZN), (-.24, ZN - .022), (-.34, TBZ + .035), (-.50, TBZ + .020), (-1.74, TBZ + .020), (-1.82, TBZ + .005), (-1.88, TBZ - .05), (-1.91, TBZ - .14), (-1.93, .12), (-1.97, .05), (-2.05, .025), (-3.6, .025)]
-def outlen(f): return key(f, ((M_OUT - 4, .02), (N0, .26), (N_JUMP, .30), (N_JUMP + 14, .62), (N_SPLIT, .66), (N_POUR, .74))) if f < N_POUR else .74 + 2.02 * (ss((f - N_POUR) / 100) * .55 + .45 * eo((f - N_POUR) / 52, 1.6)) / 1.0
-def pocket(f): return key(f, ((N_JUMP, 0), (N_JUMP + 9, .30), (N_JUMP + 14, .25), (N_SPLIT - 6, .27), (N_SPLIT - 1, .32), (N_SPLIT + 6, .0)))
+OUT2 = [(.02, .84), (0, ZN), (-.10, ZN), (-.17, ZN - .03), (-.205, ZN - .10), (-.215, .20), (-.215, 0)]
+def outlen(f): return key(f, ((M_OUT - 4, .02), (N0 - 1, .34), (N_JUMP, .36), (N_JUMP + 14, .74), (N_SPLIT, .84), (N_POUR, .90))) if f < N_CUT else 1.02 + 1.60 * eo((f - N_POUR) / 46, 1.5) + .004 * max(0, f - N_POUR)
+def pocket(f): return key(f, ((N_JUMP - 1, 0), (N_JUMP + 9, .50), (N_JUMP + 14, .40), (N_SPLIT - 7, .50), (N_SPLIT - 1, .62), (N_SPLIT + 4, .0)))
 def sheet(f):
     L = outlen(f); B = pocket(f); wob = math.sin(f * .75); g = f - N_SPLIT
     sb = L - BCV; grow = np.clip((sb - .05) / .10, 0, 1); age = g - RND * 4 - np.abs(BCU - .5) * 3; sp = np.where(age > 0, 1 + .55 * np.exp(-np.maximum(age, 0) / 3.2) * np.cos(np.maximum(age, 0) * .8), 0) * np.clip(age / 2, 0, 1)
-    BW.k[:] = np.maximum(.04, grow * np.maximum(sp, 0) + (grow > 0) * .0)
+    BW.k[:] = np.where(sp * grow > .02, grow * np.maximum(sp, .02), -1.6)
     def fn(u, v):
-        s = L - v * BW.h; y, z = path(OUTP, np.clip(s, -.02, 9) + .045); q = np.clip(s / max(L, .05), 0, 1); uu = np.clip(u + .10 * math.sin(f * .52) * np.sin(math.pi * u) * (B > .02), 0, 1)
-        dome = np.sin(math.pi * uu) ** .55 * np.sin(math.pi * np.clip(q * .98 + .02, 0, 1)) ** .55; z = z + B * dome * (1 + .10 * wob * np.cos(uu * math.pi)) ; y = y - .10 * B * dome * (1 + wob)
-        d = np.clip(v * BW.h, 0, 9); live = min(1, max(0, (f - N_POUR) / 8)); on = np.clip((s - .3) / .3, 0, 1) * np.clip((-y + 9 - 7.2) / .2, 0, 1) if False else np.clip((s - .3) / .3, 0, 1) * np.clip((y + 1.78) / .25, 0, 1)
-        z = z + live * on * .045 * (1 + np.sin(s * 7.5 - f * .42)) * (.6 + .4 * np.cos(u * 3 + f * .1)); z = z + (.10 * np.exp(-d / .10)) * np.clip(L / .5, 0, 1) * (z > .3)
-        x = (u - .5) * BW.w + .03 * live * np.sin(s * 2.6 - f * .11) * np.clip(s - .3, 0, 1); return x, y, z
-    BW.shape(fn)
-SA = Sheet("bwB", w=1.62, h=1.35, pitch=.140, r=.060); SB = Sheet("bwC", w=3.3, h=.36, pitch=.118, r=.049)
+        s = L - v * BW.h; y, z = path(OUTP if f >= N_CUT else OUT2, np.clip(s, -.02, 9) + .045); q = np.clip(s / max(L, .05), 0, 1); uu = np.clip(u + .10 * math.sin(f * .52) * np.sin(math.pi * u) * (B > .02), 0, 1)
+        rr = ((uu - .5) / .5) ** 2 + ((np.clip(q, 0, 1) - .53) / .47) ** 2; dome = np.sqrt(np.clip(1 - rr * (1 - .04 * wob), 0, 1)) * .85 + .15 * np.sin(math.pi * uu) * np.sin(math.pi * q); z = z + B * dome * (.10 + .16 * wob * (1 - q)); y = y - B * dome * (1 + .16 * wob * np.cos(uu * math.pi * 2 + q * 2)); fat = 1 + (.36 + .10 * wob) * B * np.sin(math.pi * np.clip(q, 0, 1))
+        d = np.clip(v * BW.h, 0, 9); live = min(1, max(0, (f - N_POUR) / 8)); on = np.clip((s - .3) / .3, 0, 1) * np.clip((y + 1.78) / .25, 0, 1)
+        z = z + live * on * .045 * (1 + np.sin(s * 7.5 - f * .42)) * (.6 + .4 * np.cos(u * 3 + f * .1)); z = z + (.10 * np.exp(-d / .10)) * np.clip(L / .5, 0, 1) * (z > .3) * (f >= N_CUT)
+        x = (u - .5) * BW.w * fat + .03 * live * np.sin(s * 2.6 - f * .11) * np.clip(s - .3, 0, 1); return x, y, z
+    BW.shape(fn); on = N_JUMP + 1 <= f < N_SPLIT + 1; BW.o.data.materials[1] = FILM if on else FLAT_; GLM.hide_render = not on
+    if on: p, q, r = (np.array(fn(np.array([a]), np.array([b]))).ravel() for a, b in ((.27, (L * .70) / BW.h), (.29, (L * .70) / BW.h), (.27, (L * .72) / BW.h))); n = V(np.cross(q - p, r - p)); n = -n if n.y > 0 else n; GLM.location = V(p) + n.normalized() * .012; GLM.rotation_euler = n.to_track_quat('Z', 'Y').to_euler(); GLM.scale = (.095 * min(1, B * 2.5), .045 * min(1, B * 2.5), 1)
+GLM = _cyl('gleam_big', 1, .002, (0, 0, -9), GLINT); GLM.visible_shadow = False
+SA = Sheet("bwB", w=1.62, h=1.35, pitch=.140, r=.060); SB = Sheet("bwC", w=4.9, h=.255, pitch=.120, r=.050)
 
 # ================================================================ cast
 AL, MA = al(), marc(); PF = puffs(9); PF2 = puffs(7)
@@ -298,14 +319,14 @@ def machine(f):
         c.show(True)
 def grip(): bpy.context.view_layer.update(); return CK.matrix_world @ V((-.10, 0, CR_R))
 def steam(f):
-    per = 13; c0 = max(1.0, 1.7 * ss((f - N_BELLY) / 6) * (1 - ss((f - N_SPLIT - 10) / 10)))
+    per = 13; c0 = max(1.0, 1.35 * ss((f - N_BELLY) / 6) * (1 - ss((f - N_SPLIT - 10) / 10)))
     for i, o in enumerate((*PF2,)):
         t = f + i * per * 5 / 7; n = int(t // (per * 5)); u = (t % (per * 5)) / (per * 5); r = random.Random(i * 31 + n); k = .16 * c0 * min(1, u * 5) * (1 - u) ** .7
         o.location = FUN + V((.10 * math.sin(u * 5 + i) + .16 * u * r.uniform(-1, .6), -.05, 1.15 * u)); o.scale = (k,) * 3; o.rotation_euler = (0, .4 * math.sin(i + u * 2), 0)
 def feeders(f):
     """al turns the crank, marc guides the rail; later both watch the sheet"""
     lens = V(cam.matrix_world.translation); j = ss((f - N_JUMP) / 4) * (1 - ss((f - N_JUMP - 14) / 10)); sp = bump(f, N_SPLIT + 5, 9); look = ss((f - N_LOOK) / 6); pok = ss((f - N_POUR - 14) / 8) * (1 - ss((f - N_LOOK - 4) / 8))
-    pk = V((0, -.42, .95)); sheetp = V((0, -.9, .75))
+    pk = V((0, -.55, .72)) if f < N_CUT else V((0, -.6, .8)); sheetp = V((0, -.9, .75))
     # --- al
     a = AL; a.at(-.86, .10, 14, CZ); C.ARM_L = .235; g = grip(); w = math.sin(crank_ang(f)); tgt = V((-.2, .2, 1.6)) if f < M_CRANK + 6 else V((0, -.2, 1.0)) if f < N0 else V((0, .0, 1.35)) if f < N_JUMP else pk if f < N_POUR + 4 else sheetp
     y, n = follow(a, tgt, .8); y2, n2 = follow(a, V((.8, -.25, 1.42)), .8); y, n = lerp(y, y2, look), lerp(n, n2 + .04, look); vis_ = V((0, -.6, 0))
@@ -334,28 +355,28 @@ def triumph(f):
         t = 1 - v; x = np.interp(p, [0, *ux, 1], [X_[0].x - .055, *[q.x for q in X_], X_[3].x + .055]); z = np.interp(p, [0, *ux, 1], [X_[0].z, *[q.z for q in X_], X_[3].z]); sag = -.05 * (np.sin(math.pi * np.clip((p - ux[0]) / (ux[1] - ux[0]), 0, 1)) + np.sin(math.pi * np.clip((p - ux[2]) / (ux[3] - ux[2]), 0, 1))); H_ = min(SA.h, X_[0].z - .10)
         lag = .06 * math.sin(f * .3) * t; drop = t * SA.h; zz = z + .03 + sag * (1 - t) - np.minimum(drop, np.maximum(z - .04, .1)); over = np.maximum(0, drop - np.maximum(z - .04, .1)); return x * (1 - .04 * t) + lag, PY + .12 + .20 * np.minimum(1, t * 3) + .02 * np.sin(p * 14 + f * .1) + over, zz
     SA.shape(big); SA.show(True); rise = .5 * hop
-    def tangle(p, v):                 # one long strip wound round both of them
-        A = -2.35 + p * 8.1; rx, ry = .66 + .05 * p, .245 + .03 * p; z = .60 + .23 * p + .035 * np.sin(A * 2 + .5) + rise + hop * .5; e = np.clip((p - .93) / .07, 0, 1); c = np.sin(A); s_ = -np.cos(A)
-        x = rx * np.sign(c) * np.abs(c) ** .8; y = PY - .01 + ry * np.sign(s_) * np.abs(s_) ** .55; tl = np.clip((.10 - p) / .10, 0, 1); return x, y - .10 * tl, z + (v - .5) * SB.h - .22 * tl ** 1.4 + .012 * np.sin(p * 40 + f * .3)
+    A = np.linspace(-3.5, 9.6, 400); q_ = (A + 3.5) / 13.1; c = np.sin(A); s_ = -np.cos(A); X0 = (.62 + .06 * q_) * np.sign(c) * np.abs(c) ** .8; Y0 = PY - .01 + (.215 + .06 * q_) * np.sign(s_) * np.abs(s_) ** .6; Z0 = .47 + .38 * q_ + .045 * np.sin(A * 1.5 + 1) + hop * .9 - .03 * sq; D = np.concatenate([[0], np.cumsum(np.hypot(np.diff(X0), np.diff(Y0)))]); D /= D[-1]
+    def tangle(p, v): return np.interp(p, D, X0), np.interp(p, D, Y0), np.interp(p, D, Z0) + (v - .5) * SB.h + .010 * np.sin(p * 60 + f * .3)
     SB.shape(tangle); SB.show(True)
 SHARED = [MC, *CRT]
 KICKS += [(N_JUMP, .5), (N_SPLIT, .5), (P_UP + 10, .5)]
 def anim(f):
     fa = lambda: V((0, PY - .1, 1.1)); fb = lambda: V((0, -.1, 1.2)); fc = lambda: V((0, -.6, 1.0))
-    cams(f, [(F0, 0, M0 - 1, (.16, -4.95, 1.62), (.02, PY, 1.33), 45, (-.02, -4.72, 1.56), (0, PY, 1.27), 45, .7, 2.8, fa, .1),
-             (M0, 0, N0 - 1, (.20, -5.05, 1.95), (.02, 0, 1.42), 45, (.02, -4.90, 1.90), (0, 0, 1.36), 45, -.7, 2.8, fb, .1),
-             (N0, 0, P0 - 1, (-.10, -4.75, 2.42), (0, 0, 1.16), 44, (.04, -4.62, 2.36), (0, -.10, 1.06), 46, .6, 4.0, fc, .1),
-             (P0, 0, F1, (-.08, -4.86, 1.62), (0, PY, 1.05), 45, (.04, -4.66, 1.58), (0, PY, 1.06), 45, -.6, 2.8, fa, .3)])
+    cams(f, [(F0, 0, M0 - 1, (.16, -4.85, 1.62), (.02, PY, 1.24), 45, (-.02, -4.62, 1.56), (0, PY, 1.17), 45, .7, 2.8, fa, .1),
+             (M0, 0, N_CUT - 1, (.24, -4.95, 1.78), (.02, 0, 1.26), 45, (.02, -4.70, 1.62), (0, 0, 1.10), 45, -.7, 2.8, fb, .05),
+             (N_CUT, 0, P0 - 1, (-.10, -4.80, 2.42), (0, 0, 1.08), 45.5, (.04, -4.66, 2.36), (0, -.10, 1.00), 46.5, .6, 4.0, fc, .1),
+             (P0, 0, F1, (-.08, -4.80, 1.62), (0, PY, .99), 45, (.04, -4.56, 1.58), (0, PY, 1.0), 45, -.6, 2.8, fa, .3)])
     s1, s4 = f < M0, f >= P0; mid = not s1 and not s4; MC.location = (0, 0, 0); MC.rotation_euler = (0, 0, 0)
-    park([TB, *CRT], not mid); park(RAIL, not mid); park([CX], mid)
+    park([TB], f < N_CUT or s4); park(CRT, not mid); park(RAIL, not mid); park([CX], mid)
     if s1: present(f)
     elif mid: machine(f); feeders(f)
     else: CA.show(False); CB_.show(False); triumph(f)
+    GLM.hide_render = True; park([TOOL], f >= N_CUT and mid)
     BW.show(mid and f >= M_OUT - 4)
     if mid and f >= M_OUT - 4: sheet(f)
     if not s4: SA.show(False); SB.show(False)
     steam(f)
-    if mid and N_JUMP - 2 < f < N_POUR + 20: c0 = N_SPLIT + 1 if f >= N_SPLIT else N_JUMP; pose_puffs(PF, V((0, -.40, 1.0)) if f >= N_SPLIT else V((0, -.25, .88)), .48, (f - c0 + 1) / 13, .06)
+    if mid and N_JUMP - 2 < f < N_CUT: c0 = N_SPLIT + 1 if f >= N_SPLIT else N_JUMP; pose_puffs(PF, V((0, -.62, .62)) if f >= N_SPLIT else V((0, -.35, .80)), .55 if f >= N_SPLIT else .30, (f - c0 + 1) / 13, .06)
     else: pose_puffs(PF, (0, 0, -9), 1, 0)
     for o in PF: o.rotation_euler.z = 0
     for i, e in enumerate(LP): e.rotation_euler = (.02 * math.sin(f * .06 + i), .025 * math.sin(f * .05 + i * 2), 0)
