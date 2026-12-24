@@ -6,4 +6,4 @@ python3 -c "
 import glob
 h=set()
 for p in glob.glob('out/all_c/p_*.mp4'): h|=set(range(int(p[-13:-9]),int(p[-8:-4])+1))
-m=[f for f in range(int(__import__("re").search(r"TOTAL = (\d+)",open("src/pencap/cues.ts").read()).group(1))) if f not in h]; print('missing',len(m),'first',m[:1])"
+m=[f for f in range(int(__import__('re').search(r'TOTAL = (\d+)',open('src/pencap/cues.ts').read()).group(1))) if f not in h]; print('missing',len(m),'first',m[:1])"
