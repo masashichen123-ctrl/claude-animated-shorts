@@ -7,20 +7,21 @@ look.PRESETS["ancient"] = dict(top="#1d64d8", mid="#55a0f0", hor="#cfeafc", gnd=
 from common import *
 from common import _em, _hull, _add, _cyl
 
-# ================================================================ timing: the only numbers to change when the voice moves (provisional: 3.6 words a second)
-F0, F1 = 129, 471                         # on screen 133-467
-LOOKUP = 178                              # "told time" 175-183: he looks at the sun
-LIFT, PLANT = 194, 206                    # stick goes up / into the ground ("stick" 208)
-TADA = 219                                # "in the ground" 217-233: proud
-CUT2 = 232                                # "The sun" 233
-RISE, SET_ = 238, 326                     # the sun starts to climb ("sun crossed the sky" 241-266) / is low again
-RUN, STOP = 268, 290                      # the late one runs in
-POINT = 290                               # "shadow crept" 291: the shadow is pointed out to him
-SHEEP = 306                               # he sees it and is ashamed
-CUT3 = 332                                # "And in the northern half" 333
-D1 = (336, 382); NIGHT = (380, 396)       # first day seen from above, a short night
-D2_ = (394, 469)                          # second day with the arrow: "that shadow" 391, "goes around" 416, "the same way" 433-450
-WAY = 450                                 # arrow complete, both draw the circle in the air
+# ================================================================ timing: the only numbers to change when the voice moves (TIMING.md)
+F0, F1 = 133, 488                         # on screen 137-484
+WEND = 180                                # he has walked in ("people" 176)
+LOOKUP = 187                              # "time" 189: he looks at the sun
+LIFT, PLANT = 212, 226                    # "stick" 211: it goes up / "ground" 227: it goes in
+TADA = 235                                # proud
+CUT2 = 244                                # "The sun" 245-247
+RISE, SET_ = 245, 336                     # the sun starts to climb, is high at "sky" 272, sinks during "crept around the stick" 307-332
+RUN, STOP = 272, 294                      # the late one runs in
+POINT = 295                               # "shadow" 296: the shadow is pointed out to him
+SHEEP = 318                               # he sees it and is ashamed
+CUT3 = 346                                # "And in the northern half" 347
+D1 = (350, 398); NIGHT = (396, 416)       # first day seen from above, a short night
+D2_ = (418, 473)                          # second day with the arrow: "always" 428, "goes around the same way" 442-470
+WAY = 466                                 # both point at the arrow and cheer ("way" 470)
 
 def k1(f, *ks, e=ss):
     if f <= ks[0][0]: return ks[0][1]
@@ -28,7 +29,12 @@ def k1(f, *ks, e=ss):
         if f <= b[0]: return lerp(a[1], b[1], e((f - a[0]) / (b[0] - a[0])))
     return ks[-1][1]
 def kv(f, *ks): return V([k1(f, *[(q[0], q[1][i]) for q in ks]) for i in range(3)])
-def wp(a, p): return V((a.x, a.y, a.z)) + Matrix.Rotation(a.yaw, 3, "Z") @ V(p)
+KM = 1.15                                 # the men are 15 % bigger than the stock figure: body measures scale along, feet still do not slide
+def wp(a, p): return V((a.x, a.y, a.z)) + Matrix.Rotation(a.yaw, 3, "Z") @ (V(p) * KM)
+_wf = J.walk_feet; J.walk_feet = lambda ph, st, lift: _wf(ph, st / KM, lift)
+class Man(Act):
+    def __init__(s, a): s.__dict__.update(a.__dict__); s.ch.root.scale = (KM,) * 3
+    def loc(s, p): return tuple(V(super().loc(p)) / KM)
 def grip(a, f, **t):
     for s, w in t.items():
         d = (a.ch.hand_world(s) - V(w)).length
@@ -127,9 +133,9 @@ for o in set(bpy.data.objects) - _b: o.parent = CLR
 # ================================================================ stick, ring, sun, arrow
 H = 1.0
 SK = Stick("sk", H, .036); STN = SK.ring(R, 12, .085); [setattr(o, 'parent', None) for o in STN]; STB = [(o.location.copy(), o.scale.copy()) for o in STN]
-SK.sh.parent = None; SHA = T.flat("cs_shade", "#34406e", 1.0, alpha=1.0); SK.sh.data.materials[0] = SHA; SHMIX = [n for n in SHA.node_tree.nodes if n.type == "MIX_SHADER"][0]
+SK.sh.parent = None; SHA = T.flat("cs_shade", "#3a3352", 1.0, alpha=1.0); SK.sh.data.materials[0] = SHA; SHMIX = [n for n in SHA.node_tree.nodes if n.type == "MIX_SHADER"][0]
 SUN = Sun("sun", 1.0); [setattr(n.inputs["Strength"], "default_value", 1.22) for m_ in ("sunrim", "sunface") for n in bpy.data.materials[m_].node_tree.nodes if n.type == "EMISSION"]      # the lens vignette dulls the upper corners
-SX, SY, SZ0, SZ1 = 1.30, .72, 1.95, 3.42      # the sun seen from the stick: a small arc right behind it; drawn far away on the same line of sight, so sun, stick top and shadow end always lie on one line
+SX, SY, SZ0, SZ1 = 1.30, .72, 1.95, 3.32      # the sun seen from the stick: a small arc right behind it; drawn far away on the same line of sight, so sun, stick top and shadow end always lie on one line
 def sun_at(u):
     """u = 0 morning .. 1 evening. Returns the near sun point, shadow angle (clockwise from above), shadow length"""
     return sun_from(V((-SX * math.cos(math.pi * u), SY, SZ0 + (SZ1 - SZ0) * max(0, math.sin(math.pi * u)) ** .8)))
@@ -197,7 +203,7 @@ for i, (x, y, z, r) in enumerate(((.19, -.03, .15, .125), (.15, .02, .34, .125),
     o = blob(f"bl{i}", (r, r, r * .95), (x, y, z), LEAF[i % 3], "noline", 90 + i, 16, 10); o.parent = BU; _hull(o, .010, taper=.2); BLB.append(o)
     for j in range(3): a = j * 2.2 + i; b = T.ell(f"by{i}{j}", (.017,) * 3, (r * .92 * math.cos(a) * .8, -r * .80, r * .55 * math.sin(a)), T.toon("cs_berry", "#e8354a"), c="noline", seg=10, rings=6); b.parent = o
 BX, BY = -.22, 2.35                       # where the bush stands; the sheep is on its right, facing it
-BITES = [246, 260, 274, 288, 302, 315]    # leaves go one ball at a time
+BITES = [257, 271, 285, 299, 314, 330]    # leaves go one ball at a time
 def sheep_eat(f, only=None):
     n = 0; nod, up = .25, 0.0; leaf = 0.0; ch = 1.0
     for i, b in enumerate(BITES):
@@ -208,7 +214,7 @@ def sheep_eat(f, only=None):
     st = .30 * ss((f - BITES[2]) / 10) * .55 + .12 * ss((f - BITES[4] + 6) / 8); SH.pose(BX + .74 - st, BY, 6, f, nod=nod, chew=ch, fat=1 + .055 * n, leaf=leaf); return n
 
 # ================================================================ cast, dust, sweat
-A = ancient("an"); B_ = ancient("ab", shirt="#7fa05a", hair="#d8923a", seed=9, moustache=True); MEN = [A, B_]
+A = Man(ancient("an")); B_ = Man(ancient("ab", shirt="#7fa05a", hair="#d8923a", seed=9, moustache=True)); MEN = [A, B_]
 def fur(ch, col, m2):
     """rope belt"""
     b = lathe(ch.name + "_rb", [(C.TOR_RX * .985, -.105), (C.TOR_RX * 1.05, -.105), (C.TOR_RX * 1.05, -.080), (C.TOR_RX * .985, -.080)], soft("csrope", col), "noline", 40); b.scale.y = C.TOR_RY / C.TOR_RX; b.parent = ch.torso; _hull(b, .004, taper=0)
@@ -224,30 +230,30 @@ def zero(os_):
     for o in os_: o.scale = (0, 0, 0)
 
 # ================================================================ shot 1: the stick goes into the ground
-SPOT_A = V((.27, .10, 0)); WALK1 = Walk([(-.66, .36), (.27, .10)], F0 - 6, 172)
+SPOT_A = V((.34, .12, 0)); WALK1 = Walk([(-.60, .38), (.34, .12)], F0 - 6, WEND, stride=.38)
 YA = -16                                  # he is turned towards the stick, which stands left of him in the picture
 U1 = .15                                  # sun low on the left, shadow to the right
 def shot_plant(f):
-    t_ = lin((f - F0) / 100); p, a, L = sun_from(V((-1.02 + .06 * t_, 1.0, 2.36 + .05 * t_))); up = 0.0; g = lambda z: SK.root.matrix_world @ V((.0, 0, z))
-    if f < 172:                           # walking staff: tip lifts and lands with the steps
-        WALK1.go(A, f, yaw_end=YA, expr="smile"); st = abs(math.sin(WALK1.dist(f) / (2 * WALK1.st) * math.pi)); z0 = .035 * st * (1 if f < 168 else 0) + .02
+    t_ = lin((f - F0) / 100); p, a, L = sun_from(V((-.74 + .05 * t_, .75, 2.58 + .04 * t_))); up = 0.0; g = lambda z: SK.root.matrix_world @ V((.0, 0, z))
+    if f < WEND:                           # walking staff: tip lifts and lands with the steps
+        WALK1.go(A, f, yaw_end=YA, expr="smile"); st = abs(math.sin(WALK1.dist(f) / (2 * WALK1.st) * math.pi)); z0 = .035 * st * (1 if f < WEND - 4 else 0) + .02
         base = wp(A, (-.235, -.13, 0)); SK.root.location = (base.x, base.y, z0); SK.root.rotation_euler = (0, 0, 0)
     else:
-        base1 = wp(A.at(*SPOT_A[:2], YA), (-.235, -.13, 0)); m = ss((f - 176) / 14); up = k1(f, (LIFT - 6, 0), (LIFT + 5, 1), (PLANT - 3, 1.0)); dn = ss((f - PLANT + 3) / 3.0) if f < PLANT else 1
+        base1 = wp(A.at(*SPOT_A[:2], YA), (-.235, -.13, 0)); m = ss((f - LIFT + 20) / 14); up = k1(f, (LIFT - 6, 0), (LIFT + 5, 1), (PLANT - 3, 1.0)); dn = ss((f - PLANT + 3) / 3.0) if f < PLANT else 1
         z0 = .02 + .38 * up; z0 = z0 * (1 - dn); x = lerp(base1.x, 0, m); y = lerp(base1.y, 0, m); SK.root.location = (x, y, z0); wb = .10 * math.exp(-(f - PLANT) / 5) * math.sin((f - PLANT) * 1.5) if f >= PLANT else 0; SK.root.rotation_euler = (0, wb, 0)
     bpy.context.view_layer.update(); hop = k1(f, (LIFT, 0), (PLANT - 4, .13), (PLANT, 0), e=lambda t: math.sin(t * math.pi / 2) if f < PLANT - 4 else t * t) if LIFT < f < PLANT else 0; sq = 1 - .20 * math.exp(-max(0, f - PLANT) / 4) if f >= PLANT else 1
-    if f >= 172:
-        look = ss((f - LOOKUP + 4) / 6) * (1 - ss((f - LIFT + 7) / 6)); two = ss((f - 184) / 7); td = ss((f - TADA) / 7)
-        r = g(.68 if 0 else lerp(.70, .60, two)); l = wp(A, (.19, -.05, .55)); shade = wp(A, (.175, -.19, 1.20)); l = l.lerp(shade, look) if f < 184 else shade.lerp(g(.72), two)
+    if f >= WEND:
+        look = ss((f - LOOKUP + 4) / 6) * (1 - ss((f - LIFT + 7) / 6)); two = ss((f - LIFT + 12) / 7); td = ss((f - TADA) / 7)
+        r = g(.68 if 0 else lerp(.70, .60, two)); l = wp(A, (.19, -.05, .55)); shade = wp(A, (.175, -.19, 1.20)); l = l.lerp(shade, look) if f < LIFT - 12 else shade.lerp(g(.72), two)
         if f >= TADA: r = g(.66); l = g(.72).lerp(wp(A, (.235, -.03, .73)), td); 
-        ex = "smile" if f < LOOKUP else "skeptical" if f < 186 else "angry" if f < PLANT else "pained" if f < PLANT + 5 else "grin" if f < 226 else "happy"
+        ex = "smile" if f < LOOKUP else "skeptical" if f < LIFT - 10 else "angry" if f < PLANT else "pained" if f < PLANT + 5 else "grin" if f < TADA + 4 else "happy"
         A.at(*SPOT_A[:2], YA, hop); A.pose(f, ex, armL=l, armR=r, head_nod=-.20 * look + .22 * (ss((f - PLANT + 3) / 3) * (1 - ss((f - PLANT - 7) / 6))), head_yaw=-.30 * look + .16 * td, lean=.06 * two * (1 - td) + .10 * (1 if PLANT <= f < PLANT + 6 else 0), squash=sq, head_tilt=.07 * td * math.sin((f - TADA) * .22), bob=-.05 * (1 - sq) * 4); grip(A, f, R=r)
     else: r = g(.70); WALK1.go(A, f, yaw_end=YA, expr="smile", armR=r); grip(A, f, R=r)
     shadow(a, L, SK.root.location.z)
     for i, o in enumerate(DUST):          # dust jumps out low to both sides
         q = (f - PLANT - .3 * (i % 3)) / 17; e = eo(q, 2.6); ang = math.pi * (1.0 + 1.0 * i / 8) + .2; k = (.085 + .03 * (i % 2)) * min(1, q * 6) * max(0, 1 - q) ** .8 if 0 < q < 1 else 0
         o.location = V((math.cos(ang) * (.10 + .44 * e), math.sin(ang) * (.06 + .26 * e), .05 + .11 * e * (1 + .4 * (i % 3)))); o.scale = (k,) * 3; o.rotation_euler = (0, .4 * math.sin(i * 2) + q * .5, 0)
-    show_sun(p, f)
+    show_sun(p, f, r=.235)
     j = lin((f - PLANT) / 9); SH.pose(1.02, 2.45, 12, f, nod=.10 if f >= PLANT - 1 else .55 + .25 * math.sin(f * .16), chew=1 if f < PLANT else 0, hop=.16 * math.sin(math.pi * j) if 0 < j < 1 else 0, turn=.55 * ss((f - PLANT) / 5)); BU.location = (.34, 2.45, 0)
     S3.pose(-.80, 3.1, 168, f, nod=.10 if f >= PLANT - 1 else .85, chew=1 if f < PLANT else 0, hop=.20 * math.sin(math.pi * lin((f - PLANT - 2) / 10)), turn=-.5 * ss((f - PLANT) / 5))
     for i, o in enumerate(STN):           # the ring jumps with the blow
@@ -255,18 +261,20 @@ def shot_plant(f):
 
 # ================================================================ shot 2: one day in one breath
 WALK2 = Walk([(-2.45, .95), (-1.55, .80), (-.98, .74)], RUN, STOP, stride=.42)
-def day(f): return U1 + (.85 - U1) * soft_lin((f - RISE) / (SET_ - RISE), .10)
+_v = [k1(q, (RISE, 0), (RISE + 5, 1), (272, 1), (282, .22), (298, .22), (306, .85), (SET_ - 5, .85), (SET_ + 3, .05)) for q in range(RISE, F1 + 1)]; _c = [sum(_v[:i]) for i in range(len(_v))]
+def dayu(f): return _c[max(0, min(len(_c) - 1, f - RISE))] / _c[SET_ - RISE]       # quick, a breath at noon, quick again
+def day(f): return U1 + (.85 - U1) * dayu(f)
 def shot_day(f):
-    p, a, L = sun_at(day(f)); SK.root.location = (0, 0, 0); SK.root.rotation_euler = (0, 0, 0); shadow(a, L); show_sun(p, f); BU.location = (BX, BY, 0); sheep_eat(f); S3.pose(-.80, 3.1, 168, f, nod=.85 + .08 * math.sin(f * .11), chew=1); CLR.location.x = 26 * soft_lin((f - RISE) / (SET_ - RISE), .10); tip = SK.tip()
-    A.at(.98, .74, -14); pt = ss((f - POINT + 5) / 6); d = (tip + V((0, 0, .05)) - wp(A, (-.105, 0, .87))).normalized(); tap = .035 * abs(math.sin((f - 262) * .42)) if 258 < f < POINT - 4 else 0
-    hip_l, hip_r = wp(A, (.21, -.03, .70)), wp(A, (-.21, -.03, .70)); ex = "smile" if f < 256 else "bored" if f < 274 else "skeptical" if f < 288 else "angry" if f < 312 else "smug"
-    pl = wp(A, (-.105, 0, .87)) + d * (.385 + .012 * math.sin(f * .7)); hr = hip_r.lerp(pl, pt)
-    A.pose(f, ex, armL=hip_l, armR=hr, legs=((.085, 0, tap), (-.085, 0, 0)), head_yaw=k1(f, (CUT2, -.62), (262, -.20), (274, -.95), (POINT, -.85), (300, -.60)), head_nod=k1(f, (CUT2, -.16), (262, -.12), (274, 0), (POINT - 4, 0), (POINT + 2, .16), (300, .02)), head_tilt=.05 * math.sin(f * .13), lean=.10 * pt)
+    p, a, L = sun_at(day(f)); SK.root.location = (0, 0, 0); SK.root.rotation_euler = (0, 0, 0); shadow(a, L); show_sun(p, f); BU.location = (BX, BY, 0); sheep_eat(f); S3.pose(-.80, 3.1, 168, f, nod=.85 + .08 * math.sin(f * .11), chew=1); CLR.location.x = 26 * dayu(f); tip = SK.tip()
+    A.at(.98, .74, -14); pt = ss((f - POINT + 5) / 6); d = (tip + V((0, 0, .05)) - wp(A, (-.105, 0, .87))).normalized(); tap = .035 * abs(math.sin((f - POINT + 28) * .42)) if POINT - 32 < f < POINT - 4 else 0
+    hip_l, hip_r = wp(A, (.21, -.03, .70)), wp(A, (-.21, -.03, .70)); ex = "smile" if f < POINT - 34 else "bored" if f < POINT - 16 else "skeptical" if f < POINT - 2 else "angry" if f < POINT + 22 else "smug"
+    pl = wp(A, (-.105, 0, .87)) + d * KM * (.385 + .012 * math.sin(f * .7)); hr = hip_r.lerp(pl, pt)
+    A.pose(f, ex, armL=hip_l, armR=hr, legs=((.085, 0, tap), (-.085, 0, 0)), head_yaw=k1(f, (CUT2, -.62), (POINT - 28, -.20), (POINT - 16, -.95), (POINT, -.85), (POINT + 10, -.60)), head_nod=k1(f, (CUT2, -.16), (POINT - 28, -.12), (POINT - 16, 0), (POINT - 4, 0), (POINT + 2, .16), (POINT + 10, .02)), head_tilt=.05 * math.sin(f * .13), lean=.10 * pt)
     if f < RUN: B_.hide(); zero(RUNP); zero(SW)
     else:
         if f < STOP + 4: WALK2.go(B_, f, yaw_end=20, expr="worried" if f < STOP else "nervous", armL=(.22, -.12 + .16 * math.sin(f * .9), .70), armR=(-.22, -.12 - .16 * math.sin(f * .9), .70)) if f < STOP - 3 else WALK2.go(B_, f, yaw_end=20, expr="nervous")
         else:
-            lk = ss((f - SHEEP + 10) / 6); sh = ss((f - SHEEP) / 7); pf = .02 * abs(math.sin(f * .45)) * (1 - sh); B_.at(-.98, .74, 20); hx = wp(B_, (.20, -.13, 1.36)); B_.pose(f, "nervous" if f < STOP + 8 else "shock" if f < SHEEP else "worried" if f < 316 else "nervous", armR=wp(B_, (-.19, -.02, .60)).lerp(wp(B_, (-.25, -.10, .88)), (1 - ss((f - SHEEP) / 6)) * ss((f - STOP - 7) / 4)), armL=wp(B_, (.19, -.02, .60)).lerp(hx + V((.015 * math.sin(f * .8), 0, 0)), sh), head_yaw=.30 * lk * (1 - .5 * sh), head_nod=.26 * lk * (1 - .4 * sh), head_tilt=.09 * sh, bob=pf, lean=.06 * lk)
+            lk = ss((f - SHEEP + 10) / 6); sh = ss((f - SHEEP) / 7); pf = .02 * abs(math.sin(f * .45)) * (1 - sh); B_.at(-.98, .74, 20); hx = wp(B_, (.20, -.13, 1.36)); B_.pose(f, "nervous" if f < STOP + 8 else "shock" if f < SHEEP else "worried" if f < SHEEP + 10 else "nervous", armR=wp(B_, (-.19, -.02, .60)).lerp(wp(B_, (-.25, -.10, .88)), (1 - ss((f - SHEEP) / 6)) * ss((f - STOP - 7) / 4)), armL=wp(B_, (.19, -.02, .60)).lerp(hx + V((.015 * math.sin(f * .8), 0, 0)), sh), head_yaw=.30 * lk * (1 - .5 * sh), head_nod=.26 * lk * (1 - .4 * sh), head_tilt=.09 * sh, bob=pf, lean=.06 * lk)
         u = (f - RUN) / 1.0
         for i, o in enumerate(RUNP):
             t0 = RUN + 3 + i * 3.2; q = (f - t0) / 14
@@ -274,7 +282,7 @@ def shot_day(f):
             else: o.scale = (0, 0, 0)
         h = head(B_)
         for i, o in enumerate(SW):
-            q = ((f - RUN) + i * 6) % 18 / 18; on = f < 322; s = .95 * math.sin(math.pi * q) if on else 0; sd = (-1, 1, 1)[i]; o.location = h + V((sd * (.27 + .20 * q), -.05, .16 + .20 * q - .42 * q * q + (.08 if i == 2 else 0))); o.scale = (max(1e-4, s),) * 3; o.rotation_euler = (0, sd * .7, 0)
+            q = ((f - RUN) + i * 6) % 18 / 18; on = f < SHEEP + 16; s = .95 * math.sin(math.pi * q) if on else 0; sd = (-1, 1, 1)[i]; o.location = h + V((sd * (.27 + .20 * q), -.05, .16 + .20 * q - .42 * q * q + (.08 if i == 2 else 0))); o.scale = (max(1e-4, s),) * 3; o.rotation_euler = (0, sd * .7, 0)
 
 # ================================================================ shot 3: from above, like a clock
 def dusk(d):
@@ -288,23 +296,23 @@ def shot_top(f):
     a, L = sweep(f); n = (f - NIGHT[0]) / (NIGHT[1] - NIGHT[0]); dark = math.sin(math.pi * lin(n)) ** 1.2 if 0 < n < 1 else 0.0; al = 1 - lin(dark * 1.6)
     if f >= CUT3: dusk(dark)
     SK.root.location = (0, 0, 0); SK.root.rotation_euler = (0, 0, 0); shadow(a, L, alpha=al, wide=1.35)
-    arrow(math.radians(62), a + .02 if f >= D2_[0] + 2 else 0)
+    arrow(math.radians(62), a + .02 if f >= D2_[0] + 4 else 0)
     for i, o in enumerate(STN):           # a stone hops a little when the shadow points at it
         b, s = STB[i]; ai = math.tau * i / 12; d = (a - ai); q = math.exp(-(d / .16) ** 2) * al; o.location = b + V((0, 0, .035 * q)); o.scale = s * (1 + .16 * q)
     tip = SK.tip(); az = a - math.pi       # -: morning side (right of the picture) .. +: evening side
-    circ = lambda f, s: f * .20
-    A.at(.86, 1.28, -24); B_.at(-.86, 1.28, 24); wv = ss((f - WAY + 14) / 8); c = f * .24
-    for m, sx, nm in ((A, -1, 0), (B_, 1, 1)):
-        d = (tip + V((0, 0, .05)) - wp(m, (.105 * sx, 0, .87))).normalized(); pt = wp(m, (.105 * sx, 0, .87)) + d * .385; near = 1.0; cw = wp(m, (.20 * sx, -.24, .92)) + V((math.sin(c) * .085, 0, math.cos(c) * .085))
-        q = pt.lerp(cw, wv); rest = wp(m, (-.21 * sx, -.03, .70)); hy = math.atan2(tip.x - m.x, -(tip.y - m.y)) - m.yaw; k = dict(armL=q, armR=rest) if sx > 0 else dict(armR=q, armL=rest)
-        ex = ("smile", "grin", "happy")[0 if f < 400 else 1 if f < WAY else 2] if nm == 0 else ("neutral" if f < 352 else "shock" if f < 380 else "smile" if f < 420 else "grin")
-        m.pose(f, ex, head_yaw=max(-.8, min(.8, hy * .75)), head_nod=lerp(-.05, -.42, wv), head_tilt=.05 * math.sin(f * .16 + sx), bob=.014 * abs(math.sin(f * .24)) * wv, **k)
+    ha = V((math.sin(a + .1) * RA, math.cos(a + .1) * RA, .03)); wv = ss((f - WAY + 7) / 7); jp = abs(math.sin((f - WAY) * .33)) * wv      # head of the arrow
+    for m, x, yw, pn, s_, ph in ((A, .90, -24, -1, 1, 0), (B_, -.90, 24, 1, -1, .6)):        # pn: the arm that follows the shadow (+1 = left hand)
+        m.at(x, 1.30, yw, .055 * abs(math.sin((f - WAY) * .33 + ph)) * wv); aim = lambda t, sx: wp(m, (.105 * sx, 0, .87)) + (t - wp(m, (.105 * sx, 0, .87))).normalized() * .385 * KM
+        up = lambda sx: wp(m, (.42 * sx, -.05, 1.09 + .035 * math.sin(f * .66 + ph))); hip = lambda sx: wp(m, (.21 * sx, -.03, .70)); hy = math.atan2(tip.x - m.x, -(tip.y - m.y)) - m.yaw
+        L_, R_ = (hip(1).lerp(up(1), wv), aim(tip, -1).lerp(aim(ha, -1), wv)) if m is A else (aim(tip, 1).lerp(up(1), wv), hip(-1).lerp(aim(ha, -1), wv))      # one hand on the arrow, one up in the air
+        ex = ("smile" if f < 414 else "grin" if f < WAY else "laugh") if m is A else ("neutral" if f < 366 else "shock" if f < 396 else "smile" if f < 434 else "grin" if f < WAY else "laugh")
+        m.pose(f, ex, armL=L_, armR=R_, head_yaw=max(-.8, min(.8, hy * .75)) * (1 - .5 * wv), head_nod=lerp(-.05, -.34, wv), head_tilt=.05 * math.sin(f * .16 + x))
     BU.location = (-.40, 2.20, 0); hide(BLB[:6]); hide(LOW, False); S3.pose(3.5, 9.6, 20, f); S2.root.scale = (.62,) * 3; S2.pose(-.72, -1.98, 200, f, nod=.93, turn=.2 * math.sin(f * .05), chew=1); S2.root.scale = (.62,) * 3
     SH.pose(BX + .50, 2.25, 20, f, nod=.15, chew=1, fat=1.34, turn=.35 + .5 * az * .5, leaf=0)
 
 # ================================================================ cameras
 HA = lambda: head(A); MID = V((0, .3, .7))
-CAMS = [(F0, 0, CUT2, (.42, -3.55, 1.50), (-.02, .10, 1.06), 46, (.12, -3.15, 1.46), (.02, .10, 1.08), 46, 0, 4.0, HA, .2),
+CAMS = [(F0, 0, CUT2, (.24, -4.15, 1.50), (-.02, .10, 1.16), 46, (.06, -3.85, 1.48), (.0, .10, 1.18), 46, 0, 4.0, HA, .2),
         (CUT2, 0, CUT3, (.10, -5.55, 2.25), (.0, .40, 1.42), 46, (-.05, -5.10, 2.22), (.0, .40, 1.40), 46, 0, 5.0, MID, .15),
         (CUT3, 0, F1, (.10, -3.85, 5.45), (.0, -.20, .0), 46.5, (.0, -3.45, 5.45), (.0, -.20, .0), 46, 0, 8.0, V((0, 0, .1)), .15)]
 KICKS += [(PLANT, .55)]
