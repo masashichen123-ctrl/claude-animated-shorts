@@ -8,6 +8,8 @@ import { ElevatorShort, ELEV_FRAMES } from "./elevator/Elevator";
 import { ElevatorPreview, previewFrames as elevFrames } from "./elevator/Preview";
 import { PiggyShort, PIGGY_FRAMES } from "./piggy/Piggy";
 import { PiggyPreview, previewFrames as piggyFrames } from "./piggy/Preview";
+import { PencapShort, PENCAP_FRAMES } from "./pencap/Pencap";
+import { PencapPreview, previewFrames as pencapFrames } from "./pencap/Preview";
 export const Root: React.FC = () => <>
   <Composition id="PizzaShort" component={PizzaShort} durationInFrames={PIZZA_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="PizzaPreview" component={PizzaPreview} durationInFrames={previewFrames().length} fps={30} width={1080} height={1920} />
@@ -15,6 +17,8 @@ export const Root: React.FC = () => <>
   <Composition id="ElevatorPreview" component={ElevatorPreview} durationInFrames={elevFrames().length} fps={30} width={1080} height={1920} />
   <Composition id="PiggyShort" component={PiggyShort} durationInFrames={PIGGY_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="PiggyPreview" component={PiggyPreview} durationInFrames={piggyFrames().length} fps={30} width={1080} height={1920} />
+  <Composition id="PencapShort" component={PencapShort} durationInFrames={PENCAP_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="PencapPreview" component={PencapPreview} durationInFrames={pencapFrames().length} fps={30} width={1080} height={1920} />
   <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="BarberToon" component={BarberToon} durationInFrames={BARBER_FRAMES} fps={30} width={1080} height={1920} />
 </>;

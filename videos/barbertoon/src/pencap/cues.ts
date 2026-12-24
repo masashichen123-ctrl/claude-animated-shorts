@@ -1,0 +1,3 @@
+// made by cues_pencap.py from the voice timing: first frame of each cue word
+export const TOTAL = 1187;
+export const C = {hole: 55, guess: 73, ink: 110, breathe: 156, nice: 165, wrong: 183, hole2: 192, real: 210, us: 238, chew: 256, klass: 293, meet: 311, allday: 320, once: 357, somebody: 393, breathes: 403, moment: 448, goes: 485, pipe: 522, makers: 558, hole3: 586, stuck: 659, squeeze: 705, through: 714, standard: 741, much: 778, eight: 787, minute: 814, buys: 833, doctor: 878, ink2: 906, look: 915, side: 942, many: 979, tiny: 1016, too: 1043, one: 1061, pen2: 1107, other: 1125, you: 1162};
