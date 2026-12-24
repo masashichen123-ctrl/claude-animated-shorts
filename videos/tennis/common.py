@@ -19,8 +19,13 @@ def ball(name="tb", r=.075, col="yellow"):
 def racket(name="rk", frame=None, strings=STRING):
     """old wooden racket, 0.62 m: root at the middle of the grip, head up along +z, strings facing -y"""
     frame = frame or WALNUT; root = _em(name); P_ = []; hw, hh, cz = .115, .150, .40
-    oval = [V((math.sin(math.tau * i / 28) * hw, 0, cz + math.cos(math.tau * i / 28) * hh)) for i in range(29)]
-    for i in range(28): P_.append((rod(f"{name}_o{i}", oval[i], oval[i + 1], .012, frame, c="noline"), .005))
+    bm = bmesh.new(); R = []; n, m = 48, 10
+    for i in range(n):
+        a = math.tau * i / n; c = V((math.sin(a) * hw, 0, cz + math.cos(a) * hh)); out = V((math.sin(a) / hw, 0, math.cos(a) / hh)).normalized()
+        R.append([bm.verts.new(c + out * (.013 * math.cos(math.tau * j / m)) + V((0, .013 * math.sin(math.tau * j / m), 0))) for j in range(m)])
+    for i in range(n):
+        for j in range(m): bm.faces.new((R[i][j], R[(i + 1) % n][j], R[(i + 1) % n][(j + 1) % m], R[i][(j + 1) % m]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); P_.append((T.mesh_obj(name + "_o", bm, frame, "noline", smooth=True), .005))
     for i in range(-4, 5):
         x = i * .023; z = hh * math.sqrt(max(0, 1 - (x / hw) ** 2)); P_.append((rod(f"{name}_v{i}", V((x, 0, cz - z)), V((x, 0, cz + z)), .0022, strings, c="noline"), 0))
     for i in range(-5, 6):
