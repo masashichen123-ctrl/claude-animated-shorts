@@ -181,7 +181,7 @@ class Clock:
         s.a.root.location = (0, -.10, 0); s.b.root.location = (0, .10, 0); s.b.root.rotation_euler = (math.pi, 0, 0); par(s.r, _cyl("cband", R_ * 1.01, .19, (0, 0, 0), BRS, (math.pi / 2, 0, 0)))
         for q in (-1, 1): par(s.r, _cyl(f"caxle{q}", .045, .14, (q * (HOLE - .045), 0, 0), IRON, (0, math.pi / 2, 0)))
         s.g = [gear("ge0", .42, 16), gear("ge1", .27, 10), gear("ge2", .20, 8)]
-        for g, (x, y, z) in zip(s.g, ((-.22, 1.02, CZ + .10), (.46, 1.02, CZ + .24), (.24, 1.02, CZ - .40))): g.location = (x, y, z)
+        for g, (x, y, z) in zip(s.g, ((-.22, 1.02, CZ + .10), (.46, 1.02, CZ + .24), (.24, 1.02, CZ - .12))): g.location = (x, y, z)
     def set(s, f):
         s.r.rotation_euler = (-math.radians(TH(f)), 0, 0); t = HOURS(f); s.a.time(t); s.b.time(t); q = f * .05; s.g[0].rotation_euler = (0, q, 0); s.g[1].rotation_euler = (0, -q * 1.6 + .2, 0); s.g[2].rotation_euler = (0, -q * 2, 0)
 def _spin():
