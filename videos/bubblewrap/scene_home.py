@@ -148,6 +148,7 @@ AL, MC = al(), marc(); BA = buyer("ba", "#7a4fd0", "#c9632a", 8); BC = buyer("bc
 BB = Act(Char("bb", shirt="#ff8a2b", hair="#5a3324", hair_style="none"), 12)      # the one with the toupee
 _o0 = set(bpy.data.objects); shell_hat(BB.ch, "tp", "#5a3324", .50, -.30, -.02, 1.09, bumps=[]); TOUP = [o for o in bpy.data.objects if o not in _o0 and o.parent == BB.ch.head]
 TP = _em("toup"); TP2 = _em("toup2"); TP2.parent = TP
+for o in TOUP: o.parent = TP                           # from the start: hiding its owner must never hide the toupee, whatever frame a render starts at
 CARDR = _em("cardr"); T_ = _em("cardt"); T_.parent = CARDR
 for o, ol in ((rod("cr_s", V((0, 0, -.10)), V((0, 0, .18)), .012, WOODP, c="noline"), .005), (box("cr_b", .40, .022, .30, (0, 0, .30), CARDM, .02), .009), (box("cr_l", .36, .006, .015, (0, -.013, .18), sf("r", "#e8453c")), 0)): o.parent = CARDR; _hull(o, ol, taper=0.0) if ol else None
 _c = bpy.data.curves.new("pr", "FONT"); _c.body = "$2"; _c.font = bpy.data.fonts.load(os.path.join(HERE, "..", "barberpole", "assets", "Nunito-Black.ttf")); _c.size = .27; _c.extrude = .004; _c.align_x = "CENTER"; _c.align_y = "CENTER"; _t = bpy.data.objects.new("prt", _c); T.link(_t, "noline"); bpy.context.view_layer.update()
@@ -217,7 +218,6 @@ def anim(f):
     M = BB.ch.head.matrix_world
     if f < STUCK: TP.matrix_world = M.copy()
     else: TP.matrix_world = Matrix.Translation(V((.50, WALLHEAD + .13, 1.17 - .02 * ss((f - STUCK) / 40)))) @ Euler((.55, .10 * math.sin((f - STUCK) * .9) * math.exp(-(f - STUCK) / 7), math.pi)).to_matrix().to_4x4()
-    for o in TOUP: o.parent = TP
     HEADS[:] = [head(AL), head(MC)] if f >= STEP_IN[1] else []
     # bubbles pop in a row where buyer A slides
     row = sorted((i for i, (u, v) in enumerate(SL.c) if abs(ZB + v * SHH - 1.16) < .30), key=lambda i: SL.c[i][0]); cx = -.26 + .20 * ss((f - LEAN - 2) / 9)
