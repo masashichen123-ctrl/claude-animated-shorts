@@ -127,16 +127,19 @@ for o in set(bpy.data.objects) - _b: o.parent = CLR
 # ================================================================ stick, ring, sun, arrow
 H = 1.0
 SK = Stick("sk", H, .036); STN = SK.ring(R, 12, .085); STB = [(o.location.copy(), o.scale.copy()) for o in STN]
-SHA = T.flat("cs_shade", "#34406e", 1.0, alpha=1.0); SK.sh.data.materials[0] = SHA; SHMIX = [n for n in SHA.node_tree.nodes if n.type == "MIX_SHADER"][0]
-SUN = Sun("sun", 1.0); SX, SY, SZ0, SZ1 = 1.42, 1.0, 2.18, 3.42      # the sun seen from the stick: a small arc right behind it; drawn far away on the same line of sight, so sun, stick top and shadow end always lie on one line
+SK.sh.parent = None; SHA = T.flat("cs_shade", "#34406e", 1.0, alpha=1.0); SK.sh.data.materials[0] = SHA; SHMIX = [n for n in SHA.node_tree.nodes if n.type == "MIX_SHADER"][0]
+SUN = Sun("sun", 1.0); [setattr(n.inputs["Strength"], "default_value", 1.22) for m_ in ("sunrim", "sunface") for n in bpy.data.materials[m_].node_tree.nodes if n.type == "EMISSION"]      # the lens vignette dulls the upper corners
+SX, SY, SZ0, SZ1 = 1.30, .72, 1.95, 3.42      # the sun seen from the stick: a small arc right behind it; drawn far away on the same line of sight, so sun, stick top and shadow end always lie on one line
 def sun_at(u):
     """u = 0 morning .. 1 evening. Returns the near sun point, shadow angle (clockwise from above), shadow length"""
-    p = V((-SX * math.cos(math.pi * u), SY, SZ0 + (SZ1 - SZ0) * max(0, math.sin(math.pi * u)) ** .8)); a = math.atan2(-p.x, -p.y) % math.tau; d = math.hypot(p.x, p.y); return p, a, 1.12 * H * d / (p.z - H)
+    return sun_from(V((-SX * math.cos(math.pi * u), SY, SZ0 + (SZ1 - SZ0) * max(0, math.sin(math.pi * u)) ** .8)))
+def sun_from(p):
+    a = math.atan2(-p.x, -p.y) % math.tau; d = math.hypot(p.x, p.y); return p, a, 1.45 * H * d / (p.z - H)
 def show_sun(p, f, k=13.0, r=.36):
     c = cam.location; q = c + (V(p) - c) * k; SUN.root.location = q; SUN.root.scale = (r * k,) * 3; SUN.root.rotation_euler = (c - q).to_track_quat("-Y", "Z").to_euler(); SUN.spin(f * 2.2)
 def shadow(a, L, z0=0.0, wide=1.0, alpha=1.0):
     """z0 = height of the stick's lower end above the ground: the shadow of a lifted stick lies further out and meets the foot when it lands"""
-    SK.set(a, L); q = L / H * z0; SK.sh.location = (math.sin(a) * q, math.cos(a) * q, .006 - SK.root.location.z); SK.sh.scale.x = wide; SHMIX.inputs[0].default_value = alpha; SK.sh.hide_render = alpha < .02
+    SK.set(a, L); q = L / H * z0; SK.sh.location = (SK.root.location.x + math.sin(a) * q, SK.root.location.y + math.cos(a) * q, .006); SK.sh.scale.x = wide; SHMIX.inputs[0].default_value = alpha; SK.sh.hide_render = alpha < .02
 def _arrow(name, mat, grow, z):
     bm = bmesh.new(); bm.verts.new((0, 0, -9)); o = T.mesh_obj(name, bm, mat, "noline", smooth=False); o.visible_shadow = False; o["g"] = grow; o["z"] = z; return o
 AR = [_arrow("ar0", INKF, .020, .020), _arrow("ar1", T.flat("cs_arrow", "#ff5a2e", 1.0), 0, .026), _arrow("ar2", T.flat("cs_arrow2", "#ffa03c", 1.0), -.034, .031)]
@@ -175,6 +178,17 @@ class Sheep:
         s.root.location = (x, y, hop); s.root.rotation_euler = (0, 0, D2(yaw)); b = .008 * math.sin(f * .16); s.b.scale = (1 + .4 * (fat - 1), fat + b, fat + b); s.b.location.z = .42 + .10 * (fat - 1)
         s.hd.location = (-.27, 0, lerp(.56, .36, nod)); s.hd.rotation_euler = (0, lerp(.10, -.95, nod) + up, turn); c = chew * (.5 + .5 * math.sin(f * .95)); s.jaw.location = (-.175, chew * .010 * math.cos(f * .95), -.070 - .024 * c); s.leaf.scale = (max(1e-3, leaf),) * 3; s.leaf.hide_render = leaf < .02
         for i, l in enumerate(s.legs): l.rotation_euler = (0, (.35 if i < 2 else -.35) * min(1, hop * 8), 0)
+LOW = [_em("low")]                        # things on the grass in front, only for the view from above
+def low():
+    g = LOW[0]; p = pot("p3", 0, 0, .95, CLAY); p.parent = g; p.location = (.98, -2.05, 0); q = lathe("bskt", [(0, 0), (.15, 0), (.21, .16), (.19, .16), (.14, .03), (0, .03)], T.toon("cs_bsk", "#ffffff", tex=P.tiles("cs_bsk", "#d79a4c", "#8a5a2c", 7, bond=.5, seed=3)), W, 28); T.uv_box(q, .35); q.parent = g; q.location = (.58, -2.12, 0); rr = random.Random(1)
+    for i in range(7): a = i * 2.4; k = .095 * (i > 0); o = T.ell(f"apl{i}", (.058, .058, .054), (.58 + k * math.cos(a), -2.12 + k * math.sin(a), .15 + .03 * (i == 0)), T.toon(("cs_ap0", "cs_ap1")[i % 2], ("#e8354a", "#b9d83c")[i % 2], gloss=.4), c="noline", seg=16, rings=10); o.parent = g; _hull(o, .007, taper=0)
+    for i, (x, y, k) in enumerate(((.15, -2.35, .11), (-1.12, -1.55, .13), (.30, -2.28, .07))): o = blob(f"lrk{i}", (k * 1.3, k, k * .7), (x, y, k * .3), ROCK, W, 80 + i, 14, 9); o.parent = g
+    k_ = lambda x, y: math.hypot(x, y) > R + .5 and all(math.hypot(x - a, y - b) > c for a, b, c in ((.98, -2.05, .34), (.58, -2.12, .36), (.15, -2.35, .28), (-1.12, -1.55, .30), (.30, -2.28, .2), (-.72, -1.98, .3))); f_ = random.Random(21)
+    for o in (tufts("ltf", scatter(f_, 26, -1.5, 1.5, -2.7, -1.2, k_), T.toon("cs_tf0", "#5fb23c", ao=False), f_, .15), tufts("ltg", scatter(f_, 22, -1.5, 1.5, -2.7, -1.2, k_), T.toon("cs_tf1", "#a9e060", ao=False), f_, .12)): o.parent = g
+    n0 = set(bpy.data.objects)
+    for i, (col, n) in enumerate((("#ff5f7e", 9), ("#ffffff", 9), ("#b06be0", 7))): flowers(f"lf{i}", scatter(f_, n, -1.5, 1.5, -2.7, -1.2, k_), col, f_)
+    for o in set(bpy.data.objects) - n0: o.parent = g
+low()
 SH = Sheep(); S2 = Sheep("sh2", .9); S3 = Sheep("sh3", .9)
 S2.pose(-3.1, 6.3, 200, 0, nod=.95); S3.pose(3.5, 9.6, 20, 0, nod=.1)
 BU = _em("bush"); BLB = []; rr = random.Random(2)
@@ -182,12 +196,12 @@ for i in range(6): a = i * 1.05; q = rod(f"tw{i}", (.03 * math.cos(a), .03 * mat
 for i, (x, y, z, r) in enumerate(((.19, -.03, .15, .125), (.15, .02, .34, .125), (.05, -.10, .22, .14), (.02, .06, .44, .125), (-.10, -.05, .34, .13), (-.18, .0, .16, .135), (-.02, .10, .17, .14))):          # eaten in this order, from the sheep's side
     o = blob(f"bl{i}", (r, r, r * .95), (x, y, z), LEAF[i % 3], "noline", 90 + i, 16, 10); o.parent = BU; _hull(o, .010, taper=.2); BLB.append(o)
     for j in range(3): a = j * 2.2 + i; b = T.ell(f"by{i}{j}", (.017,) * 3, (r * .92 * math.cos(a) * .8, -r * .80, r * .55 * math.sin(a)), T.toon("cs_berry", "#e8354a"), c="noline", seg=10, rings=6); b.parent = o
-BX, BY = -.02, 2.35                       # where the bush stands; the sheep is on its right, facing it
+BX, BY = -.22, 2.35                       # where the bush stands; the sheep is on its right, facing it
 BITES = [246, 260, 274, 288, 302, 315]    # leaves go one ball at a time
 def sheep_eat(f, only=None):
     n = 0; nod, up = .25, 0.0; leaf = 0.0; ch = 1.0
     for i, b in enumerate(BITES):
-        u = lin((f - b) / 3); o = BLB[i]; o.scale = (max(1e-3, 1 - u),) * 3; o.hide_render = u >= 1; n += u
+        u = lin((f - b) / 3); o = BLB[i]; o.scale = (max(1e-3, 1 - u),) * 3; hide([o], u >= 1); n += u
         w = 1 - abs(f - b - 1) / 5
         if w > 0: nod = lerp(.25, (.80, .42, .72, .30, .50, .85)[i], ss(w))
         if 2 < f - b < 11: leaf = 1 - lin((f - b - 5) / 6)
@@ -210,48 +224,53 @@ def zero(os_):
     for o in os_: o.scale = (0, 0, 0)
 
 # ================================================================ shot 1: the stick goes into the ground
-SPOT_A = V((0, .24, 0)); WALK1 = Walk([(-1.75, .62), (-.55, .42), (-.02, .27)], F0 - 14, 172)
-U1 = .10                                  # sun low on the left, shadow to the right
+SPOT_A = V((.27, .10, 0)); WALK1 = Walk([(-1.55, .55), (-.45, .36), (.27, .10)], F0 - 14, 172)
+YA = -16                                  # he is turned towards the stick, which stands left of him in the picture
+U1 = .15                                  # sun low on the left, shadow to the right
 def shot_plant(f):
-    p, a, L = sun_at(U1 + .03 * lin((f - F0) / 100)); up = 0.0; g = lambda z: SK.root.matrix_world @ V((.0, 0, z))
+    t_ = lin((f - F0) / 100); p, a, L = sun_from(V((-1.02 + .06 * t_, 1.0, 2.36 + .05 * t_))); up = 0.0; g = lambda z: SK.root.matrix_world @ V((.0, 0, z))
     if f < 172:                           # walking staff: tip lifts and lands with the steps
-        WALK1.go(A, f, yaw_end=0, expr="smile"); st = abs(math.sin(WALK1.dist(f) / (2 * WALK1.st) * math.pi)); z0 = .035 * st * (1 if f < 168 else 0) + .02
+        WALK1.go(A, f, yaw_end=YA, expr="smile"); st = abs(math.sin(WALK1.dist(f) / (2 * WALK1.st) * math.pi)); z0 = .035 * st * (1 if f < 168 else 0) + .02
         base = wp(A, (-.235, -.13, 0)); SK.root.location = (base.x, base.y, z0); SK.root.rotation_euler = (0, 0, 0)
     else:
-        base1 = wp(A.at(*SPOT_A[:2], 0), (-.235, -.13, 0)); m = ss((f - 176) / 14); up = k1(f, (LIFT - 6, 0), (LIFT + 5, 1), (PLANT - 3, 1.0)); dn = ss((f - PLANT + 3) / 3.0) if f < PLANT else 1
-        z0 = lerp(.02, .10, m) + .30 * up; z0 = z0 * (1 - dn); x = lerp(base1.x, 0, m); y = lerp(base1.y, 0, m); SK.root.location = (x, y, z0); wb = .10 * math.exp(-(f - PLANT) / 5) * math.sin((f - PLANT) * 1.5) if f >= PLANT else 0; SK.root.rotation_euler = (0, wb, 0)
+        base1 = wp(A.at(*SPOT_A[:2], YA), (-.235, -.13, 0)); m = ss((f - 176) / 14); up = k1(f, (LIFT - 6, 0), (LIFT + 5, 1), (PLANT - 3, 1.0)); dn = ss((f - PLANT + 3) / 3.0) if f < PLANT else 1
+        z0 = .02 + .38 * up; z0 = z0 * (1 - dn); x = lerp(base1.x, 0, m); y = lerp(base1.y, 0, m); SK.root.location = (x, y, z0); wb = .10 * math.exp(-(f - PLANT) / 5) * math.sin((f - PLANT) * 1.5) if f >= PLANT else 0; SK.root.rotation_euler = (0, wb, 0)
     bpy.context.view_layer.update(); hop = k1(f, (LIFT, 0), (PLANT - 4, .13), (PLANT, 0), e=lambda t: math.sin(t * math.pi / 2) if f < PLANT - 4 else t * t) if LIFT < f < PLANT else 0; sq = 1 - .20 * math.exp(-max(0, f - PLANT) / 4) if f >= PLANT else 1
     if f >= 172:
         look = ss((f - LOOKUP + 4) / 6) * (1 - ss((f - LIFT + 7) / 6)); two = ss((f - 184) / 7); td = ss((f - TADA) / 7)
-        r = g(.68 if 0 else lerp(.70, .60, two)); l = wp(A, (.19, -.05, .55)); shade = wp(A, (.30, -.17, 1.03)); l = l.lerp(shade, look) if f < 184 else shade.lerp(g(.72), two)
+        r = g(.68 if 0 else lerp(.70, .60, two)); l = wp(A, (.19, -.05, .55)); shade = wp(A, (.175, -.19, 1.20)); l = l.lerp(shade, look) if f < 184 else shade.lerp(g(.72), two)
         if f >= TADA: r = g(.66); l = g(.72).lerp(wp(A, (.235, -.03, .73)), td); 
-        ex = "smile" if f < LOOKUP else "neutral" if f < 186 else "angry" if f < PLANT else "pained" if f < PLANT + 5 else "grin" if f < 226 else "happy"
-        A.at(*SPOT_A[:2], 0, hop); A.pose(f, ex, armL=l, armR=r, head_nod=-.20 * look + .22 * (ss((f - PLANT + 3) / 3) * (1 - ss((f - PLANT - 7) / 6))), head_yaw=-.42 * look - .10 * td, lean=.06 * two * (1 - td) + .10 * (1 if PLANT <= f < PLANT + 6 else 0), squash=sq, head_tilt=.07 * td * math.sin((f - TADA) * .22), bob=-.05 * (1 - sq) * 4); grip(A, f, R=r)
-    else: r = g(.70); WALK1.go(A, f, yaw_end=0, expr="smile", armR=r); grip(A, f, R=r)
+        ex = "smile" if f < LOOKUP else "skeptical" if f < 186 else "angry" if f < PLANT else "pained" if f < PLANT + 5 else "grin" if f < 226 else "happy"
+        A.at(*SPOT_A[:2], YA, hop); A.pose(f, ex, armL=l, armR=r, head_nod=-.20 * look + .22 * (ss((f - PLANT + 3) / 3) * (1 - ss((f - PLANT - 7) / 6))), head_yaw=-.30 * look + .16 * td, lean=.06 * two * (1 - td) + .10 * (1 if PLANT <= f < PLANT + 6 else 0), squash=sq, head_tilt=.07 * td * math.sin((f - TADA) * .22), bob=-.05 * (1 - sq) * 4); grip(A, f, R=r)
+    else: r = g(.70); WALK1.go(A, f, yaw_end=YA, expr="smile", armR=r); grip(A, f, R=r)
     shadow(a, L, SK.root.location.z)
-    pose_puffs(DUST, (0, -.02, .06), .42, (f - PLANT) / 20, .10); show_sun(p, f)
-    j = lin((f - PLANT) / 9); SH.pose(1.12, 2.35, 12, f, nod=.10 if f >= PLANT - 1 else .55 + .25 * math.sin(f * .16), chew=1 if f < PLANT else 0, hop=.16 * math.sin(math.pi * j) if 0 < j < 1 else 0, turn=.55 * ss((f - PLANT) / 5)); BU.location = (.42, 2.35, 0)
+    for i, o in enumerate(DUST):          # dust jumps out low to both sides
+        q = (f - PLANT - .3 * (i % 3)) / 17; e = eo(q, 2.6); ang = math.pi * (1.0 + 1.0 * i / 8) + .2; k = (.085 + .03 * (i % 2)) * min(1, q * 6) * max(0, 1 - q) ** .8 if 0 < q < 1 else 0
+        o.location = V((math.cos(ang) * (.10 + .44 * e), math.sin(ang) * (.06 + .26 * e), .05 + .11 * e * (1 + .4 * (i % 3)))); o.scale = (k,) * 3; o.rotation_euler = (0, .4 * math.sin(i * 2) + q * .5, 0)
+    show_sun(p, f)
+    j = lin((f - PLANT) / 9); SH.pose(1.02, 2.45, 12, f, nod=.10 if f >= PLANT - 1 else .55 + .25 * math.sin(f * .16), chew=1 if f < PLANT else 0, hop=.16 * math.sin(math.pi * j) if 0 < j < 1 else 0, turn=.55 * ss((f - PLANT) / 5)); BU.location = (.34, 2.45, 0)
+    S3.pose(-.80, 3.1, 168, f, nod=.10 if f >= PLANT - 1 else .85, chew=1 if f < PLANT else 0, hop=.20 * math.sin(math.pi * lin((f - PLANT - 2) / 10)), turn=-.5 * ss((f - PLANT) / 5))
     for i, o in enumerate(STN):           # the ring jumps with the blow
         b, s = STB[i]; q = f - PLANT - 1 - (i % 3); o.location = b + V((0, 0, .05 * math.sin(math.pi * q / 6) if 0 < q < 6 else 0)); o.scale = s
 
 # ================================================================ shot 2: one day in one breath
-WALK2 = Walk([(2.45, .95), (1.55, .80), (.98, .74)], RUN, STOP, stride=.42)
-def day(f): return U1 + .03 + (.90 - U1) * soft_lin((f - RISE) / (SET_ - RISE), .10)
+WALK2 = Walk([(-2.45, .95), (-1.55, .80), (-.98, .74)], RUN, STOP, stride=.42)
+def day(f): return U1 + (.85 - U1) * soft_lin((f - RISE) / (SET_ - RISE), .10)
 def shot_day(f):
-    p, a, L = sun_at(day(f)); SK.root.location = (0, 0, 0); SK.root.rotation_euler = (0, 0, 0); shadow(a, L); show_sun(p, f); BU.location = (BX, BY, 0); sheep_eat(f); CLR.location.x = 26 * soft_lin((f - RISE) / (SET_ - RISE), .10); tip = SK.tip()
-    A.at(-.98, .74, 14); sx = -p.x; pt = ss((f - POINT + 5) / 6); d = (tip + V((0, 0, .05)) - wp(A, (.105, 0, .87))).normalized(); tap = .035 * abs(math.sin((f - 262) * .42)) if 258 < f < POINT - 4 else 0
+    p, a, L = sun_at(day(f)); SK.root.location = (0, 0, 0); SK.root.rotation_euler = (0, 0, 0); shadow(a, L); show_sun(p, f); BU.location = (BX, BY, 0); sheep_eat(f); S3.pose(-.80, 3.1, 168, f, nod=.85 + .08 * math.sin(f * .11), chew=1); CLR.location.x = 26 * soft_lin((f - RISE) / (SET_ - RISE), .10); tip = SK.tip()
+    A.at(.98, .74, -14); pt = ss((f - POINT + 5) / 6); d = (tip + V((0, 0, .05)) - wp(A, (-.105, 0, .87))).normalized(); tap = .035 * abs(math.sin((f - 262) * .42)) if 258 < f < POINT - 4 else 0
     hip_l, hip_r = wp(A, (.21, -.03, .70)), wp(A, (-.21, -.03, .70)); ex = "smile" if f < 256 else "bored" if f < 274 else "skeptical" if f < 288 else "angry" if f < 312 else "smug"
-    pl = wp(A, (.105, 0, .87)) + d * (.385 + .012 * math.sin(f * .7)); hl = hip_l.lerp(pl, pt)
-    A.pose(f, ex, armL=hl, armR=hip_r, legs=((.085, 0, tap), (-.085, 0, 0)), head_yaw=k1(f, (CUT2, .62), (262, .30), (274, .95), (POINT, .85), (300, .55)), head_nod=k1(f, (CUT2, -.16), (262, -.12), (274, 0), (POINT - 4, 0), (POINT + 2, .16), (300, .02)), head_tilt=.05 * math.sin(f * .13), lean=.10 * pt)
+    pl = wp(A, (-.105, 0, .87)) + d * (.385 + .012 * math.sin(f * .7)); hr = hip_r.lerp(pl, pt)
+    A.pose(f, ex, armL=hip_l, armR=hr, legs=((.085, 0, tap), (-.085, 0, 0)), head_yaw=k1(f, (CUT2, -.62), (262, -.20), (274, -.95), (POINT, -.85), (300, -.60)), head_nod=k1(f, (CUT2, -.16), (262, -.12), (274, 0), (POINT - 4, 0), (POINT + 2, .16), (300, .02)), head_tilt=.05 * math.sin(f * .13), lean=.10 * pt)
     if f < RUN: B_.hide(); zero(RUNP); zero(SW)
     else:
-        if f < STOP + 4: WALK2.go(B_, f, yaw_end=-20, expr="worried" if f < STOP else "nervous", armL=(.22, -.12 + .16 * math.sin(f * .9), .70), armR=(-.22, -.12 - .16 * math.sin(f * .9), .70)) if f < STOP - 3 else WALK2.go(B_, f, yaw_end=-20, expr="nervous")
+        if f < STOP + 4: WALK2.go(B_, f, yaw_end=20, expr="worried" if f < STOP else "nervous", armL=(.22, -.12 + .16 * math.sin(f * .9), .70), armR=(-.22, -.12 - .16 * math.sin(f * .9), .70)) if f < STOP - 3 else WALK2.go(B_, f, yaw_end=20, expr="nervous")
         else:
-            lk = ss((f - SHEEP + 10) / 6); sh = ss((f - SHEEP) / 7); pf = .02 * abs(math.sin(f * .45)) * (1 - sh); B_.at(.98, .74, -20); hx = wp(B_, (-.20, -.13, 1.36)); B_.pose(f, "nervous" if f < STOP + 8 else "shock" if f < SHEEP else "worried" if f < 316 else "nervous", armL=wp(B_, (.19, -.02, .60)).lerp(wp(B_, (.25, -.10, .88)), (1 - ss((f - SHEEP) / 6)) * ss((f - STOP - 7) / 4)), armR=wp(B_, (-.19, -.02, .60)).lerp(hx + V((.015 * math.sin(f * .8), 0, 0)), sh), head_yaw=-.55 * lk * (1 - .5 * sh), head_nod=.26 * lk * (1 - .4 * sh), head_tilt=-.09 * sh, bob=pf, lean=.06 * lk)
+            lk = ss((f - SHEEP + 10) / 6); sh = ss((f - SHEEP) / 7); pf = .02 * abs(math.sin(f * .45)) * (1 - sh); B_.at(-.98, .74, 20); hx = wp(B_, (.20, -.13, 1.36)); B_.pose(f, "nervous" if f < STOP + 8 else "shock" if f < SHEEP else "worried" if f < 316 else "nervous", armR=wp(B_, (-.19, -.02, .60)).lerp(wp(B_, (-.25, -.10, .88)), (1 - ss((f - SHEEP) / 6)) * ss((f - STOP - 7) / 4)), armL=wp(B_, (.19, -.02, .60)).lerp(hx + V((.015 * math.sin(f * .8), 0, 0)), sh), head_yaw=.30 * lk * (1 - .5 * sh), head_nod=.26 * lk * (1 - .4 * sh), head_tilt=.09 * sh, bob=pf, lean=.06 * lk)
         u = (f - RUN) / 1.0
         for i, o in enumerate(RUNP):
             t0 = RUN + 3 + i * 3.2; q = (f - t0) / 14
-            if 0 < q < 1: c = WALK2.pos(WALK2.dist(t0)); k = .085 * min(1, q * 5) * (1 - q) ** .7; o.location = (c.x + .15 + .15 * q, c.y + .02, .07 + .16 * q); o.scale = (k,) * 3; o.rotation_euler = (0, q + i, 0)
+            if 0 < q < 1: c = WALK2.pos(WALK2.dist(t0)); k = .085 * min(1, q * 5) * (1 - q) ** .7; o.location = (c.x - .15 - .15 * q, c.y + .02, .07 + .16 * q); o.scale = (k,) * 3; o.rotation_euler = (0, q + i, 0)
             else: o.scale = (0, 0, 0)
         h = head(B_)
         for i, o in enumerate(SW):
@@ -271,26 +290,26 @@ def shot_top(f):
         b, s = STB[i]; ai = math.tau * i / 12; d = (a - ai); q = math.exp(-(d / .16) ** 2) * al; o.location = b + V((0, 0, .035 * q)); o.scale = s * (1 + .16 * q)
     tip = SK.tip(); az = a - math.pi       # -: morning side (right of the picture) .. +: evening side
     circ = lambda f, s: f * .20
-    A.at(-.88, 1.30, 24); B_.at(.88, 1.30, -24); wv = ss((f - WAY + 14) / 8); c = f * .24
-    for m, sx, nm in ((A, 1, 0), (B_, -1, 1)):
+    A.at(.86, 1.28, -24); B_.at(-.86, 1.28, 24); wv = ss((f - WAY + 14) / 8); c = f * .24
+    for m, sx, nm in ((A, -1, 0), (B_, 1, 1)):
         d = (tip + V((0, 0, .05)) - wp(m, (.105 * sx, 0, .87))).normalized(); pt = wp(m, (.105 * sx, 0, .87)) + d * .385; near = 1.0; cw = wp(m, (.20 * sx, -.24, .92)) + V((math.sin(c) * .085, 0, math.cos(c) * .085))
         q = pt.lerp(cw, wv); rest = wp(m, (-.21 * sx, -.03, .70)); hy = math.atan2(tip.x - m.x, -(tip.y - m.y)) - m.yaw; k = dict(armL=q, armR=rest) if sx > 0 else dict(armR=q, armL=rest)
         ex = ("smile", "grin", "happy")[0 if f < 400 else 1 if f < WAY else 2] if nm == 0 else ("neutral" if f < 352 else "shock" if f < 380 else "smile" if f < 420 else "grin")
         m.pose(f, ex, head_yaw=max(-.8, min(.8, hy * .75)), head_nod=lerp(-.05, -.42, wv), head_tilt=.05 * math.sin(f * .16 + sx), bob=.014 * abs(math.sin(f * .24)) * wv, **k)
-    BU.location = (.10, 2.10, 0)
-    for i, o in enumerate(BLB): o.hide_render = i < 6
-    SH.pose(BX + .62, 2.08, 20, f, nod=.15, chew=1, fat=1.34, turn=.35 + .5 * az * .5, leaf=0)
+    BU.location = (-.40, 2.20, 0); hide(BLB[:6]); hide(LOW, False); S3.pose(3.5, 9.6, 20, f); S2.root.scale = (.62,) * 3; S2.pose(-.72, -1.98, 200, f, nod=.93, turn=.2 * math.sin(f * .05), chew=1); S2.root.scale = (.62,) * 3
+    SH.pose(BX + .50, 2.25, 20, f, nod=.15, chew=1, fat=1.34, turn=.35 + .5 * az * .5, leaf=0)
 SE, SC = sun.data.energy, tuple(sun.data.color)
 
 # ================================================================ cameras
 HA = lambda: head(A); MID = V((0, .3, .7))
-CAMS = [(F0, 0, CUT2, (.55, -3.70, 1.62), (.02, .10, .96), 46, (.18, -3.35, 1.58), (.04, .10, .98), 46, 0, 4.0, HA, .2),
+CAMS = [(F0, 0, CUT2, (.42, -3.55, 1.50), (-.02, .10, 1.06), 46, (.12, -3.15, 1.46), (.02, .10, 1.08), 46, 0, 4.0, HA, .2),
         (CUT2, 0, CUT3, (.10, -5.55, 2.25), (.0, .40, 1.42), 46, (-.05, -5.10, 2.22), (.0, .40, 1.40), 46, 0, 5.0, MID, .15),
-        (CUT3, 0, F1, (.10, -3.55, 5.35), (.0, .16, .0), 46, (.0, -3.15, 5.30), (.0, .16, .0), 45, 0, 8.0, V((0, 0, .1)), .15)]
+        (CUT3, 0, F1, (.10, -3.85, 5.45), (.0, -.20, .0), 46.5, (.0, -3.45, 5.45), (.0, -.20, .0), 46, 0, 8.0, V((0, 0, .1)), .15)]
 KICKS += [(PLANT, .55)]
 def anim(f):
-    cams(f, CAMS); zero(DUST + RUNP + SW); sun.data.energy = SE; sun.data.color = SC; CLR.location.x = 0; arrow(0, 0); hide([SUN.root], f >= CUT3)
-    for i, o in enumerate(BLB): o.scale = (1, 1, 1); o.hide_render = False
+    cams(f, CAMS); zero(DUST + RUNP + SW); sun.data.energy = SE; sun.data.color = SC; CLR.location.x = 0; arrow(0, 0); hide([SUN.root], f >= CUT3); hide(LOW)
+    S2.root.scale = (.9,) * 3; S2.pose(-3.1, 6.3, 200, f, nod=.95, chew=1); hide(BLB, False)
+    for o in BLB: o.scale = (1, 1, 1)
     if f < CUT2: B_.hide(); shot_plant(f)
     elif f < CUT3: shot_day(f)
     else: shot_top(f)
