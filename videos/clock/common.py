@@ -5,7 +5,7 @@
 import os, sys, importlib.util as _iu
 _h = os.path.dirname(os.path.abspath(__file__)); _s = _iu.spec_from_file_location("bd_common", os.path.join(_h, "..", "bakersdozen", "common.py")); BD = _iu.module_from_spec(_s); sys.modules["bd_common"] = BD; _s.loader.exec_module(BD)
 globals().update({k: v for k, v in vars(BD).items() if not k.startswith("__") and k not in ("_h", "_s", "_iu")}); HERE = _h
-CREAM = soft("ckcream", "#fff3d6", shade=(.80, .74, .86), lo=0., hi=1.2); BRS = soft("ckbrass", "#f0b83c", shade=(.72, .48, .46), lo=0., hi=1.25, gloss=.5); CINK = tc("#2a2338"); SHD = T.flat("ckshade", "#34406e", 1.0)
+CREAM = soft("ckcream", "#fff3d6", shade=(.80, .74, .86), lo=0., hi=1.2); BRS = soft("ckbrass", "#f0b83c", shade=(.72, .48, .46), lo=0., hi=1.25, gloss=.5); CINK = tc("#2a2338"); SHD = T.flat("ckshade", "#3a3352", 1.0)
 STONE = soft("ckstone", "#b9b3c4", shade=(.62, .58, .78), lo=0., hi=1.2)
 
 # ------------------------------------------------ clocks
