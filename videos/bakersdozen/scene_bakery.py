@@ -360,7 +360,7 @@ def shot_oven(f):
     sq = 1 + .05 * math.sin(f * .45) * (1 - st) + (.16 * math.sin(ph * math.pi * 2) * math.exp(-ph * 3) if 0 < u < 1 else 0) + .10 * ring(f - SHR1, .9, 5); DG.pose(oloc(0, .50, HZ + .006), st, sq, OTH + .3)
     p = oloc(.0, -.40, 0); e = "happy" if f < SHR0 + 3 else "confused" if f < SHR0 + 14 else "shock" if f < SHR1 + 2 else "worried"; dz = k1(f, (SHR0, 0), (SHR0 + 6, .015), (SHR1 - 6, .0), (SHR1, -.025))
     bk.at(p.x, p.y, math.degrees(OTH) + 180, -.245 + dz); bk.pose(f, e, lean=.10 + .06 * ss((f - SHR0 - 4) / 10), head_nod=.10, head_tilt=k1(f, (SHR0, 0), (SHR0 + 8, .16), (SHR0 + 16, -.05), (SHR1 + 6, -.12)), armL=oloc(-.30, -.13, HZ + .03), armR=oloc(.30, -.13, HZ + .03))
-    steam(f, [oloc(-.06, .5, HZ + .16), oloc(.07, .5, HZ + .14)], SHR0 + 3, F1, .36, .012)
+    steam(f, [oloc(-.165, .5, HZ + .05), oloc(.165, .5, HZ + .05)], SHR0 + 3, F1, .30, .012)
 
 # ================================================================ shots 3 and 4: the loaves on the table
 BKY = -.40
@@ -374,8 +374,8 @@ def shot_tray(f):
     for i, o in enumerate(TL):
         p = V((TRX[i], TRAY.location.y + TRY[i], TRAY.location.z + .031)); b = (0, .035, .10, .14, .06)[i]; u = t / (6 + b * 40)
         if 0 < u < 1: p.z += b * 4 * u * (1 - u)
-        if i == 1: p = mix(p, hb + V((0, -.02, .022)), lift)
-        if i == 3: p = mix(p, hs + V((0, -.01, .024)), lift)
+        if i == 1: p = mix(p, hb + V((0, -.02, .022)), min(1, lift / .12))
+        if i == 3: p = mix(p, hs + V((0, -.01, .024)), min(1, lift / .12))
         o.location = p; o.rotation_euler = (0, (.25 * math.sin(math.pi * u) * (-1) ** i if 0 < u < 1 else 0) + (.10 * math.sin(f * .34) * lift if i == 1 else 0), i * .7)
     edge = lambda s_: V((s_ * .28, TRAY.location.y + .20, TRAY.location.z + .02)); aR, aL = mix(edge(-1), hb, g, .03), mix(edge(1), hs, g, .06)
     if f > SAME + 5: k = ss((f - SAME - 5) / 7); aR, aL = mix(hb, V((-.30, BKY - .24, TZ + .03)), k), mix(hs, V((.30, BKY - .24, TZ + .03)), k)
@@ -433,7 +433,7 @@ def shot_dozen(f):
 # ================================================================ shot 6: the scales
 ARM = .30 * SK; BZ_ = .60 * SK; RP = .42; AD = -.30                               # beam arm, height, rope drop, final tilt
 def beam_a(f):
-    a0 = .17; t = f - DROP
+    a0 = .13; t = f - DROP
     if t <= 0: return a0 + .012 * math.sin(f * .3)
     if f < THUMP: return lerp(a0, AD, (t / (THUMP - DROP)) ** 1.8)
     n = f - THUMP; return AD + .13 * abs(math.sin(n * .42)) * math.exp(-n / 5)
@@ -454,12 +454,12 @@ def shot_scales(f):
     if f >= DROP + 3: aL, aR = mix(aL, wp(bl, (.35, -.12, .92)), sh), mix(aR, wp(bl, (-.35, -.12, .92)), sh)
     tp = wp(bl, (.31, -.20, .985)); aL = mix(aL, tp, tu); aR = mix(aR, wp(bl, (-.185, -.05, .66)), tu); aL += V((0, 0, .012 * math.sin((f - THUMB) * .5) * tu))
     e = "neutral" if f < DROP else "shock" if f < THUMP + 8 else "confused" if f < SHRUG + 2 else "skeptical" if f < THUMB - 5 else "smile" if f < THUMB else "grin"; hy = k1(f, (THUMP, .05), (THUMP + 8, .05), (SHRUG, .28), (THUMB - 4, .28), (THUMB + 4, -.02))
-    bl.pose(f, e, armL=aL, armR=aR, head_yaw=hy, head_nod=k1(f, (DROP, .10), (THUMP, .20), (SHRUG, 0)), head_tilt=.16 * sh, lean=k1(f, (THUMP, .08), (SHRUG, .0)), bob=.030 * sh); grip(bl, f, L=aL, R=aR); FIST.location = bl.ch.hand_world("L"); FIST.rotation_euler = (0, .10 * math.sin(f * .3), 0)
+    bl.pose(f, e, armL=aL, armR=aR, head_yaw=hy, head_nod=k1(f, (DROP, .10), (THUMP, .20), (SHRUG, 0)), head_tilt=.16 * sh, lean=k1(f, (THUMP, .08), (SHRUG, .0)), bob=.030 * sh); grip(bl, f, L=aL, R=aR); FIST.scale = (lerp(.62, 1.4, tu),) * 3; FIST.location = bl.ch.hand_world("L"); FIST.rotation_euler = (0, .10 * math.sin(f * .3), 0)
     # the baker: chews his nails, then relief
     bk.at(.80, SCY + .47, -14); wi = ss((f - THUMP - 14) / 10); br = lerp(0, 1, ss((f - THUMB + 6) / 12)); sweep = wp(bk, (lerp(-.27, -.185, br), lerp(-.13, -.235, br), 1.19)); chew = [wp(bk, (s_ * .05, -.285, .90 + .008 * math.sin(f * 1.3 + s_))) for s_ in (-1, 1)]
     flick = ss((f - THUMB - 8) / 6); aR = mix(mix(chew[0], sweep, wi, .02), wp(bk, (-.30, -.14, .98)), flick); aL = mix(chew[1], wp(bk, (.19, -.05, .58)), ss((f - THUMP - 5) / 8)); e = "nervous" if f < THUMP else "shock" if f < THUMP + 9 else "worried" if f < THUMP + 16 else "happy" if f < THUMB + 8 else "laugh"
     bk.pose(f, e, armR=aR, armL=aL, head_yaw=k1(f, (THUMP, -.25), (THUMP + 12, -.30), (THUMB, .05)), head_tilt=-.26 * wi * (1 - flick), head_nod=.10 * wi * (1 - flick), lean=k1(f, (THUMP, .06), (THUMP + 5, .0)), bob=.004 * math.sin(f * 1.3) * (f < THUMP) + .03 * math.sin(math.pi * min(1, max(0, (t - 1) / 8))))
-    RAG.location = bk.ch.hand_world("R") + V((.0, -.018, .01)); RAG.scale = (1,) * 3; show(f >= THUMP + 10, RAG)
+    RAG.location = bk.ch.hand_world("R") + V((.0, -.018, .01)); RAG.scale = (1,) * 3; show(True, RAG)
     for i, o in enumerate(DROPS):
         u = (f - THUMB - 11 - i * .6) / 11
         if 0 < u < 1: o.scale = (1 - u * .3,) * 3; o.location = wp(bk, (-.32, -.16, 1.0)) + V((-.05 - (.16 + .05 * i) * u, -.02 * i, (.16 + .04 * (i % 3)) * u - .34 * u * u))
