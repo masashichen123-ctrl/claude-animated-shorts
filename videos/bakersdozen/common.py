@@ -73,7 +73,7 @@ def bakers_cap(ch, col=LINEN):
     o = lathe(ch.name + "_bc", [(0, .262), (RX * .30, .258), (RX * .62, .240), (RX * .92, .200), (RX * 1.10, .145), (RX * 1.10, .095), (RX * .99, .052), (RX * .94, .030), (RX * .94, .006), (0, .006)], m, "chars", 48, smooth=True)
     for v in o.data.vertices: a = math.atan2(v.co.y, v.co.x); k = 1 + .045 * math.sin(a * 8) * ss((v.co.z - .04) / .06) * ss((.262 - v.co.z) / .05); v.co.x *= k; v.co.y *= k; u = max(0, v.co.z - .06); v.co.x += 1.9 * u * u + .10 * u; v.co.z -= .9 * max(0, v.co.x) * u
     o.location = (0, .012, z0); _add(ch, o)
-    b = lathe(ch.name + "_bcb", [(RX * .965, -.034), (RX * 1.035, -.034), (RX * 1.03, .040), (RX * .97, .040)], soft("bkband", "#efdcb6"), "chars", 48); b.location = (0, .012, z0); _add(ch, b, 0)
+    b = lathe(ch.name + "_bcb", [(RX * .965, -.034), (RX * 1.035, -.034), (RX * 1.03, .040), (RX * .97, .040)], soft("bkband", "#efdcb6"), "noline", 48); b.location = (0, .012, z0); _add(ch, b, 0); _hull(b, .006, taper=0.0)
 def hood(ch, col="#4f8a4a"):
     """medieval cloth hood round the face, with a floppy point at the back"""
     m = soft("hood" + col[1:], col, shade=(0.58, 0.52, 0.76), lo=0.0, hi=1.3); bm = bmesh.new(); N = 48; M = 14; R = []
@@ -92,12 +92,12 @@ def beret(ch, col="#c23a4b", feather="#ffd23f"):
     o = lathe(ch.name + "_br", [(0, .105), (RX * .70, .100), (RX * 1.25, .070), (RX * 1.32, .046), (RX * 1.18, .022), (RX * .95, .012), (RX * .94, .006), (0, .006)], m, "chars", 48, smooth=True)
     for v in o.data.vertices: v.co.z += .22 * v.co.x * ss((v.co.z - .008) / .02)
     o.location = (0, .012, z0); _add(ch, o)
-    b = lathe(ch.name + "_brb", [(RX * .955, -.014), (RX * 1.01, -.014), (RX * 1.01, .018), (RX * .96, .018)], GOLD, "chars", 48); b.location = (0, .012, z0); _add(ch, b, 0)
+    b = lathe(ch.name + "_brb", [(RX * .955, -.014), (RX * 1.01, -.014), (RX * 1.01, .018), (RX * .96, .018)], GOLD, "noline", 48); b.location = (0, .012, z0); _add(ch, b, 0); _hull(b, .005, taper=0.0)
     bm = bmesh.new(); n = 12; R = []
     for i in range(n + 1): u = i / n; w = .034 * math.sin(math.pi * min(1, u * .93 + .07)) ** .7; c = V((-RX * .85 - .10 * u * u, -.02 + .10 * u, z0 + .05 + .23 * u - .06 * u * u)); R.append([bm.verts.new(c + V((s * w, 0, abs(s) * -.02))) for s in (-1, 0, 1)])
     for p, q in zip(R, R[1:]):
         for i in range(2): bm.faces.new((p[i], q[i], q[i + 1], p[i + 1]))
-    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.008); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); f = T.mesh_obj(ch.name + "_brf", bm, soft("fth" + feather[1:], feather), "chars"); _add(ch, f, .004)
+    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.008); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); f = T.mesh_obj(ch.name + "_brf", bm, soft("fth" + feather[1:], feather), "noline"); _add(ch, f, .004)
 def kerchief(ch, col="#f2e6cf"):
     """townswoman's linen headscarf, tied at the back"""
     m = soft("kerch" + col[1:], col, shade=(0.74, 0.68, 0.84), lo=0.0, hi=1.2); d = T.mesh_obj(ch.name + "_kc", T.bm_sphere(1, 44, 26), m, "chars")
