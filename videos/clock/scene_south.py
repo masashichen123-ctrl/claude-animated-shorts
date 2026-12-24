@@ -50,6 +50,7 @@ def rockb(name, x, y, rad, seed, c=W, z=0.0, m=None, flat=None):
     for v in bm.verts:
         q = rr.uniform(.88, 1.10); v.co = V((v.co.x * rad[0] * q, v.co.y * rad[1] * q, v.co.z * rad[2] * q))
         if flat is not None: v.co.z = min(v.co.z, flat)
+        v.co.z = max(v.co.z, -z - .004)      # nothing under the ground: ink would draw it
     o = T.mesh_obj(name, bm, m or RK[seed % 4], c, smooth=False); o.location = (x, y, z); T.uv_box(o, 1.2); return o
 def spinifex(name, x, y, s, k=0, c="noline"):
     """round clump of stiff desert grass"""
@@ -95,13 +96,13 @@ def tank(x, y, r=.62, h=1.05, z=.95):
     for i in range(n): zz = z + h * (1 - i / n); p += [(r * 1.03, zz), (r * .985, zz - h / n * .5)]
     o = lathe("tank", p + [(r * 1.03, z), (0, z)], TIN, "noline", 40, smooth=True); o.location = (x, y, 0); _hull(o, .020, taper=0.0); m = MB()
     for sx in (-1, 1): [m.box((.13, .13, z), (x + sx * .42, y + sy * .42, z / 2)) for sy in (-1, 1)]
-    m.box((1.35, 1.35, .10), (x, y, z - .04)); m.beam((x - .42, .1), (x + .42, z - .1), .07, .06, y - .42); m.beam((x + .42, .1), (x - .42, z - .1), .07, .06, y - .42); m.obj("tkst", POST, W, .8)
+    m.box((1.35, 1.35, .10), (x, y, z - .04)); m.beam((x - .42, .1), (x + .42, z - .1), .07, .06, y - .42); m.beam((x + .42, .1), (x - .42, z - .1), .07, .06, y - .42); m.obj("tkst", POST, "noline", .8)
     rod("tkp", (x + r * .9, y - .3, z + .12), (x + r * .9 + .22, y - .3, z + .12), .035, STEEL_, c="noline"); T.ell("tkd", (.02, .02, .03), (x + r * .9 + .22, y - .3, z + .03), T.flat("so_drip", "#8fd8ff"), c="noline", seg=8, rings=6)
 def windmill(x, y, h=4.0):
     m = MB(); w0, w1 = .55, .12
     for s in (-1, 1): [m.beam((x + s * w0, 0), (x + s * w1, h), .07, .07, y + t) for t in (-.22, .22)]
     for i in range(5): z = h * i / 5; a = lerp(w0, w1, i / 5); b = lerp(w0, w1, (i + 1) / 5); m.box((2 * a, .05, .05), (x, y - .22, z + .02)); m.beam((x - a, z), (x + b, z + h / 5), .04, .04, y - .23); m.beam((x + a, z), (x - b, z + h / 5), .04, .04, y - .23)
-    m.obj("wmt", STEEL_, W); e = _em("wheel"); e.location = (x, y - .55, h + .1); bm = bmesh.new()
+    m.obj("wmt", STEEL_, "noline"); e = _em("wheel"); e.location = (x, y - .55, h + .1); bm = bmesh.new()
     for i in range(16):
         a = math.tau * i / 16; f = lambda r, u, yy: bm.verts.new((r * math.sin(a) + u * math.cos(a), yy, r * math.cos(a) - u * math.sin(a))); q = [f(.22, -.035, .03), f(.22, .035, -.03), f(.86, .115, -.06), f(.86, -.115, .06)]; bm.faces.new(q).material_index = i % 2
     bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.015); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj("wmb", bm, [TIN, TINR], "noline", smooth=False); o.parent = e; _hull(o, .014, taper=0.0)
@@ -137,7 +138,7 @@ fm.obj("fence", POST, W, .8); [rod(f"fw{i}{z}", (a, 3.30, z), (b, 3.30, z), .010
 GH = galah("gal", FX[2], 3.36, .915, .25, 1.35); GH2 = galah("gam", X3 - 1.10, 6.45, 2.13, -.3, 1.5)
 for i, (x, y, h) in enumerate(((1.75, 5.6, 1.15), (-3.3, 7.5, 1.4), (3.4, 8.8, 1.0))): lathe(f"tm{i}", [(0, h), (.08, h * .97), (.16, h * .8), (.20, h * .6), (.28, h * .35), (.33, h * .15), (.42, 0), (0, 0)], RK[1], W, 11).location = (x, y, 0)
 for i, (x, y, r) in enumerate(((1.35, 2.55, .30), (1.75, 2.75, .20), (-1.45, 2.3, .22), (-3.0, 5.6, .5), (3.6, 5.4, .45), (X3 - 1.75, 2.6, .30), (X3 - 1.35, 2.8, .18), (X3 + 1.9, 2.2, .28), (X3 + 2.5, 3.8, .5))): rockb(f"rb{i}", x, y, (r * 1.2, r, r * .85), i + 5, z=r * .35)
-for i, (x, y, s) in enumerate(((1.25, 1.95, .36), (-1.35, 1.75, .30), (-.45, 3.0, .40), (.75, 4.4, .45), (-2.5, 3.1, .42), (2.4, 3.6, .42), (-1.15, -1.62, .30), (1.22, -1.75, .26), (X3 - 1.35, 1.4, .32), (X3 + 1.45, 1.5, .34), (X3 - .5, 4.4, .42), (X3 + .9, 4.2, .40), (X3 - 1.0, -1.45, .30), (X3 + 1.05, -1.25, .28), (X3 + 2.4, 5.0, .4))): spinifex(f"sf{i}", x, y, s, i)
+for i, (x, y, s) in enumerate(((1.25, 1.95, .36), (-1.35, 1.75, .30), (-.45, 3.0, .40), (.75, 4.4, .45), (-2.5, 3.1, .42), (2.4, 3.6, .42), (-1.15, -1.62, .30), (1.22, -1.75, .26), (X3 - 1.35, 1.4, .32), (X3 + 1.45, 1.5, .34), (X3 - .5, 4.4, .42), (X3 + .9, 4.2, .40), (X3 - 1.0, -1.45, .30), (X3 + 1.05, -1.25, .28), (X3 + 2.4, 5.0, .4), (X3 - .74, -2.45, .36), (X3 + .72, -2.30, .30), (X3 + .42, -2.75, .20), (-.78, -1.72, .32), (.80, -1.62, .26))): spinifex(f"sf{i}", x, y, s, i)
 rr = random.Random(5)
 for i in range(46):
     x, y, q = rr.uniform(-2.4, X3 + 2.4), rr.uniform(-2.2, 4.2), rr.uniform(.02, .06)
@@ -165,7 +166,7 @@ def bvh(o): b = bmesh.new(); b.from_mesh(o.data); t = BVHTree.FromBMesh(b); b.fr
 class Face:
     """kangaroo head, root at the top of the neck, looks to -y"""
     def __init__(s, n, k=1.0, vox=.012):
-        s.root = _em(n); s.root.scale = (k, k, k); s.ears = []; s.eyes = []; s.pup = []; s.brow = []
+        s.root = _em(n); s.root.scale = (k, k, k); s.ears = []; s.eyes = []; s.pup = []; s.brow = []; s.lid = []
         h = melt(n + "_h", [_bell((0, 0, .15), (.150, .150, .145)), _bell((0, -.17, .085), (.092, .125, .078), .12), _bell((0, -.06, .09), (.125, .13, .10))], FUR, vox); h.parent = s.root; _hull(h, .011, taper=.3); bv = bvh(h); fy = lambda x, z: (bv.ray_cast(V((x, -1, z)), V((0, 1, 0)))[0] or V((0, -.1, 0))).y
         b = T.ell(n + "_mz", (.078, .085, .050), (0, -.222, .058), BELLY, c="noline", seg=24, rings=14); b.parent = s.root
         o = T.ell(n + "_n", (.046, .032, .032), (0, -.292, .118), BLKG, c="noline", seg=20, rings=12); o.parent = s.root
@@ -174,12 +175,13 @@ class Face:
         for i, (a, c) in enumerate(zip(P_, P_[1:])): rod(f"{n}_m{i}", a, c, .0055, INKM, c="noline").parent = s.root
         rod(n + "_mm", V((0, -.306, .092)), P_[5], .005, INKM, c="noline").parent = s.root
         for sx in (-1, 1):
-            e = _em(f"{n}_e{sx}"); e.location = (sx * .068, fy(sx * .068, .185) + .012, .188); e.parent = s.root; w = T.ell(f"{n}_ew{sx}", (.050, .030, .062), (0, 0, 0), WHT, c="noline", seg=22, rings=14); w.parent = e; _hull(w, .009, taper=0.0); p = T.ell(f"{n}_ep{sx}", (.023, .014, .032), (0, -.024, 0), INKM, c="noline", seg=16, rings=10); p.parent = e; q = T.ell(f"{n}_eg{sx}", (.007, .005, .009), (-.007, -.013, .013), WHT, c="noline", seg=8, rings=6); q.parent = p; s.eyes.append(e); s.pup.append(p)
+            e = _em(f"{n}_e{sx}"); e.location = (sx * .068, fy(sx * .068, .185) + .012, .188); e.parent = s.root; w = T.ell(f"{n}_ew{sx}", (.050, .030, .062), (0, 0, 0), WHT, c="noline", seg=22, rings=14); w.parent = e; _hull(w, .009, taper=0.0); p = T.ell(f"{n}_ep{sx}", (.023, .014, .032), (0, -.024, 0), INKM, c="noline", seg=16, rings=10); p.parent = e; q = T.ell(f"{n}_eg{sx}", (.007, .005, .009), (-.007, -.013, .013), WHT, c="noline", seg=8, rings=6); q.parent = p; s.eyes.append(e); s.pup.append(p); l_ = T.ell(f"{n}_el{sx}", (.048, .012, .008), e.location + V((0, -.020, -.012)), INKM, c="noline", seg=14, rings=8); l_.parent = s.root; s.lid.append(l_)
             bw = _em(f"{n}_b{sx}"); bw.location = (sx * .070, fy(sx * .070, .262) - .008, .268); bw.parent = s.root; r_ = T.ell(f"{n}_br{sx}", (.040, .010, .010), (0, 0, 0), INKM, c="noline", seg=14, rings=8); r_.parent = bw; s.brow.append(bw)
-            er = _em(f"{n}_er{sx}"); er.location = (sx * .085, .035, .255); er.parent = s.root; s.ears.append((er, sx)); a = T.ell(f"{n}_ea{sx}", (.056, .026, .135), (0, 0, .115), FUR, c="noline", seg=20, rings=14); a.parent = er; _hull(a, .010, taper=0.0); i_ = T.ell(f"{n}_ei{sx}", (.034, .012, .100), (0, -.018, .115), PINK, c="noline", seg=18, rings=12); i_.parent = er
+            er = _em(f"{n}_er{sx}"); er.location = (sx * .036, .035, .255); er.parent = s.root; s.ears.append((er, sx)); a = T.ell(f"{n}_ea{sx}", (.056, .026, .135), (0, 0, .115), FUR, c="noline", seg=20, rings=14); a.parent = er; _hull(a, .010, taper=0.0); i_ = T.ell(f"{n}_ei{sx}", (.034, .012, .100), (0, -.018, .115), PINK, c="noline", seg=18, rings=12); i_.parent = er
     def set(s, look=0.0, up=0.0, blink=0, brow=0.0, ear=0.0, sad=0.0, yaw=0.0, nod=0.0, tilt=0.0):
         s.root.rotation_euler = (nod, tilt, yaw)
-        for e, p, b, sx in zip(s.eyes, s.pup, s.brow, (-1, 1)): e.scale = (1, 1, .10 if blink else 1); p.location = (look * .020, -.024 + .004 * abs(look), up * .022); b.location.z = .268 + brow * .03 + (.016 * brow if sx > 0 else 0); b.rotation_euler = (0, sx * (-.16 + .5 * sad), 0)
+        for e, p, b, sx in zip(s.eyes, s.pup, s.brow, (-1, 1)): e.scale = (1, 1, 1) if not blink else (.01,) * 3; p.location = (look * .020, -.024 + .004 * abs(look), up * .022); b.location.z = .268 + brow * .03 + (.016 * brow if sx > 0 else 0); b.rotation_euler = (0, sx * (-.16 + .5 * sad), 0)
+        for l_ in s.lid: l_.scale = (1, 1, 1) if blink else (0, 0, 0)
         for e, sx in s.ears: e.rotation_euler = (-.05, sx * (.30 + ear * (1 if sx > 0 else .5)), sx * .15)
 def capsule(n, L, r0, r1, m=FUR):
     o = melt(n, [_bell((0, 0, 0), (r0,) * 3), _tube((0, 0, 0), (0, 0, L), r0, r1), _bell((0, 0, L), (r1,) * 3)], m, .010, 3); _hull(o, .010, taper=0.0); return o
@@ -248,7 +250,7 @@ o = melt("lzhd", [_bell((-.03, 0, .015), (.075, .062, .046)), _bell((-.09, 0, .0
 for sy in (-1, 1): o = T.ell(f"lze{sy}", (.012, .010, .014), (-.052, sy * .052, .038), INKM, c="noline", seg=10, rings=6); o.parent = LZH
 for i in range(5): o = T.ell(f"lzs{i}", (.017, .030, .012), (-.11 + .055 * i, 0, .100 - .006 * abs(i - 2)), soft("so_lizs", "#ffd23f"), c="noline", seg=10, rings=6); o.parent = LZ
 rockb("lzr", X3 + .52, -1.05, (.42, .24, .13), 9, m=RK[3], z=.0, flat=.10); LZ.location = (X3 + .55, -1.10, .095); LZ.rotation_euler = (0, 0, .25)
-rockb("fg0", X3 - .78, -1.35, (.26, .20, .15), 12, m=RK[0], z=.03); rockb("fg1", X3 - .52, -1.48, (.13, .11, .09), 13, m=RK[2], z=.02)
+rockb("fg2", X3 - .40, -2.55, (.17, .13, .09), 14, m=RK[1], z=.02); rockb("fg3", X3 + .50, -2.05, (.13, .11, .08), 15, m=RK[0], z=.02); rockb("fg4", .56, -1.62, (.10, .08, .06), 16, m=RK[2], z=.01); rockb("fg0", X3 - .78, -1.35, (.26, .20, .15), 12, m=RK[0], z=.03); rockb("fg1", X3 - .52, -1.48, (.13, .11, .09), 13, m=RK[2], z=.02)
 # ================================================================ first place: sun, stick, shadow
 def sun_az(f):
     """compass angle of the sun seen from the stick: east (right, +) over north (0) to west (left, -)"""
@@ -257,13 +259,13 @@ def sun_az(f):
 def shot_sun(f):
     az = D2(sun_az(f)); el = max(0, math.cos(az)); R_ = 1 / math.sqrt((math.sin(az) / lerp(1.9, .86, ss((f - SOUTH + 12) / 16))) ** 2 + (math.cos(az) / 1.6) ** 2); SUN_.root.location = V((R_ * math.sin(az), R_ * math.cos(az), 2.24 + .12 * el ** .8)); SUN_.spin(f); SUN_.root.rotation_euler = (cam.location - SUN_.root.location).to_track_quat("-Y", "Z").to_euler()
     a = az + math.pi; ST.set(a, lerp(.80, .52, el)); st = D2(88) + math.pi
-    AG.set(ground, 1.075, .110, st, a - .02, ss((f - ARR) / 5) if f >= ARR else 0)
+    AG.set(ground, 1.045, .110, st, a - .02, ss((f - ARR) / 5) if f >= ARR else 0)
     side = math.sin(az)                                      # + sun right, - sun left
     t0 = ss((f - SOUTH + 5) / 8); t1 = ss((f - CRANE - 4) / 9); t2 = ss((f - BACK + 6) / 7)
     RG.at(.70, .98, -12); whisper = ss((f - HERE + 4) / 7) * (1 - t0)
     ex = "smile" if f < HERE - 2 else "grin" if f < SOUTH - 5 else "smile" if f < CRANE + 5 else "skeptical" if f < SHADOW + 10 else "shock" if f < BACK - 3 else "confused"
     rL = wp(RG, (.18, -.02, .53)); up = wp(RG, (.36, -.10, 1.10 + .015 * math.sin(f * .5))); aR = rL and wp(RG, (-.18, -.02, .53)).lerp(wp(RG, (-.265, -.24, 1.02)), whisper).lerp(wp(RG, (-.27, -.24, .70)) + V((-.07 * side, 0, 0)), t1)
-    scr = V((.014 * math.sin(f * 1.5), 0, .028 * math.sin(f * 1.5))); aL = rL.lerp(up, t0 * (1 - t1)).lerp(wp(RG, (.275, -.07, 1.17)) + scr, t2)
+    scr = V((.014 * math.sin(f * 1.5), 0, .028 * math.sin(f * 1.5))); aL = rL.lerp(up, t0 * (1 - t1)).lerp(wp(RG, (.31, -.20, 1.10)) + scr, t2)
     RG.pose(f, ex, armL=aL, armR=aR, lean=.16 * whisper + .06 * t1, head_yaw=.30 * side * t0 * (1 - t1) - .15 * t1, head_nod=.05 * whisper - .02 * t1 - .08 * t0 * (1 - t1), head_tilt=-.08 * whisper + .14 * t2 + .02 * t2 * math.sin(f * 1.5), look=(1 if side > .35 else -1 if side < -.35 else 0) if SOUTH - 3 < f < CRANE + 5 else -1 if t1 > .5 else 0)
     j = k1(f, (FUNNY - 3, 0), (FUNNY + 5, 1.08), (FUNNY + 8, 1)); hop = bell(f, FUNNY - 6, FUNNY + 4)
     ROO.pose(-.66, 1.24, 20, .07 * hop, sq=.05 * hop, joey=j, face=dict(look=side * t0 if t1 < .5 else side * .6 + .3, up=.6 * t0 * (1 - t1) - .8 * t1, blink=f % 71 in (4, 5, 6), brow=.5 * t0 + .5 * t2, ear=.2 * math.sin(f * .2), yaw=.35 * side * t0 * (1 - .5 * t1) - .2 * (1 - t0), nod=.12 * t1 - .08 * t0 * (1 - t1), tilt=-.20 * t2 + .06 * math.sin(f * .09)),
@@ -272,7 +274,7 @@ def shot_sun(f):
 # ================================================================ second place: the clock that runs the other way
 GAP = DO + .24
 WK = Walk([(DX + 1.85 + GAP, .05), (DX + GAP, .05)], CUT2 - 6, STOP, stride=.30)
-def clock_hands(f): return 10.13 + (f - F0) * .0006 + (max(0, f - SLAP) * .085 * ss((f - SLAP) / 6) if f > SLAP else 0)
+def clock_hands(f): return 10.13 + (f - F0) * .0006 + (max(0, f - SLAP) * .036 * ss((f - SLAP) / 6) if f > SLAP else 0)
 def dust(f, f0, c, r=.30, life=16):
     for i, o in enumerate(DUST):
         u = (f - f0 - (i % 3)) / life
@@ -293,20 +295,20 @@ def shot_clock(f):
     s = f - SLAP; sh = ring_(f, SLAP, .035, 1.5, 4); DL.root.location = (DX, 0, DO); DL.root.rotation_euler = (0, sh, 0); DL.time(clock_hands(f)); hh = clock_hands(f)
     top = lambda dx, dy=.03: V((DX + dx, dy, DO + math.sqrt(DO ** 2 - dx * dx) + .025)); RG.at(DX + .0, .40, 0, STEPZ); pt = ss((f - YOURS + 5) / 5) * (1 - ss((f - RUN + 9) / 4))
     aR = kv(f, (YOURS + 7, top(-.27)), (SLAP - 4, top(-.30) + V((-.04, 0, .30))), (SLAP, top(-.27)), (SLAP + 60, top(-.27))) if f > YOURS + 7 else top(-.27)
-    aL = top(.27).lerp(wp(RG, (.21, -.30, .99)), pt); lg = bell(f, SLAP + 4, SLAP + 60)
+    aL = top(.27).lerp(wp(RG, (.35, -.14, 1.10 + .02 * math.sin(f * .7))), pt); lg = bell(f, SLAP + 4, SLAP + 60)
     RG.pose(f, "smug" if f < YOURS + 9 else "grin" if f < SLAP + 5 else "laugh", armL=aL, armR=aR, lean=.16, head_tilt=.06 * math.sin(f * .16) - .08 * pt, head_yaw=-.10, bob=.012 * abs(math.sin(f * .42)) if f > SLAP + 5 else 0, breathe=f <= SLAP + 5)
     c = ss((f - CHECK) / 7); tl = ss((f - TILT) / 6); tap = .5 + .5 * math.sin((f - CHECK) * .8)
-    ROO.w.time(3 + max(0, s) * .085); aRw = V((-.125, -.27, .74)).lerp(V((-.215, -.28, 1.00 + .012 * tap)), c * (1 - .25 * tl)); aLw = V((.125, -.27, .72))
+    ROO.w.time(3 + max(0, s) * .036); aRw = V((-.125, -.27, .74)).lerp(V((-.215, -.28, 1.00 + .012 * tap)), c * (1 - .25 * tl)); aLw = V((.125, -.27, .72))
     ROO.pose(X3 - .78, -.26, 12, 0, sq=.03 * bell(f, SLAP, SLAP + 7), joey=1, armR=aRw, armL=aLw, face=dict(look=lerp(1, -1, c) + 1.6 * tl, up=.4 - .9 * c + .9 * tl, yaw=lerp(.42, -.30, c) + .40 * tl, nod=.12 * c * (1 - .8 * tl), brow=.4 + .6 * c, tilt=-.32 * tl + .04 * math.sin(f * .12), ear=.35 * bell(f, SLAP, SLAP + 9), sad=.5 * c * (1 - tl), blink=f % 71 in (4, 5, 6) or f in (CHECK + 14, CHECK + 15)),
         jface=dict(look=.9, up=.6, yaw=.45, tilt=.36 * tl, brow=.7, ear=.3 * bell(f, SLAP + 2, SLAP + 11)))
     g = ss((f - RUN - 1) / 13); AD.set(dialat, DR * 1.24, .105, D2(138), D2(138) - D2(104) * g - .12 * math.sin(max(0, f - RUN - 14) * .22) * .5, min(1, (f - RUN + 1) / 4) if f >= RUN - 1 else 0, lift=(0, .006))
     for i, o in enumerate(PING):
-        u = (f - SLAP) / 9; a = -1.15 + .30 * i; k = .075 * math.sin(math.pi * u) if 0 < u < 1 else 0; o.scale = (k,) * 3; o.location = V((DX, -.12, DO)) + V((math.sin(a), 0, math.cos(a))) * (DO + .10 + .20 * eo(max(0, u), 2)); o.rotation_euler = (0, i + f * .1, 0)
+        u = (f - SLAP) / 9; a = -1.25 + .19 * i; k = .075 * math.sin(math.pi * u) if 0 < u < 1 else 0; o.scale = (k,) * 3; o.location = V((DX, -.12, DO)) + V((math.sin(a), 0, math.cos(a))) * (DO + .10 + .20 * eo(max(0, u), 2)); o.rotation_euler = (0, i + f * .1, 0)
 
 # ================================================================ cameras
 HR, HK = lambda: head(RG), lambda: ROO.hd.root.matrix_world.translation
 CAMS = [(F0, 0, CRANE + 14, (-.08, -4.35, 1.42), (.0, .3, 1.12), 47, (.06, -4.15, 1.62), (.0, .3, 1.16), 47, 0, 4.5, HR, .25),
-        (CRANE, 26, CUT2, (.05, -4.45, 3.15), (.0, .22, .72), 47, (.10, -4.30, 3.30), (.0, .20, .70), 46.5, 0, 5.0, V((0, .2, .4)), .2),
+        (CRANE, 26, CUT2, (.04, -4.62, 3.22), (.0, .22, .72), 47, (.06, -4.50, 3.38), (.0, .20, .70), 46.5, 0, 5.0, V((0, .2, .4)), .2),
         (CUT2, 0, CUT3, (X3 + .20, -6.00, 1.35), (X3 + .15, 0, .84), 46, (X3 + .14, -5.75, 1.35), (X3 + .13, 0, .84), 46, 0, 4.0, V((X3, 0, .8)), .1),
         (CUT3, 0, F1, (X3 + .10, -5.35, 1.30), (X3 + .02, 0, .84), 47, (X3 - .08, -5.15, 1.36), (X3 - .03, 0, .84), 47, 0, 4.5, V((X3, 0, .9)), .2)]
 KICKS += [(STOP, .5), (SLAP, .35)]
