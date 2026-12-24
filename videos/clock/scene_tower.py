@@ -104,7 +104,6 @@ def square():
     for i, q in enumerate(((-26, 110, 40, 6), (22, 120, 34, 6), (4, 125, 60, 7), (-50, 120, 58, 9), (48, 120, 66, 8))): cloud(f"cl{i}", *q, 90 + i)
     barrel("ba0", -1.62, .15, s_=.9); barrel("ba1", -1.98, -.10, s_=.75); barrel("ba2", 2.15, .25, s_=.9); cart("ct", -3.3, 1.0, c=FAR, yaw=D2(10)); tree("tr", 3.9, 2.0, 2.0, c=FAR, r=.8, seed=5)
     for i, (x, y) in enumerate(((2.25, -.55), (-2.45, -.15), (1.55, -1.55))): planter(f"pl{i}", x, y, r=.20, h=.28, flowers=("#ff6f91", "#ffd23f", "#ff6f91")[i])
-    for i, (x, y) in enumerate(((1.02, -.02), (1.22, -.05))): T.box(f"tbx{i}", (.01, .01, .01), (x, y, .02), OAKT)
     o = lathe("sand", [(0, .008), (.64, .008), (.70, -.02), (0, -.02)], SAND, W, 48); o.location = S                              # pale earth on a walled mound: the stick stands in the ground
     o = lathe("mnd", [(0, -.004), (.70, -.004), (.76, -.05), (.76, -MH), (0, -MH)], LEAFG, W, 48); o.location = S
     for j in range(2):
@@ -235,17 +234,17 @@ _cp = []
 def catch_point():
     if not _cp: dog_at(CATCH); _cp.append(dog.mouth())
     return _cp[0]
-W1 = Walk([(2.7, -1.02), (.54, -1.00)], TOSS + 8, CHEER + 2, .30); W3 = Walk([(3.2, -.66), (1.04, -.66)], TOSS + 10, CHEER + 3, .30)
+W1 = Walk([(2.7, -1.02), (.63, -1.02)], TOSS + 8, CHEER + 2, .30); W3 = Walk([(3.2, -.66), (1.08, -.66)], TOSS + 10, CHEER + 3, .30)
 def shot_gone(f):
     a = ang(f); clock(a); G2.location = C2; t = f - PULL; held = f < TOSS
     # the stick: wiggled, pulled, thrown over his shoulder, caught
     st = math.exp(-max(0, t) / 4); p0 = V(S); wig = .05 * math.sin(f * 1.7) * ss((f - CUT3) / 3) * (t < 0); lift = eo(t / 5, 3) * .34 if t > 0 else 0; bk = ss((f - TOSS + 5) / 5)
-    ax = V((wig + .10 * ss(t / 5), -.05 * ss(t / 5), 1)).normalized(); base = S + V((0, 0, .012 + lift))
-    ax = V((ax.x - .30 * bk, ax.y, ax.z)).normalized(); mid = base + ax * .60 + V((0, -.04 * bk, .06 * bk))
+    ax = V((wig + .10 * ss(t / 5), -.05 * ss(t / 5), 1)).normalized(); base = S + V((-.08 * ss(t / 4) * (1 - bk), 0, .012 + lift))
+    ax = V((ax.x - .22 * bk, ax.y, ax.z)).normalized(); mid = base + ax * .60 + V((0, -.14 * bk, .06 * bk))
     CP = catch_point()
     if not held:
-        u = (f - TOSS) / (CATCH - TOSS); r0 = -.20; spin = r0 - math.tau * 1.0 * min(1, u) - (math.pi / 2 - .32) * min(1, u)
-        A_ = S + V((-.117, -.069, .996)); mid = A_.lerp(CP, u) + V((0, .44 * ss(u * 4) * (1 - ss((u - .55) / .45)), 4 * .62 * u * (1 - u))); ax = V((math.sin(spin), 0, math.cos(spin)))
+        u = (f - TOSS) / (CATCH - TOSS); r0 = -.12; spin = r0 - math.tau * 1.0 * min(1, u) - (math.pi / 2 - .24) * min(1, u)
+        A_ = S + V((-.072, -.170, .996)); mid = A_.lerp(CP, u) + V((.20 * math.sin(math.pi * min(1, u * 3.5)), .44 * ss(u * 4) * (1 - ss((u - .55) / .45)), 4 * .62 * u * (1 - u))); ax = V((math.sin(spin), 0, math.cos(spin)))
     # dog: waits, runs in, leaps, bites, lands, runs off with it
     dog_at(f)
     if f >= CATCH: mid = dog.mouth(); yw = dog.r.rotation_euler.z; ax = V((math.cos(yw + 1.15), math.sin(yw + 1.15), .10)).normalized()
@@ -256,7 +255,7 @@ def shot_gone(f):
     cm.at(lerp(MX, -1.12, j), lerp(MY, -.80, j), lerp(52, 24, tr), hop); sq = math.exp(-abs(f - JUMP[0] + 1) / 1.6) + 1.3 * math.exp(-abs(f - JUMP[1] - 1) / 1.6); str_ = (t < 0) * ss((f - CUT3) / 4)
     if held: g1_, g2_ = base + ax * lerp(.68, .54, ss(t / 4)), base + ax * lerp(.80, .66, ss(t / 4))
     if held and bk > 0: g1_, g2_ = mix(g1_, mid - ax * .14, bk), mix(g2_, mid - ax * .02, bk)
-    q = f - TOSS; fin = S + V((-.10, -.07, .87)); dust = math.sin(q * 1.15)
+    q = f - TOSS; fin = S + V((-.09, -.17, .87)); dust = math.sin(q * 1.15)
     if held: hl, hr = g1_, g2_
     else:
         d1, d2 = wp(cm, (.03 + .05 * dust, -.27, .86 + .05 * dust)), wp(cm, (-.03 - .0 * dust, -.27, .86 - .05 * dust)); k1 = ss(q / 8); hl, hr = mix(fin, d1, k1, .30), mix(fin + V((-.02, 0, .10)), d2, k1, .34)
@@ -266,7 +265,7 @@ def shot_gone(f):
     if held: grip(cm, f, L=hl, R=hr)
     if 0 <= t < 14: pose_puffs(PF, S + V((0, -.03, .10)), .44, (t + 1) / 15, .06); show(True, *PF)
     # the town
-    for i, (v, w, x, y, yw) in enumerate(((v1, W1, .54, -1.00, -18), (v3, W3, 1.04, -.66, -24))):
+    for i, (v, w, x, y, yw) in enumerate(((v1, W1, .63, -1.02, -18), (v3, W3, 1.08, -.66, -24))):
         if f < w.f1: w.go(v, f, yaw_end=yw, expr=("smile", "grin", "smile")[i], head_nod=-.06); continue
         t0 = w.f1; k = ss((f - t0 + 1) / 5); h = feet_hop(f - t0, 0, .10); ar = 1.10 + .05 * math.sin(f * .8 + i); v.at(x, y, yw, h)
         v.pose(f, ("laugh", "grin", "happy")[i], armL=mix(wp(v, (.175, 0, .53)), wp(v, (.29, -.08, ar)), k), armR=mix(wp(v, (-.175, 0, .53)), wp(v, (-.29, -.08, ar + .03)), k), head_nod=-.10 * (1 - .5 * k), head_tilt=.07 * math.sin(f * .3 + 2 * i) * k)
