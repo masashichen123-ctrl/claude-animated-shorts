@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw
 
 # ================================================================ timing (TIMING.md)
 A0, A1 = 0, 115                     # part A (on screen 0-111)
+A_HOP = 13                          # tosses the ball up and catches it ("tennis" 14, caught at 23, "balls" 22)
 A_POKE = 31                         # granny pokes the ball ("yellow" 32)
 A_GRABW, A_WHITE = 42, 52           # he picks the white ball up / holds it next to the yellow one ("white" 53)
 A_TOSS = 75                         # white one goes over the shoulder ("Because" 75)
@@ -80,9 +81,10 @@ def _rug(im, d, k):
 def _crowd(im, d, k):
     W_, H_ = im.size; r = random.Random(4); d.rectangle((0, 0, W_, H_), fill="#31477c"); n = 6
     for j in range(n):
-        y = H_ * (j + .62) / n; d.rectangle((0, y + H_ * .085, W_, y + H_ * .115), fill="#5870ae")
-        for i in range(26):
-            x = W_ * (i + .5 + .5 * (j % 2)) / 26; q = H_ * .038; c = r.choice(("#ff6b5e", "#d86a98", "#2f8fa8", "#6a50b8", "#d8743a", "#3a6cc0", "#8a86b8")); d.ellipse((x - q * 1.1, y + q * .4, x + q * 1.1, y + q * 3), fill=c); d.ellipse((x - q, y - q, x + q, y + q), fill="#c9bfd6", outline="#2a2238", width=2 * k); d.pieslice((x - q, y - q * 1.1, x + q, y + q * .8), 180, 360, fill=r.choice(("#3a2a30", "#8a5426", "#c98a4a", "#5a3a26")))
+        y = H_ * (j + .62) / n; d.rectangle((0, y - H_ * .06, W_, y - H_ * .045), fill="#4560a0")
+        for i in range(34):
+            x = W_ * (i + .5 + .5 * (j % 2)) / 34 + r.uniform(-3, 3) * k; q = H_ * .043; w = q * .68; y1 = y + r.uniform(-4, 4) * k; c = r.choice(("#ff6b5e", "#d86a98", "#2f8fa8", "#6a50b8", "#d8743a", "#3a6cc0", "#8a86b8")); d.ellipse((x - w * 1.0, y1 + q * .5, x + w * 1.0, y1 + q * 3.2), fill=c); d.ellipse((x - w, y1 - q, x + w, y1 + q), fill="#d8d0e2", outline="#2a2238", width=2 * k); d.pieslice((x - w, y1 - q * 1.15, x + w, y1 + q * .55), 180, 360, fill=r.choice(("#3a2a30", "#8a5426", "#b8803a", "#5a3a26")))
+            for sx in (-1, 1): d.ellipse((x + sx * w * .38 - 2 * k, y1 + q * .05, x + sx * w * .38 + 2 * k, y1 + q * .05 + 5 * k), fill="#2a2238")
 def _throw(im, d, k):
     S = im.size[0]; C_ = ("#fff0dc", "#ff8a6a", "#fff0dc", "#7a4fa8")
     for i in range(16): d.rectangle((i * S / 16, 0, (i + 1) * S / 16, S), fill=C_[i % 4])
@@ -93,7 +95,7 @@ def _view(im, d, k):
     for x, y, r in ((.25, .25, .09), (.35, .22, .11), (.46, .27, .08), (.75, .40, .07), (.83, .38, .09)): d.ellipse(((x - r) * W_, (y - r * .6) * H_, (x + r) * W_, (y + r * .6) * H_), fill="#ffffff")
     for x, y, r, c in ((.1, 1.0, .30, "#5fae5a"), (.5, 1.08, .34, "#4a9a58"), (.92, 1.0, .28, "#6cbc5e")): d.ellipse(((x - r) * W_, (y - r) * H_, (x + r) * W_, (y + r) * H_), fill=c)
 WALL = tx("sf_paper", (512, 512), _paper); TVW = tx("sf_tvpaper", (512, 512), _tvpaper); RUG = tx("sf_rug", (768, 512), _rug); THROW = tx("sf_throw", (256, 256), _throw)
-CROWD = emit_tex("sf_crowdm", tex("sf_crowd2", (1024, 512), _crowd)); VIEW = emit_tex("sf_viewm", tex("sf_view", (512, 512), _view))
+CROWD = emit_tex("sf_crowdm", tex("sf_crowd3", (1024, 512), _crowd)); VIEW = emit_tex("sf_viewm", tex("sf_view", (512, 512), _view))
 FLOOR = T.toon("sf_floor", "#ffffff", tex=P.planks("sf_floor", "#d9935a", "#8a4e34", 5, vertical=False, size=1024, joints=True)); WAL = T.toon("sf_wal", "#ffffff", tex=P.planks("sf_wal", "#b0653c", "#5e301e", 3, size=512, vertical=False, nails=False))
 WHT, CRM, DRK = tc("#fff3e6"), tc("#ffe4c8"), tc("#33304c")
 def sm(c, **k): k = {**dict(shade=(.60, .54, .76), lo=0., hi=1.2), **k}; return soft("sf_" + c[1:] + "".join(map(str, k.get("shade"))), c, **k)
@@ -331,7 +333,7 @@ class Cat:
         show(bool(awake), s.op); show(not awake, s.cl)
         for q, o in s.pp: o.location = (q * .045 + .014 * pupil[0], -.093, .018 + .014 * pupil[1])
         for i, (x, y, l) in enumerate(s.lg): k = max(.001, stretch); l.hide_render = stretch < .05; [setattr(c, "hide_render", stretch < .05) for c in l.children]; l.scale = (1, 1, k); l.rotation_euler = ((-.5 if y < 0 else .5) * stretch, (.9 if x < 0 else -.9) * stretch, 0)
-        bpy.context.view_layer.update(); m = s.b.matrix_world; s.t.set([m @ V(q) for q in tail], lambda u: tr * (1 - .25 * u))
+        bpy.context.view_layer.update(); m = s.b.matrix_world; s.t.set([m @ V(q) for q in tail], lambda u: tr * (1 - .25 * u) * math.sqrt(max(.02, 1 - max(0, (u - .86) / .14) ** 2)))
 CAT = Cat(); CPOS = V((.03, .345, BACK + .008))
 
 # ================================================================ balls, remote, rackets, effects
@@ -417,8 +419,9 @@ def part_a(f):
     FX, FY = -.33, -.17; FAN.at(FX, FY, 6, -.09); GR.at(.355, -.13, -8, -.09); sq = 1.0
     # --- the two balls
     cmp_ = ss((f - A_WHITE) / 3) * (1 - ss((f - A_TOSS + 5) / 4)); w = math.sin((f - A_WHITE) * .42) * cmp_; tw = .008 * math.sin(f * .13)
-    yc = key(f, ((0, V((-.09, -1.00, .89))), (18, V((-.09, -.98, .90))), (28, V((-.12, -.76, .91))), (38, V((-.11, -.76, .88))), (A_WHITE - 2, V((-.02, -.72, .80))), (A_TOSS - 2, V((-.02, -.72, .80))), (A_TOSS + 11, V((-.22, -.44, .66))))) + V((0, 0, tw + .045 * w))
-    pk = math.exp(-max(0, f - A_POKE) / 4) * math.cos((f - A_POKE) * 1.1) * (f >= A_POKE); yc.x -= .030 * pk; YB_.location = yc; YB_.scale = (1 - .16 * pk, 1 + .07 * pk, 1 + .09 * pk); YB_.rotation_euler = (.35 + .10 * math.sin(f * .10), .25 + .25 * ss((f - A_POKE) / 14) + .10 * w, .5 + .012 * f + .5 * ss((f - 8) / 20))
+    yc = key(f, ((0, V((-.03, -1.40, .93))), (8, V((-.04, -1.34, .92))), (18, V((-.06, -1.12, .90))), (28, V((-.12, -.76, .91))), (38, V((-.11, -.76, .88))), (A_WHITE - 2, V((-.02, -.72, .80))), (A_TOSS - 2, V((-.02, -.72, .80))), (A_TOSS + 11, V((-.22, -.44, .66))))) + V((0, 0, tw + .045 * w))
+    yh = yc.copy(); hp = (f - A_HOP) / 10; hp = max(0, min(1, hp)); yc.z += 4 * .11 * hp * (1 - hp)      # little toss and catch
+    pk = math.exp(-max(0, f - A_POKE) / 4) * math.cos((f - A_POKE) * 1.1) * (f >= A_POKE); yc.x -= .030 * pk; YB_.location = yc; YB_.scale = (1 - .16 * pk, 1 + .07 * pk, 1 + .09 * pk); YB_.rotation_euler = (.35 + .10 * math.sin(f * .10), .25 + .25 * ss((f - A_POKE) / 14) + .10 * w, .5 + .012 * f + .5 * ss((f - 8) / 20)); YB_.rotation_euler.x -= math.tau * hp
     rest = V((-.60, -.24, SEAT + RB - .012)); up = V((-.44, -.72, .80)); wind = V((-.58, -.30, .98))
     if f <= A_TOSS: wc = key(f, ((A_GRABW, rest), (A_GRABW + 5, V((-.60, -.54, .78))), (A_WHITE, up), (A_TOSS - 5, up), (A_TOSS - 1, V((-.52, -.56, .74))), (A_TOSS, V((-.54, -.48, .82))))) - V((0, 0, .045 * w))
     else:
@@ -427,13 +430,13 @@ def part_a(f):
         else: u = min(1, (t - n) / 13); wc = q.lerp(V((-.80, 1.62, RB)), u); wc.z += 4 * .26 * u * (1 - u); u2 = max(0, min(1, (t - n - 13) / 9)); wc = wc.lerp(V((-.76, 1.72, RB)), u2) + V((0, 0, 4 * .05 * u2 * (1 - u2)))
     WB.location = wc; WB.rotation_euler = (.6 + .28 * max(0, f - A_TOSS) + .1 * w, -.4 + .3 * ss((f - A_GRABW) / 10), .2)
     # --- fan
-    hl = grip(yc, (.80, .25, -.62), RB); two = grip(yc, (-.80, .25, -.62), RB); wh = grip(wc if f <= A_TOSS else V((-.54, -.48, .82)), (-.72, .30, -.62), RB); after = key(f, ((A_TOSS, grip(V((-.54, -.48, .82)), (-.72, .30, -.62), RB)), (A_TOSS + 4, V((-.72, -.02, 1.12))), (A_TOSS + 12, V((-.60, -.36, .60)))))
+    hl = grip(yh, (.80, .25, -.62), RB); two = grip(yh, (-.80, .25, -.62), RB); wh = grip(wc if f <= A_TOSS else V((-.54, -.48, .82)), (-.72, .30, -.62), RB); after = key(f, ((A_TOSS, grip(V((-.54, -.48, .82)), (-.72, .30, -.62), RB)), (A_TOSS + 4, V((-.72, -.02, 1.12))), (A_TOSS + 12, V((-.60, -.36, .60)))))
     hr = key(f, ((A_GRABW - 8, two), (A_GRABW, grip(rest, (-.72, .30, -.62), RB)))) if f < A_GRABW else wh if f <= A_TOSS else after
     bk = f - A_BONK
     if bk >= 0: s = ss((bk + 1) / 4); hl = hl.lerp(W3(FAN, (.42, -.10, 1.02)), s); hr = hr.lerp(W3(FAN, (-.44, -.08, 1.02 + .05 * math.sin(f * .9))), s)
     ln = key(f, ((0, .20), (28, .17), (A_GRABW, .10), (A_WHITE, .12), (A_TOSS + 8, .02)))
-    if f < A_GRABW - 6: hd = dict(head_yaw=.16 + .05 * math.sin(f * .11), head_nod=.13 - .05 * ss(f / 26), head_tilt=.05 * math.sin(f * .16)); ex, lk = "tn_cross", 0
-    elif f < A_WHITE - 1: hd = dict(aim_head(FAN, wc, .7), head_tilt=-.08); ex, lk = "tn_down", -1
+    if f < A_GRABW - 6: hd = dict(head_yaw=.16 + .05 * math.sin(f * .11), head_nod=.13 - .05 * ss(f / 26) - .22 * math.sin(math.pi * hp), head_tilt=.05 * math.sin(f * .16)); ex, lk = "tn_cross", 0
+    elif f < A_WHITE - 1: hd = dict(aim_head(FAN, wc, .55), head_tilt=-.08); ex, lk = "tn_down", -1
     elif f < A_TOSS - 3: hd = dict(head_yaw=.10 - .30 * w, head_nod=.12, head_tilt=.14 * w); ex, lk = "confused" if f < A_WHITE + 3 else "tn_down", -1 if w > .25 else 1 if w < -.25 else 0
     elif f < A_BONK: s = ss((f - A_TOSS) / 9); hd = dict(head_yaw=lerp(.1, .16, s), head_nod=lerp(.05, -.20, s), head_tilt=.10 * bump(f, A_TOSS + 3, 5)); ex, lk = ("smug" if f < A_SW1 else "tn_awe"), 0
     else: s = ss((bk - 1) / 6); hd = dict(head_yaw=lerp(.16, 2.85, s) + .16 * math.sin(bk * .6) * s, head_nod=-.20 - .45 * math.exp(-bk / 2.5) * min(1, bk) + .10 * s, head_tilt=.13 * math.sin(bk * .7) * s); ex, lk = "tn_dizzy", 0; ln = -.06 * s
@@ -442,7 +445,7 @@ def part_a(f):
     # --- granny
     pr = grip(yc, (.93, -.10, .38), RB); lapR = W3(GR, (-.17, -.24, .68)); fing = key(f, ((A_POKE - 13, lapR), (A_POKE - 4, pr + V((.10, .02, .04))), (A_POKE, pr), (A_POKE + 3, pr + V((.05, 0, .03))), (A_POKE + 11, lapR)))
     lapL = W3(GR, (.20, -.26, .70)); clk = W3(GR, (.30, -.44, 1.03)); rl = key(f, ((A_CLICK - 9, lapL), (A_CLICK - 2, clk), (A_CLICK, clk + V((0, -.07, -.03))), (A_CLICK + 3, clk), (A_BONK, clk), (A_BONK + 4, W3(GR, (.40, -.10, 1.10)))))
-    if f < A_TOSS: tgt = yc if f < A_GRABW else yc.lerp(wc, .5 + .5 * math.sin((f - A_WHITE) * .42)); hd = dict(aim_head(GR, tgt, .62), head_tilt=.05 * math.sin(f * .12 + 2)); ex, lk = ("tn_awe" if A_POKE - 2 < f < A_POKE + 8 else "smile" if f < A_WHITE else "skeptical"), -1
+    if f < A_TOSS: tgt = yc if f < A_GRABW else yc.lerp(wc, .5 + .5 * math.sin((f - A_WHITE) * .42)); hd = dict(aim_head(GR, tgt, .62), head_tilt=.05 * math.sin(f * .12 + 2)); ex, lk = ("tn_awe" if A_POKE - 2 < f < A_POKE + 8 else "smile" if f < A_WHITE else "confused"), -1
     elif f < A_BONK + 1: hd = dict(head_yaw=-.10, head_nod=-.12); ex, lk = "smile", 0
     else: s = ss((f - A_BONK) / 5); hd = dict(head_yaw=lerp(-.1, -2.0, s), head_nod=-.05); ex, lk = "shock", -1
     act(GR, f, ex, rl, fing if f < A_BONK else lapR.lerp(W3(GR, (-.36, -.12, 1.10)), ss((f - A_BONK) / 4)), legs=SITL, look=lk, lean=.10 * (1 - ss((f - A_TOSS) / 8)), bob=.06 * ss((f - A_BONK - 1) / 5), nb=f < 14, **hd)
@@ -474,7 +477,7 @@ def couch_face(op, smile, w, happy, sink=0.0, puff=0.0):
 
 # ================================================================ part B
 def fly_b(f):
-    sv = V((-.02, -2.62, 2.12)); far = V((-.02, -2.6, 1.98))
+    sv = V((.31, -2.47, 2.06)); far = V((-.02, -2.6, 1.98))
     if f < B_SERVE: return sv
     if f < B_CUT: return sv.lerp(V((0, 1.7, 2.02)), (f - B_SERVE) / (B_CUT - B_SERVE))
     p, q = V((.10, -2.75, 1.70)), V((0, -.17, SEAT + RM - .03))
@@ -483,7 +486,7 @@ def fly_b(f):
     if f <= n: u = (f - B_LAND) / (n - B_LAND); x = q.lerp(r, u); x.z += 4 * .17 * u * (1 - u); return x
     return r.lerp(V((0, .24, .60)), ss((f - n) / 5))
 def part_b(f):
-    front = f >= B_CUT; FAN.at(-.44, -.13, 5, -.09); GR.at(.45, -.12, -5, -.09); YB_.location = WB.location = (0, 0, -9)
+    front = f >= B_CUT; FAN.at(-.42, -.13, 5, -.09); GR.at(.42, -.12, -5, -.09); YB_.location = WB.location = (0, 0, -9)
     OFF.hide_render = FLASH.hide_render = True; orbit(V((0, 0, -9)), f, 0)
     for o in PIX: o.location = (0, 0, -9)
     if B_SERVE + 1 <= f < B_CUT:
@@ -494,27 +497,27 @@ def part_b(f):
     if f < B_CLOSE:
         tvplayer(0, f, B_H[::2]); tvplayer(1, f, B_H[1::2]); m = rally(f); mr = rally(max(f - 2, max([h for h in B_H if h <= f] or [0]))); THB.location = (0, 0, -9)
     else:
-        a = PL[1]; a.at(0.0, -2.80, 180, .86); show(False, PL[0], RK[0]); s = key(f, ((B_THUMB - 5, 0.), (B_THUMB, 1.))); b = math.exp(-max(0, f - B_THUMB) / 4) * math.cos((f - B_THUMB) * .9) * (f >= B_THUMB); sv = swing(f, (B_SERVE,)) if f > B_SERVE - 10 else -.35; dn = ss((f - B_SERVE + 12) / 6)
-        th = W3(a, (.22, -.22, .60)).lerp(W3(a, (.31, -.30, .98 + .05 * b)), s).lerp(W3(a, (.12, -.34, .78)), dn); q = lambda h0, h1, h2: V(h0).lerp(V(h1), sv + 1) if sv < 0 else V(h1).lerp(V(h2), sv)
-        d = Matrix.Rotation(a.yaw, 3, "Z") @ q((-.55, .30, .8), (.25, -.55, .85), (.8, -.35, .35)).normalized(); hr = W3(a, q((-.36, .02, .84), (-.22, -.30, .96), (.05, -.30, .96)))
+        a = PL[1]; a.at(0.0, -2.95, 180, .60); show(False, PL[0], RK[0]); s = key(f, ((B_THUMB - 5, 0.), (B_THUMB, 1.))); b = math.exp(-max(0, f - B_THUMB) / 4) * math.cos((f - B_THUMB) * .9) * (f >= B_THUMB); sv = swing(f, (B_SERVE,)) if f > B_SERVE - 10 else -.35; dn = ss((f - B_SERVE + 11) / 3); up_ = ss((f - B_SERVE + 8) / 3)
+        th = W3(a, (.22, -.22, .60)).lerp(W3(a, (.31, -.30, .98 + .05 * b)), s).lerp(W3(a, (.24, -.16, .12)), dn).lerp(W3(a, (.10, -.36, .86)), up_); q = lambda h0, h1, h2: V(h0).lerp(V(h1), sv + 1) if sv < 0 else V(h1).lerp(V(h2), sv)
+        d = Matrix.Rotation(a.yaw, 3, "Z") @ q((-.55, .30, .8), (-.02, -.10, 1.0), (.8, -.10, .45)).normalized(); hr = W3(a, q((-.36, .02, .84), (-.30, -.36, .97), (-.02, -.36, .80)))
         act(a, f, "smile" if f < B_THUMB - 2 else "grin", th, hr, bob=.02 * b, head_tilt=.09 * s * (1 - dn), head_nod=.02, nb=True); place_racket(RK[1], a.ch.hand_world("R"), d, V((0, 1, .1))); THB.location = a.ch.hand_world("L"); THB.scale = (1.35 * max(.01, s * (1 - dn)),) * 3; THB.rotation_euler = (0, -.12 + .15 * b, 0)
         m = fly_b(f); mr = fly_b(max(f - 2.2, B_SERVE if f < B_CUT else B_CUT))
-        if f < B_SERVE: m = a.ch.hand_world("L") + V((0, .02, .15)) if dn > .3 else V((0, 0, -9)); u = (f - B_SERVE + 9) / 9; m = m.lerp(fly_b(B_SERVE), ss(u)) + V((0, 0, .10 * math.sin(math.pi * max(0, min(1, u))))) if dn > .3 else m; mr = m
+        if f < B_SERVE: m = a.ch.hand_world("L") + V((0, .02, .15)) if dn > .95 else V((0, 0, -9)); u = (f - B_SERVE + 5) / 5; m = m.lerp(fly_b(B_SERVE), ss(u)) + V((0, 0, .10 * math.sin(math.pi * max(0, min(1, u))))) if dn > .95 else m; mr = m
     MB_.location = m; ld = f - B_LAND; q = 1 - ss(abs(ld) / 2.2); MB_.scale = (1 + .16 * q,) * 2 + (1 - .26 * q,); MB_.rotation_euler = (-(f - B0) * (.35 if f < B_LAND else .22), .3, .2); trail(m, mr, RM) if f < B_CUT and f != B_CLOSE else trail(m, m, RM); MB_.hide_render = False
     show(f < B_GULP + 5, MB_)
     # --- couch
     sink = .030 * math.exp(-max(0, ld) / 3.0) * abs(math.cos(ld * .8)) if ld >= 0 else 0; o_ = key(f, ((B_GULP - 6, 0.), (B_GULP - 1, 1.), (B_GULP + 4, 1.), (B_GULP + 7, 0.))); sm_ = ss((f - B_SMILE) / 5); gl = math.exp(-max(0, f - B_SMILE) / 4) * math.cos((f - B_SMILE) * .8) * (f >= B_SMILE - 1); ch_ = .035 * math.sin((f - B_SMILE) * .55) * sm_ * math.exp(-max(0, f - B_SMILE) / 14)
-    couch_face(.140 * o_, lerp(0, .055, sm_), .150 * ss((f - B_GULP + 6) / 4) if o_ or sm_ else 0, ss((f - B_SMILE + 2) / 3), sink, .55 * max(0, gl) + ch_)
+    couch_face(.140 * o_, lerp(0, .055, sm_), .150 * ss((f - B_GULP + 6) / 4), ss((f - B_SMILE + 2) / 3), sink, .55 * max(0, gl) + ch_)
     # --- fan and granny: heads follow the ball
     if not front:
         g = V((0, YT, TZ)) if f >= B_CLOSE else rally(f + 1.5); g = V((g.x * 1.35, YT, 1.75)); s = ss((f - B_CLOSE + 1) / 5) if f >= B_CLOSE - 1 else 0; g = g.lerp(V((0, YT, 1.8)), s); hop = .05 * bump(f, B_THUMB + 8, 5); ex = "tn_glad"; lk = -1 if g.x < -.4 else 1 if g.x > .4 else 0
         wv = ss((f - B_THUMB - 3) / 5) * (1 - ss((f - B_SERVE + 5) / 5)); hlF = W3(FAN, (.20, -.26, .66)); hrF = W3(FAN, (-.20, -.26, .66)).lerp(W3(FAN, (-.36, -.10, 1.24 + .04 * math.sin(f * .7))), wv); hlG = W3(GR, (.20, -.26, .66)).lerp(W3(GR, (.36, -.10, 1.24 + .04 * math.sin(f * .7 + 1))), wv); hrG = W3(GR, (-.20, -.26, .66))
-        for A_, hl, hr in ((FAN, hlF, hrF), (GR, hlG, hrG)): h = aim_head(A_, g, 1.0); yw = 1.28 * max(-1, min(1, rally(f + 1.5).x / .85)) if f < B_CLOSE + 1 else None; yw = h["head_yaw"] + ((1.28 * max(-1, min(1, rally(B_CLOSE).x / .85)) - h["head_yaw"]) * (1 - s)) if yw is None else yw; h["head_yaw"] = yw; act(A_, f, ex, hl, hr, legs=SITL, look=lk, head_tilt=.06 * (-1 if g.x < 0 else 1) * min(1, abs(g.x)), bob=hop, **h)
+        for A_, hl, hr in ((FAN, hlF, hrF), (GR, hlG, hrG)): h = aim_head(A_, g, 1.0); yw = 2.0 * math.tanh(2.6 * rally(f + 1.0).x)  if f < B_CLOSE + 1 else None; yw = h["head_yaw"] + ((2.0 * math.tanh(2.6 * rally(B_CLOSE).x) - h["head_yaw"]) * (1 - s)) if yw is None else yw; h["head_yaw"] = yw; h["head_nod"] = lerp(h["head_nod"], -.10, .6); act(A_, f, ex, hl, hr, legs=SITL, look=lk, head_tilt=.06 * (-1 if g.x < 0 else 1) * min(1, abs(g.x)), bob=hop, **h)
     else:
         g = fly_b(min(f + 1, B_GULP + 2)); done = ss((f - B_SMILE - 1) / 5); g = g.lerp(V((0, -.45, .74)), ss((f - B_GULP) / 5)); rc = ss((f - B_CUT - 1) / 5) * (1 - ss((f - B_LAND + 1) / 6)); j = .022 * abs(math.sin((f - B_SMILE) * .30)) * done * math.exp(-max(0, f - B_SMILE) / 22); up = f < B_LAND - 6
         for A_, s, ph in ((FAN, 1, 0), (GR, -1, 1.2)):
             h = aim_head(A_, g, .80 if up else .72, .85, .50); hi = f < B_LAND - 1; e1 = "tn_awe" if up else "tn_down" if f < B_SMILE + 3 else ("grin" if A_ is FAN else "happy"); inn = W3(A_, (s * .24, -.40, .92 + .05 * math.sin(f * .5 + ph))); lap = W3(A_, (s * .19, -.26, .66)); out = W3(A_, (-s * .30, -.36, .96)); lapo = W3(A_, (-s * .20, -.24, .66)); shock = bump(f, B_GULP + 1, 6)
-            a_in = lap.lerp(inn, rc).lerp(W3(A_, (s * .16, -.34, .82)), done); a_out = lapo.lerp(out, rc).lerp(W3(A_, (-s * .34, -.22, .88)), shock).lerp(W3(A_, (-s * .10, -.36, .82)), done); hl, hr = (a_in, a_out) if s > 0 else (a_out, a_in); h["head_yaw"] *= lerp(1, .55, done); h["head_nod"] = lerp(h["head_nod"], .06, done); act(A_, f, e1, hl, hr, legs=SITL, look=0 if up and f < B_CUT + 5 else s, lean=lerp(0, .06, rc) - .06 * shock, head_tilt=s * .10 * done + .03 * done * math.sin(f * .16 + ph), bob=j + .012 * shock, **h)
+            a_in = lap.lerp(inn, rc).lerp(W3(A_, (s * .16, -.34, .82)), done); a_out = lapo.lerp(out, rc).lerp(W3(A_, (-s * .34, -.22, .88)), shock).lerp(W3(A_, (-s * .10, -.36, .82)), done); hl, hr = (a_in, a_out) if s > 0 else (a_out, a_in); h["head_yaw"] *= lerp(1, .55, done); h["head_nod"] = min(.17, h["head_nod"]); h["head_nod"] = lerp(h["head_nod"], .06, done); act(A_, f, e1, hl, hr, legs=SITL, nb=B_LAND - 8 < f < B_SMILE + 6, look=0 if up and f < B_CUT + 5 else s, lean=lerp(0, .06, rc) - .06 * shock, head_tilt=s * .10 * done + .03 * done * math.sin(f * .16 + ph), bob=j + .012 * shock, **h)
     h = GR.ch.hand_world("L"); RMT.location = (.24, TBY + .16, .385); RMT.rotation_euler = (math.pi / 2, 0, .5)
     # --- cat
     sw = .07 * math.sin(f * .14); tl = [V((.17, .02, .09)), V((.24, .07, .10)), V((.27, .145, .03)), V((.27 + sw * .4, .165, -.12)), V((.27 + sw, .165, -.25)), V((.27 + 1.8 * sw, .165, -.33))]
@@ -524,14 +527,14 @@ def part_b(f):
 # ================================================================ camera
 def cam_a(f):
     """azimuth 0 = in front of the couch, 180 = behind it"""
-    s = ss((f - A_SW0) / (A_SW1 - A_SW0)); az = DEG(lerp(lerp(-2.5, 2.0, min(1, f / 70)), 180, s)); R = key(f, ((0, 2.80), (A_POKE, 2.80), (A_WHITE - 6, 3.20), (A_SW0, 3.12))) if f <= A_SW0 else lerp(3.12, 3.25, s) - .62 * math.sin(math.pi * s) ** 1.0; R -= .008 * max(0, f - A_SW1)
-    x0 = key(f, ((0, .01), (A_POKE, .0), (A_WHITE - 6, -.06), (A_SW0, -.05))) * (1 - s); z = lerp(key(f, ((0, 1.46), (A_WHITE, 1.52))), 2.00, s); look = V((x0, -.25, key(f, ((0, .93), (A_WHITE, .93))))).lerp(V((0, -.80, .98)), s); p = V((x0 + math.sin(az) * R, -math.cos(az) * R - .0, z)); return p, look, 45, -.8 * (1 - s) + .6 * s, head(FAN) if s < .5 else V((0, -.9, 1.3)), lerp(3.4, 9, s)
+    s = ss((f - A_SW0) / (A_SW1 - A_SW0)); az = DEG(lerp(lerp(1.5, -2.5, min(1, f / 70)), 180, s)); R = key(f, ((0, 2.96), (A_POKE, 2.94), (A_WHITE - 7, 3.34), (A_SW0, 3.28))) if f <= A_SW0 else lerp(3.28, 3.25, s) - .70 * math.sin(math.pi * s) ** 1.0; R -= .008 * max(0, f - A_SW1)
+    x0 = key(f, ((0, .025), (A_POKE, .015), (A_WHITE - 6, -.06), (A_SW0, -.05))) * (1 - s); z = lerp(key(f, ((0, 1.46), (A_WHITE, 1.52))), 2.00, s); look = V((x0, -.25, key(f, ((0, .84), (A_POKE, .86), (A_WHITE, .90))))).lerp(V((0, -.80, .98)), s); p = V((x0 + math.sin(az) * R, -math.cos(az) * R - .0, z)); return p, look, 45, -.8 * (1 - s) + .6 * s, head(FAN) if s < .5 else V((0, -.9, 1.3)), lerp(3.4, 9, s)
 def cam_b(f):
     if f < B_CUT: u = (f - B0) / (B_CUT - B0); return V((lerp(.05, -.05, u), lerp(3.28, 3.12, u), 2.00)), V((0, -.80, .98)), 45, lerp(.6, -.4, u), V((0, -1.2, 1.3)), 9
-    u = eo((f - B_CUT) / (B1 + 18 - B_CUT), 1.8); return V((lerp(.10, -.03, u), lerp(-3.35, -2.92, u), lerp(1.62, 1.50, u))), V((0, 0, lerp(.98, .87, u))), 45, lerp(-.7, .5, u), V((0, -.1, .9)), 4.0
+    u = eo((f - B_CUT) / (B1 + 18 - B_CUT), 1.8); return V((lerp(.10, -.03, u), lerp(-3.42, -3.16, u), lerp(1.62, 1.52, u))), V((0, 0, lerp(.92, .79, u))), 45, lerp(-.7, .5, u), V((0, -.1, .9)), 4.0
 KICKS += [(A_POKE, .25), (A_OUT, .5), (A_BONK, 1.2), (B_SERVE + 2, .4), (B_LAND, .35), (B_SMILE, .3)]
 def anim(f):
-    show(True, *PL, *RK); (part_a if f < 500 else part_b)(f)
+    show(True, *PL, *RK, THB); (part_a if f < 500 else part_b)(f)
     p, t, fov, roll, foc, fs = (cam_a if f < 500 else cam_b)(f); a = sum(kick(f, *q) for q in KICKS); t = t + V((.012, 0, .018)) * a * (t - p).length * .35; T.aim(cam, p, t, roll=D2(roll + a * .4), lens=LENS(fov), focus=(V(foc) - p).length, fstop=fs)
     tv = p.y > YT + .15 and (f >= A_SW0 if f < 500 else f < B_CUT); hb = p.y > 1.2
     for o in G_TV: o.hide_render = not tv
