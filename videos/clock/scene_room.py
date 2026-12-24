@@ -73,7 +73,7 @@ _tm = T.SHADE["term"]; T.SHADE["term"] = .025             # the floor stays lit 
 FLOOR = T.toon("ck_floor", "#ffffff", shadow=DEEP, soft=.03, tex=P.planks("ck_floor", "#eaa75c", "#a05c34", 5, vertical=False, size=1024, joints=True))
 RUG = tx("ck_rug", (512, 512), _rug, shadow=(.40, .34, .62), soft=.03); T.SHADE["term"] = _tm
 WAL = T.toon("ck_walnut", "#ffffff", tex=P.planks("ck_walnut", "#a85a34", "#5a2a1c", 3, size=512, nails=False)); HON = T.toon("ck_honey", "#ffffff", tex=P.planks("ck_honey", "#e09a4a", "#8a4e28", 3, size=512, nails=False))
-BUT = T.toon("ck_but", "#ffedbf", shadow=DEEP); WHT = T.toon("ck_wht", "#fff3e0", shadow=(.38, .36, .66)); RED = tc("#e8404c"); YEL = tc("#ffc42e"); PUR = tc("#7d55c9"); GRN = tc("#4fae58"); PNK = tc("#ff7fa6"); BLU = tc("#3f86e6"); DRK = tc("#3a3050"); MET = T.toon("ck_met", "#c6d0e2", gloss=.6); ORG = tc("#ff8a3c")
+BUT = T.toon("ck_but", "#ffd59c", shadow=DEEP); WHT = T.toon("ck_wht", "#fff3e0", shadow=(.38, .36, .66)); RED = tc("#e8404c"); YEL = tc("#ffc42e"); PUR = tc("#7d55c9"); GRN = tc("#4fae58"); PNK = tc("#ff7fa6"); BLU = tc("#3f86e6"); DRK = tc("#3a3050"); MET = T.toon("ck_met", "#c6d0e2", gloss=.6); ORG = tc("#ff8a3c")
 def sf(n, c, **k): return soft("ck_" + n, c, shade=(.62, .54, .74), lo=0., hi=1.2, **k)
 sRED, sYEL, sPUR, sGRN, sBLU, sPNK, sWHT, sTEA = sf("r", "#e8404c", gloss=.4), sf("y", "#ffc42e", gloss=.4), sf("p", "#7d55c9", gloss=.4), sf("g", "#4fae58", gloss=.4), sf("b", "#3f86e6", gloss=.4), sf("k", "#ff7fa6", gloss=.4), sf("w", "#fff3e0"), sf("t", "#1fb0a4", gloss=.4)
 
@@ -200,20 +200,26 @@ for i in range(3): a = math.tau * i / 3 + .3; q = rod(f"hg_r{i}", V((.095 * math
 fuse(HG)
 for i, (r, n, x, y, z, rot, m) in enumerate(((.155, 14, .70, YB - .10, .160, (-.16, 0, 0), BRS), (.085, 10, .64, .55, .02, (math.pi / 2, 0, .4), IRON), (.060, 9, -.72, .30, .02, (math.pi / 2, 0, 1.0), BRS), (.050, 8, .86, -.62, .02, (math.pi / 2, 0, .3), COPPER))): g = gear(f"gr{i}", r, n, .035, m); g.location = (x, y, z); g.rotation_euler = rot
 # --- crate full of spare parts
-BB = _em("bits"); BB.location = (.40, .86, 0); BB.rotation_euler = (0, 0, .12)
+BB = _em("bits"); BB.location = (.42, .86, 0); BB.rotation_euler = (0, 0, .12)
 for i in range(2): pbox(BB, f"bb_f{i}", (.44, .03, .125), (0, -.15, .075 + .14 * i), HON); pbox(BB, f"bb_h{i}", (.44, .03, .125), (0, .15, .075 + .14 * i), HON)
 for sx in (-1, 1): pbox(BB, f"bb_e{sx}", (.04, .30, .30), (sx * .20, 0, .15), WAL)
 pbox(BB, "bb_in", (.36, .27, .20), (0, 0, .10), DRK)
 for i, (r, n, x, y, z, rot, m) in enumerate(((.13, 12, -.09, .02, .29, (-.3, .3, .2), BRS), (.10, 11, .10, -.04, .28, (-.5, -.4, -.3), IRON), (.07, 9, .02, -.09, .30, (.9, 0, .3), COPPER))): g = gear(f"bg{i}", r, n, .03, m); g.location = (x, y, z); g.rotation_euler = rot; g.parent = BB
 w = watch("bw", .075); w.parent = BB; w.location = (.10, -.185, .19); w.rotation_euler = (0, .25, 0)
+# --- pocket watches on hooks under the rail
+PW = []
+for i, (x, L, r) in enumerate(((.19, .13, .062), (.36, .20, .070), (.54, .11, .058))):
+    e = _em(f"pw{i}"); e.location = (x, YB - .095, .945); h = T.ell(f"pw_h{i}", (.013,) * 3, (0, 0, 0), BRS, c="noline", seg=12, rings=8); q = rod(f"pw_s{i}", V((0, 0, 0)), V((0, 0, -L)), .005, BRS, c="noline"); w = watch(f"pww{i}", r); w.location = (0, 0, -L - r * 1.5)
+    for o in (h, q, w): o.parent = e
+    fuse(e); PW.append(e); PEND.append((e, .05, 40 + 7 * i, i * 1.3))
 # --- stool
 SH = .62; ST = _em("stool")
 for o in (lathe("so_t", [(0, SH), (.165, SH), (.180, SH - .012), (.180, SH - .040), (.165, SH - .052), (0, SH - .052)], sRED, "noline", 32), torus("so_r", .150, .012, (0, 0, .22), (0, 0, 0), OAK2, c="noline", seg=28)): o.parent = ST; _hull(o, .007, taper=0.0)
-for i in range(4): a = math.tau * (i + .5) / 4; q = rod(f"so_l{i}", V((.105 * math.cos(a), .105 * math.sin(a), SH - .04)), V((.185 * math.cos(a), .185 * math.sin(a), 0)), .017, OAK, c="noline"); q.parent = ST; _hull(q, .007 / .017, taper=0.0) if False else None
+for i in range(4): a = math.tau * (i + .5) / 4; q = rod(f"so_l{i}", V((.105 * math.cos(a), .105 * math.sin(a), SH - .04)), V((.185 * math.cos(a), .185 * math.sin(a), 0)), .017, OAK, c="noline"); q.parent = ST
 fuse(ST)
 # --- flower pot on its stand (part B)
 PZ, PR = 1.20, .39; PT = _em("pot"); SOIL = sf("soil", "#ffeab8"); TER = sf("terra", "#5a6be0", gloss=.35)
-for o, ol in ((lathe("pt_b", [(0, PZ - .27), (.22, PZ - .27), (PR - .045, PZ - .07), (PR + .005, PZ - .07), (PR + .045, PZ - .065), (PR + .045, PZ + .022), (PR + .005, PZ + .022), (PR, PZ - .02), (0, PZ - .02)], TER, "noline", 56, smooth=False), .009), (_cyl("pt_s", PR + .002, .02, (0, 0, PZ - .010), SOIL), 0), (lathe("pt_t", [(0, PZ - .27), (.33, PZ - .27), (.345, PZ - .285), (.33, PZ - .31), (0, PZ - .31)], OAK, "noline", 40), .008), (lathe("pt_p", [(0, PZ - .31), (.05, PZ - .31), (.035, .60), (.07, .45), (.04, .12), (.20, .04), (.22, 0), (0, 0)], OAK, "noline", 28, smooth=True), .008)): o.parent = PT; _hull(o, ol, taper=0.0) if ol else None
+for o, ol in ((lathe("pt_b", [(0, PZ - .27), (.22, PZ - .27), (PR - .045, PZ - .07), (PR + .005, PZ - .07), (PR + .045, PZ - .065), (PR + .045, PZ + .022), (PR + .005, PZ + .022), (PR, PZ - .02), (0, PZ - .02)], TER, "noline", 160, smooth=False), .009), (_cyl("pt_s", PR + .002, .02, (0, 0, PZ - .010), SOIL), 0), (lathe("pt_t", [(0, PZ - .27), (.33, PZ - .27), (.345, PZ - .285), (.33, PZ - .31), (0, PZ - .31)], OAK, "noline", 40), .008), (lathe("pt_p", [(0, PZ - .31), (.05, PZ - .31), (.035, .60), (.07, .45), (.04, .12), (.20, .04), (.22, 0), (0, 0)], OAK, "noline", 28, smooth=True), .008)): o.parent = PT; _hull(o, ol, taper=0.0) if ol else None
 for i in range(12):
     a = math.tau * i / 12; k = .026 if i % 3 == 0 else .017; b = blob(f"pt_n{i}", (k, k, k * .7), (math.sin(a) * (PR - .035), math.cos(a) * (PR - .035), PZ + k * .3), STONE, "noline", 900 + i, seg=12, rings=8); b.parent = PT; _hull(b, .004, taper=0.0)
 fuse(PT); PX, PY = .10, .02
@@ -247,19 +253,18 @@ KD = kid(); CHR = KD.ch
 def big_minute(f):
     """total angle of the big minute hand, only ever growing except where the kid pulls at it"""
     if f < 500:
-        a = 204 + 6 * (f // 15) * 0 + 14 * ss((f - A_PUSH) / 10); a += (285 + 360 - 218) * ss((f - A_WHIRL) / (A_WEND - A_WHIRL)) if f >= A_WHIRL else 0
+        a = 204 + 14 * ss((f - A_PUSH) / 10); a += (285 + 360 - 218) * ss((f - A_WHIRL) / (A_WEND - A_WHIRL)) if f >= A_WHIRL else 0
         if f >= A_GRAB: a -= 3.0 * ss((f - A_GRAB) / 3) + sum(4.5 * bump(f, h, 4) for h in A_HEAVE)
         if f >= A_FLICK - 3 and f < A_FLICK: a += 1.4 * (1 if f % 2 else -1)
         if f >= A_FLICK: u = f - A_FLICK; a = lerp(642, 645 + 75 + 110, ss(u / 11)) if u < 11 else 830 + 5 * math.exp(-(u - 11) / 4) * math.sin((u - 11) * .9)
         return DEG(a)
     return shadow_angle(f) + math.tau
 HOUR0 = DEG(4 * 30)
-TWIST = 0
 def shadow_angle(f):
     """part B: compass angle of every shadow in the shop = angle of the minute hand"""
-    if f < B_SWEEP: return DEG(-58 + 1.0 * ((f - B0) // 15) * 0 - 6 * (1 - (f - B0) / (B_SWEEP - B0)))
+    if f < B_SWEEP: return DEG(-58 - 6 * (1 - (f - B0) / (B_SWEEP - B0)))
     return DEG(lerp(-58, 66, .25 * ss((f - B_SWEEP) / (B_CAUGHT - 4 - B_SWEEP)) + .75 * min(1, max(0, (f - B_SWEEP) / (B_CAUGHT - 4 - B_SWEEP)))) + .35 * max(0, f - B_CAUGHT - 12))
-def twitch(f): d = f - B_CAUGHT; return DEG(9.0 * math.exp(-d / 5) * math.sin(d * 1.9)) if 0 <= d < 16 else 0
+def twitch(f): d = f - B_CAUGHT; return DEG(9.0 * math.exp(-d / 6) * math.sin(d * 1.3)) if 0 <= d < 24 else 0
 def all_clocks(f):
     m = big_minute(f); tw = twitch(f)
     if f < 500: BIG.set(HOUR0 + m / 12, m)
@@ -339,7 +344,7 @@ def part_a(f):
         # lands on his feet, dizzy; then the light goes and his own shadow is there
         d = f - A_LAND; sq = math.exp(-d / 3.0) * math.cos(d * .75); turn = ss((f - A_TURN) / 8); wb = (1 - ss((f - A_TURN + 1) / 6)); wob = wb * ss(d / 5) * math.sin(d * .55)
         KD.at(LX, LY, lerp(8, -30, turn)); C.ARM_L = .20; ap = W3(KD, (.30, -.10, lerp(.66, .90, math.exp(-d / 4))))
-        hl = key(f, ((A_LAND, W3(KD, (.36, -.05, .94))), (A_LAND + 6, W3(KD, (.29, -.10, .66))), (A_TURN, W3(KD, (.28, -.12, .62 + .04 * wob))), (A_TURN + 9, W3(KD, (.27, -.16, .80))))); hr = key(f, ((A_LAND, W3(KD, (-.36, -.05, .94))), (A_LAND + 6, W3(KD, (-.29, -.10, .66))), (A_TURN, W3(KD, (-.28, -.12, .62 - .04 * wob))), (A_TURN + 9, W3(KD, (-.27, -.10, .84)))))
+        hl = key(f, ((A_LAND, W3(KD, (.36, -.05, .94))), (A_LAND + 6, W3(KD, (.29, -.10, .66))), (A_TURN, W3(KD, (.28, -.12, .62 + .04 * wob))), (A_TURN + 9, W3(KD, (.27, -.16, .80))))); hr = key(f, ((A_LAND, W3(KD, (-.36, -.05, .94))), (A_LAND + 6, W3(KD, (-.29, -.10, .66))), (A_TURN, W3(KD, (-.28, -.12, .62 - .04 * wob))), (A_TURN + 9, W3(KD, (-.27, -.10, .84))), (A_TURN + 14, W3(KD, (-.32, -.12, 1.03 + .05 * math.sin((f - A_TURN) * .8))))))      # waves: the shadow waves back
         KD.pose(f, "ck_dizzy" if f < A_TURN + 1 else "shock" if f < 136 else "ck_awe", armL=hl, armR=hr, look=0 if f < A_TURN + 1 else -1, nb=True, bob=-.16 * max(0, sq) + .02 * min(0, sq) * -1, lean=.10 * max(0, sq) - .05 * turn, head_tilt=.20 * wob, head_yaw=.18 * wb * math.cos(d * .55) * ss(d / 5) - .30 * turn, head_nod=.10 * max(0, sq) + .06 * turn, breathe=False); orb = min(1, d / 3) * wb
     hc = head(KD); orbit(hc + V((0, 0, .27)), f, orb); pose_puffs(PF, (LX, LY - .05, .05), .42, (f - A_LAND + 1) / 14, .02)
     for i, o in enumerate(DROPS):         # sweat while he heaves
@@ -378,7 +383,7 @@ def part_b(f):
         aim_ = on_hand(DEG(250), R0 * .70) - pt_; d = V(key(f, ((B_IDEA, aim_.normalized()), (B_IDEA + 9, V((.25, -.15, 1)).normalized()), (B_PLANT - 13, V((.25, -.15, 1)).normalized()), (B_PLANT - 4, V((0, 0, 1)))))); STK.root.scale = (1,) * 3; stick_pose(L, d)
         if f >= B_PLANT - 4: STK.root.location = L - V((0, 0, .34 + .08 * ss((f - B_PLANT + 4) / 4)))
     else:
-        STK.root.location = pl - V((0, 0, .08 * 0 + .0)); STK.root.rotation_mode = "XYZ"; STK.root.rotation_euler = (0, 0, 0); STK.sh.hide_render = gr <= .01; STK.set(a, gr * lerp(.345, .30, math.cos(a) ** 2)); STK.sh.scale.x = 1.55
+        STK.root.location = pl - V((0, 0, .08)); STK.sh.location.z = .086; STK.root.rotation_mode = "XYZ"; STK.root.rotation_euler = (0, 0, 0); STK.sh.hide_render = gr <= .01; STK.set(a, gr * lerp(.345, .30, math.cos(a) ** 2)); STK.sh.scale.x = 1.55
 KICKS += [(A_GRAB, .5), (A_FLICK, .7), (A_LAND, 1.2)]
 def anim(f):
     fk = lambda: V((0, .6, 1.8)); fl_ = lambda: V((LX, LY, 1.1)); fb = lambda: V((-.1, .25, 1.6))
