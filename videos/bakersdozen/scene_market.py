@@ -10,6 +10,7 @@ SHADOW = 82                # the big shadow starts to creep over the wall behind
 SPOT = 111                 # he notices it ("terrified" 112)
 CUT2 = 136                 # the square ("In" 138, "medieval England" 142)
 PLONK = 172                # the bailiff puts the scales on the counter ("law" 174)
+TAPS = (193, 201)          # his finger taps the rim of the weight pan twice ("exactly how")
 CUT3 = 187                 # closer: weighing ("exactly" 188)
 LOAF = 221                 # honest loaf held up ("loaf" 223)
 LOAF_IN = 236              # it lands in the pan ("bread" 237)
@@ -105,7 +106,12 @@ for w_, h in ((3.6, 3.9), (3.4, 3.4), (3.8, 4.1), (3.6, 3.6), (4.0, 4.0)): half_
 half_timber(4.3, 8.5, 4.4, 8, c=FAR, y=5.6)
 for i, (hx, hy, rx, rz, col) in enumerate(((20, 120, 70, 22, "#7fae8c"), (-40, 150, 90, 30, "#8fa9c8"))): T.ell(f"hill{i}", (rx, rx * .8, rz), (hx, hy, -2), tc(col, (.75, .75, .88)), c=FAR, seg=32, rings=16)
 for i, a in enumerate(((-6, 90, 32, 5), (17, 100, 41, 6), (30, 110, 26, 6), (6, 105, 53, 5))): cloud(f"cl{i}", *a, 200 + i)
-stall("st0", 2.7, 5.0, awn=0); stall("st1", .55, 7.4, awn=1); cart("cart0", 3.1, 2.75, c=FAR, yaw=math.radians(-14)); tree("mt0", 3.6, 8.8, 1.9, c=FAR, r=.8, seed=5)
+def tent(x, y, R):
+    """round market tent: a calm pale background behind the baker"""
+    m = sm("tent", "#a9cdf7", shade=(.66, .66, .84)); o = lathe("tn_w", [(R, 0), (R * .97, 2.25), (0, 2.25)], m, FAR, 40, smooth=True); o.location = (x, y, 0)
+    o = lathe("tn_r", [(R * 1.12, 2.10), (R * 1.12, 2.22), (R * .55, 3.0), (.05, 3.9), (0, 3.9)], sm("tent2", "#3f7fd0"), FAR, 40, smooth=True); o.location = (x, y, 0); rod("tn_p", (x, y, 3.8), (x, y, 4.35), .03, WOODP, c=FAR); T.ell("tn_k", (.07,) * 3, (x, y, 4.38), GOLD, c=FAR, seg=12, rings=8)
+tent(1.45, 4.1, 1.45)
+stall("st0", 3.6, 4.6, awn=0); cart("cart0", 3.1, 2.75, c=FAR, yaw=math.radians(-14)); tree("mt0", 3.6, 8.8, 1.9, c=FAR, r=.8, seed=5)
 barrel("br0", 1.72, 1.15); barrel("br1", 2.10, 1.45, s_=.9); barrel("br3", -1.95, 1.2)
 CABB = tc("#7cc04a"); APP = tc("#e2433a")
 for i in range(7): a = i * .9; T.ell(f"ap{i}", (.072,) * 3, (1.72 + .15 * math.cos(a) * (i > 0), 1.15 + .15 * math.sin(a) * (i > 0), .76 + .05 * (i == 0)), APP, seg=14, rings=8)
@@ -145,14 +151,18 @@ def basket(name, x, y, r, h, loaves):
     m = sm("wick", "#c98a45"); o = lathe(name, [(0, .02), (r * .80, .02), (r * .98, h - .02), (r * 1.03, h), (r * .84, 0), (0, 0)], m, "noline", 32); o.location = (x, y, 0); _hull(o, .007, taper=0)
     for i in range(4): q = torus(f"{name}{i}", r * lerp(.86, 1.02, i / 3), .017, (x, y, h * (.12 + .28 * i)), (0, 0, 0), sm("wick2", "#a86a30"), c="noline", seg=32, rs=8); _hull(q, .004, taper=0)
     for i in range(loaves): a = i * math.tau / 3 + .5; q = loaf(f"{name}l{i}", r * .50); q.location = (x + r * .46 * math.cos(a), y + r * .46 * math.sin(a), h - .07) if i < 3 else (x, y, h + .05); q.rotation_euler = (.12 * math.sin(a), 0, a)
-for i, (x, y, z) in enumerate(((-.40, 1.25, .36), (.93, 1.45, .36), (-1.36, 1.02, .74))): T.box(f"crt{i}", (.42, .36, z), (x, y, z / 2), OAKT)      # crates for the back row
+for i, (x, y, z) in enumerate(((-.24, 1.35, .69), (1.13, 1.40, .55))): T.box(f"crt{i}", (.42, .36, z), (x, y, z / 2), OAKT)      # crates for the back row
 basket("bs0", .98, -.78, .27, .26, 4)
-def crate(name, x, y, rot, col, r, n):
+def crate(name, x, y, rot, col, r, n, pear=False):
     root = _em(name); root.location = (x, y, 0); root.rotation_euler = (0, 0, rot); q = [box(f"{name}b{i}", .52, .03, .085, (0, sy * .18, z), OAK2, .006) for i, (sy, z) in enumerate(((-1, .06), (-1, .17), (1, .06), (1, .17)))] + [box(f"{name}e{i}", .03, .36, .20, (sx * .25, 0, .115), OAK, .006) for i, sx in enumerate((-1, 1))] + [box(f"{name}f", .50, .34, .02, (0, 0, .03), OAK, 0)]
-    for i in range(n): o = T.mesh_obj(f"{name}v{i}", T.bm_sphere(r, 16, 12), sm("veg", col), "noline"); o.location = (-.17 + .115 * (i % 4) + .03 * (i // 8), (-.08, .08, 0)[i // 4 % 3], .13 + r * (.6 + .9 * (i // 8))); q.append(o)
+    PR = [(0, 1.62), (.16, 1.60), (.32, 1.48), (.42, 1.28), (.48, 1.05), (.56, .82), (.70, .58), (.87, .32), (.98, .05), (1.0, -.20), (.93, -.48), (.74, -.74), (.42, -.92), (0, -.96)]
+    for i in range(n):
+        o = lathe(f"{name}v{i}", [(r * u, r * v) for u, v in PR], sm("pear", col), "noline", 24, smooth=True) if pear else T.mesh_obj(f"{name}v{i}", T.bm_sphere(r, 16, 12), sm("veg", col), "noline")
+        o.location = (-.17 + .115 * (i % 4) + .03 * (i // 8), (-.08, .08, 0)[i // 4 % 3], .13 + r * (.6 + .9 * (i // 8))); q.append(o)
+        if pear: o.rotation_euler = (.30 * math.sin(i * 2.1), .45 * math.cos(i * 1.7), 0); k = rod(f"{name}s{i}", (0, 0, r * 1.5), (r * .16, 0, r * 2.05), r * .10, sm("stem", "#6b4423"), c="noline"); k.parent = o
     par(root, *q, ol=.006)
 crate("cr0", -.98, -1.02, .22, "#e2433a", .066, 11); crate("cr1", .52, -1.62, -.18, "#7cc04a", .085, 9)
-crate("cr2", -.62, -2.55, .25, "#ff9a2e", .080, 9); basket("bs1", .98, -2.45, .25, .25, 4); FRONT = [o for o in bpy.data.objects if o.name.startswith(("bs1", "cr2")) and not o.parent]
+crate("cr2", -.52, -2.50, .25, "#d3d93f", .062, 9, True); basket("bs1", .98, -2.45, .25, .25, 4); FRONT = [o for o in bpy.data.objects if o.name.startswith(("bs1", "cr2")) and not o.parent]
 STR = tc("#f2cf6a"); rs = random.Random(8)
 for i in range(46): x, y, a = rs.uniform(-1.9, 2.0), rs.uniform(-3.6, -.75), rs.uniform(0, 3.1); FRONT.append(rod(f"str{i}", (x, y, .008), (x + .11 * math.cos(a), y + .11 * math.sin(a), .010), .006, STR, c="noline"))
 def sack(name, x, y, k=1.0, rot=0):
@@ -259,7 +269,7 @@ def shot_arrive(f):
     show(True, w3); w3.at(-1.26, 2.22, 6, 2.42); w3.pose(f, "smile", armL=(.18, -.36, .60), armR=(-.18, -.36, .60), head_nod=.15, head_yaw=.15 * math.sin(f * .06)); sweat(f, bk, 4, 18)
 def hen(f, wing=0): HEN.h.rotation_euler = (.25 * abs(math.sin(f * .22)) * (1 - wing), 0, .35 * math.sin(f * .07) * (1 - wing) + .3 * wing); HEN.w.rotation_euler = (0, -1.35 * wing, 1.9 * wing); [setattr(c.h, "rotation_euler", (.9 * max(0, math.sin(f * .24 + 2 * i)) ** 2 * (1 - wing), 0, .2 * math.sin(f * .1 + i))) for i, c in enumerate(CH)]
 def shot_weigh(f):
-    background(f); SC.root.location = SPOS; SC.root.rotation_euler = (0, 0, 0); show(True, SC.root, WT, BIG); t = f - LOAF_IN; A0 = -.34
+    background(f); SC.root.location = SPOS; SC.root.rotation_euler = (0, 0, 0); show(True, SC.root, WT, BIG); t = f - LOAF_IN; A0 = -.34 - sum(.075 * math.exp(-(f - q) / 3.5) * math.cos((f - q) * .9) for q in TAPS if f >= q)
     if t <= 0: tilt(A0 + .012 * math.sin(f * .3))
     else: e = max(1, WEIGH - LOAF_IN); tilt(-(-A0) * math.exp(-t / (e * .26)) * math.cos(t / e * math.pi * 2.5))
     WT.location = pan(0) + V((0, 0, .008)); P1 = pan(1) + V((0, 0, .008))
@@ -271,11 +281,12 @@ def shot_weigh(f):
     gl, gr = BIG.location + V((.120, .075, .07)), BIG.location + V((-.105, .090, .07)); rl, rr = wp(bk, (.10, -.20, .95)), wp(bk, (-.10, -.20, .95)); rel = ss((f - NOD - 3) / 6)
     rl, rr = mix(rl, wp(bk, (.20, -.18, .74)), rel), mix(rr, wp(bk, (-.16, -.22, 1.0)), rel)
     e = "nervous" if f < NOD + 2 else "happy"
-    bk.pose(f, e, nb=True, armL=mix(gl, rl, go), armR=mix(gr, rr, go), look=-1 if e == "nervous" else 0, head_yaw=-.30 * (1 - rel), head_nod=.012 * ch + .06 * (1 - rel), bob=.004 * ch + .02 * rel, lean=.16 * (1 - go) * ss((f - LOAF + 10) / 8), head_tilt=.06 * rel)
+    bk.pose(f, e, nb=True, armL=mix(gl, rl, go), armR=mix(gr, rr, go), look=-1 if e == "nervous" else 0, head_yaw=-.30 * (1 - rel), head_nod=.012 * ch + .06 * (1 - rel), bob=.004 * ch + .02 * rel + sum(.05 * math.sin(math.pi * (f - q) / 6) for q in TAPS if 0 < f - q < 6), lean=.16 * (1 - go) * ss((f - LOAF + 10) / 8), head_tilt=.06 * rel)
     bn = ss((f - LOAF_IN - 2) / 9) * (1 - ss((f - NOD + 2) / 6)); nod = math.sin(max(0, min(1, (f - NOD) / 15)) * math.tau) ** 2 if f > NOD else 0
-    bl.at(-.83, .27, 26); chin = wp(bl, (.05, -.255, .93)); hip = wp(bl, (-.19, -.06, .66))
-    bl.pose(f, "skeptical" if f < WEIGH else "neutral" if f < NOD + 4 else "smile", armL=mix(mix(wp(bl, (.19, -.06, .66)), V((-.50, .02, .99 + .025 * math.sin((f - CUT3) * .75))), ss((f - CUT3 - 2) / 6) * (1 - ss((f - LOAF - 2) / 7))), chin, ss((f - LOAF_IN - 3) / 8) * (1 - ss((f - NOD) / 6))), armR=hip, look=1, head_yaw=.22 + .08 * bn, head_nod=.16 * bn + .34 * nod, lean=.16 * bn, bob=-.02 * bn - .012 * nod)
-    table_loaves(); sweat(f, bk, 3 if f < WEIGH else 0, 20)
+    tp = 1 - ss((f - TAPS[1] - 5) / 11); bl.at(-.83, .27, lerp(26, 38, tp)); chin = wp(bl, (.05, -.255, .93)); hip = wp(bl, (-.19, -.06, .66))
+    top = pan(0) + V((-.148, .050, .040)); d_ = (top - wp(bl, (.09, 0, .92))).normalized(); lift = min(1, *(abs(f - q) / 4 for q in TAPS)); hit = top + V((-.070, .030, .012)) + V((-.13, .02, -.05)) * ss(lift); on = ss((f - CUT3 + 4) / 6) * (1 - ss((f - TAPS[1] - 3) / 7)); tph = mix(wp(bl, (.19, -.06, .66)), hit, on)
+    bl.pose(f, "skeptical" if f < WEIGH else "neutral" if f < NOD + 4 else "smile", armL=mix(tph, chin, ss((f - LOAF_IN - 3) / 8) * (1 - ss((f - NOD) / 6))), armR=hip, look=1, head_yaw=.22 + .08 * bn, head_nod=.16 * bn + .34 * nod, lean=.16 * bn + .16 * on, bob=-.02 * bn - .012 * nod)
+    finger(bl, top, on > .6); reach(bl, f, L=hit) if f in TAPS else None; table_loaves(); sweat(f, bk, 3 if f < WEIGH else 0, 20)
 def pan_light(f):
     """0 while he holds it, then the empty side flies up and swings"""
     t = f - LIGHT; return 0.012 * math.sin(f * .9) if t <= 0 else -.74 * (1 - math.exp(-t / 1.6) * math.cos(t * .75)) if t < 4 else -.74 - .16 * math.exp(-(t - 3) / 6.) * math.cos((t - 4) * .62)
@@ -295,29 +306,28 @@ def shot_light(f):
     bk.pose(f, e, nb=True, armL=hl, armR=hr, look=0 if TINY + 2 <= f < LIGHT else -1, head_yaw=lerp(-.22, .24, ss((f - TINY - 1) / 5)) if t < 0 else lerp(.24, -.25, up), head_nod=.008 * j + (-.08 * up), lean=.12 * (1 - slip) - .06 * up, bob=.003 * j + (.05 * math.sin(math.pi * min(1, t / 7)) if t > 0 else 0), head_tilt=.05 * ss((f - TINY) / 5) * (1 - up))
     table_loaves(); sweat(f, bk, 5, 18)
 def shot_cheat(f):
-    SC.root.location = SPOS; SC.root.rotation_euler = (0, 0, 0); show(True, SC.root, WT, WEE); tilt(pan_light(f)); WT.location = pan(0) + V((0, 0, .008)); p, r = wee_at(f); WEE.location = p; WEE.rotation_euler = (r, 0, .4)
+    SC.root.location = SPOS; SC.root.rotation_euler = (0, 0, .75); show(True, SC.root, WT, WEE); tilt(pan_light(f)); WT.location = pan(0) + V((0, 0, .008)); p, r = wee_at(f); WEE.location = p; WEE.rotation_euler = (r, 0, .4)
     c = f - CHEAT; sn = ss((c + 3) / 4); ov = .05 * math.exp(-max(0, c) / 3) * math.sin(max(0, c) * 1.2); j = 1 if f % 2 else -1; sk = ss((c + 1) / 7)
     bk.at(.54, .30, -6); bk.pose(f, "nervous" if c < 0 else "worried" if c < 4 else "pained", nb=True, armL=mix(wp(bk, (.13, -.20, .92)), wp(bk, (.29, -.12, 1.04)), sn), armR=mix(wp(bk, (-.13, -.20, .92)), wp(bk, (-.29, -.12, 1.04)), sn), look=-1 if c < 0 else 0, head_yaw=lerp(-.40, 0, sk) + .010 * j, head_nod=.014 * j + .06 * sk, head_tilt=.10 * sk, bob=.004 * j - .085 * sk, squash=1 - .06 * sk); tgt = V((.54, .22, 1.08))
-    tn = ss((f - TURN) / (CHEAT - TURN)); bl.at(-1.04, .22, lerp(14, 66, tn)); L = point_at(bl, tgt + V((0, .04, -.02)), sn, "L", (.19, -.06, .66))
+    tn = ss((f - TURN) / (CHEAT - TURN)); bl.at(-.72, .28, lerp(10, 62, tn)); L = point_at(bl, tgt + V((0, .04, -.02)), sn, "L", (.19, -.06, .66))
     bl.pose(f, "angry", nb=True, armL=L, armR=wp(bl, (-.20, .02, .68)), look=1 if tn > .3 else 0, head_yaw=lerp(-.45, .12, ss((f - TURN + 2) / (CHEAT - TURN - 2))), lean=.10 * sn + ov, bob=.02 * sn * abs(math.sin(c * .4)) * math.exp(-max(0, c) / 10)); finger(bl, tgt, sn > .5)
-    C_ = ((w1, 1.17, .74, -72, "R", "shock", "angry", 0), (m1, -.40, 1.25, 40, "L", "skeptical", "angry", .36), (w2, -1.36, 1.02, 62, "L", "skeptical", "laugh", .74), (m2, 1.42, -.16, -72, "R", "skeptical", "shock", 0), (w4, .93, 1.45, -24, "R", "neutral", "grin", .36))
+    C_ = ((m1, -.24, 1.35, 72, "L", "skeptical", "angry", .69), (m2, 1.225, .02, -72, "R", "skeptical", "shock", 0), (w4, 1.13, 1.40, -62, "R", "skeptical", "laugh", .55))
     for i, (a, x, y, yaw, s, e0, e1, z) in enumerate(C_):
-        d = ss((c + 3 - (i % 3)) / 4); lk = 1 if yaw > 0 else -1; a.at(x, y, yaw, z); P_ = point_at(a, tgt, d, s); a.pose(f, e0 if d < .3 else e1, **{"arm" + s: P_}, look=lk, head_yaw=lk * -.18, lean=.10 * d + ov, bob=.022 * abs(math.sin(max(0, c) * .42 + i)) * d, head_tilt=.04 * math.sin(f * .2 + i)); finger(a, tgt, d > .5, s)
-    show(True, w3); w3.at(-1.26, 2.20, 24, 2.42); d = ss((c + 2) / 4); w3.pose(f, "neutral" if d < .3 else "shock", armR=(-.18, -.36, .60), armL=point_at(w3, tgt, d, "L", (.18, -.36, .60)), look=1, head_nod=.28, lean=.12 * d); finger(w3, tgt, d > .5)
+        d = ss((c + 3 - (i % 3)) / 4); lk = 1 if yaw > 0 else -1; a.at(x, y, yaw, z); q = V((tgt.x, max(tgt.y, y - .12), tgt.z + (z - .29 if y > 1 else 0))); P_ = point_at(a, q, d, s); a.pose(f, e0 if d < .3 else e1, **{"arm" + s: P_}, look=lk, head_yaw=lk * -.18, lean=.10 * d + ov, bob=.022 * abs(math.sin(max(0, c) * .42 + i)) * d, head_tilt=.04 * math.sin(f * .2 + i)); finger(a, q, d > .5, s)
     hen(f, ss((c + 1) / 5)); table_loaves(); sweat(f, bk, 7, 16)
 
 # ================================================================ cameras
 CAMS = [(F0, 0, CUT2, (.03, -4.25, 1.22), (.05, .3, 1.14), 38, (.10, -3.90, 1.18), (.09, .3, 1.11), 38, -.5, 4.0, V((.4, .1, 1.1)), .2),
         (CUT2, 0, CUT3, (.45, -7.7, 1.30), (.10, .3, 1.80), 38, (.30, -7.1, 1.28), (.15, .3, 1.66), 38, .4, 4.0, V((0, .1, 1.1)), .2),
-        (CUT3, 0, CUT4, (-.14, -5.75, 1.42), (-.09, .1, 1.17), 38, (-.08, -5.42, 1.36), (-.08, .1, 1.16), 38, -.4, 3.6, V((.2, -.05, 1.0)), .2),
+        (CUT3, 0, CUT4, (-.16, -5.95, 1.42), (-.12, .1, 1.17), 38, (-.11, -5.70, 1.36), (-.115, .1, 1.16), 38, -.4, 3.6, V((.2, -.05, 1.0)), .2),
         (CUT4, 0, CUT5, (.32, -4.30, 1.26), (.19, .1, 1.10), 38, (.24, -4.02, 1.24), (.18, .1, 1.12), 38, .5, 3.6, V((.2, -.05, 1.0)), .2),
-        (CUT5, 0, F1, (.0, -8.6, 1.32), (.07, .3, 1.64), 38, (.05, -8.3, 1.28), (.07, .3, 1.60), 38, -.4, 4.5, V((.3, .1, 1.1)), .3)]
+        (CUT5, 0, F1, (.25, -7.2, 1.30), (.25, .3, 1.50), 38, (.27, -6.85, 1.28), (.26, .3, 1.47), 38, -.4, 4.5, V((.3, .1, 1.1)), .3)]
 KICKS += [(PLONK, .7), (LIGHT + 1, .55), (CHEAT, 1.1)]
 def anim(f):
     sun.data.angle = D2(2)
     cams(f, CAMS); show(False, SC.root, WT, BIG, WEE, SHP, bl, *CROWD, w3, *FING.values(), *SWEAT); show(True, bk); s = sum(f >= c for c in (CUT2, CUT3, CUT4, CUT5))
-    vis = {0: (), 1: (bl, m3, w4, w1), 2: (bl, ), 3: (), 4: (bl, w1, m1, w2, m2, w4)}[s]; show(True, *vis)
-    hen(f) if s < 4 else None; show(s not in (0, 3), HEN.r, *(c.r for c in CH), bpy.data.objects["cr1"]); show(s in (1, 4), *FRONT); (shot_fear, shot_arrive, shot_weigh, shot_light, shot_cheat)[s](f)
+    vis = {0: (), 1: (bl, w1), 2: (bl, ), 3: (), 4: (bl, m1, m2, w4)}[s]; show(True, *vis)
+    hen(f) if s < 4 else None; show(s not in (0, 3), HEN.r, *(c.r for c in CH), bpy.data.objects["cr1"]); show(s in (1, 4), *FRONT); show(s == 4, *(bpy.data.objects[f"crt{i}"] for i in (0, 1))); (shot_fear, shot_arrive, shot_weigh, shot_light, shot_cheat)[s](f)
 if __name__ == "__main__":
     if os.environ.get("COUNT"): print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), len(bpy.data.objects))
     sc.eevee.shadow_pool_size = "128"
