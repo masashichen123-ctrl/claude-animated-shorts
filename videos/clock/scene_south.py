@@ -303,7 +303,7 @@ def shot_clock(f):
     RG.pose(f, "smug" if f < YOURS + 3 else "grin" if f < SLAP + 5 else "laugh", armL=aL, armR=aR, lean=.16, head_tilt=.06 * math.sin(f * .16) - .08 * pt, head_yaw=-.10, bob=.012 * abs(math.sin(f * .42)) if f > SLAP + 5 else 0, breathe=f <= SLAP + 5)
     c = ss((f - CHECK) / 7); tl = ss((f - TILT) / 6); tap = .5 + .5 * math.sin((f - CHECK) * .8)
     ROO.w.time(3 + max(0, s) * .036); aRw = V((-.125, -.27, .74)).lerp(V((-.215, -.28, 1.00 + .012 * tap)), c * (1 - .25 * tl)); aLw = V((.125, -.27, .72))
-    ROO.pose(X3 - .78, -.26, 12, 0, sq=.03 * bell(f, SLAP, SLAP + 7), joey=1, armR=aRw, armL=aLw, face=dict(look=lerp(1, -1, c) + 1.6 * tl, up=.4 - .9 * c + .9 * tl, yaw=lerp(.42, -.30, c) + .40 * tl, nod=.12 * c * (1 - .8 * tl), brow=.4 + .6 * c, tilt=-.32 * tl + .04 * math.sin(f * .12), ear=.35 * bell(f, SLAP, SLAP + 9), sad=.5 * c * (1 - tl), blink=f % 71 in (4, 5, 6)),
+    ROO.pose(X3 - .78, -.26, 12, 0, sq=.03 * bell(f, SLAP, SLAP + 7), joey=1, armR=aRw, armL=aLw, face=dict(look=lerp(1, -1, c) + 1.6 * tl, up=.4 - .9 * c + .9 * tl, yaw=lerp(.42, -.30, c) + .40 * tl, nod=.12 * c * (1 - .8 * tl), brow=.4 + .6 * c, tilt=-.32 * tl + .04 * math.sin(f * .12), ear=.35 * bell(f, SLAP, SLAP + 9), sad=.5 * c * (1 - tl), blink=f % 71 in (4, 5, 6) and f < TILT),
         jface=dict(look=.9, up=.6, yaw=.45, tilt=.36 * tl, brow=.7, ear=.3 * bell(f, SLAP + 2, SLAP + 11)))
     g = ss((f - RUN + 5) / 13); AD.set(dialat, DR * 1.24, .105, D2(138), D2(138) - D2(104) * g - .12 * math.sin(max(0, f - RUN - 8) * .22) * .5, min(1, (f - RUN + 5) / 4) if f >= RUN - 4 else 0, lift=(0, .006))
     for i, o in enumerate(PING):
