@@ -253,7 +253,7 @@ def anim3(f):
     c = S3; T0 = c + V((0, -.04, TH + .012 + .042)); s3 = .50; uz = ss((f - PLUCK - 2) / 8); ux = ss((f - PLUCK - 7) / 8); up = ss((f - PLUCK - 12) / 7); duck = ss((f - PLUCK - 6) / 4) * (1 - ss((f - PLUCK - 17) / 6)); shr = key(f, (SHRUG - 2, 0.), (SHRUG + 3, 1.), (BITE - 5, 1.), (BITE - 1, 0.)); chew = max(0, f - BITE)
     # the table travels on two fingers: PP = the pinched leg
     rz = -math.pi / 2 * up - .25 * up + .12 * math.sin(f * .13) * up; tw = .07 * math.sin(f * .21) * up; Rt = Euler((.10 * uz + .24 * up, tw, 0)).to_matrix().to_4x4() @ Matrix.Rotation(rz, 4, "Z"); Rt = Rt.to_euler(); lg = Rt.to_matrix() @ V((0, .66 * .50 * s3, .13 * s3))
-    P0 = T0 + V((0, .66 * .50 * s3, .13 * s3)); P2 = c + V((-.335, .46, 1.27 + .010 * math.sin(f * .2) + .03 * shr)); PP = V((lerp(P0.x, P2.x, ux), lerp(P0.y, .28, uz) + (P2.y - .28) * up, lerp(P0.z, P2.z, uz) + .03 * math.sin(math.pi * ux)))          # straight up in front of his face, over the ducking friend, then turned out
+    P0 = T0 + V((0, .66 * .50 * s3, .13 * s3)); P2 = c + V((-.335, .46, 1.27 + .010 * math.sin(f * .2) + .03 * shr)); PP = V((lerp(P0.x, P2.x, ux), lerp(P0.y, c.y + .28, uz) + (P2.y - c.y - .28) * up, lerp(P0.z, P2.z, uz) + .03 * math.sin(math.pi * ux)))          # straight up in front of his face, over the ducking friend, then turned out
     TT3.location = PP - lg; TT3.scale = (s3,) * 3; TT3.rotation_euler = Rt; D0, D1 = V((0, -.75, -.66)).normalized(), V((-.22, -.10, .97)).normalized(); dr = D0.lerp(V((0, -.45, .89)), uz).lerp(D1, up).normalized()
     for i, (a, (x, y, yaw)) in enumerate(zip((AG, *FR3), SP)):
         s = (0, -1, 1)[i]; st = i == 0; a.at(c.x + x, c.y + y - .02, yaw, 0 if st else .44 - .58); legs = None if st else ((.10, -.30, .152), (-.10, -.30, .152)); sg = 1 if s >= 0 else -1          # sg: side of the slice arm in the actor's own frame
@@ -282,7 +282,7 @@ def anim(f):
 c1, c2, c3 = V((-.20, -1.75, 0)), C2, S3
 CAMS = [(F0, 0, CUT1, c1 + V((-1.25, -3.95, 1.50)), c1 + V((.04, 0, .80)), 43, c1 + V((.80, -3.8, 1.32)), c1 + V((.05, 0, .82)), 42, 0, 4.0, c1 + V((0, -.1, .9)), .2),
         (CUT1, 0, CUT2, c2 + V((1.15, -3.9, 1.62)), c2 + V((0, 0, .90)), 42.5, c2 + V((-.75, -3.7, 1.50)), c2 + V((0, 0, .92)), 41, 0, 4.0, c2 + V((0, -.1, 1.0)), .2),
-        (CUT2, 0, F1, c3 + V((-1.6, -4.6, 1.75)), c3 + V((0, .2, 1.00)), 43, c3 + V((.25, -3.85, 1.45)), c3 + V((-.01, .1, .90)), 44, 0, 4.5, c3 + V((0, .1, 1.0)), .35)]
+        (CUT2, 0, F1, c3 + V((-1.6, -4.6, 1.75)), c3 + V((0, .2, 1.08)), 40, c3 + V((.25, -3.85, 1.45)), c3 + V((-.01, .1, .98)), 43, 0, 4.5, c3 + V((0, .1, 1.0)), .35)]
 KICKS += [(LAND, .6), (CATCH, .8), (BUMP, .5)]
 if __name__ == "__main__":
     finish_uv(); print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), "objects", len(bpy.data.objects), flush=True)
