@@ -19,7 +19,7 @@ POINT = 290                               # "shadow crept" 291: the shadow is po
 SHEEP = 306                               # he sees it and is ashamed
 CUT3 = 332                                # "And in the northern half" 333
 D1 = (336, 382); NIGHT = (380, 396)       # first day seen from above, a short night
-D2_ = (394, 462)                          # second day with the arrow: "that shadow" 391, "goes around" 416, "the same way" 433-450
+D2_ = (394, 469)                          # second day with the arrow: "that shadow" 391, "goes around" 416, "the same way" 433-450
 WAY = 450                                 # arrow complete, both draw the circle in the air
 
 def k1(f, *ks, e=ss):
@@ -126,7 +126,7 @@ for o in set(bpy.data.objects) - _b: o.parent = CLR
 
 # ================================================================ stick, ring, sun, arrow
 H = 1.0
-SK = Stick("sk", H, .036); STN = SK.ring(R, 12, .085); STB = [(o.location.copy(), o.scale.copy()) for o in STN]
+SK = Stick("sk", H, .036); STN = SK.ring(R, 12, .085); [setattr(o, 'parent', None) for o in STN]; STB = [(o.location.copy(), o.scale.copy()) for o in STN]
 SK.sh.parent = None; SHA = T.flat("cs_shade", "#34406e", 1.0, alpha=1.0); SK.sh.data.materials[0] = SHA; SHMIX = [n for n in SHA.node_tree.nodes if n.type == "MIX_SHADER"][0]
 SUN = Sun("sun", 1.0); [setattr(n.inputs["Strength"], "default_value", 1.22) for m_ in ("sunrim", "sunface") for n in bpy.data.materials[m_].node_tree.nodes if n.type == "EMISSION"]      # the lens vignette dulls the upper corners
 SX, SY, SZ0, SZ1 = 1.30, .72, 1.95, 3.42      # the sun seen from the stick: a small arc right behind it; drawn far away on the same line of sight, so sun, stick top and shadow end always lie on one line
@@ -224,7 +224,7 @@ def zero(os_):
     for o in os_: o.scale = (0, 0, 0)
 
 # ================================================================ shot 1: the stick goes into the ground
-SPOT_A = V((.27, .10, 0)); WALK1 = Walk([(-1.55, .55), (-.45, .36), (.27, .10)], F0 - 14, 172)
+SPOT_A = V((.27, .10, 0)); WALK1 = Walk([(-.66, .36), (.27, .10)], F0 - 6, 172)
 YA = -16                                  # he is turned towards the stick, which stands left of him in the picture
 U1 = .15                                  # sun low on the left, shadow to the right
 def shot_plant(f):
@@ -277,13 +277,16 @@ def shot_day(f):
             q = ((f - RUN) + i * 6) % 18 / 18; on = f < 322; s = .95 * math.sin(math.pi * q) if on else 0; sd = (-1, 1, 1)[i]; o.location = h + V((sd * (.27 + .20 * q), -.05, .16 + .20 * q - .42 * q * q + (.08 if i == 2 else 0))); o.scale = (max(1e-4, s),) * 3; o.rotation_euler = (0, sd * .7, 0)
 
 # ================================================================ shot 3: from above, like a clock
+def dusk(d):
+    """the short night: the whole picture goes dark and blue and back, smoothly"""
+    v = sc.view_settings; v.exposure = -1.8 * d; v.use_white_balance = d > 0; v.white_balance_temperature = lerp(6500, 4300, d)
 def sweep(f):
     """shadow angle and length on the two days: 62 degrees in the morning, 180 at noon, 298 in the evening"""
     g = lambda q, k: math.radians(lerp(62, 298, soft_lin((f - q[0]) / (q[1] - q[0]), k)))
     a = g(D1, .08) if f < (NIGHT[0] + NIGHT[1]) / 2 else g(D2_, .10); L = lerp(.62, 1.0, abs(math.sin((a - math.pi) * .74)) ** 1.3) * (R - .02) * 1.02; return a, L
 def shot_top(f):
     a, L = sweep(f); n = (f - NIGHT[0]) / (NIGHT[1] - NIGHT[0]); dark = math.sin(math.pi * lin(n)) ** 1.2 if 0 < n < 1 else 0.0; al = 1 - lin(dark * 1.6)
-    if f >= CUT3: sun.data.energy = SE * (1 - .72 * dark); sun.data.color = [lerp(x, y, dark) for x, y in zip(SC, (.45, .55, 1.0))]
+    if f >= CUT3: dusk(dark)
     SK.root.location = (0, 0, 0); SK.root.rotation_euler = (0, 0, 0); shadow(a, L, alpha=al, wide=1.35)
     arrow(math.radians(62), a + .02 if f >= D2_[0] + 2 else 0)
     for i, o in enumerate(STN):           # a stone hops a little when the shadow points at it
@@ -298,7 +301,6 @@ def shot_top(f):
         m.pose(f, ex, head_yaw=max(-.8, min(.8, hy * .75)), head_nod=lerp(-.05, -.42, wv), head_tilt=.05 * math.sin(f * .16 + sx), bob=.014 * abs(math.sin(f * .24)) * wv, **k)
     BU.location = (-.40, 2.20, 0); hide(BLB[:6]); hide(LOW, False); S3.pose(3.5, 9.6, 20, f); S2.root.scale = (.62,) * 3; S2.pose(-.72, -1.98, 200, f, nod=.93, turn=.2 * math.sin(f * .05), chew=1); S2.root.scale = (.62,) * 3
     SH.pose(BX + .50, 2.25, 20, f, nod=.15, chew=1, fat=1.34, turn=.35 + .5 * az * .5, leaf=0)
-SE, SC = sun.data.energy, tuple(sun.data.color)
 
 # ================================================================ cameras
 HA = lambda: head(A); MID = V((0, .3, .7))
@@ -307,7 +309,7 @@ CAMS = [(F0, 0, CUT2, (.42, -3.55, 1.50), (-.02, .10, 1.06), 46, (.12, -3.15, 1.
         (CUT3, 0, F1, (.10, -3.85, 5.45), (.0, -.20, .0), 46.5, (.0, -3.45, 5.45), (.0, -.20, .0), 46, 0, 8.0, V((0, 0, .1)), .15)]
 KICKS += [(PLANT, .55)]
 def anim(f):
-    cams(f, CAMS); zero(DUST + RUNP + SW); sun.data.energy = SE; sun.data.color = SC; CLR.location.x = 0; arrow(0, 0); hide([SUN.root], f >= CUT3); hide(LOW)
+    cams(f, CAMS); zero(DUST + RUNP + SW); dusk(0); CLR.location.x = 0; arrow(0, 0); hide([SUN.root], f >= CUT3); hide(LOW)
     S2.root.scale = (.9,) * 3; S2.pose(-3.1, 6.3, 200, f, nod=.95, chew=1); hide(BLB, False)
     for o in BLB: o.scale = (1, 1, 1)
     if f < CUT2: B_.hide(); shot_plant(f)
