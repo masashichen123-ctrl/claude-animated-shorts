@@ -23,7 +23,7 @@ B_CUT3 = 971                        # the parcel ("so the worst")
 B_OPEN = 978
 B_GIFT, B_TOSS, B_SOFA = 988, 1008, 1027   # ring comes out, goes over the shoulder, lands on the sofa
 B_GUSH, B_HUG = 1012, 1036          # the wrap pours out / is hugged ("best")
-B_DOWN = 1059                       # and laid out again
+B_DOWN = 1055                       # and laid out again
 B_POPS = [(1066, "kd", "R", 2), (1069, "md", "R", 0), (1072, "dd", "L", 0), (1076, "kd", "L", 3), (1079, "md", "R", 1), (1082, "dd", "L", 1)]
 B_CALM = 1086                       # everybody aims at the next bubble, as in frame 0
 DEG = math.radians
@@ -47,14 +47,14 @@ def _fury(im, d, b, lk):
     """red cheeks, V brows, shouting mouth full of teeth"""
     m = .09 * lk + .02
     for s in (-1, 1):
-        x = s * .25 + m; F.ell(d, m + s * .47, .22, .21, .17, fill=RED); F.ell(d, x, -.02, .165, .155, fill=F.WHITE, outline=F.INK, width=.045); F.ell(d, x - s * .03 + .04 * lk, .02, .060, .070); F.poly(d, [(x - s * .24, -.02), (x + s * .24, -.24), (x + s * .24, -.40), (x - s * .24, -.30)], (251, 248, 244, 255)); F.brow(d, x, -.19, s, .13, -.09, -.01, .46, .125)
+        x = s * .25 + m; F.ell(d, m + s * .47, .22, .21, .17, fill=RED); F.ell(d, x, -.02, .165, .155, fill=F.WHITE, outline=F.INK, width=.045); F.ell(d, x - s * .03 + .04 * lk, .02, .060, .070); F.poly(d, [(x - s * .20, -.02), (x + s * .20, -.22), (x - s * .20, -.22)], (251, 248, 244, 255)); F.brow(d, x, -.19, s, .13, -.09, -.01, .46, .125)
     F.open_mouth(im, m, .24, .29, .30, teeth=.10)
 def _bliss(im, d, b, lk):
     """eyes shut, pink cheeks, wide soft smile"""
     m = .09 * lk + .02
     for s in (-1, 1): F.ell(d, m + s * .44, .22, .15, .11, fill=PINK); F.eye_happy(d, m + s * .25, .02, .17, .11); F.brow(d, m + s * .25, -.30, s, -.05, -.02, .05)
     F.stroke(d, F.arc(m, .20, .24, .19, 15, 165), .065, taper=.35)
-for n_, g_ in (("bw_puff", _puff), ("bw_fury", _fury), ("bw_bliss", _bliss)): _face(n_, g_)
+for n_, g_ in (("bw_puff", _puff), ("bw_fury2", _fury), ("bw_bliss", _bliss)): _face(n_, g_)
 def tex(name, size, fn):
     p = os.path.join(P.OUT, name + ".png")
     if not os.path.exists(p) or os.environ.get("RETEX"):
@@ -198,6 +198,8 @@ card("pd", .44, .40, .34, (1.10, -.22, 0), -10, None, True, True); card("pe", .3
 # bits of packing foam on the floor
 _r = random.Random(5)
 for i in range(16): x, y = _r.uniform(-1.4, 2.0), _r.uniform(-1.4, .2); o = T.ell(f"pn{i}", (.035, .018, .018), (x, y, .036), sWHT, c="noline", seg=12, rings=8) if (abs(x) > .75 or y > .1) else None; (setattr(o, "rotation_euler", (0, 0, _r.uniform(0, 3))), _hull(o, .005, taper=0.0)) if o else None
+NUT = []
+for i in range(13): o = T.ell(f"pm{i}", (.038, .020, .020), (-.66 + .105 * i + _r.uniform(-.03, .03), _r.uniform(-.70, -.46), .038), (sWHT, sWHT, sYEL)[i % 3], c="noline", seg=12, rings=8); o.rotation_euler = (0, 0, _r.uniform(0, 3)); _hull(o, .005, taper=0.0); NUT += [o, *o.children]
 # sofa along the back wall
 SO = _em("sofa"); SO.location = (-.46, 1.36, 0); put(SO, (box("so_b", 2.0, .62, .22, (0, -.04, .22), SOFA, .05), .010), (box("so_bk", 2.0, .22, .86, (0, .26, .56), SOFA, .09), .010))
 for s in (-1, 1): put(SO, (box(f"so_a{s}", .20, .74, .52, (s * 1.02, -.04, .42), SOFA, .08), .010))
@@ -302,7 +304,7 @@ DRAPE = lay(RAMP); HS = Hero("hs", HW, HH, .192, .084, seg=28, rings=6); HS.shap
 FS = Air("fs", 1.56, 1.40, .222, .096); FCY = -1.02
 def floor_(u, v): return (u - .5) * 1.56, FCY + (v - .5) * 1.40, .030 + 0 * u
 FS.shape(floor_)
-SPOT = [(-.19, -.34), (.19, -.34), (-.10, -.20), (.29, -.18), (-.38, -.34), (.10, -.20), (-.29, -.18)]; HB = [HS.near(DRAPE, *p) for p in SPOT]      # bubbles the kid pops
+SPOT = [(-.19, -.34), (.19, -.34), (-.10, -.20), (.29, -.18), (.0, -.34), (.10, -.20), (-.29, -.18)]; HB = [HS.near(DRAPE, *p) for p in SPOT]      # bubbles the kid pops
 ADB = {"md": [HS.near(DRAPE, -.47, -.12), HS.near(DRAPE, -.38, -.32)], "dd": [HS.near(DRAPE, .47, -.12), HS.near(DRAPE, .38, -.32)]}
 
 # ================================================================ pop bursts, steam, gift, rolling pin, cat
@@ -349,6 +351,7 @@ FING = {s: (T.mesh_obj("fing" + s, (lambda b: (bmesh.ops.create_cone(b, cap_ends
 def finger(s, a, tip=None):
     st, b = FING[s]; on = tip is not None; st.hide_render = b.hide_render = not on
     if on: T.stick(st, a.ch.hand_world(s), tip, .0155); b.location = tip
+for o in [q for t_ in FING.values() for q in t_] + [KD.ch.seg[k] for k in ("uarmL", "farmL", "uarmR", "farmR")] + [*KD.ch.hand.values(), KD.ch.joint["elbowL"], KD.ch.joint["elbowR"]]: o.visible_shadow = False      # thin arm shadows only smear the bubbles
 FL_ = .075                          # finger length
 KY = .37; KZ = .05
 def flat(a, f0, i, f): HS.popped(i, ss((f - f0 + 1.2) / 2)) if f > f0 - 1.2 else None
@@ -366,7 +369,7 @@ def aim(f, evs, side, home, get, up=.13):
 def tip2hand(t, a, s): d = (W3(a, ((.22 if s == "L" else -.22), -.02, .80)) - t); d.z = max(d.z, .12); return t + d.normalized() * FL_
 
 def table_kid(f, evs, get, ex, idle, yaw=0, nod=.24, look=0, hy=0.0, y=KY, hop=0.0, lean=.30, tilt=0.0, fing=True, end=None):
-    C.ARM_L = .42; KD.at(0, y, yaw, KZ + hop); w = {}
+    C.ARM_L = .38; KD.at(0, y, yaw, KZ + hop); w = {}
     for s in "LR": w[s] = aim(f, evs, s, idle[s], get); w[s] = w[s].lerp(end[s], ss((f - B_CALM + 1) / 6)) if end else w[s]
     h = {s: tip2hand(w[s], KD, s) if fing else w[s] for s in "LR"}; KD.pose(f, ex, armL=h["L"], armR=h["R"], look=look, head_nod=nod, head_yaw=hy, lean=lean, head_tilt=tilt, poles={"L": V((.8, .2, .25)), "R": V((-.8, .2, .25))}); reach(f, KD, ("L", h["L"]), ("R", h["R"])); C.ARM_L = .20
     for s in "LR": finger(s, KD, w[s] if fing else None)
@@ -387,7 +390,7 @@ def part_a(f):
         finger("L", KD); finger("R", KD); k = KD.k; d = WK.dist(f); p = WK.pos(d); ph = d / (2 * WK.st); m = min(ss((f - A_GO) / 3), 1 - ss((f - A_STOP) / 4)); st = ((.085, 0, 0), (-.085, 0, 0)); lg = [tuple(V(b).lerp(V((a[0], a[1] / k, a[2])), m)) for a, b in zip(walk_feet(ph, WK.st, .085), st)]
         yaw = key(f, ((A_GO, 0.), (A_GO + 5, 72.), (A_STOP - 3, 72.), (A_STOP + 5, 100.))); KD.at(p.x, p.y, yaw, KZ * (1 - ss((f - A_GO) / 6)) + .016); sw = .11 * math.sin(ph * math.tau) * m; sh = ss((f - A_FLOP + 1) / 4); jerk = math.exp(-max(0, f - A_FLOP) / 5) * (f >= A_FLOP)
         a_ = lambda s: V(((s * .175), s * sw, .53)).lerp(V((s * .30, -.10, .92 + .04 * jerk)), ss((f - A_FLOP + 1) / 4) * (1 - ss((f - A_FLOP - 14) / 8))); C.ARM_L = .22
-        KD.pose(f, "worried" if f < A_STOP - 2 else "ct_awe" if False else "confused" if f < A_PEEL + 3 else "shock" if f < A_CLAW + 2 else "nervous", armL=tuple(a_(1)), armR=tuple(a_(-1)), legs=lg, bob=.016 * abs(math.sin(ph * math.tau)) * m + .05 * jerk, look=0 if f < A_GO + 5 else -1 if f > A_STOP else 0, head_yaw=key(f, ((A_GO, .75), (A_GO + 5, .0), (A_STOP, 0.), (A_STOP + 5, -.55), (A_FLOP, -.55), (A_FLOP + 5, -.85))), head_nod=key(f, ((A_STOP, .0), (A_STOP + 4, -.18), (A_PEEL + 4, -.18), (A_FLOP + 1, .06))) - .1 * jerk, lean=.05 * m - .10 * jerk + .05 * sh, head_tilt=.10 * ss((f - A_CLAW - 2) / 5)); C.ARM_L = .20
+        KD.pose(f, "worried" if f < A_STOP - 2 else "ct_awe" if False else "confused" if f < A_PEEL + 3 else "shock" if f < A_CLAW + 2 else "nervous", armL=tuple(a_(1)), armR=tuple(a_(-1)), legs=lg, bob=.016 * abs(math.sin(ph * math.tau)) * m + .05 * jerk, look=0 if f < A_GO + 5 else -1 if f > A_STOP else 0, head_yaw=key(f, ((A_GO, .75), (A_GO + 5, -.30), (A_STOP, -.40), (A_STOP + 5, -.55), (A_FLOP, -.55), (A_FLOP + 5, -.85))), head_nod=key(f, ((A_STOP, .0), (A_STOP + 4, -.18), (A_PEEL + 4, -.18), (A_FLOP + 1, .06))) - .1 * jerk, lean=.05 * m - .10 * jerk + .05 * sh, head_tilt=.10 * ss((f - A_CLAW - 2) / 5)); C.ARM_L = .20
 KICKS += [(A_FLOP, .8), (B_LAND1, .8), (B_LAND2, 1.1), (B_OPEN + 3, .5), (B_FURY, .5)]
 
 # ================================================================ part B, the kind that does not pop
@@ -397,24 +400,24 @@ def slide(cells, f):
     k = np.ones(len(NS.c))
     for f0, f1, i, j in cells:
         a = ss((f - f0) / 4) * (1 - ss((f - f1) / 6)); k[NS.idx(i, j)] -= .86 * a
-        for dj, g in ((-1, .55), (1, .40), (-2, .16)):
+        for dj, g in ((-1, .95), (1, .55), (-2, .30)):
             if 0 <= j + dj < NS.ny: k[NS.idx(i, j + dj)] += g * ss((f - f0 - 1 - abs(dj)) / 4) * (1 - ss((f - f1) / 6))
     return k
 NC = lambda i, j: NS.top(NS.idx(i, j), DRAPE)
 def new_a(f):
     show(HS.all() + FS.all(), False); show(NS.all(), True); away(MD, DD); flaps(1); pinf = B_PIN - 3 <= f; show(tree_(PIN), pinf)
-    JH = [min(range(NS.ny), key=lambda j: abs(NC(2, j).y - y)) for y in (-.12, -.33)]; a, b = (2, JH[0]), (3, JH[0]); a2 = (2, JH[1])
+    JH = [min(range(NS.ny), key=lambda j: abs(NC(2, j).y - y)) for y in (-.12, -.33)]; a, b = (2, JH[1]), (3, JH[1])
     if f < B_DIVE + 3:
-        cells = [(B_PRESS, B_P2 - 3, *a), (B_P2, B_P3 - 1, *b), (B_P3, B_P4 - 1, *a), (B_P4, B_DIVE + 1, *b)]; NS.k = np.minimum(1.6, slide(cells, f)); NS.shape(DRAPE); T_ = {}
+        cells = [(B_PRESS, B_P2 - 3, *a), (B_P2, B_P3 - 1, *b), (B_P3, B_P4 - 1, *a), (B_P4, B_DIVE + 1, *b)]; NS.k = np.minimum(2.0, slide(cells, f)); NS.shape(DRAPE); T_ = {}
         for s, c, ev in (("R", a, ((B_PRESS, B_P2 - 3), (B_P3, B_P4 - 1))), ("L", b, ((B_P2, B_P3 - 1), (B_P4, B_DIVE + 1)))):
-            up = max(ss((f - x0 + 4) / 4) * (1 - ss((f - x1) / 4)) for x0, x1 in ev); t = NC(*c); T_[s] = (t + V((0, 0, .15 if not (s == "R" and f < B_PRESS) else .045))).lerp(t + V((0, 0, .004)), up if f >= B_PRESS - 1 or s == "L" else 0)
+            up = max(ss((f - x0 + 4) / 4) * (1 - ss((f - x1) / 4)) for x0, x1 in ev); t = NC(*c); T_[s] = (t + V((0, 0, .10 if not (s == "R" and f < B_PRESS) else .045))).lerp(t + V((0, 0, .004)), up if f >= B_PRESS - 1 or s == "L" else 0)
         ex = "bw_puff" if f < B_PRESS + 3 else "confused" if f < B_P2 else "ct_x" if False else "skeptical" if f < B_P3 else "pained" if f < B_P4 + 1 else "angry"; dv = ss((f - B_DIVE) / 4)
-        C.ARM_L = .34; KD.at(0, KY + .02 * dv, 0, KZ - .42 * dv); h = {s: tip2hand(T_[s], KD, s) for s in "LR"}; h = {s: h[s].lerp(W3(KD, ((.2 if s == "L" else -.2), -.05, .9)), dv) for s in "LR"}; KD.pose(f, ex, armL=h["L"], armR=h["R"], head_nod=.24, lean=.20 * (1 - dv), head_tilt=.13 * ss((f - B_PRESS - 5) / 5) * (1 - ss((f - B_P2 + 2) / 4)), head_yaw=.10 * math.sin((f - B_P2) * .4) if f > B_P2 else 0, poles={"L": V((.8, .2, .25)), "R": V((-.8, .2, .25))}); [finger(s, KD, T_[s] if dv < .02 else None) for s in "LR"]
+        C.ARM_L = .39; KD.at(0, KY + .02 * dv, 0, KZ - .42 * dv); h = {s: T_[s] + V((.02 if s == "L" else -.02, -.02, .20)) for s in "LR"}; h = {s: h[s].lerp(W3(KD, ((.2 if s == "L" else -.2), -.05, .9)), dv) for s in "LR"}; KD.pose(f, ex, armL=h["L"], armR=h["R"], head_nod=.04, lean=.30 * (1 - dv), head_tilt=.13 * ss((f - B_PRESS - 5) / 5) * (1 - ss((f - B_P2 + 2) / 4)), head_yaw=.10 * math.sin((f - B_P2) * .4) if f > B_P2 else 0, poles={"L": V((.8, .2, .25)), "R": V((-.8, .2, .25))}); [finger(s, KD, T_[s] if dv < .02 else None) for s in "LR"]
         if dv < .02: reach(f, KD, ("L", h["L"]), ("R", h["R"]))
         return
     [finger(s, KD) for s in "LR"]; up = eo((f - B_DIVE - 4) / 5, 2.5); r = max(0, f - B_ROLL); yy = -.12 + .14 * math.cos(r * .55) if f >= B_ROLL else .02; U, Vv = np.array(NS.c).T; p, _ = _norm(DRAPE, U, Vv); on = ss((f - B_ROLL + 2) / 2); dy = p[:, 1] - yy; q = np.where((p[:, 2] > .52) & (np.abs(p[:, 0]) < .36), 1, 0) * on
     NS.k = 1 - .85 * q * np.exp(-(dy / .09) ** 2) + .55 * q * np.exp(-((np.abs(dy) - .23) / .09) ** 2); NS.shape(DRAPE); i = int(np.argmin(np.abs(p[:, 1] - yy) + 9 * (p[:, 2] < .5))); zt = np.interp(yy, p[p[:, 2] > .5][:, 1][np.argsort(p[p[:, 2] > .5][:, 1])], p[p[:, 2] > .5][:, 2][np.argsort(p[p[:, 2] > .5][:, 1])])
-    hi = V((0, .12, 1.04)); pp = V((0, .30, .60)).lerp(hi, up).lerp(V((0, yy, zt + .072)), on); PIN.location = pp; PIN.rotation_euler = (-(yy) / .062, 0, 0); C.ARM_L = .40; KD.at(0, KY, 0, KZ - .42 * (1 - up)); g = lambda s: pp + V((s * .265, 0, 0)); KD.pose(f, "smug" if f < B_ROLL else "pained", armL=g(1), armR=g(-1), head_nod=.10 + .16 * on, lean=.06 + .22 * on - .10 * (yy + .1) * on, poles={"L": V((.9, .3, .2)), "R": V((-.9, .3, .2))}); reach(f, KD, ("L", g(1)), ("R", g(-1))); C.ARM_L = .20
+    hi = V((0, .06, .83)); pp = V((0, .30, .60)).lerp(hi, up).lerp(V((0, yy, zt + .072)), on); PIN.location = pp; PIN.rotation_euler = (-(yy) / .062, 0, 0); C.ARM_L = .40; KD.at(0, KY, 0, KZ - .42 * (1 - up)); g = lambda s: pp + V((s * .265, -.012, .030)); KD.pose(f, "smug" if f < B_ROLL else "pained", armL=g(1), armR=g(-1), head_nod=.10 + .16 * on, lean=.06 + .22 * on - .10 * (yy + .1) * on, poles={"L": V((.9, .3, .2)), "R": V((-.9, .3, .2))}); reach(f, KD, ("L", g(1)), ("R", g(-1))); C.ARM_L = .20
 def jump(f):
     show(HS.all() + NS.all(), False); show(FS.all(), True); show(tree_(PIN), False); away(MD, DD); [finger(s, KD) for s in "LR"]; flaps(1, .62); k = KD.k; y0 = -.98; G = .065
     U, Vv = np.array(FS.c).T; px, py = (U - .5) * 1.56, FCY + (Vv - .5) * 1.40; K = np.ones(len(U))
@@ -423,21 +426,21 @@ def jump(f):
         d = np.min([np.hypot(px - x, py - y) for x, y in pts], axis=0); K = K - .90 * a * np.exp(-(d / w) ** 4) + .50 * a * np.exp(-((d - w * 1.9) / .12) ** 2)
     ft = [(.075, y0 - .02), (-.075, y0 - .02)]; t0 = B_CUT1 + 3; ap = lambda a, b: max(0, min(1, (f - a) / (b - a)))
     if f < t0 + 1 or B_LAND1 <= f < B_LAND1 + 4: press(ft, 1, .13)
-    if f >= B_LAND2: press([(0, y0 + .02), (0, y0 - .10)], ss((f - B_LAND2 + 1) / 2), .20); press([(.12, y0 - .40), (-.12, y0 - .40)], .7 * ss((f - B_LAND2) / 2), .08)
+    if f >= B_LAND2: press([(0, y0 + .02), (0, y0 - .10)], ss((f - B_LAND2 + 1) / 2), .20); press([(.12, y0 - .40), (-.12, y0 - .40), (.08, y0 - .24), (-.08, y0 - .24)], .8 * ss((f - B_LAND2) / 2), .08)
     for L in (B_LAND1, B_LAND2):
         t = f - L
         if t >= 0: d = np.hypot(px, py - y0); K = K + .35 * np.exp(-t / 9) * np.sin(d * 11 - t * .9) * np.exp(-((d - .06 * t) / .35) ** 2)
     FS.k = np.clip(K, .08, 1.65); FS.shape(floor_); st = ((.085, 0, 0), (-.085, 0, 0)); arm = lambda s, u: V((s * .20, -.02, .56)).lerp(V((s * .34, -.05, 1.12)), u)
     if f < B_LAND1 + 3:
-        u = ap(t0, B_LAND1); z = 1.75 * u * (1 - u); cr = .13 * bump(f, t0 - 1, 4) + .12 * bump(f, B_LAND1 + 1, 3); tuck = .55 * math.sin(math.pi * u); KD.at(0, y0, 0, G + z); KD.pose(f, "grin" if f < t0 else "laugh" if f < B_LAND1 + 1 else "confused", armL=tuple(arm(1, math.sin(math.pi * u))), armR=tuple(arm(-1, math.sin(math.pi * u))), bob=-cr, squash=1 - .5 * cr, legs=[(x * 1.1, -.03 * tuck, .22 * tuck) for x, _, _ in st], head_nod=.05 + .1 * u); return
-    u = ap(B_LAND1 + 3, B_LAND2); z0, z1 = G, G - .535 * k + .01; t = f - B_LAND2; b = .04 * math.exp(-t / 4) * math.sin(t * .9) if t > 0 else 0; z = lerp(z0, z1, u ** 1.6) + 1.15 * u * (1 - u) + b; KD.at(0, y0 + .06 * u, 0, z); fz = lambda s: (s * .14, -.50 * ss(u * 1.6), max(0, (G - z) / k) * ss(u * 1.3) + .12 * math.sin(math.pi * u) + .075 * ss(u * 1.3))
+        u = ap(t0, B_LAND1); z = 1.35 * u * (1 - u); cr = .13 * bump(f, t0 - 1, 4) + .12 * bump(f, B_LAND1 + 1, 3); tuck = .55 * math.sin(math.pi * u); KD.at(0, y0, 0, G + z); KD.pose(f, "grin" if f < t0 else "laugh" if f < B_LAND1 + 1 else "confused", armL=tuple(arm(1, math.sin(math.pi * u))), armR=tuple(arm(-1, math.sin(math.pi * u))), bob=-cr, squash=1 - .5 * cr, legs=[(x * 1.1, -.03 * tuck, .22 * tuck) for x, _, _ in st], head_nod=.05 + .1 * u); return
+    u = ap(B_LAND1 + 3, B_LAND2); z0, z1 = G, G - .535 * k + .045; t = f - B_LAND2; b = .04 * math.exp(-t / 4) * math.sin(t * .9) if t > 0 else 0; z = lerp(z0, z1, u ** 1.6) + 1.15 * u * (1 - u) + b; KD.at(0, y0 + .06 * u, 0, z); fz = lambda s: (s * .14, -.50 * ss(u * 1.6), max(0, (G - z) / k) * ss(u * 1.3) + .12 * math.sin(math.pi * u) + .115 * ss(u * 1.3))
     dead = ss((f - B_LAND2 - 2) / 4); hp = lambda s: V((s * .24, -.12, .54)); KD.pose(f, "laugh" if f < B_LAND2 else "shock" if f < B_LAND2 + 2 else "bored", nb=True, armL=tuple(arm(1, 1 - .35 * u).lerp(hp(1), dead)), armR=tuple(arm(-1, 1 - .35 * u).lerp(hp(-1), dead)), legs=(fz(1), fz(-1)), head_nod=.12 * dead + .12 * bump(f, B_LAND2 + 1, 3), squash=1 - .14 * bump(f, B_LAND2 + 1, 3), head_tilt=.07 * dead)
 AX, AY = .53, .50
 def fury(f):
     show(HS.all() + FS.all() + tree_(PIN), False); show(NS.all(), True); NS.k[:] = 1; NS.shape(DRAPE); [finger(s, KD) for s in "LR"]; flaps(1); go = ss((f - B_FURY + 3) / 4); t = f - B_FURY
     for a, x, ph, base in ((MD, -AX, 0, -.03), (DD, AX, 2.1, -.03), (KD, 0, 4.0, KZ)):
         k = getattr(a, "k", 1); hop = .07 * abs(math.sin(t * .42 + ph)) * go; a.at(x, AY if a is not KD else KY, 12 * (x < 0) - 12 * (x > 0), base + hop); w = lambda s, q: V((s * (.27 - .02 * go - .03 * (a is KD) - .05 * (x * s > 0)), -.14, 1.02 + .42 * go + .09 * math.sin(f * .95 + ph + q))); lo = lambda s: V((s * .22, -.14, .70)); r = ss((f - B_CUT2 - (2 if a is KD else 5)) / 5); C.ARM_L = .24 + .09 * go
-        a.pose(f, "angry" if f < B_FURY - 1 else "bw_fury", armL=tuple(lo(1).lerp(w(1, 0), r)), armR=tuple(lo(-1).lerp(w(-1, math.pi), r)), head_nod=.16 - .06 * go + .05 * math.sin(f * .95 + ph), head_tilt=.05 * math.sin(f * .6 + ph) * go, lean=.10 + .05 * math.sin(f * .95 + ph), poles={"L": V((.6, .1, -.4)), "R": V((-.6, .1, -.4))})
+        a.pose(f, "angry" if f < B_FURY - 1 else "bw_fury2", armL=tuple(lo(1).lerp(w(1, 0), r)), armR=tuple(lo(-1).lerp(w(-1, math.pi), r)), head_nod=.16 - .06 * go + .05 * math.sin(f * .95 + ph), head_tilt=.05 * math.sin(f * .6 + ph) * go, lean=.10 + .05 * math.sin(f * .95 + ph), poles={"L": V((.6, .1, -.4)), "R": V((-.6, .1, -.4))})
     C.ARM_L = .20; steam(f, [(head(MD), .24), (head(DD), .24), (head(KD), .21)])
 # ================================================================ part B, the best part of every package
 SL0 = 1.36                          # the sheet still in the box: only its front end shows
@@ -455,11 +458,11 @@ def gift(f):
     return p
 def parcel(f):
     show(NS.all() + FS.all() + tree_(PIN), False); steam(f, None); show(HS.all(), f >= B_OPEN - 1); o = eo((f - B_OPEN) / 8, 2.2); flaps(o); gp = gift(f); sh = .5 * math.sin(f * 1.9) * (f < B_OPEN) * .012; BX.location = (sh, 0, 0)
-    out = ss((f - B_GUSH) / 15); hug = ss((f - B_HUG + 9) / 9) * (1 - ss((f - B_DOWN) / 7)); sway = .035 * math.sin((f - B_HUG) * .30) * hug; s0 = SL0 * (1 - out); fn = mix(lay(RAMP, s0), lay(HUGP, s0, sway), hug); HS.k[:] = 1
+    out = ss((f - B_GUSH) / 15); hug = ss((f - B_HUG + 9) / 9) * (1 - ss((f - B_DOWN) / 10)); sway = .035 * math.sin((f - B_HUG) * .30) * hug; s0 = SL0 * (1 - out); fn = mix(lay(RAMP, s0), lay(HUGP, s0, sway), hug); HS.k[:] = 1
     ev = {n: [(a, s, i) for a, m, s, i in B_POPS if m == n] for n in ("kd", "md", "dd")}
     for a, s, i in ev["kd"]: flat(None, a, HB[i], f)
     for n in ("md", "dd"): [flat(None, a, ADB[n][i], f) for a, s, i in ev[n]]
-    HS.shape(fn); calm = ss((f - B_CALM) / 5); down = ss((f - B_DOWN + 1) / 7); E = lambda u, v: V(_norm(fn, np.array([u]), np.array([v]))[0][0]); popping = f >= B_DOWN + 3
+    HS.shape(fn); calm = ss((f - B_CALM) / 5); down = ss((f - B_DOWN + 1) / 7); E = lambda u, v: V(_norm(fn, np.array([u]), np.array([v]))[0][0]); popping = f >= B_DOWN + 7
     edge = lambda x: (lambda q: q + V((0, -.085, -.06)))(E(.5 + x / HW, .955)); j = lambda n: sum(bump(f, a + 2, 4) for a, _, _ in ev[n]); grab = ss((f - B_GUSH + 6) / 5)
     # the grown-ups: tear the flaps open, haul the wrap out, hug it
     for a, x, n, ps in ((MD, -AX, "md", -1), (DD, AX, "dd", 1)):
@@ -468,9 +471,9 @@ def parcel(f):
         hi = tip_.lerp(hf, done).lerp(pull, grab); ho = W3(a, (sg[outn] * .20, -.22, .74)).lerp(W3(a, (sg[outn] * .10, -.36, .80)), grab); hg_i, hg_o = edge(x * .55 + sway), edge(x * 1.02 + sway); hi = hi.lerp(hg_i, hug); ho = ho.lerp(hg_o, hug)
         fing = None
         if popping:
-            tp = aim(f, ev[n], outn, V((x * .95, -.06, .86)), lambda i: HS.top(ADB[n][i], DRAPE, 1)); nb = HS.top(ADB[n][0], DRAPE, 1); tp = tp.lerp(nb.lerp(HS.top(ADB[n][1], DRAPE, 1), 0) + V((x * .06, .02, .055 + .008 * math.sin(f * .5 + x))), calm); w = ss((f - B_DOWN - 2) / 4); ho = ho.lerp(tp + V((0, 0, .02)), w); hi = hi.lerp(W3(a, (sg[inn] * .17, -.24, .70 + .04 * math.sin(f * .5 + x) * (1 - calm))), w)
+            tp = aim(f, ev[n], outn, V((x * .95, -.06, .86)), lambda i: HS.top(ADB[n][i], DRAPE, 1)); nb = HS.top(ADB[n][0], DRAPE, 1); tp = tp.lerp(nb.lerp(HS.top(ADB[n][1], DRAPE, 1), 0) + V((x * .06, .02, .055 + .008 * math.sin(f * .5 + x))), calm); w = ss((f - B_DOWN - 6) / 4); ho = ho.lerp(tp + V((0, 0, .02)), w); hi = hi.lerp(W3(a, (sg[inn] * .15, -.20, .64 + .04 * math.sin(f * .5 + x) * (1 - calm))), w)
         ex = "smile" if f < B_OPEN - 2 else "shock" if f < B_OPEN + 5 else "grin" if f < B_GUSH + 8 else "laugh" if f < B_HUG - 3 else "bw_bliss" if f < B_DOWN else "laugh" if f < B_CALM + 1 else "grin"
-        a.pose(f, ex, armL=hi if inn == "L" else ho, armR=ho if inn == "L" else hi, look=-sx if hug < .3 else 0, head_yaw=-sx * lerp(.22, .10, hug), head_nod=.24 - .10 * hug, lean=.14 + .06 * grab * (1 - hug) - .06 * hug, head_tilt=-sx * .20 * hug + 1.6 * sway, bob=-.03 * hug + .015 * math.sin(f * .16 + x), poles={"L": V((.8, .2, -.1)), "R": V((-.8, .2, -.1))})
+        a.pose(f, ex, armL=hi if inn == "L" else ho, armR=ho if inn == "L" else hi, look=-sx if hug < .3 else 0, head_yaw=-sx * lerp(.22, .10, hug), head_nod=.24 - .10 * hug, lean=.14 + .06 * grab * (1 - hug) - .06 * hug, head_tilt=-sx * .20 * hug + 1.6 * sway, bob=-.03 * hug + .015 * math.sin(f * .16 + x), poles={t_: V((sg[t_] * (.35 if popping and t_ == inn else .8), .2, -.6 if popping and t_ == inn else -.1)) for t_ in "LR"})
     # the kid: ring out, ring away, wrap!
     if f < B_TOSS + 4 or not popping:
         C.ARM_L = .38; KD.at(0, KY, 0, KZ + .03 * bump(f, B_OPEN + 4, 5)); lo = lambda s: V((s * .24, .06, .80)); cl = lambda s: V((s * .16, .02, .70))
@@ -488,7 +491,7 @@ def part_b(f):
 # ================================================================ cameras
 SH0 = ((.10, -1.92, 1.52), (.0, .0, .75), 45)
 def anim(f):
-    wall(f); (part_a if f < 500 else part_b)(f); cheeks(f); fb = lambda: V((0, .05, .85)); fw = lambda: V((1.2, 1.1, 1.3)); fj = lambda: V((0, -1, .8)); ft = lambda: V((0, .25, .95))
+    show(NUT, B_CUT3 <= f); wall(f); (part_a if f < 500 else part_b)(f); cheeks(f); fb = lambda: V((0, .05, .85)); fw = lambda: V((1.2, 1.1, 1.3)); fj = lambda: V((0, -1, .8)); ft = lambda: V((0, .25, .95))
     if f < 500:
         cams(f, [(A0, 0, A_GO, *SH0, (.03, -1.84, 1.50), (.0, .0, .75), 45, -1.2, 4.0, fb, .1),
                  (A_GO, 15, A1, (1.30, -2.75, 1.62), (1.58, 1.3, 1.26), 45, (1.34, -2.55, 1.60), (1.58, 1.3, 1.24), 45, 1.0, 4.0, fw, .15)])
@@ -496,9 +499,9 @@ def anim(f):
     else:
         cams(f, [(B0, 0, B_CUT1 - 1, (-.06, -2.06, 1.52), (.0, .0, .77), 45, (.05, -1.92, 1.50), (.0, .0, .77), 45, .8, 4.0, fb, .1),
                  (B_CUT1, 0, B_CUT2 - 1, (.22, -3.45, 1.34), (.0, -.6, .74), 45, (.12, -3.05, 1.24), (.0, -.6, .58), 45, -1.0, 3.6, fj, .1),
-                 (B_CUT2, 0, B_CUT3 - 1, (-.10, -3.12, 1.50), (.0, .1, .90), 45, (.06, -2.98, 1.48), (.0, .1, .92), 45, .8, 4.0, ft, .1),
+                 (B_CUT2, 0, B_CUT3 - 1, (-.10, -3.26, 1.52), (.0, .1, .90), 45, (.06, -3.12, 1.50), (.0, .1, .92), 45, .8, 4.0, ft, .1),
                  (B_CUT3, 0, B_DOWN - 4, (.12, -3.06, 1.70), (.0, .1, .92), 45, (.02, -2.96, 1.64), (.0, .1, .92), 45, -.8, 4.0, ft, .1),
-                 (B_DOWN - 6, 26, B1, (.0, -3.02, 1.62), (.0, .1, .87), 45, (.04, -2.92, 1.59), (.0, .1, .85), 45, -.8, 4.0, ft, .1)])
+                 (B_DOWN - 6, 26, B1, (.0, -3.16, 1.64), (.0, .1, .87), 45, (.04, -3.06, 1.61), (.0, .1, .85), 45, -.8, 4.0, ft, .1)])
         ev = [(a, HS.top((HB if n == "kd" else ADB[n])[i], DRAPE, 1), .13) for a, n, _, i in B_POPS]
     bursts(ev, f)
 if __name__ == "__main__": run(anim, soft={*SA.all(), *SC.all(), *SBf.all(), *SBb.all(), *HS.all(), *NS.all(), *FS.all()})
