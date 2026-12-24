@@ -263,12 +263,12 @@ SET1 = mark() - _m0
 # ================================================================ part 2: the couch
 _m1 = mark(); SEAT = .46; CX = (-.795, -.265, .265, .795); CY = .16
 CO = _em("couch")
-put(CO, (box("co_b", 2.46, .86, .17, (0, .40, .225), COUCH, .05), .010), (box("co_bk", 2.46, .24, .92, (0, .74, .57), COUCH, .09), .010))
-for s in (-1, 1): put(CO, (box(f"co_a{s}", .22, .92, .62, (s * 1.24, .38, .45), COUCH, .09), .010)); [put(CO, (rod(f"co_l{s}{y}", V((s * 1.12, y, .18)), V((s * 1.18, y * 1.06, 0)), .026, sTEAK, c="noline"), .006)) for y in (.05, .72)]
+put(CO, (box("co_b", 2.46, .70, .17, (0, .48, .225), COUCH, .05), .010), (box("co_bk", 2.46, .24, .92, (0, .74, .57), COUCH, .09), .010))
+for s in (-1, 1): put(CO, (box(f"co_a{s}", .22, .92, .62, (s * 1.24, .38, .45), COUCH, .09), .010)); [put(CO, (rod(f"co_l{s}{y}", V((s * 1.12, y, .18)), V((s * 1.18, y * 1.06, 0)), .026, sTEAK, c="noline"), .006)) for y in (.18, .72)]
 for i, x in enumerate(CX): put(CO, (box(f"co_c{i}", .52, .20, .44, (x, .56, .67), COUCH2, .07), .008), (_cyl(f"co_n{i}", .022, .02, (x, .455, .69), sYEL, (math.pi / 2, 0, 0)), .004))
-for i in range(3): put(CO, (box(f"co_s{i}", .52, .66, .15, (CX[i], .27, SEAT - .075), COUCH2, .05), .008))
-fuse(CO); CUSH = _em("cush"); put(CUSH, (box("cu_b", .52, .66, .15, (0, 0, 0), COUCH2, .05), .008), (box("cu_p", .16, .16, .02, (.05, .0, -.078), sRED, 0), .005))
-WELL = _em("well"); put(WELL, (box("we_b", .50, .60, .02, (CX[3], .27, .315), DRK), 0), (box("we_s", .13, .05, .03, (CX[3] - .1, .12, .34), sRED, .01), .004), (_cyl("we_c", .03, .01, (CX[3] + .1, .1, .33), GOLD), .003))
+for i in range(3): put(CO, (box(f"co_s{i}", .52, .48, .15, (CX[i], .33, SEAT - .075), COUCH2, .05), .008))
+fuse(CO); CUSH = _em("cush"); put(CUSH, (box("cu_b", .52, .48, .15, (0, 0, 0), COUCH2, .05), .008), (box("cu_p", .16, .16, .02, (.05, .0, -.078), sRED, 0), .005))
+WELL = _em("well"); put(WELL, (box("we_b", .50, .44, .02, (CX[3], .34, .315), DRK), 0), (box("we_s", .13, .05, .03, (CX[3] - .1, .22, .34), sRED, .01), .004), (_cyl("we_c", .03, .01, (CX[3] + .1, .20, .33), GOLD), .003))
 PIL = _em("pil"); PIL.location = (-1.10, .12, .62); PIL.rotation_euler = (-.25, .35, .3); q = T.mesh_obj("pi_b", T.bm_sphere(1, 28, 16), sORG, "noline")
 for v in q.data.vertices: x, y, z = v.co; se = lambda t: math.copysign(abs(t) ** .55, t); v.co = V((se(x) * .15, y * .06, se(z) * .15))
 put(PIL, (q, .008), (_cyl("pi_n", .02, .02, (0, -.058, 0), sYEL, (math.pi / 2, 0, 0)), .003))
@@ -364,7 +364,7 @@ def around(f):
         return "ct_squint"
     hop = lambda p, h: h * abs(math.sin((f - COLOR - 5 + p) * math.pi / 9)) if COLOR + 5 - p <= f < COLOR + 5 - p + 18 else 0
     # --- dad, at the knobs on the right
-    C.ARM_L = .23; xd, lgd = aside(f, 0); xg, lgg = aside(f, .25); nr = ss((f - GONE2 - 2) / 16); yd = lerp(.12, .02, nr); DAD.at(xd, yd, lerp(-58, -48, ch), hop(0, .13)); kw, k0 = kn_w(1), kn_w(0); h = V((0, -.035, 0))
+    C.ARM_L = .23; xd, lgd = aside(f, 0); xg, lgg = aside(f, .25); nr = ss((f - GONE2 - 2) / 16); yd = lerp(.12, .02, nr); DAD.at(xd, yd, lerp(-58, -48, ch), .03 + hop(0, .13)); kw, k0 = kn_w(1), kn_w(0); h = V((0, -.035, 0))
     rest = W3(DAD, (.17, -.16, .62)); up = W3(DAD, (-.30, -.10, 1.42 + .03 * math.sin(f * .9))); ul = W3(DAD, (.30, -.10, 1.42 + .03 * math.cos(f * .9))); pt = W3(DAD, (-.19, -.19, .86)); chin = W3(DAD, (.07, -.23, .88))
     hr = key(f, ((ON + 5, kw + h), (ON + 16, W3(DAD, (-.16, -.20, .80))), (COLOR - 13, W3(DAD, (-.16, -.20, .80))), (COLOR - 6, k0 + h), (COLOR + 2, k0 + h), (COLOR + 7, up), (CHEER_END - 5, up), (CHEER_END + 6, W3(DAD, (-.20, -.08, .60))), (GONE + 14, W3(DAD, (-.20, -.08, .60))), (GONE + 22, pt)))
     hl = key(f, ((COLOR + 2, rest), (COLOR + 7, ul), (CHEER_END - 5, ul), (CHEER_END + 6, rest), (GONE + 3, rest), (GONE + 7, W3(DAD, (.31, -.06, .98))), (GONE + 14, W3(DAD, (.31, -.06, .98))), (GONE + 22, chin)))
@@ -372,7 +372,7 @@ def around(f):
     if ON - 8 < f <= ON + 5: reach(f, DAD, ("R", kw + h))
     if COLOR - 6 <= f <= COLOR + 2: reach(f, DAD, ("R", k0 + h))
     # --- granny, left
-    C.ARM_L = .20; GR.at(-xg, lerp(.10, .02, nr), lerp(56, 40, ch), hop(4, .11)); on_h = lambda s: W3(GR, (s * .16, -.13, .60)); gu = lambda s: W3(GR, (s * .29, -.10, 1.34 + .04 * math.sin(f * .9 + s))); ck = lambda s: W3(GR, (s * .25, -.12, .97))
+    C.ARM_L = .20; GR.at(-xg, lerp(.10, .02, nr), lerp(56, 40, ch), .03 + hop(4, .11)); on_h = lambda s: W3(GR, (s * .16, -.13, .60)); gu = lambda s: W3(GR, (s * .29, -.10, 1.34 + .04 * math.sin(f * .9 + s))); ck = lambda s: W3(GR, (s * .25, -.12, .97))
     g_ = lambda s: key(f, ((COLOR + 1, on_h(s)), (COLOR + 6, gu(s)), (CHEER_END - 6, gu(s)), (CHEER_END + 4, on_h(s)), (GONE + 3, on_h(s)), (GONE + 7, ck(s)), (GONE + 16, ck(s)), (GONE + 24, W3(GR, (s * .15, -.17, .66)))))
     y, n = look(GR, 2.2); y = lerp(y, -.2, ch * .9); n = lerp(n, -.12, ch); GR.pose(f, ex("bored" if f < ON + 8 else "neutral", 2), armL=g_(1), armR=g_(-1), look=1 if ch < .5 else 0, head_yaw=y, legs=lgg, head_nod=n - .08 * sh, lean=.04 + .20 * nr - .16 * sh, bob=-.04 * nr, head_tilt=-.07 * math.sin(f * .33) * ch)
     # --- kid, up on the sideboard behind the set
@@ -386,7 +386,7 @@ def around(f):
     C.ARM_L = .20
 
 # ================================================================ acting, part 2
-SITP = lambda dy=0: ((.095, -.35, .105), (-.095, -.35, .105))
+SITP = lambda dy=0: ((.095, -.225, .135), (-.095, -.225, .135))
 def flipk(f):
     """the kid climbs up, tips over the back of the couch and stays there head down"""
     kx = CX[1]; k = KD.k
@@ -401,12 +401,12 @@ def couch(f):
     lk = lambda y: 1 if y > .22 else -1 if y < -.22 else 0; jolt = sum(bump(f, t + 1, 4) for t in TURN); srch = ss((f - UP) / 6)
     # mum: popcorn on her lap
     y = hd("mum"); w = ss((f - UP) / 7); MUM.at(CX[0], CY, 0, SEAT - .556); bw = W3(MUM, (0, -.27, .66)); BO.location = bw; BO.rotation_euler = (.12 * w, 0, 0)
-    kern = W3(MUM, (-.17, -.27, 1.10)); hr = key(f, ((UP, bw + V((-.17, 0, .08))), (UP + 6, bw + V((-.05, -.01, .19))), (KERN - 7, bw + V((-.03 + .04 * math.sin(f * 1.2), -.01, .18))), (KERN, kern))); up = ss((f - KERN + 6) / 6)
+    kern = W3(MUM, (-.25, -.30, 1.06)); hr = key(f, ((UP, bw + V((-.17, 0, .08))), (UP + 6, bw + V((-.05, -.01, .19))), (KERN - 7, bw + V((-.03 + .04 * math.sin(f * 1.2), -.01, .18))), (KERN, kern))); up = ss((f - KERN + 6) / 6)
     MUM.pose(f, "smile" if f < TURN[0] else "confused" if f < UP + 4 else "ct_squint" if f < KERN - 2 else "ct_awe", armL=bw + V((.17, 0, .07)), armR=hr, legs=SITP(), look=lk(lerp(y, 0, w)) if w < 1 or up < .5 else -1, head_yaw=lerp(y, -.35 * up, w), head_nod=.04 + .36 * w * (1 - up), lean=.05 + .10 * w * (1 - up), head_tilt=.05 * jolt); KER.location = hr + V((0, -.02, .045)); KER.scale = (1,) * 3 if f >= KERN - 7 else (.001,) * 3
     # kid: hands on the cushion, then over the back
     y = hd("kid"); u, tip = flipk(f); kx = CX[1]
     if tip <= 0:
-        lg = [tuple(V(a).lerp(V(b), u)) for a, b in zip(((.09, -.36, .12), (-.09, -.36, .12)), ((.085, 0, 0), (-.085, 0, 0)))]; g_ = lambda s: W3(KD, (s * .22, -.08, .50)).lerp(W3(KD, (s * .20, -.26, .80)), u)
+        lg = [tuple(V(a).lerp(V(b), u)) for a, b in zip(((.09, -.23, .13), (-.09, -.23, .13)), ((.085, 0, 0), (-.085, 0, 0)))]; g_ = lambda s: W3(KD, (s * .22, -.08, .50)).lerp(W3(KD, (s * .20, -.26, .80)), u)
         KD.pose(f, "smile" if f < TURN[0] else "shock" if f < TURN[1] else "ct_squint", armL=g_(1), armR=g_(-1), legs=lg, look=lk(y) if u < .3 else 0, head_yaw=y * (1 - u), head_nod=.05 + .15 * u, lean=.05 + .25 * u, head_tilt=-.05 * jolt); KD.ch.root.rotation_mode = "XYZ"
     else:
         a = -DEG(158) * tip; kick_ = math.sin(f * 1.15) * ss((tip - .5) * 2); KD.at(0, 0, 178, 0); KD.pose(f, "ct_squint", armL=(.22, -.25, .85), armR=(-.22, -.25, .85), legs=((.15, .16 * kick_, .02 + .06 * abs(kick_)), (-.15, -.16 * kick_, .02 + .06 * abs(kick_))), lean=.3 * (1 - tip), breathe=False)
@@ -417,10 +417,10 @@ def couch(f):
     GR.pose(f, "smile" if f < TURN[0] else "confused" if f < TURN[2] else "ct_squint", armL=W3(GR, (.17, -.24, .62)), armR=grip if vis else lap, legs=SITP(), look=lk(y * (1 - m)), head_yaw=y * (1 - m) + .4 * sw, head_nod=.03 + .06 * m, lean=.05 + .16 * m, head_tilt=.05 * jolt - .06 * m)
     if m > .9: reach(f, GR, ("R", grip))
     # dad: gets up, pulls out his seat cushion and looks under it
-    lf = ss((f - LIFT) / 8); C.ARM_L = .23 + .05 * ss((f - UP) / 6) + .05 * lf; y = hd("dad"); u = ss((f - UP + 2) / 7); tn = ss((f - UP - 1) / 7); dx, dy = CX[3] + .02, lerp(CY, -.40, u); DAD.at(dx, dy, lerp(0, -122, tn), lerp(SEAT - .556, 0, ss(u * 1.3)) + .05 * math.sin(math.pi * u))
-    c0 = V((CX[3], .27, SEAT - .075)); c1 = V((dx, dy + .02, 1.555 + .012 * math.sin(f * .5))); mid = V((CX[3], -.02, 1.05)); cp = c0.lerp(mid, lf).lerp(mid.lerp(c1, lf), lf); wob = .05 * math.sin((f - LIFT) * .5) * lf; CUSH.location = cp; CUSH.rotation_euler = (lerp(0, -.12, lf), wob, lerp(0, DEG(58), lf)); Mx = Euler(CUSH.rotation_euler).to_matrix(); gr = lambda s: cp + Mx @ V((-s * lerp(.19, .275, lf), lerp(-.34, 0, lf), -.02))
+    lf = ss((f - LIFT) / 8); t2 = ss((f - LIFT - 4) / 9); C.ARM_L = .23 + .05 * ss((f - UP) / 6) + .10 * ss(lf * 2.5); y = hd("dad"); u = ss((f - UP + 2) / 7); tn = ss((f - UP - 1) / 7); dx, dy = CX[3] + .02, lerp(CY, -.30, u); DAD.at(dx, dy, lerp(0, -122, tn) + 96 * t2, lerp(SEAT - .556, .035, ss(u * 1.3)) + .05 * math.sin(math.pi * u))
+    c0 = V((CX[3], .33, SEAT - .075)); c1 = V((dx, dy + .02, 1.555 + .012 * math.sin(f * .5))); mid = V((CX[3], -.02, 1.05)); cp = c0.lerp(mid, lf).lerp(mid.lerp(c1, lf), lf); wob = .05 * math.sin((f - LIFT) * .5) * lf; CUSH.location = cp; CUSH.rotation_euler = (lerp(0, -.12, lf), wob, DEG(58 * lf + 96 * t2)); Mx = Euler(CUSH.rotation_euler).to_matrix(); gr = lambda s: cp + Mx @ V((-s * lerp(.19, .275, lf), lerp(-.24, 0, lf), -.02))
     kn = lambda s: W3(DAD, (s * .16, -.20, .62)); g_ = lambda s: kn(s) if f < UP + 2 else kn(s).lerp(gr(s), ss((f - UP - 2) / 7)); lg = [tuple(V(a).lerp(V((s * .10, 0, 0)), u)) for a, s in zip(SITP(), (1, -1))]; dip = ss((f - UP - 2) / 6) * (1 - lf)
-    DAD.pose(f, "neutral" if f < TURN[0] else "confused" if f < UP else "ct_squint" if f < LIFT + 5 else "worried", armL=g_(1), armR=g_(-1), legs=lg, look=lk(y) if tn < .3 else -1, head_yaw=lerp(y, 1.38, tn), head_nod=.04 + .22 * dip + .16 * lf, lean=.05 + .36 * dip + .02 * lf, bob=-.17 * dip, head_tilt=.05 * jolt)
+    DAD.pose(f, "neutral" if f < TURN[0] else "confused" if f < UP else "ct_squint" if f < LIFT + 5 else "worried", armL=g_(1), armR=g_(-1), legs=lg, poles={"L": V((1, .25, -.2 + .2 * lf)), "R": V((-1, .25, -.2 + .2 * lf))}, look=lk(y) if tn < .3 else -1 if t2 < .5 else 0, head_yaw=lerp(lerp(y, 1.38, tn), .10 + .22 * math.sin((f - LIFT) * .28), t2), head_nod=.04 + .22 * dip + .10 * lf, lean=.05 + .36 * dip + .02 * lf, bob=-.17 * dip, head_tilt=.05 * jolt)
     if f >= LIFT: reach(f, DAD, ("L", gr(1)), ("R", gr(-1)))
     C.ARM_L = .20
     # cat
