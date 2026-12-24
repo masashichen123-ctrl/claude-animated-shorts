@@ -15,7 +15,7 @@ from instruments import pluck, brush, m2f
 # gain = dB against the voice's loud syllables (0 = as loud as the voice). pan: -1 left .. 1 right.
 CUES = [
     # frame, sound,          gain, pan      (shop and bakery: provisional until the pictures are final)
-    (34,   'donut_plop',    -10.0,  0.05),   # thirteenth donut lands on the pile
+    (33,   'donut_plop',    -10.0,  0.05),   # thirteenth donut lands on the pile
     (111,  'uh_oh',         -13.0, -0.20),   # he sees the shadow
     (172,  'scale_thump',   -10.0, -0.10),   # scales on the counter
     (236,  'bread_pat',     -10.0,  0.10),   # honest loaf in the pan
@@ -39,9 +39,11 @@ CUES = [
     (824,  'idea_ding',     -12.0,  0.00),   # the trick
     (882,  'bread_pat',      -9.0,  0.05),   # one more
     (946,  'scale_thump',   -10.0,  0.00),   # basket goes down
-    (1080, 'pop_in',        -11.0,  0.10),   # the old baker is there
-    (1108, 'knees',         -12.0,  0.10),   # drops to his knees
-    (1142, 'whoosh_in',     -12.0,  0.10),   # dives
+    (1064, 'pop_in',        -11.0,  0.05),   # the old baker is there
+    (1106, 'knees',         -12.0,  0.05),   # lands on his knees
+    (1138, 'uh_oh',         -13.0, -0.20),   # red cap in the window
+    (1147, 'whoosh_in',     -14.0,  0.10),   # dives
+    (1155, 'cobble_bump',   -12.0,  0.10),   # lands behind the counter
     (1161, 'button',         -9.0,  0.00),   # must end before frame 1176
 ]
 # music steps back further here: (from frame, to frame, dB)
