@@ -4,25 +4,37 @@ from common import *; from common import _em, _hull, _cyl
 import char3d as C
 from char3d import FACES
 from PIL import Image, ImageDraw
+import common as CM
+_font = bpy.data.fonts.load(os.path.join(HERE, "..", "barberpole", "assets", "Nunito-Black.ttf"))
+def _glyph(name, txt, size, mat, depth=.012):
+    """the numbers of common.glyph in a font whose 1 has a flag, so it cannot be taken for a minute mark"""
+    cu = bpy.data.curves.new(name + "_c", "FONT"); cu.body = txt; cu.font = _font; cu.size = size * 1.24; cu.extrude = depth / 2; cu.align_x = "CENTER"; cu.align_y = "CENTER"; cu.resolution_u = 4
+    t = bpy.data.objects.new(name + "_t", cu); bpy.context.scene.collection.objects.link(t); bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(t.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(t); bm = bmesh.new(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+    xs = [v.co.x for v in bm.verts]; ys = [v.co.y for v in bm.verts]; cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    for v in bm.verts: v.co = V((v.co.x - cx, -v.co.z, v.co.y - cy))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); return T.mesh_obj(name, bm, mat, "noline", smooth=False)
+CM.glyph = _glyph
 
-# ================================================================ timing (provisional: 3.6 words a second; replace with TIMING.md)
-A0, A1 = 0, 141                     # part A (words end at 133)
-A_PUSH = 17                         # little push on the hand ("clocks")
-A_WHIRL, A_WEND = 40, 63            # "this way": every hand in the shop whirls clockwise
-A_JUMP, A_GRAB = 59, 66             # "never": he hangs on the hand
-A_HEAVE = (74, 82, 89)              # "other way": three heaves
-A_FLICK, A_LET = 93, 98             # the hand has had enough
-A_LAND = 107
-A_DIM, A_SHAD = 112, 124            # light drops, the shadow stretches: "shadow"
-A_TURN = 121                        # he turns to it
-B0, B1 = 1034, 1215                 # part B (words 1042-1175)
-B_TAP1, B_TAP2 = 1058, 1083         # taps the dial with his stick: "clock", "just"
-B_IDEA = 1094                       # looks at the stick ("telling time")
-B_PLANT = 1124                      # stick into the pot ("still")
-B_LIGHT = 1131                      # light swings, both shadows shoot out ("pretending")
-B_SWEEP = 1138                      # hand and shadow go round together
-B_SHRUG = 1169                      # shrug to camera (after "stick")
-B_CAUGHT = 1183                     # the hands twitch
+# ================================================================ timing (TIMING.md)
+A0, A1 = 0, 140                     # part A (on screen 0-136)
+A_PUSH = 14                         # little push on the hand ("clocks")
+A_WHIRL, A_WEND = 45, 67            # "this way": every hand in the shop whirls clockwise
+A_JUMP, A_GRAB = 62, 69             # "never": he hangs on the hand
+A_HEAVE = (76, 83, 89)              # "other way": three heaves
+A_FLICK, A_LET = 94, 99             # the hand has had enough
+A_LAND = 108
+A_DIM, A_SHAD = 110, 119            # light drops, the shadow stretches: "shadow"
+A_TURN = 118                        # he turns to it
+B0, B1 = 1118, 1259                 # part B (on screen 1122-1259)
+B_TAP1, B_TAP2 = 1134, 1140         # raps on the dial with his stick: "clock"
+B_IDEA = 1145                       # looks at the stick ("not just")
+B_PLANT = 1162                      # stick into the bowl ("telling")
+B_LIGHT = 1170                      # light swings, both shadows shoot out ("time")
+B_SWEEP = 1182                      # hand and shadow go round together, "still pretending to be a stick"
+B_SHRUG = 1212                      # shrug to camera ("to be a")
+B_STIFF = 1230                      # stands to attention like a stick himself ("stick")
+B_CAUGHT = 1246                     # the hands twitch, the cuckoo looks out
 DEG = math.radians
 
 # ================================================================ faces and textures of this file
@@ -51,7 +63,15 @@ def _strain(im, d, b, lk):
     x0, x1, y0, y1 = -.17, .23, .27, .45; a, c = F.P(x0, y0), F.P(x1, y1); d.rounded_rectangle((*a, *c), F.U(.07), fill=F.WHITE, outline=F.INK, width=int(F.U(.05)))
     d.line((*F.P(x0, .36), *F.P(x1, .36)), fill=F.INK, width=int(F.U(.028)))
     for i in range(1, 4): x = lerp(x0, x1, i / 4); d.line((*F.P(x, y0), *F.P(x, y1)), fill=F.INK, width=int(F.U(.028)))
-for n_, g_ in (("ck_dizzy", _dizzy), ("ck_awe", _awe), ("ck_strain", _strain)): _face(n_, g_)
+def _stiff(im, d, b, lk):
+    """not breathing, hoping nobody notices"""
+    for s in (-1, 1):
+        x, y = s * .265 + .02, -.03
+        if b: F.eye_closed(d, x, y)
+        else: F.ell(d, x, y, .20, .21, fill=F.WHITE, outline=F.INK, width=.045); F.ell(d, x + .085 * lk, y, .075, .085); F.ell(d, x + .085 * lk - .024, y - .030, .026, .028, fill=F.WHITE)
+        F.brow(d, x, -.40, s, 0, 0, .04)
+    F.stroke(d, [(-.05, .37), (.02, .345), (.09, .37)], F.MW, taper=.5)
+for n_, g_ in (("ck_stiff", _stiff), ("ck_dizzy", _dizzy), ("ck_awe", _awe), ("ck_strain", _strain)): _face(n_, g_)
 def tex(name, size, fn):
     p = os.path.join(P.OUT, name + ".png")
     if not os.path.exists(p) or os.environ.get("RETEX"):
@@ -263,8 +283,8 @@ HOUR0 = DEG(4 * 30)
 def shadow_angle(f):
     """part B: compass angle of every shadow in the shop = angle of the minute hand"""
     if f < B_SWEEP: return DEG(-58 - 6 * (1 - (f - B0) / (B_SWEEP - B0)))
-    return DEG(lerp(-58, 66, .25 * ss((f - B_SWEEP) / (B_CAUGHT - 4 - B_SWEEP)) + .75 * min(1, max(0, (f - B_SWEEP) / (B_CAUGHT - 4 - B_SWEEP)))) + .35 * max(0, f - B_CAUGHT - 12))
-def twitch(f): d = f - B_CAUGHT; return DEG(9.0 * math.exp(-d / 6) * math.sin(d * 1.3)) if 0 <= d < 24 else 0
+    return DEG(lerp(-58, 66, .25 * ss((f - B_SWEEP) / (B_CAUGHT - 1 - B_SWEEP)) + .75 * min(1, max(0, (f - B_SWEEP) / (B_CAUGHT - 1 - B_SWEEP)))) + .35 * max(0, f - B_CAUGHT - 4))
+def twitch(f): d = f - B_CAUGHT; return DEG(9.0 * math.exp(-d / 5) * math.sin(d * 1.3)) if 0 <= d < 24 else 0
 def all_clocks(f):
     m = big_minute(f); tw = twitch(f)
     if f < 500: BIG.set(HOUR0 + m / 12, m)
@@ -309,21 +329,21 @@ def hang_pose(f):
     ex = "ck_strain" if fl < 0 else "shock"
     return rig(f, mid, roll, DEG(8), (g[0], g[1]), (.20, sag), ex, legs, head_yaw=.10 * math.sin(f * .33), head_tilt=.10 * math.sin(f * .42) + .06 * hv, head_nod=.10 * hv, poles={"L": V((.5, .1, 0)), "R": V((-.5, .1, 0))})
 def stool_a(f):
-    u = (f - 68) / 13; ST.rotation_mode = "XYZ"
+    u = (f - A_GRAB - 2) / 13; ST.rotation_mode = "XYZ"
     if u <= 0: ST.location = (KX, KY, 0); ST.rotation_euler = (0, 0, .2); return
     u = min(1, u); e = eo(u, 2); ang = -DEG(90) * min(1, u * 1.25) ** 1.2; b = .05 * abs(math.sin(u * math.pi * 2)) * (1 - u); ST.location = (KX - .33 * e, KY - .36 * e, .185 * math.sin(min(1, u * 1.25) * math.pi / 2) + .10 * math.sin(math.pi * min(1, u * 1.25)) + b); ST.rotation_euler = (0, ang, 0)
 def part_a(f):
     PT.location = (0, 0, -9); STK.root.location = (0, 0, -9); hand_shadow(0, 0); stool_a(f); C.ARM_L = .20
     dim = ss((f - A_DIM) / (A_SHAD - A_DIM)); light(DEG(lerp(-33, -31, dim)), lerp(.66, .25, dim), 1 - .24 * dim); shake(f, A_LAND)
-    cuckoo(max(bump(f, 49, 7), ss((f - A_LAND - 1) / 3) * (1 - ss((f - 117) / 5))))
+    cuckoo(max(bump(f, A_WHIRL + 9, 7), ss((f - A_LAND - 1) / 3) * (1 - ss((f - 118) / 5))))
     if f < A_WHIRL: AR.set(0, 0)
-    else: AR.set(DEG(-128 + 257.5 * ss((f - 60) / 11)), DEG(-128 + 258 * ss((f - A_WHIRL + 1) / 13)))
+    else: AR.set(DEG(-128 + 257.5 * ss((f - A_JUMP - 2) / 11)), DEG(-128 + 258 * ss((f - A_WHIRL + 1) / 13)))
     a, g, mid = hang_state(f); orb = 0; fly = None
     if f < A_JUMP - 4:
         # stares up, pushes the hand, lets go, follows the whirl with his whole head
         w = ss((f - A_WHIRL - 1) / 4) * (1 - ss((f - A_WEND + 4) / 5)); th = (f - A_WHIRL) * .42; KD.at(KX, KY, lerp(34, 14, w), SH)
         tip = on_hand(a, BL * .93); rel = ss((f - A_PUSH - 10) / 7)
-        hl = tip.lerp(W3(KD, (.26, -.20, .90)), rel); hr = key(f, ((0, W3(KD, (-.20, -.12, .56))), (A_WHIRL, W3(KD, (-.20, -.12, .56))), (A_WHIRL + 5, W3(KD, (-.30, -.14, .86)))))
+        hl = tip.lerp(W3(KD, (.26, -.20, .90)), rel); scr = W3(KD, (-.285, -.05, 1.20 + .022 * math.sin(f * 1.1))); hr = key(f, ((0, W3(KD, (-.20, -.12, .56))), (A_PUSH + 9, W3(KD, (-.20, -.12, .56))), (A_PUSH + 16, scr), (A_WHIRL - 1, scr), (A_WHIRL + 5, W3(KD, (-.30, -.14, .86)))))
         C.ARM_L = .238 if rel < .5 else .20
         KD.pose(f, "ck_awe", armL=hl, armR=hr, look=(1 if w < .5 else round(math.sin(th))), nb=f < 12 or w > .3, head_yaw=lerp(.30, .34 * math.sin(th), w), head_nod=lerp(-.24, -.16 - .16 * math.cos(th), w), head_tilt=lerp(-.05, .13 * math.sin(th), w), lean=-.03, bob=.012 * w * math.sin(th * 2), poles={"L": V((.45, .1, -.1)), "R": V((-.4, .2, -.3))})
         if rel <= 0: reach(f, ("L", tip))
@@ -345,7 +365,7 @@ def part_a(f):
         d = f - A_LAND; sq = math.exp(-d / 3.0) * math.cos(d * .75); turn = ss((f - A_TURN) / 8); wb = (1 - ss((f - A_TURN + 1) / 6)); wob = wb * ss(d / 5) * math.sin(d * .55)
         KD.at(LX, LY, lerp(8, -30, turn)); C.ARM_L = .20; ap = W3(KD, (.30, -.10, lerp(.66, .90, math.exp(-d / 4))))
         hl = key(f, ((A_LAND, W3(KD, (.36, -.05, .94))), (A_LAND + 6, W3(KD, (.29, -.10, .66))), (A_TURN, W3(KD, (.28, -.12, .62 + .04 * wob))), (A_TURN + 9, W3(KD, (.27, -.16, .80))))); hr = key(f, ((A_LAND, W3(KD, (-.36, -.05, .94))), (A_LAND + 6, W3(KD, (-.29, -.10, .66))), (A_TURN, W3(KD, (-.28, -.12, .62 - .04 * wob))), (A_TURN + 9, W3(KD, (-.27, -.10, .84))), (A_TURN + 14, W3(KD, (-.32, -.12, 1.03 + .05 * math.sin((f - A_TURN) * .8))))))      # waves: the shadow waves back
-        KD.pose(f, "ck_dizzy" if f < A_TURN + 1 else "shock" if f < 136 else "ck_awe", armL=hl, armR=hr, look=0 if f < A_TURN + 1 else -1, nb=True, bob=-.16 * max(0, sq) + .02 * min(0, sq) * -1, lean=.10 * max(0, sq) - .05 * turn, head_tilt=.20 * wob, head_yaw=.18 * wb * math.cos(d * .55) * ss(d / 5) - .30 * turn, head_nod=.10 * max(0, sq) + .06 * turn, breathe=False); orb = min(1, d / 3) * wb
+        KD.pose(f, "ck_dizzy" if f < A_TURN + 1 else "shock" if f < A_TURN + 14 else "ck_awe", armL=hl, armR=hr, look=0 if f < A_TURN + 1 else -1, nb=True, bob=-.16 * max(0, sq) + .02 * min(0, sq) * -1, lean=.10 * max(0, sq) - .05 * turn, head_tilt=.20 * wob, head_yaw=.18 * wb * math.cos(d * .55) * ss(d / 5) - .30 * turn, head_nod=.10 * max(0, sq) + .06 * turn, breathe=False); orb = min(1, d / 3) * wb
     hc = head(KD); orbit(hc + V((0, 0, .27)), f, orb); pose_puffs(PF, (LX, LY - .05, .05), .42, (f - A_LAND + 1) / 14, .02)
     for i, o in enumerate(DROPS):         # sweat while he heaves
         u = ((f - A_GRAB - i * 3) % 13) / 13; on = A_GRAB + 4 + i < f < A_FLICK - 1; s = (-1, 1)[i % 2]
@@ -353,43 +373,49 @@ def part_a(f):
         o.location = hc + V((s * (.24 + .20 * u), -.12, .10 + .05 * i % .13 + .22 * u - .42 * u * u)); o.rotation_euler = (0, s * (1.0 + u), 0); q = 1 - .5 * u; o.scale = (q, q, q)
 
 # ================================================================ part B
-BX, BY = -.53, .10
-def stick_pose(p, d, sh=False):
-    """held stick: p = hand, 40 % up from its lower end; d = direction it points"""
-    d = V(d).normalized(); STK.root.rotation_mode = "QUATERNION"; STK.root.rotation_quaternion = V((0, 0, 1)).rotation_difference(d); STK.root.location = p - d * .22; STK.sh.hide_render = True
+BX, BY = -.53, .20
+TAPP = V((.02, DY - .012, 1.96))      # where the stick raps the dial
+def stick_pose(p, d, low=.22):
+    """held stick: p = hand, low = distance from its lower end; d = direction it points"""
+    d = V(d).normalized(); STK.root.rotation_mode = "QUATERNION"; STK.root.rotation_quaternion = V((0, 0, 1)).rotation_difference(d); STK.root.location = p - d * low; STK.sh.hide_render = True
+def spark(c, u):
+    for i, o in enumerate(SW):
+        h = not 0 < u < 1; o.hide_render = h; [setattr(q, "hide_render", h) for q in o.children]
+        if h: continue
+        a = math.tau * i / 5 + .3; e = eo(u, 3); k = .062 * math.sin(math.pi * min(1, u * .8 + .2)); o.location = c + V((math.sin(a) * .20 * e, -.10, math.cos(a) * .20 * e)); o.scale = (k,) * 3; o.rotation_euler = (0, u * 2 + i, 0)
 def part_b(f):
     for o in DROPS: o.location = (0, 0, -9)
-    orbit(V((0, 0, -9)), 0, 0); pose_puffs(PF, (0, 0, -9), 1, 0); AR.set(0, 0); shake(f, 1e6); C.ARM_L = .20
+    pose_puffs(PF, (0, 0, -9), 1, 0); AR.set(0, 0); shake(f, 1e6)
     ST.rotation_mode = "XYZ"; ST.location = (BX, BY, 0); ST.rotation_euler = (0, 0, .2); PT.location = (PX, PY, 0)
-    a = shadow_angle(f); gr = ss((f - B_LIGHT) / 7); light(a, lerp(1.05, .62, gr), 1 - .06 * gr); hand_shadow(a + twitch(f), gr); cuckoo(ss((f - B_CAUGHT - 6) / 3) * (1 - ss((f - B_CAUGHT - 24) / 5)))
-    pl = V((PX, PY, PZ)); hold_p = pl + V((0, 0, .34)); tap = bump(f, B_TAP1, 5) + bump(f, B_TAP2, 5)
-    KD.at(BX, BY, key(f, ((B_IDEA - 4, 16.0), (B_IDEA + 6, 24.0), (B_PLANT + 6, 24.0), (B_SHRUG - 4, 24.0), (B_SHRUG + 3, 8.0))), SH)
-    pt_ = W3(KD, (.37, -.10, 1.00)) + V((.03 * tap, .05 * tap, .03 * tap)); see = W3(KD, (.27, -.24, .90)); over = hold_p + V((0, 0, .16))
-    hl = key(f, ((B_IDEA, pt_), (B_IDEA + 9, see), (B_PLANT - 13, see), (B_PLANT - 4, over), (B_PLANT, hold_p), (B_PLANT + 4, hold_p), (B_PLANT + 13, W3(KD, (.19, -.10, .665))), (B_SHRUG - 2, W3(KD, (.19, -.10, .665))), (B_SHRUG + 4, W3(KD, (.33, -.16, .88)))))
-    if f > B_CAUGHT + 8: hl = key(f, ((B_CAUGHT + 8, W3(KD, (.33, -.16, .88))), (B_CAUGHT + 18, W3(KD, (.25, -.10, .60)))))
-    hr = key(f, ((B_IDEA, W3(KD, (-.22, -.10, .60))), (B_SHRUG - 2, W3(KD, (-.21, -.12, .57))), (B_SHRUG + 4, W3(KD, (-.33, -.16, .88))), (B_CAUGHT + 8, W3(KD, (-.33, -.16, .88))), (B_CAUGHT + 18, W3(KD, (-.23, -.10, .58)))))
-    C.ARM_L = .20 + .035 * (1 - ss((f - B_IDEA) / 8)) + .09 * ss((f - B_PLANT + 12) / 6) * (1 - ss((f - B_PLANT - 4) / 7)); shr = ss((f - B_SHRUG) / 4) * (1 - ss((f - B_CAUGHT - 8) / 8))
-    # where he looks: camera, clock, stick, clock, stick, camera
-    up = max(bump(f, B_TAP1, 12), bump(f, B_TAP2, 9), bump(f, B_SWEEP + 5, 8), .9 * bump(f, B_SWEEP + 25, 7)); dn = max(ss((f - B_IDEA) / 6) * (1 - ss((f - B_SWEEP) / 5)), bump(f, B_SWEEP + 15, 8)); 
-    if f < B_IDEA: ex, lk = ("ck_awe" if up > .5 else "smile"), (1 if up > .4 else 0)
-    elif f < B_PLANT - 8: ex, lk = "smug", 1
-    elif f < B_LIGHT + 1: ex, lk = "smile", 1
+    a = shadow_angle(f); gr = ss((f - B_LIGHT) / 7); light(a, lerp(1.05, .62, gr), 1 - .06 * gr); hand_shadow(a + twitch(f), gr); cuckoo(ss((f - B_CAUGHT - 1) / 3))
+    t = f - (B_TAP1 if f < B_TAP2 else B_TAP2); kn = .012 * math.exp(-t / 2.5) * math.cos(t * 1.6) if t >= 0 else 0; BIG.root.location = (0, DY, CZ + kn); BIG.root.rotation_euler = (0, kn * .8, 0); spark(TAPP, t / 8 if t >= 0 else 0)
+    pl = V((PX, PY, PZ)); hold_p = pl + V((0, 0, .34)); stiff = ss((f - B_STIFF + 2) / 3)
+    KD.at(BX, BY, key(f, ((B0, 6.0), (B_TAP1 - 8, 10.0), (B_TAP1 - 2, 40.0), (B_TAP2 + 1, 40.0), (B_IDEA + 5, 20.0), (B_SHRUG - 4, 24.0), (B_SHRUG + 3, 6.0))), SH)
+    # the stick: over the shoulder, wind-up, rap-rap, a look at it, into the bowl
+    dt = (TAPP - V((-.20, .56, 1.65))).normalized(); tp = TAPP - dt * .455; back = tp - dt * .13 + V((-.02, -.06, .05)); start = W3(KD, (.27, -.16, .84)); wind = W3(KD, (.34, -.20, .98)); see = W3(KD, (.27, -.24, .90)); over = hold_p + V((0, 0, .17)); rest = W3(KD, (.21, -.10, .60)); shr_l = W3(KD, (.33, -.16, .90)); twig = W3(KD, (.40, -.03, 1.10))
+    hl = key(f, ((B0 + 4, start), (B_TAP1 - 5, wind), (B_TAP1, tp), (B_TAP1 + 3, back), (B_TAP2, tp), (B_TAP2 + 1, tp), (B_IDEA + 4, see), (B_PLANT - 11, see), (B_PLANT - 4, over), (B_PLANT, hold_p), (B_PLANT + 3, hold_p), (B_PLANT + 11, rest), (B_SHRUG - 2, rest), (B_SHRUG + 4, shr_l), (B_STIFF - 4, shr_l), (B_STIFF, twig)))
+    hr = key(f, ((B0 + 4, W3(KD, (-.24, -.06, .62))), (B_TAP1, W3(KD, (-.27, -.04, .68))), (B_IDEA, W3(KD, (-.22, -.10, .60))), (B_SHRUG - 2, W3(KD, (-.21, -.12, .57))), (B_SHRUG + 4, W3(KD, (-.33, -.16, .90))), (B_STIFF - 4, W3(KD, (-.33, -.16, .90))), (B_STIFF, W3(KD, (-.165, .0, .50)))))
+    C.ARM_L = .20 + .09 * ss((f - B_TAP1 + 6) / 5) * (1 - ss((f - B_IDEA) / 5)) + .10 * ss((f - B_PLANT + 10) / 6) * (1 - ss((f - B_PLANT - 3) / 7)); shr = ss((f - B_SHRUG) / 4) * (1 - ss((f - B_STIFF + 4) / 4))
+    up = max(ss((f - B_TAP1 + 8) / 5) * (1 - ss((f - B_TAP2 - 1) / 5)), ss((f - B_LIGHT - 2) / 5) * (1 - ss((f - B_SWEEP - 6) / 5)), ss((f - B_SWEEP - 18) / 4) * (1 - ss((f - B_SHRUG + 3) / 4))); dn = max(ss((f - B_IDEA) / 5) * (1 - ss((f - B_LIGHT) / 4)), bump(f, B_SWEEP + 14, 7))
+    if f < B_TAP1 - 7: ex, lk = "smile", 0
+    elif f < B_IDEA: ex, lk = "grin", 1
+    elif f < B_LIGHT: ex, lk = "smile", 1
     elif f < B_SHRUG: ex, lk = "ck_awe", 1
-    elif f < B_CAUGHT + 3: ex, lk = "skeptical", 0
-    elif f < B_CAUGHT + 12: ex, lk = "shock", 1
-    else: ex, lk = "smug", 0
-    KD.pose(f, ex, armL=hl, armR=hr, look=lk, head_yaw=.36 * up + .08 * dn + .30 * bump(f, B_CAUGHT + 8, 7), head_nod=-.22 * up + .16 * dn, head_tilt=-.05 * up + .14 * shr + .02 * math.sin(f * .09), lean=.05 * dn, bob=.022 * shr + .005 * math.sin(f * .075), poles={"L": V((.45, .1, -.25)), "R": V((-.45, .1, -.25))}); L = CHR.hand_world("L"); reach(f, ("L", hl), ("R", hr))
+    elif f < B_STIFF - 1: ex, lk = "skeptical", 0
+    elif f < B_CAUGHT + 2: ex, lk = "ck_stiff", 0
+    else: ex, lk = "ck_stiff", (1 if f < B_CAUGHT + 8 else 0)
+    pop = math.exp(-max(0, f - B_STIFF) / 3) * math.cos((f - B_STIFF) * 1.1) * (f >= B_STIFF)
+    KD.pose(f, ex, armL=hl, armR=hr, look=lk, nb=B_STIFF - 3 < f < B_CAUGHT + 4, head_yaw=.30 * up + .06 * dn, head_nod=-.20 * up + .16 * dn - .03 * stiff, head_tilt=-.05 * up + .15 * shr + .02 * math.sin(f * .09) * (1 - stiff) + .012 * stiff * math.sin(f * .12), lean=.05 * dn, bob=.022 * shr + .016 * stiff + .005 * math.sin(f * .075), squash=1 + .05 * stiff + .06 * pop, poles={"L": V((.45, .1, -.25)), "R": V((-.45, .1, -.25))}); L = CHR.hand_world("L"); reach(f, ("L", hl), ("R", hr))
     if f < B_PLANT:
-        aim_ = on_hand(DEG(250), R0 * .70) - pt_; d = V(key(f, ((B_IDEA, aim_.normalized()), (B_IDEA + 9, V((.25, -.15, 1)).normalized()), (B_PLANT - 13, V((.25, -.15, 1)).normalized()), (B_PLANT - 4, V((0, 0, 1)))))); STK.root.scale = (1,) * 3; stick_pose(L, d)
-        if f >= B_PLANT - 4: STK.root.location = L - V((0, 0, .34 + .08 * ss((f - B_PLANT + 4) / 4)))
-    else:
-        STK.root.location = pl - V((0, 0, .08)); STK.sh.location.z = .086; STK.root.rotation_mode = "XYZ"; STK.root.rotation_euler = (0, 0, 0); STK.sh.hide_render = gr <= .01; STK.set(a, gr * lerp(.345, .30, math.cos(a) ** 2)); STK.sh.scale.x = 1.55
-KICKS += [(A_GRAB, .5), (A_FLICK, .7), (A_LAND, 1.2)]
+        dr = V((.30, .10, 1)).normalized(); dw = V((-.10, -.05, 1)).normalized(); ds = V((.25, -.15, 1)).normalized(); uz = V((0, 0, 1))
+        d = key(f, ((B0 + 4, dr), (B_TAP1 - 5, dw), (B_TAP1 - 1, dt), (B_TAP2 + 1, dt), (B_IDEA + 4, ds), (B_PLANT - 11, ds), (B_PLANT - 4, uz))); low = key(f, ((B_IDEA - 3, .065), (B_IDEA + 5, .22), (B_PLANT - 10, .22), (B_PLANT - 5, .34), (B_PLANT - 4, .34), (B_PLANT, .42))); stick_pose(L, d, low)
+    else: STK.root.location = pl - V((0, 0, .08)); STK.sh.location.z = .086; STK.root.rotation_mode = "XYZ"; STK.root.rotation_euler = (0, 0, 0); STK.sh.hide_render = gr <= .01; STK.set(a, gr * lerp(.345, .30, math.cos(a) ** 2)); STK.sh.scale.x = 1.55
+KICKS += [(A_GRAB, .5), (A_FLICK, .7), (A_LAND, 1.2), (B_TAP1, .25), (B_TAP2, .25)]
 def anim(f):
     fk = lambda: V((0, .6, 1.8)); fl_ = lambda: V((LX, LY, 1.1)); fb = lambda: V((-.1, .25, 1.6))
     cams(f, [(A0, 0, A_LET, (.10, -3.62, 1.72), (0, .6, 1.80), 45, (-.04, -3.50, 1.76), (0, .6, 1.83), 45, -.8, 2.8, fk, .15),
              (A_LET + 1, 11, A1, (.12, -3.95, 1.95), (.02, .4, 1.13), 45, (.02, -3.76, 1.92), (-.02, .4, 1.12), 45, .8, 2.6, fl_, .2),
-             (B0, 0, B_IDEA + 8, (.02, -3.75, 2.55), (-.03, .5, 1.86), 45, (.0, -3.62, 2.60), (-.03, .5, 1.86), 45, -.7, 2.8, fb, .15),
-             (B_IDEA + 6, 24, B1, (.05, -3.34, 3.36), (-.05, .5, 1.84), 45.5, (.0, -3.18, 3.42), (-.05, .5, 1.84), 45.5, .6, 3.0, fb, .15)])
+             (B0, 0, B_IDEA + 10, (.02, -3.75, 2.55), (-.03, .5, 1.86), 45, (.0, -3.62, 2.60), (-.03, .5, 1.86), 45, -.7, 2.8, fb, .15),
+             (B_IDEA - 1, 20, B1, (.05, -3.34, 3.36), (-.05, .5, 1.84), 45.5, (.0, -3.18, 3.42), (-.05, .5, 1.84), 45.5, .6, 3.0, fb, .15)])
     all_clocks(f); (part_a if f < 500 else part_b)(f)
 if __name__ == "__main__": run(anim, soft={o for o, _, _ in AR.o})
