@@ -1,0 +1,3 @@
+// made by cues_manhole.py from the voice timing: first frame of each cue word
+export const TOTAL = 1068;
+export const C = {round: 36, looks: 55, style: 68, isnt: 97, try1: 113, square: 121, wider: 157, corner: 176, side: 217, lift: 252, turn: 268, drops: 301, hole: 335, somebody: 353, below: 374, great: 395, now: 411, circle: 429, same: 452, every: 474, so: 508, fall: 538, own: 554, weigh: 586, pounds: 615, good: 637, carrying: 648, but: 671, roll: 704, back: 740, any: 746, fits: 764, no: 788, one: 833, used: 865, triangles: 876, pointing: 902, flows: 931, but2: 953, job: 994, stay: 1013, there: 1022, down: 1038, here: 1045};
