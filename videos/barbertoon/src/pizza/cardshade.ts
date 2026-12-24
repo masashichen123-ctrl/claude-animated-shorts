@@ -12,7 +12,7 @@ import { LFB, CHAR, TONE } from "./shade";
 export const GRAD_K = 5.5;   // head: preset charGrad x5.5, capped at .4 linear: ~14 % on screen after the grade /
                              // tone-map highlight roll-off (faces sit at ~.96 there; review round 2)
 export const GRAD_KB = 1.6;  // torso: preset bodyGrad x1.6 -> ~10-15 % form shade on screen (review round 3)
-export const TINT_K = 0.55;
+export const TINT_K = 0.3; // white heads stay white
 
 // Card zones in UV (v = 1 at the top of the 600 x 1000 design card): adult chin at y ~420 -> v .58, head centre
 // y ~309 -> v .69, head half height ~111 -> .11. Head half width ~118 units -> .2 of the card, torso ~89 -> .15.
@@ -39,7 +39,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   for (int i = 0; i < 4; i++) if (uLamp[i].w > 0.0) {                          // warm lamps (night): soft pools of light
     vec3 toL = uLamp[i].xyz + vViewPosition; float dL = length(toL);
     float kL = pow( clamp( 1.0 - dL / uLamp[i].w, 0.0, 1.0 ), 1.7 );
-    outgoingLight += diffuseColor.rgb * uLampCol * kL * 0.75;
+    outgoingLight += diffuseColor.rgb * mix( vec3( dot( uLampCol, vec3( 0.3333 ) ) ), uLampCol, 0.35 ) * kL * 0.75;
   }
   #ifdef USE_MAP
   {

@@ -2,8 +2,8 @@
 // contact blobs, blinks) + the staging of every shot: the medieval barber, his patient, the 1745 surgeon, the
 // American barber and the customer, and the 2D effects (question mark, hair, tooth, drops, wind, puffs).
 import * as THREE from "three";
-import { Pen, bodyFront, bodySide, topping, Topping, TopOpts, fxPuff, fxStars, fxShadow, fxContact, Outfit, Expr, FrontOpts, SideOpts, ArmCtl, INK, SKIN } from "./toon";
-import { FPS, SHOTS, V3, SET_X, SetName, smooth, clamp01, seg, lerp, pop, miniA, lidA, sinkB, wetB, lidC, miniC, herMini, lidE, miniF, girlX, stampAt, BOX_A, BOX_C, DOLLS, MINI_H } from "./story";
+import { INK_U, Pen, bodyFront, bodySide, topping, Topping, TopOpts, fxPuff, fxStars, fxShadow, fxContact, Outfit, Expr, FrontOpts, SideOpts, ArmCtl, INK, SKIN } from "./toon";
+import { FPS, SHOTS, V3, SET_X, SetName, smooth, clamp01, seg, lerp, pop, miniA, lidA, sinkB, wetB, lidC, miniC, herMini, lidE, miniF, girlX, stampAt, camAt, BOX_A, BOX_C, DOLLS, MINI_H } from "./story";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
@@ -175,12 +175,17 @@ const lidAt = (t: number, i: number, swaps: number[] = []) => {
 const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? q(v) : v));
 
 type Who = { i: number; o: Outfit; okey: string };
+const MIN_INK = 9;
+/** screen pixels (1080 x 1920) of one metre at one metre from the lens; set per frame from the shot camera */
+let PXM = 2600;
 /** one character drawing in the 600 x 1000 design space, sized by distance, lit from the scene's sun */
 const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: { side: boolean; mirror: boolean }, fo: FrontOpts, so: SideOpts, scale = 1): Place & { tierKey: string } => {
   const d = cam.pos.distanceTo(tmp.set(x, y + 1.2, z)) / scale;
   const [w, h, k] = tier(d);
   const mirror = view.side && view.mirror, light = light2D(cam, mirror), seed = seedOf(who.i);
-  const f2: FrontOpts = { ...fo, light, seed }, s2: SideOpts = { ...so, light, seed };
+  // the outline is at least MIN_INK px wide on the 1080 x 1920 frame, however small or far the character is (4 % steps: few textures)
+  const need = MIN_INK / (((PXM * SU) / d) * 2.36), ink = Math.min(17, 1.04 ** Math.ceil(Math.log(Math.max(INK_U, need)) / Math.log(1.04)));
+  const f2: FrontOpts = { ...fo, light, seed, ink }, s2: SideOpts = { ...so, light, seed, ink };
   const key = view.side ? `S|${who.okey}|${fkey(s2)}` : `F|${who.okey}|${fkey(f2)}`;
   return {
     key, x, y, z, scale, mirror, tierKey: `${w}`,
@@ -213,30 +218,32 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
 // ---------------- crowd by shot ----------------
 
 // ---------------- our cast ----------------
-const DAD: Outfit = { jacket: "#5f8fc4", pants: "#5a5a72", boots: "#6a4a3a", hat: "hair", hair: "#7a5236", build: "stout", skin: "#f5c9a0" };
-const MUM: Outfit = { jacket: "#d98aa0", pants: "#5a5a72", boots: "#6a4a3a", hat: "hair", hair: "#b8744a", long: true };
-const GIRL: Outfit = { jacket: "#e6bf5c", pants: "#5f7fa8", boots: "#f1ece0", hat: "hair", hair: "#6e4636", tails: true, build: "kid" };
-const INVENTOR: Outfit = { jacket: "#8fc4e2", pants: "#5a5668", boots: "#4a3a3a", hat: "hair", hair: "#4a362c", moustache: "#4a362c", build: "stout", skin: "#ecc39c" };
-const NEWYORKER: Outfit = { jacket: "#9a78c4", pants: "#4f4a66", boots: "#6a3a42", hat: "hair", hair: "#9a4638", long: true };
-const CLERK: Outfit = { jacket: "#8a937c", pants: "#5a5a60", boots: "#4a3a3a", hat: "cap", cap: "#6f8f6a", moustache: "#c8c0b4", skin: "#f0d2b8" };
-const HERO: Outfit = { jacket: "#6f9fd0", pants: "#4f6fa8", boots: "#c8564a", hat: "hair", hair: "#5a4034", cape: "#cc5a4e", build: "stout" };
-const HE: Outfit = { jacket: "#7a86a8", pants: "#4f4f66", boots: "#4a3a3a", hat: "hair", hair: "#5a4034", skin: "#c99067" };
-const SHE: Outfit = { jacket: "#c8645c", pants: "#4f4f66", boots: "#4a3a3a", hat: "hair", hair: "#3f3038", long: true, skin: "#e0b48c" };
+// (white heads, ink limbs and bright plain shirts, as in the tennis / bubble wrap Shorts)
+const base = { pants: "#241726", boots: "#241726" };
+const DAD: Outfit = { ...base, jacket: "#3f7de0", hat: "hair", hair: "#7a3e22", build: "stout" };
+const MUM: Outfit = { ...base, jacket: "#f0569c", hat: "hair", hair: "#c8602c", long: true };
+const GIRL: Outfit = { ...base, jacket: "#ffae2e", hat: "hair", hair: "#6e3a2a", tails: true, build: "kid" };
+const INVENTOR: Outfit = { ...base, jacket: "#22b3a2", hat: "hair", hair: "#43303c", moustache: "#43303c", bow: "#e2404a", build: "stout" };
+const NEWYORKER: Outfit = { ...base, jacket: "#9a55e0", hat: "hair", hair: "#b8402e", long: true };
+const CLERK: Outfit = { ...base, jacket: "#f3f0e8", tie: "#e2404a", hat: "cap", cap: "#3f9a55", moustache: "#a89aa0" };
+const HERO: Outfit = { ...base, jacket: "#2f8fe8", hat: "hair", hair: "#5e3626", cape: "#e8383f", build: "stout" };
+const HE: Outfit = { ...base, jacket: "#3a62c8", hat: "hair", hair: "#6a3a26", bow: "#e2404a" };
+const SHE: Outfit = { ...base, jacket: "#e63e4a", hat: "hair", hair: "#43303c", long: true };
 const FRIENDS: Outfit[] = [
-  { jacket: "#8fc4e2", pants: "#4f5a7a", boots: "#4a3a3a", hat: "hair", hair: "#3f3038", skin: "#ecc39c" },
-  { jacket: "#eee8dc", pants: "#5f7fa8", boots: "#4a3a3a", hat: "cap", cap: "#8fc4e2", moustache: "#4a362c", skin: "#f5c9a0", build: "stout" },
-  { jacket: "#8fc4e2", pants: "#5a5668", boots: "#4a3a3a", hat: "hair", hair: "#7a5236", long: true, skin: "#c99067" }];
+  { ...base, jacket: "#2fb8c8", hat: "hair", hair: "#43303c" },
+  { ...base, jacket: "#ff8a2e", hat: "cap", cap: "#3f8fe0", moustache: "#5e3626", build: "stout" },
+  { ...base, jacket: "#7ac043", hat: "hair", hair: "#9a5228", long: true }];
 const CROWD: Outfit[] = [
-  { jacket: "#c88a5a", pants: "#4f4f66", boots: "#4a3a3a", hat: "hair", hair: "#5a4034", skin: "#c99067" },
-  { jacket: "#6f9a94", pants: "#5a5668", boots: "#4a3a3a", hat: "tophat" },
-  { jacket: "#d98aa0", pants: "#4f5a7a", boots: "#4a3a3a", hat: "hair", hair: "#d8b06a", long: true },
-  { jacket: "#d8b25a", pants: "#5a5a60", boots: "#4a3a3a", hat: "cap", cap: "#c0665a", skin: "#f5c9a0", build: "stout" },
-  { jacket: "#8a9fc4", pants: "#5a5668", boots: "#4a3a3a", hat: "hair", hair: "#cfc8c0", moustache: "#cfc8c0" },
-  { jacket: "#b08ac0", pants: "#4f4f66", boots: "#4a3a3a", hat: "hair", hair: "#3f3038", skin: "#c99067" }];
+  { ...base, jacket: "#ff8a2e", hat: "hair", hair: "#6a3a26" },
+  { ...base, jacket: "#22b3a2", hat: "tophat" },
+  { ...base, jacket: "#f0569c", hat: "hair", hair: "#e8b040", long: true },
+  { ...base, jacket: "#f5c22e", hat: "cap", cap: "#e2404a", build: "stout" },
+  { ...base, jacket: "#4a7fe0", hat: "hair", hair: "#d8d2dc", moustache: "#a89aa0" },
+  { ...base, jacket: "#a45ce0", hat: "hair", hair: "#43303c" }];
 const DOLL: Outfit[] = [
-  { jacket: "#c8645c", pants: "#5a5668", boots: "#4a3a3a", hat: "bonnet", skin: "#f3d9c0" },
-  { jacket: "#5f7fa8", pants: "#4f4f66", boots: "#4a3a3a", hat: "tophat", moustache: "#5a4034", skin: "#f3d9c0" },
-  { jacket: "#7aa078", pants: "#5a5668", boots: "#4a3a3a", hat: "hair", hair: "#d8a04a", tails: true, skin: "#f3d9c0" }];
+  { ...base, jacket: "#e63e4a", hat: "bonnet" },
+  { ...base, jacket: "#3f7de0", hat: "tophat", moustache: "#5e3626" },
+  { ...base, jacket: "#7ac043", hat: "hair", hair: "#e8b040", tails: true }];
 let wi = 1;
 const W = (o: Outfit): Who => ({ i: wi, o, okey: "w" + wi++ });
 const wDad = W(DAD), wMum = W(MUM), wGirl = W(GIRL), wInv = W(INVENTOR), wNY = W(NEWYORKER), wClerk = W(CLERK), wHero = W(HERO), wHe = W(HE), wShe = W(SHE);
@@ -277,12 +284,12 @@ const armOver = (out: Stage, cam: CamInfo, who: Who, x: number, z: number, y: nu
   nx = cam.pos.x - T[0]; nz = cam.pos.z - T[2]; nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
   const ox = T[0] + nx * 0.06, oz = T[2] + nz * 0.06;
   const on = (P: V3): [number, number, number] => { const dx = P[0] - cam.pos.x, dy = P[1] - cam.pos.y, dz = P[2] - cam.pos.z, t = ((ox - cam.pos.x) * nx + (oz - cam.pos.z) * nz) / (dx * nx + dz * nz || -1e-6); return [cam.pos.x + dx * t, cam.pos.y + dy * t, cam.pos.z + dz * t]; };
-  const a = on(S), b = on(T), r = Math.hypot(ox - cam.pos.x, oz - cam.pos.z) / (Math.hypot(S[0] - cam.pos.x, S[2] - cam.pos.z) || 1), th = 0.0268 * r;
+  const a = on(S), b = on(T), r = Math.hypot(ox - cam.pos.x, oz - cam.pos.z) / (Math.hypot(S[0] - cam.pos.x, S[2] - cam.pos.z) || 1), th = 0.032 * r;
   const du = (b[0] - a[0]) * nz - (b[2] - a[2]) * nx, dv = b[1] - a[1], len = Math.hypot(du, dv);
   pushFx(out, "arm" + col, 256, 32, (p) => { p.g.fillStyle = col; p.g.fillRect(4, 4, 248, 24); }, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, len * 1.02, th * 1.33, false, Math.atan2(dv, du));
   pushFx(out, "handDot", 128, 128, (p) => p.dot(64, 64, 56, INK), b[0] + nx * 0.004, b[1], b[2] + nz * 0.004, th * 2.45, th * 2.45);
 };
-const ARM_DAD = "#3d4b6c", ARM_INV = "#58718a", ARM_NY = "#5f4a78";
+const ARM_DAD = INK, ARM_INV = INK, ARM_NY = INK;
 const q30 = (v: number) => Math.round(v * 30) / 30;
 
 // ---------------- 2D effects ----------------
@@ -478,7 +485,7 @@ const fxMini = (p: Pen) => { for (const lx of [-150, 0, 150]) p.band([[300 + lx 
 
 export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
-  LNAME = SHOTS[id - 1].light;
+  LNAME = SHOTS[id - 1].light; PXM = 960 / Math.tan((camAt(id, f).fov * Math.PI) / 360);
   findSun(cam, SUN);
   [plaza, sauna, buenos, newyork, seafront, garden][id - 1](f, cam, out);
   return out;
