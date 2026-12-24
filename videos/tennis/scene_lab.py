@@ -380,7 +380,7 @@ def heads_c(f):
 NRM = V((0, -math.sin(SL), math.cos(SL))); PAGE = V((BX, 0, DZ)) + Matrix.Rotation(SL, 3, "X") @ V((0, .01, .006))
 def stamp_at(f):
     """(middle of the rubber face, tilt 0..1 from level to the slope of the page)"""
-    hover = V((BX, -.03, .90 + .012 * math.sin(f * .3))); top = V((BX, .02, 1.14)); hit = PAGE + NRM * .006
+    hover = V((BX, -.03, .90 + .035 * math.sin((f - 633) * .55))); top = V((BX, .02, 1.14)); hit = PAGE + NRM * .006
     p = key(f, ((C_UP, hover), (C_TOP, top), (C_DOWN, top + V((0, .02, .03))), (C_SLAM, hit), (C_LIFT, hit), (C_LIFT + 6, V((BX, .10, 1.10))))); return p, key(f, ((C_UP, .85), (C_TOP, .25), (C_DOWN, .15), (C_SLAM, 1.), (C_LIFT, 1.), (C_LIFT + 6, .10)))
 RAIN_D = Rain("rd", 150, 5, 652, F1, 715, (-1.25, 1.25, -2.3, .9), 4.3, heads_d, (("floor", 0), ("box", -PLX, PLX, PY0, YB, PH)), YB - .05)
 RAIN_C = Rain("rc", 34, 8, C_RAIN - 14, D0 + 1, D0, (BX - 1.0, BX + 1.0, -1.1, .7), 4.0, heads_c, (("floor", 0), ("tilt", tuple(PAGE), tuple(NRM), DW / 2, DH / 2)), YB - .05)
@@ -390,7 +390,7 @@ def follow(a, p, ky=.95, kn=.75):
     """head angles that turn the face to a world point"""
     d = Matrix.Rotation(-a.yaw, 3, "Z") @ (V(p) - W3(a, (0, 0, 1.155))); y = max(-.78, min(.78, math.atan2(d.x, max(.25, -d.y)) * ky)); n = max(-.42, min(.40, -math.atan2(d.z, math.hypot(d.x, d.y)) * kn)); return y, n
 def point_at(a, s, p, L=.385):
-    sh = W3(a, (.105 if s == "L" else -.105, 0, .872)); d = V(p) - sh; d.y *= .45; d.x += .10 if s == "L" else -.10; return sh + d.normalized() * L
+    sh = W3(a, (.105 if s == "L" else -.105, 0, .872)); d = V(p) - sh; d.y *= .45; cr = -d.x if s == "L" else d.x; d.z *= lerp(1, .12, ss((cr - .05) / .4)); d.x += .10 if s == "L" else -.10; return sh + d.normalized() * L
 def lk_(y): return -1 if y < -.22 else 1 if y > .22 else 0
 def sit(i): a = VW[i]; a.at(VX[i], VY, 0, PH - .21); return a
 LEGS = tuple((x, y + .02, .21 + .0) for x, y, _ in SIT)
@@ -452,10 +452,10 @@ def bosses(f):
     d = f - C_SLAM; j = math.exp(-d / 3) * math.cos(d * 1.4) if d >= 0 else 0; DK.scale = (1 + .02 * j, 1, 1 - .06 * max(0, j)); up = bump(f, C_TOP + 2, 9); win = ss((f - C_LIFT - 1) / 6); agree = bump(f, 639, 6); dn = ss((f - C_DOWN) / 3) * (1 - ss((f - C_LIFT - 1) / 4))
     for a, s, hn, i in ((BO1, -1, "L", 0), (BO2, 1, "R", 1)):
         C.ARM_L = .37; a.at(BX + s * BOX_, .12, -s * 24); g = p + ax * .30 + V((s * .20, 0, 0)) + ax * .040; hip = W3(a, (s * .23, -.02, .62)); fist = W3(a, (s * .30, -.10, 1.02 + .06 * math.sin(f * .9 + i))); fr = hip.lerp(fist, win); eye = PAGE if f < 636 or f >= C_DOWN else V((BX - s * .5, .1, 1.18)) if f < C_UP + 1 else p
-        y0, n0 = follow(a, PAGE); y1, n1 = follow(a, V((BX - s * .5, .0, 1.15))); y2, n2 = follow(a, p + V((0, 0, .1))); y3, n3 = follow(a, V((BX - s * .1, -3.0, 1.5))); wa = ss((f - 634) / 4) * (1 - ss((f - C_UP) / 4)); wb = ss((f - C_UP) / 4) * (1 - ss((f - C_DOWN) / 3)); wc = ss((f - C_LIFT - 5) / 5); y = lerp(lerp(lerp(y0, y1, wa), y2, wb), y3, wc); n = lerp(lerp(lerp(n0, n1, wa), n2 * .6, wb), n3, wc) ; y = max(-.55, min(.55, y)); n = max(-.30, min(.20, n)) + .16 * agree * math.sin((f - 633) * 1.0)
+        y0, n0 = follow(a, PAGE); y1, n1 = follow(a, V((BX - s * .5, .0, 1.15))); y2, n2 = follow(a, p + V((0, 0, .1))); y3, n3 = follow(a, V((BX - s * .1, -3.0, 1.5))); wa = ss((f - 634) / 4) * (1 - ss((f - C_UP) / 4)); wb = ss((f - C_UP) / 4) * (1 - ss((f - C_DOWN) / 3)); wc = ss((f - C_LIFT - 5) / 5); y = lerp(lerp(lerp(y0, y1, wa), y2, wb), y3, wc); n = lerp(lerp(lerp(n0, n1, wa), n2 * .6, wb), n3, wc) ; y = max(-.24, min(.24, y)); n = max(-.30, min(.18, n)) + .26 * agree * math.sin((f - 633) * 1.0)
         ex = ("neutral", "skeptical")[i] if f < C_UP else "angry" if f < C_SLAM else "shock" if f < C_LIFT else "grin"
         arms = {("armL" if hn == "L" else "armR"): g, ("armR" if hn == "L" else "armL"): fr}
-        a.pose(f, ex, look=lk_(y), nb=f > C_UP, head_yaw=y, head_nod=n, lean=.08 * up * -1 + .16 * dn, bob=.03 * up - .05 * dn + .012 * win * math.sin(f * .6 + i), head_tilt=.05 * win * math.sin(f * .4 + i), poles={"L": V((.45, .1, -.3)), "R": V((-.45, .1, -.3))}, **arms)
+        a.pose(f, ex, look=lk_(y), nb=f > C_UP, head_yaw=y, head_nod=n, lean=.08 * up * -1 + .16 * dn, bob=.03 * up - .05 * dn + .012 * win * math.sin(f * .6 + i), head_tilt=.05 * win * math.sin(f * .4 + i) + .10 * s * agree, poles={"L": V((.45, .1, -.3)), "R": V((-.45, .1, -.3))}, **arms)
         e = (a.ch.hand_world(hn) - g).length
         if e > .02: print(f"REACH {f} boss{i} {e:.3f}", flush=True)
     a = T1; C.ARM_L = .20; hp = ss((f - C_SLAM) / 3); hop = abs(math.sin((f - C_SLAM) * .32)) * hp; a.at(BX, .82, 0, .30 + .10 * hop); hl, hr = W3(a, (.17, -.20, .84)), W3(a, (-.17, -.20, .84)); a.pose(f, "worried" if f < C_SLAM else "lb_awe" if f < C_LIFT + 4 else "laugh", armL=hl.lerp(W3(a, (.36, -.04, 1.12)), hp), armR=hr.lerp(W3(a, (-.36, -.04, 1.12)), hp), look=0, head_nod=.10 * (1 - hp), head_tilt=.06 * math.sin(f * .3), bob=0)
