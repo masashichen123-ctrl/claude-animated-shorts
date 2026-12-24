@@ -42,9 +42,9 @@ def W3(a, b, z=0.0): return U * a + N_ * b + V((0, 0, z))
 
 # ================================================================ lawn, court, garden, mansion
 GR1 = T.toon("tg_g1", "#ffffff", tex=P.plaster("tg_g1", "#7fcf4a", seed=71, cracks=0, patches=0), shadow=(.45, .60, .72)); GR2 = T.toon("tg_g2", "#ffffff", tex=P.plaster("tg_g2", "#62b83e", seed=72, cracks=0, patches=0), shadow=(.45, .60, .72))
-CHALK = T.toon("tg_chalk", "#ffffff", shadow=(.70, .74, .94), ao=False); HEDGE = T.toon("tg_hedge", "#ffffff", tex=P.leaves("tg_hedge", "#3f8f3f", seed=81), shadow=(.40, .50, .72)); GRAVEL = T.toon("tg_grav", "#ffffff", tex=P.plaster("tg_grav", "#f0d9a4", seed=33, cracks=0, patches=0), shadow=(.70, .60, .74))
+CHALK = T.toon("tg_chalk", "#ffffff", shadow=(.70, .74, .94), ao=False, grad=0, emit=.25); CLOUDM = T.toon("tg_cloud", "#ffffff", shadow=(.80, .86, 1.0), soft=.25, ao=False, grad=0, emit=.25); HEDGE = T.toon("tg_hedge", "#ffffff", tex=P.leaves("tg_hedge", "#3f8f3f", seed=81), shadow=(.40, .50, .72)); GRAVEL = T.toon("tg_grav", "#ffffff", tex=P.plaster("tg_grav", "#f0d9a4", seed=33, cracks=0, patches=0), shadow=(.70, .60, .74))
 STONE = T.toon("tg_stone", "#ffffff", tex=P.plaster("tg_stone", "#f6e3b8", seed=12, cracks=1, patches=0), shadow=(.66, .58, .78)); STONE2 = T.toon("tg_stone2", "#fffaf0", shadow=(.70, .66, .86)); SLATE = T.toon("tg_slate", "#ffffff", tex=P.tiles("tg_slate", "#5f7fb4", "#3b4f7c", 8, bond=.5, seed=9)); CHIM = T.toon("tg_chim", "#c9674a")
-WHITEP = T.toon("tg_whitep", "#ffffff", shadow=(.74, .74, .94)); PORC = soft("tg_porc", "#ffffff", shade=(.78, .80, .96), lo=0., hi=1.2, gloss=.4); BLUEP = soft("tg_bluep", "#3f7fd8", shade=(.60, .60, .82), lo=0., hi=1.2); TEA = T.flat("tg_tea", "#b9622a"); SILV = soft("tg_silv", "#d5d9e6", shade=(.58, .60, .80), lo=0., hi=1.2, gloss=.7)
+BRICKW = T.toon("tg_brick", "#ffffff", tex=P.brick("tg_brick", "#d9735a", "#b55a48", seed=5), shadow=(.60, .48, .70)); WHITEP = T.toon("tg_whitep", "#ffffff", shadow=(.74, .74, .94)); PORC = soft("tg_porc", "#ffffff", shade=(.78, .80, .96), lo=0., hi=1.2, gloss=.4); BLUEP = soft("tg_bluep", "#3f7fd8", shade=(.60, .60, .82), lo=0., hi=1.2); TEA = T.flat("tg_tea", "#b9622a"); SILV = soft("tg_silv", "#d5d9e6", shade=(.58, .60, .80), lo=0., hi=1.2, gloss=.7)
 def gquad(name, pts, mats, c="noline", z=0.0):
     bm = bmesh.new()
     for q, mi in pts: bm.faces.new([bm.verts.new((p.x, p.y, z)) for p in q]).material_index = mi
@@ -91,7 +91,7 @@ def mansion(cx, y, w=10.4, h=4.3):
     for q in ((0, 1, 5, 4), (1, 2, 5), (2, 3, 4, 5), (3, 0, 4)): bm.faces.new([v[i] for i in q])
     o = T.mesh_obj("mroof", bm, SLATE, W, smooth=False); T.uv_box(o, 2.0)
     for x in (-3.9, -2.4, 2.4, 3.9): ch.box((.46, .46, 1.5), (cx + x, y + 1.9, h + 1.5)); f.box((.58, .58, .14), (cx + x, y + 1.9, h + 2.24))
-    g.obj("mw", STONE, W, 2.4); f.obj("mf", STONE2, W, 1.0); gl.obj("mgl", glass_mat("blue", (2, 3), 0), W, "plane"); ch.obj("mch", CHIM, W, 1.0); gd.obj("mdoor", T.toon("tg_door", "#2f7d6b"), W, 1.0)
+    g.obj("mw", BRICKW, W, 2.4); f.obj("mf", STONE2, W, 1.0); gl.obj("mgl", glass_mat("blue", (2, 3), 0), W, "plane"); ch.obj("mch", CHIM, W, 1.0); gd.obj("mdoor", T.toon("tg_door", "#2f7d6b"), W, 1.0)
 def hedge(name, x0, x1, y, h, d=.5, c=W):
     bm = T.bm_box(x1 - x0, d, h); bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if abs(e.verts[0].co.x - e.verts[1].co.x) > .5], cuts=int((x1 - x0) / .22)); bmesh.ops.bevel(bm, geom=[e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > 1], offset=.09, segments=2, affect="EDGES", profile=.5)
     rr = random.Random(int(x0 * 7 + 90)); ph = rr.uniform(0, 6)
@@ -121,7 +121,7 @@ def teatable(name, x, y, r=.52):
     bm.faces.new(R_[0])
     for p, q in zip(R_, R_[1:]):
         for i in range(n): bm.faces.new((p[i], p[(i + 1) % n], q[(i + 1) % n], q[i]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); P_.append((T.mesh_obj(name + "_c", bm, soft("tg_cloth", "#ffffff", shade=(.76, .78, .96), lo=0., hi=1.2), "noline"), .009))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); P_.append((T.mesh_obj(name + "_c", bm, soft("tg_cloth", "#6fb4f2", shade=(.66, .66, .88), lo=0., hi=1.2), "noline"), .009))
     P_.append((lathe(name + "_pot", [(0, .20), (.018, .20), (.020, .18), (.05, .165), (.09, .12), (.10, .075), (.075, .02), (.05, 0), (0, 0)], BLUEP, "noline", 30, smooth=True), .006)); P_[-1][0].location = (-.24, -.12, H)
     s = rod(name + "_sp", V((-.33, -.12, H + .06)), V((-.41, -.12, H + .15)), .014, BLUEP, c="noline"); P_.append((s, .005)); P_.append((torus(name + "_ph", .045, .011, (-.135, -.12, H + .09), (math.pi / 2, 0, 0), BLUEP, c="noline", seg=20, rs=8), .005))
     P_.append((_cyl(name + "_st", .010, .44, (.10, 0, H + .22), GOLD), .003))
@@ -147,10 +147,12 @@ def set_():
     gquad("drive", [([V((-1.2, 5.6, 0)), V((1.5, 5.6, 0)), V((2.4, 16, 0)), V((-1.8, 16, 0))], 0)], [GRAVEL], z=.006)
     hedge("he0", -8.0, -1.25, 5.3, .95); hedge("he1", 1.55, 8.5, 5.3, .95)
     for i, (x, y) in enumerate(((-1.25, 5.25), (1.55, 5.25), (-2.3, 9.8), (2.9, 9.8))):                                     # clipped trees in tubs
-        T.box(f"tub{i}", (.46, .46, .42), (x, y - .1, .21), WHITEP, c=W); T.cyl(f"tubt{i}", .05, .7, (x, y - .1, .70), BARK, seg=10); blob(f"tubb{i}", (.40, .40, .40), (x, y - .1, 1.25), HEDGE, W, 50 + i, 22, 14); blob(f"tubc{i}", (.25, .25, .25), (x, y - .1, 1.80), HEDGE, W, 60 + i, 18, 12)
-    for i, (x, y, h, r) in enumerate(((-4.6, 8.6, 2.0, 1.35), (5.3, 8.9, 2.1, 1.4), (-7.4, 12.5, 2.6, 1.9), (8.3, 13, 2.6, 1.9), (-9.2, 18, 3.2, 2.5), (9.8, 18.5, 3.2, 2.5), (-4.8, 25, 4, 2.6), (6.0, 25, 4, 2.7), (.5, 26, 4.2, 2.6))): tree(f"tr{i}", x, y, h, W if y < 9 else FAR, r, i, low=y > 9)
+        T.box(f"tub{i}", (.46, .46, .42), (x, y - .1, .21), tc("#3f8f9a"), c=W); T.cyl(f"tubt{i}", .05, .7, (x, y - .1, .70), BARK, seg=10); blob(f"tubb{i}", (.40, .40, .40), (x, y - .1, 1.25), HEDGE, W, 50 + i, 22, 14); blob(f"tubc{i}", (.25, .25, .25), (x, y - .1, 1.80), HEDGE, W, 60 + i, 18, 12)
+    for i, (x, y, h, r) in enumerate(((-5.7, 8.8, 2.0, 1.35), (5.3, 8.9, 2.1, 1.4), (-7.4, 12.5, 2.6, 1.9), (8.3, 13, 2.6, 1.9), (-9.2, 18, 3.2, 2.5), (9.8, 18.5, 3.2, 2.5), (-5.2, 27, 2.4, 2.3), (6.4, 27, 2.4, 2.4), (1.0, 28, 2.2, 2.2))): tree(f"tr{i}", x, y, h, W if y < 9 else FAR, r, i, low=y > 9)
     for i, (x, y, rx, rz, col) in enumerate(((-22, 46, 22, 7, "#6db36a"), (22, 50, 26, 8, "#7fb6a4"))): T.ell(f"hill{i}", (rx, 9, rz), (x, y, 0), tc(col), c=FAR, seg=40, rings=18)
-    for i, a in enumerate(((-30, 110, 40, 7), (4, 120, 56, 9), (32, 112, 43, 7), (-52, 116, 58, 8), (56, 118, 60, 9))): cloud(f"cl{i}", *a, 310 + i)
+    for i, a in enumerate(((-24, 110, 30, 6), (7, 120, 37, 7), (28, 112, 28, 6), (-46, 116, 36, 8), (56, 118, 36, 9))): cloud(f"cl{i}", *a, 310 + i)
+    for o in bpy.data.objects:
+        if o.name.startswith("cl") and o.type == "MESH" and o.data.materials and o.data.materials[0].name == "cloud": o.data.materials[0] = CLOUDM
     for i, x in enumerate((-3.1, 0.15, 3.4)): T.cyl(f"bp{i}", .035, 2.75, (x, 4.6, 1.37), WHITEP, seg=12); T.ell(f"bk{i}", (.07,) * 3, (x, 4.6, 2.80), GOLD, c=W, seg=14, rings=8)
     BC = ("#f0506a", "#ffffff", "#3f8fe0", "#ffd23f"); bunting("ba", (-3.1, 4.6, 2.70), (.15, 4.6, 2.70), .40, 9, BC); bunting("bb", (.15, 4.6, 2.70), (3.4, 4.6, 2.70), .40, 9, BC)
     rr = random.Random(9); court = lambda x, y: abs((V((x, y, 0))).dot(U)) < 1.95 and -1.4 < V((x, y, 0)).dot(N_) < 1.95
@@ -189,10 +191,10 @@ PAR = brolly("par", .50, ("#fff2f6", "#ff9fbe"), pole=.86, h=.24)
 L = Man(player("pl", hair="#5a3422", seed=5, moustache=True)); R = Man(player("pr", hair="#e08a3a", seed=11)); KR = 1.22; RKL, RKR = racket("rkl"), racket("rkr", frame=soft("tg_rk2", "#b9743c", shade=(.60, .46, .58), lo=0., hi=1.2, gloss=.3))
 for o in (RKL, RKR): o.scale = (KR,) * 3
 RB = .118; WB, BB = ball("bw", RB, "white"), ball("bb", RB, "black"); TEAC = cup("tc", 1.35, saucer=False)
-LP, RP = W3(-.90, .22), W3(.90, .22)      # where they stand
+LP, RP = W3(-.84, .22), W3(.84, .22)      # where they stand
 def rf(s, p, q): return p + (U if s > 0 else -U) * q[0] - N_ * q[1] + V((0, 0, q[2]))              # player frame: (towards the net, towards us, up) from the point between his feet
 def rd(s, q): return (U if s > 0 else -U) * q[0] - N_ * q[1] + V((0, 0, q[2]))
-CZ = .93; CT = (.30, .44, CZ)             # where racket and ball meet, in the player frame
+CZ = .93; CT = (.27, .41, CZ)             # where racket and ball meet, in the player frame
 def cpt(s): return rf(s, LP if s > 0 else RP, CT)
 def set_racket(o, h, d, n):
     z = V(d).normalized(); y = -(V(n) - z * V(n).dot(z)).normalized(); o.location = h; o.rotation_euler = Matrix((y.cross(z), y, z)).transposed().to_euler()
@@ -203,7 +205,7 @@ def swing(t):
     """hand, racket axis, string normal in the player frame, t frames from the hit"""
     if t <= SW[0][0]: return SW[0][1:]
     for i, (a, b) in enumerate(zip(SW, SW[1:])):
-        if t <= b[0]: u = (t - a[0]) / (b[0] - a[0]); u = (ss(u), u ** 1.7, 1 - (1 - u) ** 2, ss(u))[i]; return a[1].lerp(b[1], u), a[2].lerp(b[2], u).normalized(), a[3].lerp(b[3], u).normalized()
+        if t <= b[0]: u = (t - a[0]) / (b[0] - a[0]); u = (ss(u), u ** 1.4, 1 - (1 - u) ** 2, ss(u))[i]; return a[1].lerp(b[1], u), a[2].lerp(b[2], u).normalized(), a[3].lerp(b[3], u).normalized()
     return SW[-1][1:]
 def near(f, hits): return min((f - h for h in hits), key=lambda t: abs(t + 1.5) if t < 0 else abs(t))
 def arc(p0, p1, u, T_, h):
@@ -228,26 +230,29 @@ def put_ball(o, p, f, imp=(), s=1.0, spin=1.0, rot=None):
     if ax is not None: M = Matrix.Identity(3) + (q - 1 / math.sqrt(q)) * Matrix([[ax[i] * ax[j] for j in range(3)] for i in range(3)]) + (1 / math.sqrt(q) - 1) * Matrix.Identity(3)
     p = V(p); p = p - V((0, 0, RB * (1 - q))) if ax is not None and ax.z > .5 else p
     o.matrix_world = Matrix.Translation(p) @ (M @ e.to_matrix() * s).to_4x4()
-bm = bmesh.new(); bm.verts.new((0, 0, -9)); TRAIL = T.mesh_obj("trail", bm, T.flat("tg_trail", "#ffffff", 1.0, alpha=.55), "noline", smooth=False); TRAIL.visible_shadow = False
+bm = bmesh.new(); bm.verts.new((0, 0, -9)); TRAIL = T.mesh_obj("trail", bm, T.flat("tg_trail", "#ffffff", 1.0, alpha=.45), "noline", smooth=False); TRAIL.visible_shadow = False
+def last(f, *h): return max(q for q in h if q <= f or q == h[0])
 def trail(segs, f, f_min, n=16, back=5.0, z=None):
     """short tapering white ribbon behind the ball, always turned to the camera"""
     me = TRAIL.data; me.clear_geometry(); TRAIL.hide_render = segs is None
     if segs is None: return
     c = cam.location; pts = [path(segs, max(f_min, f - back * i / n)) for i in range(n + 1)]; vs = []
     for i, p in enumerate(pts):
-        d = pts[max(0, i - 1)] - pts[min(n, i + 1)]; w = d.cross(c - p); w = w.normalized() if w.length > 1e-5 else V((0, 0, 0)); q = p + (p - c).normalized() * RB * .3; r = RB * .80 * (1 - i / n) ** .8; vs += [q + w * r, q - w * r]
+        d = pts[max(0, i - 1)] - pts[min(n, i + 1)]; w = d.cross(c - p); w = w.normalized() if w.length > 1e-5 else V((0, 0, 0)); q = p + (p - c).normalized() * RB * .3; r = RB * .55 * (1 - i / n); vs += [q + w * r, q - w * r]
     me.from_pydata([tuple(v) for v in vs], [], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)]); me.update()
 
 # ================================================================ acting
-def play(a, rk, s, home, f, hits, yaw0, ball_p, expr, other=None, gaze=1.0, **k):
+LOW = (V((.02, .36, .64)), V((.10, .42, -.90)).normalized(), V((.9, .3, .3)))     # racket lowered to free the other hand
+def play(a, rk, s, home, f, hits, yaw0, ball_p, expr, other=None, gaze=1.0, low=0.0, **k):
     """one player in a rally: side stance, swing at every frame in hits, eyes on the ball. other = hand of the free arm (world)"""
-    t = near(f, hits); h, d, n = swing(t); w = k1(t, (-14, 0), (-5, -1), (0, .55), (5, 1), (15, 0)); y = yaw0 + s * 15 * w; q = home + (U if s > 0 else -U) * .055 * w; a.at(q.x, q.y, y)
+    t = near(f, hits); h, d, n = swing(t); h, d, n = (h.lerp(LOW[0], low), d.lerp(LOW[1], low).normalized(), n.lerp(LOW[2], low)); w = k1(t, (-14, 0), (-5, -1), (0, .55), (5, 1), (15, 0)); y = yaw0 + s * 15 * w; q = home + (U if s > 0 else -U) * .055 * w; a.at(q.x, q.y, y)
     st = Matrix.Rotation(D2(yaw0), 3, "Z"); fw = [home + st @ V(p) * KM for p in ((.135, -.05, 0), (-.135, .04, 0))]; bz = -.022 - .030 * math.exp(-((t + 4) / 4) ** 2) + .012 * math.sin(f * .33 + s); hw = rf(s, home, h) ; rk_ = rd(s, d)
     set_racket(rk, hw, rk_, rd(s, n)); hd = V((a.x, a.y, 1.33)); hy = math.atan2(ball_p.x - hd.x, -(ball_p.y - hd.y)) - a.yaw; hy = (hy + math.pi) % math.tau - math.pi; pit = math.atan2(ball_p.z - hd.z, math.hypot(ball_p.x - hd.x, ball_p.y - hd.y))
     free = other if other is not None else a_loc(a, (.20 * s, -.20, .74 + .05 * w))
     arms = {"armR" if s > 0 else "armL": hw, "armL" if s > 0 else "armR": free}
-    a.pose(f, expr, legs=tuple(a.loc(p) for p in fw), bob=bz, lean=.05 + .04 * w, head_yaw=k.get("hy", max(-.75, min(.75, hy * .8)) * gaze), head_nod=k.get("nod", max(-.35, min(.30, -pit * .45)) * gaze), look=k.get("look", 0), head_tilt=k.get("tilt", 0), **arms)
+    a.pose(f, expr, legs=tuple(a.loc(p) for p in fw), bob=bz, lean=.05 + .04 * w, head_yaw=lim(a, k.get("hy", max(-.75, min(.75, hy * .8)) * gaze)), head_nod=k.get("nod", max(-.35, min(.30, -pit * .45)) * gaze), look=k.get("look", 0), head_tilt=k.get("tilt", 0), **arms)
     grip(a, f, **{("R" if s > 0 else "L"): hw})
+def lim(a, h): return max(D2(-80) - a.yaw, min(D2(80) - a.yaw, h))          # never quite in profile: the face stays readable
 def a_loc(a, p): return wp(a, p)
 def watcher(a, x, y, yaw, f, ball_p, expr, z=0.0, amt=.9, **k):
     a.at(x, y, yaw, z); d = ball_p - V((x, y, 1.15)); hy = (math.atan2(d.x, -d.y) - D2(yaw) + math.pi) % math.tau - math.pi; a.pose(f, expr, head_yaw=max(-.8, min(.8, hy * amt)), head_nod=max(-.3, min(.2, -.4 * math.atan2(d.z, math.hypot(d.x, d.y)))), **k)
@@ -256,13 +261,13 @@ def hold_parasol(a, side, f, hand):
 def wp1(a, p): return V((a.x, a.y, a.z)) + Matrix.Rotation(a.yaw, 3, "Z") @ V(p)
 def clap(a, f, ph=0): c = .5 + .5 * math.sin(f * 1.05 + ph); return (.035 + .10 * c, -.27, .84), (-.035 - .10 * c, -.27, .84)
 
-L2, R2 = V((-.50, -.05, 0)), V((.56, -.02, 0)); WL = Walk([(LP.x, LP.y), (L2.x, L2.y)], CATCH + 1, WHITE, stride=.30); WR = Walk([(RP.x, RP.y), (R2.x, R2.y)], CATCH + 3, WHITE + 4, stride=.30)
+L2, R2 = V((-.47, -.05, 0)), V((.51, -.02, 0)); WL = Walk([(LP.x, LP.y), (L2.x, L2.y)], CATCH + 1, WHITE, stride=.30); WR = Walk([(RP.x, RP.y), (R2.x, R2.y)], CATCH + 3, WHITE + 4, stride=.30)
 SB = 1.30                                 # the held up balls are a little bigger still
 def shot_rally(f):
     hide([TEAC, SMALLT]); hide([BB], f < WHITE + 6)
     TBL.location = (.12, 3.05, 0); BIG.location = (.10, 3.42, 0)
     p = path(SEG1, f)
-    if f <= CATCH: put_ball(WB, p, f, IMP1); trail(SEG1, f, F0 - 1)
+    if f <= CATCH: put_ball(WB, p, f, IMP1); trail(SEG1, f, last(f, F0 - 1, HIT_L1, HIT_R1))
     else: trail(None, f, 0)
     # right hand player
     YR0 = -62
@@ -271,7 +276,7 @@ def shot_rally(f):
         t = f - WR.f0; hd = ss(t / 12); h0, d0, n0 = swing(WR.f0 - HIT_R1 if t < 0 else f - HIT_R1); up = eo((f - BLACK + 7) / 8, 3) if f > BLACK - 7 else 0; ov = .025 * math.exp(-max(0, f - BLACK) / 5) * math.sin((f - BLACK) * 1.0) if f > BLACK else 0
         fid = .02 * math.sin(f * 1.1) * ss((f - WHITE) / 4) * (1 - up)                                               # he rummages behind his back
         q = WR.pos(WR.dist(f)); yw = k1(f, (WR.f0, YR0), (WR.f1, -14)); R.at(q.x, q.y, yw); hang = wp(R, (.235, -.04, .60)); h = rf(-1, V((q.x, q.y, 0)), h0).lerp(hang, hd); d = rd(-1, d0).lerp(V((.16, -.10, -1)), hd).normalized() if hd < .999 else V((.16, -.10, -1))
-        back = wp(R, (-.115, .150, .62 + fid)); show = V((.205, -.40, .955 + .010 * math.sin(f * .16) + ov)); mid = V((.26, -.22, .74)); hb = back.lerp(mid, min(1, up * 2)) if up < .5 else mid.lerp(show, up * 2 - 1)
+        back = wp(R, (-.115, .150, .62 + fid)); show = V((.190, -.41, .845 + .010 * math.sin(f * .16) + ov)); side_ = wp(R, (-.33, .0, .66)); hb = back.lerp(side_, up / .45) if up < .45 else side_.lerp(show, (up - .45) / .55)
         WR_go(WR, R, f, YR0, -14, "smile" if f < BLACK - 10 else "skeptical" if f < BLACK - 5 else "grin", armL=h, armR=hb, head_yaw=k1(f, (WR.f0, -.25), (WHITE, -.30), (WHITE + 6, -.55), (BLACK - 6, -.35), (BLACK, -.05), (BLACK + 7, -.05)), head_tilt=.07 * ss((f - BLACK + 2) / 5), head_nod=k1(f, (WHITE, 0), (WHITE + 6, .12), (BLACK - 4, 0)), lean=.07 * up)
         set_racket(RKR, R.ch.hand_world("L"), d, rd(-1, n0).lerp(V((0, -1, 0)), hd)); sb = lerp(.9, SB, up); put_ball(BB, hb + V((0, -.012, RB * sb + .02)), f, s=sb, rot=(.5, .3 + .05 * math.sin(f * .1), .2))
         if up > .9: grip(R, f, L=h, R=hb)
@@ -279,10 +284,10 @@ def shot_rally(f):
     if f < CATCH - 9 or f < WL.f0 and f <= CATCH:
         reach = ss((f - CATCH + 11) / 9); rest = None
         L.at(LP.x, LP.y, YL0); fr = wp(L, (.20, -.20, .74)).lerp(CATP, reach) if reach > 0 else None
-        play(L, RKL, 1, LP, f, (HIT_L1,), YL0, p, "smile" if f < HIT_L1 - 8 else "grin" if f < CATCH - 8 else "smile", other=fr)
+        play(L, RKL, 1, LP, f, (HIT_L1,), YL0, p, "smile" if f < HIT_L1 - 8 else "grin" if f < CATCH - 8 else "smile", other=fr, low=ss((f - HIT_R1 - 2) / 11))
     else:
-        t = f - WL.f0; hd = ss(t / 11); h0, d0, n0 = swing(f - HIT_L1); q = WL.pos(WL.dist(f)); yw = k1(f, (WL.f0, YL0), (WL.f1, 12)); L.at(q.x, q.y, yw); up = ss((f - CATCH) / (WHITE - CATCH)); ov = .03 * math.exp(-max(0, f - WHITE) / 5) * math.sin((f - WHITE) * 1.0) if f > WHITE else 0
-        hang = wp(L, (-.235, -.04, .60)); h = rf(1, V((q.x, q.y, 0)), h0).lerp(hang, hd); d = rd(1, d0).lerp(V((-.16, -.10, -1)), hd).normalized(); show = V((-.150, -.42, .965 + .010 * math.sin(f * .15) + ov)); dip = .10 * math.sin(math.pi * lin((f - CATCH) / 9)); hb = CATP.lerp(show, up) - V((0, 0, dip))
+        t = f - WL.f0; hd = ss(t / 11); h0, d0, n0 = LOW; q = WL.pos(WL.dist(f)); yw = k1(f, (WL.f0, YL0), (WL.f1, 12)); L.at(q.x, q.y, yw); up = ss((f - CATCH) / (WHITE - CATCH)); ov = .03 * math.exp(-max(0, f - WHITE) / 5) * math.sin((f - WHITE) * 1.0) if f > WHITE else 0
+        hang = wp(L, (-.235, -.04, .60)); h = rf(1, V((q.x, q.y, 0)), h0).lerp(hang, hd); d = rd(1, d0).lerp(V((-.16, -.10, -1)), hd).normalized(); show = V((-.145, -.41, .845 + .010 * math.sin(f * .15) + ov)); dip = .10 * math.sin(math.pi * lin((f - CATCH) / 9)); hb = CATP.lerp(show, up) - V((0, 0, dip))
         WR_go(WL, L, f, YL0, 12, "grin" if f < BLACK - 2 else "skeptical" if f < BLACK + 6 else "smile", armR=h, armL=hb, head_yaw=k1(f, (CATCH, .05), (WHITE - 4, .10), (WHITE, 0), (BLACK - 2, 0), (BLACK + 3, .50)), head_nod=k1(f, (WHITE - 6, .08), (WHITE, -.02), (BLACK, 0), (BLACK + 4, .14)), head_tilt=-.07 * ss((f - WHITE + 3) / 5) * (1 - ss((f - BLACK) / 5)), lean=.07 * up)
         set_racket(RKL, L.ch.hand_world("R"), d, rd(1, n0).lerp(V((0, -1, 0)), hd)); sb = lerp(1, SB, up); put_ball(WB, hb + V((0, -.012, RB * sb + .018)), f, s=sb, rot=(lerp((CATCH * .23) % math.tau, .5, up), lerp((CATCH * .37) % math.tau, -.3, up), .4))
         if f > WHITE - 3: grip(L, f, R=h, L=hb)
@@ -299,27 +304,27 @@ def WR_go(w, a, f, y0, y1, expr, **k):
 
 def shot_tea(f):
     hide([TEAC, SMALLT], False); hide([RKR, BB]); R.hide(); TBL.location = (-2.55, 3.3, 0); BIG.location = (-2.55, 3.6, 0)
-    p = path(SEG2, f); put_ball(WB, p, f, IMP2); trail(SEG2, f, HIT1 - 18)
+    p = path(SEG2, f); put_ball(WB, p, f, IMP2); trail(SEG2, f, last(f, HIT1 - 18, HIT1, HIT2, HIT3))
     sip = k1(f, (HIT1 + 3, 0), (HIT1 + 12, 1), (HIT2 + 4, 1), (HIT2 + 11, 0)); us = ss((f - HIT2 - 4) / 7)                      # cup at his lips / he turns to us
     ex = "neutral" if f < HIT1 - 3 else "smile" if f < HIT1 + 8 else "happy" if f < HIT2 + 5 else "smug"; yaw0 = 40
     t = near(f, (HIT1, HIT2, HIT3)); w = k1(t, (-14, 0), (-5, -1), (0, .55), (5, 1), (15, 0)); q = LP + U * .055 * w; L.at(q.x, q.y, yaw0 + 15 * w); gz = 1 - ss((f - HIT1 - 6) / 6)
     hy = lerp(-.12, -D2(yaw0 + 15 * w) + .16, us); lean = .05 + .04 * w; hd = V((q.x, q.y, 0)) + Matrix.Rotation(L.yaw, 3, "Z") @ (V((0, -.20 * lean, 0)) * KM)
-    lips = V((q.x, q.y, 0)) + Matrix.Rotation(L.yaw + hy * sip, 3, "Z") @ (V((.03, -.315, 1.045)) * KM); low = wp(L, (.245, -.235, .80)); c = low.lerp(lips, sip); tip = -.50 * sip * (1 + .15 * math.sin(f * .5)); yw = L.yaw + hy * sip
+    lips = V((q.x, q.y, 0)) + Matrix.Rotation(L.yaw + hy * sip, 3, "Z") @ (V((.02, -.315, .985)) * KM); low = wp(L, (.245, -.235, .80)); c = low.lerp(lips, sip); tip = -.50 * sip * (1 + .15 * math.sin(f * .5)); yw = L.yaw + hy * sip
     TEAC.location = c; TEAC.rotation_euler = Euler((tip, 0, yw)); hnd = c + Matrix.Rotation(yw, 3, "Z") @ V((.105, .0, .045))
     d = p - V((q.x, q.y, 1.33)); by = (math.atan2(d.x, -d.y) - L.yaw + math.pi) % math.tau - math.pi; by = max(-.75, min(.75, by * .9)); pit = -.45 * math.atan2(d.z, math.hypot(d.x, d.y))
     play(L, RKL, 1, LP, f, (HIT1, HIT2, HIT3), yaw0, p, ex, other=hnd, hy=lerp(hy, by, gz), nod=lerp(lerp(-.10 * sip, .02, us), max(-.35, min(.3, pit)), gz), tilt=.08 * us, look=0); grip(L, f, L=hnd)
-    amaz = f > HIT2 + 1; ca = clap(LA, f); cg = clap(LB, f, 1.5)
-    watcher(GA, -.40, 1.75, 6, f, p, "smile" if f < HIT2 - 4 else "shock" if f < HIT2 + 12 else "smile", armL=(.13, -.27, .70), armR=(-.10, -.27, .70)); SMALLT.location = wp1(GA, (.015, -.31, .735)); SMALLT.rotation_euler = (0, 0, GA.yaw)
-    watcher(LA, -1.62, 2.35, 14, f, p, "smile" if f < HIT2 else "shock" if f < HIT2 + 8 else "laugh", armL=ca[0] if amaz else (.10, -.18, .72), armR=ca[1] if amaz else (-.10, -.18, .72))
-    LB.at(-2.3, 2.9, 14); hp = hold_parasol(LB, 1, f, (-.21, -.14, .74)); watcher(LB, -2.3, 2.9, 14, f, p, "smile", armR=hp, armL=(.10, -.17, .70)); watcher(GB, .35, 2.9, -8, f, p, "smile" if f < HIT2 else "shock", armL=(.21, -.03, .66), armR=(-.21, -.03, .66))
+    amaz = f > HIT2 + 1; ca = clap(LA, f)
+    watcher(GA, -.22, 1.90, 4, f, p, "smile" if f < HIT2 - 4 else "shock" if f < HIT2 + 12 else "smile", armL=(.13, -.27, .70), armR=(-.10, -.27, .70)); SMALLT.location = wp1(GA, (.015, -.31, .735)); SMALLT.rotation_euler = (0, 0, GA.yaw)
+    watcher(LA, -.90, 3.0, 6, f, p, "smile" if f < HIT2 else "shock" if f < HIT2 + 8 else "laugh", armL=ca[0] if amaz else (.10, -.18, .72), armR=ca[1] if amaz else (-.10, -.18, .72))
+    LB.hide(); hide([PAR]); watcher(GB, .14, 3.1, -4, f, p, "smile" if f < HIT2 else "shock", armL=(.21, -.03, .66), armR=(-.21, -.03, .66))
 
 # ================================================================ cameras
-CAMS = [(F0, 0, CATCH + 14, (.10, -5.05, 1.95), (.02, .10, 1.20), 46, (-.05, -4.75, 1.90), (.0, .10, 1.20), 46, 0, 5.0, V((0, .05, 1.1)), .1),
-        (CATCH - 4, 16, CUT, (.05, -3.55, 1.50), (.03, .0, 1.10), 46, (.0, -3.38, 1.48), (.03, .0, 1.10), 46, 0, 4.0, V((0, -.25, 1.1)), .15),
-        (CUT, 0, F1, (.15, -3.70, 1.45), (-.46, .0, 1.12), 46, (.05, -3.40, 1.45), (-.50, .0, 1.13), 46, 0, 4.0, lambda: head(L), .15)]
+CAMS = [(F0, 0, CATCH + 14, (.10, -5.35, 1.95), (.0, .10, 1.24), 46, (-.05, -5.05, 1.90), (.0, .10, 1.20), 46, 0, 5.0, V((0, .05, 1.1)), .1),
+        (CATCH - 4, 16, CUT, (.05, -3.85, 1.50), (.02, .0, 1.08), 46, (.0, -3.68, 1.48), (.02, .0, 1.08), 46, 0, 4.0, V((0, -.25, 1.1)), .15),
+        (CUT, 0, F1, (.15, -3.70, 1.45), (-.53, .0, 1.12), 46, (.05, -3.45, 1.45), (-.53, .0, 1.13), 46, 0, 4.0, lambda: head(L), .15)]
 KICKS += [(HIT2 + 1, .25)]
 def anim(f):
-    cams(f, CAMS); hide([RKR, WB, RKL, BB], False)
+    cams(f, CAMS); hide([RKR, WB, RKL, BB, PAR], False)
     (shot_rally if f < CUT else shot_tea)(f); cams(f, CAMS)
 if __name__ == "__main__":
     print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), "objects", len(bpy.data.objects), flush=True)
