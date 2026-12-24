@@ -5,22 +5,22 @@ from common import _em, _hull, _cyl
 from sets import COBBLE, OAK as OAKT, TIMBER, SHING, half_timber, stall, barrel, cart, plas
 
 # ================================================================ timing: the only numbers to change when the voice moves
-F0, F1 = 84, 396
-SHADOW = 88                # the big shadow starts to creep over the wall behind him
-SPOT = 116                 # he notices it ("terrified")
-CUT2 = 143                 # the square ("In medieval England" 146)
-PLONK = 185                # the bailiff puts the scales on the counter ("law")
-CUT3 = 201                 # closer: weighing ("exactly" 203)
-LOAF = 231                 # honest loaf held up ("loaf" 234)
-LOAF_IN = 248              # it lands in the pan ("bread" 247)
-WEIGH = 268                # the pans are level ("weigh" 269)
-NOD = 273                  # bailiff nods
-CUT4 = 291                 # the tiny loaf, his finger on the pan ("Sell one" 294)
-TINY = 306                 # tiny loaf in the pan
-LIGHT = 325                # finger slips, the pan shoots up ("too light" 322-330)
-CUT5 = 344                 # the whole square ("and you were" 346)
-TURN = 347                 # bailiff's slow turn starts
-CHEAT = 364                # everybody points ("cheat" 365)
+F0, F1 = 80, 352           # on screen 84-348
+SHADOW = 82                # the big shadow starts to creep over the wall behind him
+SPOT = 111                 # he notices it ("terrified" 112)
+CUT2 = 136                 # the square ("In" 138, "medieval England" 142)
+PLONK = 172                # the bailiff puts the scales on the counter ("law" 174)
+CUT3 = 187                 # closer: weighing ("exactly" 188)
+LOAF = 221                 # honest loaf held up ("loaf" 223)
+LOAF_IN = 236              # it lands in the pan ("bread" 237)
+WEIGH = 260                # the pans are level ("weigh" 261)
+NOD = 264                  # bailiff nods
+CUT4 = 280                 # the tiny loaf, his finger on the pan ("Sell one" 282)
+TINY = 290                 # tiny loaf in the pan ("that" 290)
+LIGHT = 298                # finger slips, the pan shoots up ("too light" 299-307)
+CUT5 = 318                 # the whole square ("and you were" 320)
+TURN = 319                 # bailiff's slow turn starts
+CHEAT = 337                # everybody points ("cheat" 338)
 
 # ================================================================ helpers
 def key(f, ks, e=ss):
@@ -145,7 +145,7 @@ def basket(name, x, y, r, h, loaves):
     m = sm("wick", "#c98a45"); o = lathe(name, [(0, .02), (r * .80, .02), (r * .98, h - .02), (r * 1.03, h), (r * .84, 0), (0, 0)], m, "noline", 32); o.location = (x, y, 0); _hull(o, .007, taper=0)
     for i in range(4): q = torus(f"{name}{i}", r * lerp(.86, 1.02, i / 3), .017, (x, y, h * (.12 + .28 * i)), (0, 0, 0), sm("wick2", "#a86a30"), c="noline", seg=32, rs=8); _hull(q, .004, taper=0)
     for i in range(loaves): a = i * math.tau / 3 + .5; q = loaf(f"{name}l{i}", r * .50); q.location = (x + r * .46 * math.cos(a), y + r * .46 * math.sin(a), h - .07) if i < 3 else (x, y, h + .05); q.rotation_euler = (.12 * math.sin(a), 0, a)
-for i, (x, y, z) in enumerate(((-.40, 1.25, .36), (.93, 1.45, .36), (.10, 1.55, .10))): T.box(f"crt{i}", (.42, .36, z), (x, y, z / 2), OAKT)      # crates for the back row
+for i, (x, y, z) in enumerate(((-.40, 1.25, .36), (.93, 1.45, .36), (-1.36, 1.02, .74))): T.box(f"crt{i}", (.42, .36, z), (x, y, z / 2), OAKT)      # crates for the back row
 basket("bs0", .98, -.78, .27, .26, 4)
 def crate(name, x, y, rot, col, r, n):
     root = _em(name); root.location = (x, y, 0); root.rotation_euler = (0, 0, rot); q = [box(f"{name}b{i}", .52, .03, .085, (0, sy * .18, z), OAK2, .006) for i, (sy, z) in enumerate(((-1, .06), (-1, .17), (1, .06), (1, .17)))] + [box(f"{name}e{i}", .03, .36, .20, (sx * .25, 0, .115), OAK, .006) for i, sx in enumerate((-1, 1))] + [box(f"{name}f", .50, .34, .02, (0, 0, .03), OAK, 0)]
@@ -272,7 +272,7 @@ def shot_weigh(f):
     rl, rr = mix(rl, wp(bk, (.20, -.18, .74)), rel), mix(rr, wp(bk, (-.16, -.22, 1.0)), rel)
     e = "nervous" if f < NOD + 2 else "happy"
     bk.pose(f, e, nb=True, armL=mix(gl, rl, go), armR=mix(gr, rr, go), look=-1 if e == "nervous" else 0, head_yaw=-.30 * (1 - rel), head_nod=.012 * ch + .06 * (1 - rel), bob=.004 * ch + .02 * rel, lean=.16 * (1 - go) * ss((f - LOAF + 10) / 8), head_tilt=.06 * rel)
-    bn = ss((f - LOAF_IN - 2) / 9) * (1 - ss((f - NOD + 2) / 6)); nod = math.sin(max(0, min(1, (f - NOD) / 16)) * math.tau * 2) ** 2 if f > NOD else 0
+    bn = ss((f - LOAF_IN - 2) / 9) * (1 - ss((f - NOD + 2) / 6)); nod = math.sin(max(0, min(1, (f - NOD) / 15)) * math.tau) ** 2 if f > NOD else 0
     bl.at(-.83, .27, 26); chin = wp(bl, (.05, -.255, .93)); hip = wp(bl, (-.19, -.06, .66))
     bl.pose(f, "skeptical" if f < WEIGH else "neutral" if f < NOD + 4 else "smile", armL=mix(mix(wp(bl, (.19, -.06, .66)), V((-.50, .02, .99 + .025 * math.sin((f - CUT3) * .75))), ss((f - CUT3 - 2) / 6) * (1 - ss((f - LOAF - 2) / 7))), chin, ss((f - LOAF_IN - 3) / 8) * (1 - ss((f - NOD) / 6))), armR=hip, look=1, head_yaw=.22 + .08 * bn, head_nod=.16 * bn + .34 * nod, lean=.16 * bn, bob=-.02 * bn - .012 * nod)
     table_loaves(); sweat(f, bk, 3 if f < WEIGH else 0, 20)
@@ -298,9 +298,9 @@ def shot_cheat(f):
     SC.root.location = SPOS; SC.root.rotation_euler = (0, 0, 0); show(True, SC.root, WT, WEE); tilt(pan_light(f)); WT.location = pan(0) + V((0, 0, .008)); p, r = wee_at(f); WEE.location = p; WEE.rotation_euler = (r, 0, .4)
     c = f - CHEAT; sn = ss((c + 3) / 4); ov = .05 * math.exp(-max(0, c) / 3) * math.sin(max(0, c) * 1.2); j = 1 if f % 2 else -1; sk = ss((c + 1) / 7)
     bk.at(.54, .30, -6); bk.pose(f, "nervous" if c < 0 else "worried" if c < 4 else "pained", nb=True, armL=mix(wp(bk, (.13, -.20, .92)), wp(bk, (.29, -.12, 1.04)), sn), armR=mix(wp(bk, (-.13, -.20, .92)), wp(bk, (-.29, -.12, 1.04)), sn), look=-1 if c < 0 else 0, head_yaw=lerp(-.40, 0, sk) + .010 * j, head_nod=.014 * j + .06 * sk, head_tilt=.10 * sk, bob=.004 * j - .085 * sk, squash=1 - .06 * sk); tgt = V((.54, .22, 1.08))
-    tn = ss((f - TURN) / (CHEAT - TURN)); bl.at(-.74, .27, lerp(14, 62, tn)); L = point_at(bl, tgt + V((0, .04, -.02)), sn, "L", (.19, -.06, .66))
+    tn = ss((f - TURN) / (CHEAT - TURN)); bl.at(-1.04, .22, lerp(14, 66, tn)); L = point_at(bl, tgt + V((0, .04, -.02)), sn, "L", (.19, -.06, .66))
     bl.pose(f, "angry", nb=True, armL=L, armR=wp(bl, (-.20, .02, .68)), look=1 if tn > .3 else 0, head_yaw=lerp(-.45, .12, ss((f - TURN + 2) / (CHEAT - TURN - 2))), lean=.10 * sn + ov, bob=.02 * sn * abs(math.sin(c * .4)) * math.exp(-max(0, c) / 10)); finger(bl, tgt, sn > .5)
-    C_ = ((w1, 1.13, .70, -72, "R", "shock", "angry", 0), (m1, -.40, 1.25, 40, "L", "skeptical", "angry", .36), (w2, -1.30, -.16, 72, "L", "skeptical", "laugh", 0), (m2, 1.42, -.16, -72, "R", "skeptical", "shock", 0), (m3, .10, 1.55, 16, "L", "neutral", "laugh", .10), (w4, .93, 1.45, -24, "R", "neutral", "grin", .36))
+    C_ = ((w1, 1.17, .74, -72, "R", "shock", "angry", 0), (m1, -.40, 1.25, 40, "L", "skeptical", "angry", .36), (w2, -1.36, 1.02, 62, "L", "skeptical", "laugh", .74), (m2, 1.42, -.16, -72, "R", "skeptical", "shock", 0), (w4, .93, 1.45, -24, "R", "neutral", "grin", .36))
     for i, (a, x, y, yaw, s, e0, e1, z) in enumerate(C_):
         d = ss((c + 3 - (i % 3)) / 4); lk = 1 if yaw > 0 else -1; a.at(x, y, yaw, z); P_ = point_at(a, tgt, d, s); a.pose(f, e0 if d < .3 else e1, **{"arm" + s: P_}, look=lk, head_yaw=lk * -.18, lean=.10 * d + ov, bob=.022 * abs(math.sin(max(0, c) * .42 + i)) * d, head_tilt=.04 * math.sin(f * .2 + i)); finger(a, tgt, d > .5, s)
     show(True, w3); w3.at(-1.26, 2.20, 24, 2.42); d = ss((c + 2) / 4); w3.pose(f, "neutral" if d < .3 else "shock", armR=(-.18, -.36, .60), armL=point_at(w3, tgt, d, "L", (.18, -.36, .60)), look=1, head_nod=.28, lean=.12 * d); finger(w3, tgt, d > .5)
@@ -316,7 +316,7 @@ KICKS += [(PLONK, .7), (LIGHT + 1, .55), (CHEAT, 1.1)]
 def anim(f):
     sun.data.angle = D2(2)
     cams(f, CAMS); show(False, SC.root, WT, BIG, WEE, SHP, bl, *CROWD, w3, *FING.values(), *SWEAT); show(True, bk); s = sum(f >= c for c in (CUT2, CUT3, CUT4, CUT5))
-    vis = {0: (), 1: (bl, m3, w4, w1), 2: (bl, ), 3: (), 4: (bl, *CROWD)}[s]; show(True, *vis)
+    vis = {0: (), 1: (bl, m3, w4, w1), 2: (bl, ), 3: (), 4: (bl, w1, m1, w2, m2, w4)}[s]; show(True, *vis)
     hen(f) if s < 4 else None; show(s not in (0, 3), HEN.r, *(c.r for c in CH), bpy.data.objects["cr1"]); show(s in (1, 4), *FRONT); (shot_fear, shot_arrive, shot_weigh, shot_light, shot_cheat)[s](f)
 if __name__ == "__main__":
     if os.environ.get("COUNT"): print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), len(bpy.data.objects))
