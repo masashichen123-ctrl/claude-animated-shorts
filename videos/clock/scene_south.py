@@ -5,19 +5,19 @@ from common import *
 from common import _em, _hull, _cyl
 from cast3d import puffs, star
 
-# ================================================================ timing: the only numbers to change when the voice moves (word starts, provisional 3.6 words a second)
-F0, F1 = 650, 871
-HERE, FUNNY, SOUTH, SHADOW, BACK = 658, 675, 692, 733, 758
-SO, CLOCKS, AUS, YOURS, RUN, WAY = 767, 783, 808, 817, 833, 858
-SUN0, SUN1 = SOUTH - 3, BACK + 7          # the sun crosses, the shadow sweeps
-CRANE = SHADOW - 21                       # camera starts to rise over the ring
-ARR = SHADOW - 8                          # the arrow starts to follow the shadow
-CUT2 = SO + 1                             # the big clock rolls in
-STOP = AUS - 10                           # it bumps against the stone
-CUT3 = YOURS - 3                          # he leans on it from behind
+# ================================================================ timing: word starts from TIMING.md; the rest hangs on them
+F0, F1 = 702, 937
+HERE, FUNNY, SOUTH, SHADOW, BACK = 708, 719, 743, 776, 803
+SO, CLOCKS, AUS, YOURS, RUN, WAY = 817, 839, 867, 892, 902, 920
+SUN0, SUN1 = SOUTH - 1, BACK + 9          # the sun crosses, the shadow sweeps
+CRANE = SHADOW - 21                       # camera rises a little over the ring, the sky stays in the picture
+ARR = SHADOW - 2                          # the arrow starts to follow the shadow
+CUT2 = SO + 3                             # the big clock rolls in
+STOP = AUS - 6                            # it bumps against the stone
+CUT3 = YOURS - 12                         # he leans on it from behind
 SLAP = RUN - 2                            # slap on the rim: the hands race off
-CHECK = RUN + 5                           # the kangaroo looks at its watch
-TILT = WAY - 4                            # both kangaroos tilt their heads
+CHECK = RUN + 4                           # the kangaroo looks at its watch
+TILT = WAY + 1                            # both kangaroos tilt their heads
 
 def key(f, ks, e=ss):
     if f <= ks[0][0]: return list(ks[0][1:])
@@ -123,13 +123,13 @@ def mesa(name, x, y, w, h, seed, sy=.5):
     o = lathe(name, [(w * 1.16, -1), (w * 1.06, h * .16), (w, h * .5), (w * .93, h * .78), (w * .80, h * .93), (w * .5, h), (0, h * 1.02)], T.toon("so_mesa", "#e2573c", shadow=(.60, .44, .80), ao=False), FAR, 72, smooth=True)
     for v in o.data.vertices: a = math.atan2(v.co.y, v.co.x); k = 1 + .022 * math.sin(a * 17 + seed) + .05 * math.sin(a * 3 + seed); v.co.x *= k; v.co.y *= k * sy; v.co.z *= 1 + .06 * math.sin(a * 2 + seed)
     o.location = (x, y, 0)
-mesa("mesa0", 4, 62, 13, 6.0, 1); mesa("mesa1", -30, 70, 9, 5, 4); mesa("mesa2", 36, 74, 12, 4.6, 2)
+mesa("mesa0", 4, 62, 13, 4.8, 1); mesa("mesa1", -30, 70, 9, 5, 4); mesa("mesa2", 36, 74, 12, 4.6, 2)
 for i in range(12): T.ell(f"hill{i}", (13, 4, 2.2 + (i % 3) * .7), (-70 + 14 * i, 92, -.3), tc(("#a86ac0", "#b878c4")[i % 2]), c=FAR, seg=24, rings=10)
 for i, a in enumerate(((-13, 100, 27, 5), (15, 110, 36, 6), (-26, 110, 44, 7), (34, 105, 25, 6), (2, 120, 52, 8), (52, 110, 40, 7))): cloud(f"cl{i}", *a, 310 + i)
 CLM = soft("so_cl", "#ffffff", shade=(.80, .87, 1.0), lo=-.1, hi=.75)
 for o in bpy.data.objects:
     if o.name.startswith("cl") and o.type == "MESH" and o.name[2].isdigit(): o.data.materials[0] = CLM
-gumtree("gt0", -2.15, 4.8, 1.08, 1); gumtree("gt1", 11.6, 11.5, 1.35, 2, -1); gumtree("gt3", -5.5, 20, 1.5, 6, 1, FAR)
+gumtree("gt0", -5.6, 34, .85, 1); gumtree("gt4", 5.6, 27, .85, 3, -1); gumtree("gt2", X3 - 2.75, 9.6, 1.25, 5); gumtree("gt1", 11.6, 11.5, 1.35, 2, -1); gumtree("gt3", -10.5, 38, 1.1, 6, 1, FAR); GT2 = [o for o in bpy.data.objects if o.name.startswith("gt2")]
 for i in range(26): rb_ = random.Random(i + 40); q = rb_.uniform(.35, .8); blob(f"bush{i}", (q * 1.3, q, q * .8), (rb_.uniform(-9, 17), rb_.uniform(13, 34), q * .35), GUM[i % 3], FAR, i + 60, seg=14, rings=9)
 shack(X3 + 1.15, 6.4); tank(X3 - 1.25, 6.6); WHEEL = windmill(X3 - .55, 10.5, 4.3)
 fm = MB(); FX = [-3.0 + 1.35 * i for i in range(8)]
@@ -138,7 +138,7 @@ fm.obj("fence", POST, W, .8); [rod(f"fw{i}{z}", (a, 3.30, z), (b, 3.30, z), .010
 GH = galah("gal", FX[2], 3.36, .915, .25, 1.35); GH2 = galah("gam", X3 - 1.10, 6.45, 2.13, -.3, 1.5)
 for i, (x, y, h) in enumerate(((1.75, 5.6, 1.15), (-3.3, 7.5, 1.4), (9.5, 8.8, 1.0))): lathe(f"tm{i}", [(0, h), (.08, h * .97), (.16, h * .8), (.20, h * .6), (.28, h * .35), (.33, h * .15), (.42, 0), (0, 0)], RK[1], W, 11).location = (x, y, 0)
 for i, (x, y, r) in enumerate(((1.35, 2.55, .30), (1.75, 2.75, .20), (-1.45, 2.3, .22), (-3.0, 5.6, .5), (3.6, 5.4, .45), (X3 - 1.75, 2.6, .30), (X3 - 1.35, 2.8, .18), (X3 + 1.9, 2.2, .28), (X3 + 2.5, 3.8, .5))): rockb(f"rb{i}", x, y, (r * 1.2, r, r * .85), i + 5, z=r * .35)
-for i, (x, y, s) in enumerate(((1.25, 1.95, .36), (-1.35, 1.75, .30), (-.45, 3.0, .40), (.75, 4.4, .45), (-2.5, 3.1, .42), (2.4, 3.6, .42), (-1.15, -1.62, .30), (1.22, -1.75, .26), (X3 - 1.35, 1.4, .32), (X3 + 1.45, 1.5, .34), (X3 - .5, 4.4, .42), (X3 + .9, 4.2, .40), (X3 - 1.0, -1.45, .30), (X3 + 1.05, -1.25, .28), (X3 + 2.4, 5.0, .4), (X3 - .74, -2.45, .36), (X3 + .72, -2.30, .30), (X3 + .42, -2.75, .20), (-.78, -1.72, .32), (.80, -1.62, .26))): spinifex(f"sf{i}", x, y, s, i)
+for i, (x, y, s) in enumerate(((1.25, 1.95, .36), (-1.35, 1.75, .30), (-.45, 3.0, .40), (.75, 4.4, .45), (-2.5, 3.1, .42), (2.4, 3.6, .42), (-1.15, -1.62, .30), (1.22, -1.75, .26), (X3 - 1.35, 1.4, .32), (X3 + 1.45, 1.5, .34), (X3 - .5, 4.4, .42), (X3 + .9, 4.2, .40), (X3 - 1.0, -1.45, .30), (X3 + 1.05, -1.25, .28), (X3 + 2.4, 5.0, .4), (X3 - .74, -2.45, .36), (X3 + .72, -2.30, .30), (X3 + .42, -2.75, .20), (X3 + 1.75, -1.55, .30), (X3 + 2.75, -1.30, .26), (X3 + 2.35, -2.45, .30), (-.78, -1.72, .32), (.80, -1.62, .26))): spinifex(f"sf{i}", x, y, s, i)
 rr = random.Random(5)
 for i in range(46):
     x, y, q = rr.uniform(-2.4, X3 + 2.4), rr.uniform(-2.2, 4.2), rr.uniform(.02, .06)
@@ -250,14 +250,18 @@ o = melt("lzhd", [_bell((-.03, 0, .015), (.075, .062, .046)), _bell((-.09, 0, .0
 for sy in (-1, 1): o = T.ell(f"lze{sy}", (.012, .010, .014), (-.052, sy * .052, .038), INKM, c="noline", seg=10, rings=6); o.parent = LZH
 for i in range(5): o = T.ell(f"lzs{i}", (.017, .030, .012), (-.11 + .055 * i, 0, .100 - .006 * abs(i - 2)), soft("so_lizs", "#ffd23f"), c="noline", seg=10, rings=6); o.parent = LZ
 rockb("lzr", X3 + .52, -1.05, (.42, .24, .13), 9, m=RK[3], z=.0, flat=.10); LZ.location = (X3 + .55, -1.10, .095); LZ.rotation_euler = (0, 0, .25)
-rockb("fg2", X3 - .40, -2.55, (.17, .13, .09), 14, m=RK[1], z=.02); rockb("fg3", X3 + .50, -2.05, (.13, .11, .08), 15, m=RK[0], z=.02); rockb("fg4", .56, -1.62, (.10, .08, .06), 16, m=RK[2], z=.01); rockb("fg0", X3 - .78, -1.35, (.26, .20, .15), 12, m=RK[0], z=.03); rockb("fg1", X3 - .52, -1.48, (.13, .11, .09), 13, m=RK[2], z=.02)
+rockb("fg2", X3 - .40, -2.55, (.17, .13, .09), 14, m=RK[1], z=.02); rockb("fg3", X3 + .50, -2.05, (.13, .11, .08), 15, m=RK[0], z=.02); rockb("fg5", X3 + 2.15, -1.25, (.24, .18, .13), 17, m=RK[0], z=.02); rockb("fg6", X3 + 1.55, -2.35, (.16, .12, .09), 18, m=RK[2], z=.02); rockb("fg4", .56, -1.62, (.10, .08, .06), 16, m=RK[2], z=.01); rockb("fg0", X3 - .78, -1.35, (.26, .20, .15), 12, m=RK[0], z=.03); rockb("fg1", X3 - .52, -1.48, (.13, .11, .09), 13, m=RK[2], z=.02)
 # ================================================================ first place: sun, stick, shadow
 def sun_az(f):
     """compass angle of the sun seen from the stick: east (right, +) over north (0) to west (left, -)"""
     if f < SUN0: return lerp(98, 88, ss((f - F0) / (SUN0 - F0)))
     u = max(0, min(1, (f - SUN0) / (SUN1 - SUN0))); return lerp(88, -92, .35 * ss(u) + .65 * u)
+def in_sky(x, y, v):
+    """height above the point (x, y) that shows up at v of the picture height (0 = top edge), so the sun stays in the sky while the camera moves"""
+    m = cam.matrix_world; R = m.to_3x3(); k = (1 - 2 * v) * 12 / cam.data.lens; o = m.translation; u, b = R.col[1], R.col[2]; h = V((x, y, 0)) - V((o.x, o.y, 0))
+    return V((x, y, o.z + (-k * h.dot(b) - h.dot(u)) / (u.z + k * b.z)))          # solve (h + z).u = k * -(h + z).b
 def shot_sun(f):
-    az = D2(sun_az(f)); el = max(0, math.cos(az)); R_ = 1 / math.sqrt((math.sin(az) / lerp(1.9, .86, ss((f - SOUTH + 12) / 16))) ** 2 + (math.cos(az) / 1.6) ** 2); SUN_.root.location = V((R_ * math.sin(az), R_ * math.cos(az), 2.24 + .12 * el ** .8)); SUN_.spin(f); SUN_.root.rotation_euler = (cam.location - SUN_.root.location).to_track_quat("-Y", "Z").to_euler()
+    az = D2(sun_az(f)); el = max(0, math.cos(az)); R_ = 1 / math.sqrt((math.sin(az) / lerp(1.9, .78, ss((f - SOUTH + 12) / 16))) ** 2 + (math.cos(az) / 1.6) ** 2); SUN_.root.location = in_sky(R_ * math.sin(az), R_ * math.cos(az), lerp(.17, .108, ss((f - CRANE) / 24)) - .012 * el); SUN_.spin(f); SUN_.root.rotation_euler = (cam.location - SUN_.root.location).to_track_quat("-Y", "Z").to_euler()
     a = az + math.pi; ST.set(a, lerp(.80, .52, el)); st = D2(88) + math.pi
     AG.set(ground, 1.045, .110, st, a - .02, ss((f - ARR) / 5) if f >= ARR else 0)
     side = math.sin(az)                                      # + sun right, - sun left
@@ -273,7 +277,7 @@ def shot_sun(f):
 
 # ================================================================ second place: the clock that runs the other way
 GAP = DO + .24
-WK = Walk([(DX + 1.85 + GAP, .05), (DX + GAP, .05)], CUT2 - 6, STOP, stride=.30)
+WK = Walk([(DX + 2.05 + GAP, .05), (DX + GAP, .05)], CUT2 - 6, STOP, stride=.30)
 def clock_hands(f): return 10.13 + (f - F0) * .0006 + (max(0, f - SLAP) * .036 * ss((f - SLAP) / 6) if f > SLAP else 0)
 def dust(f, f0, c, r=.30, life=16):
     for i, o in enumerate(DUST):
@@ -293,10 +297,10 @@ def shot_roll(f):
     dust(f, STOP, (DX - .30, -.05, .0))
 def shot_clock(f):
     s = f - SLAP; sh = ring_(f, SLAP, .035, 1.5, 4); DL.root.location = (DX, 0, DO); DL.root.rotation_euler = (0, sh, 0); DL.time(clock_hands(f)); hh = clock_hands(f)
-    top = lambda dx, dy=.03: V((DX + dx, dy, DO + math.sqrt(DO ** 2 - dx * dx) + .025)); RG.at(DX + .0, .40, 0, STEPZ); pt = ss((f - YOURS + 5) / 5) * (1 - ss((f - RUN + 9) / 4))
-    aR = kv(f, (YOURS + 7, top(-.27)), (SLAP - 4, top(-.30) + V((-.04, 0, .30))), (SLAP, top(-.27)), (SLAP + 60, top(-.27))) if f > YOURS + 7 else top(-.27)
+    top = lambda dx, dy=.03: V((DX + dx, dy, DO + math.sqrt(DO ** 2 - dx * dx) + .025)); RG.at(DX + .0, .40, 0, STEPZ); pt = ss((f - YOURS + 5) / 5) * (1 - ss((f - SLAP) / 6))
+    aR = kv(f, (SLAP - 9, top(-.27)), (SLAP - 4, top(-.30) + V((-.04, 0, .30))), (SLAP, top(-.27)), (SLAP + 60, top(-.27))) if f > SLAP - 9 else top(-.27)
     aL = top(.27).lerp(wp(RG, (.35, -.14, 1.10 + .02 * math.sin(f * .7))), pt); lg = bell(f, SLAP + 4, SLAP + 60)
-    RG.pose(f, "smug" if f < YOURS + 9 else "grin" if f < SLAP + 5 else "laugh", armL=aL, armR=aR, lean=.16, head_tilt=.06 * math.sin(f * .16) - .08 * pt, head_yaw=-.10, bob=.012 * abs(math.sin(f * .42)) if f > SLAP + 5 else 0, breathe=f <= SLAP + 5)
+    RG.pose(f, "smug" if f < YOURS + 3 else "grin" if f < SLAP + 5 else "laugh", armL=aL, armR=aR, lean=.16, head_tilt=.06 * math.sin(f * .16) - .08 * pt, head_yaw=-.10, bob=.012 * abs(math.sin(f * .42)) if f > SLAP + 5 else 0, breathe=f <= SLAP + 5)
     c = ss((f - CHECK) / 7); tl = ss((f - TILT) / 6); tap = .5 + .5 * math.sin((f - CHECK) * .8)
     ROO.w.time(3 + max(0, s) * .036); aRw = V((-.125, -.27, .74)).lerp(V((-.215, -.28, 1.00 + .012 * tap)), c * (1 - .25 * tl)); aLw = V((.125, -.27, .72))
     ROO.pose(X3 - .78, -.26, 12, 0, sq=.03 * bell(f, SLAP, SLAP + 7), joey=1, armR=aRw, armL=aLw, face=dict(look=lerp(1, -1, c) + 1.6 * tl, up=.4 - .9 * c + .9 * tl, yaw=lerp(.42, -.30, c) + .40 * tl, nod=.12 * c * (1 - .8 * tl), brow=.4 + .6 * c, tilt=-.32 * tl + .04 * math.sin(f * .12), ear=.35 * bell(f, SLAP, SLAP + 9), sad=.5 * c * (1 - tl), blink=f % 71 in (4, 5, 6)),
@@ -307,18 +311,22 @@ def shot_clock(f):
 
 # ================================================================ cameras
 HR, HK = lambda: head(RG), lambda: ROO.hd.root.matrix_world.translation
-CAMS = [(F0, 0, CRANE + 14, (-.08, -4.35, 1.42), (.0, .3, 1.12), 47, (.06, -4.15, 1.62), (.0, .3, 1.16), 47, 0, 4.5, HR, .25),
-        (CRANE, 26, CUT2, (.04, -4.62, 3.22), (.0, .22, .72), 47, (.06, -4.50, 3.38), (.0, .20, .70), 46.5, 0, 5.0, V((0, .2, .4)), .2),
-        (CUT2, 0, CUT3, (X3 + .20, -6.00, 1.35), (X3 + .15, 0, .84), 46, (X3 + .14, -5.75, 1.35), (X3 + .13, 0, .84), 46, 0, 4.0, V((X3, 0, .8)), .1),
+CAMS = [(F0, 0, CRANE + 14, (-.08, -4.35, 1.42), (.0, .3, 1.08), 47, (.06, -4.25, 1.50), (.0, .3, 1.08), 47, 0, 4.5, HR, .25),
+        (CRANE, 26, CUT2, (.05, -5.16, 1.92), (.03, .22, .72), 47, (.05, -5.02, 1.98), (.03, .20, .78), 47, 0, 5.0, V((0, .2, .5)), .2),
+        None,
         (CUT3, 0, F1, (X3 + .10, -5.35, 1.30), (X3 + .02, 0, .84), 47, (X3 - .08, -5.15, 1.36), (X3 - .03, 0, .84), 47, 0, 4.5, V((X3, 0, .9)), .2)]
+def shots(f):
+    """the roll-in is a tracking shot: ranger and clock stay in the picture, the kangaroo comes in on the left"""
+    d = 1 - WK.dist(f) / WK.L; u = (f - CUT2) / (CUT3 - CUT2); x = X3 + .20 + 2.05 * d
+    CAMS[2] = (CUT2, 0, CUT3, *[(x + .05, -6.35 + .20 * u, 1.35), (x, 0, .84), 46] * 2, 0, 4.0, V((x, 0, .8)), .1); return CAMS
 KICKS += [(STOP, .5), (SLAP, .35)]
 def anim(f):
-    cams(f, CAMS); one = f < CUT2
-    hide([ST.root, SUN_.root], not one); hide([DL.root], one); hide(AG.o + AD.o + PING, True); hide(DUST, one)
+    cams(f, shots(f)); one = f < CUT2
+    hide(GT2, one); hide([ST.root, SUN_.root], not one); hide([DL.root], one); hide(AG.o + AD.o + PING, True); hide(DUST, one)
     for o in DUST: o.scale = (0, 0, 0)
     if f >= CUT3: hide(PING, False)
     WHEEL.rotation_euler = (0, -f * .055, 0); GH.rotation_euler = (0, .35 * ss((f - BACK) / 6), .5 * math.sin(f * .045)); LZH.rotation_euler = (0, 0, .5 * math.sin(f * .05) - .3 * ss((f - SLAP) / 5)); GH2.rotation_euler = (0, -.4 * ss((f - TILT) / 6), .4 * math.sin(f * .05))
-    (shot_sun if one else shot_roll if f < CUT3 else shot_clock)(f); cams(f, CAMS)
+    (shot_sun if one else shot_roll if f < CUT3 else shot_clock)(f); cams(f, shots(f))
     if one: SUN_.root.rotation_euler = (cam.location - SUN_.root.location).to_track_quat("-Y", "Z").to_euler()
 if __name__ == "__main__":
     print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), "objects", len(bpy.data.objects), flush=True)
