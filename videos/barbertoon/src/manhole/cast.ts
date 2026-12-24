@@ -330,15 +330,17 @@ const street = (id: number, f: number, cam: CamInfo, out: Stage) => {
   const L = roundLid(3, f), roll = f >= ROLL && f < STOP + 6, g = L.p[0];
   const wx = f < ROLL ? 0 : lerp(0, HOLE2[0] + 0.62, seg(f, ROLL, STOP + 4)), z = f < TIP - 6 ? -0.98 : -0.98 + 0.14 * seg(f, TIP - 6, TIP), dist = Math.abs(wx);
   if (roll) {
-    const hx = Math.max(0.08, wx - g), v = { side: true, mirror: true, fs: 1 }, y = 1.0;
-    const p = person(cam, wA, wx, 0, z, v, {}, { mode: "march", phase: q(dist / 1.28, 48), stomp: 0.2, stride: 0.8, blink: lidAt(f / FPS, wA.i), expr: "grin", hand: [300 + hx / SU, 975 - (y + 0.05) / SU] }); out.places.push(p); blob(out, wx, 0, z);
+    const hx = Math.max(0.08, wx - g - 0.22), v = { side: true, mirror: true, fs: 1 }, y = LR + Math.sqrt(LR * LR - (wx - hx - g) ** 2);
+    const p = person(cam, wA, wx, 0, z, v, {}, { mode: "march", phase: q(0.25 + dist / ((-HOLE2[0] - 0.62) / 2), 48), stomp: 0.2, stride: 0.8, blink: lidAt(f / FPS, wA.i), expr: "grin", hand: [300 + hx / SU, 975 - y / SU] }); out.places.push(p); blob(out, wx, 0, z);
     for (let i = 0; i < 5; i++) puff(out, f, ROLL + 6 + i * 6, lidX(ROLL + 6 + i * 6) + 0.5, 0.08, -0.45, 0.26, 12);
   } else {
     const two = f < C.so + 6, jam = f >= JAM && f < FLOP, lift = f > C.weigh - 6 && f < C.carrying + 10, after = f >= STOP + 6, tip = f >= TIP - 6 && f < ROLL;
     const expr: Expr = after ? (f < LAND ? "smile" : "grin") : f < C.same ? "smile_closed" : f < C.so ? "smile" : f < JAM ? "neutral" : f < C.weigh - 6 ? "grin" : f < C.carrying ? "pained" : f < C.but - 2 ? "dazed" : "smile";
-    const x = after ? wx : 0, sh = lift ? 0.012 * Math.sin(f * 1.9) : 0, hands: "rim" | "rope" | "tip" | "free" = f < C.fall - 10 ? "rim" : lift ? "rope" : tip ? "tip" : "free";
+    const x = after ? wx : 0, sh = lift ? 0.012 * Math.sin(f * 1.9) : 0, hands: "rim" | "rope" | "tip" | "free" = f < C.fall - 6 ? "rim" : lift ? "rope" : tip ? "tip" : "free";
+    const press = after && f < LAND - 2; // still pushing the lid over
     const up = after && f > LAND + 4 ? { dx: 0.42, dy: -0.35 + 0.05 * Math.sin(f * 0.4), bend: 0.4, tool: "open" } as Arm as ArmCtl : f > C.carrying + 9 && f < TIP - 6 ? SHRUG(seg(f, C.carrying + 9, C.carrying + 18) * (1 - seg(f, TIP - 12, TIP - 6)), f * 0.2) : jam || f < C.weigh - 6 ? HIP : REST;
-    front(cam, out, wA, x + sh, z, { mode: "stand", expr, look: f > C.pounds && f < C.carrying ? 0 : 0, headTilt: 4 * Math.sin(f * 0.12) + (lift ? 5 * Math.sin(f * 0.9) : 0), armL: hands === "free" ? up : HIDE, armR: hands === "free" ? up : HIDE }, f);
+    front(cam, out, wA, x + sh, z, { mode: "stand", expr, look: f > C.pounds && f < C.carrying ? 0 : 0, headTilt: 4 * Math.sin(f * 0.12) + (lift ? 5 * Math.sin(f * 0.9) : 0), armL: hands === "free" && !press ? up : HIDE, armR: hands === "free" ? up : HIDE }, f);
+    if (press) { const t = topOf(L, LR); armOver(out, cam, wA, x, z, 0, [t[0] + 0.24, Math.max(0.55, t[1] - 0.06), t[2] + 0.02], -1, INK); }
     if (hands === "rim") { const t = topOf(L, LR), w = 0.2; for (const s of [-1, 1] as const) armOver(out, cam, wA, x, z, 0, [t[0] + s * w, t[1] - 0.045, t[2]], s, INK); }
     if (hands === "tip") { const t = topOf(L, LR); t[1] = Math.max(t[1], 0.1); const k = seg(f, TIP - 6, TIP - 1); for (const s of [-1, 1] as const) armOver(out, cam, wA, x, z, 0, mixV([x + s * 0.3, 0.75, z + 0.2], [t[0] + s * 0.16, Math.max(0.5, t[1]), t[2] - 0.0], k), s, INK); }
     if (hands === "rope") { const h = ropeHand(f); for (const s of [-1, 1] as const) armOver(out, cam, wA, x, z, 0, [h[0] + s * 0.03, h[1] - 0.05 * +(s > 0), h[2] + 0.02], s, INK); sweat(out, f, C.weigh, C.carrying + 8, x, 1.5, z + 0.1); }
