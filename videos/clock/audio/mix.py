@@ -46,9 +46,9 @@ CUES = [
     (900,  'tin_clang',     -12.0,  0.00),   # slap on the rim
     (904,  'ratchet',       -13.0,  0.00),   # hands race
     (1004, 'flip',          -13.0,  0.00),   # the dial turns over
-    (1034, 'gear_clonk',     -9.0,  0.00),   # and sits
-    (1086, 'arrow',         -13.0,  0.00),
-    (1106, 'uh_oh',         -14.0, -0.10),   # the crowd
+    (1022, 'gear_clonk',    -10.0,  0.00),   # and sits
+    (1083, 'arrow',         -13.0,  0.00),
+    (1111, 'idea_ding',     -15.0, -0.10),   # the crowd
     (1134, 'tick_',         -12.0,  0.00), (1140, 'tick_', -12.0, 0.00),   # raps on the dial
     (1162, 'stake',         -12.0,  0.05),   # stick into the bowl
     (1172, 'whoosh_in',     -14.0,  0.00),   # light swings round
