@@ -18,6 +18,8 @@ CUES = [
     (33,   'donut_plop',    -10.0,  0.05),   # thirteenth donut lands on the pile
     (111,  'uh_oh',         -13.0, -0.20),   # he sees the shadow
     (172,  'scale_thump',   -10.0, -0.10),   # scales on the counter
+    (193,  'tick_',         -16.0, -0.10),   # bailiff taps the pan
+    (201,  'tick_',         -16.0, -0.10),
     (236,  'bread_pat',     -10.0,  0.10),   # honest loaf in the pan
     (260,  'soft_ding',     -14.0,  0.00),   # level
     (290,  'tick_',         -14.0,  0.10),   # tiny loaf
