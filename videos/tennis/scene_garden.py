@@ -148,7 +148,7 @@ def set_():
     hedge("he0", -8.0, -1.25, 5.3, .95); hedge("he1", 1.55, 8.5, 5.3, .95)
     for i, (x, y) in enumerate(((-1.25, 5.25), (1.55, 5.25), (-2.3, 9.8), (2.9, 9.8))):                                     # clipped trees in tubs
         T.box(f"tub{i}", (.46, .46, .42), (x, y - .1, .21), tc("#3f8f9a"), c=W); T.cyl(f"tubt{i}", .05, .7, (x, y - .1, .70), BARK, seg=10); blob(f"tubb{i}", (.40, .40, .40), (x, y - .1, 1.25), HEDGE, W, 50 + i, 22, 14); blob(f"tubc{i}", (.25, .25, .25), (x, y - .1, 1.80), HEDGE, W, 60 + i, 18, 12)
-    for i, (x, y, h, r) in enumerate(((-6.4, 8.8, 2.0, 1.45), (5.3, 8.9, 2.1, 1.4), (-8.7, 12.5, 2.6, 2.1), (8.3, 13, 2.6, 1.9), (-9.2, 18, 3.2, 2.5), (9.8, 18.5, 3.2, 2.5), (-5.2, 27, 2.4, 2.3), (6.4, 27, 2.4, 2.4), (1.0, 28, 2.2, 2.2))): tree(f"tr{i}", x, y, h, W if y < 9 else FAR, r, i, low=y > 9)
+    for i, (x, y, h, r) in enumerate(((-6.4, 8.8, 2.0, 1.45), (5.3, 8.9, 2.1, 1.4), (-8.7, 12.5, 2.6, 2.1), (8.3, 13, 2.6, 1.9), (-11.6, 18, 3.2, 2.7), (9.8, 18.5, 3.2, 2.5), (-5.2, 27, 2.4, 2.3), (6.4, 27, 2.4, 2.4), (1.0, 28, 2.2, 2.2))): tree(f"tr{i}", x, y, h, W if y < 9 else FAR, r, i, low=y > 9)
     for i, (x, y, rx, rz, col) in enumerate(((-22, 46, 22, 7, "#6db36a"), (22, 50, 26, 8, "#7fb6a4"))): T.ell(f"hill{i}", (rx, 9, rz), (x, y, 0), tc(col), c=FAR, seg=40, rings=18)
     for i, a in enumerate(((-24, 110, 30, 6), (7, 120, 37, 7), (28, 112, 28, 6), (-46, 116, 36, 8), (56, 118, 36, 9))): cloud(f"cl{i}", *a, 310 + i)
     for o in bpy.data.objects:
@@ -185,6 +185,11 @@ def skirt(ch, col):
 def lady(name, dress, hair, fl, seed): a = Act(Char(name, shirt=dress, hair=hair, hair_style="none"), seed); shell_hat(a.ch, "lh", hair, .60, -.72, -.38, 1.06); skirt(a.ch, dress); sunhat(a.ch, fl=fl); return a
 def sir(name, coat, hair, band, seed, m=True): a = Act(Char(name, shirt=coat, hair=hair, hair_style="none", moustache=m), seed); shell_hat(a.ch, "gh", hair, .60, -.45, -.02, 1.045); boater(a.ch, band); return a
 LA = lady("la", "#ffd0dc", "#8a4a26", "#ff6f9e", 4); LB = lady("lb", "#cfe8ff", "#e0a53a", "#4f8fe8", 7); GA = sir("ga", "#f3e2b4", "#5a3a26", "#d8323a", 2); GB = sir("gb", "#d8ecc8", "#8f8a98", "#2f7d56", 6)
+for a in (LA, LB, GA, GB):                # guests stand far back: their modelled outline is enough, two ink passes per guest would double the render time
+    for o in a.ch.root.children_recursive:
+        if o.name in T.coll("chars").objects: T.coll("chars").objects.unlink(o); T.coll("noline").objects.link(o)
+    for o in [q for q in a.ch.root.children_recursive if q.type == "MESH" and len(q.data.polygons) > 5000]:      # hair, almost all of it under the hat
+        m = o.modifiers.new("d", "DECIMATE"); m.ratio = .2; bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = me
 PAR = brolly("par", .50, ("#fff2f6", "#ff9fbe"), pole=.86, h=.24)
 
 # ================================================================ players, rackets, balls
@@ -265,7 +270,7 @@ def play(a, rk, s, home, f, hits, yaw0, ball_p, expr, other=None, gaze=1.0, low=
     arms = {"armR" if s > 0 else "armL": hw, "armL" if s > 0 else "armR": free}
     a.pose(f, expr, legs=tuple(a.loc(p) for p in fw), bob=bz, lean=.05 + .04 * w, head_yaw=lim(a, k.get("hy", max(-.75, min(.75, hy * .8)) * gaze)), head_nod=k.get("nod", max(-.35, min(.30, -pit * .45)) * gaze), look=k.get("look", 0), head_tilt=k.get("tilt", 0), **arms)
     grip(a, f, **{("R" if s > 0 else "L"): hw})
-def lim(a, h): return max(D2(-80) - a.yaw, min(D2(80) - a.yaw, h))          # never quite in profile: the face stays readable
+def lim(a, h): return max(D2(-70) - a.yaw, min(D2(70) - a.yaw, h))          # never quite in profile: the face stays readable
 def a_loc(a, p): return wp(a, p)
 def watcher(a, x, y, yaw, f, ball_p, expr, z=0.0, amt=.9, **k):
     a.at(x, y, yaw, z); d = ball_p - V((x, y, 1.15)); hy = (math.atan2(d.x, -d.y) - D2(yaw) + math.pi) % math.tau - math.pi; a.pose(f, expr, head_yaw=max(-.8, min(.8, hy * amt)), head_nod=max(-.3, min(.2, -.4 * math.atan2(d.z, math.hypot(d.x, d.y)))), **k)
@@ -316,7 +321,7 @@ def WR_go(w, a, f, y0, y1, expr, **k):
     a.pose(f, expr, legs=tuple(lg), bob=-.030 - .015 * math.sin(math.pi * u) + .004 * math.sin(f * .09 + a.seed), **k)
 
 def shot_tea(f):
-    hide([TEAC, SMALLT], False); hide([RKR, BB]); R.hide(); TBL.location = (-2.55, 3.3, 0); BIG.location = (-2.55, 3.6, 0)
+    hide([TEAC, SMALLT], False); hide([RKR, BB, R.ch.root]); R.hide(); TBL.location = (-2.55, 3.3, 0); BIG.location = (-2.55, 3.6, 0)
     p = path(SEG2, f); put_ball(WB, p, f, IMP2); trail(SEG2, f, last(f, HIT1 - 18, HIT1, HIT2, HIT3))
     sip = k1(f, (HIT1 + 3, 0), (HIT1 + 12, 1), (HIT2 + 4, 1), (HIT2 + 11, 0)); us = ss((f - HIT2 - 4) / 7)                      # cup at his lips / he turns to us
     ex = "neutral" if f < HIT1 - 3 else "smile" if f < HIT1 + 8 else "happy" if f < HIT2 + 5 else "smug"; yaw0 = 40
@@ -329,7 +334,7 @@ def shot_tea(f):
     amaz = f > HIT2 + 1; ca = clap(LA, f)
     watcher(GA, -.22, 1.90, 4, f, p, "smile" if f < HIT2 - 4 else "shock" if f < HIT2 + 12 else "smile", armL=(.13, -.27, .70), armR=(-.10, -.27, .70)); SMALLT.location = wp1(GA, (.015, -.31, .735)); SMALLT.rotation_euler = (0, 0, GA.yaw)
     watcher(LA, -.90, 3.0, 6, f, p, "smile" if f < HIT2 else "shock" if f < HIT2 + 8 else "laugh", armL=ca[0] if amaz else (.10, -.18, .72), armR=ca[1] if amaz else (-.10, -.18, .72))
-    LB.hide(); hide([PAR]); watcher(GB, .14, 3.1, -4, f, p, "smile" if f < HIT2 else "shock", armL=(.21, -.03, .66), armR=(-.21, -.03, .66))
+    LB.hide(); hide([PAR, LB.ch.root]); watcher(GB, .14, 3.1, -4, f, p, "smile" if f < HIT2 else "shock", armL=(.21, -.03, .66), armR=(-.21, -.03, .66))
 
 # ================================================================ cameras
 CAMS = [(F0, 0, CATCH + 14, (.10, -5.35, 1.95), (.0, .10, 1.24), 46, (-.05, -5.05, 1.90), (.0, .10, 1.20), 46, 0, 5.0, V((0, .05, 1.1)), .1),
@@ -337,7 +342,7 @@ CAMS = [(F0, 0, CATCH + 14, (.10, -5.35, 1.95), (.0, .10, 1.24), 46, (-.05, -5.0
         (CUT, 0, F1, (.15, -3.70, 1.45), (-.53, .0, 1.12), 46, (.05, -3.45, 1.45), (-.53, .0, 1.13), 46, 0, 4.0, lambda: head(L), .15)]
 KICKS += [(HIT2 + 1, .25)]
 def anim(f):
-    cams(f, CAMS); hide([RKR, WB, RKL, BB, PAR], False)
+    cams(f, CAMS); hide([RKR, WB, RKL, BB, PAR, R.ch.root, LB.ch.root], False)
     (shot_rally if f < CUT else shot_tea)(f); cams(f, CAMS)
 if __name__ == "__main__":
     print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), "objects", len(bpy.data.objects), flush=True)
