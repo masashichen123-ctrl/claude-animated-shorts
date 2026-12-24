@@ -53,7 +53,7 @@ def roll(a, hy, phi):
 CZ, R_, HOLE = 3.50, .86, .965             # height of the clock's middle, dial radius, round opening
 PZ = 2.36                                  # top of the scaffold planks
 YEL = T.toon("lp_yel", "#ffffff", tex=P.tiles("lp_yel3", "#fae6ae", "#e9cc88", 5, bond=.5, seed=4, jit=3)); WHT = T.toon("lp_wht", "#fff8e8"); WSH = T.toon("lp_wsh", "#f1e3c8")
-PAVE = T.toon("lp_pave", "#ffffff", tex=P.tiles("lp_pave", "#ecd3ae", "#b08f78", 4, bond=0, seed=8)); STEP = T.toon("lp_step", "#f3e4cc"); ROOF = T.toon("lp_roof", "#d9694a"); DOOR = T.toon("lp_door", "#ffffff", tex=P.planks("lp_door", "#2f8f7a", "#175247", 4))
+PAVE = T.toon("lp_pave", "#ffffff", tex=P.tiles("lp_pave", "#ecd3ae", "#94705e", 4, bond=0, seed=8)); STEP = T.toon("lp_step", "#f3e4cc"); ROOF = T.toon("lp_roof", "#d9694a"); DOOR = T.toon("lp_door", "#ffffff", tex=P.planks("lp_door", "#2f8f7a", "#175247", 4))
 DARK = T.toon("lp_dark", "#4a3a6a"); PIPE = T.toon("lp_pipe", "#ff9f2e", gloss=.4); BRD = T.toon("lp_brd", "#ffffff", tex=P.planks("lp_brd", "#e0a256", "#8a5a2c", 3, vertical=False)); GRN = T.toon("lp_grn", "#2f7f5a", gloss=.3)
 def holed_wall(name, x0, x1, z0, z1, y, r, cz, mat, n=64):
     """front wall with a round opening"""
@@ -77,7 +77,7 @@ def palace():
     t.box((2 * bx + .5, .62, .20), (0, .02, 2.12)); t.box((2 * bx + .34, .5, .10), (0, .02, 1.97)); t.obj("ptrim", WHT, W)
     prism("ppedi", [(-bx - .12, z1 + .08), (bx + .12, z1 + .08), (0, z1 + .80)], .02, 2.4, YEL)                              # pediment over the clock
     for s in (-1, 1): m = MB(); m.beam((s * (bx + .22), z1 + .09), (0, z1 + .90), .13, .34, 0.0); m.obj(f"prake{s}", WHT, W)
-    T.box("papex", (.30, .40, .24), (0, 0, z1 + .92), WHT); X = (math.pi / 2, 0, 0); T.cyl("pros", .17, .05, (0, .0, z1 + .38), WHT, seg=28, rot=X); T.cyl("pros2", .11, .06, (0, -.01, z1 + .38), T.toon("lp_blue", "#4f9fe0", gloss=.5), seg=24, rot=X)
+    T.box("papex", (.20, .38, .17), (0, 0, z1 + .925), WHT); X = (math.pi / 2, 0, 0); T.cyl("pros", .17, .05, (0, .0, z1 + .38), WHT, seg=28, rot=X); T.cyl("pros2", .11, .06, (0, -.01, z1 + .38), T.toon("lp_blue", "#4f9fe0", gloss=.5), seg=24, rot=X)
     zt = z1 + .55                                                                                                             # little lantern tower
     T.cyl("ptw0", .62, .34, (0, 1.0, zt + .17), WHT, seg=8); T.cyl("ptw1", .46, .80, (0, 1.0, zt + .70), YEL, seg=8); T.cyl("ptw2", .58, .10, (0, 1.0, zt + 1.12), WHT, seg=8)
     for i in range(8): a = math.tau * (i + .5) / 8; T.box(f"ptww{i}", (.20, .05, .50), (math.sin(a) * .43, 1.0 - math.cos(a) * .43, zt + .70), T.flat("lp_win", "#3f78c8"), rot=(0, 0, a))
@@ -89,13 +89,13 @@ def palace():
     for i in range(3): T.box(f"stp{i}", (3.05, 1.55 - .28 * i, .105), (0, .22 + .14 * i, .0525 + .105 * i), STEP)
     # wings
     for s in (-1, 1):
-        w = T.box(f"wg{s}", (3.6, 3.0, 2.46), (s * (bx + 1.8), 1.95, 1.23), YEL); T.uv_box(w, 1.6); t, g, sh = MB(), MB(), MB(); y = .45
-        t.box((3.72, .30, .14), (s * (bx + 1.8), y - .06, 2.46)); t.box((3.6, .14, .08), (s * (bx + 1.8), y - .04, 2.30)); t.box((3.6, .16, .34), (s * (bx + 1.8), y - .04, .17)); t.box((3.6, .16, .08), (s * (bx + 1.8), y, 2.86))
-        for q in range(19): t.box((.075, .09, .28), (s * (bx + .10 + .19 * q), y, 2.68))
-        for q in range(4): t.box((.17, .10, 2.0), (s * (bx + .10 + 1.12 * q), y - .04, 1.32)); t.box((.20, .18, .44), (s * (bx + .10 + 1.12 * q), y, 2.70))
-        for q in range(3): x = s * (bx + .66 + 1.12 * q); window3d(t, g, x, y, 1.30, .50, 1.15, 1, hood=True, ft=.07); t.box((.03, .05, 1.15), (x, y - .03, 1.30)); [t.box((.50, .05, .03), (x, y - .03, z)) for z in (1.05, 1.50)]
+        w = T.box(f"wg{s}", (2.5, 3.0, 2.46), (s * (bx + 1.25), 1.95, 1.23), YEL); T.uv_box(w, 1.6); t, g, sh = MB(), MB(), MB(); y = .45
+        t.box((2.6, .30, .14), (s * (bx + 1.25), y - .06, 2.46)); t.box((2.5, .14, .08), (s * (bx + 1.25), y - .04, 2.30)); t.box((2.5, .16, .34), (s * (bx + 1.25), y - .04, .17)); t.box((2.5, .16, .08), (s * (bx + 1.25), y, 2.86))
+        for q in range(13): t.box((.075, .09, .28), (s * (bx + .10 + .19 * q), y, 2.68))
+        for q in range(3): t.box((.17, .10, 2.0), (s * (bx + .10 + 1.12 * q), y - .04, 1.32)); t.box((.20, .18, .44), (s * (bx + .10 + 1.12 * q), y, 2.70))
+        for q in range(2): x = s * (bx + .66 + 1.12 * q); window3d(t, g, x, y, 1.30, .50, 1.15, 1, hood=True, ft=.07); t.box((.03, .05, 1.15), (x, y - .03, 1.30)); [t.box((.50, .05, .03), (x, y - .03, z)) for z in (1.05, 1.50)]
         t.obj(f"wgt{s}", WHT, W); g.obj(f"wgg{s}", glass_mat("blue", (2, 3), 1), W, "plane")
-        for q in range(3): x = s * (bx + .66 + 1.12 * q); T.box(f"wfb{s}{q}", (.62, .16, .12), (x, y - .28, .74), T.toon("lp_pot", "#c8643c")); [T.ell(f"wfl{s}{q}{k}", (.065, .06, .06), (x - .25 + .10 * k, y - .30, .84 + .02 * (k % 2)), tc(("#ff4f7a", "#ffd23f", "#4fae4a")[(k + q) % 3]), c="noline", seg=10, rings=8) for k in range(6)]
+        for q in range(2): x = s * (bx + .66 + 1.12 * q); T.box(f"wfb{s}{q}", (.62, .16, .12), (x, y - .28, .74), T.toon("lp_pot", "#c8643c")); [T.ell(f"wfl{s}{q}{k}", (.065, .06, .06), (x - .25 + .10 * k, y - .30, .84 + .02 * (k % 2)), tc(("#ff4f7a", "#ffd23f", "#4fae4a")[(k + q) % 3]), c="noline", seg=10, rings=8) for k in range(6)]
 
 # ================================================================ hills full of houses, snow mountain
 def hz(x, y): return max(0, (y - 7.5)) * .60 * (1 + .16 * math.sin(x * .33 + 1.2) + .05 * math.sin(x * .9 + y * .3)) + .030 * max(0, abs(x) - 2) * max(0, y - 7.5) * .35
@@ -107,10 +107,12 @@ def backdrop():
     for j in range(13):
         y = 8.4 + 1.45 * j; w = 1.15 + .02 * j; n = int((11.4 + .62 * j) / w)
         for i in range(n):
-            x = (i - n / 2 + .5 * (j % 2)) * w + r.uniform(-.12, .12); ww = w * r.uniform(.74, .94); h = r.uniform(.75, 1.35); z = hz(x, y - .6) - .25; k = r.randrange(len(cols)) if r.random() < .55 else r.randrange(3); wl[k].box((ww, 1.2, h + .25), (x, y, z + h / 2)); top = z + h + .125
+            x = (i - n / 2 + .5 * (j % 2)) * w + r.uniform(-.12, .12); ww = w * r.uniform(.74, .94); h = r.uniform(.75, 1.35); z = hz(x, y - .6) - .25; k = r.randrange(len(cols)) if r.random() < .55 else r.randrange(3); up_ = r.random() < .22
+            if abs(x + .03 * y) + ww / 2 < .078 * (y + 13.6) or z + h + .7 < 2.5: continue                                    # always behind the palace
+            wl[k].box((ww, 1.2, h + .25), (x, y, z + h / 2)); top = z + h + .125
             rf.box((ww + .08, 1.26, .07), (x, y, top + .02))
             for q in (-1, 1): win.box((ww * .22, .04, .26), (x + q * ww * .23, y - .61, z + h * .66))
-            if r.random() < .22: wl[(k + 3) % len(cols)].box((ww * .5, .8, .45), (x + ww * .15, y + .1, top + .25))
+            if up_: wl[(k + 3) % len(cols)].box((ww * .5, .8, .45), (x + ww * .15, y + .1, top + .25))
     for i, m in enumerate(wl): m.obj(f"hs{i}", tc(cols[i], (.62, .56, .80)), W)
     win.obj("hsw", T.flat("lp_hw", "#4a5f9a"), FAR); rf.obj("hsr", tc("#f7dfb8", (.70, .62, .82)), FAR)
     for i in range(22): x = r.uniform(-14, 14); y = 8.4 + 1.45 * r.randrange(1, 12) - .72; blob(f"hb{i}", (.32, .30, .46), (x, y, hz(x, y) + .28), LEAF[i % 3], FAR, i, 12, 8)
@@ -121,6 +123,7 @@ def backdrop():
     bm = bmesh.new(); xs = [-34 + 2.0 * i for i in range(35)]; ys = [66 + 2.0 * j for j in range(15)]; G = [[bm.verts.new((x + r.uniform(-.5, .5), y, mz(x, y) + r.uniform(-.5, .5))) for x in xs] for y in ys]
     for p, q in zip(G, G[1:]):
         for i in range(len(xs) - 1):
+            if abs(xs[i] + 1) < 5 and p[i].co.y < 200 and max(v.co.z for v in (p[i], p[i + 1], q[i], q[i + 1])) < 14: continue
             for t_ in ((p[i], p[i + 1], q[i + 1]), (p[i], q[i + 1], q[i])): fc = bm.faces.new(t_); c = fc.calc_center_median(); fc.material_index = int(c.z > 24 + 4 * math.sin(c.x * .55) + 3.5 * math.sin(c.x * 1.7 + 1))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); T.mesh_obj("mount", bm, [T.toon("lp_rock", "#7f93d6", shadow=(.66, .66, .90), ao=False), T.toon("lp_snow", "#ffffff", shadow=(.66, .82, 1.0), ao=False, emit=.12)], W, smooth=False)
     for i, (x, y, z, s) in enumerate(((12.0, 62, 32.5, 1.5), (-16.5, 62, 29.5, 1.6))): cloud(f"cl{i}", x, y, z, s, 90 + i)
@@ -133,8 +136,8 @@ def lamp3(name, x, y):
     for i, (dx, z) in enumerate(((-.30, 2.02), (.30, 2.02), (0, 2.24))): T.cyl(f"{name}c{i}", .055, .06, (x + dx, y, z - .08), GRN, seg=12); T.ell(f"{name}g{i}", (.105,) * 3, (x + dx, y, z + .03), T.flat("lp_globe", "#fff6d8", 1.0), seg=18, rings=12)
 def plaza():
     g = T.box("ground", (40, 24, .1), (0, -4.0, -.05), PAVE); T.uv_box(g, 2.2); T.box("ground2", (60, 10, .1), (0, 12.4, -.06), T.toon("lp_gr2", "#d9a878"), c=FAR)
-    for i, (x, y) in enumerate(((-2.15, -1.55), (2.15, -1.55), (-2.55, -5.4), (2.55, -5.4))): lamp3(f"lm{i}", x, y)
-    for i, (x, y, c) in enumerate(((-1.95, -.75, "#ff4f7a"), (1.95, -.75, "#ffd23f"), (-2.9, -2.6, "#ffd23f"), (2.9, -2.6, "#ff4f7a"))): planter(f"pl{i}", x, y, r=.27, h=.40, flowers=c)
+    for i, (x, y) in enumerate(((-2.15, -1.55), (2.15, -1.55))): lamp3(f"lm{i}", x, y)
+    for i, (x, y, c) in enumerate(((-1.95, -.75, "#ff4f7a"), (1.95, -.75, "#ffd23f"))): planter(f"pl{i}", x, y, r=.27, h=.40, flowers=c)
     for i, (x, y, h) in enumerate(((-3.15, -1.3, 1.5), (3.15, -1.3, 1.55))): tree(f"tr{i}", x, y, h, r=.62, seed=i)
     bench("be0", -1.75, -2.75, yaw=D2(62)); bench("be1", 1.80, -2.75, yaw=D2(-62))
 FW, FH = 1.45, .90
@@ -241,6 +244,7 @@ palace(); backdrop(); plaza(); scaffold(); finish_uv()
 FLAG = Flag("flag", 0, 1.0, 7.0, 8.35, 1.05); FLAG2 = Flag("flagb", 2.25, .62, 2.86, 4.55, .72)
 CLK, ARR = Clock(), Arrow()
 ft = fitter(); la = local("la", "#e2466a", "#3a2a30", 8); lc = local("lc", "#19a88f", "#6a3f26", 5); ld = local("ld", "#8a4fd0", "#2b2430", 11); le = local("le", "#ff9a2e", "#5a3a2c", 14); lb = Act(Char("lb", shirt="#ffd02e", hair="#5a2f22", hat="cap", hat_col="#e8323f", scale=.80), 3)
+TOWER = [o for o in bpy.data.objects if o.name.startswith(("ptw", "pdome", "pfin", "flag", "lm", "be0", "be1"))]      # out of the picture after the cut
 PG = [pigeon("pga"), pigeon("pgb", "#c9b7a8"), pigeon("pgc", "#a9b4cc"), pigeon("pgd"), pigeon("pge", "#d8d2dc", 1.35)]; PH = Phone()
 
 # ================================================================ shots
@@ -248,7 +252,7 @@ FX, FY, FYAW = -1.13, -.32, 50
 RIMR = R_ + .02
 def rim_pt(x, z, th):
     """point on the front edge of the rim after the dial has turned by th degrees"""
-    return CLK.r.location + Matrix.Rotation(-math.radians(th), 3, "X") @ V((x, -.13, z))
+    return CLK.r.location + Matrix.Rotation(-math.radians(th), 3, "X") @ V((x, -.188, z))
 def shot_flip(f):
     a = ft.at(FX, FY, FYAW, PZ); t = f - FLIP; th = TH(f); gr = ss((f - GRIP + 7) / 7); lt = ss((t - 3) / 5)      # gr: hands go to the rim, lt: hands let go
     pl, pr = rim_pt(-.80, -.36, th), wp(a, (-.25, .07, lerp(.66, .60, gr)))         # left hand takes the rim, the right arm winds up behind him
@@ -288,7 +292,7 @@ def shot_plaza(f):
     bk2 = ss((f - TOUS - 2) / 7); hy = lerp(.55, 1.25, bk2); a.pose(f, "skeptical" if f < TURN + 3 else "confused" if f < TOUS + 5 else "grin", look=-1 if bk2 < .5 else 0, **roll(a, hy, tilt(f, 1) * (1 - .3 * bk2) - wob), armL=k, armR=(-.19, -.05, .58), lean=.03); grip(a, f, L=k)
     a = lb.at(-.09, -3.10, 178); a.pose(f, "smile", **roll(a, 0, tilt(f, 2)), armL=(.20, -.08, .62), armR=(-.20, -.08, .62), bob=.012 * abs(math.sin(f * .3)))
     # the fitter up there, very pleased
-    a = ft.at(FX, FY, FYAW, PZ); wv = .06 * math.sin(f * .55); a.pose(f, "grin" if f < 1012 else "smug" if f < TOUS else "grin", head_yaw=-.75 + .10 * math.sin(f * .11), armL=wp(a, (.24, -.27, 1.02)), armR=wp(a, (-.20, -.08, .66)) if f < TOUS - 4 else mix(wp(a, (-.20, -.08, .66)), wp(a, (-.36 + wv, .10, 1.24)), ss((f - TOUS + 4) / 6)), head_tilt=.06 * math.sin(f * .2))
+    a = ft.at(FX, FY, FYAW, PZ); wv = .06 * math.sin(f * .55); a.pose(f, "grin" if f < 1012 else "smug" if f < TOUS else "grin", head_yaw=-.75 + .10 * math.sin(f * .11), armL=wp(a, (.24, -.27, 1.02)), armR=wp(a, (-.20, -.08, .66)) if f < TOUS - 4 else mix(wp(a, (-.20, -.08, .66)), wp(a, (-.33 + wv, .26, 1.16)), ss((f - TOUS + 4) / 6)), head_tilt=.06 * math.sin(f * .2))
 def birds(f, s):
     P_ = ((-.25, -4.6, 40), (.40, -4.9, -60), (1.05, -4.3, 200), (-.95, -4.9, 120)) if s == 0 else ((-.92, -2.2, 40), (.86, -2.0, -60), (.30, -1.9, 200), (-.36, -2.0, 120))
     for i, ((r, n), (x, y, w)) in enumerate(zip(PG, P_)):
@@ -304,13 +308,14 @@ def anim(f):
     s = 0 if f < CUTC else 1; CLK.set(f); FLAG.pose(f); FLAG2.pose(f + 9)
     if s == 0:
         # one smooth crane move instead of the shared ease
-        shot_flip(f); shot_plaza_far(f); show(False, *ARR.o)
+        show(True, *TOWER); shot_flip(f); shot_plaza_far(f); show(False, *ARR.o)
         for a, x, y, w in ((ld, -1.22, -2.3, 150), (le, 1.24, -2.3, -150)): a.at(x, y, w); a.pose(f, "smile", head_nod=-.22, head_yaw=.10 * math.sin(f * .1 + x))
     else:
-        shot_plaza(f)
+        shot_plaza(f); show(False, *TOWER)
         ld.hide(); le.hide()
         g = eo((f - ARROW) / 9, 2); show(g > .02, *ARR.o); a0, a1 = D2(60), D2(-44); pu = 1 + .10 * math.sin(max(0, f - ARROW - 9) * .45); ARR.pose(a0, lerp(a0 - .02, a1, max(.02, g)) - D2(4) * (pu - 1) * 10, (.5 + .5 * g) * pu)
     birds(f, s); cams(f, CAMS)
 if __name__ == "__main__":
+    for q_ in [q for q in os.environ.get("DROP", "").split(",") if q]: [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith(q_)]
     print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), len(bpy.data.objects))
     run(anim, soft={FLAG.o, FLAG2.o, *ARR.o})
