@@ -9,7 +9,9 @@ cnt=lambda f:int(S.check_output(['ffprobe','-v','error','-count_packets','-selec
 N=cnt(I); inp=['-i',I]; fc=[]; pos=0; k=0
 for i,(a,b) in enumerate(R,1):
     assert cnt(f'out/patch_g/{a}-{b}.mp4')==b-a+1,(a,b)
-    inp+=['-i',f'out/patch_g/{a}-{b}.mp4']; fc.append(f'[0:v]trim=start_frame={pos}:end_frame={a},setpts=PTS-STARTPTS[s{k}]'); fc.append(f'[{i}:v]trim=start_frame=0:end_frame={b-a+1},setpts=PTS-STARTPTS[s{k+1}]'); k+=2; pos=b+1
+    inp+=['-i',f'out/patch_g/{a}-{b}.mp4']
+    if a>pos: fc.append(f'[0:v]trim=start_frame={pos}:end_frame={a},setpts=PTS-STARTPTS[s{k}]'); k+=1
+    fc.append(f'[{i}:v]trim=start_frame=0:end_frame={b-a+1},setpts=PTS-STARTPTS[s{k}]'); k+=1; pos=b+1
 fc.append(f'[0:v]trim=start_frame={pos},setpts=PTS-STARTPTS[s{k}]'); k+=1
 fc.append(''.join(f'[s{i}]' for i in range(k))+f'concat=n={k}:v=1:a=0[v]')
 S.check_call(['ffmpeg','-v','error','-y',*inp,'-filter_complex',';'.join(fc),'-map','[v]','-map','0:a:0','-c:a','copy','-c:v','libx264','-preset','medium','-crf','15','-pix_fmt','yuvj420p','-color_range','pc','-colorspace','bt470bg','-r','30','-movflags','+faststart',O])
