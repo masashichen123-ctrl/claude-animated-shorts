@@ -103,9 +103,9 @@ def backdrop():
     bm = bmesh.new(); xs = [-34 + 2 * i for i in range(35)]; ys = [7.5 + 1.5 * j for j in range(17)]; G = [[bm.verts.new((x, y, hz(x, y))) for x in xs] for y in ys]
     for p, q in zip(G, G[1:]): [bm.faces.new((p[i], p[i + 1], q[i + 1], q[i])) for i in range(len(xs) - 1)]
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); T.mesh_obj("hill", bm, T.toon("lp_hill", "#b98a5a"), FAR)
-    r = random.Random(12); cols = ("#e8794a", "#d9623f", "#f0a05a", "#f6c766", "#ef8f7a", "#7fc4c0", "#f3e2c0", "#e06a5a"); wl = [MB() for _ in cols]; win, rf = MB(), MB()
+    r = random.Random(12); cols = ("#e8794a", "#d9623f", "#f0a05a", "#f6c766", "#ef8f7a", "#7fc4c0", "#f3e2c0", "#e06a5a"); wl_ = [[MB() for _ in cols] for _ in range(2)]; win, rf = MB(), MB()
     for j in range(13):
-        y = 8.4 + 1.45 * j; w = 1.15 + .02 * j; n = int((11.4 + .62 * j) / w)
+        wl = wl_[j > 5]; y = 8.4 + 1.45 * j; w = 1.15 + .02 * j; n = int((11.4 + .62 * j) / w)
         for i in range(n):
             x = (i - n / 2 + .5 * (j % 2)) * w + r.uniform(-.12, .12); ww = w * r.uniform(.74, .94); h = r.uniform(.75, 1.35); z = hz(x, y - .6) - .25; k = r.randrange(len(cols)) if r.random() < .55 else r.randrange(3); up_ = r.random() < .22
             if abs(x + .03 * y) + ww / 2 < .078 * (y + 13.6) or z + h + .7 < 2.5: continue                                    # always behind the palace
@@ -113,7 +113,7 @@ def backdrop():
             rf.box((ww + .08, 1.26, .07), (x, y, top + .02))
             for q in (-1, 1): win.box((ww * .22, .04, .26), (x + q * ww * .23, y - .61, z + h * .66))
             if up_: wl[(k + 3) % len(cols)].box((ww * .5, .8, .45), (x + ww * .15, y + .1, top + .25))
-    for i, m in enumerate(wl): m.obj(f"hs{i}", tc(cols[i], (.62, .56, .80)), W)
+    for q, c in enumerate((W, FAR)): [m.obj(f"hs{q}{i}", tc(cols[i], (.62, .56, .80)), c) for i, m in enumerate(wl_[q])]                 # the far rows go without ink
     win.obj("hsw", T.flat("lp_hw", "#4a5f9a"), FAR); rf.obj("hsr", tc("#f7dfb8", (.70, .62, .82)), FAR)
     for i in range(22): x = r.uniform(-14, 14); y = 8.4 + 1.45 * r.randrange(1, 12) - .72; blob(f"hb{i}", (.32, .30, .46), (x, y, hz(x, y) + .28), LEAF[i % 3], FAR, i, 12, 8)
     # the mountain: ridges, blue rock, snow on top
@@ -304,6 +304,14 @@ CAMS = [(F0, 0, CRANE + 42, (.60, -13.6, 1.50), (.0, 0, 3.66), 38, (.25, -12.9, 
         (CRANE, 42, CUTC, (-.20, -8.1, 3.02), (-.30, 0, 3.50), 38, (-.12, -7.35, 3.10), (-.27, 0, 3.52), 38, .2, 4.0, V((-.6, -.2, 3.4)), .0),
         (CUTC, 0, F1, (.10, -8.30, .36), (-.05, 0, 2.10), 38, (-.04, -8.0, .36), (-.05, 0, 2.12), 38, -.5, 5.0, V((0, -2.6, 1.6)), .2)]
 KICKS.append((FLIP + 2, .5))
+def stage(*on):
+    """only these figures are in the picture: the others are hidden and their ink passes switched off"""
+    fs = bpy.context.view_layer.freestyle_settings
+    for a in (ft, la, lb, lc, ld, le):
+        k = a in on; show(k, a)
+        for p in ("ch_", "chsh_"):
+            l = fs.linesets.get(p + a.ch.name)
+            if l: l.show_render = k and not (p == "chsh_" and ld in on and a is not ft)      # small in the wide shot: one ink pass is enough
 def anim(f):
     s = 0 if f < CUTC else 1; CLK.set(f); FLAG.pose(f); FLAG2.pose(f + 9)
     if s == 0:
@@ -314,6 +322,7 @@ def anim(f):
         shot_plaza(f); show(False, *TOWER)
         ld.hide(); le.hide()
         g = eo((f - ARROW) / 9, 2); show(g > .02, *ARR.o); a0, a1 = D2(60), D2(-44); pu = 1 + .10 * math.sin(max(0, f - ARROW - 9) * .45); ARR.pose(a0, lerp(a0 - .02, a1, max(.02, g)) - D2(4) * (pu - 1) * 10, (.5 + .5 * g) * pu)
+    stage(*((ft, la, lb, lc) if s else (ft, la, lb, lc, ld, le) if f < GRIP + 6 else (ft,))); show(s == 1 or f < GRIP + 6, PH.r)
     birds(f, s); cams(f, CAMS)
 if __name__ == "__main__":
     for q_ in [q for q in os.environ.get("DROP", "").split(",") if q]: [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith(q_)]
