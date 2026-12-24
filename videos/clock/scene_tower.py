@@ -9,13 +9,13 @@ from common import _em, _hull, _add, _cyl
 from cast3d import puffs, pose_puffs, star
 from sets import half_timber, barrel, cart, COBBLE, OAK as OAKT, TIMBER, SHING
 
-# ================================================================ timing: the only numbers to change when the voice moves (provisional: 3.6 words a second)
-F0, F1 = 459, 666
-GRAB = 478; SEAT = 515; SPIN = 520          # the last gear goes in ("mechanical clocks" 517)
-CUT2 = 531; COPY = (543, 600)               # shadow and hand swing together ("the hand copy the shadow" 550-583)
-CUT3 = 596; PULL = 605; TOSS = 614          # "The stick was gone" 592-617
-CATCH = 626; LAND = 633; JUMP = (629, 637)     # dog bites, dog lands; clockmaker hops off the mound
-CHEER = 641; ARROW = 645                    # "the direction stayed" 642-650
+# ================================================================ timing (TIMING.md): the only numbers to change when the voice moves
+F0, F1 = 481, 709
+GRAB = 508; SEAT = 540; SPIN = 546          # the last gear goes in ("mechanical" 540), first turn on "clocks" 553
+CUT2 = 572; COPY = (586, 630)               # shadow and hand swing together ("the hand copy the shadow" 586-622)
+CUT3 = 634; PULL = 641; TOSS = 651          # "stick" 640, "gone" 653
+CATCH = 665; LAND = 672; JUMP = (669, 677)  # dog bites, dog lands; clockmaker hops off the mound
+RUN = 684; CHEER = 679; ARROW = 682         # dog trots off; "direction" 676, "stayed" 685
 
 # ================================================================ helpers
 def key(f, ks, e=ss):
@@ -173,7 +173,7 @@ dog = Dog()
 
 # ================================================================ cast
 cm = clockmaker(); v1 = townswoman("v1", "#e2574a", seed=6); v3 = townsman("v3", "#e8a83a", "#3f7f5a", seed=9, moustache=True)
-PF = puffs(7)
+PF = puffs(7); ST = [star(f"cst{i}", ("#ffd84a", "#fff6c8")[i % 2]) for i in range(7)]
 def arrow_mesh(n=40):
     """big curved arrow round the clock, drawn clockwise; rebuilt every frame"""
     bm = bmesh.new()
@@ -197,7 +197,7 @@ def ang(f):
     if f < CUT2: return A0 - D2(9) * (1 - ss((f - SPIN) / 9))
     if f < COPY[0]: return A0
     if f < COPY[1] + 4: u = (f - COPY[0]) / (COPY[1] + 4 - COPY[0]); return lerp(A0, A1, u + .06 * math.sin(math.tau * u) * -1)
-    return A1 + D2(2.45) * (f - COPY[1] - 4)
+    return A1 + D2(2.1) * (f - COPY[1] - 4)
 def shlen(a): return .40 + .15 * min(1.2, abs(a - math.pi) / (math.pi / 2)) ** 1.6
 def feet_hop(f, s, amp): h = abs(math.sin((f + s) * .36)); return amp * h
 def shot_build(f):
@@ -223,18 +223,19 @@ def shot_copy(f):
     cm.pose(f, e, armR=H, armL=mix(wp(cm, (.18, -.10, .55)), wp(cm, (.13, -.36, .74 + .02 * math.sin(f * .3))), up), look=-1, head_yaw=-.10 + .07 * lk, head_nod=.05 + .09 * lk, head_tilt=-.05 + .04 * lk, lean=.05 + .04 * math.sin(CR.rotation_euler.y), bob=.012 * math.sin(CR.rotation_euler.y))
     grip(cm, f, R=H); dog.pose(.92, -1.50, 0, 165, f, "sit", nod=-.10 + .08 * math.sin(f * .12), ear=.05)
     show(False, v1, v3)
-MX, MY = S.x - .34, S.y + .05
+MX, MY = S.x - .30, S.y - .10
 def dog_at(f):
     """waits, crouches, leaps, bites, lands, runs off with it"""
     if f < TOSS - 2: dog.pose(-1.78, -.62, 0, 12, f, "sit", nod=-.15, ear=.1)
     elif f < TOSS + 4: dog.pose(-1.78, -.62, 0, 12, f, "stand", pitch=-.10 * ss((f - TOSS + 2) / 5), nod=-.25)
-    elif f < LAND: q = (f - TOSS - 4) / (LAND - TOSS - 4); dog.pose(lerp(-1.78, -1.70, q), -.62, .62 * math.sin(math.pi * q ** .85), lerp(12, -168, ss((q - .55) / .45)), f, "leap", pitch=lerp(.75, -.25, ss(q * 1.2)), nod=-.2 * (1 - q), ear=.5 * math.sin(math.pi * q))
-    else: q = f - LAND; dog.pose(-1.70 - .058 * q - .0012 * q * q, -.62 - .012 * q, 0, -172, f, "run", ph=q * .11, ear=.35, nod=-.15)
+    elif f < LAND: q = (f - TOSS - 4) / (LAND - TOSS - 4); dog.pose(lerp(-1.80, -1.84, q), lerp(-.62, -.72, q), .66 * math.sin(math.pi * q ** .85), lerp(12, -52, ss((q - .35) / .6)), f, "leap", pitch=lerp(.75, -.10, ss(q * 1.2)), nod=-.2 * (1 - q), ear=.5 * math.sin(math.pi * q))
+    elif f < RUN: q = f - LAND; dog.pose(-1.84, -.72, .05 * abs(math.sin(q * .55)), -52, f, "stand", nod=-.18 + .06 * math.sin(q * .55), ear=.15)
+    else: q = f - RUN; dog.pose(-1.84 - .05 * q, -.72, 0, lerp(-52, -172, ss(q / 6)), f, "run", ph=q * .11, ear=.35, nod=-.15)
 _cp = []
 def catch_point():
     if not _cp: dog_at(CATCH); _cp.append(dog.mouth())
     return _cp[0]
-W1 = Walk([(2.7, -1.02), (.63, -1.02)], TOSS + 8, CHEER + 2, .30); W3 = Walk([(3.2, -.66), (1.08, -.66)], TOSS + 10, CHEER + 3, .30)
+W1 = Walk([(2.7, -1.02), (.63, -1.02)], TOSS + 13, CHEER + 4, .30); W3 = Walk([(3.2, -.66), (1.08, -.66)], TOSS + 15, CHEER + 6, .30)
 def shot_gone(f):
     a = ang(f); clock(a); G2.location = C2; t = f - PULL; held = f < TOSS
     # the stick: wiggled, pulled, thrown over his shoulder, caught
@@ -247,12 +248,15 @@ def shot_gone(f):
         A_ = S + V((-.072, -.170, .996)); mid = A_.lerp(CP, u) + V((.20 * math.sin(math.pi * min(1, u * 3.5)), .44 * ss(u * 4) * (1 - ss((u - .55) / .45)), 4 * .62 * u * (1 - u))); ax = V((math.sin(spin), 0, math.cos(spin)))
     # dog: waits, runs in, leaps, bites, lands, runs off with it
     dog_at(f)
-    if f >= CATCH: mid = dog.mouth(); yw = dog.r.rotation_euler.z; ax = V((math.cos(yw + 1.15), math.sin(yw + 1.15), .10)).normalized()
+    if f >= CATCH: mid = dog.mouth(); yw = dog.r.rotation_euler.z; ax = V((1, 0, 0)).lerp(V((math.cos(yw + 1.5), math.sin(yw + 1.5), .10)), ss((f - CATCH + 1) / 4)).normalized()
     c = mid - ax * .55; SKB.parent = None; SKB.matrix_world = Matrix.Translation(c) @ V((0, 0, 1)).rotation_difference(ax).to_matrix().to_4x4()
     STK.set(a, shlen(a) * (1 - ss((t - 0) / 4)) if t < 4 else .01); STK.sh.hide_render = t >= 4
+    for i, o in enumerate(ST):                                                       # little burst when the dog bites
+        u = (f - CATCH) / 10; show(0 <= u < 1, o)
+        if 0 <= u < 1: q = i * math.tau / 7 + .3; o.location = CP + V((math.cos(q) * .46 * eo(u + .1, 2.4), -.22, math.sin(q) * .46 * eo(u + .1, 2.4))); o.scale = (.085 * math.sin(math.pi * min(1, u * .8 + .2)),) * 3; o.rotation_euler = (0, 2 * u + i, 0)
     # the clockmaker
     tr = ss((f - TOSS - 6) / 9); up = ss((f - CHEER + 5) / 8); j = max(0, min(1, (f - JUMP[0]) / (JUMP[1] - JUMP[0]))); hop = lerp(MH, 0, j) + .95 * j * (1 - j) + feet_hop(f - JUMP[1] - 6, 0, .08) * (f > JUMP[1] + 6)
-    cm.at(lerp(MX, -1.12, j), lerp(MY, -.80, j), lerp(52, 24, tr), hop); sq = math.exp(-abs(f - JUMP[0] + 1) / 1.6) + 1.3 * math.exp(-abs(f - JUMP[1] - 1) / 1.6); str_ = (t < 0) * ss((f - CUT3) / 4)
+    cm.at(lerp(MX, -1.08, j), lerp(MY, -1.12, j), lerp(52, 24, tr), hop); sq = math.exp(-abs(f - JUMP[0] + 1) / 1.6) + 1.3 * math.exp(-abs(f - JUMP[1] - 1) / 1.6); str_ = (t < 0) * ss((f - CUT3) / 4)
     if held: g1_, g2_ = base + ax * lerp(.68, .54, ss(t / 4)), base + ax * lerp(.80, .66, ss(t / 4))
     if held and bk > 0: g1_, g2_ = mix(g1_, mid - ax * .14, bk), mix(g2_, mid - ax * .02, bk)
     q = f - TOSS; fin = S + V((-.09, -.17, .87)); dust = math.sin(q * 1.15)
@@ -263,6 +267,10 @@ def shot_gone(f):
     e = "pained" if t < 1 else "grin" if t < 9 else "smug" if f < CHEER - 2 else "laugh"
     cm.pose(f, e, armL=hl, armR=hr, look=1 if f < CHEER - 2 and t > 8 else 0, lean=.20 * str_ - .07 * ss(t / 4) * (1 - ss((f - TOSS - 3) / 6)), bob=-.05 * str_ + .02 * ss(t / 4) * (1 - tr) - .045 * sq, squash=1 - .06 * str_ - .07 * sq + .05 * math.exp(-abs(t - 2) / 2) * (t >= 0), head_yaw=key(f, [(CUT3, -.35), (TOSS, -.42), (TOSS + 12, .10), (CHEER - 2, .25), (CHEER + 6, -.05)]), head_nod=key(f, [(PULL, .12), (PULL + 5, -.10), (TOSS + 8, .04), (CHEER - 4, -.22), (CHEER + 5, -.06)]), head_tilt=.06 * math.sin(f * .25))
     if held: grip(cm, f, L=hl, R=hr)
+    for w in (cm, v1, v3):                                                             # the stick may never touch anyone
+        mw = w.ch.head.matrix_world.inverted(); q = min((V((e.x / RX, e.y / RY, e.z / (RZ * (1.5 if e.z > 0 else 1)))).length for e in (mw @ (c + ax * (.92 * j / 30)) for j in range(31))))
+        mt = w.ch.torso.matrix_world.inverted(); q2 = min((V((e.x / .136, e.y / .115, e.z / .212)).length for e in (mt @ (c + ax * (.92 * j / 30)) for j in range(31))))
+        if min(q, q2) < 1.12 and f < F1 - 10 and w is cm: print(f"HIT {f} {w.ch.name} head {q:.2f} body {q2:.2f}", flush=True)
     if 0 <= t < 14: pose_puffs(PF, S + V((0, -.03, .10)), .44, (t + 1) / 15, .06); show(True, *PF)
     # the town
     for i, (v, w, x, y, yw) in enumerate(((v1, W1, .63, -1.02, -18), (v3, W3, 1.08, -.66, -24))):
@@ -275,11 +283,11 @@ def shot_gone(f):
 # ================================================================ cameras
 CAMS = [(F0, 0, CUT2, (.55, -8.8, 1.80), (.06, 0, 2.45), 44, (-.10, -6.7, 1.70), (.08, 0, 1.52), 42, -.5, 4.5, V((.3, 0, 1.3)), .15),
         (CUT2, 0, CUT3, (.22, -6.60, 3.62), (.08, -.30, .57), 37.5, (.06, -6.42, 3.53), (.08, -.30, .57), 37.5, .4, 5.0, V((.1, -.4, 1.0)), .1),
-        (CUT3, 0, F1, (1.75, -6.9, 2.35), (-.70, -.45, 1.22), 38, (1.70, -6.9, 2.33), (-.70, -.45, 1.23), 38, -.4, 5.0, V((-.4, -.7, 1.2)), 0.0),
-        (LAND - 6, 22, F1, (1.0, -7.2, 2.15), (-.06, -.40, 1.24), 42.5, (.45, -7.1, 2.0), (-.06, -.40, 1.26), 42.5, -.4, 5.0, V((-.2, -.7, 1.2)), 0.0)]
+        (CUT3, 0, F1, (2.75, -6.5, 3.05), (-.78, -.45, 1.17), 38, (2.65, -6.5, 3.0), (-.78, -.45, 1.18), 38, -.4, 5.0, V((-.4, -.7, 1.2)), 0.0),
+        (LAND + 1, 18, F1, (1.0, -7.2, 2.15), (-.06, -.40, 1.24), 42.5, (.45, -7.1, 2.0), (-.06, -.40, 1.26), 42.5, -.4, 5.0, V((-.2, -.7, 1.2)), 0.0)]
 KICKS.append((SEAT, .5)); KICKS.append((PULL, .5))
 def anim(f):
-    s = 0 if f < CUT2 else 1 if f < CUT3 else 2; show(True, v1, v3, cm); show(False, *PF, AR, ARO); STK.sh.hide_render = False
+    s = 0 if f < CUT2 else 1 if f < CUT3 else 2; show(True, v1, v3, cm); show(False, *PF, *ST, AR, ARO); STK.sh.hide_render = False
     if s < 2: SKB.parent = STK.root; SKB.matrix_basis = Matrix.Identity(4)
     cams(f, CAMS); (shot_build, shot_copy, shot_gone)[s](f)
 if __name__ == "__main__":
