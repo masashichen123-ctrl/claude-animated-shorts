@@ -10,7 +10,7 @@ const size = Math.ceil(all.length / n);
 await Promise.all(Array.from({ length: n }, async (_, k) => {
   const frames = all.slice(k * size, (k + 1) * size); if (!frames.length) return;
   const inputProps = { frames, post: JSON.parse(process.env.POST || "{}") }, o = { serveUrl, inputProps, browserExecutable, chromiumOptions, timeoutInMilliseconds: 300000 };
-  const composition = await selectComposition({ ...o, id: "PizzaPreview" }), dir = `${prefix}tmp${k}`; fs.mkdirSync(dir, { recursive: true });
+  const composition = await selectComposition({ ...o, id: process.env.COMP || "PizzaPreview" }), dir = `${prefix}tmp${k}`; fs.mkdirSync(dir, { recursive: true });
   await renderFrames({ ...o, composition, outputDir: dir, imageFormat: "jpeg", jpegQuality: 88, scale: Number(scale), concurrency: 1, onStart: () => {}, onFrameUpdate: () => {},
     onBrowserLog: (l) => { if (l.type === "error") console.log(l.text.slice(0, 300)); } });
   fs.readdirSync(dir).sort().forEach((x, i) => fs.renameSync(path.join(dir, x), `${prefix}${frames[i]}.jpg`)); fs.rmdirSync(dir);
