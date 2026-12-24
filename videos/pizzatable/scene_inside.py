@@ -132,14 +132,15 @@ def slice_mush(n, k=1.0):
     A = [(.055, -.20), (.050, -.02), (.10, -.035), (.185, -.02), (.21, .04), (.18, .13), (.10, .20), (0, .225)]; A = A + [(-x, y) for x, y in A[-2:0:-1]] + [(-.055, -.20)]; Q = [V((*a, 0)) for a in A]; m_ = len(Q); A = [tuple((.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))[:2]) for i in range(m_) for a, b, c, d in [(Q[i - 1], Q[i], Q[(i + 1) % m_], Q[(i + 2) % m_])] for t in (0, .25, .5, .75)]; root = _em(n); bm = bmesh.new(); bm.faces.new([bm.verts.new((x * k, y * k, 0)) for x, y in A]); q = bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.05 * k); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(n + "a", bm, MUSH, "noline", smooth=False); o.parent = root; _hull(o, .008, taper=0.0); top = max(v.co.z for v in o.data.vertices)
     for i in range(9): a = math.pi * (i + .5) / 9; b = rod(f"{n}g{i}", V((.075 * k * math.cos(a), .015 * k + .04 * k * math.sin(a), top)), V((.145 * k * math.cos(a), .02 * k + .115 * k * math.sin(a), top)), .005 * k, sf("gill", "#a8795a"), c="noline"); b.parent = root
     return root
-for i, (x, y, r, a, b) in enumerate(((.02, -1.02, .30, .05, .04), (-1.05, .42, .34, .5, .35), (1.08, .50, .34, .55, -.35), (-.62, -2.02, .36, .06, .05), (.80, -1.72, .34, .08, -.05), (.86, -2.95, .30, .04, .03))): put(slice_pep(f"sp{i}", r, i + 1), x, y, .045 if i not in (1, 2) else .11, a, b)
+for i, (x, y, r, a, b) in enumerate(((.02, -1.02, .30, .05, .04), (-1.05, .42, .34, .5, .35), (1.08, .50, .34, .55, -.35), (-.62, -2.02, .36, .06, .05), (.82, -1.98, .34, .08, -.05), (.86, -2.95, .30, .04, .03))): put(slice_pep(f"sp{i}", r, i + 1), x, y, .045 if i not in (1, 2) else .11, a, b)
 for i, (x, y, L, w, a, rx) in enumerate(((-.62, -1.28, .52, .20, .9, .05), (.36, -1.42, .50, .19, -.95, .05), (.10, 1.06, .60, .19, .25, .9), (-.10, -2.30, .46, .18, -.5, .06), (.98, -2.45, .46, .18, .4, .05), (-.92, -2.62, .44, .17, -.7, .05))): put(leaf(f"lf{i}", L, w, .05), x, y, .035, rx, 0, a)
-for i, (x, y, k, a) in enumerate(((-.14, -1.62, 1.0, .5), (.30, -2.05, 1.0, -.7), (-1.0, -1.62, 1.05, 1.2), (-.42, -2.72, .9, 2.6))): put(slice_mush(f"ms{i}", k), x, y, .05, .06, .03, a)
+for i, (x, y, k, a) in enumerate(((.30, -2.05, 1.0, -.7), (-1.0, -1.62, 1.05, 1.2), (-.42, -2.72, .9, 2.6))): put(slice_mush(f"ms{i}", k), x, y, .05, .06, .03, a)
 for i, (x, y, r) in enumerate(((-1.22, -1.26, .085), (.70, -1.18, .10), (1.05, -.95, .10), (-1.08, -.95, .11), (.02, -2.78, .085))): put(ring_ol(f"or{i}", r), x, y, r * .34, rr.uniform(-.15, .15), rr.uniform(-.15, .15))
 
 put(slice_pep("sp6", .24, 9), .40, -2.52, .045, .03, .03)
 LOOSE = [(o, o.location.copy()) for o in bpy.data.objects if o.parent is None and o.name[:2] in ("sp", "lf", "ms", "or") and o.location.y < -.9 and o.type in ("EMPTY", "MESH")]
 FRONT = [put(slice_pep("fp0", .34, 11), -.52, -3.05, .045, .04, .04), put(slice_pep("fp1", .30, 12), .24, -3.62, .045, .03, -.04), put(leaf("fl1", .46, .18, .05), -.50, -3.72, .035, .05, 0, 1.1), put(slice_mush("fm0", 1.0), .72, -3.45, .05, .05, 0, .5), put(slice_mush("fm1", .95), -.16, -3.28, .05, .05, 0, -.4), put(ring_ol("fo0", .09), -.90, -3.42, .03), put(ring_ol("fo1", .085), -.12, -2.98, .03)]      # only in the last shot, the camera of the low shot stands here
+SP0 = [q for q in bpy.data.objects["sp0"].children_recursive if q.type == "MESH"]          # ends up under the lid
 FRONT = [q for o in FRONT for q in (o, *o.children_recursive) if q.type == "MESH"]
 
 # ================================================================ the lid from below
@@ -220,13 +221,13 @@ PE, TO, MU, OL = Guy("pe", "pepperoni", GS, 1), Guy("to", "tomato", GS, 2), Guy(
 def gz(x, y): return float(ground(x, y))
 HOME = {PE: (-.62, -.46), TO: (.62, -.46), MU: (-.25, .40), OL: (.30, .42)}; FOOT = {g: V((x, y, gz(x, y) + .004)) for g, (x, y) in HOME.items()}
 FAN = leaf("fan", .30, .12, .03); HOP = {TO: 249, OL: 250, PE: 251, MU: 252}; UPL = {TO: LOOKUP - 1, PE: LOOKUP + 4, OL: LOOKUP + 6, MU: LOOKUP + 8}
-PEEPS = {PE: (-.70, -1.34, .315, -.20), MU: (-.24, -1.40, .40, .10), OL: (.25, -1.36, .305, -.12), TO: (.70, -1.38, .325, .22)}
+PEEPS = {PE: (-.62, -1.34, .315, -.20), MU: (-.20, -1.40, .40, .10), OL: (.23, -1.36, .305, -.12), TO: (.62, -1.38, .325, .22)}
 def blinker(f, g): return (f + g.seed * 23) % 61 in (0, 1, 2)
 def act(g, f):
     foot = FOOT[g]; S = g.S; i = g.seed; x0 = 1 if foot.x > 0 else -1; br = math.sin(f * .11 + i * 1.7)
     if f >= PEEP - 1:                       # out of the cheese, half swallowed
         x, y, z, tilt = PEEPS[g]; u = (f - PEEP - (i % 3) * .7) / 3.5; k = eo(u, 2.2) if u > 0 else 0; wob = .035 * math.sin((f - PEEP) * 1.1 + i) * math.exp(-max(0, f - PEEP - 3) / 5) * (u > 0); base = 0.
-        g.pose(V((x, y, 0)), (base + z + wob - .52 * (1 - k)) / S, .92 + .5 * wob, rx=-.16, ry=tilt, rz=-.12 * x, hands=(None, None)); lk = (0, 0) if f < SPLAT + 7 else (kf(f, (SPLAT + 7, 0), (SPLAT + 10, (-1 if foot.x > 0 else 1) * .9)), .1); g.faceset("flat", 1.0 if f in (SPLAT + 5, SPLAT + 6) and g is not MU else .52 if g is MU and f > SPLAT + 7 else .10, .8, lk, 1.12); g.vis(u > 0, False); return
+        g.pose(V((x, y, 0)), (base + z + wob - .52 * (1 - k)) / S, .92 + .5 * wob, rx=-.16, ry=tilt, rz=-.12 * x, hands=(None, None)); lk = (0, 0) if f < SPLAT + 7 else (kf(f, (SPLAT + 7, 0), (SPLAT + 10, (-1 if foot.x > 0 else 1) * .9)), .1); g.faceset("flat", 1.0 if f in (SPLAT + 7, SPLAT + 8) and g is OL else .52 if g is MU and f > SPLAT + 7 else .10, .8, lk, 1.12); g.vis(u > 0, False); return
     if f < HOP[g]: sit(g, f, foot, S, i, x0, br)
     else: push(g, f, foot, S, i, x0)
 def sit(g, f, foot, S, i, x0, br):
@@ -261,7 +262,7 @@ def push(g, f, foot, S, i, x0):
     g.faceset(m, l, br_, (-.3 * x0, lz), e); g.vis(f < SPLAT)
 
 # ================================================================ steam, bubbles, drops, splashes
-PF = puffs(30); VSRC = [(-1.08, .10), (1.08, .06), (.03, .98), (-.66, .95), (.72, .97), (.0, -.95), (-1.10, -.70), (1.12, -.74)]
+PF = puffs(30); VSRC = [(-1.08, .10), (1.08, .06), (.03, .98), (-.66, .95), (.72, .97), (-.36, -.86), (-1.10, -.70), (1.12, -.74)]
 EM = []                                    # (birth, source, size, life)
 for t in range(100, 158, 7): EM.append((t, VSRC[(t // 7) % 5], .085, 44))
 for q, (j, dt) in enumerate(((2, 0), (0, 1), (1, 3), (4, 2), (3, 4), (4, 5), (6, 5), (7, 6), (2, 7), (0, 9), (1, 11), (3, 10))): EM.append((STEAM1 + dt, VSRC[j], .205, 34 + q % 5))
@@ -274,7 +275,7 @@ def steam(f):
         if not 0 < u < 1 or n >= len(PF) or f >= GIVE: continue
         o = PF[n]; n += 1; z0 = gz(x, y); h = 1 - (1 - u) ** 1.5; top = float(ceil_z(x, y, f)) - .16; z = z0 + .05 + (max(.1, top - z0)) * min(1, h * 1.18); sp = .42 * max(0, h - .55) / .45; a = q * 2.399; o.location = (x + .05 * math.sin(u * 7 + q) + sp * math.cos(a), y + .4 * sp * math.sin(a) - .03, z); s = k * min(1, u * 5 + .2) * (1 + .5 * u) * (1 - max(0, u - .62) / .38) ** .7; o.scale = (s, s, s * (1 - .25 * max(0, h - .7) / .3)); o.rotation_euler = (0, .35 * math.sin(q + u * 3), 0)
     for o in PF[n:]: o.scale = (0, 0, 0)
-BUB = [lathe(f"bub{i}", [(math.sin(math.pi / 2 * j / 9), math.cos(math.pi / 2 * j / 9)) for j in range(10)], CHZ, "noline", 26, True) for i in range(12)]; [_hull(o, .05, taper=0.0) for o in BUB]; BPOS = VSRC + [(-.22, -1.62), (.95, -1.3), (-.95, -1.25), (.16, -.62)]
+BUB = [lathe(f"bub{i}", [(math.sin(math.pi / 2 * j / 9), math.cos(math.pi / 2 * j / 9)) for j in range(10)], CHZ, "noline", 26, True) for i in range(12)]; [_hull(o, .05, taper=0.0) for o in BUB]; BPOS = VSRC + [(-.33, -.56), (.95, -1.3), (-.95, -1.25), (.16, -.62)]
 def bubbles(f):
     for i, o in enumerate(BUB):
         x, y = BPOS[i]; per = 30 + 5 * (i % 4); t = (f + i * 13) % per; pop = STEAM1 + (1 + i % 3 if i < 8 else 5); big = STEAM1 - 13 < f < STEAM1 + 8
@@ -290,12 +291,12 @@ while len(DP) < 22:
 MINI = [dropm(f"mn{i}") for i in range(12)]
 def drops(f):
     for o, (x, y, a, b) in zip(DR, DP):
-        g = eo((f - a) / 12, 2) if f > a else 0; t = f - b; r = .040 * g; o.rotation_euler = (0, 0, 0); zc = float(ceil_z(x, y, f)); low = (gz(x, y) if b != DRIP else FOOT[TO].z + .50 * GS)
+        g = eo((f - a) / 12, 2) if f > a else 0; t = f - b; r = .040 * g; o.rotation_euler = (0, 0, 0); zc = float(ceil_z(x, y, f)); low = (gz(x, y) if b != DRIP else FOOT[TO].z + .445 * GS)
         if t <= 0: s = 1 + .5 * ss((t + 6) / 6) * (b < 900); o.location = (x, y, zc - 1.3 * r * s); o.scale = (r, r, r * s)
         else: z = zc - .06 - .0095 * t * t; r = .040 if z > low else 0; o.location = (x, y, z); o.scale = (r, r, r * 1.35)
         if f >= GIVE: o.scale = (0, 0, 0)
     for i, o in enumerate(MINI):
-        if f < 235: t = f - PLOP; c = V((TX[0], TX[1] - .05, FOOT[TO].z + .50 * GS)); on = 0 < t < 11 and i < 7; a = math.pi * (i + .5) / 7; v = V((math.cos(a) * .026, -.008, .020 + .018 * math.sin(a))); p = c + v * t - V((0, 0, .0030)) * t * t; r = .024
+        if f < 235: t = f - PLOP; c = V((TX[0], TX[1] - .05, FOOT[TO].z + .445 * GS)); on = 0 < t < 11 and i < 7; a = math.pi * (i + .5) / 7; v = V((math.cos(a) * .026, -.008, .020 + .018 * math.sin(a))); p = c + v * t - V((0, 0, .0030)) * t * t; r = .024
         else:                              # sweat flying off the four strong ones
             g = (PE, MU, OL, TO)[i % 4]; w = (f - TOUCH - 2 - i * 1.9); t = w % 11; on = 0 < w and 0 < t < 9 and f < GIVE; s = 1 if (i // 4 + i) % 2 else -1; h = g.t.root.location + V((0, 0, (g.t.body.location.z + .10) * g.S)); p = h + V((s * (.27 + .022 * t), -.16, .05 + .022 * t - .0030 * t * t)); v = V((s, 0, 1 - .25 * t)); r = .022
         o.location = p; o.scale = (r,) * 3 if on else (0, 0, 0); o.rotation_euler = (0, math.atan2(-v.x, -v.z) if f >= 235 else 0, 0)
@@ -303,7 +304,7 @@ def goo(x, y, f):
     """height of the cheese; the slap of the lid squeezes a fat wave out in front"""
     x, y = np.asarray(x, float), np.asarray(y, float); z = ground(x, y); t = f - SPLAT
     if t < -1: return z
-    a = eo((t + 1) / 3, 2); y0 = -1.58 - .14 * a - .04 * np.sin(x * 4); q = (y - y0) / np.where(y < y0, .34, .30); crown = (.155 + .22 * math.exp(-max(0, t - 1) / 2.5)) * a; return z + crown * np.exp(-q * q) * (1 + .20 * np.sin(x * 7 + 1) + .10 * np.sin(x * 15)) * st((1.65 - np.abs(x)) / .3) + .02 * math.exp(-max(0, t) / 5) * np.sin(y * 16 + t * 1.4) * (y < y0)
+    a = eo((t + 1) / 3, 2); y0 = -1.58 - .14 * a - .04 * np.sin(x * 4); q = (y - y0) / np.where(y < y0, .34, .30); crown = (.215 + .22 * math.exp(-max(0, t - 1) / 2.5)) * a; return z + crown * np.exp(-q * q) * (1 + .20 * np.sin(x * 7 + 1) + .10 * np.sin(x * 15)) * st((1.65 - np.abs(x)) / .3) + .02 * math.exp(-max(0, t) / 5) * np.sin(y * 16 + t * 1.4) * (y < y0)
 GB = [lathe(f"gb{i}", [(0, 1.7), (.14, 1.2), (.40, .65), (.68, .15), (.70, -.25), (.45, -.62), (0, -.78)], CHZ, "noline", 20, True) for i in range(20)]; [_hull(o, .09, taper=0.0) for o in GB]
 CAPS_ = []
 for g in (PE, TO, MU, OL):                 # a dollop of cheese on every head
@@ -326,13 +327,13 @@ def fanhand(f):
 CAR["g"] = fanhand(HOP[MU] - 1)
 
 def anim(f):
-    CAR["h"] = fanhand(f); [setattr(o, "hide_render", f < CUT2) for o in FRONT]; ceil_set(f); FL.set(goo(FL.x, FL.y, f) if f >= SPLAT - 1 else _g, ft)
+    CAR["h"] = fanhand(f); [setattr(o, "hide_render", f < CUT2) for o in FRONT]; [setattr(o, "hide_render", f >= SPLAT) for o in SP0]; ceil_set(f); FL.set(goo(FL.x, FL.y, f) if f >= SPLAT - 1 else _g, ft)
     for g in (PE, TO, MU, OL): act(g, f)
     [setattr(o, "location", p + V((0, 0, max(0, float(goo(p.x, p.y, f)) - gz(p.x, p.y)) * 1.1))) for o, p in LOOSE]; steam(f); bubbles(f); drops(f); splash(f); fanpose(f); cams(f, CAMS)
 CAMS = [(F0, 0, CUT1 - 1, (-.10, -4.75, 1.10), (0, .1, .56), 45, (.06, -4.35, 1.0), (0, .1, .70), 45, 0, 6., V((0, -.1, .5)), .2),
         (CUT1, 0, CUT2 - 1, (.50, -3.90, .42), (.02, 0, .88), 55, (.32, -3.75, .40), (.02, 0, .86), 55, -1.5, 6., V((0, -.1, .7)), .2),
         (CUT2, 0, GIVE - 2, (-.05, -4.95, .80), (0, 0, .66), 45, (0, -4.75, .50), (0, 0, .40), 45, 0, 6., V((0, -.2, .5)), .1),
-        (GIVE - 2, 8, F1, (0, -5.35, 1.02), (0, -1.0, .10), 44, (0, -5.20, 1.02), (0, -1.0, .10), 44, 0, 6., V((0, -1.3, .2)), .3)]
+        (GIVE - 2, 8, F1, (0, -5.60, 1.04), (0, -1.0, .12), 44, (0, -5.45, 1.04), (0, -1.0, .10), 44, 0, 6., V((0, -1.3, .2)), .3)]
 KICKS += [(LURCH[0], .25), (LURCH[1], .25), (LURCH[2], .3), (SPLAT, 1.1)]
 if __name__ == "__main__":
     print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), "objects", len(bpy.data.objects), flush=True)
