@@ -230,7 +230,7 @@ def zero(os_):
     for o in os_: o.scale = (0, 0, 0)
 
 # ================================================================ shot 1: the stick goes into the ground
-SPOT_A = V((.34, .12, 0)); WALK1 = Walk([(-.60, .38), (.34, .12)], F0 - 6, WEND, stride=.38)
+SPOT_A = V((.34, .12, 0)); WALK1 = Walk([(-.60, .38), (.34, .12)], F0 - 6, WEND - 4, stride=.38)
 YA = -16                                  # he is turned towards the stick, which stands left of him in the picture
 U1 = .15                                  # sun low on the left, shadow to the right
 def shot_plant(f):
@@ -301,7 +301,7 @@ def shot_top(f):
         b, s = STB[i]; ai = math.tau * i / 12; d = (a - ai); q = math.exp(-(d / .16) ** 2) * al; o.location = b + V((0, 0, .035 * q)); o.scale = s * (1 + .16 * q)
     tip = SK.tip(); az = a - math.pi       # -: morning side (right of the picture) .. +: evening side
     ha = V((math.sin(a + .1) * RA, math.cos(a + .1) * RA, .03)); wv = ss((f - WAY + 7) / 7); jp = abs(math.sin((f - WAY) * .33)) * wv      # head of the arrow
-    for m, x, yw, pn, s_, ph in ((A, .90, -24, -1, 1, 0), (B_, -.90, 24, 1, -1, .6)):        # pn: the arm that follows the shadow (+1 = left hand)
+    for m, x, yw, pn, s_, ph in ((A, .82, -24, -1, 1, 0), (B_, -.90, 24, 1, -1, .6)):        # pn: the arm that follows the shadow (+1 = left hand)
         m.at(x, 1.30, yw, .055 * abs(math.sin((f - WAY) * .33 + ph)) * wv); aim = lambda t, sx: wp(m, (.105 * sx, 0, .87)) + (t - wp(m, (.105 * sx, 0, .87))).normalized() * .385 * KM
         up = lambda sx: wp(m, (.42 * sx, -.05, 1.09 + .035 * math.sin(f * .66 + ph))); hip = lambda sx: wp(m, (.21 * sx, -.03, .70)); hy = math.atan2(tip.x - m.x, -(tip.y - m.y)) - m.yaw
         L_, R_ = (hip(1).lerp(up(1), wv), aim(tip, -1).lerp(aim(ha, -1), wv)) if m is A else (aim(tip, 1).lerp(up(1), wv), hip(-1).lerp(aim(ha, -1), wv))      # one hand on the arrow, one up in the air
