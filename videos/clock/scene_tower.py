@@ -14,7 +14,7 @@ F0, F1 = 459, 666
 GRAB = 478; SEAT = 515; SPIN = 520          # the last gear goes in ("mechanical clocks" 517)
 CUT2 = 531; COPY = (543, 600)               # shadow and hand swing together ("the hand copy the shadow" 550-583)
 CUT3 = 596; PULL = 605; TOSS = 614          # "The stick was gone" 592-617
-CATCH = 626; LAND = 633
+CATCH = 626; LAND = 633; JUMP = (629, 637)     # dog bites, dog lands; clockmaker hops off the mound
 CHEER = 641; ARROW = 645                    # "the direction stayed" 642-650
 
 # ================================================================ helpers
@@ -55,16 +55,16 @@ def prism(name, pts, y0, y1, mat, c=W):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); return T.mesh_obj(name, bm, mat, c, smooth=False)
 
 # ================================================================ the clock: big wheel behind the dial, a small gear, and the crank wheel; all turn about y
-CX, CZ = -.28, 1.86; R1, N1, R2, N2, R3, N3 = .70, 40, .14, 8, .2625, 15
+CX, CZ = -.28, 1.80; R1, N1, R2, N2, R3, N3 = .70, 40, .14, 8, .2625, 15
 A12, A23 = D2(128), D2(100)                 # directions wheel -> small gear -> crank wheel, clockwise from 12
-C1 = V((CX, .30, CZ)); C2 = C1 + pt(A12, R1 + R2); C3 = C2 + pt(A23, R2 + R3); HR = .145   # HR = radius of the crank handle
-S = V((-.28, -1.02, 0))                     # the stick
+C1 = V((CX, .20, CZ)); C2 = C1 + pt(A12, R1 + R2); C3 = C2 + pt(A23, R2 + R3); HR = .145   # HR = radius of the crank handle
+MH = .30; S = V((-.28, -.80, MH))              # the stick stands on a little walled mound, MH high
 WALL = .62; DECK = .26
 
 # ================================================================ set
 STN = T.toon("tw_stone", "#ffffff", tex=P.tiles("tw_stone", "#d9c6a2", "#94805f", 5, bond=.5, seed=31)); STN2 = T.toon("tw_stone2", "#f1e3c2", gloss=.1); PLNK = T.toon("tw_plank", "#ffffff", tex=P.planks("tw_plank", "#d79a58", "#7a4a26", 4, size=512, vertical=False, grain=1.0))
 SAND = T.toon("tw_sand", "#f3deaa", shadow=(.80, .72, .82)); POLE = T.toon("tw_pole", "#c08648"); ROPE = T.toon("tw_rope", "#e9cf94"); ROOF = T.toon("tw_roof", "#ffffff", tex=P.tiles("tw_roof", "#c8553c", "#7a2f2c", 7, bond=.5, seed=41))
-DARK = T.flat("tw_dark", "#3a2c48"); LEAFG = T.toon("tw_grass", "#7cb84a")
+WALLC = T.toon("tw_wallc", "#d8c39a", gloss=.1); DARK = T.flat("tw_dark", "#3a2c48"); LEAFG = T.toon("tw_grass", "#7cb84a")
 def tower():
     w = 2.7; x = CX + .10; h = 5.4
     b = T.box("tw", (w, 2.6, h), (x, WALL + 1.3, h / 2), STN); T.uv_box(b, 1.7); t, d = MB(), MB()
@@ -88,9 +88,9 @@ def scaffold():
         for q, z in enumerate((2.86, .16 if i else 1.0)): torus(f"sk{i}{q}", .050, .016, (x, y0, z), (.3, 0, 0), ROPE, seg=16, rs=6)
     rod("sb0", (-1.45, y0 - .05, 2.86), (1.65, y0 - .05, 2.86), .036, POLE); rod("sb1", (-1.45, y1, 2.86), (1.65, y1, 2.86), .036, POLE)
     for i in range(3): b = T.box(f"hd{i}", (3.0, .19, .05), (.10 + .03 * i, .03 + .21 * i, 2.925), PLNK); T.uv_box(b, 1.0)
-    T.cyl("bk", .13, .22, (-.95, .15, 3.06), OAKT, seg=18, r2=.16); T.cyl("bk1", .155, .03, (-.95, .15, 3.13), IRONP, seg=18, r2=.158); [T.box(f"bs{i}", (.26, .17, .13), (1.02 + .13 * (i // 2) - .14 * (i % 2 == 0), .15, 3.015 + .135 * (i // 2)), STN2) for i in range(3)]
-    for i in range(3): b = T.box(f"ld{i}", (1.10, .27, .06), (.98, -.36 + .28 * i, DECK - .03), PLNK); T.uv_box(b, .8)             # low deck he works on
-    for i, x in enumerate((.52, 1.44)): T.box(f"lt{i}", (.09, .80, DECK - .06), (x, -.08, (DECK - .06) / 2), OAKT)
+    T.cyl("bk", .13, .22, (-.95, .15, 3.06), POLE, seg=18, r2=.16); T.cyl("bk1", .155, .03, (-.95, .15, 3.13), IRONP, seg=18, r2=.158); [T.box(f"bs{i}", (.26, .17, .13), (1.02 + .13 * (i // 2) - .14 * (i % 2 == 0), .15, 3.015 + .135 * (i // 2)), STN2) for i in range(3)]
+    for i in range(3): b = T.box(f"ld{i}", (1.04, .23, .06), (1.02, -.38 + .24 * i, DECK - .03), PLNK); T.uv_box(b, .8)             # low deck he works on
+    for i, x in enumerate((.58, 1.46)): T.box(f"lt{i}", (.09, .66, DECK - .06), (x, -.14, (DECK - .06) / 2), OAKT)
     for s_ in (-1, 1): rod(f"la{s_}", (1.60 + s_ * .15, -.22, 0), (1.46 + s_ * .15, .10, 3.35), .026, POLE)
     for i in range(9): u = (i + .7) / 10; q = V((1.60, -.22, 0)).lerp(V((1.46, .10, 3.35)), u); rod(f"lr{i}", q - V((.15, 0, 0)), q + V((.15, 0, 0)), .018, POLE)
     # the beam that carries the clock: two posts and a cross beam on the wall, behind the wheels
@@ -103,18 +103,28 @@ def square():
     for i, (x, y, rx, rz, c) in enumerate(((-30, 90, 50, 22, "#7fc06a"), (40, 100, 60, 26, "#8fb8d8"))): T.ell(f"hl{i}", (rx, 20, rz), (x, y, -2), tc(c, (.75, .75, .88)), c=FAR)
     for i, q in enumerate(((-26, 110, 40, 6), (22, 120, 34, 6), (4, 125, 60, 7), (-50, 120, 58, 9), (48, 120, 66, 8))): cloud(f"cl{i}", *q, 90 + i)
     barrel("ba0", -1.62, .15, s_=.9); barrel("ba1", -1.98, -.10, s_=.75); barrel("ba2", 2.15, .25, s_=.9); cart("ct", -3.3, 1.0, c=FAR, yaw=D2(10)); tree("tr", 3.9, 2.0, 2.0, c=FAR, r=.8, seed=5)
-    for i, (x, y) in enumerate(((2.25, -.55), (-2.05, -.75))): planter(f"pl{i}", x, y, r=.20, h=.28, flowers=("#ff6f91", "#ffd23f")[i])
+    for i, (x, y) in enumerate(((2.25, -.55), (-2.45, -.15), (1.55, -1.55))): planter(f"pl{i}", x, y, r=.20, h=.28, flowers=("#ff6f91", "#ffd23f", "#ff6f91")[i])
     for i, (x, y) in enumerate(((1.02, -.02), (1.22, -.05))): T.box(f"tbx{i}", (.01, .01, .01), (x, y, .02), OAKT)
-    o = lathe("sand", [(0, .012), (.90, .012), (.99, -.002), (0, -.002)], SAND, W, 48); o.location = (S.x, S.y, 0)                     # patch of pale earth the stick stands in
-    for i in range(16): a = i * 2.399; r_ = .93 + .05 * math.sin(i * 5); q = T.ell(f"tf{i}", (.085, .06, .055), (S.x + math.cos(a) * r_, S.y + math.sin(a) * r_, .01), LEAFG, seg=10, rings=6)
+    o = lathe("sand", [(0, .008), (.64, .008), (.70, -.02), (0, -.02)], SAND, W, 48); o.location = S                              # pale earth on a walled mound: the stick stands in the ground
+    o = lathe("mnd", [(0, -.004), (.70, -.004), (.76, -.05), (.76, -MH), (0, -MH)], LEAFG, W, 48); o.location = S
+    for j in range(2):
+        for i in range(17): a = math.tau * (i + .5 * j) / 17; q = box(f"mw{j}{i}", .272, .10, MH / 2 - .012, (S.x + math.sin(a) * .745, S.y + math.cos(a) * .745, MH * (.25 + .5 * j) - .012), (STN2, WALLC)[(i * 3 + j) % 4 == 1], .025, c=W); q.rotation_euler = (0, 0, -a)
+    for i in range(16): a = i * 2.399; r_ = .705 + .02 * math.sin(i * 5); q = T.ell(f"tf{i}", (.075, .055, .05), (S.x + math.cos(a) * r_, S.y + math.sin(a) * r_, MH - .005), LEAFG, seg=10, rings=6)
     m = [tc(c) for c in ("#d8453a", "#fff0c8", "#3f7f9a", "#e8a03a")]                                                                   # bunting between houses and tower
     for j, (a, b) in enumerate(((V((-4.4, 3.0, 4.5)), V((-1.5, .7, 4.9))), (V((1.15, .7, 4.9)), V((4.4, 3.2, 4.6))))):
         for i in range(11): u = (i + .5) / 11; p = a.lerp(b, u) - V((0, 0, .5 * math.sin(math.pi * u))); prism(f"bu{j}{i}", [(p.x - .13, p.z), (p.x + .13, p.z), (p.x, p.z - .30)], p.y, p.y + .012, m[(i + j) % 4], FAR)
-tower(); scaffold(); square()
+def toolbox(x, y):
+    """his open crate in the foreground: spare gears, mallet, a roll of plans"""
+    e = _em("tbx"); e.location = (x, y, 0); e.rotation_euler = (0, 0, .22); P_ = [box("tx0", .74, .40, .04, (0, 0, .03), WOODP, .01)]
+    for sy in (-1, 1): P_ += [box(f"tx1{sy}{j}", .76, .035, .115, (0, sy * .20, .085 + .13 * j), (WOODP, OAK2)[j], .012) for j in range(2)]
+    for sx in (-1, 1): P_ += [box(f"tx2{sx}", .035, .40, .25, (sx * .365, 0, .15), OAK2, .012)]
+    a = gear("tg0", .17, 12, .05, spokes=2); a.location = (-.18, -.02, .30); a.rotation_euler = (-.35, .1, .15); b = gear("tg1", .12, 9, .05, soft("tw_cop2", "#e0703a", shade=(.62, .42, .46), lo=0., hi=1.2, gloss=.6), spokes=2); b.location = (.05, .08, .29); b.rotation_euler = (-.3, .3, -.2); h = hammer("thm", .34); h.location = (.17, .02, .20); h.rotation_euler = (1.25, .35, -.25); par(e, a, b, h); par(e, *P_, ol=.007)
+    g = gear("tg2", .15, 11, .05, spokes=2); g.location = (x - .56, y + .02, .035); g.rotation_euler = (math.pi / 2, 0, .3)
+tower(); scaffold(); square(); toolbox(-.42, -2.28)
 
-DL = Dial("dl", r=.56, numbers="roman", minute=False); DL.root.location = (CX, .10, CZ); DL.hh.scale = (1.45, 1, 1.58)
+DL = Dial("dl", r=.56, numbers="roman", minute=False); DL.root.location = (CX, .02, CZ); DL.hh.scale = (1.45, 1, 1.58)
 G1 = gear("g1", R1, N1, .06, spokes=3); G1.location = C1; G2 = gear("g2", R2, N2, .09, soft("tw_cop", "#e0703a", shade=(.62, .42, .46), lo=0., hi=1.2, gloss=.6), spokes=2); G3 = gear("g3", R3, N3, .06, spokes=3); G3.location = C3
-AX = [_cyl("ax1", .045, .34, (CX, .36, CZ), IRONP, (math.pi / 2, 0, 0)), _cyl("ax2", .026, .34, (C2.x, .34, C2.z), IRONP, (math.pi / 2, 0, 0)), _cyl("ax3", .040, .34, (C3.x, .36, C3.z), IRONP, (math.pi / 2, 0, 0))]
+AX = [_cyl("ax1", .045, .34, (CX, .28, CZ), IRONP, (math.pi / 2, 0, 0)), _cyl("ax2", .026, .34, (C2.x, .26, C2.z), IRONP, (math.pi / 2, 0, 0)), _cyl("ax3", .040, .34, (C3.x, .28, C3.z), IRONP, (math.pi / 2, 0, 0))]
 CR = _em("crank"); CR.location = C3; b = box("cr_a", .05, .03, HR + .05, (0, -.09, HR / 2), IRONP, .008); h = _cyl("cr_h", .024, .17, (0, -.18, HR), WOODP, (math.pi / 2, 0, 0)); k = _cyl("cr_k", .045, .10, (0, -.07, 0), IRONP, (math.pi / 2, 0, 0)); par(CR, b, h, k, ol=.005)
 DRUM = .10; wt = _em("wt"); par(wt, lathe("wt_b", [(0, .22), (.05, .22), (.085, .18), (.10, .10), (.10, 0), (0, 0)], STONE, "noline", 28, smooth=True), torus("wt_r", .035, .010, (0, 0, .245), (math.pi / 2, 0, 0), IRONP, c="noline", seg=18, rs=8), ol=.006)      # stone weight: sinks as the wheel turns
 WR = rod("wrope", (0, 0, 0), (0, 0, 1), .010, ROPE, c="noline")
@@ -124,11 +134,11 @@ def clock(a, small=True):
     u = ((A12 - o1 - a) / p1) % 1.0; r2 = A12 + math.pi - o2 + p2 * (u + .5); G2.rotation_euler.y = r2                    # tooth phase at the contact point; opposite turning
     v = ((A23 - o2 - r2) / p2) % 1.0; r3 = A23 + math.pi - o3 + p3 * (v + .5)
     base = a * N1 / N3; r3 += round((base - r3) / p3) * p3; G3.rotation_euler.y = r3; CR.rotation_euler.y = r3 + CR0
-    z = 1.02 - DRUM * (a - A0); wt.location = (CX + DRUM, .40, z - .28); T.stick(WR, V((CX + DRUM, .40, z - .02)), V((CX + DRUM, .40, CZ)), .010); return CR.matrix_basis
+    z = 1.02 - DRUM * (a - A0); wt.location = (CX + DRUM, .34, z - .28); T.stick(WR, V((CX + DRUM, .34, z - .02)), V((CX + DRUM, .34, CZ)), .010); return CR.matrix_basis
 CR0 = 0.0
 def handle(): bpy.context.view_layer.update(); return CR.matrix_world @ V((0, -.215, HR))
 
-STK = Stick("sk", h=1.0, r=.040); STK.root.location = S + V((0, 0, .012)); STK.ring(.78, 12, .070)
+STK = Stick("sk", h=.92, r=.040); STK.root.location = S + V((0, 0, .012)); STK.ring(.60, 12, .055)
 for o in STK.stones: o.parent = None; o.location = V(o.location) + S
 SKB = _em("skb"); SKB.parent = STK.root; [setattr(o, "parent", SKB) for o in list(STK.root.children) if o not in (STK.sh, SKB)]       # the wooden part, so it can fly away from its shadow
 
@@ -163,7 +173,7 @@ class Dog:
 dog = Dog()
 
 # ================================================================ cast
-cm = clockmaker(); v1 = townswoman("v1", "#e2574a", seed=6); v2 = townsman("v2", "#3f8fc4", "#d8453a", seed=4); v3 = townsman("v3", "#e8a83a", "#3f7f5a", seed=9, moustache=True); v4 = townswoman("v4", "#3fa58a", "#ffe08a", seed=2)
+cm = clockmaker(); v1 = townswoman("v1", "#e2574a", seed=6); v3 = townsman("v3", "#e8a83a", "#3f7f5a", seed=9, moustache=True)
 PF = puffs(7)
 def arrow_mesh(n=40):
     """big curved arrow round the clock, drawn clockwise; rebuilt every frame"""
@@ -175,7 +185,7 @@ def arrow_mesh(n=40):
 ARN = 40; AR = T.mesh_obj("arw", arrow_mesh(), T.flat("tw_arw", "#ff5a2b", 1.0), "noline", smooth=False); ARO = T.mesh_obj("arwo", arrow_mesh(), T.flat("limb_ink", INK), "noline", smooth=False)
 [setattr(o, "visible_shadow", False) for o in (AR, ARO)]
 def arrow(a0, a1, R, w):
-    for o, e, y in ((AR, 0, -.10), (ARO, .016, -.09)):
+    for o, e, y in ((AR, 0, -.14), (ARO, .016, -.13)):
         co = []; th = (w * 2.3) / R; ab = max(a0 + .01, a1 - th)
         for i in range(ARN): a = lerp(a0 - e / R, ab, i / (ARN - 1)); q = (w * (.45 + .55 * i / (ARN - 1)) + e); co += [*pt(a, R - q, y), *pt(a, R + q, y)]
         co += [*pt(ab - e * 1.0 / R, R - w * 2.1 - e * 2.0, y), *pt(ab - e * 1.0 / R, R + w * 2.1 + e * 2.0, y), *pt(a1 + e * 2.2 / R, R, y), 0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -189,12 +199,12 @@ def ang(f):
     if f < COPY[0]: return A0
     if f < COPY[1] + 4: u = (f - COPY[0]) / (COPY[1] + 4 - COPY[0]); return lerp(A0, A1, u + .06 * math.sin(math.tau * u) * -1)
     return A1 + D2(2.45) * (f - COPY[1] - 4)
-def shlen(a): return .47 + .20 * min(1.2, abs(a - math.pi) / (math.pi / 2)) ** 1.6
+def shlen(a): return .40 + .15 * min(1.2, abs(a - math.pi) / (math.pi / 2)) ** 1.6
 def feet_hop(f, s, amp): h = abs(math.sin((f + s) * .36)); return amp * h
 def shot_build(f):
-    a = ang(f); clock(a); STK.set(a, shlen(a)); cm.at(.50, -.33, -8 if f < SEAT + 5 else 0, DECK)
+    a = ang(f); clock(a); STK.set(a, shlen(a)); cm.at(.66, -.14, -14, DECK)
     k = ss((f - GRAB) / (SEAT - 5 - GRAB)); push = ss((f - SEAT + 5) / 5)
-    p = mix(V((.42, -.72, .92)), C2 + V((.05, -.40, 0)), k, .06) + V((.01 * math.sin(f * .3), 0, .012 * math.sin(f * .21))) * (1 - k)
+    p = mix(V((.56, -.50, .92)), C2 + V((.03, -.24, 0)), k, .06) + V((.01 * math.sin(f * .3), 0, .012 * math.sin(f * .21))) * (1 - k)
     if f >= SEAT - 5: p = p.lerp(C2, push)
     G2.location = p
     if f < SPIN: G2.rotation_euler.y = lerp(.9, G2.rotation_euler.y % (math.tau / N2), k)
@@ -203,66 +213,74 @@ def shot_build(f):
         q = ss((t + 3) / 5); fl = ss((t - 1) / 7); hr = mix(hr, C2 + V((-.10 + .20 * fl, -.07, .12)), q, 0); hl = mix(hl, wp(cm, (.30, -.14, 1.02)), ss((t + 2) / 8))
     e = "smile" if f < SEAT - 6 else "nervous" if f < SEAT else "grin"
     cm.pose(f, e, armL=hl, armR=hr, look=-1 if f > GRAB + 10 and f < SEAT + 4 else 0, head_yaw=key(f, [(GRAB, .10), (SEAT - 8, -.36), (SEAT + 3, -.30), (SEAT + 11, .08)]), head_nod=key(f, [(F0, .10), (GRAB, .06), (SEAT, .0)]), head_tilt=.05 * math.sin(f * .16), lean=.10 * push * (1 - ss((f - SEAT - 3) / 6)))
-    v1.at(-1.22, -.62, 38); v1.pose(f, "smile" if f < SEAT else "happy", look=1, head_yaw=.15 + .06 * math.sin(f * .1), head_nod=-.10, armL=(.12, -.24, .76 + .04 * (f > SEAT) * math.sin(f * .7)), armR=(-.06, -.25, .76))
-    v2.at(-1.78, -.35, 40); v2.pose(f, "confused" if f < SEAT else "shock", look=1, head_yaw=.2, head_tilt=.10 * math.sin(f * .07), head_nod=-.08, armR=(-.10, -.17, .95) if f < SEAT else None)
-    v3.at(1.86, -.72, -42); v3.pose(f, "skeptical" if f < SEAT + 2 else "smile", look=-1, head_yaw=-.12, armL=(.10, -.20, .72), armR=(-.10, -.20, .74))
-    dog.pose(.92, -1.32, 0, 150, f, "sit", nod=-.12); show(False, v4)
+    v1.at(-1.0, -.38, 34); v1.pose(f, "smile" if f < SEAT else "happy", look=1, head_yaw=.15 + .06 * math.sin(f * .1), head_nod=-.10, armL=(.12, -.24, .76 + .04 * (f > SEAT) * math.sin(f * .7)), armR=(-.06, -.25, .76))
+    v3.at(1.14, -.78, -36); v3.pose(f, "skeptical" if f < SEAT + 2 else "smile", look=-1, head_yaw=-.12, armL=(.10, -.20, .72), armR=(-.10, -.20, .74))
+    dog.pose(.74, -1.42, 0, 150, f, "sit", nod=-.12)
 def shot_copy(f):
-    a = ang(f); clock(a); STK.set(a, shlen(a)); G2.location = C2; H = handle(); cm.at(.98, -.22, -28, DECK)
+    a = ang(f); clock(a); STK.set(a, shlen(a)); G2.location = C2; H = handle(); cm.at(.96, -.30, -28, DECK)
     e = "smile" if f < COPY[0] - 4 else "smug" if f < COPY[0] + 22 else "grin"; w = math.sin(math.pi * 0)
     up = ss((f - CUT2 - 2) / 8); sh_ = STK.tip(); d = (sh_ - wp(cm, (.0, 0, .85))).normalized()
     lk = math.sin((f - COPY[0]) * .20)                                                # eyes: shadow, dial, shadow
-    cm.pose(f, e, armR=H, armL=mix(wp(cm, (.18, -.10, .55)), wp(cm, (.13, -.36, .74 + .02 * math.sin(f * .3))), up), look=-1, head_yaw=-.42 + .06 * lk, head_nod=.18 + .10 * lk, head_tilt=-.05 + .04 * lk, lean=.05 + .04 * math.sin(CR.rotation_euler.y), bob=.012 * math.sin(CR.rotation_euler.y))
-    grip(cm, f, R=H); dog.pose(.98, -1.42, 0, 165, f, "sit", nod=-.10 + .08 * math.sin(f * .12), ear=.05)
-    v1.at(-1.75, -.45, 38); v1.pose(f, "happy", armL=(.12, -.24, .8), armR=(-.06, -.25, .8), head_nod=-.05); show(False, v2, v3, v4)
-MX, MY = S.x - .44, S.y + .06
+    cm.pose(f, e, armR=H, armL=mix(wp(cm, (.18, -.10, .55)), wp(cm, (.13, -.36, .74 + .02 * math.sin(f * .3))), up), look=-1, head_yaw=-.10 + .07 * lk, head_nod=.05 + .09 * lk, head_tilt=-.05 + .04 * lk, lean=.05 + .04 * math.sin(CR.rotation_euler.y), bob=.012 * math.sin(CR.rotation_euler.y))
+    grip(cm, f, R=H); dog.pose(.92, -1.50, 0, 165, f, "sit", nod=-.10 + .08 * math.sin(f * .12), ear=.05)
+    show(False, v1, v3)
+MX, MY = S.x - .34, S.y + .05
+def dog_at(f):
+    """waits, crouches, leaps, bites, lands, runs off with it"""
+    if f < TOSS - 2: dog.pose(-1.78, -.62, 0, 12, f, "sit", nod=-.15, ear=.1)
+    elif f < TOSS + 4: dog.pose(-1.78, -.62, 0, 12, f, "stand", pitch=-.10 * ss((f - TOSS + 2) / 5), nod=-.25)
+    elif f < LAND: q = (f - TOSS - 4) / (LAND - TOSS - 4); dog.pose(lerp(-1.78, -1.70, q), -.62, .62 * math.sin(math.pi * q ** .85), lerp(12, -168, ss((q - .55) / .45)), f, "leap", pitch=lerp(.75, -.25, ss(q * 1.2)), nod=-.2 * (1 - q), ear=.5 * math.sin(math.pi * q))
+    else: q = f - LAND; dog.pose(-1.70 - .058 * q - .0012 * q * q, -.62 - .012 * q, 0, -172, f, "run", ph=q * .11, ear=.35, nod=-.15)
+_cp = []
+def catch_point():
+    if not _cp: dog_at(CATCH); _cp.append(dog.mouth())
+    return _cp[0]
+W1 = Walk([(2.7, -1.02), (.54, -1.00)], TOSS + 8, CHEER + 2, .30); W3 = Walk([(3.2, -.66), (1.04, -.66)], TOSS + 10, CHEER + 3, .30)
 def shot_gone(f):
     a = ang(f); clock(a); G2.location = C2; t = f - PULL; held = f < TOSS
     # the stick: wiggled, pulled, thrown over his shoulder, caught
     st = math.exp(-max(0, t) / 4); p0 = V(S); wig = .05 * math.sin(f * 1.7) * ss((f - CUT3) / 3) * (t < 0); lift = eo(t / 5, 3) * .34 if t > 0 else 0; bk = ss((f - TOSS + 5) / 5)
     ax = V((wig + .10 * ss(t / 5), -.05 * ss(t / 5), 1)).normalized(); base = S + V((0, 0, .012 + lift))
-    ax = V((ax.x - .55 * bk, ax.y, ax.z)).normalized(); mid = base + ax * .60 + V((-.10 * bk, 0, .10 * bk))
-    M0 = mid; CP = V((-1.42, -.52, .93))
+    ax = V((ax.x - .30 * bk, ax.y, ax.z)).normalized(); mid = base + ax * .60 + V((0, -.04 * bk, .06 * bk))
+    CP = catch_point()
     if not held:
-        u = (f - TOSS) / (CATCH - TOSS); r0 = -.50; spin = r0 - math.tau * 1.0 * min(1, u) - (math.pi / 2 - .62) * min(1, u)
-        A_ = V((S.x - .17, S.y, 1.05)); mid = A_.lerp(CP, u) + V((0, 0, 4 * .52 * u * (1 - u))); ax = V((math.sin(spin), 0, math.cos(spin)))
+        u = (f - TOSS) / (CATCH - TOSS); r0 = -.20; spin = r0 - math.tau * 1.0 * min(1, u) - (math.pi / 2 - .32) * min(1, u)
+        A_ = S + V((-.117, -.069, .996)); mid = A_.lerp(CP, u) + V((0, .44 * ss(u * 4) * (1 - ss((u - .55) / .45)), 4 * .62 * u * (1 - u))); ax = V((math.sin(spin), 0, math.cos(spin)))
     # dog: waits, runs in, leaps, bites, lands, runs off with it
-    if f < TOSS - 2: dog.pose(-1.72, -.55, 0, 12, f, "sit", nod=-.15, ear=.1)
-    elif f < TOSS + 4: dog.pose(-1.72 + .02 * (f - TOSS + 2), -.55, 0, 12, f, "stand", pitch=-.10 * ss((f - TOSS + 2) / 5), nod=-.25)
-    elif f < LAND: q = (f - TOSS - 4) / (LAND - TOSS - 4); hz = .56 * math.sin(math.pi * q ** .85); dog.pose(lerp(-1.62, -1.50, q), -.55, hz, lerp(12, -168, ss((q - .55) / .45)), f, "leap", pitch=lerp(.75, -.25, ss(q * 1.2)), nod=-.2 * (1 - q), ear=.5 * math.sin(math.pi * q))
-    else: q = f - LAND; dog.pose(-1.50 - .058 * q - .0012 * q * q, -.55 - .012 * q, 0, -172, f, "run", ph=q * .11, ear=.35, nod=-.15)
+    dog_at(f)
     if f >= CATCH: mid = dog.mouth(); yw = dog.r.rotation_euler.z; ax = V((math.cos(yw + 1.15), math.sin(yw + 1.15), .10)).normalized()
     c = mid - ax * .55; SKB.parent = None; SKB.matrix_world = Matrix.Translation(c) @ V((0, 0, 1)).rotation_difference(ax).to_matrix().to_4x4()
     STK.set(a, shlen(a) * (1 - ss((t - 0) / 4)) if t < 4 else .01); STK.sh.hide_render = t >= 4
     # the clockmaker
-    tr = ss((f - TOSS - 6) / 9); up = ss((f - CHEER + 5) / 8); hop = feet_hop(f, 0, .07) * (f > CHEER + 3)
-    cm.at(MX - .0, MY, lerp(52, 28, tr), hop); str_ = (t < 0) * ss((f - CUT3) / 4)
-    if held: g1_, g2_ = base + ax * (.50 if t < 2 else .46), base + ax * (.64 if t < 2 else .60)
-    if held and bk > 0: g1_, g2_ = mid - ax * .10, mid + ax * .05
-    q = f - TOSS; fin = V((S.x - .20, S.y - .03, 1.12)); dust = math.sin(q * 1.15)
+    tr = ss((f - TOSS - 6) / 9); up = ss((f - CHEER + 5) / 8); j = max(0, min(1, (f - JUMP[0]) / (JUMP[1] - JUMP[0]))); hop = lerp(MH, 0, j) + .95 * j * (1 - j) + feet_hop(f - JUMP[1] - 6, 0, .08) * (f > JUMP[1] + 6)
+    cm.at(lerp(MX, -1.12, j), lerp(MY, -.80, j), lerp(52, 24, tr), hop); sq = math.exp(-abs(f - JUMP[0] + 1) / 1.6) + 1.3 * math.exp(-abs(f - JUMP[1] - 1) / 1.6); str_ = (t < 0) * ss((f - CUT3) / 4)
+    if held: g1_, g2_ = base + ax * lerp(.68, .54, ss(t / 4)), base + ax * lerp(.80, .66, ss(t / 4))
+    if held and bk > 0: g1_, g2_ = mix(g1_, mid - ax * .14, bk), mix(g2_, mid - ax * .02, bk)
+    q = f - TOSS; fin = S + V((-.10, -.07, .87)); dust = math.sin(q * 1.15)
     if held: hl, hr = g1_, g2_
     else:
-        d1, d2 = wp(cm, (.03 + .05 * dust, -.27, .86 + .05 * dust)), wp(cm, (-.03 - .0 * dust, -.27, .86 - .05 * dust)); k1 = ss(q / 6); hl, hr = mix(fin, d1, k1), mix(fin + V((-.02, 0, .10)), d2, k1)
+        d1, d2 = wp(cm, (.03 + .05 * dust, -.27, .86 + .05 * dust)), wp(cm, (-.03 - .0 * dust, -.27, .86 - .05 * dust)); k1 = ss(q / 8); hl, hr = mix(fin, d1, k1, .30), mix(fin + V((-.02, 0, .10)), d2, k1, .34)
         hl = mix(hl, wp(cm, (.30, -.10, 1.16 + .03 * math.sin(f * .7))), up); hr = mix(hr, wp(cm, (-.31, -.08, 1.10 + .03 * math.sin(f * .7 + 1))), up)
     e = "pained" if t < 1 else "grin" if t < 9 else "smug" if f < CHEER - 2 else "laugh"
-    cm.pose(f, e, armL=hl, armR=hr, look=1 if f < CHEER - 2 and t > 8 else 0, lean=.20 * str_ - .16 * ss(t / 4) * (1 - ss((f - TOSS - 3) / 6)), bob=-.05 * str_ + .02 * ss(t / 4) * (1 - tr), squash=1 - .06 * str_ + .05 * math.exp(-abs(t - 2) / 2) * (t >= 0), head_yaw=key(f, [(CUT3, -.35), (TOSS, -.42), (TOSS + 12, .10), (CHEER - 2, .25), (CHEER + 6, -.05)]), head_nod=key(f, [(PULL, .12), (PULL + 5, -.10), (TOSS + 8, .04), (CHEER - 4, -.22), (CHEER + 5, -.06)]), head_tilt=.06 * math.sin(f * .25))
+    cm.pose(f, e, armL=hl, armR=hr, look=1 if f < CHEER - 2 and t > 8 else 0, lean=.20 * str_ - .07 * ss(t / 4) * (1 - ss((f - TOSS - 3) / 6)), bob=-.05 * str_ + .02 * ss(t / 4) * (1 - tr) - .045 * sq, squash=1 - .06 * str_ - .07 * sq + .05 * math.exp(-abs(t - 2) / 2) * (t >= 0), head_yaw=key(f, [(CUT3, -.35), (TOSS, -.42), (TOSS + 12, .10), (CHEER - 2, .25), (CHEER + 6, -.05)]), head_nod=key(f, [(PULL, .12), (PULL + 5, -.10), (TOSS + 8, .04), (CHEER - 4, -.22), (CHEER + 5, -.06)]), head_tilt=.06 * math.sin(f * .25))
     if held: grip(cm, f, L=hl, R=hr)
-    if 0 <= t < 14: pose_puffs(PF, S + V((0, -.03, .10)), .26, (t + 1) / 15, .06); show(True, *PF)
+    if 0 <= t < 14: pose_puffs(PF, S + V((0, -.03, .10)), .44, (t + 1) / 15, .06); show(True, *PF)
     # the town
-    for i, (v, x, y, yw, z) in enumerate(((v1, .62, -.92, -18, 0), (v3, 1.12, -.62, -24, 0), (v4, .92, -.12, -14, DECK))):
-        k = ss((f - CHEER - 1 - 2 * i) / 6); h = feet_hop(f, 2.3 * i + 1, .10) * (f > CHEER + 2 + 2 * i); ar = 1.10 + .05 * math.sin(f * .8 + i)
-        v.at(x, y, yw, z + h); L0, R0 = wp(v, (.16, -.10, .56)), wp(v, (-.16, -.10, .56))
-        v.pose(f, ("smile", "skeptical", "confused")[i] if f < TOSS else ("shock", "shock", "grin")[i] if f < CHEER - 2 else ("laugh", "grin", "happy")[i], armL=mix(L0, wp(v, (.29, -.08, ar)), k), armR=mix(R0, wp(v, (-.29, -.08, ar + .03)), k), look=-1 if f < CHEER else 0, head_yaw=lerp(-.20, 0, k), head_nod=-.12 * ss((f - CHEER + 8) / 8) * (1 - .5 * k), head_tilt=.07 * math.sin(f * .3 + 2 * i) * k)
-    show(False, v2); on = f >= ARROW; show(on, AR, ARO)
-    if on: g = eo((f - ARROW) / 14, 2.2); s0 = D2(-62); arrow(s0, s0 + D2(12) + D2(215) * g, .90, .050 * min(1, (f - ARROW + 2) / 5))
+    for i, (v, w, x, y, yw) in enumerate(((v1, W1, .54, -1.00, -18), (v3, W3, 1.04, -.66, -24))):
+        if f < w.f1: w.go(v, f, yaw_end=yw, expr=("smile", "grin", "smile")[i], head_nod=-.06); continue
+        t0 = w.f1; k = ss((f - t0 + 1) / 5); h = feet_hop(f - t0, 0, .10); ar = 1.10 + .05 * math.sin(f * .8 + i); v.at(x, y, yw, h)
+        v.pose(f, ("laugh", "grin", "happy")[i], armL=mix(wp(v, (.175, 0, .53)), wp(v, (.29, -.08, ar)), k), armR=mix(wp(v, (-.175, 0, .53)), wp(v, (-.29, -.08, ar + .03)), k), head_nod=-.10 * (1 - .5 * k), head_tilt=.07 * math.sin(f * .3 + 2 * i) * k)
+    on = f >= ARROW; show(on, AR, ARO)
+    if on: g = eo((f - ARROW) / 14, 2.2); s0 = D2(-62); arrow(s0, s0 + D2(12) + D2(142) * g, .90, .050 * min(1, (f - ARROW + 2) / 5))
 
 # ================================================================ cameras
-CAMS = [(F0, 0, CUT2, (.75, -8.3, 1.75), (.02, 0, 2.50), 44, (.40, -5.6, 1.62), (.12, 0, 1.52), 41, -.5, 4.5, V((.3, 0, 1.3)), .15),
-        (CUT2, 0, CUT3, (.42, -6.5, 3.95), (.08, -.40, .98), 37, (.12, -6.2, 3.85), (.06, -.40, 1.00), 37, .5, 5.0, V((.1, -.4, 1.0)), .1),
-        (CUT3, 0, F1, (.30, -5.7, 1.65), (-.72, -.40, 1.12), 38, (.10, -6.9, 1.62), (-.08, -.2, 1.40), 38, -.5, 5.0, V((-.2, -.7, 1.1)), 0.0)]
+CAMS = [(F0, 0, CUT2, (.55, -8.8, 1.80), (.06, 0, 2.45), 44, (-.10, -6.7, 1.70), (.08, 0, 1.52), 42, -.5, 4.5, V((.3, 0, 1.3)), .15),
+        (CUT2, 0, CUT3, (.22, -6.60, 3.62), (.08, -.30, .57), 37.5, (.06, -6.42, 3.53), (.08, -.30, .57), 37.5, .4, 5.0, V((.1, -.4, 1.0)), .1),
+        (CUT3, 0, F1, (1.75, -6.9, 2.35), (-.70, -.45, 1.22), 38, (1.70, -6.9, 2.33), (-.70, -.45, 1.23), 38, -.4, 5.0, V((-.4, -.7, 1.2)), 0.0),
+        (LAND - 6, 22, F1, (1.0, -7.2, 2.15), (-.06, -.40, 1.24), 42.5, (.45, -7.1, 2.0), (-.06, -.40, 1.26), 42.5, -.4, 5.0, V((-.2, -.7, 1.2)), 0.0)]
 KICKS.append((SEAT, .5)); KICKS.append((PULL, .5))
 def anim(f):
-    s = 0 if f < CUT2 else 1 if f < CUT3 else 2; show(True, v1, v2, v3, v4, cm); show(False, *PF, AR, ARO); STK.sh.hide_render = False
+    s = 0 if f < CUT2 else 1 if f < CUT3 else 2; show(True, v1, v3, cm); show(False, *PF, AR, ARO); STK.sh.hide_render = False
     if s < 2: SKB.parent = STK.root; SKB.matrix_basis = Matrix.Identity(4)
     cams(f, CAMS); (shot_build, shot_copy, shot_gone)[s](f)
 if __name__ == "__main__":
