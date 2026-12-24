@@ -332,7 +332,7 @@ def parent_(a, key, sd, f, f0):
     """pulls a slice out by its crust, holds it before the mouth, then looks after the girl"""
     an = SLA[key]; cr = V((PC.x + PR_ * math.cos(an), PC.y + PR_ * math.sin(an), PZZ)); out = V((math.cos(an), math.sin(an), 0)); look = ss((f - HOP[0] - (2 if sd > 0 else 0)) / 7)
     a.at(sd * .665, .06, -sd * 24)
-    hold_ = V((sd * .47, -.17, .955 + .006 * math.sin(f * .2 + sd))); p = k1(f, (f0, cr), (f0 + 5, cr + out * .07 + V((0, 0, .05))), (f0 + 14, hold_)); u = ss((f - f0) / 14); slice_at(PZ[key], p, lerp(an, D2(130 if sd < 0 else 50), u), -.20 * u, 0)
+    hold_ = V((sd * .47, -.20, .865 + .006 * math.sin(f * .2 + sd))); p = k1(f, (f0, cr), (f0 + 5, cr + out * .07 + V((0, 0, .05))), (f0 + 14, hold_)); u = ss((f - f0) / 14); slice_at(PZ[key], p, lerp(an, D2(130 if sd < 0 else 50), u), -.13 * u, 0)
     grab = p + out * -.005 + V((sd * -.02 * u, -.035 * u, .100 + .006 * u)); h = k1(f, (F0 - 2, V((sd * .52, -.08, .93))), (f0 - 5, grab + V((0, 0, .03))), (f0 - 1, grab)) if f < f0 else grab
     off = V((sd * .78, -.02, .70)); ex = ("grin" if f < GRAB + 2 else "shock" if f < SHOW + 5 else "confused" if sd < 0 else "smile") if f < HOP[0] + 2 else ("shock" if f < RUN[0] + 8 else "smile")
     reach(1.12); a.pose(f, ex, **{"armL" if sd < 0 else "armR": h, "armR" if sd < 0 else "armL": off}, lean=.12 * (1 - .5 * u), head_yaw=lerp(k1(f, (F0, sd * .10), (GRAB, -sd * .10), (GRAB + 5, -sd * .42)), -sd * .95, look), head_nod=lerp(.13, -.02, ss((f - GRAB) / 6)), head_tilt=sd * .05 * u, look=0); reach(1)
