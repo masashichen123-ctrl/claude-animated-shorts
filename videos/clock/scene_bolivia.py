@@ -13,7 +13,7 @@ DIDIT = 900                # "actually did it" 900: he grins at us and rubs his 
 GRIP = 918                 # hands on the rim
 FLIP = 928                 # "flipped" 933: the heave starts, edge-on about 3 frames later
 SPIN = 30                  # frames until the dial comes to rest, mirrored side out
-RUN = 966                  # hands set off counterclockwise
+RUN = 962                  # hands set off counterclockwise
 CUTC = 985                 # cut to the plaza ("now" 1000)
 TILT = 998                 # all heads tilt together
 ARROW = 1013               # curved arrow sweeps round ("runs" 1017)
@@ -123,7 +123,7 @@ def backdrop():
         for i in range(len(xs) - 1):
             for t_ in ((p[i], p[i + 1], q[i + 1]), (p[i], q[i + 1], q[i])): fc = bm.faces.new(t_); c = fc.calc_center_median(); fc.material_index = int(c.z > 24 + 4 * math.sin(c.x * .55) + 3.5 * math.sin(c.x * 1.7 + 1))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); T.mesh_obj("mount", bm, [T.toon("lp_rock", "#7f93d6", shadow=(.66, .66, .90), ao=False), T.toon("lp_snow", "#ffffff", shadow=(.66, .82, 1.0), ao=False, emit=.12)], W, smooth=False)
-    for i, (x, y, z, s) in enumerate(((-24, 88, 50, 4.5), (28, 84, 46, 5), (4, 100, 66, 4.5), (-46, 100, 42, 7), (52, 95, 60, 7))): cloud(f"cl{i}", x, y, z, s, 90 + i)
+    for i, (x, y, z, s) in enumerate(((12.0, 62, 32.5, 1.5), (-16.5, 62, 29.5, 1.6))): cloud(f"cl{i}", x, y, z, s, 90 + i)
 
 for n_ in CLOUD.node_tree.nodes:
     if n_.bl_idname == "ShaderNodeEmission": n_.inputs["Strength"].default_value = 1.22
@@ -251,13 +251,13 @@ def rim_pt(x, z, th):
     return CLK.r.location + Matrix.Rotation(-math.radians(th), 3, "X") @ V((x, -.13, z))
 def shot_flip(f):
     a = ft.at(FX, FY, FYAW, PZ); t = f - FLIP; th = TH(f); gr = ss((f - GRIP + 7) / 7); lt = ss((t - 3) / 5)      # gr: hands go to the rim, lt: hands let go
-    pl, pr = rim_pt(-.80, -.36, th), rim_pt(-.875, -.07, th)
+    pl, pr = rim_pt(-.80, -.36, th), wp(a, (-.25, .07, lerp(.66, .60, gr)))         # left hand takes the rim, the right arm winds up behind him
     hip = (V((.20, -.08, .66)), V((-.20, -.08, .66)))
     rb = ss((f - DIDIT + 4) / 5) * (1 - gr); c = .035 * math.sin(f * 1.1)                                         # rubbing hands
     hl, hr = mix(hip[0], (.020 + .01 * math.sin(f), -.27, .86 + c), rb), mix(hip[1], (-.020, -.275, .86 - c), rb)
     if DIDIT - 24 < f < DIDIT:                                                                                    # thumb over at the clock: watch this
         k = ss((f - DIDIT + 23) / 6) * (1 - ss((f - DIDIT + 7) / 6)); hl = mix(hl, (.36, -.10, .98 + .02 * math.sin(f * .8)), k)
-    hl, hr = wp(a, hl), wp(a, hr); up = (wp(a, (.27, -.16, 1.20)), wp(a, (-.29, -.12, 1.22)))
+    hl, hr = wp(a, hl), wp(a, hr); up = (wp(a, (.27, -.22, 1.20)), wp(a, (-.36, .10, 1.22)))
     hl, hr = mix(hl, pl, gr), mix(hr, pr, gr)
     ld_ = ss((f - FLIP - SPIN - 1) / 7); w = f * .5                                                               # afterwards: arms up, then dusting off, then a proud hand towards the clock
     if t > 0:
@@ -266,9 +266,9 @@ def shot_flip(f):
         hl, hr = mix(hl, wp(a, (.24, -.27, 1.02 + .015 * math.sin(f * .4))), pd), mix(hr, wp(a, hip[1]), pd)
     ant = gr * (1 - ss((t + 1) / 4)); hv = math.exp(-((t - 4) / 5) ** 2) if t > -4 else 0
     e = "smile" if f < 878 else "grin" if f < GRIP - 5 else "smug" if f < GRIP + 2 else "pained" if t < 5 else "shock" if t < 17 else "happy" if f < RUN else "grin"
-    hy = key(f, ((862, .35), (876, -.72), (GRIP - 8, -.72), (GRIP - 1, .30), (RUN + 2, .30), (RUN + 9, -.72)))
+    hy = key(f, ((862, .35), (876, -.72), (GRIP - 8, -.72), (GRIP - 1, .22), (FLIP + 2, .22), (FLIP + 9, -.18), (RUN + 2, -.18), (RUN + 9, -.72)))
     a.pose(f, e, armL=hl, armR=hr, look=1 if hy > .3 and e not in ("grin",) else 0, head_yaw=hy, head_nod=.10 * ant - .22 * lt * (1 - ld_), head_tilt=.05 * math.sin(f * .17) * (1 - gr) + .05 * (f > RUN), lean=.16 * ant - .10 * hv, bob=-.085 * ant + .035 * hv + .008 * abs(math.sin(f * .5)) * rb, legs=((.115, -.03, 0), (-.115, .04, 0)))
-    if f >= GRIP and t <= 3: grip(a, f, L=pl, R=pr)
+    if f >= GRIP and t <= 3: grip(a, f, L=pl)
 def shot_plaza_far(f):
     """before the flip: people below, one points up at the scaffold"""
     p = ss((f - 872) / 7); la.at(-.62, -3.5, 78); lc.at(.66, -3.45, -72); lb.at(.04, -3.0, 172)
@@ -276,24 +276,21 @@ def shot_plaza_far(f):
     lc.pose(f, "happy" if f < 874 else "grin", armR=mix((-.20, -.06, .60), (-.30, -.20, 1.13 + .02 * math.sin(f * .6)), p), armL=(.12, -.24, .80), head_yaw=.20 * p, head_tilt=.05 * math.sin(f * .3))
     q = wp(lc, (.12, -.24, .84)); PH.r.location = q; PH.r.rotation_euler = (-.5, 0, lc.yaw)
     lb.pose(f, "smile", bob=.025 * abs(math.sin(f * .33)), head_nod=-.14)
-def crowd(f):
-    p = math.sin(f * .07)
-    for a, x, y, w in ((ld, -1.00, -1.75, 150), (le, 1.02, -1.75, -150)): a.at(x, y, w)
 def tilt(f, d=0):
     """all heads lean the way the clock runs, with a little overshoot"""
     t = f - TILT - d; return 0 if t <= 0 else -.40 * (ss(t / 6) + .16 * math.exp(-t / 5) * math.sin(t * .75))
 def shot_plaza(f):
     tl = tilt(f); bk = ss((f - TOUS) / 7); wob = .02 * math.sin(f * .2)
-    a = la.at(-.55, -3.45, 104); hy = lerp(.05, -1.12, bk); a.pose(f, "confused" if f < TOUS + 3 else "shock", look=0 if bk > .5 else 1, **roll(a, hy, tl * (1 - .35 * bk) + wob), armL=(.19, -.06, .60), armR=mix((-.19, -.05, .58), (-.20, -.20, .84), ss((f - TILT - 3) / 7)))
+    a = la.at(-.55, -3.45, 104); hy = lerp(-.58, -1.12, bk); a.pose(f, "confused" if f < TOUS + 3 else "shock", look=0 if bk > .5 else 1, **roll(a, hy, tl * (1 - .35 * bk) + wob), armL=(.19, -.06, .60), armR=mix((-.19, -.05, .58), (-.20, -.20, .84), ss((f - TILT - 3) / 7)))
     # the phone: held up next to the clock, then turned upside down in both hands
     a = lc.at(.58, -3.55, -118); u = ss((f - CUTC - 3) / 9); tn = math.pi * (ss((f - TURN) / 12) + .06 * math.exp(-max(0, f - TURN - 12) / 4) * math.sin(max(0, f - TURN - 12) * .8)); dn = ss((f - TOUS - 1) / 7); c = V((.225 - .03 * dn, -3.80, lerp(.98, 1.12, u) - .22 * dn + .006 * math.sin(f * .3)))
     PH.r.location = c; PH.r.rotation_euler = (.06, -tn, .06); PH.time(HOURS(CUTC)); k = c + V((.02, .035, -.01))
-    bk2 = ss((f - TOUS - 2) / 7); hy = lerp(-.05, 1.25, bk2); a.pose(f, "skeptical" if f < TURN + 3 else "confused" if f < TOUS + 5 else "grin", look=-1 if bk2 < .5 else 0, **roll(a, hy, tilt(f, 1) * (1 - .3 * bk2) - wob), armL=k, armR=(-.19, -.05, .58), lean=.03); grip(a, f, L=k)
+    bk2 = ss((f - TOUS - 2) / 7); hy = lerp(.55, 1.25, bk2); a.pose(f, "skeptical" if f < TURN + 3 else "confused" if f < TOUS + 5 else "grin", look=-1 if bk2 < .5 else 0, **roll(a, hy, tilt(f, 1) * (1 - .3 * bk2) - wob), armL=k, armR=(-.19, -.05, .58), lean=.03); grip(a, f, L=k)
     a = lb.at(-.09, -3.10, 178); a.pose(f, "smile", **roll(a, 0, tilt(f, 2)), armL=(.20, -.08, .62), armR=(-.20, -.08, .62), bob=.012 * abs(math.sin(f * .3)))
     # the fitter up there, very pleased
     a = ft.at(FX, FY, FYAW, PZ); wv = .06 * math.sin(f * .55); a.pose(f, "grin" if f < 1012 else "smug" if f < TOUS else "grin", head_yaw=-.75 + .10 * math.sin(f * .11), armL=wp(a, (.24, -.27, 1.02)), armR=wp(a, (-.20, -.08, .66)) if f < TOUS - 4 else mix(wp(a, (-.20, -.08, .66)), wp(a, (-.36 + wv, .10, 1.24)), ss((f - TOUS + 4) / 6)), head_tilt=.06 * math.sin(f * .2))
 def birds(f, s):
-    P_ = ((-.25, -4.6, 40), (.40, -4.9, -60), (1.05, -4.3, 200), (-.95, -4.9, 120)) if s == 0 else ((-1.0, -2.3, 40), (1.05, -2.5, -60), (.30, -1.9, 200), (-.35, -2.0, 120))
+    P_ = ((-.25, -4.6, 40), (.40, -4.9, -60), (1.05, -4.3, 200), (-.95, -4.9, 120)) if s == 0 else ((-.92, -2.2, 40), (.86, -2.0, -60), (.30, -1.9, 200), (-.36, -2.0, 120))
     for i, ((r, n), (x, y, w)) in enumerate(zip(PG, P_)):
         r.location = (x, y, 0); r.rotation_euler = (0, 0, D2(w)); pk = max(0, math.sin(f * .16 + i * 1.9)) ** 6; n.rotation_euler = (1.35 * pk, 0, .35 * math.sin(f * .09 + i)); 
     r, n = PG[4]                                                                # the fifth sits on a head and tilts along
@@ -304,14 +301,14 @@ CAMS = [(F0, 0, CRANE + 42, (.60, -13.6, 1.50), (.0, 0, 3.66), 38, (.25, -12.9, 
         (CUTC, 0, F1, (.10, -8.30, .36), (-.05, 0, 2.10), 38, (-.04, -8.0, .36), (-.05, 0, 2.12), 38, -.5, 5.0, V((0, -2.6, 1.6)), .2)]
 KICKS.append((FLIP + 2, .5))
 def anim(f):
-    s = 0 if f < CUTC else 1; CLK.set(f); FLAG.pose(f); FLAG2.pose(f + 9); crowd(f)
+    s = 0 if f < CUTC else 1; CLK.set(f); FLAG.pose(f); FLAG2.pose(f + 9)
     if s == 0:
         # one smooth crane move instead of the shared ease
         shot_flip(f); shot_plaza_far(f); show(False, *ARR.o)
-        for a, x, y, w in ((ld, -1.05, -2.3, 150), (le, 1.05, -2.3, -150)): a.at(x, y, w); a.pose(f, "smile", head_nod=-.22, head_yaw=.10 * math.sin(f * .1 + x))
+        for a, x, y, w in ((ld, -1.22, -2.3, 150), (le, 1.24, -2.3, -150)): a.at(x, y, w); a.pose(f, "smile", head_nod=-.22, head_yaw=.10 * math.sin(f * .1 + x))
     else:
         shot_plaza(f)
-        for i, a in enumerate((ld, le)): a.pose(f, "smile", **roll(a, 0, tilt(f, 1 + i)))
+        ld.hide(); le.hide()
         g = eo((f - ARROW) / 9, 2); show(g > .02, *ARR.o); a0, a1 = D2(60), D2(-44); pu = 1 + .10 * math.sin(max(0, f - ARROW - 9) * .45); ARR.pose(a0, lerp(a0 - .02, a1, max(.02, g)) - D2(4) * (pu - 1) * 10, (.5 + .5 * g) * pu)
     birds(f, s); cams(f, CAMS)
 if __name__ == "__main__":
