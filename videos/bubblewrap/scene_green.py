@@ -122,6 +122,7 @@ for i, x in enumerate((-GX, -GX / 3, GX / 3, GX)):
     bar(f"gf{i}", (x, YF, .16), (x, YF, ZE)); bar(f"gs{i}", (x, YF, ZE), (x, YR, ZR)); bar(f"gt{i}", (x, YB, ZE), (x, YR, ZR)); bar(f"gb{i}", (x, YB, .16), (x, YB, ZE))
 for n, y, z in (("e", YF, ZE), ("r", YR, ZR), ("k", YB, ZE), ("m", YF, .66), ("n", YB, .66), ("sm", (YF + YR) / 2, (ZE + ZR) / 2)): bar("gx" + n, (-GX, y, z), (GX, y, z), BT * (1.3 if n == "r" else 1))
 for s in (-1, 1): bar(f"gy{s}", (s * GX, YF, ZE), (s * GX, YB, ZE)); bar(f"gz{s}", (s * GX, YR, .16), (s * GX, YR, ZR))
+for o in [q for q in bpy.data.objects if q.name in ("gxe", "gxr", "gxk", "gxsm") or q.name[:2] in ("gs", "gt") and q.name[2:].isdigit()]: T.coll("world").objects.unlink(o); T.link(o, "noline"); _hull(o, .006, taper=0.0)      # modelled outline: drawn lines would shine through the blanket
 def quad(n, pts, m): bm = bmesh.new(); bm.faces.new([bm.verts.new(p) for p in pts]); o = T.mesh_obj(n, bm, m, "noline", smooth=False); o.visible_shadow = False; return o
 quad("gl0", [(-GX, YF, .16), (GX, YF, .16), (GX, YF, ZE), (-GX, YF, ZE)], GLASS); quad("gl1", [(-GX, YF, ZE), (GX, YF, ZE), (GX, YR, ZR), (-GX, YR, ZR)], GLASS)
 for i, x in enumerate((-.62, -.12, .38)):
@@ -134,9 +135,9 @@ for i, x in enumerate((-.52, -.02, .50)):                # tomato plants on stak
     fuse(f"tomp{i}", L)
 def stepladder(n, x):
     s = 1 if x > 0 else -1
-    for i, z in enumerate((.25, .50, .75)): T.box(f"{n}t{i}", (.40 - .03 * i, .17, .045), (x, .46 + .035 * i, z - .0225), T.toon("gn_lad", "#ffb43a", shadow=(.66, .52, .60)))
-    for q in (-1, 1): bar_ = rod(f"{n}r{q}", V((x + q * .225, .40, 0)), V((x + q * .175, .56, .80)), .022, WOODP); rod(f"{n}b{q}", V((x + q * .225, .86, 0)), V((x + q * .175, .60, .80)), .020, WOODP)
-LX = .985; stepladder("la", -LX); stepladder("lb", LX)
+    for i, z in enumerate((.25, .50, .75)): T.box(f"{n}t{i}", (.37 - .025 * i, .17, .045), (x, .20 + .165 * i, z - .0225), T.toon("gn_lad", "#ffb43a", shadow=(.66, .52, .60)))
+    for q in (-1, 1): bar_ = rod(f"{n}r{q}", V((x + q * .205, .035, 0)), V((x + q * .165, .563, .80)), .022, WOODP); rod(f"{n}b{q}", V((x + q * .205, .86, 0)), V((x + q * .165, .60, .80)), .020, WOODP)
+LX = .900; stepladder("la", -LX); stepladder("lb", LX)
 
 # ================================================================ the blanket
 BW, BL = 1.60, 2.10; BK = Wrap("bk", BW, BL, .145, .060); BKB = Wrap("bkb", BW, BL, .145, .060, rings=2, seg=10)
@@ -155,7 +156,7 @@ def slide(f):
     for i, (a, b) in enumerate(TUGS): d += (HEM + .02 - .66) * (.30, .32, .38)[i] * ss((f - a) / (b - a))
     d += .13 * ss((f - SLIP) / 4); u = max(0, f - GO); return d + .012 * u * u
 FM = farmer(); FX, FY = 0.0, -.40
-AIR = curve([(-.95, 1.20), (-.78, 1.62), (-.35, 1.78), (.20, 1.50), (.62, 1.36), (.95, 1.72)]); OVER = curve([(-.92, .20), (-.84, .95), (-.66, 1.48), (-.36, 1.62), (.0, 1.40), (.30, 1.06), (.42, .70)]); GRD = curve([(-.84, .035), (-.62, .05), (-.36, .08), (-.05, .06), (.24, .08), (.41, .22), (.44, .62)])
+AIR = curve([(-.95, 1.20), (-.78, 1.62), (-.35, 1.78), (.20, 1.50), (.62, 1.36), (.95, 1.72)]); OVER = curve([(-.92, .20), (-.84, .95), (-.66, 1.48), (-.36, 1.62), (.0, 1.40), (.30, 1.06), (.42, .70)]); GRD = curve([(-.84, .035), (-.62, .05), (-.36, .08), (-.05, .06), (.24, .08), (.41, .20), (.43, .54)])
 BUMP = []                                                 # (centre, radii) of what is underneath
 def blanket_fn(f):
     a1 = ss((f - GO - 2) / 4.5); a2 = max(0, min(1, (f - FLOP + 3.5) / 3.5)); a3 = max(0, min(1, (f - FLOP) / (DOWN - FLOP))) ** 1.5; set_ = math.exp(-max(0, f - DOWN) / 4) * math.sin(max(0, f - DOWN) * 1.1) * (f > DOWN); D = slide(f)
@@ -184,7 +185,7 @@ def treads(z):
 def height(f): return .75 - .25 * ss((f - TUGS[1][0]) / 8) - .25 * ss((f - TUGS[2][0]) / 9)
 def inventor(a, sd, f, corner):
     z = height(f); heave = sum(ss((f - p) / 4) * (1 - ss((f - q) / 3)) for p, q in TUGS); on = f < PATS[0] - 3; w = .015 * math.sin(f * .4 + sd); ph = f + (3 if sd > 0 else 0)
-    yaw = k1(f, (PATS[0] - 5, -sd * 42), (PATS[0], -sd * 28), (PROUD - 2, -sd * 28), (PROUD + 5, -sd * 14), (SLIP, -sd * 14), (SLIP + 4, -sd * 36), (SLIP + 9, -sd * 20), (GO + 1, -sd * 20), (GO + 6, -sd * 16)); a.at(sd * LX, .47 + .035 * (z / .25 - 1), yaw, z)
+    yaw = k1(f, (PATS[0] - 5, -sd * 42), (PATS[0], -sd * 28), (PROUD - 2, -sd * 28), (PROUD + 5, -sd * 14), (SLIP, -sd * 14), (SLIP + 4, -sd * 36), (SLIP + 9, -sd * 20), (GO + 1, -sd * 20), (GO + 6, -sd * 16)); a.at(sd * LX, .20 + .165 * (z / .25 - 1), yaw, z)
     inn, out = ("R", "L") if sd > 0 else ("L", "R"); P0 = lambda x, y, z_: V((sd * x, y, z_)); hold = corner + V((sd * .015, -.03, .0)); rest = W3(a, (sd * .19, -.05, .58)); base = z
     if on: h_in = hold; h_out = k1(f, (F0, hold + V((sd * .10, .02, .04))), (PATS[0] - 8, hold + V((sd * .10, .02, .04))), (PATS[0] - 3, rest))
     else:
@@ -193,7 +194,7 @@ def inventor(a, sd, f, corner):
         h_out = k1(f, (PROUD - 3, rest), (PROUD + 3, cheer), (SLIP, cheer), (SLIP + 4, W3(a, (sd * .26, -.12, .76))), (GO + 2, W3(a, (sd * .26, -.12, .76))), (GO + 6, W3(a, (sd * .27, -.06, 1.02))), (DOWN, W3(a, (sd * .27, -.06, 1.02))), (DOWN + 5, W3(a, (sd * .13, -.20, .90) if sd < 0 else (sd * .20, -.04, .60))))
     ex = "strain" if False else ("pained" if heave > .35 else "smile") if f < PATS[0] - 4 else "happy" if f < PROUD else "grin" if f < SLIP + 1 else "nervous" if f < GO + 2 else "shock" if f < PEEK[1] else "nervous" if sd > 0 else "worried"
     down = ss((f - GO - 3) / 6); L_, R_ = (h_in, h_out) if inn == "L" else (h_out, h_in)
-    a.pose(f, ex, armL=L_, armR=R_, legs=treads(z), lean=.10 * heave + .16 * down, bob=-.03 * heave + (.012 * abs(math.sin(f * .35)) if PROUD < f < SLIP else 0), head_yaw=-sd * (.10 + .14 * down), head_nod=.13 * down + .10 * heave - .05, head_tilt=sd * .06 * math.sin(f * .2), nb=f > SLIP)
+    a.pose(f, ex, armL=L_, armR=R_, legs=treads(z), poles={inn: V((-sd * .1, -.4, -.25)), out: V((sd * .4, .2, -.2))}, lean=.10 * heave + .16 * down, bob=-.03 * heave + (.012 * abs(math.sin(f * .35)) if PROUD < f < SLIP else 0), head_yaw=-sd * (.10 + .14 * down), head_nod=.13 * down + .10 * heave - .05, head_tilt=sd * .06 * math.sin(f * .2), nb=f > SLIP)
 def anim(f):
     BUMP.clear(); k = max(0, min(1, (f - FLOP) / (DOWN - FLOP))); pk = ss((f - PEEK[0]) / (PEEK[1] - PEEK[0])); hop = .04 * math.sin(math.pi * pk)
     # the farmer: watches, sees it coming, goes under, comes out in front with only his head
@@ -203,12 +204,12 @@ def anim(f):
         FM.at(FX, FY, k1(f, (F0, 24), (PROUD - 4, 24), (PROUD + 4, -10), (GO, -10), (GO + 5, 14)))
         arms = fold if up < .1 else dict(armL=V((.27, FY - .10, lerp(.80, 1.32, up))), armR=V((-.27, FY - .10, lerp(.80, 1.32, up))))
         FM.pose(f, "bored" if f < TUGS[1][0] else "skeptical" if f < PROUD + 3 else "smug" if f < SLIP + 2 else "skeptical" if f < GO + 2 else "shock", head_yaw=k1(f, (F0, .42), (PATS[0], .42), (PATS[0] + 6, -.30), (PROUD, -.10), (SLIP, 0), (GO + 4, .15)), head_nod=-.12 - .22 * up, legs=((.085, 0, 0), (-.085, -.02, tap)), nb=f > GO, bob=-.05 * up, **arms)
-    elif f < PEEK[0]: FM.at(FX, FY - .10 * k, 0, -.92 * ss(k)); FM.pose(f, "shock", nb=True, breathe=False)
+    elif f < PEEK[0]: FM.at(FX, FY - .10 * k, 0, -.92 * ss(k * 1.2)); FM.pose(f, "shock", nb=True, breathe=False)
     else:
         wob = math.exp(-max(0, f - PEEK[1]) / 4) * math.sin((f - PEEK[1]) * 1.0) * (f > PEEK[1]); FM.at(FX, lerp(FY - .10, -1.04, pk), 0, -.925 + hop + .02 * wob)
         FM.pose(f, "shock" if f < PEEK[1] else "pained" if f < PEEK[1] + 3 else "angry", head_tilt=.16 * pk + .10 * wob + .025 * math.sin(f * 1.9) * (f > PEEK[1] + 3), head_nod=-.16 * pk, breathe=False, armL=(.12, .1, .60), armR=(-.12, .1, .60))
     hc = head(FM)
-    if f > GO + 3: BUMP.append((hc + V((0, 0, .06)), (lerp(.36, .33, k), .33, .27))); 
+    if k > .35: g = ss((k - .35) / .32); BUMP.append((V((hc.x, hc.y, (hc.z + .08) * g)), (.36, .36, .30 * g)))
     if f > FLOP + 2: BUMP.append((V((.0, -.22, .0)), (.42, .40, .30 * ss((f - FLOP - 2) / 4) + .015 * math.sin(f * .5))))
     for i, (u, v) in enumerate(BK.c):                   # bubbles give way under the patting hands
         X, s = (u - .5) * BW, v * BL; q = sum(max(0, 1 - abs(f + (3 if X > 0 else 0) - p - 1.5) / 3.0) for p in PATS); BK.popped(i, .75 * q if abs(abs(X) - .70) < .16 and abs(s - .22) < .22 else 0)
@@ -219,8 +220,8 @@ def anim(f):
         if not 0 < u < 1: o.scale = (0, 0, 0); continue
         a = math.pi * ((1.0 + .36 * (i // 2) / 7) if i % 2 else (2.0 - .36 * (i // 2) / 7)); e_ = eo(u, 3); o.location = (math.cos(a) * (.80 + .42 * e_), -.25 + math.sin(a) * (.62 + .30 * e_), .10 + .16 * e_ * (1 + i % 3) * .5); q = .19 * (1 - u) ** 1.2 * min(1, u * 6 + .3); o.scale = (q,) * 3; o.rotation_euler = (0, i, math.radians(-68))
     cams(f, CAMS)
-CAMS = [(F0, 0, GO, (.08, -4.80, 2.05), (0, .3, 1.36), 46, (-.05, -4.52, 1.98), (0, .3, 1.36), 46, 0, 5.0, V((0, .3, 1.4)), .1),
-        (GO, 15, F1, (0, -4.80, 2.50), (0, -.5, .26), 46, (0, -4.55, 2.45), (0, -.5, .20), 46, 0, 5.0, V((0, -.6, .8)), .1)]
+CAMS = [(F0, 0, GO, (.05, -4.98, 2.08), (0, .3, 1.36), 46, (-.04, -4.74, 2.0), (0, .3, 1.36), 46, 0, 5.0, V((0, .3, 1.4)), .1),
+        (GO, 15, F1, (0, -4.95, 2.55), (0, -.5, .27), 46, (0, -4.80, 2.50), (0, -.5, .24), 46, 0, 5.0, V((0, -.6, .8)), .1)]
 KICKS += [(FLOP, .9)]
 if __name__ == "__main__":
     print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), "objects", len(bpy.data.objects), flush=True)
