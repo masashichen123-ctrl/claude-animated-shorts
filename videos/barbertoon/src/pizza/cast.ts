@@ -451,7 +451,7 @@ const easeIn = (u: number) => u * u;
 
 // ---------------- 6: what it is really for ----------------
 const garden = (f: number, cam: CamInfo, out: Stage) => {
-  const X = SET_X.garden, x = girlX(f), moving = f < 874 || (f >= 905 && f < 931), z = f < 905 ? 0.1 : lerp(0.1, -0.75, seg(f, 905, 928)), dist = x - X;
+  const X = SET_X.garden, x = girlX(f), moving = f < 874 || (f >= 905 && f < 929), z = f < 905 ? 0.1 : lerp(0.1, -0.75, seg(f, 905, 928)), dist = x - X;
   if (moving) {
     const v = { side: true, mirror: false };
     const p = person(cam, wGirl, x, 0, z, v, {}, { mode: "march", phase: q(dist / 0.86, 48), stomp: 1, stride: 0.46, blink: lidAt(f / FPS, 3), expr: f < 874 ? "smile" : "grin" }); out.places.push(p); blob(out, x, 0, z);
@@ -460,10 +460,9 @@ const garden = (f: number, cam: CamInfo, out: Stage) => {
     const up = pop(f, 879, 8), wink = f >= 883 && f < 899;
     front(cam, out, wGirl, x, z, { expr: wink ? "wink" : "smile", headTilt: 5 * seg(f, 880, 886), armR: { dx: 0.24, dy: lerp(0.6, 0.12, up), bend: 0.6, tool: "mini", front: true }, armL: { dx: lerp(0.15, -0.28, up), dy: lerp(0.8, -0.28, up), bend: 0.9, tool: "fist", front: true } }, f, { lid: !wink });
   } else {
-    const k = seg(f, 931, 938), T = miniF(f)!, put = 1 - seg(f, 943, 950), cx = DOLLS[0] - 0.25, cz = -0.75, give = seg(f, 976, 982) * (1 - seg(f, 989, 996));
+    const k = 1 - seg(f, 929, 938), T = miniF(f)!, put = 1 - seg(f, 943, 950), cx = DOLLS[0] - 0.25, cz = -0.75, give = seg(f, 976, 982) * (1 - seg(f, 989, 996));
     const low = seg(f, 990, 1000), tgt: V3 = low > 0 && give === 0 ? [cx + lerp(0.35, 0.21, low), lerp(0.3, 0.12, low), cz] : give > 0 ? [lerp(cx + 0.35, DOLLS[0], give), lerp(0.3, 0.2, give), lerp(cz, DOLLS[2], give)] : [lerp(cx + 0.35, T[0], put), lerp(0.3, T[1] + 0.12, put), lerp(cz, T[2], put)];
-    front(cam, out, wGirl, cx, cz, { mode: "sit", expr: f < 958 ? "smile" : f < 1000 ? "grin" : "smile_closed", armR: aim(cam, wGirl, cx, cz, 0.0, tgt, 1, { tool: "fist", bend: 0.3 }, 1, 0.8) }, f, { wide: true });
-    void k;
+    front(cam, out, wGirl, cx, cz, { mode: "sit", expr: f < 934 ? "grin" : f < 958 ? "smile" : f < 1000 ? "grin" : "smile_closed", armR: aim(cam, wGirl, cx, cz, 0.0, tgt, 1, { tool: "fist", bend: 0.3 }, 1, 0.8 * (1 - k)), squat: k }, f, { wide: true });
   }
   // three very small dolls at dinner
   const D: [number, number, number][] = [[-0.165, 0.0, 1], [0.0, -0.13, 2], [0.165, 0.0, 0]];

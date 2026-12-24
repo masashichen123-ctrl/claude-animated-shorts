@@ -10,7 +10,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
-import { useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { World, loadKit } from "./world";
@@ -85,6 +85,9 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   fx.lens.cInf = d.cInf;
   gradeFor(fx.grade, SHOTS[id - 1].light);
   fx.grain.seed = f; // deterministic per frame
+  // in a crossfade two scenes are alive and share the light uniforms (TONE / CHAR / CARD): pose this one again right
+  // before its own composer draws, or it is drawn in the other scene's light
+  useFrame(() => { if (layersAt(f).length > 1) { world.update(id, f, cam, scene); noInkFallback(world.root); } }, 0);
   return (
     <>
       <primitive object={world.root} dispose={null} />

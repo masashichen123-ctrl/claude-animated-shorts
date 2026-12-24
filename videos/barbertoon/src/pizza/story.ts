@@ -84,7 +84,7 @@ export const lidE = (f: number) => lerp(0.62, 0.05, seg(f, 700, 717)) + 0.42 * p
 export const DOLLS: V3 = [XG + 2.6, 0, 0.5];
 export const GSC = 1; // dolls' card scale lives in cast.ts
 export const girlX = (f: number) => XG + lerp(-3.1, -1.2, smooth((f - 853) / 21)) + 3.55 * smooth((f - 905) / 26);
-export const miniF = (f: number): V3 | null => (f < 931 ? null : f < 943 ? lerp3([XG + 2.35, 0.62, -0.25], DOLLS, seg(f, 931, 942)) : DOLLS);
+export const miniF = (f: number): V3 | null => (f < 929 ? null : f < 943 ? lerp3([XG + 2.59, 0.42, -0.6], DOLLS, seg(f, 932, 942)) : DOLLS);
 
 // ---------------- camera ----------------
 export type Cam = { pos: V3; look: V3; fov: number; roll: number };

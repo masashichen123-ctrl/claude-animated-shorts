@@ -450,6 +450,8 @@ export type ArmCtl = { dx: number; dy: number; bend?: number; tool?: Tool; k?: n
 export type FrontOpts = {
   phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall" | "chair"; look?: number; blink?: boolean | number; lift?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
+  /** sit mode only: 1 = still standing, 0 = seated (sitting down in between) */
+  squat?: number;
   /** custom arms: hand offset from the shoulder in head-heights (x toward the arm's own side, y down), elbow bend, tool in hand */
   armR?: ArmCtl; armL?: ArmCtl; veins?: number; sweat?: number; pockets?: number; flap?: number;
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
@@ -532,13 +534,13 @@ const tool = (p: Pen, t: Tool, hx: number, hy: number, u: number, side: number, 
 
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
-    light = DEF_LIGHT, facing = 0, seed = 1, armR, armL, veins = 0, sweat = 0, pockets = 0, flap = 0 } = opts;
+    light = DEF_LIGHT, facing = 0, seed = 1, armR, armL, veins = 0, sweat = 0, pockets = 0, flap = 0, squat = 0 } = opts;
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
   // body bob 5 % (march) / 3 % (stroll) of the height, lowest at contact (phase 0 and 0.5)
   const bob = mode === "march" ? 0.025 * tall * Math.cos(2 * two * phase) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * phase) : 0;
-  const torsoBot = mode === "sit" ? sole - 0.2 * HH : mode === "chair" ? sole - 0.98 * HH : sole - Bd.legs * HH + bob;
+  const torsoBot = mode === "sit" ? sole - (0.2 + (Bd.legs - 0.2) * squat) * HH : mode === "chair" ? sole - 0.98 * HH : sole - Bd.legs * HH + bob;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u;
   const legCol = mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol = o.boots;
@@ -553,7 +555,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     }
   } else if (mode === "sit") {
     for (const side of [-1, 1]) {
-      const h: P2 = [300 + side * 15 * u, hipY], k: P2 = [300 + side * 36 * u, hipY + 0.2 * HH], f: P2 = [300 + side * 44 * u, sole - 8 * u];
+      const q = squat, out = Math.sin(Math.PI * q) * 12 * u; // knees go out on the way down
+      const h: P2 = [300 + side * 15 * u, hipY], f: P2 = [300 + side * (44 - 22 * q) * u, sole - (8 - 4 * q) * u];
+      const k: P2 = [300 + side * (36 - 16 * q) * u + side * out, (hipY + 0.2 * HH) * (1 - q) + ((hipY + f[1]) / 2) * q];
       p.stroke(curve(h, k, f), legW, legCol);
       footStroke(p, [f[0] - side * 2 * u, f[1]], [f[0] + side * 12 * u, f[1] - 5 * u], footW, footCol);
     }
