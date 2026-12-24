@@ -25,6 +25,8 @@ CUES = [
     (405, 'rope_yank', -14., -.3), (408, 'curtain', -12., 0.), (425, 'tada', -13., 0.),
     (431, 'pop1', -10., -.3), (433, 'pop3', -11., -.2), (435, 'rip', -10., .2), (437, 'pop2', -11., -.2), (440, 'pop1', -11., -.1), (443, 'dash', -13., .2), (447, 'dash', -13., -.2),
     (453, 'thump', -14., -.2), (459, 'thump', -14., .2), (456, 'peel', -14., 0.), (466, 'whoosh_in', -13., 0.), (475, 'flump', -7., 0.), (478, 'pop1', -14., -.1), (481, 'creak', -14., 0.),
+    (490, 'heave', -14., -.2), (502, 'heave2', -14., .2), (514, 'heave', -13., 0.), (527, 'pats', -14., .25), (532, 'pats', -14., -.25), (545, 'tada', -14., 0.),
+    (556, 'rub', -13., 0.), (566, 'slide', -12., 0.), (574, 'flump', -5., 0.), (578, 'patter', -14., 0.), (585, 'pop_in', -11., 0.), (591, 'hmph', -13., 0.),
     (600, 'squeak', -15., -.3), (609, 'squeak', -15., .3), (619, 'relay', -16., .1), (630, 'unroll', -13., .2), (642, 'boing', -13., .2), (668, 'boop', -10., -.1),
     (671, 'rattle', -14., 0.), (675, 'pop_in', -14., -.1), (685, 'rattle', -16., 0.), (691, 'screw', -12., 0.),
     (703, 'putt', -15., .2), (714, 'thud', -9., -.1), (726, 'thud', -11., .1), (737, 'thud', -11., -.1), (747, 'crash', -7., 0.), (752, 'screw', -15., .2), (763, 'thud', -10., .1), (775, 'thud', -11., -.1),
@@ -197,6 +199,10 @@ def balloon(r): return lp(rubber(.30, 260, 620), 2400)
 def groan(r): return lp(rubber(.34, 210, 150), 1500)
 def giggle(r): return add(*[(.10 * i, 1 - .12 * i, throat(.08, lambda u, i=i: 330 - 22 * i - 40 * u, 900, r)) for i in range(4)])
 def aah(r): return add((0, 1, throat(.42, lambda u: 300 - 70 * u, 800, r)), (.02, .6, throat(.42, lambda u: 225 - 50 * u, 700, r)))
+def heave(r): return add((0, 1, throat(.15, lambda u: 190 - 40 * u, 500, r)), (.05, .7, bp(sweep(.24, 500, 1300, r, 1., .5), 300, 2400)))
+def heave2(r): return add((0, 1, throat(.15, lambda u: 235 - 50 * u, 620, r)), (.05, .7, bp(sweep(.24, 500, 1300, r, 1., .5), 300, 2400)))
+def pats(r): return add(*[(.13 * i, 1 - .1 * i, add((0, 1, body(.08, 230, 150, .014, r, .5)), (0, .5, popw(380, r)))) for i in range(3)])
+def slide(r): return add((0, 1, bp(sweep(.28, 400, 1700, r, 1., .75), 300, 2800)), (0, .35, lp(rubber(.26, 640, 260), 2400)))
 
 # ------------------------------------------------------------------ original music: a hopping tune in C with small gaps, like popping bubbles
 def marimba(m, v, r):

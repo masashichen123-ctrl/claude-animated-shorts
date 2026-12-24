@@ -13,3 +13,5 @@
 ## today B (820-1099)
 834 849 857 865 soft squeak, no pop | 877 up with rolling pin | 881-895 rubbery squeaks | 899 jump | 909 land, boing | 920 dull squash
 931 mumbling | 946-970 shouting, short steam puff (no whistle) | 978-986 flaps open | 988 sparkle | 1008 thrown | 1027 soft bounce | 1012-1027 wrap pours out | 1036 hug "aah" | 1055-1065 laid out | 1066 1069 1072 1076 1079 1082 pops
+## green (486-599)
+490 502 514 heaves | 527-540 pats | 545 ta-da | 556 slip, squeak | 566 slide | 574 FLOP | 575-580 pops | 585 head pops out | 591 grumble
