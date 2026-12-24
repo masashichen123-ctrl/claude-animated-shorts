@@ -39,10 +39,10 @@ CUES = [
     (651,  'whoosh_in',     -13.0, -0.10),   # toss
     (665,  'bite',          -10.0, -0.30),   # the dog has it
     (682,  'arrow',         -13.0,  0.00),
-    (725,  'pop_in',        -14.0, -0.20),   # joey
+    (716,  'pop_in',        -14.0, -0.20),   # joey
     (786,  'arrow',         -13.0,  0.00),   # backwards
-    (833,  'roll',          -13.0,  0.15),   # the big clock rolls in
-    (866,  'cobble_bump',   -10.0,  0.05),   # bumps the stone
+    (830,  'roll',          -13.0,  0.15),   # the big clock rolls in
+    (861,  'cobble_bump',   -10.0,  0.05),   # bumps the stone
     (900,  'tin_clang',     -12.0,  0.00),   # slap on the rim
     (904,  'ratchet',       -13.0,  0.00),   # hands race
     (1004, 'flip',          -13.0,  0.00),   # the dial turns over
@@ -61,7 +61,7 @@ MUSIC_DIPS = [(94, 108, -4.0), (1249, 1260, -6.0)]
 MUSIC_BELOW_VOICE = 17.0   # LU, before ducking
 MUSIC_DUCK_DB = 4.0        # extra dip of the music while words are spoken
 FX_DUCK_DB = 3.0           # effects dip a little under words too
-VOICE_GAIN_DB = 1.25     # constant for the whole voice; the mix should land near -15 LUFS
+VOICE_GAIN_DB = 1.0     # constant for the whole voice; the mix should land near -15 LUFS
 VOICE_CEILING_DB = -1.1    # safety only: at this gain the voice never reaches it
 CEILING_DB = -1.1          # true peak of the mix; here only music and effects give way
 
