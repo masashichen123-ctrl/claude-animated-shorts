@@ -70,7 +70,7 @@ def sf(n, c, **k): return soft("hm_" + n, c, shade=(.64, .54, .74), lo=0., hi=1.
 VEL = sf("velvet", "#d9263f", gloss=.25); VEL2 = sf("velvet2", "#ffc531"); CARDM = sf("card", "#fffbe8"); INKT = T.flat("limb_ink", INK); PAPR = sf("paper", "#fff3da")
 
 # ================================================================ showroom: the bubble wall is a bay in the back wall
-YW = 1.0; HW, ZB, SHH = 1.13, .10, 2.52; SW, MX = .56, -.30       # wall face, half width of the bubble wall, its foot and height, half width and middle of the strip that comes off
+YW = 1.0; HW, ZB, SHH = 1.139, .10, 2.52; SW, MX = .563, -.30       # wall face, half width of the bubble wall, its foot and height, half width and middle of the strip that comes off
 fl = T.box("floor", (9, 8, .1), (0, -1.0, -.05), LINO); T.uv_box(fl, 1.7)
 bw = T.box("bwall", (9, .15, 4.6), (0, YW + .10, 2.3), PAP[0]); T.uv_box(bw, 1.15)
 T.box("bboard", (2 * HW + .06, .03, SHH + .06), (0, YW + .012, ZB + SHH / 2), PAP[1]); T.uv_box(bpy.data.objects["bboard"], .8)
@@ -80,9 +80,6 @@ for s in (-1, 1):                                       # little stage boxes for
 for s in (-1, 1): T.box(f"fr{s}", (.10, .10, SHH + .26), (s * (HW + .07), YW + .01, (SHH + .26) / 2), TRIM)
 T.box("frt", (2 * HW + .36, .16, .13), (0, YW - .02, ZB + SHH + .13), TRIM); T.box("skirt", (2 * HW + .05, .07, .10), (0, YW + .005, .05), TRIM)
 for i in range(13): o = T.ell(f"bulb{i}", (.036,) * 3, (-1.14 + .19 * i, YW - .13, ZB + SHH + .13), T.flat("hm_bulb", "#fff2b0", 1.3), c="noline", seg=14, rings=8); _hull(o, .007, taper=0.0)
-for s, m in ((-1, 1), (1, 2)):                          # sample boards beside the bay
-    o = T.box(f"smp{s}", (.80, .05, 2.3), (s * 1.70, YW - .02, 1.55), PAP[m]); T.uv_box(o, .9)
-    T.box(f"smpb{s}", (.84, .08, .07), (s * 1.70, YW - .03, 2.72), TRIM)
 def paperroll(name, loc, L, r, mi, rot, parent=None):
     """roll of wallpaper with the paper curl drawn on its end"""
     e = _em(name); q = T.cyl(name + "_c", r, L, (0, 0, 0), PAP[mi], c="noline", seg=26); uv = q.data.uv_layers.new() if not q.data.uv_layers else q.data.uv_layers.active
@@ -96,11 +93,6 @@ def basket(name, x, y, n, seed):
     e = _em(name); e.location = (x, y, 0); o = lathe(name + "_b", [(0, .02), (.20, .02), (.235, .40), (.25, .40), (.25, .44), (.225, .44), (.19, .05), (0, .05)], sf("bask" + name, ("#2f7fd6", "#6a4bc4")[seed % 2]), "noline", 36); o.parent = e; _hull(o, .008, taper=0.0); rr = random.Random(seed)
     for i in range(n): a = math.tau * i / n + .4; paperroll(f"{name}r{i}", (.11 * math.cos(a), .11 * math.sin(a), .44 + .05 * (i % 3)), .74, .070, (i + seed) % 4, (-.20 * math.sin(a), .20 * math.cos(a), a), e)
 basket("bk0", -1.02, -.62, 5, 0); basket("bk1", 1.04, -.55, 5, 1)
-for s in (-1, 1):                                       # racks along the side walls
-    for x in (-.5, .5): T.box(f"rk{s}{x}", (.06, .30, 2.5), (s * 1.95 + x * .9, .55, 1.25), WALN)
-    for j in range(5):
-        T.box(f"rs{s}{j}", (.92, .30, .04), (s * 1.95, .55, .25 + .48 * j), WALN)
-        for i in range(3): paperroll(f"rr{s}{j}{i}", (s * 1.95 - .27 + .27 * i, .52, .25 + .48 * j + .14), .30, .115, (i + j) % 4, (math.pi / 2, 0, .1 * i))
 for i, (x, c) in enumerate(((-.75, "#ff6a4d"), (.75, "#ffd23f"))):     # 1950s cone lamps
     rod(f"lpw{i}", V((x, .1, 2.95)), V((x, .1, 4.4)), .008, INKT, c="noline"); o = lathe(f"lp{i}", [(.03, .26), (.05, .24), (.19, 0), (.175, 0), (.03, .22)], sf(f"lp{i}", c, gloss=.4), "noline", 32); o.location = (x, .1, 2.72); _hull(o, .008, taper=0.0); q = T.ell(f"lpb{i}", (.07,) * 3, (x, .1, 2.73), T.flat("hm_bulb", "#fff2b0", 1.3), c="noline", seg=16, rings=10)
     o.visible_shadow = q.visible_shadow = False
@@ -109,7 +101,7 @@ for i, (x, c) in enumerate(((-.75, "#ff6a4d"), (.75, "#ffd23f"))):     # 1950s c
 # ================================================================ the bubble wall: three strips; the middle one comes off
 PIT, BR = .125, .052
 SL, SR = Wrap("wl", HW + MX - SW, SHH, PIT, BR), Wrap("wr", HW - MX - SW, SHH, PIT, BR); XL, XR = (-HW + MX - SW) / 2, (HW + MX + SW) / 2
-SM = Wrap("wm", 2 * SW, SHH, PIT, BR); SB_ = Wrap("wmb", 2 * SW, SHH, PIT, BR)      # front and back of the middle strip, so bubbles show on whichever side is up
+SM = Wrap("wm", 2 * SW, SHH, PIT, BR); SB_ = Wrap("wmb", 2 * SW, SHH, PIT, BR, rings=2, seg=10)      # front and back of the middle strip, so bubbles show on whichever side is up
 def flatstrip(w, x): w.shape(lambda u, v: (x + (u - .5) * w.w, YW - .02 + 0 * u, ZB + v * w.h))
 flatstrip(SR, XR)
 HEADS = []                                              # (centre) of the heads under the sheet
@@ -194,7 +186,7 @@ def buyer_c(f):
     if f < DASH[2]:
         BC.at(x0, y0, yaw); BC.pose(f, "neutral" if f < OPEN[0] else "shock" if f < 436 else "skeptical", armL=(.10, -.17, .70) if f < 436 else (.17, .02, .55), armR=(-.10, -.17, .72) if f < 436 else (-.17, .02, .55), legs=turnfeet(f, OPEN[0] + 2, OPEN[0] + 9) if f < 430 else turnfeet(f, 436, 441), look=0)
     else: run_(f, DASH[2], DASH[2] + 11, [(x0, y0), (-.35, -1.2), (-.45, -2.0), (-1.7, -3.2)], BC, "worried", 12, armL=(.22, -.18, .70), armR=(-.22, -.18, .70))
-WA, WM = Walk([(-.86, .30), (MX - .28, .50)], *STEP_IN), Walk([(.87, .30), (MX + .28, .50)], *STEP_IN)
+WA, WM = Walk([(-.83, .30), (MX - .28, .50)], *STEP_IN), Walk([(.83, .30), (MX + .28, .50)], *STEP_IN)
 def hop(f):
     u = max(0, min(1, (f - STEP_IN[0] - 1) / 7)); return POD * (1 - u * u) + .16 * math.sin(math.pi * u) * (1 - u * .4)
 def inventors(f):
@@ -202,10 +194,10 @@ def inventors(f):
     CORD.location = (-1.07, .08, 1.62 - .42 * haul + .42 * ss((f - 418) / 12)); grip = V((-1.07, .06, 1.65 - .42 * haul))
     hit = f - BURY; sq = .10 * math.exp(-max(0, hit) / 4) * math.cos(hit * .8) if hit >= 0 else 0; under = ss((f - BURY + 2) / 3)
     if f < STEP_IN[0]:
-        AL.at(-.86, .30, k1(f, (F0, 14), (PULL - 4, 14), (PULL + 2, -6), (TADA - 4, -6), (TADA, 12)), POD)
+        AL.at(-.83, .30, k1(f, (F0, 14), (PULL - 4, 14), (PULL + 2, -6), (TADA - 4, -6), (TADA, 12)), POD)
         out = V((-1.09, .10, 1.74 + w + ov)); inn = V((-.50, .12, 1.70 - w + ov)); al_l = k1(f, (PULL - 8, W3(AL, (.27, -.16, .84 + .07 * math.sin(f * .55)))), (PULL, W3(AL, (.16, -.14, .66))), (TADA - 5, W3(AL, (.17, -.10, .66))), (TADA, inn)); al_r = grip.lerp(out, ss((f - 416) / 7))
         AL.pose(f, "grin" if f < PULL or f > OPEN[0] + 2 else "smile", armL=al_l, armR=al_r, lean=.10 * haul * (1 - rel), bob=-.05 * haul * (1 - rel) + .02 * tada + ov * .3, head_tilt=.08 * math.sin(f * .16), head_yaw=.10)
-        MC.at(.87, .30, -14, POD); hold = V((.93, .0, 1.02)); MC.pose(f, "smile" if f < OPEN[0] else "grin", armR=k1(f, (F0, W3(MC, (-.22, -.18, .82 + w))), (OPEN[0], W3(MC, (-.22, -.18, .82 + w))), (TADA - 4, W3(MC, (-.24, -.06, 1.10))), (TADA, V((.50, .12, 1.70 + w + ov)))), armL=hold, head_tilt=-.08 * math.sin(f * .16 + 1), head_yaw=-.08, bob=.02 * tada + ov * .3); hp, hd = MC.ch.hand_world("L"), V((-.22, -.12, 1))
+        MC.at(.83, .30, -14, POD); hold = V((.85, .0, 1.02)); MC.pose(f, "smile" if f < OPEN[0] else "grin", armR=k1(f, (F0, W3(MC, (-.22, -.18, .82 + w))), (OPEN[0], W3(MC, (-.22, -.18, .82 + w))), (TADA - 4, W3(MC, (-.24, -.06, 1.10))), (TADA, V((.50, .12, 1.70 + w + ov)))), armL=hold, head_tilt=-.08 * math.sin(f * .16 + 1), head_yaw=-.08, bob=.02 * tada + ov * .3); hp, hd = MC.ch.hand_world("L"), V((-.22, -.12, 1))
     else:
         lk = "grin" if f < BURY - 2 else "shock"; up = ss((f - CARD + 5) / 6); k = dict(squash=1 - sq * .8, nb=True)
         WA.go(AL, f, yaw_end=8, yaw0=12, expr=lk, armL=(.13, -.17, .74), armR=(-.24 + .10 * under, -.12, lerp(.72, .98, up) + w - .42 * under), head_tilt=.09 * math.sin(f * .3) * (1 - under), **k)
@@ -217,6 +209,10 @@ def anim(f):
     k = ss((f - OPEN[0]) / (OPEN[1] - OPEN[0])); DL.set(k, f); DR.set(k, f); buyer_a(f); buyer_b(f); buyer_c(f); hp, hd = inventors(f); gone = f > DASH[2] + 11
     for a in (BA, BB, BC):
         if gone: a.hide()
+        hide(a.ch.root, gone or a is BC and MID <= f < WIDE)
+    near = MID <= f < WIDE or f > WIDE + 21
+    for n in ("bk0", "bk1", "lp0", "lp1", "lpb0", "lpb1"): hide(bpy.data.objects[n], near)
+    for d in (DL, DR): d.o.hide_render = f > WIDE + 21
     # toupee: on his head until he turns round, then on the wall (middle strip or right hand strip never matters: it hangs beside the seam)
     M = BB.ch.head.matrix_world
     if f < STUCK: TP.matrix_world = M.copy()
@@ -234,7 +230,7 @@ def anim(f):
         fn = sheet_fn(f); SM.shape(fn); hide(SB_.o, False); SB_.shape(fn, side=-1)
     for i, o in enumerate(POPS):
         u = (f - LEAN - i * 1.4) / 6; s = i % 3 - 1; o.hide_render = not 0 < u < 1; [setattr(q, "hide_render", not 0 < u < 1) for q in o.children]
-        r = .055 * math.sin(math.pi * min(1, max(0, u) * .8 + .2)); o.location = (cx + (-1) ** i * (.28 + .07 * u), .50, 1.10 + .17 * s + .10 * u); o.scale = (r,) * 3; o.rotation_euler = (0, i + u, 0)
+        r = .085 * math.sin(math.pi * min(1, max(0, u) * .8 + .2)); o.location = (cx + (-1) ** i * (.28 + .07 * u), .50, 1.10 + .17 * s + .10 * u); o.scale = (r,) * 3; o.rotation_euler = (0, i + u, 0)
     if f < BURY - 2:
         for i, o in enumerate(PF):
             j = i % 3; u = (f - DASH[j] - 1) / 16; c = ((-.18, .30), (.58, .15), (-.55, -.5))[j]
@@ -243,7 +239,7 @@ def anim(f):
     else: pose_puffs(PF, (MX, .62, .10), .50, (f - BURY + 1) / 14, .05)
     CARDR.location = hp - hd.normalized() * .04; CARDR.rotation_mode = "QUATERNION"; CARDR.rotation_quaternion = V((0, 0, 1)).rotation_difference(hd.normalized())
     # for the closer shot the showmen and their boxes stand further out, just off screen
-    ex = .55 if MID <= f < WIDE else 0
+    ex = .62 if MID <= f < WIDE else 0
     for s in (-1, 1):
         for n in ("pod", "podt", "podb"): bpy.data.objects[f"{n}{s}"].location.x = s * (.88 + ex)
     for a, s in ((AL, -1), (MC, 1)): a.ch.root.location.x += s * ex
