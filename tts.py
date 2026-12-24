@@ -7,7 +7,7 @@ The script is split into sentences, voiced one at a time with the same seed and
 the narrator reference clip in voices/, then joined with short natural pauses.
 Output: 48 kHz mono (wav or mp3 by extension), ready for the usual voice prep.
 """
-import argparse, re, subprocess, sys, time, tempfile, os
+import argparse, hashlib, re, subprocess, sys, time, tempfile, os
 import numpy as np, soundfile as sf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,10 +32,15 @@ def _load(path, *a, **k):  # torchaudio's torchcodec backend doesn't load in thi
 torchaudio.load = _load
 from f5_tts.api import F5TTS
 tts = F5TTS(device='cpu')
+CACHE = os.path.join(tempfile.gettempdir(), 'tts_parts'); os.makedirs(CACHE, exist_ok=True)
 SR = 24000; out = []; t0 = time.time()
 for i, c in enumerate(chunks):
-    wav, sr, _ = tts.infer(a.ref, ref_text, c, seed=a.seed, speed=a.speed, nfe_step=a.nfe, show_info=lambda *x: None)
-    wav = np.asarray(wav, dtype=np.float32); SR = sr
+    key = hashlib.sha1(repr((a.ref, ref_text, c, a.seed, a.speed, a.nfe)).encode()).hexdigest()[:16]; part = os.path.join(CACHE, key + '.wav')      # every finished sentence is kept, so a stopped run carries on
+    if os.path.exists(part): wav, sr = sf.read(part, dtype='float32')
+    else:
+        wav, sr, _ = tts.infer(a.ref, ref_text, c, seed=a.seed, speed=a.speed, nfe_step=a.nfe, show_info=lambda *x: None)
+        wav = np.asarray(wav, dtype=np.float32); sf.write(part + '.tmp', wav, sr, subtype='FLOAT', format='WAV'); os.replace(part + '.tmp', part)
+    SR = sr
     out.append(wav); out.append(np.zeros(int(sr * (0.32 if c.endswith('?') else 0.24)), np.float32))
     print(f'[{i + 1}/{len(chunks)}] {time.time() - t0:.0f}s  {c[:60]}', flush=True)
 y = np.concatenate(out[:-1]); y = y / max(1e-6, np.abs(y).max()) * 0.89
