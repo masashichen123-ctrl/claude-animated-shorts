@@ -342,6 +342,7 @@ const shop = (f: number, cam: CamInfo, out: Stage) => {
   if (!hands) for (const s of [-1, 1] as const) {
     let T = typing(H2, s, f, mAt(M2, S2, f), mCol(S2, f), toW(M2, [s < 0 ? -0.46 : -0.2, 0.27, 0.42]));
     if (jam) { const pull = 0.05 * Math.sin(f * 0.9) * seg(f, C.stuck - 6, C.stuck) * (1 - seg(f, C.stuck + 16, C.stuck + 22)), k = seg(f, C.stuck - 12, C.stuck - 3) * (1 - seg(f, C.so, C.so + 8)); T = mixV(T, [S[0] + s * 0.06 - 0.03 - pull, S[1] - 0.02, S[2]], k); }
+    if (f >= C.stuck - 12 && f < C.stuck) T = mixV([x + s * 0.41, 1.41, z + 0.15], T, seg(f, C.stuck - 13, C.stuck - 3)); // the raised hands swing over
     armOver(out, cam, wI, x, z, y, T, s, INK);
   }
   lines(out, f, CRASH, 10, S[0], S[1] + 0.08, S[2] + 0.1, 1.1); puff(out, f, CRASH, S[0], S[1] + 0.05, S[2] + 0.1, 0.45, 12); lines(out, f, C.arm + 2, 8, S[0], S[1] + 0.1, S[2] + 0.05, 0.55); excl(out, f, CRASH, C.stuck - 8, x, 2.02, z, 0.32); question(out, f, C.so + 2, C.shuffled - 6, x, 2.02, z, 0.28); lines(out, f, C.shuffled + 16, 9, X + 0.3, 1.02, 0.5, 1.15);
