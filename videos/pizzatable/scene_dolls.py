@@ -89,8 +89,8 @@ for o in bpy.data.objects:
 _mark = set(bpy.data.objects); TT = .64                      # table top
 fl = T.box("floor", (9, 8.6, .08), (0, -1.6, -.04), FLOORM); T.uv_box(fl, 1.4)
 YW, DW, DH = 2.70, .58, 1.86                                 # back wall, half width and height of the garden door
-for s in (-1, 1): o = T.box(f"wl{s}", (3.6, .14, 3.6), (s * (DW + 1.8), YW + .07, 1.8), WALLP); T.uv_box(o, 1.2)
-o = T.box("wlt", (2 * DW, .14, 3.6 - DH), (0, YW + .07, (3.6 + DH) / 2), WALLP); T.uv_box(o, 1.2)
+for s in (-1, 1): o = T.box(f"wl{s}", (3.6, .14, 3.6), (s * (DW + 1.8), YW + .07, 1.8), WALLP, c="noline"); T.uv_box(o, 1.2)
+o = T.box("wlt", (2 * DW, .14, 3.6 - DH), (0, YW + .07, (3.6 + DH) / 2), WALLP, c="noline"); T.uv_box(o, 1.2)
 for s in (-1, 1):
     T.box(f"drj{s}", (.11, .22, DH + .06), (s * (DW + .02), YW + .02, (DH + .06) / 2), TRIM); T.box(f"skb{s}", (3.4, .05, .14), (s * (DW + 1.78), YW - .02, .07), TRIM)
     for i, (x0, sz) in enumerate(((0, (.07, .05, DH)), (.50, (.07, .05, DH)))): T.box(f"dl{s}{i}", sz, (s * (DW + .02), YW + .20 + x0, DH / 2), TRIM)      # door leaves, swung out into the garden
@@ -306,12 +306,12 @@ def reel(n, x, y, h, col):
     """cotton reel as a stool"""
     e = _em(n); e.location = (x, y, 0); L = [(lathe(n + "a", [(0, 0), (.17, 0), (.17, .035), (.12, .06), (.12, h - .06), (.17, h - .035), (.17, h), (0, h)], WOODL, "noline", 32), .009)]; L += [(torus(f"{n}t{i}", .118, .021, (0, 0, .085 + .034 * i), (0, 0, 0), sf("thr" + col[1:], col), c="noline", seg=32, rs=8), .003) for i in range(int((h - .15) / .034))]; return par(e, *L)
 reel("rl0", -.76, -.04, .33, "#38bcd0"); shroom("rl1", .76, -.04, .34, .20, z=0); reel("rl2", -.10, .80, .48, "#ff4f8a")
-D1 = Doll("d1", "#ff5f9e", "#fff3c4", "#ffb52e", "buns", "#3558c8").sit(-.76, -.04, .345, 38); D2_ = Doll("d2", "#2fb8c8", "#ffd23f", "#e0592a", "braid", "#2f7a3f").sit(.76, -.04, .345, -38); D3 = Doll("d3", "#9a5fd8", "#ff9ac4", "#7a4326", "pony", "#d8342f").sit(-.10, .80, .495, 6)
+D1 = Doll("d1", "#ff5f9e", "#fff3c4", "#ffb52e", "buns", "#3558c8").sit(-.76, -.04, .345, 38); D2_ = Doll("d2", "#2fb8c8", "#ffd23f", "#e0592a", "braid", "#2f7a3f").sit(.76, -.04, .345, -38); D3 = Doll("d3", "#9a5fd8", "#ff9ac4", "#7a4326", "pony", "#5a3a9a").sit(-.10, .80, .495, 6)
 _m1 = set(bpy.data.objects)                                    # toys on the rug of the dining room: she left her doll waiting there
-TOY = Doll("d0", "#4fae6a", "#ffe08a", "#3a2a30", "buns", "#d8342f"); TOY.root.scale = (.46,) * 3; TOY.sit(-.33, -1.90, .11, 20); TOY.pose(nod=.05, tilt=.12, L=V((.22, -.14, .12)), R=V((-.22, -.14, .12))); TOY.root.location.z = .145
+TOY = Doll("d0", "#4fae6a", "#ffe08a", "#3a2a30", "buns", "#2f7fd6"); TOY.root.scale = (.46,) * 3; TOY.sit(-.33, -1.90, .11, 20); TOY.pose(nod=.05, tilt=.12, L=V((.22, -.14, .12)), R=V((-.22, -.14, .12))); TOY.root.location.z = .145
 for i, (q, c) in enumerate(((1.0, "#2f9d95"), (.84, "#fff3d6"), (.66, "#ff8a5a"), (.40, "#ffd98a"))): _cyl(f"rug{i}", .98 * q, .012 + .004 * i, (.02, -1.62, .008 + .002 * i), sf("rug" + c[1:], c)).scale.y = .62
 def block(n, x, y, z, a, c, k=.17): o = box(n, k, k, k, (x, y, z + k / 2), sf("blk" + c[1:], c), .014); o.rotation_euler = (0, 0, a); _hull(o, .008, taper=0.0)
-block("tk0", .40, -1.72, .028, .35, "#2f7fd6"); block("tk1", .60, -1.60, .028, -.2, "#ffd23f"); block("tk2", .49, -1.66, .198, .1, "#e8453c"); _hull(T.ell("tball", (.105,) * 3, (.10, -1.93, .13), sf("ball", "#8a5fe0", gloss=.6), c="noline", seg=28, rings=18), .009, taper=0.0); _hull(torus("tball2", .104, .012, (.10, -1.93, .13), (.9, .9, 0), sf("ballr", "#ffd23f"), c="noline", seg=36, rs=8), .003, taper=0.0)
+block("tk0", .40, -1.72, .028, .35, "#2f7fd6"); block("tk1", .60, -1.60, .028, -.2, "#ffd23f"); block("tk2", .49, -1.66, .198, .1, "#e8453c"); _hull(T.ell("tball", (.105,) * 3, (.10, -1.93, .13), sf("ball", "#8a5fe0", gloss=.6), c="noline", seg=28, rings=18), .009, taper=0.0); _hull(torus("tball2", .104, .012, (.10, -1.93, .13), (0, 1.15, .55), sf("ballr", "#ffd23f"), c="noline", seg=36, rs=8), .003, taper=0.0)
 _cyl("tseat", .085, .12, (-.33, -1.90, .080), sf("thr2f9d95", "#ffc531")); _hull(bpy.data.objects["tseat"], .008, taper=0.0)
 ROOM += [o for o in bpy.data.objects if o not in _m1]; _mark |= set(o for o in bpy.data.objects if o not in _m1)
 # butterfly
@@ -333,7 +333,7 @@ def parent_(a, key, sd, f, f0):
     an = SLA[key]; cr = V((PC.x + PR_ * math.cos(an), PC.y + PR_ * math.sin(an), PZZ)); out = V((math.cos(an), math.sin(an), 0)); look = ss((f - HOP[0] - (2 if sd > 0 else 0)) / 7)
     a.at(sd * .665, .06, -sd * 24)
     hold_ = V((sd * .47, -.17, .955 + .006 * math.sin(f * .2 + sd))); p = k1(f, (f0, cr), (f0 + 5, cr + out * .07 + V((0, 0, .05))), (f0 + 14, hold_)); u = ss((f - f0) / 14); slice_at(PZ[key], p, lerp(an, D2(130 if sd < 0 else 50), u), -.20 * u, 0)
-    grab = p + out * -.005 + V((0, 0, .062 * (1 - u) + .045 * u)) + V((sd * .012, 0, 0)); h = k1(f, (F0 - 2, V((sd * .52, -.08, .93))), (f0 - 5, grab + V((0, 0, .03))), (f0 - 1, grab)) if f < f0 else grab
+    grab = p + out * -.005 + V((sd * -.02 * u, -.035 * u, .100 + .006 * u)); h = k1(f, (F0 - 2, V((sd * .52, -.08, .93))), (f0 - 5, grab + V((0, 0, .03))), (f0 - 1, grab)) if f < f0 else grab
     off = V((sd * .78, -.02, .70)); ex = ("grin" if f < GRAB + 2 else "shock" if f < SHOW + 5 else "confused" if sd < 0 else "smile") if f < HOP[0] + 2 else ("shock" if f < RUN[0] + 8 else "smile")
     reach(1.12); a.pose(f, ex, **{"armL" if sd < 0 else "armR": h, "armR" if sd < 0 else "armL": off}, lean=.12 * (1 - .5 * u), head_yaw=lerp(k1(f, (F0, sd * .10), (GRAB, -sd * .10), (GRAB + 5, -sd * .42)), -sd * .95, look), head_nod=lerp(.13, -.02, ss((f - GRAB) / 6)), head_tilt=sd * .05 * u, look=0); reach(1)
     tip = PZ[key].matrix_basis @ V((-PR_ * .93, 0, .04)); return tip, PC + V((math.cos(an) * .04, math.sin(an) * .04, .066))
