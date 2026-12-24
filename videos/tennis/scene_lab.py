@@ -122,11 +122,11 @@ def vis(o, on):
 _BM = {}
 def _bmesh_ball(col):
     if col not in _BM:
-        m, sm = BMAT[col]; bm = T.bm_sphere(1, 28, 18); n0 = len(bm.faces); pts = []; n = 56
+        m, sm = BMAT[col]; bm = T.bm_sphere(1, 22, 14); n0 = len(bm.faces); pts = []; n = 40
         for i in range(n):
             t = math.tau * i / n; a, k = .75, .25; pts.append(V((a * math.cos(t) + k * math.cos(3 * t), a * math.sin(t) - k * math.sin(3 * t), 2 * math.sqrt(a * k) * math.sin(2 * t))).normalized())
         R = []
-        for i in range(n): s = pts[i].cross(pts[(i + 1) % n] - pts[i - 1]).normalized(); R.append([bm.verts.new((pts[i] + s * w).normalized() * h) for w, h in ((-.065, 1.004), (0, 1.022), (.065, 1.004))])
+        for i in range(n): s = pts[i].cross(pts[(i + 1) % n] - pts[i - 1]).normalized(); R.append([bm.verts.new((pts[i] + s * w).normalized() * h) for w, h in ((-.065, 1.004), (0, 1.028), (.065, 1.004))])
         for i in range(n):
             for j in (0, 1): q = bm.faces.new((R[i][j], R[i][j + 1], R[(i + 1) % n][j + 1], R[(i + 1) % n][j])); q.normal_update(); q.material_index = 1; (q.normal_flip() if q.normal.dot(pts[i]) < 0 else None)
         o = T.mesh_obj("bm_" + col, bm, [m, sm], "noline"); h = _hull(o, .085, taper=0.0); h = h or o.children[0]; _BM[col] = (o.data, h.data); [bpy.data.objects.remove(q) for q in (h, o)]
@@ -469,6 +469,21 @@ def dancers(f):
         a.pose(f, ("laugh", "grin", "laugh", "grin", "laugh")[i], armL=al, armR=ar, legs=legs, look=0, nb=True, bob=-.05 * sq, squash=1 - .06 * sq, head_tilt=.13 * s, head_nod=-.08, breathe=False, poles={"L": V((.5, .1, -.1)), "R": V((-.5, .1, -.1))})
 def face_puffs():
     for o in PF: o.rotation_euler.z = 0
+def everything(o, out):
+    out.append(o); [everything(c, out) for c in o.children]; return out
+_ALL = {}
+def park(roots, off):
+    """leave things that are out of the picture out of the render: the ink pass needs a lot of memory for every mesh"""
+    for q in roots:
+        for o in _ALL.setdefault(q.name, everything(q, [])): o.hide_render = off
+def area(o): return (o.matrix_world @ V(o.bound_box[0]) + o.matrix_world @ V(o.bound_box[6])).x / 2 if o.type == "MESH" else o.matrix_world.translation.x
+SETS = {}
+def cull(f):
+    if not SETS:
+        bpy.context.view_layer.update(); mv = {q.name for a in CAST for q in everything(a.ch.root, [])}
+        for o in bpy.data.objects:
+            if o.parent is None and o.type in ("MESH", "EMPTY") and o.name not in mv and (o.type == "EMPTY" or max(o.dimensions) < 3) and o not in PF and o not in SW and o not in (CB, PN, YB0, HB, ST) and o.location.z > -5 and not o.name.startswith(("tr", "rd", "rc", "fly_")): x = area(o); SETS.setdefault("desk" if x > 2.6 else "mach" if x < -1.15 else "mid", []).append(o)
+    park(SETS["desk"], not in_c(f)); park(SETS["mid"], in_c(f)); park(SETS["mach"], f >= C0 or f > W_FIRE + 16)
 def signs(f):
     for c, t in (("white", W_X), ("orange", O_X), ("blue", B_X), ("yellow", Y_TICK)):
         u = f - t; o = SIGN[c]; on = u >= 0; k = 1 + .9 * math.exp(-u / 1.6) if on else 1; o.hide_render = not on; [setattr(q, "hide_render", not on) for q in o.children]; o.scale = (k,) * 3
@@ -483,7 +498,7 @@ def anim(f):
              (D0, 0, F1, (.05, -4.55, 2.25), (0, -.1, 1.30), 45, (-.03, -4.95, 2.38), (0, -.1, 1.34), 45, .6, 2.8, fd, .2)])
     for a in CAST: a.hide()
     for o in (CB, PN, YB0, HB): o.location = (0, 0, -9)
-    C.ARM_L = .20; machine(f); signs(f); fly(f); RAIN_D.show(f if f >= D0 else -1); RAIN_C.show(f if in_c(f) else -1); ST.location = (0, 0, -9); u = 0
+    cull(f); C.ARM_L = .20; machine(f); signs(f); fly(f); RAIN_D.show(f if f >= D0 else -1); RAIN_C.show(f if in_c(f) else -1); ST.location = (0, 0, -9); u = 0
     if f < C0: testers(f); viewers(f)
     elif f < D0: bosses(f)
     else: dancers(f)
@@ -494,4 +509,6 @@ def anim(f):
     elif f < C0 and fire: pose_puffs(PF, MUZ + BD_ * .12, .26, (f - fire + 1) / 11, .05)
     else: pose_puffs(PF, (0, 0, -9), 1, 0)
     face_puffs()
+    bpy.context.view_layer.update(); park([a.ch.root for a in CAST if a.ch.root.location.z > -5], False); park([a.ch.root for a in CAST if a.ch.root.location.z < -5] + [b for b in (CB, PN, YB0, HB, ST, *FLY.values(), *RAIN_C.b, *RAIN_D.b) if b.location.z < -5], True); park([b for b in (CB, PN, YB0, HB, ST, *FLY.values(), *RAIN_C.b, *RAIN_D.b) if b.location.z > -5], False)
+    if os.environ.get("COUNT"): print("POLYS", f, sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH" and not o.hide_render), sum(1 for o in bpy.data.objects if o.type == "MESH" and not o.hide_render), flush=True)
 if __name__ == "__main__": run(anim, soft={t.o for t in TR.values()})
