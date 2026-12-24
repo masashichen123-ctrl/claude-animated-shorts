@@ -136,7 +136,7 @@ fm = MB(); FX = [-3.0 + 1.35 * i for i in range(8)]
 for i, x in enumerate(FX): fm.box((.11, .11, .95), (x, 3.35 + .05 * (i % 2), .44))
 fm.obj("fence", POST, W, .8); [rod(f"fw{i}{z}", (a, 3.30, z), (b, 3.30, z), .010, STEEL_, c="noline") for i, (a, b) in enumerate(zip(FX, FX[1:])) for z in (.42, .76)]
 GH = galah("gal", FX[2], 3.36, .915, .25, 1.35); GH2 = galah("gam", X3 - 1.10, 6.45, 2.13, -.3, 1.5)
-for i, (x, y, h) in enumerate(((1.75, 5.6, 1.15), (-3.3, 7.5, 1.4), (3.4, 8.8, 1.0))): lathe(f"tm{i}", [(0, h), (.08, h * .97), (.16, h * .8), (.20, h * .6), (.28, h * .35), (.33, h * .15), (.42, 0), (0, 0)], RK[1], W, 11).location = (x, y, 0)
+for i, (x, y, h) in enumerate(((1.75, 5.6, 1.15), (-3.3, 7.5, 1.4), (9.5, 8.8, 1.0))): lathe(f"tm{i}", [(0, h), (.08, h * .97), (.16, h * .8), (.20, h * .6), (.28, h * .35), (.33, h * .15), (.42, 0), (0, 0)], RK[1], W, 11).location = (x, y, 0)
 for i, (x, y, r) in enumerate(((1.35, 2.55, .30), (1.75, 2.75, .20), (-1.45, 2.3, .22), (-3.0, 5.6, .5), (3.6, 5.4, .45), (X3 - 1.75, 2.6, .30), (X3 - 1.35, 2.8, .18), (X3 + 1.9, 2.2, .28), (X3 + 2.5, 3.8, .5))): rockb(f"rb{i}", x, y, (r * 1.2, r, r * .85), i + 5, z=r * .35)
 for i, (x, y, s) in enumerate(((1.25, 1.95, .36), (-1.35, 1.75, .30), (-.45, 3.0, .40), (.75, 4.4, .45), (-2.5, 3.1, .42), (2.4, 3.6, .42), (-1.15, -1.62, .30), (1.22, -1.75, .26), (X3 - 1.35, 1.4, .32), (X3 + 1.45, 1.5, .34), (X3 - .5, 4.4, .42), (X3 + .9, 4.2, .40), (X3 - 1.0, -1.45, .30), (X3 + 1.05, -1.25, .28), (X3 + 2.4, 5.0, .4), (X3 - .74, -2.45, .36), (X3 + .72, -2.30, .30), (X3 + .42, -2.75, .20), (-.78, -1.72, .32), (.80, -1.62, .26))): spinifex(f"sf{i}", x, y, s, i)
 rr = random.Random(5)
@@ -299,9 +299,9 @@ def shot_clock(f):
     RG.pose(f, "smug" if f < YOURS + 9 else "grin" if f < SLAP + 5 else "laugh", armL=aL, armR=aR, lean=.16, head_tilt=.06 * math.sin(f * .16) - .08 * pt, head_yaw=-.10, bob=.012 * abs(math.sin(f * .42)) if f > SLAP + 5 else 0, breathe=f <= SLAP + 5)
     c = ss((f - CHECK) / 7); tl = ss((f - TILT) / 6); tap = .5 + .5 * math.sin((f - CHECK) * .8)
     ROO.w.time(3 + max(0, s) * .036); aRw = V((-.125, -.27, .74)).lerp(V((-.215, -.28, 1.00 + .012 * tap)), c * (1 - .25 * tl)); aLw = V((.125, -.27, .72))
-    ROO.pose(X3 - .78, -.26, 12, 0, sq=.03 * bell(f, SLAP, SLAP + 7), joey=1, armR=aRw, armL=aLw, face=dict(look=lerp(1, -1, c) + 1.6 * tl, up=.4 - .9 * c + .9 * tl, yaw=lerp(.42, -.30, c) + .40 * tl, nod=.12 * c * (1 - .8 * tl), brow=.4 + .6 * c, tilt=-.32 * tl + .04 * math.sin(f * .12), ear=.35 * bell(f, SLAP, SLAP + 9), sad=.5 * c * (1 - tl), blink=f % 71 in (4, 5, 6) or f in (CHECK + 14, CHECK + 15)),
+    ROO.pose(X3 - .78, -.26, 12, 0, sq=.03 * bell(f, SLAP, SLAP + 7), joey=1, armR=aRw, armL=aLw, face=dict(look=lerp(1, -1, c) + 1.6 * tl, up=.4 - .9 * c + .9 * tl, yaw=lerp(.42, -.30, c) + .40 * tl, nod=.12 * c * (1 - .8 * tl), brow=.4 + .6 * c, tilt=-.32 * tl + .04 * math.sin(f * .12), ear=.35 * bell(f, SLAP, SLAP + 9), sad=.5 * c * (1 - tl), blink=f % 71 in (4, 5, 6)),
         jface=dict(look=.9, up=.6, yaw=.45, tilt=.36 * tl, brow=.7, ear=.3 * bell(f, SLAP + 2, SLAP + 11)))
-    g = ss((f - RUN - 1) / 13); AD.set(dialat, DR * 1.24, .105, D2(138), D2(138) - D2(104) * g - .12 * math.sin(max(0, f - RUN - 14) * .22) * .5, min(1, (f - RUN + 1) / 4) if f >= RUN - 1 else 0, lift=(0, .006))
+    g = ss((f - RUN + 5) / 13); AD.set(dialat, DR * 1.24, .105, D2(138), D2(138) - D2(104) * g - .12 * math.sin(max(0, f - RUN - 8) * .22) * .5, min(1, (f - RUN + 5) / 4) if f >= RUN - 4 else 0, lift=(0, .006))
     for i, o in enumerate(PING):
         u = (f - SLAP) / 9; a = -1.25 + .19 * i; k = .075 * math.sin(math.pi * u) if 0 < u < 1 else 0; o.scale = (k,) * 3; o.location = V((DX, -.12, DO)) + V((math.sin(a), 0, math.cos(a))) * (DO + .10 + .20 * eo(max(0, u), 2)); o.rotation_euler = (0, i + f * .1, 0)
 
