@@ -10,17 +10,17 @@ from sets import half_timber, barrel, cart, COBBLE, TIMBER
 import sets as SETS
 OAK_ = SETS.OAK
 
-# ================================================================ timing: the only numbers to change when the voice moves (PROVISIONAL)
-F0, F1 = 356, 676
-TIE = 379                  # the rope is yanked tight ("tie" 379)
-HANG = 421; NECK = 444     # the string goes over his cap ("hang"), the loaf drops on his chest ("loaf" 444)
-CUT2 = 482; DRAG = 490     # beside the sled; the donkey pulls ("drag" 492)
-TOWN = 541                 # the camera draws back and shows everybody ("in front of the whole town" 534-565)
-CUT3 = 586; AGAIN = 600    # another tiny loaf ("again" 602)
-CUT4 = 622                 # the pillory, board still open ("and you went" 622)
-SLAM = 645                 # the board comes down ("pillory" 648)
-SPLAT = 656; PIGEON = 663  # soft tomato on the board, the pigeon sits down on his cap
-BUMPS = [506, 527, 549, 570]          # frames in which the sled runs over a raised stone
+# ================================================================ timing: the only numbers to change when the voice moves
+F0, F1 = 345, 625          # on screen 349-621
+TIE = 357                  # the rope is yanked tight ("tie" 359)
+HANG = 401; NECK = 444     # the string over his cap comes down ("hang" 402), the loaf drops on his chest ("neck" 446)
+CUT2 = 465; DRAG = 472     # beside the sled ("and" 467); the donkey pulls ("drag" 474)
+TOWN = 527                 # the camera draws back and shows everybody ("in front of the whole town" 514-546)
+CUT3 = 559; AGAIN = 571    # another tiny loaf ("again" 572)
+CUT4 = 584                 # the pillory, board still open ("and you went" 587)
+SLAM = 596                 # the board comes down ("went" 597)
+PIGEON = 604; SPLAT = 610  # the pigeon sits down on his cap ("in the" 602-607), soft tomato on the board ("pillory" 611)
+BUMPS = [487, 505, 522, 541]          # frames in which the sled runs over a raised stone
 
 # ================================================================ helpers
 def key(f, ks, e=ss):
@@ -370,7 +370,7 @@ def shot_tie(f):
     TM.pose(f, "smug" if f < TIE - 4 else "pained" if f < TIE + 9 else "grin", armL=mix(h1, wp(TM, (.10, -.25, .68)), rl), armR=mix(h2, wp(TM, (-.17, -.10, .60)), rl), lean=lean * (1 - .7 * rl), legs=((.11, -.16 * tg, .0), (-.10, .14, 0)), head_yaw=.10, head_tilt=.05 * math.sin(f * .14))
     a1, a2 = TM.ch.hand_world("L"), TM.ch.hand_world("R"); TAIL.set(sag(kp, a1, .16 * (1 - tg) + .02 + .06 * rl, 8) + ([a2] if rl < .5 else []) + [a1.lerp(a2, .5) + V((.01, -.05, -.18)), a1.lerp(a2, .5) + V((-.01, -.07, -.36))], .0120)
     bz = .165; by = r.p.y + .47; bl.at(.03, by, 0, bz); zt = bk.ch.torso.matrix_world.translation.z
-    lift_ = ss((f - HANG + 14) / 10); hz = lerp(lerp(.62, 1.13, lift_), .90, dn); hx = lerp(.20, .275, max(lift_, dn)); hy = lerp(-.24, -.36, lift_); away = ss((f - NECK + 6) / 9)
+    lift_ = 1.0; hz = lerp(lerp(.62, 1.13, lift_), .90, dn); hx = lerp(.20, .275, max(lift_, dn)); hy = lerp(-.24, -.36, lift_); away = ss((f - NECK + 6) / 9)
     H = [V((q * hx, 0, 0)) + V((.03, by + hy, hz + bz)) for q in (1, -1)]; R_ = [wp(bl, (q * .20, -.10, .60 if q > 0 else .60)) for q in (1, -1)]; cr = [wp(bl, (.09, -.20, .72)), wp(bl, (-.09, -.20, .74))]
     bl.pose(f, "smug" if f < HANG - 4 else "skeptical" if f < NECK else "smug" if f < NECK + 12 else "grin", armL=mix(H[0], cr[0], away), armR=mix(H[1], cr[1], away), head_nod=.18 * lift_ * (1 - away) + .04 * math.sin(f * .2) * away, head_yaw=.10 * math.sin(f * .09), look=0)
     Mi = bk.ch.torso.matrix_world.inverted()
@@ -417,14 +417,14 @@ def shot_drag(f):
 def shot_again(f):
     """in the square: 'would you like another one?'"""
     bk.at(-.44, -.05, 30); bl.at(.46, .02, -26); k = ss((f - AGAIN + 9) / 8); q = ss((f - AGAIN - 6) / 7); hd = wp(bk, (.30, -.24, .93 + .015 * math.sin(f * .5))); hid = wp(bk, (.10, .20, .62)); pt = ss((f - AGAIN - 9) / 6)
-    bk.pose(f, "grin" if f < AGAIN + 9 else "nervous", armL=mix(hid, hd, k, .0), armR=tuple(mix((-.20, -.08, .60), (-.24, -.16, .84), k)), head_yaw=lerp(.35, .10, ss((f - AGAIN) / 7)), head_tilt=-.08 - .03 * math.sin(f * .3), bob=.010 * abs(math.sin(f * .33)), lean=.03 * k); necklace(f, swing=.006 * math.sin(f * .3))
+    bk.pose(f, "grin" if f < AGAIN + 6 else "nervous", armL=mix(hid, hd, k, .0), armR=tuple(mix((-.20, -.08, .60), (-.24, -.16, .84), k)), head_yaw=lerp(.35, .10, ss((f - AGAIN) / 7)), head_tilt=-.08 - .03 * math.sin(f * .3), bob=.010 * abs(math.sin(f * .33)), lean=.03 * k); necklace(f, swing=.006 * math.sin(f * .3))
     h = bk.ch.hand_world("L"); LOAF2.location = h + V((0, 0, .022)); LOAF2.rotation_euler = (.62, 0, D2(8)); show(k > .02, LOAF2)
-    th = wp(bl, (-.20, -.02, .92)); bl.pose(f, "skeptical" if f < AGAIN + 5 else "angry", armL=wp(bl, (.23, -.05, .66)), armR=mix(wp(bl, (-.10, -.22, .70)), V((.32, .34, 1.02)) if False else wp(bl, (-.36, .02, 1.02)), 0), head_yaw=lerp(-.35, -.12, q), head_nod=lerp(.16, .0, q), head_tilt=.05, lean=.04 * (1 - q), look=0)
+    th = wp(bl, (-.20, -.02, .92)); bl.pose(f, "skeptical" if f < AGAIN + 2 else "angry", armL=wp(bl, (.23, -.05, .66)), armR=mix(wp(bl, (-.10, -.22, .70)), V((.32, .34, 1.02)) if False else wp(bl, (-.36, .02, 1.02)), 0), head_yaw=lerp(-.35, -.12, q), head_nod=lerp(.16, .0, q), head_tilt=.05, lean=.04 * (1 - q), look=0)
     for i, (c, k_, x, y, w) in enumerate(((3, "point", -1.05, 2.2, 28), (5, "laugh", 1.12, 2.1, -28), (6, "laugh", 1.62, 2.7, -34), (7, "point", -1.55, 2.8, 36))): crowd(CR[c], f, k_, (0, 0, 1), x, y, w, i * 1.9)
 def shot_pillory(f):
     PL.root.location = (0, 0, 0); t = f - SLAM; dn = max(0, min(1, (t + 5) / 5)) ** 2; bc = .10 * math.exp(-t / 2.2) * abs(math.sin(t * 1.0)) if t > 0 else 0; lf = (1 - dn) + bc; PL.lift(lf); im = math.exp(-max(0, t) / 4) * math.cos(max(0, t) * 1.2) if t >= 0 else 0
     pg = f - PIGEON; land = math.exp(-max(0, pg) / 3) * math.sin(max(0, pg) * 1.1 + .4) if pg >= 0 else 0; sp = f - SPLAT; fl = math.exp(-max(0, sp) / 4) if sp >= -1 else 0
-    e = "worried" if t < -1 else "shock" if t < 8 else "pained" if -2 <= sp < 6 else "bored"
+    e = "worried" if t < -1 else "shock" if t < 8 else "bored"
     bk.at(0, .17, 0); up = .02 * math.sin(f * .5) * (t < 0); fig = .012 * math.sin(f * .8)
     bk.pose(f, e, armL=V((.40, -.12, .995 + up + fig)), armR=V((-.40, -.12, .995 - up - fig)), lean=.25, bob=-.012 * im, head_nod=lerp(-.06, -.18, ss(t / 10)) + .07 * im + .05 * land, head_yaw=.18 * fl * (sp >= 0) + .02 * math.sin(f * .08), head_tilt=.03 * math.sin(f * .1) - .10 * fl * (sp >= 0), squash=1 - .05 * im - .03 * land, look=0, nb=pg in range(-4, 6))
     # neck and wrists really go through the holes: head forward, forearms from the holes to the hands
@@ -459,7 +459,7 @@ def cam_drag(f):
     """travels with the sled: close behind his feet, then back and up until the whole street is in it"""
     r = dist(f); p = path(r); u = ss((f - TOWN + 6) / 30); t = (f - CUT2) / (CUT3 - CUT2); o = V((-1.20, -3.55, 1.22)).lerp(V((-1.05, -3.75, 1.28)), t).lerp(V((-.22, -4.85, 2.05)), u); a = V((.10, .6, 1.02)).lerp(V((.06, 1.0, 1.02)), u)
     s = V((p.x * .8, r, 0)); return (CUT2, 0, CUT3, s + o, s + a, 38, s + o, s + a, 38, .6, lerp(3.6, 5.0, u), lambda: bk.ch.head.matrix_world.translation, 0)
-CAM1 = (F0, 0, CUT2, (-.30, -4.95, 1.18), (-.14, 0, 1.13), 38, (-.22, -4.35, 1.12), (-.13, 0, 1.03), 38, -.5, 4.0, V((0, -.1, .9)), .1)
+CAM1 = (F0, 0, CUT2, (-.30, -4.95, 1.18), (-.14, 0, 1.13), 38, (-.26, -4.62, 1.12), (-.17, 0, 1.05), 38, -.5, 4.0, V((0, -.1, .9)), .1)
 CAM3 = (CUT3, 0, CUT4, (-.10, -4.80, 1.16), (0, 0, 1.12), 38, (-.06, -4.50, 1.14), (0, 0, 1.11), 38, .5, 3.6, V((0, -.15, 1.0)), .2)
 CAM4 = (CUT4, 0, F1, (-.02, -5.45, 1.14), (.24, 0, 1.14), 38, (.10, -5.02, 1.18), (.23, 0, 1.14), 38, -.5, 3.8, V((0, -.15, 1.1)), .2)
 KICKS.append((TIE, .35)); KICKS.append((DRAG + 1, .6)); KICKS.append((SLAM, 1.0)); [KICKS.append((b + 1, .30)) for b in BUMPS]
