@@ -161,7 +161,7 @@ kn_w = lambda i: V((TW * .375, TVY - .305, KNOB[i].location.z))
 SBH = .56                           # sideboard behind the set; kid and mum kneel up on it
 SB_ = _em("sboard"); SB_.location = (0, 1.30, 0)
 pbox(SB_, "sb_b", (3.3, .50, .40), (0, 0, .34), TEAK); pbox(SB_, "sb_t", (3.4, .54, .04), (0, 0, SBH - .02), TEAK)
-for i in range(6): pbox(SB_, f"sb_d{i}", (.50, .02, .32), (-1.375 + .55 * i, -.255, .34), WHT if i % 2 else TEAK); put(SB_, (T.ell(f"sb_k{i}", (.018,) * 3, (-1.375 + .55 * i + .17, -.275, .36), GOLD, c="noline", seg=12, rings=8), .004))
+for i in range(6): pbox(SB_, f"sb_d{i}", (.50, .02, .32), (-1.375 + .55 * i, -.255, .34), tc("#f0a040") if i % 2 else TEAK); put(SB_, (T.ell(f"sb_k{i}", (.018,) * 3, (-1.375 + .55 * i + .17, -.275, .36), GOLD, c="noline", seg=12, rings=8), .004))
 for x in (-1.5, 1.5): put(SB_, (rod(f"sb_l{x}", V((x, -.15, .15)), V((x * 1.03, -.18, 0)), .022, sTEAK, c="noline"), .005))
 VA = _em("vase"); VA.location = (-1.17, 1.32, SBH); put(VA, (lathe("va_b", [(0, .34), (.045, .34), (.040, .27), (.10, .15), (.11, .08), (.07, 0), (0, 0)], sTEAK, "noline", 32, smooth=True), .008))
 for i in range(5):
@@ -298,7 +298,7 @@ def corn(name, r, parent, loc):
 for i in range(26): r = .125 * math.sqrt((i + .5) / 26); a = i * 2.4; corn(f"bo_p{i}", .030, BO, (r * math.cos(a), r * math.sin(a), .115 + .035 * (1 - (r / .125) ** 2)))
 fuse(BO); SHARED = mark() - _mc; BK_ = _em("tvb"); BK_.location = (.42, -2.75, 0); put(BK_, (box("tb_b", 1.25, .40, .60, (0, 0, .36), sTEAK, .03), .010), (box("tb_p", .95, .03, .40, (0, -.21, .36), sf("tvbk", "#5a3a34")), .006), (_cyl("tb_a", .06, .05, (0, .05, .68), CHROME), .005), *[(rod(f"tb_r{q}", V((q * .03, .05, .68)), V((q * .22, .05, 1.0)), .010, CHROME, c="noline"), .004) for q in (-1, 1)], *[(box(f"tb_s{q}", .60, .02, .022, (0, -.23, .24 + .06 * q), DRK), 0) for q in range(5)]); fuse(BK_); KER = _em("ker"); corn("ke_c", .042, KER, (0, 0, 0))
 MG = _em("mag"); MR = .150; put(MG, (torus("mg_r", MR, .016, (0, 0, 0), (math.pi / 2, 0, 0), GOLD, c="noline", seg=48, rs=10), .006), (rod("mg_h", V((0, 0, -MR - .01)), V((0, 0, -MR - .20)), .018, sTEAK, c="noline"), .006))
-disc2("mg_g", MR, MR, .002, T.flat("ct_lens", "#e9fbff", 1.0), MG, 48); EYE = _em("eye"); EYE.parent = MG
+disc2("mg_g", MR, MR, .002, T.flat("ct_lens", "#e9fbff", 1.0, alpha=.45), MG, 48); EYE = _em("eye"); EYE.parent = MG
 disc2("ey_i", .112, .112, -.001, INKM, EYE, 44); disc2("ey_w", .099, .099, -.002, T.flat("ct_ew", "#ffffff", 1.0), EYE, 44); IRIS = _em("iris"); IRIS.parent = EYE; disc2("ey_c", .054, .054, -.003, T.flat("ct_ir", "#3aa0e8", 1.0), IRIS, 32); disc2("ey_p", .032, .032, -.004, INKM, IRIS, 28); q = disc2("ey_g", .012, .012, -.005, T.flat("ct_ew", "#ffffff", 1.0), IRIS, 16); q.location.x, q.location.z = -.018, .020
 poly2("mg_s", [(-.115, .035), (-.090, .075), (-.050, .110), (-.062, .118), (-.105, .085), (-.128, .042)], -.007, T.flat("ct_ew", "#ffffff", 1.0), MG)
 SET2 = mark() - _m1 - SHARED
@@ -312,7 +312,7 @@ DAD = local("dad", "#4a56c8", "#2b2430", 4); DAD.ch.name; GR = granny(); MUM = l
 
 def play(f):
     """everything on the glass"""
-    show(1); CAT.location = (.50, -1.62, .03); CAT.rotation_euler = (0, 0, math.pi + .25); TAIL.rotation_euler = (0, .12 * math.sin(f * .28), .25 * math.sin(f * .21)); BO.location = (-.42, -1.45, .03); BO.rotation_euler = (0, 0, 0); CATH.rotation_euler = (-.12, .10 * math.sin(f * .1), key(f, ((COLOR, -.35), (COLOR + 3, .5), (GONE + 2, .5), (GONE + 8, -.6), (BACK + 2, -.6), (GONE2, .3), (GONE2 + 8, .9), (GONE2 + 14, .9), (GONE2 + 20, -.9))))
+    show(1); CAT.location = (.17, -1.60, .03); CAT.rotation_euler = (0, 0, math.pi + .25); TAIL.rotation_euler = (0, .12 * math.sin(f * .28), .25 * math.sin(f * .21)); BO.location = (-.30, -1.50, .03); BO.rotation_euler = (0, 0, 0); CATH.rotation_euler = (-.12, .10 * math.sin(f * .1), key(f, ((COLOR, -.35), (COLOR + 3, .5), (GONE + 2, .5), (GONE + 8, -.6), (BACK + 2, -.6), (GONE2, .3), (GONE2 + 8, .9), (GONE2 + 14, .9), (GONE2 + 20, -.9))))
     R = 0 if f < COLOR else 1.35 * eo((f - COLOR) / 9, 1.6) if f < COLOR + 9 else 9
     for r in CM: r.outputs[0].default_value = R if R else -1
     SNW.default_value = f * 1.7; k = 1 - ss((f - ON) / 4); SNOW.scale.z = max(.001, k); SNOW.hide_render = k < .02
@@ -332,16 +332,16 @@ def play(f):
         lost = (GONE + 3 < f < BACK) or f > GONE2 + 3; m.h.location.x = .016 * math.sin(f * .45 + (m is MN)) if lost else 0
     p, v, g, h = ball_scr(f); r = BR_(v) * (1 + 1.1 * h); hid = GONE <= f < BACK or f >= GONE2
     BL.location.x, BL.location.z = p.x, p.y; BL.scale = (r, 1, r)
-    if hid: r = LWD(v) * .60; BL.scale = (r, 1, r)
+    BL.hide_render = hid          # exactly as white as the line it lies on
     SB2.location.x, SB2.location.z = g.x, g.y - r * .5; SB2.scale = (r, 1, r); SB2.hide_render = hid or f < 262
     for i, o in enumerate(TR):
         q = f - .75 * (i + 1); o.hide_render = hid or (f >= BACK and q < BACK) or q < 262
         if not o.hide_render: pp, vv, _, hh = ball_scr(q); rr = BR_(vv) * (1 + 1.1 * hh) * (.92 - .13 * i); o.location.x, o.location.z = pp.x, pp.y; o.scale = (rr, 1, rr)
-    u = (f - COLOR) / 24
+    u = (f - COLOR) / 17
     for i, o in enumerate(SPARK):
         h = not 0 < u < 1; o.hide_render = h; [setattr(c, "hide_render", h) for c in o.children]
         if h: continue
-        a = math.tau * i / len(SPARK) + .2; e = eo(u, 2.6); k = .085 * min(1, u * 7) * (1 - ss((u - .45) / .55)); o.location = SCR + V((math.sin(a) * (.30 + 1.0 * e), -.30 - .35 * e, math.cos(a) * (.25 + 1.05 * e) - .5 * u * u)); o.scale = (k,) * 3; o.rotation_euler = (0, u * 3 + i, 0)
+        a = DEG(62 + 236 * i / (len(SPARK) - 1)); e = eo(u, 2.6); k = .085 * min(1, u * 7) * (1 - ss((u - .45) / .55)); o.location = SCR + V((math.sin(a) * (.30 + 1.0 * e), -.08, math.cos(a) * (.25 + 1.05 * e) - .5 * u * u)); o.scale = (k,) * 3; o.rotation_euler = (0, u * 3 + i, 0)
 
 # ================================================================ acting, part 1
 def aside(f, g):
@@ -413,14 +413,14 @@ def couch(f):
         hip0 = V((kx, .38, SEAT + .50 * KD.k)); hip1 = V((kx + .02, .96, 1.12)); hip = hip0.lerp(hip1, tip) + V((0, 0, .30 * math.sin(math.pi * tip))); M_ = Matrix.Translation(hip) @ Matrix.Rotation(a, 4, "X") @ Matrix.Rotation(DEG(178), 4, "Z") @ Matrix.Translation(V((0, 0, -.50 * KD.k))); r = KD.ch.root; r.location = M_.to_translation(); r.rotation_euler = M_.to_euler(); bpy.context.view_layer.update()
     # granny: gets out her magnifying glass
     y = hd("gr"); m = ss((f - UP + 4) / 8); C.ARM_L = .20 + .03 * m; sw = .05 * math.sin((f - UP) * .22) * m; GR.at(CX[2], CY, 0, SEAT - .556); lap = W3(GR, (-.13, -.26, .60)); hc = W3(GR, (-.060 + sw, -.46 + .06, 1.17)); hold_ = lerp(0, 1, m); mc = (lap + V((.16, -.05, .17))).lerp(hc + V((0, -.02, 0)), m)
-    vis = True; MG.location = mc; MG.rotation_euler = (0, lerp(1.0, .30, m), 0); grip = V(MG.location) + Matrix.Rotation(lerp(1.0, .30, m), 3, "Y") @ V((0, 0, -MR - .11)); EYE.hide_render = False; EYE.scale = (max(.001, ss((m - .45) / .4)),) * 3; bl = 1 if (f - UP) % 24 > 21 else 0; IRIS.location = (.030 * math.sin((f - UP) * .35), 0, .008 * math.cos(f * .3)); EYE.scale.z = EYE.scale.x * (.12 if bl else 1)
+    vis = True; MG.location = mc; MG.rotation_euler = (0, lerp(1.0, .30, m), 0); grip = V(MG.location) + Matrix.Rotation(lerp(1.0, .30, m), 3, "Y") @ V((0, 0, -MR - .11)); EYE.hide_render = False; EYE.scale = (max(.001, ss((m - .45) / .4)),) * 3; IRIS.location = (.030 * math.sin((f - UP) * .35), 0, .008 * math.cos(f * .3))
     GR.pose(f, "smile" if f < TURN[0] else "confused" if f < TURN[2] else "ct_squint", armL=W3(GR, (.17, -.24, .62)), armR=grip if vis else lap, legs=SITP(), look=lk(y * (1 - m)), head_yaw=y * (1 - m) + .4 * sw, head_nod=.03 + .06 * m, lean=.05 + .16 * m, head_tilt=.05 * jolt - .06 * m)
     if m > .9: reach(f, GR, ("R", grip))
     # dad: gets up, pulls out his seat cushion and looks under it
-    lf = ss((f - LIFT) / 8); C.ARM_L = .23 + .10 * lf; y = hd("dad"); u = ss((f - UP + 2) / 7); tn = ss((f - UP - 1) / 7); dx, dy = CX[3] + .02, lerp(CY, -.40, u); DAD.at(dx, dy, lerp(0, -122, tn), lerp(SEAT - .556, 0, ss(u * 1.3)) + .05 * math.sin(math.pi * u))
-    c0 = V((CX[3], .27, SEAT - .075)); c1 = V((dx, dy + .02, 1.555 + .012 * math.sin(f * .5))); mid = V((CX[3], -.02, 1.05)); cp = c0.lerp(mid, lf).lerp(mid.lerp(c1, lf), lf); wob = .05 * math.sin((f - LIFT) * .5) * lf; CUSH.location = cp; CUSH.rotation_euler = (lerp(0, -.12, lf), wob, lerp(0, DEG(58), lf)); Mx = Euler(CUSH.rotation_euler).to_matrix(); gr = lambda s: cp + Mx @ V((-s * .275, lerp(-.10, 0, lf), -.03))
+    lf = ss((f - LIFT) / 8); C.ARM_L = .23 + .05 * ss((f - UP) / 6) + .05 * lf; y = hd("dad"); u = ss((f - UP + 2) / 7); tn = ss((f - UP - 1) / 7); dx, dy = CX[3] + .02, lerp(CY, -.40, u); DAD.at(dx, dy, lerp(0, -122, tn), lerp(SEAT - .556, 0, ss(u * 1.3)) + .05 * math.sin(math.pi * u))
+    c0 = V((CX[3], .27, SEAT - .075)); c1 = V((dx, dy + .02, 1.555 + .012 * math.sin(f * .5))); mid = V((CX[3], -.02, 1.05)); cp = c0.lerp(mid, lf).lerp(mid.lerp(c1, lf), lf); wob = .05 * math.sin((f - LIFT) * .5) * lf; CUSH.location = cp; CUSH.rotation_euler = (lerp(0, -.12, lf), wob, lerp(0, DEG(58), lf)); Mx = Euler(CUSH.rotation_euler).to_matrix(); gr = lambda s: cp + Mx @ V((-s * lerp(.19, .275, lf), lerp(-.34, 0, lf), -.02))
     kn = lambda s: W3(DAD, (s * .16, -.20, .62)); g_ = lambda s: kn(s) if f < UP + 2 else kn(s).lerp(gr(s), ss((f - UP - 2) / 7)); lg = [tuple(V(a).lerp(V((s * .10, 0, 0)), u)) for a, s in zip(SITP(), (1, -1))]; dip = ss((f - UP - 2) / 6) * (1 - lf)
-    DAD.pose(f, "neutral" if f < TURN[0] else "confused" if f < UP else "ct_squint" if f < LIFT + 5 else "worried", armL=g_(1), armR=g_(-1), legs=lg, look=lk(y) if tn < .3 else -1, head_yaw=lerp(y, 1.05, tn), head_nod=.04 + .22 * dip + .16 * lf, lean=.05 + .30 * dip + .02 * lf, bob=-.10 * dip, head_tilt=.05 * jolt)
+    DAD.pose(f, "neutral" if f < TURN[0] else "confused" if f < UP else "ct_squint" if f < LIFT + 5 else "worried", armL=g_(1), armR=g_(-1), legs=lg, look=lk(y) if tn < .3 else -1, head_yaw=lerp(y, 1.38, tn), head_nod=.04 + .22 * dip + .16 * lf, lean=.05 + .36 * dip + .02 * lf, bob=-.17 * dip, head_tilt=.05 * jolt)
     if f >= LIFT: reach(f, DAD, ("L", gr(1)), ("R", gr(-1)))
     C.ARM_L = .20
     # cat
@@ -429,7 +429,7 @@ def couch(f):
 KICKS += [(COLOR + 1, .6), (LIFT + 1, .25)]
 def anim(f):
     fs = lambda: SCR + V((0, -.10, .1)); fc = lambda: V((0, .1, 1.0))
-    cams(f, [(F0, 0, 338, (.10, -5.35, 1.66), (.02, .4, .93), 45, (.02, -5.00, 1.64), (.0, .4, .93), 45, -.5, 2.8, fs, .1),
+    cams(f, [(F0, 0, 338, (.08, -5.60, 1.68), (.0, .4, .93), 45, (.0, -5.42, 1.66), (.0, .4, .93), 45, -.5, 2.8, fs, .1),
              (334, 24, GONE2 + 1, (-.02, -3.62, 1.36), (-.02, .4, .82), 45, (-.02, -3.44, 1.34), (-.02, .4, .82), 45, .4, 2.8, fs, .1),
              (GONE2, 20, CUT - 1, (.0, -4.80, 1.58), (.0, .4, .92), 45, (.0, -4.68, 1.56), (.0, .4, .92), 45, .4, 2.8, fs, .1),
              (CUT, 0, F1, (.14, -5.62, 1.86), (.05, .3, .92), 45, (.06, -5.42, 1.82), (.05, .3, .95), 45, -.5, 3.2, fc, .1)])
