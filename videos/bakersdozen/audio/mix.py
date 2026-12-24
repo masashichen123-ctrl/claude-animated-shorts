@@ -14,7 +14,7 @@ from instruments import pluck, brush, m2f
 # frame = when the sound STARTS (30 fps, whole video); hits sound at once, puffs and slides swell for a frame or two.
 # gain = dB against the voice's loud syllables (0 = as loud as the voice). pan: -1 left .. 1 right.
 CUES = [
-    # frame, sound,          gain, pan      (shop and bakery: provisional until the pictures are final)
+    # frame, sound,          gain, pan      (from the finished pictures)
     (33,   'donut_plop',    -10.0,  0.05),   # thirteenth donut lands on the pile
     (111,  'uh_oh',         -13.0, -0.20),   # he sees the shadow
     (172,  'scale_thump',   -10.0, -0.10),   # scales on the counter
@@ -25,6 +25,7 @@ CUES = [
     (315,  'tick_',         -13.0,  0.10),   # it drops back
     (337,  'gotcha',        -10.0,  0.00),   # everybody points
     (357,  'rope_yank',     -11.0,  0.00),   # rope pulled tight
+    (400,  'whoosh_in',     -14.0,  0.05),   # necklace swings over
     (444,  'bread_pat',     -11.0,  0.00),   # necklace lands on his chest
     (472,  'sled_jerk',     -11.0,  0.00),   # off they go
     (503,  'cobble_bump',   -11.0,  0.00),
@@ -34,11 +35,19 @@ CUES = [
     (596,  'board_slam',     -8.0,  0.00),   # pillory shuts
     (601,  'flutter',       -14.0,  0.10),   # pigeon sits down
     (610,  'egg_splat',      -9.0, -0.25),
-    (656,  'whoosh_in',     -13.0,  0.00),   # dough into the oven
-    (664,  'shrink',        -12.0,  0.00),   # it gets smaller
-    (824,  'idea_ding',     -12.0,  0.00),   # the trick
-    (882,  'bread_pat',      -9.0,  0.05),   # one more
-    (946,  'scale_thump',   -10.0,  0.00),   # basket goes down
+    (643,  'whoosh_in',     -14.0,  0.15),   # dough slides into the oven
+    (660,  'shrink',        -12.0,  0.00),   # it gets smaller
+    (700,  'board_slam',    -14.0,  0.00),   # tray on the table
+    (731,  'bread_pat',     -14.0,  0.00),   # picks up the big and the tiny loaf
+    (755,  'bread_pat',     -14.0,  0.00),   # puts them back
+    (822,  'idea_ding',     -12.0,  0.00),   # the trick
+    (846,  'bread_pat',     -13.0,  0.00),   # number twelve
+    (868,  'whoosh_in',     -14.0,  0.00),   # number thirteen flies
+    (878,  'bread_pat',      -9.0,  0.05),   # and lands
+    (903,  'pat_pat',       -14.0, -0.15),   # dusts his hands
+    (942,  'scale_thump',    -9.0, -0.10),   # basket goes down
+    (954,  'tick_',         -12.0,  0.15),   # weight drops back on its pan
+    (982,  'flick',         -15.0,  0.15),   # sweat
     (1064, 'pop_in',        -11.0,  0.05),   # the old baker is there
     (1106, 'knees',         -12.0,  0.05),   # lands on his knees
     (1138, 'uh_oh',         -13.0, -0.20),   # red cap in the window
@@ -108,6 +117,8 @@ def shrink(r):   # small slide down, like air leaving a dough ball
     n = ns(.42); t = np.arange(n) / SR; return lp(np.sin(phase(620 * (1 - .55 * ss_(t / .42)) * (1 + .02 * np.sin(TAU * 11 * t)))), 2200) * swell(.42, .15)
 def ss_(u): u = np.clip(u, 0, 1); return u * u * (3 - 2 * u)
 def idea_ding(r): return add((0, .7, marimba(77, 1, r)), (.09, 1, marimba(84, 1, r)))
+def pat_pat(r): return add(*[(o, g, snap(600, 2200, .008, r)) for o, g in ((0, 1), (.23, .8), (.47, .6))])
+def flick(r): return add((0, 1, bub(700, .05, .8)), (.05, .7, bub(860, .05, .8)))
 def pop_in(r): return add((0, 1, bub(300, .10, 1.7)), (.07, .5, marimba(74, 1, r)), (.13, .5, marimba(79, 1, r)))
 def knees(r): return add((0, 1, body(.12, 190, 110, .025, r, .5)), (.09, .8, body(.12, 175, 100, .025, r, .5)))
 def button(r):   # "b-dmp": woodblock, then a rubbery low pluck, all over in 0.12 s
