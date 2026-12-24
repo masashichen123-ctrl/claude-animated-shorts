@@ -19,7 +19,7 @@ TOWN = 527                 # the camera draws back and shows everybody ("in fron
 CUT3 = 559; AGAIN = 571    # another tiny loaf ("again" 572)
 CUT4 = 584                 # the pillory, board still open ("and you went" 587)
 SLAM = 596                 # the board comes down ("went" 597)
-PIGEON = 604; SPLAT = 610  # the pigeon sits down on his cap ("in the" 602-607), soft tomato on the board ("pillory" 611)
+PIGEON = 604; SPLAT = 610  # the pigeon sits down on his cap ("in the" 602-607), raw egg on the board ("pillory" 611)
 BUMPS = [487, 505, 522, 541]          # frames in which the sled runs over a raised stone
 
 # ================================================================ helpers
@@ -238,26 +238,24 @@ def build(fn):
 STREET = build(street); SQUARE = build(square); PLAT = build(platform); finish_uv()
 SL = sled(); DK = Donkey(); HEN = Bird("hen", "hen"); PG = Bird("pig", "pigeon")
 TRACES = [Rope(f"trc{q}", 20) for q in (0, 1)]; COIL = [Rope(f"coil{i}", 40) for i in range(3)]; TAIL = Rope("tail", 24); STAYS = [Rope(f"stay{q}", 12) for q in (0, 1)]; NOOSE = Rope("neckl", 56, sm("twine", "#fff0cf", shade=(.72, .62, .66)), 7, .004)
-LR = .070; LOAF = loaf("tiny", LR); LOAF2 = loaf("tiny2", LR * 1.05)
+LR = .070; LOAF = loaf("tiny", LR); LOAF2 = loaf("tiny2", LR * 1.5)
 KNOT = T.ell("knot", (.034, .028, .034), (0, 0, 0), ROPEM, c="noline", seg=14, rings=10); _hull(KNOT, .006); BMP = []
 bk = baker("bk"); bl = bailiff("bl"); TM = townsman("tm", "#b8763a", "#4f8a4a", 4)
 CR = [townswoman("va", "#7a4fa0", "#f2e6cf", 6), townsman("vb", "#e0a030", "#a8383f", 9, True), townsman("vc", "#3f8fb8", "#e8b83a", 12), townswoman("vd", "#d8566a", "#ffe08a", 15), townsman("ve", "#5a9a4a", "#3f5fa8", 21), townswoman("vf", "#2f9a90", "#ffffff", 25), townsman("vg", "#c8563a", "#6a4a90", 31, True), townswoman("vh", "#e88a3a", "#cfe4f2", 33), townsman("vi", "#8a5ab0", "#4f8a4a", 40), townswoman("vj", "#d8463c", "#ffe9a8", 44), townsman("vk", "#2f8f8a", "#e07a30", 47, True), townswoman("vl", "#e8b030", "#f7c8d8", 51), townsman("vm", "#d8566a", "#3f5fa8", 55), townswoman("vn", "#3fa066", "#ffd36a", 58)]
 KID = [townsman("ka", "#ffc23a", "#d8433a", 17), townswoman("kb", "#4fb0c8", "#ffd0c0", 23)]; [setattr(k.ch.root, "scale", (.74,) * 3) for k in KID]
 PL = Pillory("plr", 1.0); PL.root.location = (0, 0, 0)
 fr = _tor(bk.ch)
-# tomato and its splat
-TOM = _em("tomato"); t_ = T.ell("tom0", (.075, .075, .066), (0, 0, 0), sm("tom", "#e8322e", shade=(.66, .36, .50), gloss=.6), c="noline", seg=20, rings=12); g_ = burst = None; par(TOM, t_, ol=.008)
-def leafstar(n, r, k, mat, inner=.45, y=0, seed=0):
-    rr = random.Random(seed); bm = bmesh.new(); bm.faces.new([bm.verts.new(((r * (1 if i % 2 == 0 else inner) * (1 + (rr.uniform(-.18, .22) if i % 2 == 0 else 0))) * math.sin(math.pi * i / k), y, (r * (1 if i % 2 == 0 else inner) * (1 + (rr.uniform(-.18, .22) if i % 2 == 0 else 0))) * math.cos(math.pi * i / k))) for i in range(2 * k)]); return T.mesh_obj(n, bm, mat, "noline", smooth=False)
-q_ = leafstar("tom1", .06, 5, tc("#4f9a3a"), .35); q_.rotation_euler = (-math.pi / 2, 0, 0); q_.location = (0, 0, .070); par(TOM, q_)
-def splat(n, r, seed):
-    """soft mess on the board: round lobes and drips, thick enough to catch the light"""
-    rr = random.Random(seed); b = [((0, 0, 0), (r * .62, .016, r * .55), (0, 0, 0))]
-    for i in range(9): a = math.tau * i / 9 + rr.uniform(-.15, .15); d = r * rr.uniform(.62, .92); b += [((d * math.cos(a), 0, d * math.sin(a)), (r * .17, .013, r * .17), (0, 0, 0)), ((d * .6 * math.cos(a), 0, d * .6 * math.sin(a)), (r * .30, .013, r * .11), (0, -a, 0))]
-    return b
-SP = _em("splat"); s1 = melt("sp0", splat("s", .105, 4), sm("tom", "#e8322e"), .009, 3); par(SP, s1, ol=.006); DRIP = [T.ell(f"spd{i}", (.013, .010, .05), (0, 0, 0), sm("tom", "#e8322e"), c="noline", seg=12, rings=8) for i in range(3)]; par(SP, *DRIP, ol=.005)
-SEED = [T.ell(f"sps{i}", (.011, .006, .008), (.05 * math.cos(i * 2.1), -.016, .045 * math.sin(i * 2.1)), tc("#ffd98a"), c="noline", seg=8, rings=6) for i in range(5)]; par(SP, *SEED)
-DROPS = [T.ell(f"dr{i}", (.018,) * 3, (0, 0, 0), sm("tom", "#e8322e"), c="noline", seg=10, rings=8) for i in range(9)]; [_hull(d, .005) for d in DROPS]
+# raw egg and its splat
+WHITE_ = dict(shade=(.80, .80, .92), lo=.1); YOLK = "#ffc400"
+TOM = _em("egg"); t_ = T.ell("egg0", (.058, .058, .088), (0, 0, 0), sm("egg", "#fffaf0", gloss=.4, **WHITE_), c="noline", seg=20, rings=12); par(TOM, t_, ol=.008)
+def splat(r):
+    """raw egg white on the board: one wide uneven puddle, sagging to one side, with a few long fingers"""
+    b = [((0, 0, 0), (r * .92, .015, r * .74), (0, .25, 0)), ((r * .45, 0, r * .18), (r * .62, .014, r * .50), (0, -.4, 0)), ((-r * .42, 0, -r * .28), (r * .66, .014, r * .55), (0, .3, 0))]
+    return b + [((d * r * math.cos(a), 0, d * r * math.sin(a)), (r * l, .012, r * w), (0, -a, 0)) for a, d, l, w in ((.5, 1.15, .42, .15), (1.9, .85, .40, .17), (2.75, 1.15, .46, .14), (4.1, .95, .36, .17), (5.6, 1.0, .40, .15))]
+SP = _em("splat"); s1 = melt("sp0", splat(.105), sm("eggw", "#ffffff", **WHITE_), .009, 3); par(SP, s1, ol=.006)
+YK = T.ell("spy", (.056, .026, .052), (.004, -.014, .004), sm("yolk", YOLK, shade=(.92, .66, .50), gloss=.7), c="noline", seg=24, rings=14); par(SP, YK, ol=.005)
+DRIP = [T.ell(f"spd{i}", (.024 if i == 0 else .019, .013, .06), (0, 0, 0), sm("yolk", YOLK, shade=(.92, .66, .50), gloss=.7) if i == 0 else sm("eggw", "#ffffff", **WHITE_), c="noline", seg=14, rings=10) for i in range(3)]; par(SP, *DRIP, ol=.005)
+DROPS = [T.ell(f"dr{i}", (.018,) * 3, (0, 0, 0), sm("yolk", YOLK, shade=(.92, .66, .50), gloss=.7) if i % 3 == 0 else sm("eggw", "#ffffff", **WHITE_), c="noline", seg=10, rings=8) for i in range(9)]; [_hull(d, .005) for d in DROPS]
 DUST = puffs(9); LINES = [star(f"pop{i}", "#ffe03a") for i in range(8)]
 
 # ================================================================ the drive: metres along the street
@@ -356,8 +354,8 @@ def pops(f, t0, c, R, k=.05, life=9, n=8, r0=0):
 # ================================================================ shots
 def shot_tie(f):
     r = Ride(F0 - 50); pose_sled(r); t = f - TIE; tg = ss((t + 4) / 5); jolt = math.exp(-max(0, t) / 4) * math.cos(max(0, t) * 1.1) if t >= 0 else 0
-    # the bailiff behind him: loop up high, over the cap, let go
-    a, b = HANG - 10, HANG; dn = ss((f - b) / (NECK - 7 - b)); fall = max(0, min(1, (f - NECK + 7) / 7)) ** 2; hung = f >= NECK
+    # the bailiff behind him: holds the necklace out to the side, swings it over the cap on "hang", lowers it, lets go
+    a, b = HANG - 10, HANG; dn = .85 * ss((f - b - 3) / 13) + .15 * ss((f - b - 14) / 20); fall = max(0, min(1, (f - NECK + 7) / 7)) ** 2; hung = f >= NECK
     e = "nervous" if f < TIE - 4 else "pained" if f < TIE + 14 else "worried" if f < HANG else "nervous" if f < NECK - 6 else "shock" if f < NECK + 9 else "worried"
     pr = 1 - ss((f - HANG + 8) / 8); bn = math.exp(-max(0, f - NECK) / 4) * math.sin(max(0, f - NECK) * .9) if hung else 0
     sh = .02 * math.sin(f * .9) * pr * (f < TIE - 4)
@@ -370,22 +368,23 @@ def shot_tie(f):
     TM.pose(f, "smug" if f < TIE - 4 else "pained" if f < TIE + 9 else "grin", armL=mix(h1, wp(TM, (.10, -.25, .68)), rl), armR=mix(h2, wp(TM, (-.17, -.10, .60)), rl), lean=lean * (1 - .7 * rl), legs=((.11, -.16 * tg, .0), (-.10, .14, 0)), head_yaw=.10, head_tilt=.05 * math.sin(f * .14))
     a1, a2 = TM.ch.hand_world("L"), TM.ch.hand_world("R"); TAIL.set(sag(kp, a1, .16 * (1 - tg) + .02 + .06 * rl, 8) + ([a2] if rl < .5 else []) + [a1.lerp(a2, .5) + V((.01, -.05, -.18)), a1.lerp(a2, .5) + V((-.01, -.07, -.36))], .0120)
     bz = .165; by = r.p.y + .47; bl.at(.03, by, 0, bz); zt = bk.ch.torso.matrix_world.translation.z
-    lift_ = 1.0; hz = lerp(lerp(.62, 1.13, lift_), .90, dn); hx = lerp(.20, .275, max(lift_, dn)); hy = lerp(-.24, -.36, lift_); away = ss((f - NECK + 6) / 9)
-    H = [V((q * hx, 0, 0)) + V((.03, by + hy, hz + bz)) for q in (1, -1)]; R_ = [wp(bl, (q * .20, -.10, .60 if q > 0 else .60)) for q in (1, -1)]; cr = [wp(bl, (.09, -.20, .72)), wp(bl, (-.09, -.20, .74))]
-    bl.pose(f, "smug" if f < HANG - 4 else "skeptical" if f < NECK else "smug" if f < NECK + 12 else "grin", armL=mix(H[0], cr[0], away), armR=mix(H[1], cr[1], away), head_nod=.18 * lift_ * (1 - away) + .04 * math.sin(f * .2) * away, head_yaw=.10 * math.sin(f * .09), look=0)
+    ov = ss((f - HANG + 2) / 9); kr = ss((f - HANG + 7) / 6); hz = lerp(1.15, .90, dn); hx = .275; hy = -.36; away = ss((f - NECK + 6) / 9)
+    H = [V((q * hx, 0, 0)) + V((.03, by + hy, hz + bz)) for q in (1, -1)]; sd = wp(bl, (.415, -.16, 1.00 + .010 * math.sin(f * .16))); rs = wp(bl, (-.20, -.10, .60)); H = [mix(sd, H[0], ov, .15), mix(rs, H[1], ss((f - HANG + 7) / 9))]; cr = [wp(bl, (.09, -.20, .72)), wp(bl, (-.09, -.20, .74))]
+    bl.pose(f, "smug" if f < HANG - 4 else "skeptical" if f < NECK else "smug" if f < NECK + 12 else "grin", armL=mix(H[0], cr[0], away), armR=mix(H[1], cr[1], away), head_nod=lerp(.08, .18, ov) * (1 - away) + .04 * math.sin(f * .2) * away, head_yaw=lerp(.24 * ss((f - TIE - 14) / 8), .10 * math.sin(f * .09), ov), look=0)
     Mi = bk.ch.torso.matrix_world.inverted()
     if f < NECK:
-        q = Mi @ (bl.ch.hand_world("L").lerp(bl.ch.hand_world("R"), .5)); sp = (Mi @ bl.ch.hand_world("L") - Mi @ bl.ch.hand_world("R")).length / 2; cy = q.y; z = lerp(q.z, .20, fall); rx = lerp(sp + .004, .085, fall ** 1.5); 
-        ry = lerp(.10, .275, max(lift_, dn)); ry = lerp(ry, .10, fall ** 1.5); yc = lerp(q.y, .0, fall); necklace(f, wide=(z, rx, ry, lerp(.10, .13, fall)), swing=.02 * math.sin(f * .25) * (1 - fall)); shift_loop(Mi, yc, f)
+        hl, hr = Mi @ bl.ch.hand_world("L"), Mi @ bl.ch.hand_world("R"); sp = lerp(.020, abs(hl.x - hr.x) / 2, ov); q = (hl - V((sp, 0, 0))).lerp((hl + hr) / 2, ov)
+        z = lerp(q.z, .20, fall); rx = lerp(sp + .004, .085, fall ** 1.5); ry = lerp(lerp(.035, .275, kr), .10, fall ** 1.5); yc = lerp(q.y, .0, fall)
+        necklace(f, wide=(z, rx, ry, lerp(lerp(.13, .10, ov) - .10 * math.sin(math.pi * ov), .13, fall)), swing=(.02 * math.sin(f * .25) + .05 * math.sin(math.pi * ov)) * (1 - fall)); shift_loop(Mi, yc, f, lerp(q.x, 0, max(fall, ov)))
     else: necklace(f, swing=.030 * math.exp(-(f - NECK) / 10) * math.sin((f - NECK) * .55), lift=.05 * abs(bn))
     DK.pose(f, .92, 1.95, math.pi / 2 - .10, 0, 0, look=key(f, [(F0, 1.2), (TIE - 2, 1.2), (TIE + 6, 2.0), (NECK, 2.0), (NECK + 10, 1.7)]), nod=.05 * math.sin(f * .07)); DK.lids(.85 if f % 61 > 3 else 1); traces(r, .2, DK)
     for i, (k, x, y, w) in enumerate((("point", -1.12, 2.3, 34), ("laugh", -1.62, 2.9, 36), ("clap", .35, 4.4, -6))): crowd(CR[i], f, k if f > TIE - 2 else "look", bk.ch.head.matrix_world.translation, x, y, w, i * 1.7)
     crowd(CR[4], f, "wave", bk.ch.head.matrix_world.translation, *BALC[0]); crowd(CR[6], f, "laugh", (0, 0, 1), -.35, 4.0, 6, 3)
     hen_on(r, f); dust(f, TIE, (r.p.x, r.p.y, .05), .5, .05, 6)
 def bk_l(r, q): p = bk.loc(r.w((SEAT + .06, q * .25, .175))) if bk.z else (q * .25, -.06, .57); return V((q * .25, -.06, .575))
-def shift_loop(Mi, yc, f):
+def shift_loop(Mi, yc, f, xc=0.0):
     """the big loop hangs between the bailiff's hands: move it forward or back with them"""
-    d = V((0, yc - .01, 0)); M3 = Mi.inverted().to_3x3()
+    d = V((xc, yc - .01, 0)); M3 = Mi.inverted().to_3x3()
     for o in NOOSE.o:
         for v in o.data.vertices: v.co += M3 @ d
         o.data.update()
@@ -416,10 +415,10 @@ def shot_drag(f):
     show(False, *LINES); b = [q for q in BUMPS if q <= f + 1] or [DRAG]; dust(f, b[-1] if b[-1] > DRAG else DRAG, V(path(dist(b[-1]) + .5)), .42, .08, 7)
 def shot_again(f):
     """in the square: 'would you like another one?'"""
-    bk.at(-.44, -.05, 30); bl.at(.46, .02, -26); k = ss((f - AGAIN + 9) / 8); q = ss((f - AGAIN - 6) / 7); hd = wp(bk, (.30, -.24, .93 + .015 * math.sin(f * .5))); hid = wp(bk, (.10, .20, .62)); pt = ss((f - AGAIN - 9) / 6)
+    bk.at(-.44, -.05, 30); bl.at(.46, .02, -26); k = ss((f - AGAIN + 9) / 8); q = ss((f - AGAIN - 6) / 7); hd = wp(bk, (.30, -.24, .96 + .015 * math.sin(f * .5))); hid = wp(bk, (.10, .20, .62)); pt = ss((f - AGAIN - 9) / 6)
     bk.pose(f, "grin" if f < AGAIN + 6 else "nervous", armL=mix(hid, hd, k, .0), armR=tuple(mix((-.20, -.08, .60), (-.24, -.16, .84), k)), head_yaw=lerp(.35, .10, ss((f - AGAIN) / 7)), head_tilt=-.08 - .03 * math.sin(f * .3), bob=.010 * abs(math.sin(f * .33)), lean=.03 * k); necklace(f, swing=.006 * math.sin(f * .3))
-    h = bk.ch.hand_world("L"); LOAF2.location = h + V((0, 0, .022)); LOAF2.rotation_euler = (.62, 0, D2(8)); show(k > .02, LOAF2)
-    th = wp(bl, (-.20, -.02, .92)); bl.pose(f, "skeptical" if f < AGAIN + 2 else "angry", armL=wp(bl, (.23, -.05, .66)), armR=mix(wp(bl, (-.10, -.22, .70)), V((.32, .34, 1.02)) if False else wp(bl, (-.36, .02, 1.02)), 0), head_yaw=lerp(-.35, -.12, q), head_nod=lerp(.16, .0, q), head_tilt=.05, lean=.04 * (1 - q), look=0)
+    h = bk.ch.hand_world("L"); LOAF2.location = h + V((0, 0, .022)); LOAF2.rotation_euler = (1.05, 0, D2(8)); show(k > .02, LOAF2); pops(f, AGAIN - 3, h + V((0, .05, .07)), .27, .045, 10, 8, .13)
+    th = wp(bl, (-.20, -.02, .92)); gl = ss((f - AGAIN + 3) / 4) * (1 - ss((f - AGAIN - 7) / 4)); bl.pose(f, "skeptical" if f < AGAIN - 1 else "shock" if f < AGAIN + 7 else "angry", armL=wp(bl, (.23, -.05, .66)), armR=mix(wp(bl, (-.10, -.22, .70)), V((.32, .34, 1.02)) if False else wp(bl, (-.36, .02, 1.02)), 0), head_yaw=lerp(-.35, -.12, q), head_nod=lerp(.10, .0, q) + .16 * gl, head_tilt=.05 + .08 * gl, lean=.03 * (1 - q) + .10 * gl, look=0)
     for i, (c, k_, x, y, w) in enumerate(((3, "point", -1.05, 2.2, 28), (5, "laugh", 1.12, 2.1, -28), (6, "laugh", 1.62, 2.7, -34), (7, "point", -1.55, 2.8, 36))): crowd(CR[c], f, k_, (0, 0, 1), x, y, w, i * 1.9)
 def shot_pillory(f):
     PL.root.location = (0, 0, 0); t = f - SLAM; dn = max(0, min(1, (t + 5) / 5)) ** 2; bc = .10 * math.exp(-t / 2.2) * abs(math.sin(t * 1.0)) if t > 0 else 0; lf = (1 - dn) + bc; PL.lift(lf); im = math.exp(-max(0, t) / 4) * math.cos(max(0, t) * 1.2) if t >= 0 else 0
@@ -437,12 +436,12 @@ def shot_pillory(f):
     bl.pose(f, "smug" if t < -4 else "angry" if t < 5 else "grin", armL=hL, armR=hR, head_yaw=-.35 + .25 * dz, head_nod=.10 * im + .05, bob=lerp(.045, -.03, dn) * (1 - dz) + .006 * math.sin(f * .3), lean=.06 * (1 - dz))
     if dz <= 0: grip(bl, f, R=gr)
     for i, (c, k_, x, y, w) in enumerate(((3, "point", -.72, 2.05, 20), (6, "laugh", -1.25, 2.45, 28), (5, "both", 1.72, 2.4, -30), (7, "clap", .60, 2.25, -12))): crowd(CR[c], f, k_, (0, 0, 1.1), x, y, w, i * 1.9, ZP)
-    # tomato: in from the front, soft landing on the board
+    # raw egg: in from the front, soft landing on the board
     SPP = V((-.515, -.040, 1.085)); u = (sp + 8) / 8; show(0 <= u < 1, TOM); show(sp >= 0, SP); 
-    if 0 <= u < 1: TOM.location = V((-1.25, -2.3, .55)).lerp(SPP, u) + V((0, 0, .55 * 4 * u * (1 - u) * .5)); TOM.rotation_euler = (u * 5, u * 3, 0)
+    if 0 <= u < 1: TOM.location = V((-1.25, -2.3, .55)).lerp(SPP, u) + V((0, 0, .55 * 4 * u * (1 - u) * .5)); TOM.rotation_euler = (.2, .5 + u * 4.5, 0)
     if sp >= 0:
         g = min(1, (sp + 1) / 2.5); w = 1 + .18 * math.exp(-sp / 3) * math.cos(sp * 1.3); SP.location = SPP; SP.scale = (g * w, 1, g / w)
-        for i, d in enumerate(DRIP): k = ss((sp - 3 - 2 * i) / 22) * (1.0, .7, .5)[i]; d.location = ((-.035, .030, .0)[i], -.004, -.055 - .045 * k); d.scale = (1, 1, .3 + k)
+        for i, d in enumerate(DRIP): k = min(1, max(0, sp - 1 - 2 * i) / 13) * (1.0, .7, .5)[i]; d.location = ((.004, -.055, .050)[i], (-.020, -.004, -.004)[i], (-.030, -.055, -.050)[i] - (.105, .075, .065)[i] * k); d.scale = (1, 1, .3 + k)
     for i, d in enumerate(DROPS): v = sp / 9; on = 0 < v < 1; show(on, d); a = i * .7 + .2; d.location = SPP + V((math.cos(a) * (.10 + .36 * v), -.06 - .25 * v, math.sin(a) * (.10 + .28 * v) - .55 * v * v)); d.scale = (max(.01, 1.2 - v),) * 3
     # pigeon: comes down from the left and stays
     tp = bk.ch.head.matrix_world @ V((.0, .0, RZ * .50 + .252)); show(f > PIGEON - 18, PG.r)
