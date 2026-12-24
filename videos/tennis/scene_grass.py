@@ -74,9 +74,10 @@ def paint_seasons(f):
 
 # ================================================================ the court
 def court():
-    g = [MB(), MB()]
-    for i in range(34): g[i % 2].box((1.0, 26, .10), (-15.5 + i, 3.0, -.05))
-    g[0].obj("gr0", G1, W); g[1].obj("gr1", G2, W); T.box("grf", (90, 60, .1), (0, 45, -.07), G2, c=FAR)
+    bm = bmesh.new()                                                   # mown stripes, one flat sheet without ink
+    for i in range(34):
+        fc = bm.faces.new([bm.verts.new(p) for p in ((-16 + i, -10, 0), (-15 + i, -10, 0), (-15 + i, 16, 0), (-16 + i, 16, 0))]); fc.material_index = i % 2
+    T.mesh_obj("gr0", bm, [G1, G2], "noline", smooth=False); T.box("grf", (90, 60, .1), (0, 45, -.07), G2, c="noline")
     m = MB(); Y0, Y1 = 2.3, 11.3; z = .004
     for y in (Y0, Y1, Y0 + 1.1, Y1 - 1.1): m.box((23.8, .075, .012), (0, y, z))
     for x in (-11.9, 11.9): m.box((.10, Y1 - Y0, .012), (x, (Y0 + Y1) / 2, z))
@@ -262,6 +263,9 @@ BD, CR = Board(), Crate(); FALL = Falling(); chair(); TB = Table(); LEM, SOD, SH
 of = official(); pl = player(); la = local("la", "#ff5a86", "#6a3f26", 8); lb = local("lb", "#2f9df0", "#2b2430", 5)
 YA, YB = ball("ya", BRA, "yellow"), ball("yb", BRB, "yellow"); RK = racket("rk")
 MOS = [bpy.data.objects[f"of_mo{s}"] for s in (-1, 1)]; MO0 = [m.location.copy() for m in MOS]
+for m in MOS:                                                          # the ink passes would fill the grown moustache black: thin hull instead
+    for c in list(m.users_collection): c.objects.unlink(m)
+    T.link(m, "noline"); _hull(m, .005, taper=0.0)
 def snowcap(nm, rx, ry, rz, a=1.05): return lathe(nm, [(rx * math.sin(a * i / 12), rz * math.cos(a * i / 12)) for i in range(13)] + [(rx * math.sin(a) * .86, rz * math.cos(a) * .96), (0, rz * .3)], SNOW, "chars", 40, smooth=True)
 HSN = snowcap("hsn", RX * .97, RX * .97, RZ * .92); HSN.location = (0, .015, RZ * .62); _add(of.ch, HSN, .006)
 PSN = snowcap("psn", RX * 1.17, RX * 1.17, RZ * 1.24, .85); PSN.location = (0, .012, 0); _add(pl.ch, PSN, .006)
@@ -352,7 +356,7 @@ def shot_b(f):
     talkA = max(0, math.sin((f - 863) * .42)) * (f < GREEN); talkB = max(0, -math.sin((f - 863) * .42)) * (f < GREEN); lk = ss((f - BANG - 1) / 5); w = ss((f - WIN + 1) / 6); lose = ss((f - WIN - 1) / 7); br = bump(f, BANG - 9, BANG + 1, 3)
     slam = lambda c, x: key(f, (BANG - 10, c), (BANG - 5, V((x * .33, -.24, 1.02))), (BANG, V((x * .225, -.185, TT + .045))), (BANG + 6, V((x * .235, -.19, TT + .055))), e=lambda t: lin(t) ** 1.5)
     # left: "it's green!" with a tuft of grass
-    g = ss((f - GRASS + 4) / 6); sh = bump(f, GREEN - 2, BANG - 6, 4); wob = .018 * math.sin(f * 1.3) * sh; pr = V((-.235 + .035 * sh + wob, -.19, .865 + .03 * g)); low = V((-.52, -.33, .56))
+    g = ss((f - GRASS + 4) / 6); sh = bump(f, GREEN - 2, BANG - 6, 4); wob = .018 * math.sin(f * 1.3) * sh; pr = V((-.245 + .035 * sh + wob, -.19, .80 + .03 * g)); low = V((-.52, -.33, .56))
     la.at(-.475, 0, 46); hr = low.lerp(pr, g)
     if f > BANG - 10: hr = slam(pr, -1)
     ease_ = ss((f - CATCH + 2) / 9) * (1 - ss((f - WIN) / 6)); breath = V((0, 0, .012 * math.sin(f * .28)))
@@ -362,7 +366,7 @@ def shot_b(f):
     ex = ("angry" if talkA < .5 else "shock") if f < GREEN else "angry" if f < BANG + 2 else "shock" if f < SHINE + 8 else "confused" if f < WIN + 4 else "worried"
     la.pose(f, ex, armR=hr, armL=hl, look=0, head_yaw=lerp(.20, .30, lk) - .30 * lose, head_nod=lerp(.03 + .10 * talkA - .16 * br, key(f, (BANG + 8, -.34), (CATCH + 2, -.22), (RAISE, -.22), (RAISE + 6, -.38)), lk) + .52 * lose, head_tilt=.05 * math.sin(f * .3) * (1 - lk), lean=lerp(.24 + .05 * talkA + .05 * sh, .06, lk) - .14 * br, bob=.012 * abs(math.sin(f * .5)) * (1 - lk) - .02 * ss((f - BANG + 3) / 3) * (1 - lk)); h = la.ch.hand_world("R"); SOD.location = h + V((.012, -.035, .030)); SOD.rotation_euler = (.12, .25 * g + wob * 4, .3); grip(la, f, R=hr)
     # right: "it's yellow!" with a lemon
-    g = ss((f - LEMON + 4) / 6); wob = .018 * math.sin(f * 1.3 + 2) * sh; pr = V((.235 - .035 * sh + wob, -.19, .875 + .03 * g)); low = V((.52, -.33, .56)); lb.at(.475, 0, -46); hl = low.lerp(pr, g)
+    g = ss((f - LEMON + 4) / 6); wob = .018 * math.sin(f * 1.3 + 2) * sh; pr = V((.245 - .035 * sh + wob, -.19, .80 + .03 * g)); low = V((.52, -.33, .56)); lb.at(.475, 0, -46); hl = low.lerp(pr, g)
     if f > BANG - 10: hl = slam(pr, 1)
     if f > BANG: hl = hl.lerp(V((.29, -.26, .80)) - breath, ss((f - CATCH - 1) / 9))
     if f > WIN - 2: hl = hl.lerp(V((.215, -.27, .95 + .035 * math.sin(f * .8))), w)
