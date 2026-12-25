@@ -41,7 +41,7 @@ def bump(f, c, w): return ss(1 - abs(f - c) / w)
 def anim(f):
     # the hero
     k_.at(0, 0, 6, SZ); chew = BITE1 + 2 <= f < UP2 + 4 or f >= BITE2 + 2; near = max(ss((f - UP1) / 9) * (1 - ss((f - BITE1 - 3) / 8)), ss((f - UP2) / 9) * (1 - ss((f - BITE2 - 4) / 8)))
-    ex = "happy" if chew else "bs_want"
+    ex = "happy" if chew else "bored"
     kw = dict(expr=ex, nb=True, legs=LEGS, head_nod=.10 * near + .05 * chew * math.sin(f * .8), head_tilt=.07 * math.sin(f * .13) + .05 * near, head_yaw=-.05, lean=.03 + .04 * near, squash=1 + .012 * math.sin(f * .8) * chew)
     sh = .006 * math.sin(f * .5); BK.location = BP + V((0, 0, sh + .012 * bump(f, PL2 + 1, 4))); BK.rotation_euler = (.10, .03 * math.sin(f * .21), .1)
     side = BP + V((.160, -.03, .16 + sh)); inn = BP + V((-.075, -.05, .35)); top = BP + V((-.13, -.05, .44))
@@ -59,7 +59,7 @@ def anim(f):
     # the others
     for i, (a, (x, y, z)) in enumerate(zip(PPL, SPOT)):
         lk = i in (0, 1); lean = (.10 + .06 * ss((f - 14) / 14)) if lk else 0; a.at(x, y, (16, -16, 8, 3, -3, -8)[i], z + SZ)
-        a.pose(f, ("bs_drool", "bs_want", "smile", "happy", "grin", "smile")[i], legs=LEGS, armL=W3(a, (.15, -.27, .60)), armR=W3(a, (-.15, -.27, .60)), look=(1, -1, 0, 0, 0, 0)[i], lean=lean, head_tilt=.05 * math.sin(f * .11 + i * 2) + (.12 if i == 0 else -.12 if i == 1 else 0), head_nod=.04 * math.sin(f * .17 + i) + .08 * lk)
+        a.pose(f, ("laugh", "bored", "smile", "happy", "grin", "smile")[i], legs=LEGS, armL=W3(a, (.15, -.27, .60)), armR=W3(a, (-.15, -.27, .60)), look=(1, -1, 0, 0, 0, 0)[i], lean=lean, head_tilt=.05 * math.sin(f * .11 + i * 2) + (.12 if i == 0 else -.12 if i == 1 else 0), head_nod=.04 * math.sin(f * .17 + i) + .08 * lk)
     e = 1 + .12 * math.exp(-f / 5) * math.cos(f * .75) + .08 * bump(f, 22, 6) + .06 * bump(f, 46, 6)
     Q.location = (.02 + .012 * math.sin(f * .11), -.05, 1.30 + .012 * math.sin(f * .17)); Q.scale = (1.02 * (2 - e) ** .5, 1, 1.02 * e); Q.rotation_euler = (D2(-4), .10 * math.sin(f * .16 + .6), D2(8))
     fk = lambda: head(k_) + V((0, -.2, 0))
