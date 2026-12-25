@@ -6,7 +6,7 @@ C2, C3 = 1007, 1063; LAND = 1040; OUT = 1078; ON = 1107
 YB = 1.95; WL = T.toon("lb_wall", "#ffffff", tex=P.planks("lb_wallp", "#ef8468", "#c25a4c", 5, knots=False, nails=False, grain=.2, size=512), shadow=SH); DADO = T.toon("lb_dado", "#8a2f4a", shadow=SH)
 def chk(d, S): n = 4; q = S[0] / n; [d.rectangle((i * q, j * q, (i + 1) * q, (j + 1) * q), fill=("#fff0cf", "#c9584a")[(i + j) % 2]) for i in range(n) for j in range(n)]
 f_ = T.box("floor", (16, 7, .1), (0, -1.3, -.05), T.toon("lb_floor", "#ffffff", tex=tex("lb_chk", (1024, 1024), chk), shadow=SH)); T.uv_box(f_, 1.9)
-w_ = T.box("bwall", (16, .15, 5), (0, YB + .08, 2.5), WL); T.uv_box(w_, 1.5); T.box("dado", (16, .05, .95), (0, YB, .475), DADO); T.box("dadog", (16, .09, .09), (0, YB - .03, .97), GOLDW); T.box("corn", (16, .24, .22), (0, YB - .08, 3.30), GOLDW)
+w_ = T.box("bwall", (16, .15, 7), (0, YB + .08, 3.5), WL); T.uv_box(w_, 1.5); T.box("dado", (16, .05, .95), (0, YB, .475), DADO); T.box("dadog", (16, .09, .09), (0, YB - .03, .97), GOLDW); T.box("corn", (16, .24, .22), (0, YB - .08, 3.30), GOLDW)
 def poster(d, S, bg, k):
     w, h = S; d.rectangle((0, 0, w, h), fill=bg); d.ellipse((w * .14, h * .12, w * .86, h * .64), fill="#fff0c0")
     if k: d.polygon([(w * (.5 + (.30 if i % 2 == 0 else .13) * math.sin(math.pi * i / 5)), h * .38 - w * (.30 if i % 2 == 0 else .13) * math.cos(math.pi * i / 5)) for i in range(10)], fill="#ffb52e", outline="#2a2240", width=8)
