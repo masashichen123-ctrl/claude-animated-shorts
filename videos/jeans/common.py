@@ -262,6 +262,7 @@ def run(anim, soft=(), cut=True):
     bpy.context.view_layer.update()
     if cut: slice_long(soft); bpy.context.view_layer.update()
     PO.setup(sc, float(os.environ["BSCALE"])); sc.eevee.taa_render_samples = int(os.environ.get("SAMPLES", "8"))
+    if os.environ.get("FASTINK"): PO.fast_ink(sc)
     if os.environ.get("PREVIEW"):
         sc.render.use_freestyle = False; sc.eevee.taa_render_samples = 3
         ng = sc.compositing_node_group; ao_ = [n for n in ng.nodes if n.bl_idname == "CompositorNodeAlphaOver"][0]
