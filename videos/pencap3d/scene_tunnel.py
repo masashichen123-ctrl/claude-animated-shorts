@@ -75,9 +75,9 @@ def anim(f):
             p = V((lerp(x0, x1, m), lerp(y0, y1, m), .03 + hop(GOES + 1 + i, .14) + hop(B2 + i, .12) + hop(PLUG + i, .18))); AP[2 + i].pose(f + i * 9, p, ex, yaw=lerp((-24, 30)[i], (-30, 48)[i], tu) + 5 * w, k=k, sq=1 + .05 * math.sin(f * .3 + i) - .12 * bump(f, GOES + 9 + i, 4), aL=(.31, -.05, .10 + .30 * (CAPF < f < PLUG + 10)), aR=(-.31, -.05, .12 + .30 * (GOES < f < PLUG + 10)), nb=look_, tilt=(.10 if tu else .04) * w)
             if i == 0: SU[1].location = V((x0 + .02, y0 - .34, .165)); show(SU[1], .9)
         UV_.rotation_euler = (.12 * math.sin(f * .22) + .5 * math.exp(-max(0, f - CAPF) / 9) * math.sin((f - CAPF) * .5) * (f > CAPF), .06 * math.sin(f * .17), 0)
-        iu = ss((f - 414) / 8); IRIS.location = V((0, 1.2, .9))      # out of the dark: the tunnel's own shade opens
+        iu = ss((f - 412) / 6); IRIS.location = V((0, 1.2, .9))      # out of the dark: the tunnel's own shade opens
         gain(*(lerp(a, 1.0, iu) for a in (.16, .06, .12)))
-        fc = lambda: V((GX, GY - .7, GZ)); cams(f, [(415, 0, 462, (-.05, -3.0, 1.04), (0, 1.5, .98), 47, (.05, -2.55, 1.0), (.06, 1.5, .90), 47, 1.2, 6., fc, 0), (452, 22, 474, (.36, .05, .62), (GX, 1.4, GZ), 46, (GX, .56, GZ), (GX, 1.4, GZ), 45, 0, 6., fc, .1)])
+        fc = lambda: V((GX, GY - .7, GZ)); cams(f, [(415, 0, 462, (-.05, -3.0, 1.04), (0, 1.5, .98), 47, (.05, -2.55, 1.0), (.06, 1.5, .90), 47, 1.2, 6., fc, 0), (452, 22, 474, (.36, .05, .62), (GX, 1.4, GZ), 46, (GX, .48, GZ), (GX, 1.4, GZ), 45, 0, 6., fc, .1)])
         return
     # ================================================================ "some air can still squeeze through"
     gain(1, 1, 1); LO.location = O + V((0, -1.6, 1.6)); top = O + V((0, 0, HC_)); ld = math.exp(-max(0, f - STUCK) / 5) * math.sin((f - STUCK) * 1.2) * (f > STUCK); CPB.location = O + V((0, 0, .012 * ld)); CPB.rotation_euler = (0, .02 * ld, 0)

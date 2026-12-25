@@ -103,40 +103,30 @@ def anim(f):
     # ================================================================ "And the ink? Look at the side of the pen."
     # the ink rides out of the cap, runs along the pen to the tiny hole, breathes there, and at the end hops in
     go = ss((f - 838) / 26); T0, T1 = .10, SH - .02; tpos = lerp(T0, T1, go); top = onpen(tpos, lerp(.115, 0, ss((tpos - .14) / .10) if tpos < .75 else 1)); hop = .035 * abs(math.sin(f * .45)) * (838 < f < 866)
-    dv = ss((f - 953) / 10); sit = onpen(T1) + SN * .02
-    if f < 976:
+    dv = ss((f - 960) / 10); sit = onpen(T1) + SN * .02
+    if f < 979:
         br = (.5 + .5 * math.sin((f - TINY - 6) * .30)) * (TINY < f < 946); see = ss((f - 866) / 8) * (1 - ss((f - 944) / 8)); p = top + V((0, 0, hop)); k = .66
-        if dv > 0: arcp = sit + SN * .24 + V((0, 0, .16)); q = SIDEW + V((0, 0, -.03)) + SN * .02; p = sit.lerp(arcp, dv).lerp(arcp.lerp(q, dv), dv); k = .66 * (1 - .86 * dv ** 1.5) * (1 - ss((f - 966) / 8))
+        if dv > 0: arcp = sit + SN * .24 + V((0, 0, .16)); q = SIDEW + V((0, 0, -.03)) + SN * .02; p = sit.lerp(arcp, dv).lerp(arcp.lerp(q, dv), dv); k = .66 * (1 - .86 * dv ** 1.5) * (1 - ss((f - 971) / 7))
         ex = "pt_huh" if f < 838 else "smile" if f < 868 else "tn_down" if f < TINY - 4 else ("pt_ooh" if br > .5 else "happy") if f < 946 else "dl_joy"
-        IK.pose(f, p, ex, yaw=lerp(-8, 46, ss((f - 838) / 14)), k=k, sq=1 + .16 * br - .08 * bump(f, 951, 4), step=(f - 838) * .11 if 838 < f < 864 else 0, nod=.22 * see + .10 * bump(f, 884, 9), aL=(.31, -.10, .26 + .16 * (f < 838) + .10 * br + .22 * (f > 945)), aR=(-.31, -.10, .26 + .16 * (f < 838) + .10 * br + .22 * (f > 945) - .16 * bump(f, 884, 9)), tilt=.06 * w, legs=1 - .7 * dv)
+        IK.pose(f, p, ex, yaw=lerp(-8, 46, ss((f - 838) / 14)), k=k, sq=1 + .16 * br - .08 * bump(f, 958, 4), step=(f - 838) * .11 if 838 < f < 864 else 0, nod=.22 * see + .10 * bump(f, 884, 9), aL=(.31, -.10, .26 + .16 * (f < 838) + .10 * br + .22 * (f > 950)), aR=(-.31, -.10, .26 + .16 * (f < 838) + .10 * br + .22 * (f > 950) - .16 * bump(f, 884, 9)), tilt=.06 * w, legs=1 - .7 * dv)
     # a puff of air slips into the tiny hole, "a tiny hole there too"
     under = SIDEW + SN * .34 + V((-.40, -.15, -.29)); side_ = SIDEW + SN * .34 + V((.55, .12, -.36)); hv_ = V((0, 0, .025 * math.sin(f * .4)))
     if 874 < f < TINY - 2: u = ss((f - 874) / 13); PA.pose(f, side_.lerp(under, u) + hv_, "smile" if f < 888 else "tn_awe", yaw=lerp(10, 34, u), k=.36 * min(1, (f - 874) / 6), sq=1 + .06 * math.sin(f * .45), legs=0, tilt=-.12 * ss((f - 886) / 6), aL=(.31, -.08, .30), aR=(-.31, -.08, .26 + .14 * ss((f - 888) / 5)))
     for i, (t0, d_) in enumerate(((TINY - 2, 14), (TOO - 5, 16))):
         u = (f - t0) / d_
         if 0 <= u < 1: a0 = under if i == 0 else side_; q = SIDEW + V((0, 0, -.05)) + SN * .03; e = ss(u); p = a0.lerp(a0 + V((0, 0, .34)), e).lerp((a0 + V((0, 0, .34))).lerp(q, e), e); PA.pose(f, p + hv_ * (1 - e), "pt_ooh" if u > .4 else "tn_awe", yaw=34, k=.36 * (min(1, u * 5) if i else 1) * (1 - .88 * ss((u - .45) / .55)), sq=1 + .5 * ss(u), nar=1 - .2 * ss(u), legs=0, nb=True, aL=(.27, -.08, .40), aR=(-.27, -.08, .40))
-    for i, o in enumerate(ST): u = (f - (TINY + 2 if f < 960 else 961) - i % 2) / 15; a = 1.25 * i; o.location = SIDEW + SN * .10 + V((.0, 0, 0)) + V((SN.y, -SN.x, 0)) * (.17 + .12 * u) * math.cos(a) + V((0, 0, (.17 + .12 * u) * math.sin(a))); show(o, .055 * math.sin(math.pi * max(0, min(1, u))))
-    # the teacher walks along behind the pen and back
-    W1, W2 = (-.52, -.85), (.22, .30); L_ = math.dist(W1, W2)
-    if f < 932:
-        u = ss((f - 838) / 30) if f > 838 else 0; m = ss((f - 838) / 4) * (1 - ss((f - 864) / 4)); x, y = lerp(W1[0], W2[0], u), lerp(W1[1], W2[1], u); yw = lerp(8, 155, ss((f - 834) / 7)) if f < 860 else lerp(155, 42, ss((f - 860) / 8)); tip = key(f, (840, V((-.02, -1.35, .75))), (850, V((-.10, -.60, .15))), (862, V((.50, .06, .50))))
-        h = (V((x + .28, y - .22, .84)) if f < 838 else W3(TT.at(x, y, yw), (.24, -.22, .84 + .10 * m))).lerp(V((.44, .10, .66)), ss((f - 846) / 10)); ex = "pt_huh" if f < LOOK_ - 4 else "smile" if f < 872 else "tn_down" if f < TINY else "gr_awe" if f < TOO else "dl_joy"
-        if m > 0: walk(TT, f, x, y, yw, u * L_, m, expr=ex, armL=h)
-        else: TT.at(x, y, yw); TT.pose(f, ex, armL=h, armR=V((x - .22, y - .10, .60)) if f < 838 else V((x - .16, y - .12, .62)), head_nod=.18 * ss((f - 868) / 8), head_yaw=.10, head_tilt=.05 * w)
-        pointer(TT.ch.hand_world("L"), tip if f >= 840 else HOLEW + V((-.05, -.10, .02)))
-    else:
-        u = ss((f - 936) / 30); m = ss((f - 936) / 4) * (1 - ss((f - 962) / 4)); x, y = lerp(W2[0], W1[0], u), lerp(W2[1], W1[1], u); yw = lerp(42, -25, ss((f - 932) / 7)) if f < 958 else lerp(-25, 6, ss((f - 958) / 8)); in_ = HOLEW + V((-.02, -.03, .02)); tip = key(f, (938, V((.50, .06, .50))), (952, V((-.35, -.5, .2))), (966, V((-.05, -1.25, 1.30))), (973, V((.16, -.98, 1.44))), (980, V((.16, -.98, 1.44))), (OTHER - 1, in_ + V((-.05, -.10, .05))), (OTHER + 2, in_), (OTHER + 6, in_ + V((-.04, -.08, .03))), (OTHER + 10, in_))
-        hv = V((-.28, -1.12, .92)); h = V((.44, .10, .66)).lerp(W3(TT.at(x, y, yw), (.25, -.22, .94)), ss((f - 932) / 8)); h = h.lerp(hv + V((0, 0, .015 * math.sin(g * .33))) * 1, ss((f - 958) / 8)); youR = V((-.79, -1.10, .90)); rest = V((-.74, -.88, .58))
-        ex = "smile" if f < 968 else "happy" if f < OTHER - 4 else "tn_glad"
-        if m > 0: walk(TT, f, x, y, yw, 3 + u * L_, m, expr=ex, armL=h)
-        else: TT.at(x, y, yw); TT.pose(f, ex, armL=h, armR=key(f, (962, rest), (YOU - 9, rest), (YOU - 4, V((-.66, -.98, .86))), (YOU, youR)), head_tilt=.05 * math.sin(g * .33) + .06 * bump(f, 975, 9), head_yaw=.40 * bump(f, 978, 16) ** .5, lean=.04, nb=f > 1000, head_nod=.10 * bump(f, YOU, 6))
-        pointer(TT.ch.hand_world("L"), tip)
+    for i, o in enumerate(ST): u = (f - (TINY + 2 if f < 960 else 968) - i % 2) / 15; a = 1.25 * i; o.location = SIDEW + SN * .10 + V((.0, 0, 0)) + V((SN.y, -SN.x, 0)) * (.17 + .12 * u) * math.cos(a) + V((0, 0, (.17 + .12 * u) * math.sin(a))); show(o, .055 * math.sin(math.pi * max(0, min(1, u))))
+    # the teacher keeps his place by the cap and points along the pen; the camera goes round to the side hole and comes back to him
+    in_ = HOLEW + V((-.02, -.03, .02)); g2 = math.sin(g * .33); hv = V((-.28, -1.12, .92)); youR = V((-.79, -1.10, .90)); rest = V((-.74, -.88, .58)); out_ = V((.10, -1.30, 1.42))
+    tip = key(f, (838, in_), (848, out_), (980, out_), (OTHER - 1, in_ + V((-.05, -.10, .05))), (OTHER + 2, in_), (OTHER + 6, in_ + V((-.04, -.08, .03))), (OTHER + 10, in_))
+    ex = "pt_huh" if f < LOOK_ - 4 else "smile" if f < 970 else "happy" if f < OTHER - 4 else "tn_glad"; TT.at(-.52, -.85, 6)
+    TT.pose(f, ex, armL=hv + V((0, 0, .015 * g2)), armR=key(f, (YOU - 9, rest), (YOU - 4, V((-.66, -.98, .86))), (YOU, youR)), head_tilt=.05 * g2 + .06 * bump(f, 982, 9), head_yaw=.45 * ss((f - 834) / 7) * (1 - ss((f - 982) / 8)), lean=.04, nb=f > 1000, head_nod=.10 * bump(f, YOU, 6) + .10 * bump(f, 842, 7)); pointer(TT.ch.hand_world("L"), tip)
     sd = lambda: SIDEW
-    cams(f, [(817, 0, 846, (.55, -3.75, 1.50), (.02, -.95, 1.16), 45, (.78, -3.45, 1.44), (.10, -.90, 1.08), 45, 1.0, 4.5, fk, 0),
-             (838, 28, 906, (1.62, -2.50, 1.30), (.70, -.30, .84), 45, (1.62, -2.10, 1.20), (.84, -.25, .80), 44, -1.0, 4.0, sd, 0), (900, 20, 964, (1.60, -2.10, 1.18), (.80, -.25, .78), 43, (1.52, -2.05, 1.18), (.84, -.25, .78), 43, -1.0, 4.0, sd, 0),
-             (956, 34, N_, (.60, -3.95, 1.52), (-.02, -.88, 1.08), 45, (.12, -4.30, 1.42), (-.10, -.9, 1.09), 45, -.8, 4.5, fk, .25)])
-    if f < 829:                                # the drop that wiped the picture lets go: it shrinks onto the cap
-        u = (f - 817) / 11; d = 1.6; m4 = cam.matrix_world; c0 = m4 @ V((0, 0, -d)); WIPE.location = c0.lerp(m4 @ V((.10, -.9, -d)), ss(u) * 1.); show(WIPE, 1.25 * (1 - ss(u)) + .0); 
+    cams(f, [(817, 0, 846, (.42, -3.95, 1.50), (-.04, -.95, 1.16), 45, (.60, -3.75, 1.44), (.02, -.90, 1.10), 45, 1.0, 4.5, fk, 0),
+             (838, 26, 906, (1.62, -2.42, 1.30), (.76, -.30, .90), 45, (1.66, -1.98, 1.20), (.80, -.25, .90), 44, -1.0, 4.0, sd, 0), (900, 20, 980, (1.62, -1.92, 1.20), (.82, -.25, .88), 43, (1.42, -1.98, 1.16), (.82, -.25, .88), 43, -1.0, 4.0, sd, 0),
+             (970, 23, N_, (.60, -3.95, 1.52), (-.02, -.88, 1.08), 45, (.12, -4.30, 1.42), (-.10, -.9, 1.09), 45, -.8, 4.5, fk, .25)])
+    if f < 827:                                # the drop that wiped the picture lets go: it shrinks onto the cap
+        u = (f - 816.6) / 9; d = 1.6; m4 = cam.matrix_world; c0 = m4 @ V((0, 0, -d)); WIPE.location = c0.lerp(m4 @ V((.10, -.9, -d)), ss(u) * 1.); show(WIPE, 1.25 * max(0, 1 - u) ** 1.35); 
         if u >= 1: show(WIPE, 0)
 KICKS += [(80, .35), (WRONG, .7)]
 if __name__ == "__main__":

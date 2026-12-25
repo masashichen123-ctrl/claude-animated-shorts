@@ -25,7 +25,7 @@ CL = _em("clock"); CL.location = (0, YW - .06, 2.62); A(CL, _cyl("clf", .27, .06
 for i in range(12): a = math.tau * i / 12; q = box(f"clt{i}", .016, .01, .045 if i % 3 == 0 else .025, (.185 * math.sin(a), -.05, .185 * math.cos(a)), INKT, 0, c="noline"); q.rotation_euler = (0, a, 0); q.parent = CL
 HH, MH = _em("hh"), _em("mh"); [setattr(q, "parent", CL) for q in (HH, MH)]; A(HH, box("hhb", .026, .012, .13, (0, -.056, .05), INKT, .005), 0); A(MH, box("mhb", .018, .012, .185, (0, -.066, .075), INKT, .005), 0); A(CL, T.ell("clc", (.02, .012, .02), (0, -.076, 0), RED, c="noline", seg=14, rings=8), 0)
 TY, TZ, TD = -.70, .50, .74; box("tab", 2.70, TD, .06, (0, TY, TZ - .03), TBL, .02, c=W); box("tabp", 2.3, .06, .34, (0, TY - .1, .29), sf("tabp", "#8a4322"), .0, c=W); [box(f"tl{s}", .10, .56, .46, (s * 1.15, TY, .23), sf("tabp", "#8a4322"), .01, c=W) for s in (-1, 1)]
-XS = (-.60, 0, .60)
+XS = (-.64, 0, .64)
 for i, x in enumerate(XS): box(f"cb{i}", .40, .06, .50, (x, .20, .60), CHR[i], .03, c=W); box(f"cs{i}", .42, .40, .07, (x, 0, .235), CHR[i], .03, c=W); rod(f"cl{i}", V((x, 0, .02)), V((x, 0, .22)), .035, STEEL2, c="noline"); T.cyl(f"cf{i}", .17, .03, (x, 0, .02), STEEL2, c="noline", seg=24)
 for s in (-1, 1): e = _em(f"pl{s}"); e.location = (s * .92, -.70, 2.60); A(e, rod(f"plr{s}", V((0, 0, .15)), V((0, 0, .85)), .010, INKT, c="noline"), 0); A(e, lathe(f"pls{s}", [(.05, .16), (.20, 0), (.19, 0), (.04, .145)], sf("plsh", "#e2433a"), "noline", 32), .009); q = T.ell(f"plg{s}", (.075, .075, .06), (0, 0, .01), T.flat("pc_glow", "#fff2a8", 1.4), c="noline", seg=18, rings=10); q.parent = e
 FC = _em("flip"); FC.location = (.60, 1.12, 0); A(FC, box("fcb", .64, .04, .80, (0, 0, 1.36), sf("fcb", "#ffc23a"), .02), .010)
@@ -57,7 +57,7 @@ def anim(f):
     CA.default_value = (*ramp(d, (0, "#d8f2ff"), (.55, "#ffe9b0"), (.8, "#ff9a4a"), (1, "#ff7a5a")), 1); CB_.default_value = (*ramp(d, (0, "#4fb2f2"), (.55, "#7fc0ee"), (.8, "#c46aa8"), (1, "#4a3a9a")), 1)
     a = lerp(2.5, .05, d); SUN_.location = (2.0 * math.cos(a) * 1.05, 5.1, 1.35 + 1.75 * math.sin(a)); SUN_.scale = (1 + .25 * d,) * 3
     for o, r in WIN: o.data.materials[0] = WL if d > .72 + .25 * r else WD_
-    gain(*(lerp(a_, b_, max(0, min(1, (d - .25) / .75))) for a_, b_ in zip((1., 1., 1.), (1.05, .93, .86)))); sun.rotation_euler = V((lerp(.62, -.62, d), .62, -.62)).to_track_quat("-Z", "Y").to_euler()
+    gain(*(lerp(a_, b_, max(0, min(1, (d - .25) / .75))) for a_, b_ in zip((1., 1., 1.), (1.015, .98, .935)))); sun.rotation_euler = V((lerp(.62, -.62, d), .62, -.62)).to_track_quat("-Z", "Y").to_euler()
     MH.rotation_euler = (0, math.tau * (.0 + 4 * d + (f - 266) * .0008), 0); HH.rotation_euler = (0, math.tau * (9 / 12 + 9 / 12 * d), 0); CL.rotation_euler = (0, .05 * math.sin(f * 1.3) * fast, 0); CL.scale = (1 + .06 * bump(f, 308, 18),) * 3
     # cups pile up, pages flip
     for i, (e, p) in enumerate(CUPS): t = (ALL - 40 if i < 2 else ALL + 1 + (i - 2) * 4.2); u = (f - t) / 5; k = 0 if u <= 0 else 1 + .35 * math.exp(-u * 2) * math.cos(u * 5) if u > .4 else u * 2.6; e.location = p + V((0, 0, .10 * max(0, 1 - u) if i > 1 else 0)); e.scale = (k,) * 3; e.rotation_euler = (0, 0, i * 1.1)
@@ -69,7 +69,7 @@ def anim(f):
     for q, (a_, x, sp, si) in enumerate(((GL, XS[0], SP[1], "R"), (GR, XS[2], SP[2], "L"))):
         a_.at(x, 0, -4 if q else 6, SZ - .03 * d); chew(a_, f * (1.0 if not fast else 1.6), sp, si, t=1 + q * 2.1, legs=SITL, other=V((x + (.19 if q == 0 else -.19), -.38, TZ + .03)), head_tilt=(.10 if q else -.10) * d + .05 * math.sin(f * .12 + q), lean=dr)
     # presenter: knows it by heart, chews too
-    PRS.at(-.52, 1.02, 8 + 4 * math.sin(f * .10)); tapp = V((-.13, .82, 1.02 + .10 * math.sin(f * (.25 if not fast else .8)))); chew(PRS, f, SP[3], "R", t=4., other=tapp, head_yaw=.25 * math.sin(f * .07))
+    PRS.at(-.40, 1.02, 8 + 4 * math.sin(f * .10)); tapp = V((-.05, .82, 1.02 + .10 * math.sin(f * (.25 if not fast else .8)))); chew(PRS, f, SP[3], "R", t=4., other=tapp, head_yaw=.25 * math.sin(f * .07))
     # ---- the boss: yawns with the cap between his lips
     B.at(0, 0, 0, SZ); og = ss((f - BRE + 1) / 14); suck = ss((f - WRONG - 1) / 9); oth = V((-.18, -.39, TZ + .03)); pn = SP[0]; cap_in = CP
     if f < BRE:
@@ -87,9 +87,9 @@ def anim(f):
         u = wd * (.55 + .45 * (i % 3) / 2); lift = u * (.10 + .10 * (i % 3)); tgt = V((mo.x + (.36 if p.x > 0 else -.36) + .06 * math.sin(i), -.62, .80 + .10 * (i % 3))); e.location = p.lerp(tgt, .62 * u) + V((.012 * math.sin(f * .9 + i), 0, lift * .4 + .012 * math.sin(f * 1.1 + 2 * i) * u)); e.rotation_euler = (.9 * u + .16 * u * math.sin(f * .8 + i), .35 * u * math.sin(f * .6 + i * 2), r)
     for i, o in enumerate(WL_):
         u = ((f - BRE - 4) / 9 + i * .37) % 1; on = wd * (f < 409); a = i * math.tau / 7 + .4; far = mo + V((.55 * math.cos(a), -.55, .42 * math.sin(a))); p = far.lerp(mo + V((0, -.03, 0)), u); q = far.lerp(mo + V((0, -.03, 0)), min(1, u + .16 * (1 - u) + .05)); T.stick(o, p, q, .007 * math.sin(math.pi * u) * on + 1e-5)
-    iu = ss((f - DIVE - 1) / 8); IRIS.location = mo + V((0, .02, .0)); show(IRIS, .33 * iu ** 1.6 if f > DIVE else 0); IRIS.scale.y = IRIS.scale.x * .5
+    iu = ss((f - DIVE - 3) / 7); IRIS.location = mo + V((0, .02, .0)); show(IRIS, .33 * iu ** 1.6 if f > DIVE else 0); IRIS.scale.y = IRIS.scale.x * .5
     hd = lambda: head(B); X0 = .42; Y0 = -1.62
     cams(f, [(266, 0, 292, (.02, -1.52, 1.06), (0, 0, .955), 45, (.10, -1.95, 1.18), (0, .1, 1.02), 45, 0, 3.4, hd, 0), (278, 20, 330, (.14, -4.05, 1.70), (.0, .3, 1.36), 46, (-.08, -3.80, 1.62), (0, .3, 1.34), 46, .8, 6., hd, 0),
-             (322, 36, 374, (-.24, -2.05, 1.18), (0, .05, 1.02), 45, (-.12, -1.75, 1.10), (0, .05, .99), 45, -.8, 3.4, hd, 0), (366, 24, 404, (.10, -1.72, 1.02), (0, 0, .96), 45, (.06, -1.52, .98), (0, 0, .94), 44, 1.0, 3.4, hd, 0), (402, 11, 415, (.02, -.95, .92), tuple(mo), 44, (.0, -.50, mo.z), tuple(mo), 44, 0, 4., hd, .1)])
+             (331, 17, 374, (-.24, -2.05, 1.18), (0, .05, 1.02), 45, (-.12, -1.75, 1.10), (0, .05, .99), 45, -.8, 3.4, hd, 0), (366, 24, 404, (.10, -1.72, 1.02), (0, 0, .96), 45, (.06, -1.52, .98), (0, 0, .94), 44, 1.0, 3.4, hd, 0), (402, 11, 415, (.02, -.95, .92), tuple(mo), 44, (.0, -.50, mo.z), tuple(mo), 44, 0, 4., hd, .1)])
 KICKS += [(WRONG - 3, .4)]
 if __name__ == "__main__": run(anim)

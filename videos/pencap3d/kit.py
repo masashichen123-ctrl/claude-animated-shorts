@@ -9,6 +9,9 @@ if _me: sys.modules["kit"] = _me
 import char3d as C
 HOLE = T.flat("hole_dark", "#1b1238"); CAPB = sf("capb", "#2468e8", gloss=.55); CAPL = sf("capl", "#5b9bff", gloss=.4); BARR = sf("barr", "#ffc21f", gloss=.55); BARD = sf("bard", "#f08c1c", gloss=.3); CAPIN = soft("capin", "#17408f", shade=(.6, .55, .8), lo=0., hi=1.2)
 SKIN = "#fbf8f4"
+def trim_mat(col, *a, **k):
+    """plain painted wood for frames and skirtings"""
+    c = [int(col[i:i + 2], 16) for i in (1, 3, 5)]; dk = "#%02x%02x%02x" % tuple(int(q * .86) for q in c); n = "pw_" + col[1:]; return T.toon(n, "#ffffff", tex=P.planks(n, col, dk, 3, size=512, knots=False, nails=False, grain=.25))
 # ---------------- pen and cap: local +z runs out of the closed end of the cap
 def sharp(o, a=40): o.data.shade_smooth(); o.data.set_sharp_from_angle(angle=math.radians(a)); return o
 def ring(name, R, r, z, mat, par, seg=56): o = torus(name, R, r, (0, 0, z), (0, 0, 0), mat, c="noline", seg=seg, rs=8); o.parent = par; o.visible_shadow = False; return o
