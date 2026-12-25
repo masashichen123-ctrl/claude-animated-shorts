@@ -61,7 +61,7 @@ for r_, (x, z, w, n) in enumerate(((-1.02, 4.95, .86, 4), (-1.02, 4.25, .86, 4),
     box(f"ls{r_}", w, .26, .05, (x, 1.58, z), WOODP, .01, c=W)
     for i in range(n): c = ("#ff5a4f", "#ffc21f", "#22c36a", "#ff6fa3", "#38d0ff", "#ff8a1f", "#b06cf0")[(i * 3 + r_ * 2) % 7]; flask(f"lf{r_}{i}", x - w / 2 + w * (i + .5) / n, 1.55, z + .025, c, (i + r_) % 3, 1.0 + .35 * ((i * 7 + r_) % 3) / 2)
 for i, (x, c) in enumerate(((-1.62, ORG), (1.60, ORG))): q = rod(f"pp{i}", V((x, 1.56, .0)), V((x, 1.56, 8)), .055, c, c="noline"); _hull(q, .16, taper=0); [A(_em(f"ppf{i}{k}"), _cyl(f"ppg{i}{k}", .080, .07, (x, 1.56, 1.2 + 1.25 * k), GLD), .008) for k in range(5)]
-q = rod("pph", V((-1.62, 1.60, 3.02)), V((1.60, 1.60, 3.02)), .045, ORG, c="noline"); _hull(q, .16, taper=0)
+q = rod("pph", V((-1.62, 1.60, 3.02)), V((1.60, 1.60, 3.02)), .045, ORG)
 for x in (-.55, .62): q = torus(f"vlv{x}", .10, .018, (x, 1.50, 3.02), (math.pi / 2, 0, 0), RED, c="noline", seg=36, rs=10); _hull(q, .008, taper=0); [setattr(box(f"vls{x}{k}", .19, .015, .022, (x, 1.50, 3.02), RED, 0, c="noline"), "rotation_euler", (0, k * math.pi / 2, 0)) for k in range(2)]
 q = _em("plt"); q.location = (XD - 1.32, .95, 0); A(q, lathe("plp", [(0, 0), (.13, 0), (.17, .28), (.14, .28), (0, .24)], RED, "noline", 32), .010); [A(q, setattr_ := T.ell(f"plv{i}", (.06, .03, .24), (.13 * math.cos(i * 1.26), .13 * math.sin(i * 1.26), .50), COL["g"], c="noline", seg=18, rings=12), .008) or setattr(setattr_, "rotation_euler", (.45 * -math.sin(i * 1.26), .45 * math.cos(i * 1.26), 0)) for i in range(5)]
 def hourglass(n, h=.30):

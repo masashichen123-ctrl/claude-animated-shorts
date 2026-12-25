@@ -79,7 +79,7 @@ def anim(f):
             # "us": he points at himself, then sheepishly chews on his own pen
             un = ss((f - US + 6) / 6); ch_ = ss((f - 207) / 7); me_ = V((-.50, -1.01, .76)); chest = rest.lerp(me_, un) + V((0, 0, .02 * abs(math.sin(f * .5)) * un)); TT.at(-.52, -.85, 6); lh = V((-.30, -1.06, .70)).lerp(V((-.30, -.98, .56)), ss((f - 190) / 10))
             if ch_ <= 0: TT.pose(f, "bored" if f < US - 2 else "nervous", armL=lh, armR=chest, head_tilt=.05 * w, head_yaw=0, head_nod=.08 * un, nb=True); show(MYP, 0)
-            else: show(MYP, 1); chew(TT, f, MYP, "R", ch_, 2., lh, rest=chest, head_tilt=.06 * w, ex="smile" if ch_ < .6 else None)
+            else: s_ = .12 + .88 * ss((f - 206) / 5); show(MYP, s_); chew(TT, f, MYP, "R", ch_, 2., lh, rest=chest, head_tilt=.06 * w, ex="smile" if ch_ < .6 else None); MYP.location = (TT.ch.hand_world("R") + V((0, 0, .028))).lerp(MYP.location, s_) if s_ < 1 else MYP.location    # the pen grows out of his fist
             hd = TT.ch.hand_world("L"); pointer(hd, V((.02, -1.45, .60)).lerp(V((-.12, -1.25, .12)), ss((f - 190) / 10)))
         # a small puff of air looks out of the hole and slips back before the pointer taps
         if 7 < f < 34:
