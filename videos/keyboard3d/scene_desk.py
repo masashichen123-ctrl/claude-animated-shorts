@@ -111,6 +111,7 @@ def anim(f):
             if f >= TYPE[-1][0]: j = f - TYPE[-1][0]; q = ss(j / 4); aL, aR = aL.lerp(V((.32, -.06, 1.12 + .03 * w)), q), aR.lerp(V((-.32, -.06, 1.12 - .03 * w)), q); yaw = 0
         else:                                   # "Go on, try it!"
             g = ss((f - 1166) / 5) * (1 - ss((f - 1181) / 5)); q = ss((f - 1178) / 7); aL, aR = V((.24, -.05, .66)), V((-.22, -.08, .70)).lerp(V((-.10, -.24, .84)), q); aR = aR.lerp(V((-.13, -.42, .92 + .02 * w)), g * (1 - q)); aL = aL.lerp(up(1), air * .6); ex = "laugh" if f < 1172 else "grin" if f < 1183 else "confused"; nb = True; tilt = (.10 + .05 * w) * q; yaw = 8 * q + yaw * .5
+        if TYPE[-1][0] < f < 1168: h *= .35      # stay below the word
         H.at(p.x, p.y, yaw, p.z + h + z); H.pose(f, ex, nb=nb, armL=tuple(aL), armR=tuple(aR), legs=legs, bob=bob, lean=lean, head_nod=nod, head_tilt=tilt, squash=sq)
         for c, k in K.k.items(): k.lit(bool(litk.get(c)))
         # phone: comes in with two hops and leaves the same way
@@ -123,8 +124,8 @@ def anim(f):
         for i, o in enumerate(LW): t = TYPE[i][0]; j = f - TYPE[-1][0] - i * .8; e = (1 + .5 * math.exp(-max(0, f - t) / 2.5) + .16 * math.sin(math.pi * max(0, min(1, j / 9)))) * (f >= t) * (1 - ss((f - 1168 - .5 * i) / 4)); show(o, .215 * e)
         for i, o in enumerate(LA): t = 1174 + 2.4 * i; g = f - 1187; e = (1 + .03 * math.sin(g * .2 + i)) * ss((f - t) / 4) * (1 + .3 * bump(f, t + 4, 4)); show(o, .46 * e); o.rotation_euler = (math.pi / 2, .06 * math.sin(g * .15 + i * 1.3), 0)
         show(CUR, 1 if 1030 < f < 1174 and (f // 8 % 2 == 0 or n and f < 1160) else 0); CUR.location.x = -.99 + .22 * n - .11 + .02
-        TL = TYPE[-1][0]; hx = K.top(K.loc(SQ["R"])); RY_.set(f, TL + 1, V((0, SY - .05, MZ + .36)), .95, 10); RS.set(f, FLOP, K.top(K.loc(SQ["G"])) + V((0, .28, .34)), .78, 9, 12, 194)
-        for i, o in enumerate(ST): v = (f - TL - 1 - i % 3) / 20; a = math.pi * (.02 + .96 * i / 7); o.location = V((1.15 * math.cos(a) * (.8 + .3 * v), SY - .12, MZ + .15 + .85 * math.sin(a) * (.8 + .3 * v))); show(o, .15 * math.sin(math.pi * max(0, min(1, v)))); o.rotation_euler = (0, v * 2 + i, 0)
+        TL = TYPE[-1][0]; hx = K.top(K.loc(SQ["R"])); RY_.set(f, TL + 1, V((0, SY - .05, MZ + .44)), .85, 10, 24, 174); RS.set(f, FLOP, K.top(K.loc(SQ["G"])) + V((0, .28, .34)), .78, 9, 12, 194)
+        for i, o in enumerate(ST): v = (f - TL - 1 - i % 3) / 20; a = math.pi * (.17 + .66 * i / 7); o.location = V((1.15 * math.cos(a) * (.8 + .3 * v), SY - .12, MZ + .15 + .85 * math.sin(a) * (.8 + .3 * v))); show(o, .15 * math.sin(math.pi * max(0, min(1, v)))); o.rotation_euler = (0, v * 2 + i, 0)
     K.sp.root.location = (0, -.05, .10); fk = lambda: head(H); CA, CB = (.30, -4.55, 2.55), (.0, .35, 1.12)
     if not end: cams(f, [(0, 0, 64, CA, CB, 46, (-.20, -4.35, 2.50), (-.10, .35, 1.12), 45, -1.2, 5, fk, .15), (62, 12, 89, (-.10, -4.75, 2.70), (0, .35, 1.22), 47, (-.25, -4.30, 2.75), (-.08, .30, 1.10), 46, 1.0, 5, fk, .1)])
     else: cams(f, [(945, 0, 1004, (-.75, -4.20, 2.55), (.05, .3, 1.12), 45, (-.15, -3.75, 2.25), (.05, .3, 1.08), 44, -1.4, 5, fk, .1), (998, 14, 1036, (.10, -4.6, 2.65), (0, .35, 1.16), 46, (.25, -4.5, 2.45), (.04, .35, 1.12), 46, 1.0, 5, fk, .1), (1030, 14, 1078, (.05, -4.4, 2.25), (.06, .45, 1.20), 46, (.45, -4.2, 2.15), (.10, .45, 1.20), 46, 1.4, 6, fk, .1), (1070, 18, 1166, (-.25, -4.85, 2.75), (0, .4, 1.20), 48, (.15, -4.55, 2.60), (0, .4, 1.22), 48, -1.0, 6, fk, .1), (1160, 27, 1187, (.45, -4.65, 2.60), (.0, .35, 1.14), 46, CA, CB, 46, -1.2, 5, fk, 0.)])

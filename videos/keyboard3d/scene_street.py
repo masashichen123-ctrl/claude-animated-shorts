@@ -1,6 +1,7 @@
 # A sunny shopping street. 777-946 "Then it was sold everywhere, and everybody learned it. Even the inventor kept trying new layouts. Too late."
 import os; os.environ["BLIGHT"] = "golden"
 from kit import *; from kit import _em, _hull, _cyl
+PO.P["curve"] = [(0., .012), (.1, .085), (.25, .275), (.5, .575), (.75, .785), (.9, .895), (1., .985)]; PO.P["sat"] = 1.16      # bright evening sun: softer curve and richer colour, so that nothing washes out
 SH1, SH2, NO, LATE = 885, 906, 929, 935
 # ---------------- set: the street runs along x, the camera follows it from the shop (x 0) to the square (x 5)
 YF = 1.9; PAVE = T.toon("sr_pave", "#ffffff", tex=P.tiles("sr_pavep", "#e8c8a8", "#b08a7a", 5, bond=.5, size=512), shadow=SH); ROAD = T.toon("sr_road", "#8a6a9a", shadow=SH); CURB = T.toon("sr_curb", "#fff0d8", shadow=SH)
@@ -106,7 +107,7 @@ def anim(f):
     I.at(X, Y, lerp(-34, -14, pr)); I.pose(f, "smile" if f < SH1 - 2 else "pt_ooh" if f < SH1 + 13 else "confused" if f < SH2 - 3 else "pt_ooh" if f < SH2 + 9 else "laugh" if f < NO + 3 else "worried" if f < 938 else "bs_beg", nb=f > SH1, armR=hR, armL=hL, lean=.10 * sad, head_tilt=.06 * w * (1 - sad) + .10 * sad, head_nod=.16 * sad, squash=1 + .04 * fl - .05 * sad, bob=.04 * pr * (1 - sad) * abs(math.sin(f * .33)))
     for i, o in enumerate(ST): v = (f - 916 - i % 3) / 15; a = math.pi * i / 5; o.location = V((EX + .75 * math.cos(a), EY - .1, 1.25 + .45 * math.sin(a) + .08 * v)); show(o, .10 * math.sin(math.pi * max(0, min(1, v)))); o.rotation_euler = (0, v * 2, 0)
     fx = key(f, (777, -.45), (806, .20), (836, 2.62), (858, 2.95), (880, 5.42), (946, 5.42), e=lambda u: u * u * (3 - 2 * u)); fk = lambda: V((fx, -.25, 1.0))
-    cams(f, [(777, 0, 814, (-.95, -5.7, 1.85), (-.62, .3, 1.20), 46, (.55, -5.4, 1.75), (.35, .3, 1.18), 46, 1.2, 5, fk, .1), (800, 30, 866, (1.9, -5.7, 1.95), (2.35, .3, 1.08), 46, (3.1, -5.4, 1.85), (2.95, .3, 1.08), 46, -1.0, 5, fk, .1), (856, 28, 930, (5.0, -4.9, 1.70), (5.38, .1, 1.05), 46, (5.75, -4.6, 1.60), (5.46, .1, 1.05), 46, 1.2, 5, fk, .1), (924, 14, 947, (5.45, -5.7, 1.95), (4.92, .2, 1.16), 48, (5.2, -5.6, 1.90), (4.92, .2, 1.13), 48, -1.2, 5, fk, .1)])
+    cams(f, [(777, 0, 814, (-.95, -5.7, 1.85), (-.62, .3, 1.26), 46, (.55, -5.4, 1.75), (.35, .3, 1.24), 46, 1.2, 5, fk, .1), (800, 30, 866, (1.9, -5.7, 1.95), (2.35, .3, 1.15), 46, (3.1, -5.4, 1.85), (2.95, .3, 1.13), 46, -1.0, 5, fk, .1), (856, 28, 930, (5.0, -4.9, 1.70), (5.38, .1, 1.05), 46, (5.75, -4.6, 1.60), (5.46, .1, 1.05), 46, 1.2, 5, fk, .1), (924, 14, 947, (5.45, -5.7, 1.95), (4.92, .2, 1.16), 48, (5.2, -5.6, 1.90), (4.92, .2, 1.13), 48, -1.2, 5, fk, .1)])
 KICKS += [(LATE, .4)]
 if __name__ == "__main__":
     print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), flush=True); run(anim)
