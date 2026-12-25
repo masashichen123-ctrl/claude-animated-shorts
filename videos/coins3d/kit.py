@@ -1,6 +1,11 @@
 # Coins Short in the Blender look: the giant ridged coin, tools, silver shavings, the cast. Import instead of pc2 after setting BLIGHT (day | golden | interior | night | cellar).
 import os, sys
 _H = os.path.dirname(os.path.abspath(__file__)); [sys.path.append(os.path.join(_H, "..", p)) for p in ("popcorn3d",)]; sys.path.insert(0, os.path.join(_H, "..", "barber3d"))
+from PIL import Image as _PI
+def _save(im, fp, *a, _o=_PI.Image.save, **k):      # several render processes paint the same texture files: write aside, then swap in, so that no other process ever reads half a picture (it would render magenta)
+    if not (isinstance(fp, str) and fp.endswith(".png")): return _o(im, fp, *a, **k)
+    q = f"{fp}.{os.getpid()}.png"; _o(im, q, *a, **k); os.replace(q, fp)
+_PI.Image.save = _save
 import look as _LK, importlib.util as _iu
 _me = sys.modules.get("kit")            # the shared engine has a module "kit" too: give it that name while it loads, take it back at the end
 _LK.PRESETS["night"] = dict(top="#16245e", mid="#2f3f9a", hor="#6a62c0", gnd="#2a2850", sun=(-.55, .70, -.62), col="#cfd8ff", tint=(.80, .88, 1.16), k=1.0)

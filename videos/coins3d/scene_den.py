@@ -34,7 +34,7 @@ for i, x in enumerate((-1.02, -.74, -.46)):
 barrel("brl", 1.30, 1.10); barrel("brl2", -1.42, 1.05, s_=1.1)
 # work table, wider than the picture; its front hides his legs
 box("tabt", 3.6, .52, .07, (.05, -.02, ZT - .035), WD, .012, c=W); T.box("tabf", (3.5, .04, .60), (.05, -.20, .30), WD)
-for i in range(5): T.box(f"tabp{i}", (.62, .02, .40), (-1.35 + .70 * i, -.225, .31), T.toon("dn_panel", "#8f4a34", shadow=SH)); o = _cyl(f"tabk{i}", .030, .035, (-1.35 + .70 * i, -.25, .42), GLD, (math.pi / 2, 0, 0)); _hull(o, .006, taper=0)
+for i in range(5): T.box(f"tabp{i}", (.62, .02, .40), (-1.35 + .70 * i, -.225, .31), T.toon("dn_panel", "#2b7f96", shadow=SH)); o = _cyl(f"tabk{i}", .030, .035, (-1.35 + .70 * i, -.25, .42), GLD, (math.pi / 2, 0, 0)); _hull(o, .006, taper=0)
 candle("ca1", (.86, -.12, ZT), .20)
 # the rail the coins roll along: down to the left, a red peg stops them under the file
 SL = .085
