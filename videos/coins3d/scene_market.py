@@ -4,6 +4,8 @@ from kit import *; from kit import _em, _hull, _cyl
 from sets import half_timber, COBBLE, OAK, TIMBER, barrel, cart, stall
 BUST = 631; FILE0, FILE1 = 562, 590
 # ---------------- set
+import sets as _ST
+_ST.PLASC[:] = ["#ffd58a", "#ff9f6e", "#ffc24f", "#f7a3a0", "#ffe3a3", "#f2b45c"]; _ST.TIMBER = TIMBER = T.toon("mk_timber", "#ffffff", tex=P.planks("mk_timber", "#a0522e", "#5c2a22", 6, size=512, nails=False, grain=1.2), shadow=SH)
 o = T.box("ground", (40, 30, .1), (0, 4, -.05), T.toon("mk_cob", "#ffffff", tex=P.tiles("mk_cob", "#f0c88e", "#b98262", n=7, size=1024, seed=17, bond=.5, jit=14), shadow=SH)); T.uv_box(o, 2.2)
 x = -11.6
 for k, (w_, h) in enumerate(((3.6, 4.2), (3.4, 3.7), (3.2, 4.5), (3.4, 3.9), (3.5, 4.4), (3.4, 3.8), (3.8, 4.3))): half_timber(x, x + w_, h, k + 1, c=FAR, y=5.4 + .3 * (k % 2)); x += w_
@@ -46,7 +48,7 @@ def anim(f):
         skp = V((X - .13, Y - .25, .60 + .012 * w)).lerp(V((X - .30, Y - .30, 1.02 + .03 * abs(math.sin(f * .42)))), sh)
         TH.at(X, Y, lerp(48, 4, tn), hop(f, 266, 275, .06)); TH.pose(f, "smug" if f < 247 else "smile" if f < 262 else "laugh" if f < 280 else "dl_joy", armL=hl, armR=skp, lean=.10 * g * (1 - tk), head_tilt=.07 * w * sh, head_yaw=.15 * (1 - tn), head_nod=.05)
         grab(SK, TH, "R", k=.78); SK.rotation_euler = (0, .16 * math.sin(f * .42) * sh, 0); LF.location = lc.lerp(hug, tk) if f < 270 else hug; LF.rotation_euler = (.5 * tk, 0, 0); show(LF, 1); LF.location.z += TH.z * (f >= 262)
-        BK.at(BXX, BYY, -38 + 20 * bk); BK.pose(f, "smile" if f < 250 else "happy", armR=bh, armL=lc + V((.12, .03, .08)) if f < 256 else V((BXX + .16, BYY - .22, .78)), lean=.16 * (1 - bk) * ss((f - 240) / 8), head_tilt=.05 * w)
+        aw = ss((f - 266) / 13); BXX += .95 * aw; BK.at(BXX, BYY, -38 + 20 * bk + 80 * aw); BK.pose(f, "smile" if f < 250 else "happy", armR=bh, armL=lc + V((.12, .03, .08)) if f < 256 else V((BXX + .16, BYY - .22, .78)), lean=.16 * (1 - bk) * ss((f - 240) / 8), head_tilt=.05 * w)
         h = (TH if own else BK).ch.hand_world("L" if own else "R"); C1.put(h + V((.03, -.03, .085)), -10 + 8 * w, 0); burst(ST, f, 251, meet + V((0, -.05, .08)), .14, .30, .055, 13); burst(ST, f, 270, skp + V((0, 0, -.12)), .22, .34, .055, 16) if f >= 270 else None
         fk = lambda: V((X, Y, 1)); cams(f, [(241, 0, 268, (.50, -3.65, 1.30), (.14, .2, 1.03), 44, (.12, -3.15, 1.20), (.02, .2, 1.00), 44, 1.2, 4.5, fk, .3), (258, 14, 300, (-.10, -3.0, 1.15), (-.18, .1, 1.0), 43, (-.42, -2.35, 1.06), (-.27, .1, .98), 43, -1.4, 4.5, fk, .15)]); return
     if f < 500:                          # ---- nobody notices
@@ -56,18 +58,18 @@ def anim(f):
         for a, x, y, yw, ex in ((T1, .04, 1.00, 8, "bs_huh"), (T2, lerp(1.75, 1.0, ss((f - 428) / 12)), .98, -16, "pt_huh")):
             s_ = ss((f - 441 - (3 if a is T1 else 5)) / 4); lk = ss((f - 398) / 8) * (1 - s_); a.at(x, y, yw); a.pose(f, "smile" if f < 398 else "neutral" if s_ < .1 else ex, armL=V((x + .17, y - .06, .55)).lerp(V((x + .30, y - .22, 1.0)), s_), armR=V((x - .17, y - .06, .55)).lerp(V((x - .30, y - .22, 1.0)), s_), head_yaw=(.35 if a is T1 else -.35) * lk, head_tilt=.13 * s_ * (1 if a is T1 else -1) + .03 * w)
         s_ = ss((f - 438) / 4); TH.at(X, Y - .06, 26 - 14 * s_); TH.pose(f, "smug" if f < 396 else "worried" if f < 434 else "smile" if f < 446 else "laugh", armL=V((X + .17, Y - .12, .56)).lerp(V((X + .30, Y - .30, 1.0)), s_), armR=V((X - .17, Y - .12, .56)).lerp(V((X - .28, Y - .30, 1.0)), s_), head_tilt=-.12 * s_ + .04 * w, head_yaw=.40 * ss((f - 380) / 6) * (1 - s_), lean=.04)
-        fk = lambda: V((BXX, BYY, 1)); cams(f, [(374, 0, 432, (.52, -3.45, 1.16), (.20, .4, 1.03), 43, (.16, -2.95, 1.14), (.18, .4, 1.04), 43, -1.2, 4.5, fk, .3), (426, 14, 460, (.24, -4.0, 1.22), (.30, .4, 1.0), 44, (.40, -3.72, 1.18), (.32, .4, 1.0), 44, 1.0, 4.5, fk, .1)]); return
+        fk = lambda: V((BXX, BYY, 1)); cams(f, [(374, 0, 432, (.52, -3.45, 1.16), (.17, .4, 1.03), 43, (.12, -3.20, 1.14), (.14, .4, 1.03), 43, -1.2, 4.5, fk, .3), (426, 14, 460, (.24, -4.0, 1.22), (.30, .4, 1.0), 44, (.40, -3.72, 1.18), (.32, .4, 1.0), 44, 1.0, 4.5, fk, .1)]); return
     # ---- ridges today: one stroke and everybody sees it
     BK.at(BXX, BYY, -12); BK.pose(f, "smile"); q = max(0, min(1, (f - FILE0) / (FILE1 - FILE0))); r_, g_ = C3.flat_cut(66, 33); C3.edge(1 - (1 - g_) * q, 1 - (1 - r_) * q); wk = f < FILE1
     p = 4.5; t = max(0, f - FILE0); k_, u = divmod(t, p); u /= p; sx = -.06 + .12 * (ss(u / .55) if u < .55 else 1 - ss((u - .55) / .45)); up = ss((f - FILE1 - 1) / 7); hx, hy = BX, BY + .37
     a0 = D2(66) - math.pi / 2; dr = V((math.cos(a0), 0, math.sin(a0))); n_ = V((math.cos(D2(66)), 0, math.sin(D2(66)))); base = V((BX - .02, BY + .02, BZ + .205)); hold = V((BX + .02, BY - .02, .805)); cp = base.lerp(hold, up); real = ss((f - 604) / 5); b = f >= BUST; jmp = hop(f, BUST - 1, BUST + 9, .10); cp = cp + V((0, 0, jmp)); jt = .012 * math.sin(f * 2.4) * (f > BUST)
     C3.put(cp + V((jt, 0, 0)), 24 * (1 - up) - 10 * up, -.45 * up * 0, 0); TH.at(hx + jt, hy, 0, jmp - .10 * (1 - up) * 0)
     con = cp + n_ * (.205 * (1 - .10 * q) + .012 + .02 * (u > .55) * wk) - dr * (.24 - sx * wk); hl, hr = cp + V((.19, .02, -.05)), cp + V((-.19, .02, -.05)); hR = con.lerp(hr, up); hL = (cp + V((.17, .0, -.10))).lerp(hl, up)
-    gx = key(f, (598, BX + 1.85), (626, BX + .52), e=lambda u: max(0, min(1, u)) * .4 + .6 * ss(u)); GD.at(gx, BY + .52, -72)
+    gx = key(f, (594, BX + 1.75), (621, BX + .52), e=lambda u: max(0, min(1, u)) * .4 + .6 * ss(u)); GD.at(gx, BY + .52, -72)
     TH.pose(f, "smug" if f < 574 else "dl_joy" if f < 602 else "bs_huh" if f < 608 else "worried" if f < BUST else "pt_scream", armL=hL, armR=hR, lean=.16 * (1 - up) - .06 * b, head_tilt=.05 * w * (1 - b) + .05 * math.sin(f * 1.7) * b, head_nod=.18 * (1 - up) + .10 * real * (1 - b), head_yaw=.35 * ss((f - 616) / 5) * (1 - b), squash=1 + .10 * bump(f, BUST + 2, 4))
-    if f > 596:
+    if f > 592:
         hs = V((hx + .13, hy - .02, .90 + jmp)); rh = ss((f - BUST + 6) / 6); ov = .10 * math.sin(math.pi * rh)
-        walk(GD, f, gx, BY + .52, lerp(-72, -40, ss((f - 620) / 8)), BX + 1.85 - gx, 1 - ss((f - 620) / 7), expr="angry" if f < 640 else "smug", armR=V((gx - .10, BY + .30, .60)).lerp(hs, rh) + V((0, 0, ov)), head_nod=.08, head_tilt=.04 * w)
+        walk(GD, f, gx, BY + .52, lerp(-72, -40, ss((f - 620) / 8)), BX + 1.75 - gx, 1 - ss((f - 620) / 7), expr="angry" if f < 640 else "smug", armR=V((gx - .10, BY + .30, .60)).lerp(hs, rh) + V((0, 0, ov)), head_nod=.08, head_tilt=.04 * w)
     if up < 1 and f < FILE1 + 6: show(FT, .8 * (1 - ss((f - FILE1) / 5))); FT.location = TH.ch.hand_world("R"); FT.rotation_euler = (0, -a0, 0)
     SV.spray(f, FILE0, FILE1, lambda t: tuple(base + n_ * .20), BZ + .01, 2, (.012, -.006), 22); show(CRUMB, q)
     top = C3.root.location + V((.10, -.06, .17)); burst(ST, f, 608, top + V((.06, 0, .05)), .10, .20, .040, 10); burst(ST, f, BUST, V((hx + .12, hy - .1, 1.0)), .22, .46, .08, 15) if f >= BUST else None

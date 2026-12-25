@@ -24,7 +24,7 @@ FLM = []
 def candle(n, p, h=.17):
     a = _cyl(n + "c", .036, h, (p[0], p[1], p[2] + h / 2), soft("dn_wax", "#fff3d8", shade=(.86, .78, .80), lo=0, hi=1.2)); _hull(a, .007, taper=0); b = _cyl(n + "d", .075, .022, (p[0], p[1], p[2] + .011), GLD); _hull(b, .006, taper=0)
     e = _em(n); e.location = (p[0], p[1], p[2] + h); q = lathe(n + "f", [(0, 0), (.022, .020), (.026, .040), (.013, .078), (0, .115)], T.flat("dn_flame", "#ffc02e", 1.3), "noline", 16, smooth=True); A(e, q, .007); q = lathe(n + "g", [(0, .008), (.012, .022), (.013, .036), (0, .062)], T.flat("dn_flame2", "#fff6c0", 1.5), "noline", 12, smooth=True); q.location = (0, -.03, 0); q.parent = e; FLM.append(e)
-    for r, al_ in ((.34, .13), (.20, .17)): g = _cyl(f"{n}gl{r}", r, .002, (p[0], p[1] + .06, p[2] + h + .04), T.flat(f"dn_gl{r}", "#ffd86a", 1., al_), (math.pi / 2, 0, 0)); g.visible_shadow = False
+    glow(n + "gl", (p[0], p[1] + (.12 if n == "ca0" else .52), p[2] + h + .05), .62 if n == "ca0" else .50, "#ffc85a", .75)
 candle("ca0", (-.40, YB - .16, 1.85)); 
 for i, x in enumerate((-1.02, -.74, -.46)):
     rod(f"tg{i}", V((x, YB - .05, 1.52)), V((x, YB - .02, 1.55)), .014, IRON); rod(f"th{i}", V((x, YB - .06, 1.50)), V((x, YB - .06, 1.18)), .022, WOODP, c="noline")
@@ -44,6 +44,13 @@ o = box("rlb", 1.72, .10, .025, (.47, NY_, rz(.47) - .012), WD2 if "WD2" in glob
 for x in (-.28, .30, 1.05): h = rz(x) - .02 - ZT; o = box(f"rs{x}", .06, .09, h, (x, NY_, ZT + h / 2), WOODP); _hull(o, .006, taper=0)
 BKT = (-.60, NY_ - .02); o = lathe("bask", [(0, 0), (.17, 0), (.215, .15), (.225, .15), (.225, .17), (.20, .17), (.16, .015), (0, .015)], sf("bask", "#c98a4a"), "noline", 32); o.location = (*BKT, ZT - .10); _hull(o, .010, taper=0)
 for z, r in ((.05, .186), (.10, .203)): t = torus(f"bkt{z}", r, .009, (*BKT, ZT - .10 + z), (0, 0, 0), sf("bask2", "#8f5530"), c="noline", seg=36)
+# in front of the table: a rug, a chest full of coins, a sack, a stool with a jug
+def hb(n, *a, ol=.009, **k): o = box(n, *a, **k); _hull(o, ol, taper=0); return o
+hb("chs", .62, .36, .27, (-.42, -.62, .135), WOODP, .015); [hb(f"chb{x}", .06, .38, .285, (-.42 + x, -.62, .14), GLD, .008) for x in (-.21, .21)]; hb("chl", .10, .03, .10, (-.42, -.815, .20), GLD, .008); o = hb("chd", .62, .05, .30, (-.42, -.43, .40), WOODP, .015); o.rotation_euler = (.25, 0, 0)
+R9 = random.Random(9)
+for i in range(26): a, q = R9.uniform(0, 6.28), math.sqrt(R9.random()); o = _cyl(f"chc{i}", .062, .020, (-.42 + .24 * q * math.cos(a), -.63 + .11 * q * math.sin(a), .285 + .09 * (1 - q) + .004 * (i % 4)), SILVER if i % 3 else GLD, (R9.uniform(-.6, .6), R9.uniform(-.6, .6), 0)); _hull(o, .006, taper=0)
+for i, (x, y, k) in enumerate(((.42, -.56, 1.0), (.70, -.50, .86))): s_ = sack(f"fs{i}", ("#c9a05a", "#b06a8a")[i], k); s_.location = (x, y, .36 * k)
+for i, (x, y, r_) in enumerate(((.12, -.78, 0), (.22, -.70, .3), (.05, -.66, 0), (.58, -.82, .2))): o = _cyl(f"flc{i}", .062, .020, (x, y, .012 + .03 * r_), SILVER, (r_, 0, 0)); _hull(o, .006, taper=0)
 finish_uv()
 # ---------------- cast and props
 TH = thief(); FT = filetool("ft"); FT.scale = (.86,) * 3; SV = Rig("sv", 22, .022); ST = stars(8); LM = lump("lm", .165)
@@ -62,7 +69,7 @@ def anim(f):
     rest = V((NX_, NY_, rz(NX_) + RC))
     if f < 250:                          # ---- one coin, real silver, and a file
         F1, PER = 190, 9; sx, li, tu = stroke_(f, F1, PER) if f < 235 else (.075, .05, 5 * .15); on = f >= F1; ra = 1 - .10 * ss((f - F1) / 44) * on; c = CN[0]; c.edge(0, ra); r = RC * ra; cp = V((NX_, NY_, rz(NX_) + r + .001)); c.put(cp, 0, (tu / RC) * on * .8)
-        rise = ss((f - 141) / 12); z = Z0 - 1.12 + 1.12 * rise + .03 * bump(f, 154, 5); grin_ = f >= 236; pk = ss((f - 178) / 5); fl = V((.02, -.12, ZT + .030)); lifted = ss((f - 183) / 6); con = V((NX_ - .255 + sx * on, NY_ - .01, cp.z + r + .012 + li * on)); hl = V((X + .17, Y - .22, .74 - Z0 + z)).lerp(fl, pk).lerp(con, lifted)
+        rise = ss((f - 141) / 12); z = Z0 - 1.12 + 1.12 * rise + .03 * bump(f, 154, 5); grin_ = f >= 236; pk = ss((f - 178) / 5); fl = V((.02, -.12, ZT + .030)); lifted = ss((f - 183) / 6); con = V((NX_ - .255 + sx * on, NY_ - .01, cp.z + r + .005 + li * on)); hl = V((X + .17, Y - .22, .74 - Z0 + z)).lerp(fl, pk).lerp(con, lifted)
         if grin_: hl = con.lerp(V((X + .24, Y - .22, .92)), ss((f - 235) / 5))
         rub = .025 * math.sin(f * .9) * (156 < f < 178); hr = V((X - .16, Y - .22, .72 - Z0 + z)); 
         if 154 < f < 178: q = ss((f - 156) / 5) * (1 - ss((f - 173) / 5)); hl = hl.lerp(V((X + .035, Y - .26, .84 + rub)), q); hr = hr.lerp(V((X - .025, Y - .26, .84 - rub)), q)
@@ -70,7 +77,7 @@ def anim(f):
         FT.location = fl if f < 183 else TH.ch.hand_world("L"); FT.rotation_euler = (0, 0, -.12 * (1 - lifted)); show(FT, .86)
         SV.spray(f, F1, 236, lambda t: (NX_ + .02, NY_ - .05, cp.z + r), ZT + .05, 2, (-.012, -.008), 24); g = ss((f - F1 - 8) / 40); HP.scale = (.55 * g, .42 * g, .45 * g) if g > .02 else (0, 0, 0)
         burst(ST, f, 157, (NX_, -.02, rest.z), .20, .36, .075, 18); fk = lambda: V((NX_ - .1, .1, .95)); fz = lambda: V((NX_, NY_ - .03, rest.z))
-        cams(f, [(130, 0, 168, (NX_, NY_ - .270, rest.z), rest, 40, (.02, -3.10, 1.18), (.08, .1, 1.04), 44, 0, 5, fk if f > 134 else fz, .55), (160, 24, 240, (.30, -3.35, 1.32), (.08, .1, 1.02), 44, (.42, -2.35, 1.22), (.12, .1, .98), 44, 1.4, 4.5, fk, .15)]); return
+        cams(f, [(130, 0, 168, (NX_, NY_ - .270, rest.z), rest, 40, (-.35, -3.10, 1.18), (.08, .1, 1.0), 44, 0, 5, fk if f > 134 else fz, .55), (160, 24, 240, (-.10, -3.35, 1.32), (.08, .1, .97), 44, (.55, -2.45, 1.24), (.12, .1, .98), 44, 1.4, 4.5, fk, .15)]); return
     # ---- the coins roll past one after the other; the shavings pile up and are squeezed into a lump
     PER = 13; F1 = 284; q = 0; NC = 4
     for j in range(NC): q += ss((f - (F1 + PER * (j + 1))) / 6)
@@ -89,10 +96,10 @@ def anim(f):
     hl = hl.lerp(a, pinch); hr = hr.lerp(b, pinch); shk = .008 * math.sin(f * 2.2) * (LUMP + 4 < f < DROP)
     TH.at(X + shk + .16 * pinch, Y, 20 * (1 - pinch), Z0); TH.pose(f, "dl_joy" if f < 338 else "ck_strain" if f < LUMP else "gr_awe" if f < LUMP + 7 else "ck_strain" if f < DROP + 2 else "laugh", armL=hl, armR=hr, lean=.08 + .10 * pinch * (1 - up) + .10 * dn, head_tilt=.06 * w, head_nod=.12 - .12 * up + .06 * dn, head_yaw=.20 * (1 - pinch), squash=1 - .05 * dn)
     if f < 334: FT.location = TH.ch.hand_world("L"); FT.rotation_euler = (0, 0, 0); show(FT, .86)
-    else: h = ss((f - 333) / 6); FT.location = con.lerp(V((.40, -.17, ZT + .025)), h); FT.rotation_euler = (0, 0, .08 * h); show(FT, .86)
+    else: h = min(1, (f - 333) / 10); FT.location = con.lerp(V((.40, -.17, ZT + .025)), h) + V((0, 0, .30 * 4 * h * (1 - h))); FT.rotation_euler = (0, -math.tau * ss(h), .08 * h); show(FT, .86)
     g = lerp(.45, 1, max(0, min(1, (f - F1) / 50))); k = g * (1 - pack); HP.scale = (k, .74 * k, k) if k > .03 else (0, 0, 0)
     SV.spray(f, F1 - 20, 336, lambda t: (NX_ + .02, NY_ - .05, rz(NX_) + RC * 1.9), ZT + .06, 1, (-.014, -.008), 20)
     lk = pack * (1 + .14 * bump(f, LUMP + 2, 5)); LM.location = ctr; show(LM, lk); LM.rotation_euler = (0, .10 * math.sin(f * .2), .4); burst(ST, f, LUMP, ctr + V((0, 0, -.04)), .30, .42, .060, 14); burst(ST, f, DROP, ctr, .22, .36, .06, 11) if f >= DROP else None
-    fk = lambda: V((.05, .1, .95)); cams(f, [(292, 0, 344, (.42, -3.30, 1.38), (.12, .1, .99), 44, (.05, -2.85, 1.22), (.08, .1, .99), 44, -1.2, 4.5, fk, .2), (338, 14, 374, (-.02, -2.60, 1.14), (.05, .1, 1.01), 44, (.05, -2.25, 1.10), (.05, .1, 1.0), 44, 1.0, 4.5, fk, .2)])
+    fk = lambda: V((.05, .1, .95)); cams(f, [(292, 0, 344, (1.05, -3.20, 1.62), (.16, .1, .94), 45, (-.75, -3.05, 1.12), (.06, .1, .93), 44, -1.2, 4.5, fk, .2), (338, 16, 374, (-.45, -2.80, 1.14), (.05, .1, .98), 44, (.35, -2.45, 1.12), (.05, .1, .98), 44, 1.0, 4.5, fk, .2)])
 KICKS += [(LUMP, .4), (DROP, .7)]
 if __name__ == "__main__": run2(anim)

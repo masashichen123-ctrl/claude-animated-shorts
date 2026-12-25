@@ -125,6 +125,15 @@ def dashring(name, r, n=22, col="#ffd21f", w=.012):
 def sack(name, col="#b98a52", k=1.):
     """tied money bag, root at the neck (where the hand holds it)"""
     e = _em(name); m = sf("sack" + col[1:], col); o = lathe(name + "b", [(0, -.36), (.10, -.355), (.165, -.30), (.175, -.22), (.13, -.12), (.055, -.05), (.040, 0), (.075, .055), (.06, .06), (0, .02)], m, "noline", 28, smooth=True); A(e, o, .009); A(e, torus(name + "t", .046, .014, (0, 0, -.008), (0, 0, 0), RED, c="noline", seg=20), .005); e.scale = (k,) * 3; return e
+def glow(name, loc, r, col="#ffd86a", a=.5, flat=False):
+    """soft light halo that fades to nothing at its edge; faces -y, or lies on the floor"""
+    bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=40, radius=1);
+    m = T.flat(f"cn_glow{col[1:]}{a}", col, 1., a); N, L = m.node_tree.nodes, m.node_tree.links; mx = next(n for n in N if n.bl_idname == "ShaderNodeMixShader")
+    if not mx.inputs[0].is_linked:
+        tc = N.new("ShaderNodeTexCoord"); ln = N.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"; L.new(tc.outputs["Object"], ln.inputs[0]); mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHERSTEP"; L.new(ln.outputs["Value"], mr.inputs[0])
+        for i, v in ((1, 0.), (2, 1.), (3, a), (4, 0.)): mr.inputs[i].default_value = v
+        L.new(mr.outputs[0], mx.inputs[0])
+    o = T.mesh_obj(name, bm, m, "noline", smooth=False); o.location = loc; o.scale = (r,) * 3; o.rotation_euler = (0 if flat else math.pi / 2, 0, 0); o.visible_shadow = False; return o
 def burst(ST, f, t0, c, r0=.3, r1=.6, s=.09, life=16):
     """ring of stars popping out round c"""
     for i, o in enumerate(ST): u = (f - t0 - i % 3) / life; a = math.tau * (i + .3) / len(ST); q = r0 + (r1 - r0) * eo(max(0, u), 2); o.location = V(c) + V((q * math.cos(a), -.05, q * math.sin(a))); show(o, s * math.sin(math.pi * max(0, min(1, u)))) if 0 < u < 1 else None; o.rotation_euler = (0, u * 1.2 + i, 0)

@@ -5,11 +5,36 @@ from kit import _bk
 SLIP, FALL, CUT, PULL, OPEN = 796, 853, 858, 882, 916
 # ---------------- set
 PV = T.toon("sr_pave", "#ffffff", tex=P.tiles("sr_pave", "#f0dcc0", "#b89f98", n=6, size=1024, seed=5), shadow=SH); o = T.box("walk", (34, 4.4, .16), (0, -.6, -.08), PV); T.uv_box(o, 2.4); T.box("kerb", (34, .16, .20), (0, -2.84, -.10), T.toon("sr_kerb", "#d8cbbf", shadow=SH)); o = T.box("road", (34, 8, .1), (0, -6.9, -.20), T.toon("sr_road", "#ffffff", tex=P.asphalt("sr_road", "#6a6678"))); T.uv_box(o, 3)
-x = -11.2
-for w_, h, k in ((4.4, 6.6, 2), (4.6, 5.8, 5), (4.5, 6.4, 1), (4.4, 6.0, 6), (4.6, 6.8, 3)): building(x, x + w_, h, 1, k); x += w_
+# houses in happy colours with a gap on each side of them, so that the eye runs on into the park behind
+while len(FAC) < 40: FAC.append(FAC[0])
+FAC.extend([("p", "#ff9a6a", "#fff1d8", "blue", "#2f8f98"), ("p", "#ffd25e", "#fff6e2", "teal", "#e2556a"), ("p", "#7fd0c8", "#fff1d8", "blue", None), ("b", "#e0605a", "#fff1d8", "teal", None), ("p", "#f79ab4", "#fff6e2", "blue", "#5a63c0")])
 KX, KY = -3.3, -.35; PX, PY = .28, -.10
-tree("tr1", -1.55, 1.0, 2.5, FAR, .8, 3); tree("tr2", 2.35, .95, 2.6, FAR, .85, 5); lamp("lm1", 1.35, 1.2, FAR); lamp("lm2", -4.95, 1.2, FAR); planter("pl1", -.72, 1.28, W, .24, .42); planter("pl2", KX + .74, .34, W, .27, .60, "#ff8a5a"); planter("pl3", KX - .85, 1.2, W, .24, .42, "#ffd23f")
-for i, a in enumerate(((-8, 30, 15, 2.6), (4, 34, 18, 3.2))): cloud(f"cl{i}", *a, 60 + i)
+for x0, x1, h, k in ((-12.4, -8.0, 6.4, 43), (-7.9, -3.22, 6.0, 41), (-1.60, .62, 5.6, 40), (3.4, 7.8, 6.2, 44), (7.9, 12.0, 5.9, 42)): building(x0, x1, h, 1, k)
+GRS = T.toon("sr_grass", "#7fce5a", shadow=(.50, .66, .80)); T.box("lawn", (90, 60, .1), (0, 38.4, -.07), GRS); T.box("lane", (2.7, 12, .04), (2.0, 7.4, .0), PV); T.box("lane2", (1.55, 12, .04), (-2.42, 7.4, .0), PV)
+for i, (x, y, r, c) in enumerate(((-9, 38, 11, "#64b45c"), (6, 44, 14, "#57a868"), (20, 40, 11, "#74c060"), (-24, 42, 13, "#57a868"))): T.ell(f"hill{i}", (r * 1.6, r, r * .42), (x, y, -.4), T.toon("sr_h" + c[1:], c, shadow=(.55, .68, .84)), c=FAR, seg=40, rings=20)
+for i, (x, y, h, c) in enumerate(((3.6, 17, 2.9, "#ff8a7a"), (6.6, 18, 3.4, "#ffd25e"), (-4.6, 17, 3.2, "#8fc0f0"), (-7.8, 18, 2.8, "#ff9a6a"), (9.6, 17, 3.0, "#f79ab4"))):
+    T.box(f"fh{i}", (2.4, 2, h), (x, y, h / 2), T.toon("sr_f" + c[1:], c, shadow=SH), c=FAR); bm = bmesh.new(); q = [bm.verts.new(p) for p in ((x - 1.4, y - 1.05, h), (x + 1.4, y - 1.05, h), (x, y - 1.05, h + 1.2))]; r = [bm.verts.new((v.co.x, y + 1, v.co.z)) for v in q]; bm.faces.new(q); bm.faces.new((q[1], r[1], r[2], q[2])); bm.faces.new((r[0], q[0], q[2], r[2])); T.mesh_obj(f"fr{i}", bm, T.toon("sr_roof", "#c8504a", shadow=SH), FAR, smooth=False)
+    for s in (-.6, .6): T.box(f"fw{i}{s}", (.55, .06, .8), (x + s, y - 1.02, h * .58), T.toon("sr_fw", "#5aa8e8", shadow=SH), c=FAR)
+for i, (x, y, h) in enumerate(((1.1, 10, 1.8), (3.3, 9, 2.0), (-3.4, 9.5, 1.7), (-1.3, 11, 2.0), (2.9, 11, 2.1))): tree(f"tr{i}", x, y, h, FAR, .75, 3 + i, True)
+for i, a_ in enumerate(((-7, 46, 15, 2.6), (5, 50, 19, 3.2), (12, 48, 12, 2.4), (-1, 50, 11, 2.2))): cloud(f"cl{i}", *a_, 60 + i)
+# striped awnings, hanging signs and goods in front of the shops
+def awning(n, xa, xb, z, c1, c2, k=8):
+    m1, m2 = sf("aw" + c1[1:], c1), sf("aw" + c2[1:], c2); w_ = (xb - xa) / k
+    for i in range(k): T.box(f"{n}{i}", (w_, 1.0, .035), (xa + w_ * (i + .5), 1.14, z + .02), m2 if i % 2 else m1, rot=(.36, 0, 0)); o = lathe(f"{n}s{i}", [(0, 0), (w_ * .5, 0), (w_ * .5, .025), (0, .025)], m2 if i % 2 else m1, W, 22); o.location = (xa + w_ * (i + .5), .675, z - .165); o.rotation_euler = (math.pi / 2, 0, 0)
+    box(n + "b", xb - xa + .06, .035, .09, ((xa + xb) / 2, .655, z - .12), GLD, .01, c=W)
+awning("awa", -1.58, .02, 2.40, "#ff4f5e", "#fff6e2"); awning("awb", -7.5, -4.72, 2.40, "#2f9fd8", "#fff6e2", 12)
+def crate(n, x, y, z, c, fr, r=.062, w_=.50):
+    o = box(n, w_, .30, .17, (x, y, z + .085), WOODP, .01, c=W); T.box(n + "l", (w_ - .06, .24, .01), (x, y, z + .172), sf("cr_in", "#7a4630")); R_ = random.Random(int(x * 100))
+    for i in range(4):
+        for j in range(2): o = T.ell(f"{n}{i}{j}", (r, r, r * .95), (x - w_ * .36 + w_ * .24 * i, y - .065 + .125 * j, z + .20 + R_.uniform(-.008, .012)), sf("fr" + c[1:], c, gloss=.4), c="noline", seg=16, rings=10); _hull(o, .007, taper=0)
+for i, (x, c) in enumerate(((-1.30, "#ff4438"), (-.76, "#ffb52e"), (-5.55, "#ff8a2e"), (-5.0, "#8ed04a"))):
+    T.box(f"tbx{i}", (.52, .34, .42), (x, 1.28, .21), sf("tbx", ("#2fa39a", "#e2556a")[i % 2])); crate(f"cr{i}", x, 1.22, .42, c, 0)
+def sign(d, S, c, k):
+    w, h = S; d.ellipse((4, 4, w - 4, h - 4), fill=c, outline="#33244a", width=16)
+    if k == 0: d.ellipse((w * .27, h * .34, w * .73, h * .78), fill="#ff4438", outline="#33244a", width=10); d.line((w * .5, h * .36, w * .56, h * .20), fill="#33244a", width=14); d.ellipse((w * .55, h * .19, w * .74, h * .30), fill="#57b050")
+    else: d.polygon([(w * .28, h * .44), (w * .72, h * .44), (w * .64, h * .80), (w * .36, h * .80)], fill="#ff9a5a", outline="#33244a"); [d.ellipse((w * x - 40, h * y - 40, w * x + 40, h * y + 40), fill="#ff6a9a", outline="#33244a", width=8) for x, y in ((.36, .36), (.5, .26), (.64, .36))]
+for i, (x, k) in enumerate(((.34, 0), (-3.46, 1))): rod(f"sgr{i}", V((x, 1.55, 2.62)), V((x, .80, 2.62)), .022, IRON); picture(f"sg{i}", tex(f"sr_sign{i}", (360, 360), lambda d, S, k=k: (d.rectangle((0, 0, *S), fill="#33244a"), sign(d, S, ("#fff1c8", "#c8f0e8")[k], k))), .46, .46, (x, .84, 2.34), c=W, d=.04)
+lamp("lm1", 2.05, 1.9, FAR); planter("pl1", .28, 1.30, W, .22, .40, "#ff5a8a"); planter("pl2", KX + .74, .34, W, .27, .60, "#ff8a5a"); planter("pl3", KX - .95, 1.36, W, .20, .36, "#ffd23f")
 finish_uv()
 # ---------------- cast and props
 TH = thief(); K = kid(); PB = Act(Char("pb", shirt="#2fa39a", hair="#7a3f22"), 21); FT = filetool("ft"); ST = stars(9); PN = Coin("pn", .60, .085, "mouse", "copper", n=119, ridge=0.); SQ = stars(6, "sq", "#ffffff")
@@ -42,12 +67,12 @@ def anim(f):
         fk = lambda: V((-.2, -.3, .9)); cams(f, [(781, 0, 824, (-.66, -4.15, 1.18), (-.10, 0, .86), 44, (-.38, -3.90, 1.08), (-.14, 0, .82), 44, -1.4, 4.5, fk, .25), (812, 22, 860, (.10, -4.10, 1.20), (-.06, 0, .84), 45, (.34, -4.55, 1.28), (.10, 0, .74), 45, 1.2, 4.5, fk, .15)]); return
     # ---- the quarter from the pocket: ridges, but copper inside
     PN.put((PX, PY, -9)); pk = V((KX + .11, KY - .13, .56)); hc = V((KX + .02, KY - .33, .85)); out = ss((f - PULL + 5) / 7); op = ss((f - OPEN + 3) / 5) * (1 - ss((f - 935) / 6)); dv = ss((f - 934) / 9)
-    c0 = pk.lerp(hc, out) + V((0, 0, .10 * math.sin(math.pi * out) + .010 * w * out)); yw = lerp(-20, 32, out) + 6 * w * (1 - dv) * (1 - op); yw = lerp(yw, 84, dv); th = .0105 + .0110
+    hc = hc.lerp(V((KX - .10, KY - .40, .66)), dv); c0 = pk.lerp(hc, out) + V((0, 0, .10 * math.sin(math.pi * out) + .010 * w * out)); yw = lerp(-20, 32, out) + 6 * w * (1 - dv) * (1 - op); yw = lerp(yw, 84, dv); th = .0105 + .0110
     ya, yb = lerp(yw, -26, op), lerp(yw, 20, op); F = fdir(yw); a_ = (c0 + F * th).lerp(hc + V((.205, .02, .03)), op); b_ = c0.lerp(hc + V((-.19, .0, .03)), op); jl = 14 * bump(f, OPEN + 1, 5)
     if f > PULL - 5: A1.put(a_, ya - jl, 0); A2.put(b_, yb + jl, 0); A3.put(b_ - fdir(yb + jl) * th, yb + jl, 0)
     if dv > 0.001 and op < .02: pass
-    gr = lambda c, y, s: c + (Matrix.Rotation(D2(y), 3, "Z") @ V((s * QR * .93, .0, -.05)))
-    hr = V((KX - .17, KY - .06, .55)).lerp(gr(b_, yb, -1), ss((f - 893) / 8)); hl = pk.lerp(gr(a_, ya, 1), ss((f - PULL + 6) / 5)) if f > PULL - 6 else pk + V((.0, 0, .030 * math.sin(f * 1.1))); lowr = V((0, 0, -.10)) * dv; hr, hl = hr + lowr, hl + lowr
+    gr = lambda c, y, s: c + (Matrix.Rotation(D2(y), 3, "Z") @ V((s * QR * .50, -.045, -QR * .84)))
+    hr = V((KX - .17, KY - .06, .55)).lerp(gr(b_, yb, -1), ss((f - 893) / 8)); hl = pk.lerp(gr(a_, ya, 1), ss((f - PULL + 6) / 5)) if f > PULL - 6 else pk + V((.0, 0, .030 * math.sin(f * 1.1))); lowr = V((0, 0, 0)) * dv; hr, hl = hr + lowr, hl + lowr
     if f < 873: kx = KX - .75 * (1 - ss((f - 846) / 27)); pk0 = V((kx + .13, KY - .11, .56)); walk(K, f, kx, KY, lerp(70, 6, ss((f - 861) / 11)), kx - KX + 4, 1 - ss((f - 862) / 10), expr="happy" if f < 868 else "bs_huh", armL=V((kx + .16, KY - .10 + .08 * w, .56)).lerp(pk, ss((f - 864) / 8)), armR=hr + V((kx - KX, 0, 0)), head_tilt=.05 * w)
     else: K.at(KX, KY, 6, hop(f, PULL, PULL + 9, .05)); K.pose(f, "bs_huh" if f < PULL - 2 else "dl_joy" if f < 902 else "smile" if f < OPEN - 1 else "gr_awe" if f < 930 else "smile", nb=PULL < f < 895, armL=hl, armR=hr, head_nod=.10 * (f < PULL) + .12 * out, head_tilt=(.07 if f < PULL else .04) * w, lean=.04 + .04 * op, legs=((.085, 0, 0), (-.085, 0, 0)))
     # the thief comes up behind the flowers, sees copper, and gives up

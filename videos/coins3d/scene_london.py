@@ -31,8 +31,8 @@ MN = _cyl("moon", 1.5, .1, (2.6, 20, 11.2), T.flat("ld_moon", "#fff3c0", 1.15), 
 for i in range(26): R_ = random.Random(i); o = _cyl(f"sta{i}", .05 + .04 * (i % 3), .02, (R_.uniform(-16, 14), 22, R_.uniform(8.5, 19)), T.flat("ld_star", "#ffffff", 1.1), (math.pi / 2, 0, 0)); o.visible_shadow = False
 for i, lx in enumerate((-6.3, -3.75, -1.55, 1.42, 4.0)):
     y = 1.25; rod(f"lp{i}", V((lx, y, 0)), V((lx, y, 1.95)), .035, IRONP); _hull(_cyl(f"lpb{i}", .08, .16, (lx, y, .08), IRONP), .008, taper=0); o = lathe(f"lg{i}", [(0, 0), (.075, 0), (.12, .26), (0, .26)], T.flat("ld_glass", "#ffe27a", 1.35), "noline", 6); o.location = (lx, y, 1.97); _hull(o, .012, taper=0); o = lathe(f"lt{i}", [(.15, 0), (.05, .12), (0, .15)], IRONP, "noline", 6); o.location = (lx, y, 2.23); _hull(o, .008, taper=0)
-    for r, al in ((.52, .10), (.32, .16)): g = _cyl(f"lgl{i}{r}", r, .002, (lx, y + .20, 2.10), T.flat(f"ld_gl{r}", "#ffd86a", 1., al), (math.pi / 2, 0, 0)); g.visible_shadow = False
-    g = _cyl(f"lgf{i}", .75, .003, (lx, y - .25, .008), T.flat("ld_pool", "#ffd86a", 1., .16)); g.visible_shadow = False
+    glow(f"lgl{i}", (lx, y + .20, 2.10), .85, "#ffd05a", .80)
+    glow(f"lgf{i}", (lx, y - .30, .012), 1.15, "#ffc85a", .55, True)
 # the apple tree
 TX, TY_ = -.62, .62; BRK = sf("ld_bark", "#8a5a4a"); LF1, LF2 = [soft(f"ld_leaf{i}", c, shade=(.50, .56, .84), lo=-.1, hi=1.) for i, c in enumerate(("#3fa86a", "#57c070"))]
 o = lathe("trunk", [(0, 0), (.20, 0), (.13, .18), (.10, .7), (.10, 1.5), (.13, 1.9), (0, 1.95)], BRK, "noline", 20, smooth=True); o.location = (TX, TY_, 0); _hull(o, .011, taper=0); torus("trg", .34, .05, (TX, TY_, .05), (0, 0, 0), T.toon("ld_kerb", "#d8cdf0", shadow=NIGHTSH), seg=30); _cyl("trs", .32, .06, (TX, TY_, .03), sf("ld_soil", "#6a4060"))

@@ -11,8 +11,8 @@ for i, x in enumerate((-2.75, -1.25, 1.25, 2.75)): T.cyl(f"col{i}", .19, 3.3, (x
 # a tall window with sky and clouds behind the coin
 def sky(d, S):
     w, h = S
-    for i in range(64): q = i / 63; d.rectangle((0, h * i / 64, w, h * (i + 1) / 64 + 1), fill=tuple(int(lerp(a, b, q)) for a, b in zip((70, 150, 240), (190, 230, 252))))
-    for cx, cy, r in ((.25, .30, .10), (.36, .27, .13), (.48, .31, .10), (.62, .62, .11), (.74, .58, .14), (.87, .63, .10)): d.ellipse((w * (cx - r), h * cy - w * r, w * (cx + r), h * cy + w * r * .6), fill="#ffffff")
+    for i in range(64): q = i / 63; d.rectangle((0, h * i / 64, w, h * (i + 1) / 64 + 1), fill=tuple(int(lerp(a, b, q)) for a, b in zip((38, 104, 196), (112, 172, 222))))
+    for cx, cy, r in ((.25, .30, .10), (.36, .27, .13), (.48, .31, .10), (.62, .62, .11), (.74, .58, .14), (.87, .63, .10)): d.ellipse((w * (cx - r), h * cy - w * r, w * (cx + r), h * cy + w * r * .6), fill="#c9dcf0")
 picture("win", tex("mu_sky", (600, 900), sky), 1.30, 1.95, (0, YB - .03, 2.10), c=W, d=.03)
 for x in (-.70, 0, .70): T.box(f"wf{x}", (.09 if x else .05, .10, 2.05), (x, YB - .06, 2.10), CREAM)
 for z in (1.08, 1.75, 2.42, 3.12): T.box(f"wh{z}", (1.49, .10, .09 if z in (1.08, 3.12) else .05), (0, YB - .06, z), CREAM)
@@ -77,19 +77,20 @@ def hop(f, a, b, h): u = (f - a) / (b - a); return h * math.sin(math.pi * u) if 
 def anim(f):
     g = f - TOT if f > 600 else f; [show(o, 0) for o in [*ST, FT, ROPE, ROPO]]; SV.reset(); TH.hide(); w = math.sin(g * .33); wob = 2.2 * math.sin((g - TOUCH) * 2.4) * (TOUCH <= g < YANK); y = yaw(g)
     CO.put((CX, CY, CZ), y + wob * .25, .0); TT.rotation_euler = (0, 0, D2(y + wob * .25)); lens_uv(-(y - 52) * .035)
-    e = 1 + .12 * math.exp(-max(g, 0) / 5) * math.cos(g * .75) + .08 * bump(g, 35, 7); qk = (1 - ss((g - 46) / 6)) if g >= 0 else ss((g + 7) / 7); Q.location = (CX - .02 + .012 * math.sin(g * .11), -.10, 1.70 + .012 * math.sin(g * .17)); Q.scale = (.98 * (2 - e) ** .5 * qk, qk, .98 * e * qk); Q.rotation_euler = (0, .10 * math.sin(g * .16 + .6), 0)
-    KX, KY = -.46, -.42; TIP = lambda a: CO.rim(180 + a, .0, .012)
+    e = 1 + .12 * math.exp(-max(g, 0) / 5) * math.cos(g * .75) + .08 * bump(g, 35, 7); qk = (1 - ss((g - 46) / 6)) if g >= 0 else ss((g + 7) / 7); Q.location = (-.44 + .012 * math.sin(g * .11), -.42, 1.475 + .012 * math.sin(g * .17)); Q.scale = (.98 * (2 - e) ** .5 * qk, qk, .98 * e * qk); Q.rotation_euler = (0, .10 * math.sin(g * .16 + .6), 0)
+    KX, KY = -.46, -.42; KX -= .80 * (1 - ss((f - 948) / 21)) if g < -100 else 0; TIP = lambda a: CO.rim(180 + a, .0, .012)
     if g < 0:                            # ---- "But the ridges stayed ... I'll wait."
         up = ss((g + 116) / 6) * (1 - ss((g + 98) / 8)); cnt = ss((g + 48) / 8) * (1 - ss((g + 16) / 9)); al = ss((g + 98) / 8) * (1 - ss((g + 50) / 8))
         fin = TIP(-18 + 9 * math.sin(max(0, g + 41) * .16)) + V((-.02, -.02, .012 * abs(math.sin(g * .8)))); rest = V((KX + .24, KY - .30, .78)); pat = TIP(-12) + V((-.03 + .05 * abs(math.sin((g + 116) * .42)), -.02, .0)); hl = rest.lerp(pat, up).lerp(V((KX + .30, KY - .20, 1.16 + .03 * w)), al).lerp(fin, cnt)
         hr = V((KX - .16, KY - .10, .62)).lerp(V((KX - .24, KY - .16, 1.14 - .03 * w)), al).lerp(V((KX - .02, KY - .28, .66)), cnt); ex = "happy" if g < -102 else "dl_joy" if g < -52 else ("bs_huh" if g < -34 else ("smile" if (g // 5) % 2 else "pt_ooh") if g < -18 else "pt_huh")
-        K.at(KX, KY, 58, hop(g, -99, -89, .06) + hop(g, -84, -74, .05)); K.pose(g, ex, armL=hl, armR=hr, nb=g > -110, head_tilt=.05 * w + .06 * cnt, lean=.05 + .05 * cnt, head_nod=.05 * cnt * math.sin(g * .8))
+        if f < 969: walk(K, f, KX, KY, lerp(76, 58, ss((f - 960) / 9)), 5 + KX, 1 - ss((f - 961) / 8), expr=ex, armR=(-.17, .10 * w, .53), armL=(.17, -.10 * w, .53))
+        else: K.at(KX, KY, 58, hop(g, -99, -89, .06) + hop(g, -84, -74, .05)); K.pose(g, ex, armL=hl, armR=hr, nb=g > -110, head_tilt=.05 * w + .06 * cnt, lean=.05 + .05 * cnt, head_nod=.05 * cnt * math.sin(g * .8))
         zt = key(g, (-108, 4.6), (-86, 2.42), (-36, 2.42), (-20, 4.9)); sw = .05 * math.sin(g * .10) * (1 - ss((g + 34) / 6))
         if zt < 4.5:
             X, Y = .92, .06; hx = X - math.sin(sw) * 1.2; p = CO.rim(24 + 10 * math.sin(g * .12), -.05, .014); dz = g > -44
             hang(f, X, Y, zt, 24, "gr_awe" if g < -56 else "bs_huh" if not dz else "ck_dizzy" if g < -34 else "pt_scream", V((hx + .20, Y - .18, zt - 1.30 + .02 * w)), p if -84 < g < -36 else V((hx - .22, Y - .20, zt - 1.24)), sw, head_tilt=.08 * math.sin(g * .22) * dz)
         burst(ST, g, -100, (CX, -.1, 1.0), .70, .95, .085, 18)
-        fk = lambda: V((CX - .3, -.45, .95)); cams(f, [(952, 0, 986, (-.52, -2.05, 1.10), (.02, -.35, .98), 40, (-.10, -4.35, 1.40), (.14, 0, 1.06), 46, -1.0, 5, fk, .7), (978, 26, 1046, (.20, -4.75, 1.35), (.20, 0, 1.14), 46, (-.35, -4.55, 1.35), (.18, 0, 1.12), 46, 1.2, 5, fk, .1), (1034, 30, TOT, (-.36, -4.62, 1.33), (.12, 0, 1.08), 45, (-.02, -4.02, 1.30), (.07, 0, 1.10), 45, -1.0, 5, fk, .1)]); return
+        fk = lambda: V((CX - .3, -.45, .95)); cams(f, [(952, 0, 986, (-.52, -2.05, 1.10), (.02, -.35, .98), 40, (-.10, -4.35, 1.40), (.14, 0, 1.06), 46, -1.0, 5, fk, .7), (978, 26, 1046, (.20, -4.75, 1.35), (.20, 0, 1.14), 46, (-.35, -4.55, 1.35), (.18, 0, 1.12), 46, 1.2, 5, fk, .1), (1034, 30, TOT, (-.36, -4.62, 1.33), (.12, 0, 1.08), 45, (-.10, -4.12, 1.30), (.0, 0, 1.10), 45, -1.0, 5, fk, .1)]); return
     # ---- "Why do coins have tiny ridges?"  "For grip?"  "Nope."  "They're there to stop thieves."
     if g < GRIP + 24:
         pt = ss((g - 14) / 8) * (1 - ss((g - 44) / 6)); gr = ss((g - 48) / 6); fin = TIP(-18 + 14 * math.sin(max(0, g - 22) * .20)) + V((-.02, -.02, .0)); pull = gr * ss((g - GRIP) / 5); jt = .010 * math.sin(g * 2.3) * pull
@@ -106,6 +107,6 @@ def anim(f):
             grab(FT, TH, "R", k=.9); FT.rotation_mode = "QUATERNION"; FT.rotation_quaternion = V((1, 0, 0)).rotation_difference(tg.lerp(V((.3, -.2, -1)), up))
         burst(ST, g, TOUCH, CO.rim(32, -.1, .05), .12, .30, .075, 12)
     fk = lambda: V((CX - .3, -.45, .95)); fz = lambda: V((CX, -.15, CZ))
-    cams(f, [(0, 0, 72, (-.02, -4.02, 1.30), (.07, 0, 1.10), 45, (-.38, -3.70, 1.18), (.0, 0, 1.02), 45, -1.0, 5, fk, .1), (66, 24, 124, (.25, -5.20, 1.25), (.18, 0, 1.18), 46, (.14, -5.00, 1.18), (.20, 0, 1.14), 46, 1.4, 5, fk, .1), (YANK + 1, 11, 130, (CX, -2.6, 1.0), (CX, 0, CZ), 44, (CX, -.95, CZ), (CX, 0, CZ), 40, 0, 5, fz, 0)])
+    cams(f, [(0, 0, 72, (-.10, -4.12, 1.30), (.0, 0, 1.10), 45, (-.46, -3.90, 1.18), (-.06, 0, 1.03), 45, -1.0, 5, fk, .1), (66, 24, 124, (.25, -5.20, 1.25), (.18, 0, 1.18), 46, (.14, -5.00, 1.18), (.20, 0, 1.14), 46, 1.4, 5, fk, .1), (YANK + 1, 11, 130, (CX, -2.6, 1.0), (CX, 0, CZ), 44, (CX, -.95, CZ), (CX, 0, CZ), 40, 0, 5, fz, 0)])
 KICKS += [(SLIP + 9, .5), (TOUCH, .35)]
 if __name__ == "__main__": run2(anim)
