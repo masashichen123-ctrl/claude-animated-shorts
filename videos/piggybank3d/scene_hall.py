@@ -42,14 +42,9 @@ for i, x in enumerate(WINX):
     for u in (-.18, .18): box(f"wv{i}{u}", .04, .06, 3.3, (x + u, YW + .20, 2.4), FRW, .006, c=W)
     for z in (1.35, 1.95, 2.55, 3.15): box(f"wh{i}{z}", 1.08, .06, .04, (x, YW + .20, z), FRW, .006, c=W)
     for s in (-1, 1): box(f"wj{i}{s}", .07, .30, 3.4, (x + s * .55, YW + .08, 2.45), FRW, .008, c=W); drape(f"hc{i}{s}", x + s * .58 - .12, x + s * .58 + .12, YW - .10, .80, 3.4, 2, .04, mk("hcur", "#2f8f7a", shade=(.58, .48, .70)))
-    sm = T.flat("ha_shaft", "#ffe2a0", 1.0, .13); bm = bmesh.new(); f = bm.faces.new([bm.verts.new(p) for p in ((x - .45, YW + .1, 3.6), (x + .45, YW + .1, 3.6), (x + .95, .42, 0.02), (x + .05, .42, 0.02))]); o = T.mesh_obj(f"sf{i}", bm, sm, "noline", smooth=False); o.visible_shadow = False
     T.ell(f"glb{i}", (.17, .17, .17), (x - .22, YW - .02, 1.05), mk("hglobe", "#4aa6c8", gloss=.6), seg=24, rings=16); T.cyl(f"glc{i}", .09, .06, (x - .22, YW - .02, .84), GOLDW)
     T.cyl(f"vs{i}", .07, .22, (x + .26, YW - .02, .92), mk("hvase", "#e2566a", gloss=.4)); blob(f"vsg{i}", (.15, .13, .15), (x + .26, YW - .02, 1.14), mk("hgreen", "#5fae48"), W, 4)
 rod("rail", V((1.18, YW - .24, 2.50)), V((13, YW - .24, 2.50)), .022, GLD)
-# stacks of old books close to the lens, they slide by while the camera trucks
-for i, x in enumerate((-1.55, 1.35, 2.75, 6.3)):
-    z = 0
-    for j in range(3 + i % 2): h = .085 + .02 * ((i + j) % 2); e = closed_book(f"fg{i}{j}", .46 - .03 * j, .34, h, BC[(i * 3 + j * 2) % 7], .008); e.location = (x + .03 * (-1) ** j, -1.10, z); e.rotation_euler = (0, 0, .25 * (-1) ** (i + j)); z += h
 # ---------------- book cart
 CT = _em("cart"); q = box("cta", 1.32, .56, .055, (0, 0, TOP - .028), T.toon("ha_ct", "#ffffff", tex=P.planks("vl_table", "#a8583a", "#5a2a26", 5, vertical=False, size=1024), shadow=SH), .01); T.uv_box(q, .5); A(CT, q, .009)
 A(CT, box("ctb", 1.26, .52, .045, (0, 0, .22), WDL, .01), .008); WHL = []
@@ -96,9 +91,9 @@ E0, E1 = expert(0, "e0"), expert(1, "e1"); CP = Pig("cp", "clay", .17, wob=.035)
 CXK = lambda f: XE * (.0 if f <= 376 else clamp(key(f, (376, 0.), (391, .16), (424, .80), (436, 1.), e=lambda u: u)))
 def cxs(f): return sum(CXK(f + d) for d in range(-5, 6)) / 11      # smoothed: no jerk in the push
 def exx(f): c = cxs(f); return c + lerp(.02, -.43, ss((f - 422) / 13))
-def exy(f): return key(f, (366, .50), (376, .56), (424, .56), (434, .80), (446, .80), (455, .70))
+def exy(f): return key(f, (345, .62), (350, .50), (366, .50), (376, .54), (424, .54), (434, .85), (446, .85), (455, .72))
 DIST = [0.]; [DIST.append(DIST[-1] + math.hypot(exx(f) - exx(f - 1), exy(f) - exy(f - 1))) for f in range(F0 + 1, F1 + 2)]
-def ldx(f): return max(1.55, cxs(f) + .66) if f < 420 else lerp(max(1.55, cxs(f) + .66), XE + .52, ss((f - 420) / 14))
+def ldx(f): return max(1.45, cxs(f) + .62) if f < 420 else lerp(max(1.45, cxs(f) + .62), XE + .52, ss((f - 420) / 14))
 def anim(f):
     for o in [*PF, *PF2, QM]: show(o, 0)
     w = math.sin(f * .3); c = cxs(f); CT.location = (c, 0, 0); [setattr(q, "rotation_euler", (0, c / .07, 0)) for q in WHL]; jig = .006 * math.sin(f * 1.7) * clamp((cxs(f + 1) - cxs(f)) / .06)
@@ -110,33 +105,36 @@ def anim(f):
     bt = TOP + 2 * HZ + .004; n = f - PLAND; tk = f - 355
     if tk < 0: CP.hide()
     else:
-        u = clamp(tk / (PLAND - 355)); k = lerp(.25, 1, ss(u * 1.3)); z = bt + 4 * .34 * u * (1 - u); hop = sum(.05 * bump(f, h + 2, 4) for h in HIT); CP.at(c + lerp(BX, BX - .23, u), .0, z + hop + abs(jig), lerp(330, -32, u)); sq = 1 - .20 * math.exp(-n / 4.5) * math.cos(n * .8) if n >= 0 else 1.08
+        u = clamp(tk / (PLAND - 355)); k = 1.15 * lerp(.25, 1, ss(u * 1.3)); z = bt + 4 * .34 * u * (1 - u); hop = sum(.05 * bump(f, h + 2, 4) for h in HIT); CP.at(c + lerp(BX, BX - .23, u), .0, z + hop + abs(jig), lerp(330, -32, u)); sq = 1 - .20 * math.exp(-n / 4.5) * math.cos(n * .8) if n >= 0 else 1.08
         hb = max((bump(f, h + 2, 5) for h in HIT)); ld = ss((f - 438) / 6) * (1 - ss((f - 471) / 5)); us = ss((f - 472) / 6)
-        CP.pose(sq * (1 - .06 * hb), k=k, yaw=(26 * ld if f > 430 else 22 * bump(f, 398, 34)) + 6 * us, pitch=4 + 14 * ld + 8 * hb, tilt=3 * w, blink=max(pblink(f, 1, 47), hb > .6), brow="angry" if PLAND <= f < 384 else "up" if f < 452 else "sad" if f < 474 else "smug", look=(.7 * ld, .5 * ld), mouth="flat" if f < 474 else "smile")
+        CP.pose(sq * (1 - .06 * hb), k=k, yaw=(26 * ld if f > 430 else 22 * bump(f, 398, 34)) + 16 * us, pitch=4 - 2 * us + 14 * ld + 8 * hb, tilt=3 * w, blink=max(pblink(f, 1, 47), hb > .6), brow="angry" if PLAND <= f < 384 else "up" if f < 452 else "sad" if f < 474 else "smug", look=(.7 * ld, .5 * ld), mouth="flat" if f < 474 else "smile")
     if SLAM <= f < SLAM + 22: pose_puffs(PF, (BX - .2, -.10, TOP + .06), .55, (f - SLAM) / 20, .06)
     for i, (o, a, b, d_) in enumerate(CF):
         t = f - SLAM; 
         if t <= 0 or t > 60: show(o, 0); continue
         s = 1 if i % 2 else -1; z = TOP + .06 + (.05 + .035 * b) * t - .0040 * t * t if t < 9 else TOP + .06 + (.05 + .035 * b) * 9 - .324 - .017 * (t - 9); x = BX - .2 + s * (.25 + .75 * a) * (1 - math.exp(-t / 9)); y = -.30 - .35 * d_; o.location = (x, y, max(.02, z)); o.rotation_euler = (t * .3 + i, t * .2, i); show(o, .7 * (1 - ss((t - 52) / 8)))
     # thrown books
-    lx = ldx(f); fz = key(f, (418, .96), (426, .72), (434, .48)); LD.location = (lx, 0, 0); ty = lp(0, fz).y - .10; hR0 = V((lx - .28, ty - .10, fz + .80)); hR = hR0.copy(); hL = V((lx + .20, lp(1, fz + .72).y - .02, fz + .72)); tw = 0
+    lx = ldx(f); zR = .96 - .24 * ss((f - 418) / 4) - .24 * ss((f - 428) / 4); zL = .96 - .48 * ss((f - 422) / 6); zH = 1.68 - .24 * ss((f - 420) / 4) - .24 * ss((f - 429) / 4); fz = (zR + zL) / 2 + .02; LD.location = (lx, 0, 0); ty = lp(0, fz).y - .10; hR0 = V((lx - .28, ty - .10, fz + .80)); hR = hR0.copy(); hL = V((lx + .20, lp(1, zH).y - .015, zH)); tw = 0
     for i, (b, h) in enumerate(zip(TB, HIT)):
-        t = f - (h - 9); loc = V((.36 + .02 * (-1) ** i, .0, TOP + .001 + .079 * i)); slot = V((lx - .34, YW - .02, fz + .98)); up = V((lx - .26, ty - .20, fz + 1.02))
+        t = f - (h - 9); loc = V((.36 + .02 * (-1) ** i, .0, TOP + .001 + .079 * i)); slot = V((lx - .28, YW - .02, fz + .98)); up = V((lx - .26, ty - .20, fz + 1.02))
         if f < h - 17: b.location = (0, 0, -9); continue
         if t <= 0: u = ss((f - h + 17) / 7); b.location = slot.lerp(up, u) ; b.rotation_euler = (0, .5 * u, .3); hR = b.location + V((.05, .0, -.02)); tw = max(tw, 1 - u)
         elif f < h: u = t / 9; p0 = V((ldx(h - 9) - .26 - cxs(h - 9), up.y, .96 + 1.02)); q = p0.lerp(loc, u); q.z = lerp(p0.z, loc.z, u) + 4 * .16 * u * (1 - u); b.location = q + V((c, 0, 0)); b.rotation_euler = (0, .5 - .5 * u - math.tau * u, .3 + .1 * i); hR = hR.lerp(V((lx - .34, ty - .24, fz + .70)), 1 - u)
         else: m_ = .02 * bump(f, h + 2, 3); b.location = loc + V((c, 0, m_)); b.rotation_euler = (0, 0, .10 * (-1) ** i * (1 + i * .4))
     if any(0 <= f - h < 10 for h in HIT): h = [h for h in HIT if 0 <= f - h][-1]; pose_puffs(PF2, (c + .36, -.12, TOP + .08 * HIT.index(h)), .32, (f - h) / 10, .035)
     # man on the ladder
-    lk = ss((f - 432) / 8); us = ss((f - 472) / 6); E0.at(lx, ty, lerp(-12 + 30 * tw, 26, lk), fz); hR = hR.lerp(V((DX + .235, YW - .42, DZ + .13)), lk * ss((f - 442) / 6))
-    E0.pose(f, "smile" if f < 384 else "ck_strain" if any(-17 < f - h < -8 for h in HIT) else "grin" if f < 440 else "gr_awe" if f < 447 else "shock" if f < 456 else "rm_puzzle" if f < 474 else "pt_huh", nb=f > 446, armL=hL, armR=hR, head_nod=.30 * lk * (1 - us) + .10, head_yaw=.15 * lk * (1 - us) - .45 * us, head_tilt=.06 * w + .10 * us, legs=None)
+    lk = ss((f - 432) / 8); us = ss((f - 472) / 6); ex_ = lx - .08 * lk; E0.at(ex_, ty, lerp(-12 + 30 * tw, 26, lk), fz); hR = hR.lerp(V((DX + .235, YW - .42, DZ + .13)), lk * ss((f - 442) / 6))
+    yr = E0.ch.root.rotation_euler.z
+    def ft(sx, z, f, t0, n):          # foot on its rung, lifted off a little while it changes rungs
+        off = .05 * bump(f, t0 + n / 2, n / 2) + (.05 * bump(f, 430, 2) if n == 4 else 0); wv = V((lx + sx, lp(0, z).y - .035 - off, z + .018)) - V((ex_, ty, fz)); return tuple(Matrix.Rotation(-yr, 3, "Z") @ wv)
+    E0.pose(f, "smile" if f < 384 else "ck_strain" if any(-17 < f - h < -8 for h in HIT) else "grin" if f < 440 else "gr_awe" if f < 447 else "shock" if f < 456 else "rm_puzzle" if f < 474 else "pt_huh", nb=f > 446, armL=hL, armR=hR, head_nod=.30 * lk * (1 - us) + .10, head_yaw=.15 * lk * (1 - us) - .45 * us, head_tilt=.06 * w + .10 * us, legs=[ft(.075, zL, f, 422, 6), ft(-.075, zR, f, 418, 4)]); reach(f, E0, 'L', hL)
     # woman: shuts the book, pushes the cart, pulls the drawer
     x, y = exx(f), exy(f); i_ = f - F0; dd = DIST[i_]; sp = DIST[min(i_ + 1, len(DIST) - 1)] - dd; mv = clamp(sp / .03); yw = 46 * ss((f - 372) / 6) * (1 - ss((f - 422) / 10)); rs = -.42 * (1 - ss((f - 341) / 7))
-    hc = V((x + .20, .27, TOP + .02)); hc2 = V((x - .10, .27, TOP + .02)); hold = ss((f - 376) / 4) * (1 - ss((f - 424) / 4)); restL, restR = V((x + .20, y - .12, .72)), V((x - .20, y - .12, .72)); hl, hr = restL.copy(), restR.copy()
-    if f < 366: g = ss((f - 342) / 4) * (1 - ss((f - 357) / 6)); hl = restL.lerp(ed + V((0, .06, .02)) if f < SLAM else V((BX - .12, .16, bt + .01)), g); hr = restR.lerp(V((BX - .30, .22, TOP + .10)), g * ss((f - 350) / 4))
+    hc = V((x + .13, .27, TOP + .02)); hc2 = V((x - .10, .27, TOP + .02)); hold = ss((f - 376) / 4) * (1 - ss((f - 424) / 4)); restL, restR = V((x + .20, y - .12, .72)), V((x - .20, y - .12, .72)); hl, hr = restL.copy(), restR.copy()
+    if f < 366: g = ss((f - 345) / 3) * (1 - ss((f - 357) / 6)); hl = restL.lerp(ed + V((0, .06, .02)) if f < SLAM else V((BX - .12, .16, bt + .01)), g); hr = restR.lerp(V((BX - .30, .22, TOP + .10)), g * ss((f - 350) / 4))
     hl = hl.lerp(hc, hold); hr = hr.lerp(hc2, hold)
     # drawer
-    op = key(f, (PULL, 0.), (445, .50), (448, .46), (460, .47)) ; dip = .16 * op / .47; DW.location = (DX, YW - op, DZ - .05 * op / .47); DW.rotation_euler = (dip, 0, 0); kn = V((DX - .17, YW - op - .075, DZ - .085 - .05 * op / .47)); gd = ss((f - 430) / 5) * (1 - ss((f - 452) / 6)); hl = hl.lerp(kn, gd); eg = ss((f - 453) / 6); hl = hl.lerp(V((DX - .23, YW - .34, DZ + .13)), eg); shr = ss((f - 474) / 5); hr = hr.lerp(V((x - .30, y - .10, .98)), shr)
+    op = key(f, (PULL, 0.), (445, .50), (448, .46), (460, .47)) ; dip = .16 * op / .47; DW.location = (DX, YW - op, DZ - .05 * op / .47); DW.rotation_euler = (dip, 0, 0); kn = V((DX - .17, YW - op - .075, DZ - .085 - .05 * op / .47)); gd = ss((f - 432) / 5) * (1 - ss((f - 452) / 6)); hl = hl.lerp(kn, gd); eg = ss((f - 453) / 6); hl = hl.lerp(V((DX - .23, YW - .34, DZ + .13)), eg); shr = ss((f - 474) / 5); hr = hr.lerp(V((x - .30, y - .10, .98)), shr)
     if 434 < f < 450: reach(f, E1, "L", kn)
     if 382 < f < 420: reach(f, E1, "L", hc); reach(f, E1, "R", hc2)
     walk(E1, f, x, y, yw, dd, mv, armL=hl, armR=hr, expr="smile" if f < 350 else "angry" if f < SLAM else "bored" if f < PLAND - 5 else "confused" if f < 376 else "ck_strain" if f < 391 else "grin" if f < 424 else "neutral" if f < PULL else "ck_strain" if f < 444 else "gr_awe" if f < 455 else "worried" if f < 474 else "skeptical", nb=f > 448, head_nod=.16 + .05 * ss((f - 445) / 5) * (1 - us), head_yaw=.34 * ss((f - 443) / 5) * (1 - us), head_tilt=-.10 * us + .03 * w, lean=.10 * hold)
@@ -146,7 +144,7 @@ def anim(f):
     if 0 <= t < 46: a = t * .22; MO.location = V((DX + .02 + .13 * math.sin(a) - .10 * ss(t / 30), YW - .42 - .012 * t, DZ + .10 + .32 * (1 - math.exp(-t / 9)) + .035 * math.sin(t * .5) + .006 * t)); flap(MW, f); show(MO, 1.5 * ss(t / 4))
     else: show(MO, 0)
     if 444 <= f < 462: pose_puffs(PF, (DX, YW - .40, DZ + .06), .26, (f - 444) / 18, .03)
-    fp = lambda: V((c - .2, -.1, .9)); tr = lambda dz: ((c + .22, -3.65, 1.86), (c + .15, .3, 1.20), 45)
-    cams(f, [(341, 0, 376, (BX, 0 - 11.5 * K, TOP + HZ + 6.4 * K), (BX, .6 * K, TOP + HZ + 1.15 * K), 46, (-.02, -2.5, 1.70), (-.10, .1, .98), 45, 0, 5, fp, .1), (372, 18, 434, *tr(0), *tr(0), 0, 5, fp, 0), (428, 16, 492, (XE + .10, -3.05, 2.20), (XE + .04, .2, 1.03), 45, (XE + .00, -2.55, 2.20), (XE + .03, .2, 1.03), 45, 0, 5, lambda: V((XE, .2, 1.05)), .2)])
+    fp = lambda: V((c - .2, -.1, .9)); ox = .10 * bump(f, 386, 13) + .13 * bump(f, 429, 13); bk = .45 * bump(f, 386, 14) + .40 * bump(f, 429, 15); tr = lambda dz: ((c + .22 + ox, -3.65 - bk, 1.86 + .1 * bk), (c + .15 + ox, .3, 1.20), 45)
+    cams(f, [(341, 0, 376, (BX, 0 - 11.5 * K, TOP + HZ + 6.4 * K), (BX, .6 * K, TOP + HZ + 1.15 * K), 46, (-.02, -2.5, 1.70), (-.10, .1, .98), 45, 0, 5, fp, .1), (372, 18, 434, *tr(0), *tr(0), 0, 5, fp, 0), (428, 16, 492, (XE + .08, -2.95, 2.30), (XE + .03, .2, 1.02), 45, (XE + .03, -2.50, 2.34), (XE + .035, .2, 1.00), 45, 0, 5, lambda: V((XE, .2, 1.05)), .2)])
 KICKS += [(SLAM, .8), (PLAND, .25), *((h, .3) for h in HIT), (445, .3)]
 if __name__ == "__main__": run(anim, cut=False)
