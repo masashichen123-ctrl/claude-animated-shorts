@@ -1,7 +1,7 @@
 # The thief's cellar at night. 130-239 "Coins used to be real silver. So people shaved a little off the edge."   292-373 "Shave enough coins, and you've got a whole lump of it."
 import os; os.environ["BLIGHT"] = "cellar"
 from kit import *; from kit import _em, _hull, _cyl
-LUMP = 347; DROP = 362; ZT = .66; NX_, NY_ = .30, .03; RC = .18
+LUMP = 347; DROP = 366; ZT = .66; NX_, NY_ = .30, .03; RC = .18
 # ---------------- set
 YB = 1.75; STN = T.toon("dn_stone", "#ffffff", tex=P.tiles("dn_stone", "#7f78b8", "#4a4480", n=6, size=1024, seed=21, bond=.5, jit=12), shadow=SH); w_ = T.box("bwall", (9, .15, 6), (0, YB + .08, 3), STN); T.uv_box(w_, 2.2)
 f_ = T.box("floor", (9, 6, .1), (0, -1, -.05), T.toon("dn_floor", "#ffffff", tex=P.planks("dn_floorp", "#a8623c", "#5a3022", 6, joints=True, size=1024), shadow=SH)); T.uv_box(f_, 1.6)
