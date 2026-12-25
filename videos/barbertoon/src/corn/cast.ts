@@ -341,17 +341,17 @@ const cinema = (id: number, f: number, cam: CamInfo, out: Stage) => {
 const palace = (id: number, f: number, cam: CamInfo, out: Stage) => {
   const four = id === 4, X = XP;
   if (!four) {
-    const angry = f >= C.nocr - 2, away = f >= C.some + 24; const mouth: V3 = [QX, 1.38, QZ + 0.14];
+    const angry = f >= C.nocr - 2, away = f >= C.some - 2; const mouth: V3 = [QX, 1.38, QZ + 0.14];
     front(cam, out, wO, OX, OZ, { mode: "stand", expr: !angry ? (f < C.fancy ? "smile" : f < C.silent ? "smile_closed" : "smile") : "stern", look: angry ? 1 : 0, headTilt: 5 * Math.sin(f * 0.1), armL: HIP, armR: angry ? HIDE : f > C.fancy - 8 && f < C.thick - 6 ? { dx: 0.36, dy: -0.18 + 0.04 * Math.sin(f * 0.3), bend: 0.3, tool: "open" } : HIP }, f);
     if (angry) armOver(out, cam, wO, OX, OZ, 0, [lerp(OX + 0.25, OX + 0.62, pop(f, C.nocr - 2, 7)), 1.22 + 0.02 * Math.sin(f * 0.9), OZ + 0.2], 1, INK);
     if (!away) {
       const eat = f > C.silent + 2 && f < C.nocr + 6; front(cam, out, wG, QX, QZ, { mode: "stand", expr: eat ? (biting(f, 22, 4) ? "grin" : "smile") : f >= C.nocr + 6 ? "nervous" : "smile", look: f > C.nocr + 6 ? -1 : 0, headTilt: 4 * Math.sin(f * 0.13), armL: HIDE, armR: HIDE }, f);
       const B = hold(QX, QZ); armOver(out, cam, wG, QX, QZ, 0, [B[0] - 0.05, B[1] + 0.08, B[2] + 0.1], 1, INK); armOver(out, cam, wG, QX, QZ, 0, eat ? feed(f, [B[0] - 0.02, B[1] + 0.27, B[2] + 0.06], mouth, 22, 4) : [B[0] - 0.1, B[1] + 0.12, B[2] + 0.09], -1, INK); if (eat) crunch(out, f, QX, 1.4, QZ + 0.2, 22, 4);
     }
-    no(out, f, C.crunch - 2, C.crunch + 22, [QX + 0.08, 1.02, QZ + 0.45], 0.42); lines(out, f, C.fancy, 10, X, 1.35, -0.3, 1.9);
-    if (away || f > C.some - 2) {
+    no(out, f, C.crunch - 2, C.some - 2, [QX + 0.08, 1.02, QZ + 0.45], 0.42); lines(out, f, C.fancy, 10, X, 1.35, -0.3, 1.9);
+    {
       const gx = guestX(f), st = f >= C.leave + 4, B = bag2(f), let_ = seg(f, C.leave + 16, C.leave + 24);
-      if (f >= C.some - 2 && !st) walker(out, cam, wG, gx, QZ, false, gx - (XP + 1.45), 0.8, f, "neutral", [gx + 0.22, 0.98, QZ]);
+      if (f >= C.some - 2 && !st) walker(out, cam, wG, gx, QZ, false, gx - QX, 2.13 / 2.5, f, "neutral", [gx + 0.22, 0.98, QZ]);
       if (st) { const E: Expr = f < C.leave + 18 ? "neutral" : f < C.coats ? "nervous" : "pained"; front(cam, out, wG, gx, QZ, { mode: "stand", expr: E, look: 1, headTilt: 4 * Math.sin(f * 0.12), armL: HIP, armR: HIDE }, f); armOver(out, cam, wG, gx, QZ, 0, mixV([B[0], B[1] + 0.1, B[2] + 0.12], [gx + 0.42, 0.88, 0.1], let_), 1, INK); }
       // the attendant hangs the bag up between the coats
       const ax = CTX + 0.42, az = -0.85, k = seg(f, C.leave + 18, C.leave + 23), back = seg(f, C.coats + 6, C.coats + 14); front(cam, out, wS, ax, az, { mode: "stand", expr: f < C.leave + 18 ? "smile" : f < C.coats ? "neutral" : "smile_closed", look: f < C.leave + 20 ? -1 : f < C.coats + 6 ? 1 : 0, armL: HIP, armR: HIDE, headTilt: 4 * Math.sin(f * 0.14) }, f, { blob: 0 });
@@ -395,7 +395,7 @@ const lobby = (f: number, cam: CamInfo, out: Stage) => {
   const cn = coin6(f), t = seg(f, C.rented + 6, C.rented + 14), z = -0.3, big = f >= C.then3 - 8;
   front(cam, out, wS, LS - 0.3, z, { mode: "stand", expr: f < C.spot ? "smile" : "grin", look: f < C.spot ? -1 : 0, headTilt: 5 * Math.sin(f * 0.14), armL: HIDE, armR: HIDE }, f); armOver(out, cam, wS, LS - 0.3, z, 0, [handle(LC)[0], 0.96, 0.2], 1, INK);
   armOver(out, cam, wS, LS - 0.3, z, 0, mixV(f < C.rented ? [cn[0] + 0.02, cn[1] - 0.05, cn[2] + 0.05] : [LS - 0.5, 1.12, -0.12], [LS - 0.6, 0.84, 0.0], t), -1, INK);
-  if (!big) { front(cam, out, wO, LO - 0.2, z - 0.05, { mode: "stand", expr: f < C.rented + 8 ? "neutral" : f < C.spot + 6 ? "shock" : "smile_closed", look: 1, headTilt: 4 * Math.sin(f * 0.12), armL: HIP, armR: HIDE }, f); armOver(out, cam, wO, LO - 0.2, z - 0.05, 0, mixV([LO + 0.3, 1.02, -0.12], [LO + 0.16, 0.95, 0.0], seg(f, C.spot, C.spot + 10)), 1, INK); lines(out, f, C.rented + 9, 9, LO + 0.3, 1.1, 0.0, 0.7); lines(out, f, C.lobby, 10, LC, 1.2, 0.35, 1.3); return; }
+  if (f < C.then3 + 12) { front(cam, out, wO, LO - 0.2, z - 0.05, { mode: "stand", expr: f < C.rented + 8 ? "neutral" : f < C.spot + 6 ? "shock" : "smile_closed", look: 1, headTilt: 4 * Math.sin(f * 0.12), armL: HIP, armR: HIDE }, f); armOver(out, cam, wO, LO - 0.2, z - 0.05, 0, mixV([LO + 0.3, 1.02, -0.12], [LO + 0.16, 0.95, 0.0], seg(f, C.spot, C.spot + 10)), 1, INK); lines(out, f, C.rented + 9, 9, LO + 0.3, 1.1, 0.0, 0.7); lines(out, f, C.lobby, 10, LC, 1.2, 0.35, 1.3); if (!big) return; }
   const happy = f > LAND + 14, up: ArmCtl = { dx: 0.36, dy: -0.28 + 0.06 * Math.sin(f * 0.4), bend: 0.3, tool: "open" };
   front(cam, out, wO, BOX, -0.35, { mode: "stand", expr: f < LAND - 10 ? "smile" : !happy ? "shock" : "grin", look: happy ? 0 : 1, headTilt: 5 * Math.sin(f * 0.15), armL: f > LAND - 6 ? up : HIP, armR: f > LAND - 6 ? { ...up, dy: -0.28 + 0.06 * Math.sin(f * 0.4 + 1.5) } : HIP }, f);
   lines(out, f, LAND, 10, BM, 1.2, 0.35, 1.9); puff(out, f, LAND, BM - 0.62, 0.14, 0.3, 0.5, 13); puff(out, f, LAND + 1, BM + 0.62, 0.14, 0.3, 0.5, 13);

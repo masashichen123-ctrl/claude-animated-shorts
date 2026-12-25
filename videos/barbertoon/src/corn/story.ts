@@ -57,12 +57,11 @@ export const OX = XP - 0.6, OZ = -0.6, QX = XP + 0.6, QZ = -0.6;                
 export const CTX = XP + 3.5, CTOP = 0.86;                                             // coat counter
 export const hold = (x: number, z: number): V3 => [x + 0.1, 0.86, z + 0.22];            // a bag held in front of the belly
 /** the guest walks over to the coat counter */
-export const guestX = (f: number) => lerp(XP + 1.45, XP + 2.73, clamp01((f - (C.some - 2)) / (C.leave + 4 - (C.some - 2))));
+export const guestX = (f: number) => lerp(QX, XP + 2.73, smooth(clamp01((f - (C.some - 2)) / (C.leave + 4 - (C.some - 2)))));
 export const HANG: V3 = [XP + 4.6, 1.24, -1.72];
 /** the guest's bag: in the hand, over the counter, up between the coats */
 export const bag2 = (f: number): V3 => {
-  if (f < C.crunch + 20) return hold(QX, QZ);
-  const w = hold(guestX(f), QZ), on: V3 = [CTX - 0.02, CTOP, 0.02]; w[0] += 0.12;
+  const w = hold(guestX(f), QZ), on: V3 = [CTX - 0.02, CTOP, 0.02]; w[0] += 0.12 * seg(f, C.some - 2, C.some + 3);
   const a = seg(f, C.leave + 6, C.leave + 16), b = seg(f, C.leave + 22, C.coats + 6), p = mixV(mixV(w, on, a), HANG, b);
   p[1] += 0.14 * Math.sin(Math.PI * a); return p;
 };
@@ -115,7 +114,7 @@ const CAMS: Record<number, Key[]> = {
     { f: C.thick - 8, dur: 26, s: H(C.thick, p(XP, [-0.9, 0.95, 3.1]), p(XP, [-0.2, 0.62, -0.5]), 44, 0.0012, -0.04) },       // down to the carpet
     { f: C.silent - 8, dur: 26, s: H(C.silent, p(XP, [0.0, 1.85, 0.6]), p(XP, [0.0, 2.15, -4.2]), 46, 0.003, 0.02) },          // up to the silent film
     { f: C.nocr - 6, dur: 24, s: H(C.nocr, p(XP, [0.35, 1.6, 3.6]), p(XP, [0.05, 1.22, -0.6]), 42, 0.0015, -0.03) },
-    { f: C.some - 4, dur: 32, s: H(C.some, p(XP, [3.0, 1.75, 4.6]), p(XP, [3.2, 1.22, -0.6]), 42, 0.0012, 0.02) },
+    { f: C.some - 6, dur: 44, s: H(C.some, p(XP, [3.0, 1.75, 4.6]), p(XP, [3.2, 1.22, -0.6]), 42, 0.0012, 0.02) },
     { f: C.leave + 18, dur: 28, s: H(C.coats, p(XP, [4.05, 1.75, 4.3]), p(XP, [3.9, 1.3, -0.9]), 42, 0.0015, -0.02) },
   ],
   3: [
@@ -134,7 +133,7 @@ const CAMS: Record<number, Key[]> = {
     { f: C.money - 14, dur: 32, s: H(C.money, p(XS, [3.1, 1.65, 3.7]), p(XS, [2.45, 1.2, 0]), 42, 0.0012, 0.03) },
     { f: C.cents + 4, dur: 34, s: H(C.theaters3, p(XS, [-1.2, 1.7, 2.3]), p(XS, [-0.66, 1.45, -2.1]), 42, 0.0012, -0.03) },
     { f: C.whil - 2, dur: 34, s: H(C.seller, p(XS, [2.2, 1.75, 4.7]), p(XS, [1.75, 1.2, 0]), 42, 0.0015, 0.02) },
-    { f: C.so2 - 6, dur: 32, s: H(C.owners, p(XS, [-0.35, 1.7, 3.9]), p(XS, [-0.08, 1.32, -0.5]), 42, 0.0015, -0.03) },
+    { f: C.so2 - 6, dur: 32, s: H(C.owners, p(XS, [-0.5, 1.8, 5.1]), p(XS, [-0.25, 1.4, -0.5]), 42, 0.0015, -0.03) },
   ],
   6: [
     { f: A6 - 6, s: H(A6 - 6, p(XL, [-0.8, 1.75, 4.7]), p(XL, [-0.35, 1.3, -0.3]), 42, 0.002) },
