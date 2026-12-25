@@ -106,7 +106,7 @@ for c_ in (CO, *FC):
     for o in c_.children_recursive:
         if o.data and o.data.materials and o.data.materials[0].name.endswith("bronze"): o.data.materials[0] = JCO
 FF = []; q = random.Random(9)
-for i in range(30): FF.append((T.ell(f"ff{i}", (.022, .022, .022), (0, 0, 0), T.flat("j_fire", "#d8ff4a", 1.15), c="noline", seg=10, rings=6), q.uniform(-2.6, 2.6), q.uniform(-1.0, 2.6), q.uniform(.5, 2.4), q.uniform(0, 6), q.uniform(.05, .10))); FF[-1][0].visible_shadow = False
+for i in range(30): FF.append((T.ell(f"ff{i}", (.022, .022, .022), (0, 0, 0), T.flat("j_fire", "#d8ff4a", 1.15), c="noline", seg=10, rings=6), q.uniform(-2.6, 2.6), q.uniform(-1.0, 2.6), q.uniform(.5, 2.4), q.uniform(0, 6), q.uniform(.05, .10))); FF[-1][0].visible_shadow = False; FF[-1] = (FF[-1][0], FF[-1][1], max(FF[-1][2], 1.15) if abs(FF[-1][1]) < 1.15 else FF[-1][2], *FF[-1][3:])
 SW = ST[:0]; ZT = V((0, -.08, TZ))
 def dirv(a, b, u): return a.lerp(b, u).normalized()
 D0, D1 = V((-.45, .10, .90)).normalized(), V((.62, -.70, -.12)).normalized(); NN = D0.cross(D1).normalized()
@@ -138,18 +138,18 @@ def anim(f):
         p.at(x + s * .055 * aw, y, z + jmp + hop, yw); lk = -yw * .0; seen = ss((f - 690) / 8); toward = clamp((D(math.atan2(-(ZT.x - x), -(ZT.y - .2 - y) if y < -.4 else .55)) if 0 else (-38 if x > 0 else 34)), -40, 40)
         p.pose(1 + .05 * bump(f, t1 + 2, 4) - .05 * aw, yaw=lerp(-20, 6, tt) + toward * seen * .8, blink=pblink(f, i + 4, 53 + i), brow="up" if fear else "smug" if 604 < f < 640 and i % 3 == 0 else "sad" if seen > .5 else None, mouth="flat" if seen > .4 else "smile", wide=1 + .22 * aw, pitch=2 + 5 * math.sin(f * .11 + i) * (1 - aw))
     # woman with the coin
-    sl = HP.slotw() if f < HIT else ZT + V((.09, .05, .50)); wx, wy = .40, .56; hold = sl + V((.0, .02, .15)); up = ss((f - 578) / 12); rel = ss((f - COIN + 4) / 8); rest = V((wx - .24, wy - .16, .92)); hR = rest.lerp(hold + V((.02, .02, .055)), up).lerp(V((wx - .25, wy - .12, .86)), rel); hL = V((wx + .22, wy - .14, .80 + .02 * w)); pat = ss((f - 690) / 6); gasp = ss((f - HIT) / 4); hR = hR.lerp(V((wx - .085, wy - .235, 1.02)), gasp); hL = hL.lerp(V((wx + .085, wy - .235, 1.02)), gasp)
-    JW.at(wx + .10 * gasp, wy, lerp(-14, -26, ss((f - 666) / 8)) + 10 * bump(f, 562, 12)); JW.pose(f, "smile" if f < 575 else "tn_down" if f < COIN else "happy" if f < 640 else "smile" if f < 684 else "worried" if f < HIT else "gr_awe" if f < 733 else "worried", nb=f >= HIT, armL=hL, armR=hR, head_nod=.20 * up * (1 - rel), head_tilt=.05 * w, head_yaw=-.15 * up, lean=.06 * up * (1 - rel))
+    sl = HP.slotw() if f < HIT else ZT + V((.09, .05, .50)); wx, wy, wz_ = .39, .46, .12; hold = sl + V((.10, .12, .08)); up = ss((f - 578) / 12); rel = ss((f - COIN + 4) / 8); rest = V((wx - .24, wy - .13, 1.02)); hR = rest.lerp(hold + V((.02, .02, .055)), up).lerp(V((wx - .25, wy - .08, .98)), rel); hL = V((wx + .22, wy - .10, .92 + .02 * w)); pat = ss((f - 690) / 6); gasp = ss((f - HIT) / 4); hR = hR.lerp(V((wx + .015, wy - .235, 1.14)), gasp); hL = hL.lerp(V((wx + .185, wy - .235, 1.14)), gasp)
+    JW.at(wx + .10 * gasp, wy, lerp(-14, -26, ss((f - 666) / 8)) + 10 * bump(f, 562, 12), wz_); JW.pose(f, "smile" if f < 575 else "tn_down" if f < COIN else "happy" if f < 640 else "smile" if f < 684 else "worried" if f < HIT else "gr_awe" if f < 733 else "worried", nb=f >= HIT, armL=hL, armR=hR, head_nod=.20 * up * (1 - rel), head_tilt=.05 * w, head_yaw=-.15 * up, lean=.06 * up * (1 - rel))
     if 584 < f < COIN: reach(f, JW, "R", hold + V((.02, .02, .055)) if 591 < f < COIN - 4 else JW.ch.hand_world("R"))
-    dr = COIN - 5
+    dr = COIN - 5; dz = hold.z - sl.z
     if f < dr: CO.location = hR - V((.02, .02, .055)); show(CO, 1)
-    elif f < COIN + 2: u = f - dr; CO.location = hold - V((0, .02 * min(1, u / 4), .0065 * u * u)); show(CO, 1 if CO.location.z > sl.z - .05 else 0)
+    elif f < COIN + 2: u = f - dr; CO.location = hold - V((.10 * min(1, u / 5), .12 * min(1, u / 5), .0085 * u * u - .02 * u)); show(CO, 1 if CO.location.z > sl.z - .05 else 0)
     elif SNZ <= f < SNZ + 15: u = f - SNZ; CO.location = sl + V((0, 0, .058 * u - .0040 * u * u)); show(CO, 1 if CO.location.z > sl.z - .05 else 0)
     else: show(CO, 0)
     CO.rotation_euler = (0, 0 if f < SNZ else (f - SNZ) * .5, HP.coin_rot())
     # man with the mallet
-    go = key(f, (658, 0.), (686, 1.), e=lambda u: u * (2 - u) if u < 1 else 1); mx = lerp(-2.7, -.50, go); my = .60; mv = clamp((686 - f) / 5) * (f > 657); d = mx + 2.7; pt = bump(f, 693, 9); rs = ss((f - 697) / 8); hd = ss((f - 709) / 4) ** 2.2; yaw = lerp(62, 34, ss((f - 676) / 10)); aft = ss((f - 731) / 7)
-    grip_c = V((mx - .20, my - .24, .84)); grip_u = V((mx - .15, my - .09, 1.20)); grip_d = V((-.39, .33, 1.09)); gr = grip_c.lerp(grip_u, rs).lerp(grip_d, hd); reb = 0 if f < HIT else .16 * bump(f, HIT + 4, 4); gr = gr + V((-.01, 0, reb * .15)); gr = gr.lerp(V((mx - .24, my - .14, .74)), aft); dc = V((-.10, -.25, .95)).normalized()
+    go = key(f, (658, 0.), (686, 1.), e=lambda u: u * (2 - u) if u < 1 else 1); mx = lerp(-2.7, -.50, go); my = .60; mv = clamp((686 - f) / 5) * (f > 657); d = mx + 2.7; pt = bump(f, 693, 9); rs = ss((f - 697) / 8); hd = ss((f - 709) / 4) ** 2.2; yaw = lerp(62, 34, ss((f - 676) / 10)); aft = ss((f - 721) / 17)
+    grip_c = V((mx - .20, my - .24, .84)); grip_u = V((mx - .15, my - .09, 1.20)); grip_d = V((-.39, .33, 1.09)); gr = grip_c.lerp(grip_u, rs).lerp(grip_d, hd); reb = 0 if f < HIT else .16 * bump(f, HIT + 4, 4); gr = gr + V((-.01, 0, reb * .15)); gr = gr.lerp(V((mx - .24, my - .14, .74)), aft) + V((-.02, -.07, 0)) * math.sin(math.pi * aft); dc = V((-.10, -.25, .95)).normalized()
     dd = dirv(dc, D0, rs); 
     if hd: dd = Matrix.Rotation(D0.angle(D1) * hd - reb * 1.6, 3, NN) @ D0
     if aft: dd = dirv(dd, V((-.35, -.35, -.85)).normalized(), aft)
@@ -165,8 +165,11 @@ def anim(f):
         a, b, c, g = q.uniform(-1, 1), q.uniform(-1, 1), q.uniform(.4, 1), q.uniform(.6, 1.3)
         if t < 0: show(o, 0); continue
         p = ZT + RZ_ @ hm; n_ = RZ_ @ ou; v = n_ * .030 * g + V((0, -.006, .028 + .042 * c)); rq = (n_.rotation_difference(V((0, 0, 1)))) @ RZ_.to_quaternion(); fl_ = TZ + .050 + .012 * (i % 3); T0 = land(p, v, .0088, fl_); y_ = p.y + v.y * T0
-        if y_ > TY1 or y_ < -.95: fl_ = .05
-        elif y_ < TY0: fl_ = .285
+        if y_ < TY0 + .03: v.y = (-1.05 - .15 * c - p.y) / land(p, v, .0088, .05); fl_ = .05          # over the front edge, past the step with the small pigs
+        else:
+            if y_ > TY1 - .12: v.y = (TY1 - .12 - .10 * c - p.y) / T0
+            x_ = p.x + v.x * T0
+            if abs(x_) > .46: v.x = (math.copysign(.34 + .12 * abs(a), x_) - p.x) / T0          # stays clear of the neighbours
         toss(o, t + .6, p, v, .0088, fl_, (a * .5, b * .5, a * .3), rq, RZ_.to_quaternion())
     for i, o in enumerate(FC):
         a, b, c, g = q.uniform(-1, 1), q.uniform(-1, 1), q.uniform(0, 1), q.uniform(0, 1)
