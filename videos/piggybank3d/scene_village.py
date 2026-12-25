@@ -44,7 +44,7 @@ TR = []
 for i, (x, y, r, c, sx) in enumerate(((-2.50, 1.35, .30, "#4fae5a", 1.), (-1.42, 1.38, .26, "#7cc24a", 1.), (-.20, 1.42, .32, "#3f9f66", 1.), (.32, 1.30, .24, "#8fce4e", 1.), (1.30, 1.36, .28, "#4fae5a", 1.), (2.38, 1.40, .30, "#6fbe48", 1.), (-3.45, 1.2, .26, "#8fce4e", 1.), (3.48, 1.2, .26, "#3f9f66", 1.))): o = c_blob(f"tr{i}", r, c, "#d8f0a0", None, sx=sx, seed=i + 1, stem=.42); o.location = (x, y, r + .42); TR.append(o)
 # hanging things: clouds and a sun on strings
 CL = []
-def hang(o, x, y, z, top=7.0): e = _em(o.name + "_h"); e.location = (x, y, z); o.parent = e; q = rod(o.name + "_s", V((0, 0, .1)), V((0, 0, top - z)), .007, T.flat("vl_str", "#fff6e0"), c="noline"); q.parent = e; q.visible_shadow = False; CL.append(e); [n.inputs["Strength"].__setattr__("default_value", 1.35) for n in o.data.materials[0].node_tree.nodes if n.type == "EMISSION"]; return e
+def hang(o, x, y, z, top=7.0): e = _em(o.name + "_h"); e.location = (x, y, z); o.parent = e; q = rod(o.name + "_s", V((0, 0, .1)), V((0, 0, top - z)), .007, T.flat("vl_str", "#fff6e0"), c="noline"); q.parent = e; q.visible_shadow = False; CL.append(e); [n.inputs["Strength"].__setattr__("default_value", 1.8) for n in o.data.materials[0].node_tree.nodes if n.type == "EMISSION"]; return e
 for i, (x, y, z, r) in enumerate(((-2.7, 1.6, 3.15, .34), (-1.3, 1.9, 3.75, .30), (.25, 1.7, 3.35, .36), (1.55, 1.9, 3.9, .28), (3.0, 1.5, 3.2, .34))): hang(c_blob(f"cl{i}", r, "#ffffff", "#bfe0f5", None, sx=1.9, seed=i + 3, em=True), x, y, z)
 def sunf(u): a = math.tau * u; q = .40 * (1 + .20 * max(0, math.cos(12 * a))); return (q * math.cos(a), q * math.sin(a))
 def dsun(d, P_, k): d.polygon([P_(*sunf(i / 96)) for i in range(96)], fill="#ffb52e"); a, b = P_(-.32, .32), P_(.32, -.32); d.ellipse((*a, *b), fill="#ffd84a"); [d.arc((*P_(s * .12 - .06, .10), *P_(s * .12 + .06, -.02)), 200, 340, fill=INK, width=9) for s in (-1, 1)]; d.arc((*P_(-.12, .02), *P_(.12, -.16)), 20, 160, fill=INK, width=9); [d.ellipse((*P_(s * .21 - .045, -.03), *P_(s * .21 + .045, -.10)), fill="#ff8a5a") for s in (-1, 1)]
@@ -73,6 +73,29 @@ TL = {k: tile("t" + k, k[0], c) for k, c in (("P", "#e2566a"), ("I", "#3f8fe8"),
 def cords(e, z):
     """cords go up to the beam, or on to the flies above for the letters that travel"""
     for s in (-1, 1): r = bpy.data.objects[e[f"c{s}"]]; L = z - e.location.z - .22; r.scale.z = max(.01, L); r.location.z = .22 + L / 2
+# small paper animals and props on the sand in front (standing cut-outs, puppet style)
+def smooth_(q, n=6):
+    out = []; m = len(q)
+    for i in range(m):
+        a, b, c, d = [V((*q[(i + j) % m], 0)) for j in (-1, 0, 1, 2)]
+        for t in [j / n for j in range(n)]: p = .5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - 3 * c + d - a) * t ** 3); out.append((p.x, p.y))
+    return out
+HENP = smooth_([(-.02, 0), (.05, 0), (.08, .07), (.15, .13), (.16, .22), (.20, .25), (.155, .29), (.15, .36), (.09, .37), (.05, .30), (-.03, .235), (-.10, .27), (-.17, .34), (-.215, .27), (-.18, .15), (-.09, .075), (-.06, 0)])
+def hend(body, wing):
+    def dr(d, P_, k):
+        e = lambda x, z, a, b, c, **q: d.ellipse((*P_(x - a, z + b), *P_(x + a, z - b)), fill=c, **q); d.polygon([P_(*p) for p in HENP], fill=body); e(.10, .355, .035, .028, "#e8323c"); e(.065, .345, .025, .024, "#e8323c"); d.polygon([P_(.145, .275), P_(.205, .25), P_(.145, .235)], fill="#ff9a2e"); e(.105, .275, .015, .020, INK); e(-.03, .165, .075, .050, wing, outline=INK, width=4); [d.line((P_(x, .075), P_(x, .015)), fill="#e07a2a", width=7) for x in (-.02, .035)]; d.arc((*P_(-.19, .30), *P_(-.10, .16)), 100, 260, fill=wing, width=6)
+    return dr
+HEN = card("hen", HENP, hend("#ffffff", "#ffd98a"), None, .02, 420, .016, W, .007); CHK = []
+CHP = smooth_([(-.02, 0), (.03, 0), (.055, .04), (.06, .085), (.085, .10), (.06, .125), (.02, .14), (-.02, .115), (-.06, .095), (-.065, .05), (-.035, .02)])
+def chkd(d, P_, k): d.polygon([P_(*p) for p in CHP], fill="#ffd84a"); d.ellipse((*P_(.022, .112), *P_(.038, .094)), fill=INK); d.polygon([P_(.055, .11), P_(.085, .098), P_(.055, .088)], fill="#ff8a2e"); d.ellipse((*P_(-.045, .078), *P_(.005, .042)), fill="#ffb52e")
+for i in range(3): CHK.append(card(f"chk{i}", CHP, chkd, None, .015, 260, .009, W, .005))
+def barrow(d, P_, k): d.polygon([P_(-.20, .22), P_(.20, .22), P_(.13, .09), P_(-.13, .09)], fill="#d98f4e", outline=INK, width=5); d.pieslice((*P_(-.17, .36), *P_(.17, .10)), 180, 360, fill="#ffd05a", outline=INK, width=5); [d.line((P_(x, .32 - abs(x) * .3), P_(x + .02, .24)), fill="#e0a02e", width=5) for x in (-.1, -.04, .02, .08)]; d.ellipse((*P_(-.06, .11), *P_(.06, 0)), fill="#e2566a", outline=INK, width=6)
+o = card("barw", smooth_([(-.08, -.0), (.08, 0), (.15, .08), (.23, .24), (.15, .34), (0, .39), (-.15, .34), (-.23, .24), (-.15, .08)]), barrow, None, .02, 460, .018, W, .007); o.location = (-1.02, -.62, 0); o.rotation_euler = (0, 0, .15)
+def tulips(c):
+    def dr(d, P_, k): [(d.line((P_(x, 0), P_(x * 1.25, z)), fill="#4fae5a", width=8), d.ellipse((*P_(x * 1.25 - .035, z + .04), *P_(x * 1.25 + .035, z - .03)), fill=c, outline=INK, width=4)) for x, z in ((-.09, .15), (0, .21), (.09, .16))]; d.polygon([P_(-.13, 0), P_(-.09, .10), P_(0, .05), (P_(.09, .10)), P_(.13, 0)], fill="#5fbe5a")
+    return dr
+TUL = []
+for i, (x, y, c) in enumerate(((-3.28, -.82, "#ff6f91"), (-2.42, -.94, "#ffd23f"), (-1.62, -.90, "#8a5ac8"), (-.42, -.84, "#ff8a2e"), (.92, -.88, "#ff6f91"), (1.42, -.92, "#ffd23f"), (3.2, -1.05, "#8a5ac8"))): o = card(f"tul{i}", smooth_([(-.14, 0), (.14, 0), (.16, .15), (.09, .24), (0, .28), (-.09, .24), (-.16, .15)]), tulips(c), None, .015, 330, .014, W, .006); o.location = (x, y, 0); TUL.append(o)
 # the potter's wheel
 WX, WY, WT = 2.10, .10, .46; A_ = lathe("whs", [(0, 0), (.30, 0), (.30, .06), (.10, .10), (.07, .24), (.07, WT - .06), (0, WT - .06)], mk("whs", "#b0673a"), "noline", 32); A_.location = (WX, WY, 0); _hull(A_, .009, taper=0)
 WH = _em("wh"); WH.location = (WX, WY, WT - .06); A(WH, lathe("whd", [(0, 0), (.25, 0), (.25, .06), (0, .06)], mk("whd", "#d98f4e"), "noline", 40), .009); [setattr(rod(f"whl{i}", V((.05 * math.cos(i * 1.57), .05 * math.sin(i * 1.57), .061)), V((.23 * math.cos(i * 1.57), .23 * math.sin(i * 1.57), .061)), .006, T.flat("vl_whl", "#9a5a30"), c="noline"), "parent", WH) for i in range(4)]
@@ -88,6 +111,11 @@ def anim(f):
     for i, e in enumerate(CL): e.rotation_euler = (0, swing(f, i, .035), 0)
     for i, o in enumerate(TR): o.rotation_euler = (0, .03 * math.sin(f * .09 + i), 0)
     w = math.sin(f * .33)
+    # hen and chicks hop along in front, then stay by the sign and peck
+    for i, o in enumerate([HEN, *CHK]):
+        q = (f - i * 2) / 9; n_, u = math.floor(q), q % 1; step = lambda n: -3.05 + .165 * clamp(n - 13, 0, 3) + .30 * clamp(n - 16, 0, 9); x0, x1 = step(n_), step(n_ + 1); hx = lerp(x0, x1, ss(u)) - (0, .27, .43, .60)[i]; mv_ = x1 > x0
+        o.location = (hx, -.66 - .05 * (i % 2), .055 * math.sin(math.pi * u) * mv_); o.rotation_euler = (0, .10 * math.sin(math.tau * u) if mv_ else .42 * bump((f + 11 * i) % 34, 8, 6), 0)
+    for i, o in enumerate(TUL): o.rotation_euler = (0, .05 * math.sin(f * .11 + i * 1.3), 0)
     # three villagers drop their coins
     for i, (a, x, hit) in enumerate(zip(VL[:3], JX, (C1, C2, C3))):
         jz = JZ + .42; top = V((x + .02, -.02, jz + .20)); mv = ss((f - hit + 26) / 14); aft = ss((f - hit - 1) / 9); drop = hit - 7; ch = V((x - .20, .10, .66)).lerp(top, mv); r_ = ss((f - TADA + 4) / 8)
@@ -106,8 +134,9 @@ def anim(f):
     for k, e in TL.items(): e.rotation_euler = (0, .05 * math.sin(f * .16 + ord(k[0])) * (.4 + bump(f, LY + 3, 12)), 0); cords(e, 2.02 if k in "PG" else 5.6); tagv(e, not (k == "I" and f > 209) and not (k == "Y" and f < LY - 9) and not (k == "G2" and f < LG - 9))
     for i, o in enumerate(ST[:5]): u = (f - LY - 1 - i % 2) / 12; a = 1.25 * i + .4; o.location = V((SX - .16, .50, SZ)) + V(((.34 + .16 * u) * math.cos(a), 0, (.34 + .16 * u) * math.sin(a))); show(o, .06 * math.sin(math.pi * clamp(u)))
     # the fourth villager cheers at the sign, later at the pig
-    v = VL[3]; v.at(SX + .46 if f < 225 else 1.12, .28 if f < 225 else .55, -12 if f < 225 else 48, .05 * abs(math.sin(f * .33)) * (f > TADA)); pt = ss((f - 186) / 8)
-    v.pose(f, "smile" if f < 199 else "gr_awe" if f < LY + 2 else "grin" if f < TADA - 20 else "dl_joy", nb=f > 199, armL=V((SX + .70, .16, .66)).lerp(V((SX + .62, .24, 1.10)), 0) if f < 225 else V((1.22, .22, .92 + .04 * math.sin(f * 1.15))), armR=V((SX + .28, .10, .62)).lerp(V((SX + .16, .24, 1.10)), pt) if f < 225 else V((1.13, .20, .92 - .04 * math.sin(f * 1.15))), head_nod=-.22 * pt * (f < 225), head_tilt=.05 * w)
+    v = VL[3]; vg = ss((f - 221) / 16); vx = lerp(SX + .46, .96, vg); vy = lerp(.28, .50, vg); vd = math.hypot(vx - SX - .46, vy - .28); av = ss((f - 230) / 10); pt = ss((f - 186) / 8)
+    walk(v, f, vx, vy, lerp(-12, 48, vg), vd, bump(f, 229, 9) ** .4, expr="smile" if f < 199 else "gr_awe" if f < LY + 2 else "grin" if f < TADA - 20 else "dl_joy", nb=f > 199, armL=V((vx - .02 + .26, vy - .12, .66)).lerp(V((vx + .10, vy - .33, .92 + .04 * math.sin(f * 1.15))), av), armR=V((SX + .28, .10, .62)).lerp(V((SX + .16, .24, 1.10)), pt).lerp(V((vx + .01, vy - .35, .92 - .04 * math.sin(f * 1.15))), av), head_nod=-.22 * pt * (1 - vg), head_tilt=.05 * w)
+    if f > TADA: v.ch.root.location.z = .05 * abs(math.sin(f * .33))
     # potter, lump, pigs
     spin = max(0, f - 214) * .30 - .5 * max(0, f - 262) * -.35; spin = min(spin, 60); WH.rotation_euler = (0, 0, -spin if f < PIGF else -(PIGF - 214) * .3 - 5.6); RX_, RY_ = 2.72, -.36; hp = .12 * abs(math.sin((f - 298) * .30)) * (298 < f < 330) * 1.0
     lift = key(f, (286, 0.), (290, .20), (292, .20), (PIGF, 0.), e=lambda u: clamp(u) ** 1.0); n = f - PIGF; sq = 1 - .22 * math.exp(-n / 4.5) * math.cos(n * .8) if n >= 0 else 1.05; pk = ss((f - 283) / 5); base = V((WX, WY, WT + lift))
@@ -135,7 +164,8 @@ def anim(f):
         vx = -s * (.03 + .055 * a); z = .5 + (.13 + .07 * b) * t - .0046 * t * t if t < 18 else .5 + (.13 + .07 * b) * 18 - .0046 * 324 - .035 * (t - 18); x = x0 + vx * (1 - math.exp(-t / 14)) * 14 * 2.4 + .06 * math.sin(t * .3 + i); o.location = (x, -.5 + 1.5 * c, max(fz, z)); o.rotation_euler = (t * .3 + i, t * .21, i); show(o, 1)
     rb = ss((f - TADA) / 10); RB.location = (.9, 1.05, -2.2 + 3.75 * rb - .10 * bump(f, TADA + 12, 5)); RB.rotation_euler = (0, .04 * math.sin(f * .25), 0); tagv(RB, f >= TADA)
     fk = lambda: V((-2.2, 0, .9)); f2 = lambda: V((SX, .5, 1.3)); f3 = lambda: V((WX, .2, 1))
-    cams(f, [(101, 0, 124, (JX[0] - .02, -.50, .60), (JX[0], .0, .58), 44, (JX[0] - .38, -3.3, 1.50), (JX[0] + .22, .15, .94), 45, 0, 5, fk, .3), (116, 14, 178, (-3.38, -3.35, 1.55), (-2.76, .15, .94), 45, (-1.25, -3.4, 1.50), (-1.35, .15, .96), 45, 0, 5, fk, .15), (172, 18, 224, (.10, -3.9, 1.35), (.12, .3, 1.36), 45, (.48, -3.6, 1.20), (.36, .3, 1.36), 45, 0, 5, f2, .15),
-        (218, 20, 284, (2.05, -3.2, 1.85), (2.36, .1, .80), 45, (2.62, -2.8, 1.85), (2.42, .05, .78), 45, 0, 5, f3, .1), (284, 7, 314, (2.46, -2.45, 1.85), (2.37, .05, .80), 45, (2.22, -2.30, 1.80), (2.38, .05, .80), 45, 0, 5, f3, .1), (311, 30, 341, (1.7, -4.6, 1.7), (1.5, .2, 1.15), 46, (.0, -11.5, 6.4), (.0, .6, 1.15), 46, 0, 7, lambda: V((1, .2, 1)), .0)])
+    lk_ = lambda f: key(f, (120, -2.55), (143, -2.50), (158, -1.96), (172, -1.56), (184, -1.10), e=lambda u: u); lx_ = sum(lk_(f + d) for d in range(-6, 7)) / 13; tr_ = ((lx_ - .37 * clamp((-1.2 - lx_) / 1.3), -3.35, 1.55), (lx_, .15, .94), 45)
+    cams(f, [(101, 0, 120, (JX[0] - .02, -.50, .60), (JX[0], .0, .58), 44, (-2.90, -3.35, 1.55), (-2.53, .15, .94), 45, 0, 5, fk, 1.0), (114, 12, 178, *tr_, *tr_, 0, 5, fk, .15), (172, 18, 224, (.10, -3.9, 1.35), (.12, .3, 1.36), 45, (.48, -3.6, 1.20), (.36, .3, 1.36), 45, 0, 5, f2, .15),
+        (218, 20, 284, (2.42, -3.2, 1.85), (2.34, .1, .80), 45, (2.62, -2.8, 1.85), (2.42, .05, .78), 45, 0, 5, f3, .1), (284, 7, 314, (2.46, -2.45, 1.85), (2.37, .05, .80), 45, (2.22, -2.30, 1.80), (2.38, .05, .80), 45, 0, 5, f3, .1), (311, 30, 341, (1.7, -4.6, 1.7), (1.5, .2, 1.15), 46, (.0, -11.5, 6.4), (.0, .6, 1.15), 46, 0, 7, lambda: V((1, .2, 1)), .0)])
 KICKS += [(LY, .35), (LG, .35), (PIGF, 1.0)]
 if __name__ == "__main__": run(anim, cut=False)
