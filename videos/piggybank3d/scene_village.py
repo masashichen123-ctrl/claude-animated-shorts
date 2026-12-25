@@ -132,7 +132,7 @@ def anim(f):
     g3 = ss((f - LY - 1) / 5); bn = lambda f0: .06 * math.exp(-max(0, f - f0) / 5) * math.cos((f - f0) * .8) * (f >= f0); b0 = .05 * bump(f, 188, 5) - bn(LY) * .6
     px(TL["P"], lerp(-.40, -.60, g3), SZ + b0); px(TL["G"], lerp(.40, .20, g3), SZ + b0 - .4 * bn(LG)); px(TL["I"], 0, SZ + b0 + 2.6 * ss((f - 198) / 9) ** 1.2); iy = 1 - clamp((f - LY + 8) / 8) ** 2; px(TL["Y"], lerp(0, -.20, g3), SZ + 2.6 * iy - bn(LY)); ig = 1 - clamp((f - LG + 8) / 8) ** 2; px(TL["G2"], .60, SZ + 2.6 * ig - bn(LG))
     for k, e in TL.items(): e.rotation_euler = (0, .05 * math.sin(f * .16 + ord(k[0])) * (.4 + bump(f, LY + 3, 12)), 0); cords(e, 2.02 if k in "PG" else 5.6); tagv(e, not (k == "I" and f > 209) and not (k == "Y" and f < LY - 9) and not (k == "G2" and f < LG - 9))
-    for i, o in enumerate(ST[:5]): u = (f - LY - 1 - i % 2) / 12; a = 1.25 * i + .4; o.location = V((SX - .16, .50, SZ)) + V(((.34 + .16 * u) * math.cos(a), 0, (.34 + .16 * u) * math.sin(a))); show(o, .06 * math.sin(math.pi * clamp(u)))
+    for i, o in enumerate(ST[:5]): u = (f - LY - 1 - i % 2) / 12; a = 1.25 * i + .4; o.location = V((SX - .16, .66, SZ)) + V(((.34 + .16 * u) * math.cos(a), 0, (.34 + .16 * u) * math.sin(a))); show(o, .06 * math.sin(math.pi * clamp(u)))
     # the fourth villager cheers at the sign, later at the pig
     v = VL[3]; vg = ss((f - 221) / 16); vx = lerp(SX + .46, .96, vg); vy = lerp(.28, .50, vg); vd = math.hypot(vx - SX - .46, vy - .28); av = ss((f - 230) / 10); pt = ss((f - 186) / 8)
     walk(v, f, vx, vy, lerp(-12, 48, vg), vd, bump(f, 229, 9) ** .4, expr="smile" if f < 199 else "gr_awe" if f < LY + 2 else "grin" if f < TADA - 20 else "dl_joy", nb=f > 199, armL=V((vx - .02 + .26, vy - .12, .66)).lerp(V((vx + .10, vy - .33, .92 + .04 * math.sin(f * 1.15))), av), armR=V((SX + .28, .10, .62)).lerp(V((SX + .16, .24, 1.10)), pt).lerp(V((vx + .01, vy - .35, .92 - .04 * math.sin(f * 1.15))), av), head_nod=-.22 * pt * (1 - vg), head_tilt=.05 * w)
@@ -156,7 +156,7 @@ def anim(f):
         for i, o in enumerate(PF[:6]): p = ((f - 268) / 9 + i / 6) % 1; a = i * 1.05 + (f - 268) // 9; e_ = min(1, (f - 268) / 4) * (1 - ss((f - 286) / 6)); o.location = (WX + (.12 + .20 * p) * math.cos(a), WY - .10 + .14 * math.sin(a), WT + .05 + .34 * p); o.rotation_euler = (0, p, 0); show(o, .11 * math.sin(math.pi * p) * e_)
     if f >= PIGF: pose_puffs(PF, (WX, WY - .05, WT + .04), .55, (f - PIGF) / 16, .05)
     for i, o in enumerate(ST): 
-        if f >= PIGF: u = (f - PIGF - 1 - i % 2) / 13; a = math.tau * i / 8; o.location = V((WX, WY - .22, WT + .25)) + V(((.40 + .22 * u) * math.cos(a), 0, (.40 + .22 * u) * math.sin(a))); show(o, .075 * math.sin(math.pi * clamp(u)))
+        if f >= PIGF: u = (f - PIGF - 1 - i % 2) / 13; a = math.tau * i / 8; o.location = V((WX, WY - .22, WT + .25)) + V(((.40 + .22 * u) * math.cos(a), 0, (.40 + .22 * u) * math.sin(a))); show(o, .075 * math.sin(math.pi * clamp(u)) * (i != 2))
     # confetti shot from both sides, rainbow
     for i, (o, a, b, c) in enumerate(CF):
         s = 1 if i % 2 else -1; t = f - TADA + 1 - i % 5; x0 = 1.3 + s * 2.1; fz = .02; 
@@ -166,6 +166,6 @@ def anim(f):
     fk = lambda: V((-2.2, 0, .9)); f2 = lambda: V((SX, .5, 1.3)); f3 = lambda: V((WX, .2, 1))
     lk_ = lambda f: key(f, (120, -2.55), (143, -2.50), (158, -1.96), (172, -1.56), (184, -1.10), e=lambda u: u); lx_ = sum(lk_(f + d) for d in range(-6, 7)) / 13; tr_ = ((lx_ - .37 * clamp((-1.2 - lx_) / 1.3), -3.35, 1.55), (lx_, .15, .94), 45)
     cams(f, [(101, 0, 120, (JX[0] - .02, -.50, .60), (JX[0], .0, .58), 44, (-2.90, -3.35, 1.55), (-2.53, .15, .94), 45, 0, 5, fk, 1.0), (114, 12, 178, *tr_, *tr_, 0, 5, fk, .15), (172, 18, 224, (.10, -3.9, 1.35), (.12, .3, 1.36), 45, (.48, -3.6, 1.20), (.36, .3, 1.36), 45, 0, 5, f2, .15),
-        (218, 20, 284, (2.42, -3.2, 1.85), (2.34, .1, .80), 45, (2.62, -2.8, 1.85), (2.42, .05, .78), 45, 0, 5, f3, .1), (284, 7, 314, (2.46, -2.45, 1.85), (2.37, .05, .80), 45, (2.22, -2.30, 1.80), (2.38, .05, .80), 45, 0, 5, f3, .1), (311, 30, 341, (1.7, -4.6, 1.7), (1.5, .2, 1.15), 46, (.0, -11.5, 6.4), (.0, .6, 1.15), 46, 0, 7, lambda: V((1, .2, 1)), .0)])
+        (218, 20, 284, (2.42, -3.2, 1.85), (2.34, .1, .80), 45, (2.62, -2.8, 1.85), (2.42, .05, .78), 45, 0, 5, f3, .1), (284, 7, 314, (2.46, -2.45, 1.85), (2.37, .05, .80), 45, (2.22, -2.30, 1.80), (2.38, .05, .80), 45, 0, 5, f3, .1), (311, 29, 340, (1.7, -4.6, 1.7), (1.5, .2, 1.15), 46, (.0, -11.5, 6.4), (.0, .6, 1.15), 46, 0, 7, lambda: V((1, .2, 1)), .0)])
 KICKS += [(LY, .35), (LG, .35), (PIGF, 1.0)]
 if __name__ == "__main__": run(anim, cut=False)
