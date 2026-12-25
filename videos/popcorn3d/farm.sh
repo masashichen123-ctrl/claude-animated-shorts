@@ -1,6 +1,7 @@
 #!/bin/bash
 # Render one slice of the Short on its own machine and push it as a near-lossless clip.
 # usage: farm.sh <id> <scene: scene name> <first> <last>      (safe to rerun: it carries on where it stopped)
+[ -n "$(ls ../barber3d/faces/bs_want_0_1.png ../barber3d/faces/ck_dizzy_0_1.png ../barber3d/faces/pt_scream_0_1.png 2>/dev/null)" ] || { echo "faces missing"; exit 1; }
 set -u; ID=$1; SET=$2; A=$3; B=$4
 cd "$(dirname "$0")"; ROOT=$(git rev-parse --show-toplevel); W=/tmp/farm; F=$W/f_${SET}_$A; mkdir -p $F $W/log
 [ -e /home/user/claude-animated-shorts ] || { mkdir -p /home/user; ln -s "$ROOT" /home/user/claude-animated-shorts; }
