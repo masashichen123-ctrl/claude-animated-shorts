@@ -1,7 +1,7 @@
 # The study: a legend out of a pop-up book.   86-204 "There is an old story: a tall building in New York had slow elevators"   553-624 "Great story. Nobody knows if it is true."
 import os; os.environ["BLIGHT"] = "interior"
 from ekit import *; from ekit import _em, _hull, _cyl
-OPEN, RISE, NYC, PASS_ = 92, 118, 146, 174; CLAP, SHRUG, FOLD, SHUT = 553, 581, 594, 609
+OPEN, RISE, NYC, PASS_ = 92, 121, 146, 174; CLAP, SHRUG, FOLD, SHUT = 553, 581, 594, 609
 light((.42, .66, -.70), 1.05, "#ffd9a0")
 YB = 2.15; ZT = 4.6; TZ = .62
 # ---------------- set
@@ -85,7 +85,7 @@ D = Driver(); WCH = Chair(); H = HairMan(); CT = Cat("cat", "#ff9a3c")
 DX, DY, HX, HY = -.86, .70, .84, .70
 def anim(f):
     w = math.sin(f * .33); late = f > 300; [show(o, 0) for o in ST]
-    if not late: op = lambda i: ss((f - OPEN - 2.6 * i) / 13); up = ss((f - RISE) / 15); up *= 1 + .16 * math.exp(-max(0, f - RISE - 11) / 5) * math.sin(max(0, f - RISE - 11) * .75); hs = lambda a: ss((f - RISE - 10 - 1.5 * a) / 7) * (1 + .15 * math.exp(-max(0, f - RISE - 16 - 1.5 * a) / 4) * math.sin(max(0, f - RISE - 16 - 1.5 * a) * .9))
+    if not late: op = lambda i: ss((f - OPEN - 2.6 * i) / 13); up = ss((f - RISE) / 15); up *= 1 + .16 * math.exp(-max(0, f - RISE - 11) / 5) * math.sin(max(0, f - RISE - 11) * .75); up += .10 * bump(f, 112, 4) + .17 * bump(f, 118, 5); hs = lambda a: ss((f - RISE - 10 - 1.5 * a) / 7) * (1 + .15 * math.exp(-max(0, f - RISE - 16 - 1.5 * a) / 4) * math.sin(max(0, f - RISE - 16 - 1.5 * a) * .9))
     else: op = lambda i: 1 - ss((f - SHUT + 12 - 1.5 * (4 - i)) / 7); up = 1 - ss((f - FOLD) / 7) if f >= FOLD else 1 + .03 * bump(f, FOLD - 3, 4); hs = lambda a: 1 - ss((f - FOLD - 2 + .3 * a) / 6)
     for i, e in enumerate(SHT):
         u = op(i); e.rotation_euler = (0, -math.pi * u, 0); e.location.z = lerp(.072 if i == 0 else .068 - .0015 * i, -.0 + .022 if i == 0 else .026 + .008 * i, u)

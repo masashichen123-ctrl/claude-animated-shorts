@@ -69,20 +69,21 @@ def line(f):
 def run_to(a, f, f0, f1, p, q, yaw_end, **k):
     """run from p to q, then turn"""
     u = max(0, min(1, (f - f0) / (f1 - f0))); u = u * u * (3 - 2 * u); L = math.hypot(q[0] - p[0], q[1] - p[1]); yd = math.degrees(math.atan2(q[0] - p[0], -(q[1] - p[1]))); yd = yd + 360 if yd < 0 else yd; t = ss((f - f1 + 6) / 9); walk(a, f, lerp(p[0], q[0], u), lerp(p[1], q[1], u), lerp(yd, yaw_end, t), L * u, 1 - ss((f - f1 + 5) / 6), st=.42, **k)
+def lo(a, b, u): return tuple(V(a).lerp(V(b), u))       # hand target in the character's own space
 def preen(f):
     """backs to us, faces in the mirrors"""
     w, v = math.sin(f * .21), math.sin(f * .37); j = lambda t: ss((f - t) / 7)
-    a = j(424); tw = bump(f % 40, 28, 9); run_to(C1, f, 368, 424, (1.95, -6.4), (1.10, -.90), 186, expr="smug" if f % 60 < 40 else "dl_wink", armR=V((-.175, 0, .53)).lerp(V((-.30, -.04, 1.34)), a), armL=V((.175, 0, .53)).lerp(V((.13, -.27, 1.02 + .02 * v)), a * tw) if f >= 424 else (.175, .1 * w, .53), head_tilt=.12 * w * a, head_yaw=.18 * v * a, nb=True)
-    a = j(428); h = abs(math.sin((f - 428) * .21)); run_to(C3, f, 384, 426, (-3.6, -4.0), (-1.47, -.50), 135, expr="grin" if h > .5 else "tn_glad", armL=V((.175, 0, .53)).lerp(V((.30, -.05, .78 + .30 * h)), a), armR=V((-.175, 0, .53)).lerp(V((-.30, -.05, .78 + .30 * h)), a), nb=True); C3.ch.root.location.z = .20 * h * a; bpy.context.view_layer.update()
-    a = j(424); run_to(C2, f, 378, 422, (-2.6, -5.6), (-1.09, -.90), 174, expr="rm_adore" if f % 56 < 36 else "ck_awe", armL=V((.175, 0, .53)).lerp(V((.30, 0, 1.30 + .03 * w)), a), armR=V((-.175, 0, .53)).lerp(V((-.30, 0, 1.30 - .03 * w)), a), head_yaw=.42 * w * a, head_tilt=-.08 * v * a, nb=True)
-    a = j(430); fl = ss(.5 + .8 * math.sin(f * .19)); run_to(C5, f, 368, 428, (3.35, -6.6), (1.50, -.56), 232, expr="grin" if fl > .5 else "smug", armL=V((.175, 0, .53)).lerp(V((.33, -.02, 1.02 + .20 * fl)), a), armR=V((-.175, 0, .53)).lerp(V((-.33, -.02, 1.22 - .20 * fl)), a), head_yaw=.3 * (fl - .5) * a, nb=True)
+    a = j(424); tw = bump(f % 40, 28, 9); run_to(C1, f, 368, 424, (1.95, -6.4), (1.10, -.90), 186, expr="smug" if f % 60 < 40 else "dl_wink", armR=lo((-.175, 0, .53), (-.30, -.04, 1.34), a), armL=lo((.175, 0, .53), (.13, -.27, 1.02 + .02 * v), a * tw) if f >= 424 else (.175, .1 * w, .53), head_tilt=.12 * w * a, head_yaw=.18 * v * a, nb=True)
+    a = j(428); h = abs(math.sin((f - 428) * .21)); run_to(C3, f, 384, 426, (-3.6, -4.0), (-1.80, -.50), 128, expr="grin" if h > .5 else "tn_glad", armL=lo((.175, 0, .53), (.30, -.05, .78 + .30 * h), a), armR=lo((-.175, 0, .53), (-.30, -.05, .78 + .30 * h), a), nb=True); C3.ch.root.location.z = .20 * h * a; bpy.context.view_layer.update()
+    a = j(424); run_to(C2, f, 378, 422, (-2.6, -5.6), (-1.09, -.90), 174, expr="rm_adore" if f % 56 < 36 else "ck_awe", armL=lo((.175, 0, .53), (.30, 0, 1.30 + .03 * w), a), armR=lo((-.175, 0, .53), (-.30, 0, 1.30 - .03 * w), a), head_yaw=.42 * w * a, head_tilt=-.08 * v * a, nb=True)
+    a = j(430); fl = ss(.5 + .8 * math.sin(f * .19)); run_to(C5, f, 368, 428, (3.35, -6.6), (1.68, -.56), 236, expr="grin" if fl > .5 else "smug", armL=lo((.175, 0, .53), (.33, -.02, 1.02 + .20 * fl), a), armR=lo((-.175, 0, .53), (-.33, -.02, 1.22 - .20 * fl), a), head_yaw=.3 * (fl - .5) * a, nb=True)
     C4.hide()
 def hang(f):
     """somebody else: two blows, one straight mirror"""
     n1, n2 = f - HIT1, f - HIT2; rot = .17 + .015 * math.sin(f * .5) if n1 < 0 else -.11 + .28 * math.exp(-n1 / 1.6) if n2 < 0 else -.11 * math.exp(-n2 / 5.0) * math.cos(n2 * .85); MR.shape(MX, MZ, MHW, MHH, .12, rot, key(f, (346, -1.6), (364, .0)))
     imp = [V((1.665, -.13, .93)), V((1.665, -.13, 1.20))]; up = V((1.90, -.26, 1.18)); rs = V((1.74, -.40, .82)); kf = [(318, up), (322, up + V((.02, 0, .03))), (326, imp[0] + V((.06, -.04, .04))), (331, up), (HIT1, imp[0]), (339, up), (HIT2, imp[1]), (346, imp[1] + V((.03, -.02, 0))), (358, rs)]; ang = [(318, 30), (322, 38), (326, -50), (331, 45), (HIT1, -72), (339, 45), (HIT2, -48), (346, -46), (358, 10)]
     e = lambda u: u * u; u = max(0, min(1, (f - 366) / 32)); d = 2.6 * u * u * (3 - 2 * u) if f > 365 else 0; m = ss((f - 366) / 5); x = 1.80 + d; yaw = lerp(-58, 90, ss((f - 361) / 9)); T_ = key(f, *kf, e=e) + V((d, 0, 0)); lk = ss((f - 352) / 5) * (1 - ss((f - 364) / 5))
-    walk(CT, f, x, -.44, yaw, d, m, expr="ck_strain" if f < HIT1 + 2 else "skeptical" if f < HIT2 else "tn_glad" if f < 351 else "bored", armR=T_ if f < 362 else V((-.175, 0, .53 + .0)).lerp(V((-.20, -.10, .70)), 1 - ss((f - 362) / 6)), armL=(.20, -.02, .62), head_yaw=.55 * lk, head_nod=-.05, lean=.10 * bump(f, HIT1, 5) + .06 * bump(f, HIT2, 5), nb=lk > 0); HM.location = CT.ch.hand_world("R"); HM.rotation_euler = (0, D2(key(f, *ang, e=e)) if f < 362 else D2(lerp(10, 150, ss((f - 360) / 8))), 0 if f < 362 else D2(90) * ss((f - 362) / 8))
+    walk(CT, f, x, -.44, yaw, d, m, expr="ck_strain" if f < HIT1 + 2 else "skeptical" if f < HIT2 else "tn_glad" if f < 351 else "bored", armR=T_ if f < 362 else lo((-.175, 0, .53 + .0), (-.20, -.10, .70), 1 - ss((f - 362) / 6)), armL=(.20, -.02, .62), head_yaw=.55 * lk, head_nod=-.05, lean=.10 * bump(f, HIT1, 5) + .06 * bump(f, HIT2, 5), nb=lk > 0); HM.location = CT.ch.hand_world("R"); HM.rotation_euler = (0, D2(key(f, *ang, e=e)) if f < 362 else D2(lerp(10, 150, ss((f - 360) / 8))), 0 if f < 362 else D2(90) * ss((f - 362) / 8))
     for i, o in enumerate(ST):
         n = f - (HIT1 if i < 1 else HIT2 if i < 2 else SHINE); p = ((1.46, 1.02), (1.46, 1.36), (.80, 1.95), (1.24, .82))[i]
         show(o, (.075 if i > 1 else .055) * math.sin(math.pi * max(0, min(1, n / 11)))); o.location = (p[0], YM - .16, p[1]); o.rotation_euler = (0, n * .12, 0)
@@ -96,7 +97,7 @@ def anim(f):
     sa = key(f, (384, 172.), (404, 128.), (440, 34.), (470, 8.), e=lambda u: u); SN.location = C0 + V(((R0 + .028) * math.cos(D2(sa)), -.05, (R0 + .028) * math.sin(D2(sa)))); SN.rotation_euler = (0, D2(90 - sa), 0); show(SN, .62 if 380 < f < 480 else 0); SN.scale.x *= 1 + .10 * math.sin(f * .7)
     k = ss((f - DING) / 8) * (1 - ss((f - CLOSE) / 8)); doors(k); BT[1].data.materials[0] = LITB if f < DING else WHT
     if early:
-        MR.shape(MX, MZ, MHW, MHH, .12); CT.hide(); line(f); fk = lambda: V((0, -1.5, 1.1)); cams(f, [(205, 0, 248, (-1.35, -8.0, 1.25), (-.06, -1.3, 1.42), 40, (.55, -7.5, 1.15), (.08, -1.3, 1.36), 40, 1.6, 7, fk, .0)]); return
+        MR.shape(MX, MZ, MHW, MHH, .12); CT.hide(); line(f); fk = lambda: V((0, -1.5, 1.1)); cams(f, [(205, 0, 248, (-1.35, -8.3, 1.25), (0, -1.3, 1.42), 40, (.55, -8.0, 1.15), (.0, -1.3, 1.36), 40, 1.6, 7, fk, .0)]); return
     ML.shape(-MX, MZ, MHW, MHH, .12, 0, .10 * math.sin(f * .05)); hang(f)
     if f < 368:                      # they wait behind the camera and watch in the mirror
         w = math.sin(f * .33); q = ss((f - 352) / 6)
@@ -105,7 +106,7 @@ def anim(f):
     else: preen(f)
     fk = lambda: V((0, -.3, 1.2)); z0 = lambda: V((0, .5, 1.2))
     cams(f, [(318, 0, 384, (.25, -4.75, 1.40), (1.28, -.2, 1.27), 40, (.62, -4.35, 1.30), (1.34, -.2, 1.25), 40, 1.5, 8, fk, .0), (378, 24, 428, (.35, -4.9, 1.55), (.06, -.1, 2.35), 40, (.10, -4.6, 1.75), (0, -.1, 2.42), 40, -1.0, 9, fk, .0),
-             (418, 26, 474, (.45, -5.2, 1.42), (-1.12, -.1, 1.12), 40, (.22, -4.9, 1.38), (-1.02, -.1, 1.12), 40, .8, 9, z0, .0), (458, 30, 512, (-.10, -5.0, 1.38), (1.04, -.1, 1.12), 40, (-.42, -4.85, 1.34), (1.12, -.1, 1.12), 40, .4, 9, z0, .0), (500, 26, 554, (-.10, -9.1, 1.75), (0, 0, 1.60), 40, (0, -8.4, 1.60), (0, 0, 1.52), 40, .0, 9, fk, .1)])
+             (418, 26, 474, (.45, -5.2, 1.42), (-1.24, -.1, 1.12), 40, (.22, -5.0, 1.38), (-1.20, -.1, 1.12), 40, .8, 9, z0, .0), (458, 30, 512, (-.10, -5.0, 1.38), (1.20, -.1, 1.12), 40, (-.42, -4.9, 1.34), (1.26, -.1, 1.12), 40, .4, 9, z0, .0), (500, 26, 554, (-.10, -9.1, 1.75), (0, 0, 1.55), 48, (0, -8.7, 1.60), (0, 0, 1.45), 48, .0, 9, fk, .1)])
 KICKS += [(HIT1, .7), (HIT2, .45), (220, .3)]
 if __name__ == "__main__":
     reflect(YM); print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), flush=True); run(anim, soft=(ML.wall.o, ML.fr.o, ML.ink.o, MR.wall.o, MR.fr.o, MR.ink.o))
