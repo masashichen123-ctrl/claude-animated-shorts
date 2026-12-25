@@ -5,6 +5,7 @@ _me = sys.modules.pop(__name__, None)          # barber3d has a kit.py too: let 
 from pc2 import *; from pc2 import _em, _hull, _cyl, _add, _tor
 if _me: sys.modules[__name__] = _me
 from beats import *
+PO.P["vig"] = .05                             # hardly any dark lens corners: they turned white faces grey near the top
 C.ARM_L = .25                                   # a little longer arms, so that hands really reach the keys
 FNT = bpy.data.fonts.load(FONT); _G = {}
 def glyph_mesh(ch):
