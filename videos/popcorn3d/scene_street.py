@@ -92,10 +92,10 @@ def anim(f):
     [lit(b, (i + f // 5) % 3 != 0) for i, b in enumerate(CT.bulbs)]
     if f < C5:                          # "And then came hard times. Money was gone,"
         CT.roll(-9, .1); op = 683; sg = ss((f - OFF) / 10); t = f - op; O.at(.0, .30, 6); dr = ss((f - 668) / 8); tip = ss((f - op + 5) / 6)
-        hl = key(f, (640, V((.20, .28, .55))), (668, V((.20, .28, .55))), (678, V((.14, -.02, .86)))); hr = key(f, (640, V((-.20, .28, .55))), (668, V((-.20, .28, .55))), (678, V((-.10, -.02, .84))))
+        hl = key(f, (640, V((.20, .28, .55))), (668, V((.20, .28, .55))), (678, V((.104, -.075, .855)))); hr = key(f, (640, V((-.20, .28, .55))), (668, V((-.20, .28, .55))), (678, V((-.092, -.075, .855))))
         O.pose(f, "worried" if f < OFF + 2 else "pt_fear" if f < 672 else "bs_huh" if f < op + 4 else "bs_beg", nb=f > OFF, armL=hl, armR=hr, head_nod=-.32 * bump(f, 659, 12) + .12 * dr, head_tilt=.05 * w + .05 * dr, lean=.02 + .04 * dr, squash=1 - .03 * sg)
-        if f >= 670: PU.location = (O.ch.hand_world("L") + O.ch.hand_world("R")) / 2 + V((0, -.03, -.015)); show(PU, 1.35 * min(1, (f - 669) / 3)); PU.rotation_euler = (.25 + .1 * tip * math.sin(f * 1.2), 0, 0)
-        if t > 0: u = min(1, t / 34); MO.location = PU.location + V((.05 * math.sin(t * .30) + .40 * u ** .55, -.08 - .08 * u, .06 + .62 * u ** 1.3)); show(MO, 1.5 * min(1, t / 3)); MO.rotation_euler = (.3, .4 * math.sin(t * .22), 0); [setattr(q, "rotation_euler", (0, 0, s * .9 * math.sin(f * 1.9))) for s, q in zip((-1, 1), MW)]
+        if f >= 674: PU.location = (O.ch.hand_world("L") + O.ch.hand_world("R")) / 2 + V((0, .068, -.010)); show(PU, 1.35 * min(1, (f - 673) / 3)); PU.rotation_euler = (.25 + .1 * tip * math.sin(f * 1.2), 0, 0)
+        if t > 0: u = min(1, t / 34); MO.location = PU.location + V((.04 * math.sin(t * .30) + .47 * ss((t - 1) / 9), -.12 - .06 * u, .05 + .62 * ss((t - 4) / 26))); show(MO, 1.5 * min(1, t / 3)); MO.rotation_euler = (.3, .4 * math.sin(t * .22), 0); [setattr(q, "rotation_euler", (0, 0, s * .9 * math.sin(f * 1.9))) for s, q in zip((-1, 1), MW)]
         fk = lambda: head(O); cams(f, [(640, 0, 668, (.42, -5.4, 1.35), (0, .5, 1.60), 47, (.30, -5.1, 1.30), (0, .5, 1.52), 47, 1.5, 5, fk, .1), (664, 18, C5, (.16, -3.9, 1.12), (0, .3, .98), 45, (.05, -3.5, 1.10), (0, .3, 1.0), 45, -1.0, 4, fk, .1)]); return
     if f < C6:                          # "but a bag of popcorn cost a few cents."
         SX, LX = CX - .98, CX - .33; YY = -.42; mid = V(((SX + LX) / 2 + .02, YY - .10, .92)); g1, g2 = 737, 760; S.at(SX, YY, 58); L.at(LX, YY - .04, -58)
