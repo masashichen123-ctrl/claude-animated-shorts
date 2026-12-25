@@ -44,8 +44,20 @@ box("bench", 2.4, .34, .20, (.5, .55, .10), SHW, .02, c=W)
 # things on the desk: pencils, crate with the storybook on top
 cp = lathe("cup", [(0, 0), (.05, 0), (.055, .12), (.045, .12), (.042, .02), (0, .02)], mk("cup", "#3f8fe8", gloss=.4), "noline", 24); cp.location = (-.60, -.02, DT); _hull(cp, .006, taper=0)
 for i in range(4): o = rod(f"pen{i}", V((-.60, -.02, DT + .03)), V((-.60 + .045 * math.cos(i * 1.6), -.02 + .045 * math.sin(i * 1.6), DT + .22 + .02 * (i % 2))), .009, mk("pen" + BC[i][1:], BC[i]), c="noline"); _hull(o, .004, taper=0)
-CX, CT_ = 1.02, .22; o = box("crate", .98, .40, CT_, (CX, .0, DT + CT_ / 2), mk("crate", "#6fc85a", shade=(.56, .56, .72)), .02); _hull(o, .008, taper=0)
-for x in (-.32, .32): st = star(f"cst{x}", "#fff3c4"); st.scale = (.06,) * 3; st.location = (CX + x, -.206, DT + CT_ / 2)
+CX, CT_ = 1.02, .22                                            # painted toy chest: body, lid with a lip, feet, corner straps, clasp
+def chestp(d, S):
+    w, h = S; d.rectangle((0, 0, w, h), fill="#4a86f0")
+    for i in range(1, 4): d.line((0, h * i / 4, w, h * i / 4), fill="#3565c8", width=7); d.line((0, h * i / 4 + 7, w, h * i / 4 + 7), fill="#76a8ff", width=4)
+    for i, x in enumerate((.17, .335, .665, .83)):
+        a, b, r_ = x * w, h * .5, h * .27; c = ("#ffd23f", "#ff8fb0")[i % 2]
+        if i % 2 == 0: d.polygon([(a + (r_ if j % 2 == 0 else r_ * .48) * math.sin(math.pi * j / 5), b - (r_ if j % 2 == 0 else r_ * .48) * math.cos(math.pi * j / 5)) for j in range(10)], fill=c, outline=INK, width=6)
+        else: d.ellipse((a - r_ * .8, b - r_ * .8, a + r_ * .8, b + r_ * .8), fill=c, outline=INK, width=6); d.ellipse((a - r_ * .35, b - r_ * .35, a + r_ * .35, b + r_ * .35), fill="#fff6e0")
+CHB, CHL, CHT = mk("chestb", "#4a86f0", shade=(.58, .54, .78)), mk("chestl", "#ff7a5a", shade=(.66, .50, .72)), mk("chestt", "#ffcf4a", shade=(.72, .58, .70), gloss=.3)
+_hull(box("crate", .94, .37, .115, (CX, 0, DT + .0825), CHB, .01), .008, taper=0); _hull(box("crlid", .99, .41, .075, (CX, 0, DT + CT_ - .0375), CHL, .018), .008, taper=0); picture("crf", tex("rm_chest", (1100, 135), chestp), .90, .108, (CX, -.187, DT + .083), d=.004)
+box("crtr", .994, .414, .014, (CX, 0, DT + CT_ - .066), CHT, .004)
+for s_ in (-1, 1):
+    _hull(box(f"crft{s_}", .11, .34, .03, (CX + s_ * .38, 0, DT + .015), CHT, .006), .006, taper=0); _hull(box(f"crst{s_}", .045, .418, .079, (CX + s_ * .445, 0, DT + CT_ - .0375), CHT, .008), .005, taper=0); _hull(box(f"crsb{s_}", .045, .380, .112, (CX + s_ * .445, 0, DT + .083), CHT, .006), .005, taper=0)
+_hull(box("crcl", .085, .020, .095, (CX, -.208, DT + .130), GOLD, .008), .006, taper=0); _hull(T.ell("crck", (.018, .012, .018), (CX, -.220, DT + .115), T.flat("rm_key", "#3a2440"), c="noline", seg=16, rings=10), .003, taper=0)
 finish_uv()
 # ---------------- cast and props
 G = girl(); PG = Pig("pig", "pink", .23); CO = coin("co", .070, .020); CO2 = CO
@@ -73,12 +85,12 @@ def d_lump(d, P_, k):
 HG = _em("hg"); HG.parent = SB; HG.location = (0, .05, BH + .004); LM = card("lump", outline(lump), d_lump, HG, .008, edge=.012, ol=.008); PU = []
 for s in (-1, 1): q = T.ell(f"lpu{s}", (.017, .004, .021), (s * .055, -.008, .203), EYEM, c="noline", seg=16, rings=8); q.parent = HG; PU.append(q)
 RAY = [star(f"ry{i}", "#ffe04a") for i in range(6)]; [_hull(o, .10, taper=0) for o in RAY]
-KEY0 = sun.data.energy
+KEY0 = sun.data.energy; NLE = 95; NL = T.point("nightl", (-.62, -1.05, 1.62), "#ffd9a0", 0, .25)      # soft warm pool on pig and face at night
 def anim(f):
     late = f > 500; t = f - N if late else f                       # one clock through the loop
     for o in RAY: show(o, 0)
-    w = math.sin(t * .30); nk = 0. if not late or f >= LAMP + 4 else (1. if f < LAMP else (.35, .15, .55, .1)[f - LAMP]); on = nk < .9
-    grade(tuple(lerp(1, g, nk) for g in (.50, .50, .98))); sun.data.energy = KEY0 * lerp(1, .55, nk); LS.data.materials[0] = SHDM[0 if on else 1]; VW[0].hide_render = nk > .5; VW[1].hide_render = nk <= .5
+    w = math.sin(t * .30); nk = 0. if not late or f >= LAMP + 4 else (1. if f < LAMP else (.45, .22, .09, .03)[f - LAMP]); on = nk < .9
+    grade(tuple(lerp(1, g, nk) for g in (.82, .69, .90))); sun.data.energy = KEY0 * lerp(1, .10, nk); NL.data.energy = NLE * nk; LS.data.materials[0] = SHDM[0 if on else 1]; VW[0].hide_render = nk > .5; VW[1].hide_render = nk <= .5
     PX, PY = -.20, -.04; PG.at(PX, PY, DT, -34)
     # girl: x along the bench
     HX = .06; go = ss((f - 44) / 15) if not late else 0; gx = lerp(HX, CX + .29, go); d = gx - HX; m = bump(f, 51.5, 8) ** .5 if not late else 0
@@ -119,7 +131,7 @@ def anim(f):
     for i, o in enumerate(RAY):
         u = (f - POP - 2) / 13; a = D2(20 + 28 * i); o.location = SB.location + V((.27 * math.cos(a) * (1 + .5 * u), .02, BH + .15 + .24 * math.sin(a) * (1 + .5 * u))); show(o, .035 * math.sin(math.pi * clamp(u)) if not late else 0)
     fk = lambda: V((PX, PY - .1, .85)); C0 = (.20, -2.12, 1.56), (-.085, .1, 1.10), 44
-    if late: cams(f, [(1003, 0, 1069, (-.36, -2.85, 1.70), (-.05, .3, 1.17), 45, *C0, 0, 5, fk, .25)])
+    if late: cams(f, [(1003, 0, 1069, (-.20, -2.38, 1.64), (-.10, .15, 1.09), 45, *C0, 0, 5, fk, .25)])
     else: cams(f, [(0, 0, 46, *C0, (.02, -1.92, 1.52), (-.10, .1, 1.09), 44, 0, 5, fk, .0), (42, 18, 90, (1.09, -2.45, 1.80), (1.10, .1, 1.14), 44, (1.13, -2.12, 1.66), (1.15, .05, 1.12), 44, 0, 5, lambda: V((CX + .1, 0, 1)), .2), (90, 9, 101, (CX, -1.05, 1.22), (CX, .05, 1.06), 44, (CX - .01, -.12, 1.10), (CX - .01, .05, 1.08), 40, 0, 6, lambda: V((CX, .04, 1.05)), .0)])
 KICKS += [(IN, .35), (CLAY, .5)]
 if __name__ == "__main__": run(anim)
