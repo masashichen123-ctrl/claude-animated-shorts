@@ -175,7 +175,7 @@ const lidAt = (t: number, i: number, swaps: number[] = []) => {
 const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? q(v) : v));
 
 type Who = { i: number; o: Outfit; okey: string };
-const MIN_INK = 9;
+const MIN_INK = 4.5;
 /** screen pixels (1080 x 1920) of one metre at one metre from the lens; set per frame from the shot camera */
 let PXM = 2600;
 /** one character drawing in the 600 x 1000 design space, sized by distance, lit from the scene's sun */
@@ -184,7 +184,7 @@ const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: {
   const [w, h, k] = tier(d);
   const mirror = view.side && view.mirror, light = light2D(cam, mirror), seed = seedOf(who.i);
   // the outline is at least MIN_INK px wide on the 1080 x 1920 frame, however small or far the character is (4 % steps: few textures)
-  const need = MIN_INK / (((PXM * SU) / d) * 2.36), ink = Math.min(17, 1.04 ** Math.ceil(Math.log(Math.max(INK_U, need)) / Math.log(1.04)));
+  const need = MIN_INK / (((PXM * SU) / d) * 2.68), ink = Math.min(17, 1.04 ** Math.ceil(Math.log(Math.max(INK_U, need)) / Math.log(1.04)));
   const f2: FrontOpts = { ...fo, light, seed, ink }, s2: SideOpts = { ...so, light, seed, ink };
   const key = view.side ? `S|${who.okey}|${fkey(s2)}` : `F|${who.okey}|${fkey(f2)}`;
   return {
@@ -249,18 +249,18 @@ const W = (o: Outfit): Who => ({ i: wi, o, okey: "w" + wi++ });
 const wDad = W(DAD), wMum = W(MUM), wGirl = W(GIRL), wInv = W(INVENTOR), wNY = W(NEWYORKER), wClerk = W(CLERK), wHero = W(HERO), wHe = W(HE), wShe = W(SHE);
 const wFr = FRIENDS.map(W), wCr = CROWD.map(W), wDoll = DOLL.map(W);
 
-/** metres per head-height on a card (adult head blob a = 118 units -> 222 units) */
-const HHM = 222 * SU;
+/** metres per head-height on a card (adult head blob a = 134 units -> 249 units) */
+const HHM = 249 * SU;
 type Arm = Partial<ArmCtl>;
 /** arm control that puts a hand exactly over world point T as seen by the camera (the card is a plane facing the lens) */
 const aim = (cam: CamInfo, who: Who, x: number, z: number, y: number, T: V3, side: 1 | -1, ex: Arm = {}, scale = 1, chairDrop = 0): ArmCtl => {
-  const kid = who.o.build === "kid", stout = who.o.build === "stout", hh2 = (kid ? HHM * (112 / 118) : HHM) * scale;
+  const kid = who.o.build === "kid", stout = who.o.build === "stout", hh2 = (kid ? HHM * (124 / 134) : HHM) * scale;
   let nx = cam.pos.x - x, nz = cam.pos.z - z; const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
   const dx = T[0] - cam.pos.x, dy = T[1] - cam.pos.y, dz = T[2] - cam.pos.z, den = dx * nx + dz * nz || -1e-6;
   const t = ((x - cam.pos.x) * nx + (z - cam.pos.z) * nz) / den, px = cam.pos.x + dx * t, py = cam.pos.y + dy * t, pz = cam.pos.z + dz * t;
   const u = (px - x) * nz - (pz - z) * nx; // along the card's right edge
-  const legs = kid ? 1.0 : stout ? 1.32 : 1.4, torso = kid ? 0.85 : stout ? 1.15 : 1.1, tw = kid ? 0.72 : stout ? 0.92 : 0.8;
-  const sh = (legs - chairDrop + torso - 0.12) * hh2, sx = 0.85 * ((tw / 2) * (236 / 222) * hh2) / 1.06;
+  const legs = kid ? 0.85 : stout ? 1.2 : 1.25, torso = kid ? 0.72 : stout ? 0.95 : 0.92, tw = kid ? 0.58 : stout ? 0.74 : 0.62;
+  const sh = (legs - chairDrop + torso - 0.12) * hh2, sx = 0.85 * ((tw / 2) * (268 / 249) * hh2) / 1.06;
   return { dx: (side * (u - side * sx)) / hh2, dy: (sh - (py - y)) / hh2, ...ex };
 };
 const front = (cam: CamInfo, out: Stage, who: Who, x: number, z: number, fo: FrontOpts, f: number, o: { scale?: number; y?: number; blob?: number; wide?: boolean; lid?: boolean } = {}) => {
@@ -277,17 +277,18 @@ const pushFx = (out: Stage, key: string, cw: number, ch: number, draw: (p: Pen) 
   out.fx.push({ key, cw, ch, draw, x, y, z, w, h, soft, rot });
 /** an arm that reaches OVER a prop standing in front of its owner: straight stroke + hand in the plane of world point T */
 const armOver = (out: Stage, cam: CamInfo, who: Who, x: number, z: number, y: number, T: V3, side: 1 | -1, col: string, drop = 0, from?: V3, fk = 0) => {
-  const stout = who.o.build === "stout", kid = who.o.build === "kid", legs = kid ? 1.0 : stout ? 1.32 : 1.4, torso = kid ? 0.85 : stout ? 1.15 : 1.1, tw = kid ? 0.72 : stout ? 0.92 : 0.8;
+  const stout = who.o.build === "stout", kid = who.o.build === "kid", legs = kid ? 0.85 : stout ? 1.2 : 1.25, torso = kid ? 0.72 : stout ? 0.95 : 0.92, tw = kid ? 0.58 : stout ? 0.74 : 0.62;
   let nx = cam.pos.x - x, nz = cam.pos.z - z; let nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
-  const sx = side * 0.85 * ((tw / 2) * (236 / 222) * HHM) / 1.06, S: V3 = [x + nz * sx, y + (legs + torso - 0.12 - drop) * HHM, z - nx * sx];
+  const sx = side * 0.85 * ((tw / 2) * (268 / 249) * HHM) / 1.06, S: V3 = [x + nz * sx, y + (legs + torso - 0.12 - drop) * HHM, z - nx * sx];
   if (from) for (let i = 0; i < 3; i++) S[i] = lerp(S[i], from[i], fk);
   nx = cam.pos.x - T[0]; nz = cam.pos.z - T[2]; nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
   const ox = T[0] + nx * 0.06, oz = T[2] + nz * 0.06;
   const on = (P: V3): [number, number, number] => { const dx = P[0] - cam.pos.x, dy = P[1] - cam.pos.y, dz = P[2] - cam.pos.z, t = ((ox - cam.pos.x) * nx + (oz - cam.pos.z) * nz) / (dx * nx + dz * nz || -1e-6); return [cam.pos.x + dx * t, cam.pos.y + dy * t, cam.pos.z + dz * t]; };
-  const a = on(S), b = on(T), r = Math.hypot(ox - cam.pos.x, oz - cam.pos.z) / (Math.hypot(S[0] - cam.pos.x, S[2] - cam.pos.z) || 1), th = 0.032 * r;
+  const a = on(S), b = on(T), r = Math.hypot(ox - cam.pos.x, oz - cam.pos.z) / (Math.hypot(S[0] - cam.pos.x, S[2] - cam.pos.z) || 1), th = 0.0305 * r;
   const du = (b[0] - a[0]) * nz - (b[2] - a[2]) * nx, dv = b[1] - a[1], len = Math.hypot(du, dv);
   pushFx(out, "arm" + col, 256, 32, (p) => { p.g.fillStyle = col; p.g.fillRect(4, 4, 248, 24); }, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, len * 1.02, th * 1.33, false, Math.atan2(dv, du));
-  pushFx(out, "handDot", 128, 128, (p) => p.dot(64, 64, 56, INK), b[0] + nx * 0.004, b[1], b[2] + nz * 0.004, th * 2.45, th * 2.45);
+  pushFx(out, "handDot", 128, 128, (p) => p.dot(64, 64, 56, INK), a[0], a[1], a[2], th * 1.143, th * 1.143); // round shoulder end
+  pushFx(out, "handDot", 128, 128, (p) => p.dot(64, 64, 56, INK), b[0] + nx * 0.004, b[1], b[2] + nz * 0.004, th * 2.2, th * 2.2);
 };
 const ARM_DAD = INK, ARM_INV = INK, ARM_NY = INK;
 const q30 = (v: number) => Math.round(v * 30) / 30;

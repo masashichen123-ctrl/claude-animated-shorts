@@ -11,7 +11,7 @@ import { LFB, CHAR, TONE } from "./shade";
 
 export const GRAD_K = 5.5;   // head: preset charGrad x5.5, capped at .4 linear: ~14 % on screen after the grade /
                              // tone-map highlight roll-off (faces sit at ~.96 there; review round 2)
-export const GRAD_KB = 1.6;  // torso: preset bodyGrad x1.6 -> ~10-15 % form shade on screen (review round 3)
+export const GRAD_KB = 0.9;  // torso: preset bodyGrad x1.6 -> ~10-15 % form shade on screen (review round 3)
 export const TINT_K = 0.3; // white heads stay white
 
 // Card zones in UV (v = 1 at the top of the 600 x 1000 design card): adult chin at y ~420 -> v .58, head centre
@@ -26,7 +26,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   vec3 upV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
   float side = sign( sunV.x ) * smoothstep( 0.0, 0.35, abs( sunV.x ) );                     // saturates: even a near-frontal sun shades one side                                          // + = sun on screen right
   float head = smoothstep( 0.565, 0.6, vMapUv.y );                                        // head zone vs body
-  float hw = mix( 0.15, 0.2, head );
+  float hw = mix( 0.14, 0.223, head );
   float uu = clamp( ( vMapUv.x - 0.5 ) / hw, -1.0, 1.0 ) * sign( dFdx( vMapUv.x ) + 1e-7 ); // -1..1 screen left..right
   float t = uu * side;                                                                     // +1 = edge facing the sun
   float g = mix( uBodyGrad * uGradKB, min( uGrad * uGradK, 0.4 ), head );

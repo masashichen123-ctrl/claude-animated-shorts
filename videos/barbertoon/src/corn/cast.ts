@@ -173,7 +173,7 @@ const lidAt = (t: number, i: number, swaps: number[] = []) => {
 const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? q(v) : v));
 
 type Who = { i: number; o: Outfit; okey: string };
-const MIN_INK = 9;
+const MIN_INK = 4.5;
 /** screen pixels (1080 x 1920) of one metre at one metre from the lens; set per frame from the shot camera */
 let PXM = 2600;
 /** one character drawing in the 600 x 1000 design space, sized by distance, lit from the scene's sun */
@@ -182,7 +182,7 @@ const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: {
   const [w, h, k] = tier(d);
   const mirror = view.side && view.mirror, light = light2D(cam, mirror), seed = seedOf(who.i);
   // the outline is at least MIN_INK px wide on the 1080 x 1920 frame, however small or far the character is (4 % steps: few textures)
-  const need = MIN_INK / (((PXM * SU) / d) * 2.36), ink = Math.min(17, 1.04 ** Math.ceil(Math.log(Math.max(INK_U, need)) / Math.log(1.04)));
+  const need = MIN_INK / (((PXM * SU) / d) * 2.68), ink = Math.min(17, 1.04 ** Math.ceil(Math.log(Math.max(INK_U, need)) / Math.log(1.04)));
   const f2: FrontOpts = { ...fo, light, seed, ink }, s2: SideOpts = { ...so, light, seed, ink };
   const key = view.side ? `S|${who.okey}|${fkey(s2)}` : `F|${who.okey}|${fkey(f2)}`;
   return {
@@ -227,18 +227,18 @@ const wS = W({ jacket: "#f0a02c", hair: "#43303c", hat: "cap", cap: "#d2403c" })
 const wD = W({ jacket: "#e63e4a", hair: "#8a4a2c" });
 
 const FWD = new THREE.Vector3(0, 0, -1), UPV = new THREE.Vector3(0, 1, 0);
-/** metres per head-height on a card (adult head blob a = 118 units -> 222 units) */
-const HHM = 222 * SU;
+/** metres per head-height on a card (adult head blob a = 134 units -> 249 units) */
+const HHM = 249 * SU;
 type Arm = Partial<ArmCtl>;
 /** arm control that puts a hand exactly over world point T as seen by the camera (the card is a plane facing the lens) */
 const aim = (cam: CamInfo, who: Who, x: number, z: number, y: number, T: V3, side: 1 | -1, ex: Arm = {}, scale = 1, chairDrop = 0): ArmCtl => {
-  const kid = who.o.build === "kid", stout = who.o.build === "stout", hh2 = (kid ? HHM * (112 / 118) : HHM) * scale;
+  const kid = who.o.build === "kid", stout = who.o.build === "stout", hh2 = (kid ? HHM * (124 / 134) : HHM) * scale;
   let nx = cam.pos.x - x, nz = cam.pos.z - z; const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
   const dx = T[0] - cam.pos.x, dy = T[1] - cam.pos.y, dz = T[2] - cam.pos.z, den = dx * nx + dz * nz || -1e-6;
   const t = ((x - cam.pos.x) * nx + (z - cam.pos.z) * nz) / den, px = cam.pos.x + dx * t, py = cam.pos.y + dy * t, pz = cam.pos.z + dz * t;
   const u = (px - x) * nz - (pz - z) * nx; // along the card's right edge
-  const legs = kid ? 1.0 : stout ? 1.32 : 1.4, torso = kid ? 0.85 : stout ? 1.15 : 1.1, tw = kid ? 0.72 : stout ? 0.92 : 0.8;
-  const sh = (legs - chairDrop + torso - 0.12) * hh2, sx = 0.85 * ((tw / 2) * (236 / 222) * hh2) / 1.06;
+  const legs = kid ? 0.85 : stout ? 1.2 : 1.25, torso = kid ? 0.72 : stout ? 0.95 : 0.92, tw = kid ? 0.58 : stout ? 0.74 : 0.62;
+  const sh = (legs - chairDrop + torso - 0.12) * hh2, sx = 0.85 * ((tw / 2) * (268 / 249) * hh2) / 1.06;
   return { dx: (side * (u - side * sx)) / hh2, dy: (sh - (py - y)) / hh2, ...ex };
 };
 const front = (cam: CamInfo, out: Stage, who: Who, x: number, z: number, fo: FrontOpts, f: number, o: { scale?: number; y?: number; blob?: number; wide?: boolean; lid?: boolean } = {}) => {
@@ -255,17 +255,18 @@ const pushFx = (out: Stage, key: string, cw: number, ch: number, draw: (p: Pen) 
   out.fx.push({ key, cw, ch, draw, x, y, z, w, h, soft, rot });
 /** an arm that reaches OVER a prop standing in front of its owner: straight stroke + hand in the plane of world point T */
 const armOver = (out: Stage, cam: CamInfo, who: Who, x: number, z: number, y: number, T: V3, side: 1 | -1, col: string, drop = 0, from?: V3, fk = 0) => {
-  const stout = who.o.build === "stout", kid = who.o.build === "kid", legs = kid ? 1.0 : stout ? 1.32 : 1.4, torso = kid ? 0.85 : stout ? 1.15 : 1.1, tw = kid ? 0.72 : stout ? 0.92 : 0.8;
+  const stout = who.o.build === "stout", kid = who.o.build === "kid", legs = kid ? 0.85 : stout ? 1.2 : 1.25, torso = kid ? 0.72 : stout ? 0.95 : 0.92, tw = kid ? 0.58 : stout ? 0.74 : 0.62;
   let nx = cam.pos.x - x, nz = cam.pos.z - z; let nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
-  const sx = side * 0.85 * ((tw / 2) * (236 / 222) * HHM) / 1.06, S: V3 = [x + nz * sx, y + (legs + torso - 0.12 - drop) * HHM, z - nx * sx];
+  const sx = side * 0.85 * ((tw / 2) * (268 / 249) * HHM) / 1.06, S: V3 = [x + nz * sx, y + (legs + torso - 0.12 - drop) * HHM, z - nx * sx];
   if (from) for (let i = 0; i < 3; i++) S[i] = lerp(S[i], from[i], fk);
   // everything in the plane facing the lens through T (6 cm nearer), so arm and hand meet from any camera height
   const P0 = new THREE.Vector3(...T).addScaledVector(FWD, -0.06), D0 = P0.sub(cam.pos).dot(FWD);
   const on = (P: V3) => { const d = new THREE.Vector3(...P).sub(cam.pos), k = D0 / (d.dot(FWD) || 1e-6); return { p: d.multiplyScalar(k), k }; };
-  const A = on(S), B = on(T), a = A.p.clone().add(cam.pos).toArray(), b = B.p.clone().add(cam.pos).toArray(), dl = B.p.clone().sub(A.p), th = 0.032 * A.k; nx = -FWD.x; nz = -FWD.z;
+  const A = on(S), B = on(T), a = A.p.clone().add(cam.pos).toArray(), b = B.p.clone().add(cam.pos).toArray(), dl = B.p.clone().sub(A.p), th = 0.0305 * A.k; nx = -FWD.x; nz = -FWD.z;
   const du = dl.dot(cam.right), dv = dl.dot(UPV), len = Math.hypot(du, dv);
   pushFx(out, "arm" + col, 256, 32, (p) => { p.g.fillStyle = col; p.g.fillRect(4, 4, 248, 24); }, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, len * 1.02, th * 1.33, false, Math.atan2(dv, du));
-  pushFx(out, "handDot", 128, 128, (p) => p.dot(64, 64, 56, INK), b[0] + nx * 0.004, b[1] - FWD.y * 0.004, b[2] + nz * 0.004, th * 2.45, th * 2.45);
+  pushFx(out, "handDot", 128, 128, (p) => p.dot(64, 64, 56, INK), a[0], a[1], a[2], th * 1.143, th * 1.143); // round shoulder end
+  pushFx(out, "handDot", 128, 128, (p) => p.dot(64, 64, 56, INK), b[0] + nx * 0.004, b[1] - FWD.y * 0.004, b[2] + nz * 0.004, th * 2.2, th * 2.2);
 };
 const q30 = (v: number) => Math.round(v * 30) / 30;
 
@@ -381,7 +382,7 @@ const street = (id: number, f: number, cam: CamInfo, out: Stage) => {
   // hard times
   const great = f > C.seller - 4; seller(f < C.money ? "neutral" : great ? (f < C.great - 4 ? "smile_closed" : "grin") : "smile", 1, great ? 1 : 0);
   const cz = 0.05, hasBag = f >= C.cost + 6, B = bag5(f), eC: Expr = f < C.money - 4 ? "neutral" : f < C.gone + 16 ? "pained" : f < C.cost ? "smile" : "smile_closed";
-  const sh = seg(f, C.money - 4, C.money + 4) * (1 - seg(f, C.gone + 16, C.gone + 24)); front(cam, out, wG, CUST, cz, { mode: "stand", expr: hasBag && biting(f, 26, 0) && f > C.cost + 20 ? "grin" : eC, look: f > C.gone + 14 && f < C.cost + 6 ? -1 : 0, headTilt: 4 * Math.sin(f * 0.12), armR: sh > 0 ? SHRUG(sh, f * 0.3) : hasBag ? HIDE : HIP, armL: sh > 0 && f < C.gone + 22 ? SHRUG(sh, f * 0.3 + 1) : f > C.gone + 14 ? HIDE : HIP }, f);
+  const sh = seg(f, C.money - 4, C.money + 4) * (1 - seg(f, C.gone + 16, C.gone + 24)); front(cam, out, wG, CUST, cz, { mode: "stand", expr: hasBag && biting(f, 26, 0) && f > C.cost + 20 ? "grin" : eC, look: f > C.gone + 14 && f < C.cost + 6 ? -1 : 0, headTilt: 4 * Math.sin(f * 0.12), armR: sh > 0 ? SHRUG(sh, f * 0.3) : hasBag ? HIDE : REST, armL: sh > 0 && f < C.gone + 22 ? SHRUG(sh, f * 0.3 + 1) : f > C.gone + 14 ? HIDE : HIP }, f);
   if (f >= C.gone + 22) { const cn = coin5(f), rest: V3 = [CUST - 0.2, 1.03, 0.25], T = f < C.bag - 4 ? rest : f < C.bag + 14 ? mixV(rest, [cn[0], cn[1] - 0.03, cn[2]], Math.min(1, seg(f, C.bag - 4, C.bag))) : mixV([CART1 + 0.5, 0.89, 0.24], [B[0] + 0.03, B[1] + 0.1, B[2] + 0.1], seg(f, C.bag + 14, C.cost - 6)); armOver(out, cam, wG, CUST, cz, 0, T, -1, INK); }
   if (hasBag) { const k = seg(f, C.cost + 8, C.cost + 18); armOver(out, cam, wG, CUST, cz, 0, mixV([CUST + 0.24, 0.8, 0.2], feed(f, [B[0] + 0.02, B[1] + 0.28, B[2] + 0.06], [CUST, 1.38, cz + 0.16], 26), k), 1, INK); if (f > C.cost + 20) crunch(out, f, CUST, 1.4, cz + 0.2, 26); }
   [[wC, 0.72, -0.15, 0], [wD, 1.42, 0.0, 1]].forEach(([w, o, z, i]) => front(cam, out, w as Who, CUST + (o as number), z as number, { mode: "stand", expr: great ? "grin" : "smile", look: -1, headTilt: 4 * Math.sin(f * 0.12 + (i as number) * 2), armL: HIP, armR: great ? { dx: 0.36, dy: -0.28 + 0.06 * Math.sin(f * 0.5 + (i as number)), bend: 0.3, tool: "open" } : HIP }, f));
