@@ -2,10 +2,11 @@
 import os, sys; os.environ["BLIGHT"] = "day"
 from kit import *
 from kit import _em, _hull, _cyl
+from mathutils import Euler
 F0, F1 = 492, 746; LIT = 526; TURN = 574; COIN = 599; SNZ = 651; HIT = 713
-T.sky(top="#1c1a5e", mid="#4a34a4", horizon="#e0708e", ground="#2c2a5a"); sun.data.energy *= .90; sun.data.color = (.86, .84, 1.0)
+T.sky(top="#1c1a5e", mid="#40349f", horizon="#9a58b4", ground="#2c2a5a"); sun.data.energy *= .90; sun.data.color = (.86, .84, 1.0)
 G1 = tn("jgrass", "#3f9f78", (.50, .44, .86)); G2_ = tn("jgrass2", "#2f8570", (.50, .44, .86)); EARTH = tn("jearth", "#a86a58", (.58, .46, .78)); STONE = mk("jstone", "#b9a6c0", shade=(.58, .50, .80))
-GLOW = T.flat("j_glow", "#ffd873", 2.0); GOFF = T.flat("j_goff", "#6a5a86", 1.0); FLAME = T.flat("j_flame", "#ffb52e", 2.4)
+GLOW = T.flat("j_glow", "#ffc552", 1.25); GOFF = T.flat("j_goff", "#6a5a86", 1.0); FLAME = T.flat("j_flame", "#ffb52e", 2.4)
 # ---------------- far things: stars, moon, volcanoes, terraces
 R = random.Random(12); st = MB()
 for i in range(230): a, h = R.uniform(-.95, .95), R.uniform(.10, 1.05); d = 95; r = R.choice((.10, .14, .2)); st.box((r, .05, r), (d * math.sin(a), d * math.cos(a), d * math.tan(h * .75)))
@@ -63,14 +64,15 @@ def palm(n, x, y, h, bend, sd):
         for j in range(8): u = j / 7; c = top + dr * L * u + V((0, 0, .75 * u - 1.6 * u * u)); w = .24 * math.sin(math.pi * (.12 + .88 * u)) + .01; e = (bm.verts.new(c - sd_ * w - V((0, 0, w * .5))), bm.verts.new(c), bm.verts.new(c + sd_ * w - V((0, 0, w * .5)))); prev and [bm.faces.new((prev[k], prev[k + 1], e[k + 1], e[k])) for k in (0, 1)]; prev = e
     bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.03); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(n + "l", bm, tn("jpalm", "#3fb87a", (.42, .40, .84)), W, smooth=False); [T.ell(f"{n}c{i}", (.12, .12, .14), (top.x + .14 * math.cos(i * 2.1), top.y + .14 * math.sin(i * 2.1), top.z - .12), tr) for i in range(3)]
 for i, (x, y, h, b) in enumerate(((-3.0, -5.2, 5.0, .9), (3.3, -5.8, 5.6, -.8), (-3.6, 4.6, 5.2, .8), (3.7, 5.2, 5.8, -.9), (-6.4, 7.5, 6.4, 1.1), (7.2, 9.0, 6.6, -1.2), (1.6, 11.5, 6.0, .7), (-5.0, -14, 5.6, 1.0), (6.0, -19, 5.8, -1.2), (-7.5, -25, 6.0, 1.2))): palm(f"pm{i}", x, y, h, b, i + 3)
-THA = T.toon("j_thatch", "#ffffff", tex=tex("j_thatch", (512, 512), lambda d, S: (d.rectangle((0, 0, *S), fill="#b06a6a"), [d.line((x, y, x + 5 * math.sin(x), y + 60), fill=("#d08a70", "#8f5068", "#e0a07a")[(x // 8 + y // 40) % 3], width=6) for y in range(-20, 520, 40) for x in range(0, 520, 8)])), shadow=(.56, .44, .80)); WAL = tn("jwall", "#e8a878", (.62, .48, .80)); POST = mk("jpost", "#a0584a", shade=(.58, .44, .76))
-def roof(n, x, y, z, prof):
+THA = T.toon("j_thatch", "#ffffff", tex=tex("j_thatch", (512, 512), lambda d, S: (d.rectangle((0, 0, *S), fill="#b06a6a"), [d.line((x, y, x + 5 * math.sin(x), y + 60), fill=("#d08a70", "#8f5068", "#e0a07a")[(x // 8 + y // 40) % 3], width=6) for y in range(-20, 520, 40) for x in range(0, 520, 8)])), shadow=(.56, .44, .80)); WAL = tn("jwall", "#9484c4", (.62, .48, .80)); POST = mk("jpost", "#a0584a", shade=(.58, .44, .76))
+THA2 = T.toon("j_thatch2", "#ffffff", tex=tex("j_thatch2", (512, 512), lambda d, S: (d.rectangle((0, 0, *S), fill="#6a56a0"), [d.line((x, y, x + 5 * math.sin(x), y + 60), fill=("#7c66b4", "#57478c", "#8a72c0")[(x // 8 + y // 40) % 3], width=6) for y in range(-20, 520, 40) for x in range(0, 520, 8)])), shadow=(.52, .44, .82))
+def roof(n, x, y, z, prof, m=None):
     """four-sided tiered roof from (half x, half y, z)"""
     bm = bmesh.new(); rows = [[bm.verts.new((x + sx * a, y + sy * b, z + c)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for a, b, c in prof]
     for p, q in zip(rows, rows[1:]): [bm.faces.new((p[i], p[(i + 1) % 4], q[(i + 1) % 4], q[i])) for i in range(4)]
-    bm.faces.new(rows[0][::-1]); bm.faces.new(rows[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(n, bm, THA, W, smooth=False); T.uv_box(o, 1.1); return o
+    bm.faces.new(rows[0][::-1]); bm.faces.new(rows[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(n, bm, m or THA, W, smooth=False); T.uv_box(o, 1.1); return o
 for i, (x, y, w, d_) in enumerate(((-3.4, 7.6, 1.5, 1.2), (3.5, 8.4, 1.6, 1.2), (-6.8, 11.0, 1.6, 1.3), (6.9, 12.2, 1.7, 1.3), (.2, 14.5, 1.8, 1.3))):
-    box(f"ho{i}", 2 * w - .5, 2 * d_ - .5, 1.7, (x, y, .95), WAL, .02, c=W); box(f"hb{i}", 2 * w, 2 * d_, .20, (x, y, .10), STONE, .02, c=W); roof(f"hr{i}", x, y, 1.55, ((w + .35, d_ + .35, 0), (w + .35, d_ + .35, .08), (w * .55, d_ * .5, .75), (w * .42, d_ * .36, 1.75), (w * .46, d_ * .10, 1.85))); box(f"hd{i}", .55, .06, 1.15, (x, y - d_ + .24, .78), T.flat("j_door", "#ffb54a", 1.3), .01, c=W)
+    box(f"ho{i}", 2 * w - .5, 2 * d_ - .5, 1.7, (x, y, .95), WAL, .02, c=W); box(f"hb{i}", 2 * w, 2 * d_, .20, (x, y, .10), STONE, .02, c=W); roof(f"hr{i}", x, y, 1.55, ((w + .35, d_ + .35, 0), (w + .35, d_ + .35, .08), (w * .55, d_ * .5, .75), (w * .42, d_ * .36, 1.75), (w * .46, d_ * .10, 1.85)), THA2); box(f"hd{i}", .55, .06, 1.15, (x, y - d_ + .24, .78), T.flat("j_door", "#ffb54a", 1.3), .01, c=W)
     for s in (-1, 1): box(f"hp{i}{s}", .12, .12, 1.5, (x + s * (w - .05), y - d_ + .02, .95), POST, .01, c=W); lamp(x + s * (w - .05), y - d_ - .22, 1.35, .09)
 # ---------------- the stall
 TZ, TY0, TY1 = .62, -.36, .28; WO = T.toon("j_wood", "#ffffff", tex=P.planks("j_woodp", "#c07048", "#6a3440", 4, vertical=False, size=512), shadow=(.60, .46, .78)); o = box("stt", 3.9, TY1 - TY0, .07, (0, (TY0 + TY1) / 2, TZ - .035), WO, .012, c=W); T.uv_box(o, .9)
@@ -84,24 +86,39 @@ for s in (-1, 1):
     for y in (-.30, 1.5): box(f"spo{s}{y}", .13, .13, 2.75, (s * 2.05, y, 1.375), POST, .012, c=W); box(f"spb{s}{y}", .24, .24, .16, (s * 2.05, y, .08), STONE, .02, c=W)
 roof("sro", 0, .6, 2.62, ((2.55, 1.45, 0), (2.55, 1.45, .10), (1.35, .70, .62), (1.0, .42, 1.45), (1.1, .10, 1.55))); rod("srb", V((-2.05, -.30, 2.45)), V((2.05, -.30, 2.45)), .05, POST)
 for i, x in enumerate((-1.62, -.98, -.34, .34, .98, 1.62)): z = 2.02 - .10 * (i % 2); rod(f"lc{i}", V((x, -.30, 2.45)), V((x, -.30, z + .1)), .007, INKT, c="noline"); o = lathe(f"lh{i}", [(0, .17), (.05, .16), (.12, .10), (.14, .08), (0, .08)], mk("jclay", "#c4552e"), "noline", 24); o.location = (x, -.30, z); _hull(o, .007, taper=0); lamp(x, -.30, z + .02, .062)
+def POTP(r):
+    """round pot: smooth curve through a few heights"""
+    p = [(.50, 0), (.80, .22), (.96, .60), (.90, 1.05), (.66, 1.40), (.46, 1.62), (.48, 1.74), (.60, 1.85)]; out = [(0, 0)]; q = [p[0], *p, p[-1]]
+    for i in range(1, len(q) - 2):
+        for j in range(5): t = j / 5; out.append(tuple(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) * r for a, b, c, d in zip(*q[i - 1:i + 3])))
+    return out + [(.60 * r, 1.85 * r), (.48 * r, 1.85 * r), (.36 * r, 1.62 * r), (0, 1.6 * r)]
 # back of the stall: shelf of pots and a painted cloth
 box("bsh", 3.8, .30, .06, (0, 1.45, 1.10), WO, .01, c=W); box("bsh2", 3.8, .30, .06, (0, 1.45, 1.72), WO, .01, c=W)
 for i in range(8):
     for j in range(2):
-        x = -1.65 + .47 * i + .1 * j; r = .13 + .03 * ((i + j) % 3); o = lathe(f"pt{i}{j}", [(0, 0), (.5 * r, 0), (.95 * r, .55 * r), (.9 * r, 1.1 * r), (.45 * r, 1.6 * r), (.6 * r, 1.85 * r), (.45 * r, 1.85 * r), (0, 1.6 * r)], mk(f"jpot{(i + j) % 3}", ("#d86a3a", "#e89a4a", "#8a5ab0")[(i + j) % 3], shade=(.60, .46, .74)), W, 24, smooth=True); o.location = (x, 1.42, 1.13 + .62 * j)
+        x = -1.65 + .47 * i + .1 * j; r = .13 + .03 * ((i + j) % 3); o = lathe(f"pt{i}{j}", POTP(r), mk(f"jpot{(i + j) % 3}", ("#d86a3a", "#e89a4a", "#8a5ab0")[(i + j) % 3], shade=(.60, .46, .74)), W, 48, smooth=True); o.location = (x, 1.42, 1.13 + .62 * j)
 finish_uv()
 # ---------------- actors
 HR_ = .245; HP = Pig("hp", "java", HR_, wob=.02); OP = []
 for i, (x, y, z, r, yw) in enumerate(((-.76, -.10, TZ, .165, -14), (.80, -.10, TZ, .175, -46), (-1.24, -.02, TZ, .185, -8), (1.30, -.02, TZ, .165, -52), (-.98, -.68, .235, .15, -18), (-.42, -.70, .235, .13, -34), (.46, -.70, .235, .135, -30), (1.02, -.68, .235, .155, -48), (-1.68, -.10, TZ, .15, 4), (1.72, -.10, TZ, .15, -60))): OP.append((Pig(f"o{i}", "java", r, wob=.02), x, y, z, yw))
-JW, JM = jwoman(), jman(); CO = coin("co", .070, .018, True); FC = [coin(f"fc{i}", .050, .014, True) for i in range(34)]; ML = mallet(); SH_ = shards("sh", HP, 24); PF = puffs(9); ST = [star(f"st{i}", "#ffe04a") for i in range(8)]; [_hull(o, .10, taper=0) for o in ST]
+JW, JM = jwoman(), jman(); CO = coin("co", .070, .018, True); FC = [coin(f"fc{i}", .064, .017, True) for i in range(46)]; ML = mallet(); _bs = T.bm_sphere; T.bm_sphere = lambda r_, a, b: _bs(r_, 110, 70); SH_ = shards("sh", HP, 22); T.bm_sphere = _bs; JCO = mk("jcoin", "#ffd040", shade=(.80, .56, .46), gloss=.5); PF = puffs(9); ST = [star(f"st{i}", "#ffe04a") for i in range(8)]; [_hull(o, .10, taper=0) for o in ST]
+for c_ in (CO, *FC):
+    for o in c_.children_recursive:
+        if o.data and o.data.materials and o.data.materials[0].name.endswith("bronze"): o.data.materials[0] = JCO
 FF = []; q = random.Random(9)
-for i in range(30): FF.append((T.ell(f"ff{i}", (.022, .022, .022), (0, 0, 0), T.flat("j_fire", "#e8ff7a", 2.4), c="noline", seg=10, rings=6), q.uniform(-2.6, 2.6), q.uniform(-1.9, 2.6), q.uniform(.5, 2.4), q.uniform(0, 6), q.uniform(.05, .10))); FF[-1][0].visible_shadow = False
+for i in range(30): FF.append((T.ell(f"ff{i}", (.022, .022, .022), (0, 0, 0), T.flat("j_fire", "#d8ff4a", 1.15), c="noline", seg=10, rings=6), q.uniform(-2.6, 2.6), q.uniform(-1.0, 2.6), q.uniform(.5, 2.4), q.uniform(0, 6), q.uniform(.05, .10))); FF[-1][0].visible_shadow = False
 SW = ST[:0]; ZT = V((0, -.08, TZ))
 def dirv(a, b, u): return a.lerp(b, u).normalized()
 D0, D1 = V((-.45, .10, .90)).normalized(), V((.62, -.70, -.12)).normalized(); NN = D0.cross(D1).normalized()
 def mrot(d): x = NN.cross(d).normalized(); return Matrix((x, d.cross(x), d)).transposed().to_euler()
+def land(p, v, g, fl): return (v[2] + math.sqrt(max(0, v[2] ** 2 + 2 * g * max(0, p[2] - fl)))) / g
+def toss(o, t, p, v, g, fl, rot, rq, q0=None):
+    """thrown piece: turns in the air, comes down flat (rq), one small hop, lies still"""
+    T0 = land(p, v, g, fl); u = min(t, T0); o.location = (p[0] + v[0] * u, p[1] + v[1] * u, p[2] + v[2] * u - g * u * u / 2 if t < T0 else fl + .025 * math.sin(math.pi * clamp((t - T0) / 5))); q = Euler([w_ * u for w_ in rot]).to_quaternion()
+    if q0: q = q @ q0
+    o.rotation_mode = "QUATERNION"; o.rotation_quaternion = q.slerp(rq, ss((t - T0 + 8) / 8)); show(o, 1)
 def anim(f):
-    grade((.86, .78, 1.04)); w = math.sin(f * .3); [show(o, 0) for o in [*PF, *ST]]
+    ng = ss((f - 520) / 34); grade((lerp(.86, 1.02, ng), lerp(.78, .94, ng), lerp(1.04, .90, ng))); sun.data.color = (lerp(.86, 1.0, ng), lerp(.84, .93, ng), lerp(1.0, .80, ng)); w = math.sin(f * .3); [show(o, 0) for o in [*PF, *ST]]
     for i, o in enumerate(SMK): u = ((f - F0) / 150 + i / 5) % 1; o.location = (13 + 5 * u * u + .6 * math.sin(i * 2 + f * .03), 78, 27.5 + 9 * u); show(o, (.9 + 2.6 * u) * math.sin(math.pi * min(1, u * 1.25)) ** .5 if u < .8 else 0)
     for i, (o, y, p, r) in enumerate(LMP):
         t0 = LIT + max(0, (y + 9)) * .9; on = f >= t0; o.data.materials[0] = GLOW if on else GOFF; o.scale = (1 + .5 * bump(f, t0 + 1, 4) + .04 * math.sin(f * .9 + i * 2),) * 3
@@ -109,17 +126,17 @@ def anim(f):
     for i, (o, x, y, z, a, s) in enumerate(FF): o.location = (x + .35 * math.sin(f * s + a), y + .3 * math.cos(f * s * .8 + a * 2), z + .22 * math.sin(f * s * 1.3 + a)); show(o, .35 + .9 * max(0, math.sin(f * .16 + a * 3)))
     # firefly number 0 comes to the pig's snout
     sn = ZT + V((-.262 * math.sin(D2(30)) * 1.32, -.262 * math.cos(D2(30)) * 1.32, HR_ * 1.56)); u0 = ss((f - 612) / 18)
-    if 606 < f < 676: o = FF[0][0]; fr = V((-.9, -1.1, 1.6)); sp = V((.12 * math.sin(f * .5), .06 * math.cos(f * .4), .10 * math.sin(f * .37))) * (1 - u0); aw = max(0, f - SNZ); o.location = fr.lerp(sn, u0) + sp + V((-.05 * aw, -.03 * aw, .035 * aw)); show(o, 1.5 * (1 + .3 * math.sin(f * .7)) * (1 - ss((f - 668) / 7)))
+    if 606 < f < 676: o = FF[0][0]; fr = V((-.9, -1.1, 1.6)); sp = V((.12 * math.sin(f * .5), .06 * math.cos(f * .4), .10 * math.sin(f * .37))) * (1 - u0); aw = max(0, f - SNZ); o.location = fr.lerp(sn, u0) + sp + V((-.05 * aw, -.03 * aw, .035 * aw)); show(o, .85 * (1 + .25 * math.sin(f * .7)) * (1 - ss((f - 668) / 7)))
     # the hero
     nC = f - COIN; sq = 1 - .11 * math.exp(-nC / 4) * math.cos(nC * .8) if nC >= 0 else 1; ins = ss((f - 636) / 12) * (f < SNZ); nS = f - SNZ; sq *= (1 + .07 * ins) * (1 - .16 * math.exp(-nS / 4) * math.cos(nS * .85) if nS >= 0 else 1); tr = bump(f, 706, 7) * (f < HIT); scared = ss((f - 684) / 8)
     tn_ = ss((f - TURN + 2) / 5); HP.at(ZT.x + .005 * math.sin(f * 2.3) * scared, ZT.y, TZ, -30); cr = f if 628 < f < SNZ else 0
     if f >= HIT: HP.hide()
-    HP.pose(sq * (1 - .05 * tr), yaw=lerp(-18, 6, tn_) + 26 * bump(f, 590, 10) - 40 * ss((f - 672) / 8) * (1 - ss((f - 700) / 5)), pitch=4 + 12 * bump(f, 594, 9) - 12 * ins + 14 * bump(f, 646, 5) + 16 * scared, blink=1 if SNZ - 3 <= f < SNZ + 4 else pblink(f, 3, 44), brow="up" if f < 604 or 625 < f < 660 else "smug" if f < 625 else "sad" if f > 676 else None, mouth="smile" if COIN + 3 < f < 628 else "flat", look=(.0, .9 * bump(f, 594, 9)) if f < 612 else (.45 * u0, .10) if f < SNZ else (-.7 * ss((f - 672) / 6) * (1 - scared), .9 * scared), wide=.15 * scared) if f < HIT else None
+    HP.pose(sq * (1 - .05 * tr), yaw=lerp(-18, 6, tn_) + 26 * bump(f, 590, 10) - 40 * ss((f - 672) / 8) * (1 - ss((f - 700) / 5)), pitch=4 + 12 * bump(f, 594, 9) - 12 * ins + 14 * bump(f, 646, 5) + 16 * scared, blink=1 if SNZ - 3 <= f < SNZ + 4 else pblink(f, 3, 44), brow="up" if f < 604 or 625 < f < 660 else "smug" if f < 625 else "sad" if f > 676 else None, mouth="smile" if COIN + 3 < f < 628 else "flat", look=(.0, .9 * bump(f, 594, 9)) if f < 612 else (.45 * u0, .10) if f < SNZ else (-.7 * ss((f - 672) / 6) * (1 - scared), .9 * scared), wide=1 + .15 * scared) if f < HIT else None
     # the others turn one after the other, later shy away
     for i, (p, x, y, z, yw) in enumerate(OP):
         t1 = TURN - 1 + abs(x) * 5; tt = ss((f - t1) / 5); d_ = f - HIT - 1 - abs(x) * 3; jmp = .10 * bump(d_, 4, 5); s = 1 if x > 0 else -1; aw = ss(d_ / 9); fear = f >= HIT; hop = .035 * bump(f, t1 + 2, 4)
         p.at(x + s * .055 * aw, y, z + jmp + hop, yw); lk = -yw * .0; seen = ss((f - 690) / 8); toward = clamp((D(math.atan2(-(ZT.x - x), -(ZT.y - .2 - y) if y < -.4 else .55)) if 0 else (-38 if x > 0 else 34)), -40, 40)
-        p.pose(1 + .05 * bump(f, t1 + 2, 4) - .05 * aw, yaw=lerp(-20, 6, tt) + toward * seen * .8, blink=pblink(f, i + 4, 53 + i), brow="up" if fear else "smug" if 604 < f < 640 and i % 3 == 0 else "sad" if seen > .5 else None, mouth="flat" if seen > .4 else "smile", wide=.18 * aw, pitch=2 + 5 * math.sin(f * .11 + i) * (1 - aw))
+        p.pose(1 + .05 * bump(f, t1 + 2, 4) - .05 * aw, yaw=lerp(-20, 6, tt) + toward * seen * .8, blink=pblink(f, i + 4, 53 + i), brow="up" if fear else "smug" if 604 < f < 640 and i % 3 == 0 else "sad" if seen > .5 else None, mouth="flat" if seen > .4 else "smile", wide=1 + .22 * aw, pitch=2 + 5 * math.sin(f * .11 + i) * (1 - aw))
     # woman with the coin
     sl = HP.slotw() if f < HIT else ZT + V((.09, .05, .50)); wx, wy = .40, .56; hold = sl + V((.0, .02, .15)); up = ss((f - 578) / 12); rel = ss((f - COIN + 4) / 8); rest = V((wx - .24, wy - .16, .92)); hR = rest.lerp(hold + V((.02, .02, .055)), up).lerp(V((wx - .25, wy - .12, .86)), rel); hL = V((wx + .22, wy - .14, .80 + .02 * w)); pat = ss((f - 690) / 6); gasp = ss((f - HIT) / 4); hR = hR.lerp(V((wx - .085, wy - .235, 1.02)), gasp); hL = hL.lerp(V((wx + .085, wy - .235, 1.02)), gasp)
     JW.at(wx + .10 * gasp, wy, lerp(-14, -26, ss((f - 666) / 8)) + 10 * bump(f, 562, 12)); JW.pose(f, "smile" if f < 575 else "tn_down" if f < COIN else "happy" if f < 640 else "smile" if f < 684 else "worried" if f < HIT else "gr_awe" if f < 733 else "worried", nb=f >= HIT, armL=hL, armR=hR, head_nod=.20 * up * (1 - rel), head_tilt=.05 * w, head_yaw=-.15 * up, lean=.06 * up * (1 - rel))
@@ -132,30 +149,34 @@ def anim(f):
     CO.rotation_euler = (0, 0 if f < SNZ else (f - SNZ) * .5, HP.coin_rot())
     # man with the mallet
     go = key(f, (658, 0.), (686, 1.), e=lambda u: u * (2 - u) if u < 1 else 1); mx = lerp(-2.7, -.50, go); my = .60; mv = clamp((686 - f) / 5) * (f > 657); d = mx + 2.7; pt = bump(f, 693, 9); rs = ss((f - 697) / 8); hd = ss((f - 709) / 4) ** 2.2; yaw = lerp(62, 34, ss((f - 676) / 10)); aft = ss((f - 731) / 7)
-    grip_c = V((mx - .20, my - .24, .84)); grip_u = V((mx - .13, my + .02, 1.26)); grip_d = V((-.36, .28, 1.13)); gr = grip_c.lerp(grip_u, rs).lerp(grip_d, hd); reb = 0 if f < HIT else .16 * bump(f, HIT + 4, 4); gr = gr + V((-.02, 0, reb * .4)); gr = gr.lerp(V((mx - .24, my - .14, .74)), aft); dc = V((-.10, -.25, .95)).normalized()
+    grip_c = V((mx - .20, my - .24, .84)); grip_u = V((mx - .15, my - .09, 1.20)); grip_d = V((-.39, .33, 1.09)); gr = grip_c.lerp(grip_u, rs).lerp(grip_d, hd); reb = 0 if f < HIT else .16 * bump(f, HIT + 4, 4); gr = gr + V((-.01, 0, reb * .15)); gr = gr.lerp(V((mx - .24, my - .14, .74)), aft); dc = V((-.10, -.25, .95)).normalized()
     dd = dirv(dc, D0, rs); 
     if hd: dd = Matrix.Rotation(D0.angle(D1) * hd - reb * 1.6, 3, NN) @ D0
     if aft: dd = dirv(dd, V((-.35, -.35, -.85)).normalized(), aft)
     ML.location = gr; ML.rotation_euler = mrot(dd); tagv(ML, f > 655)
     lip = V((mx + .03, my - .225, 1.03)); hL = V((mx + .24, my - .16, .80)).lerp(lip, ss((f - 684) / 5) * (1 - rs)).lerp(V((mx + .27, my - .10, 1.02)), rs); hL = hL.lerp(V((mx + .16, my - .24, 1.0)), aft)
     ex = "smile" if f < 684 else "pt_huh" if f < 697 else "worried" if f < 704 else "ck_strain" if f < HIT + 5 else "gr_awe" if f < 731 else "worried"
-    walk(JM, f, mx, my, yaw, d, mv, expr=ex, nb=f >= 697, armL=hL, armR=gr, head_nod=.12 * ss((f - 682) / 5), head_yaw=.10 - .35 * aft, head_tilt=.10 * pt + .04 * w, lean=.05 * mv - .06 * rs * (1 - hd) + .10 * hd) if f > 655 else JM.at(-30, 0, 0)
+    walk(JM, f, mx, my, yaw, d, mv, expr=ex, nb=f >= 697, armL=hL, armR=gr, head_nod=.12 * ss((f - 682) / 5), head_yaw=.10 - .35 * aft, head_tilt=.10 * pt + .04 * w, lean=.05 * mv - .06 * rs * (1 - hd) + .10 * hd) if f > 655 else (JM.at(-30, 0, 0), JM.pose(f, "smile", armL=(.2, -.1, .6), armR=(-.2, -.1, .6)))
+    if f > 655: ML.location = JM.ch.hand_world('R')
     if f > 684: reach(f, JM, "R", gr)
     # smash
     t = f - HIT; q = random.Random(4); RZ_ = Matrix.Rotation(D2(-30), 3, "Z")
     for i, (o, hm, ou) in enumerate(SH_):
         a, b, c, g = q.uniform(-1, 1), q.uniform(-1, 1), q.uniform(.4, 1), q.uniform(.6, 1.3)
         if t < 0: show(o, 0); continue
-        p = ZT + RZ_ @ hm; v = (RZ_ @ ou) * .030 * g + V((0, -.006, .028 + .042 * c)); fl_ = TZ + .035 + .02 * abs(a); fly(o, t + .6, p, v, .0088, fl_, (a * .5, b * .5, a * .3), 1, 200)
-        x_, y_ = o.location.x, o.location.y
-        if not (TY0 < y_ < TY1) and o.location.z <= fl_ + .001: fly(o, t + .6, p, v, .0088, .03 if y_ < -.9 else .265, (a * .5, b * .5, a * .3), 1, 200)
+        p = ZT + RZ_ @ hm; n_ = RZ_ @ ou; v = n_ * .030 * g + V((0, -.006, .028 + .042 * c)); rq = (n_.rotation_difference(V((0, 0, 1)))) @ RZ_.to_quaternion(); fl_ = TZ + .050 + .012 * (i % 3); T0 = land(p, v, .0088, fl_); y_ = p.y + v.y * T0
+        if y_ > TY1 or y_ < -.95: fl_ = .05
+        elif y_ < TY0: fl_ = .285
+        toss(o, t + .6, p, v, .0088, fl_, (a * .5, b * .5, a * .3), rq, RZ_.to_quaternion())
     for i, o in enumerate(FC):
         a, b, c, g = q.uniform(-1, 1), q.uniform(-1, 1), q.uniform(0, 1), q.uniform(0, 1)
         if t < 0: show(o, 0); continue
-        rest = (math.pi / 2 + .25 * a, .2 * b, a); r_ = i / len(FC); hx, hy = .30 * a * (1 - .3 * c), -.06 + .22 * b * (1 - .4 * c); fz = TZ + .012 + .10 * max(0, 1 - math.hypot(hx / .24, (hy + .06) / .17)) * (.4 + .6 * g); T_ = 15 + 11 * c; vz = .0088 * T_ / 2 + (fz - TZ - .22) / T_; fly(o, t + .2 - i % 4 * .5, (0, -.06, TZ + .22), (hx / T_, (hy + .06) / T_, vz), .0088, fz, (.5 * a, .6, .3 * b), 1, 200, rest)
-    if 0 <= t < 24: pose_puffs(PF, (0, -.06, TZ + .08), .75, t / 22, .10); [(setattr(o, "location", ZT + V(((.34 + .5 * t / 14) * math.cos(.785 * i + .3), -.34, .26 + (.34 + .5 * t / 14) * math.sin(.785 * i + .3)))), show(o, .10 * math.sin(math.pi * clamp(t / 14)))) for i, o in enumerate(ST)]
-    if 0 <= nS < 12: pose_puffs(PF[:4], tuple(sn + V((-.04, -.08, 0))), .16, nS / 12, .02)
+        rest = (math.pi / 2 + .25 * a, .2 * b, a)
+        if i < 16:                                                   # the fan: out to both sides and over the front edge, down to the paving
+            sd = 1 if i % 2 else -1; vx = sd * (.008 + .026 * (i / 16)); toss(o, t + 1, (0, -.10, TZ + .30), (vx, -.024 - .008 * c, .078 + .030 * g), .0066, .035, (.35 * a, .45, .3 * b), Euler(rest).to_quaternion()); continue
+        hx, hy = .30 * a * (1 - .3 * c), -.06 + .22 * b * (1 - .4 * c); fz = TZ + .012 + .11 * max(0, 1 - math.hypot(hx / .24, (hy + .06) / .17)) * (.4 + .6 * g); T_ = 15 + 14 * c; vz = .0088 * T_ / 2 + (fz - TZ - .30) / T_; toss(o, t + 1, (0, -.06, TZ + .30), (hx / T_, (hy + .06) / T_, vz), .0088, fz, (.5 * a, .6, .3 * b), Euler(rest).to_quaternion())
+    if 0 <= t < 24: pose_puffs(PF[:6], (0, .16, TZ + .02), .70, t / 22, .04); [show(o, o.scale[0] * .55) for o in PF[:6]]; [(setattr(o, "location", ZT + V(((.34 + .5 * t / 14) * math.cos(.785 * i + .3), -.34, .26 + (.34 + .5 * t / 14) * math.sin(.785 * i + .3)))), show(o, .07 * math.sin(math.pi * clamp(t / 14)))) for i, o in enumerate(ST)]
     fh = lambda: ZT + V((0, 0, .3)); fg = lambda: V((0, GY, 1.5))
-    cams(f, [(492, 0, 536, (-1.2, -36, 10.5), (1.6, 10, 6.4), 48, (0, -9.6, 1.95), (0, 2, 1.75), 48, 0, 11, lambda: V((0, -4, 1)), .25), (522, 26, 582, (0, -8.4, 1.80), (0, .5, 1.50), 48, (.02, -3.0, 1.62), (.02, .1, 1.02), 46, 0, 6, fh, .1), (574, 22, 668, (.10, -2.55, 1.66), (.05, .05, .98), 45, (-.10, -2.0, 1.56), (.02, .05, .98), 44, 0, 5, fh, .1), (656, 24, 712, (-.02, -2.65, 1.62), (-.08, .1, 1.03), 46, (.04, -2.45, 1.70), (-.06, .1, 1.05), 46, 0, 5, fh, .1), (712, 5, 747, (0, -2.60, 1.60), (-.03, .1, 1.02), 46, (.02, -1.75, 1.52), (.0, .0, .86), 44, 0, 5, fh, .15)])
+    cams(f, [(492, 0, 536, (-1.2, -36, 10.5), (1.6, 10, 6.4), 48, (0, -9.6, 1.95), (0, 2, 1.75), 48, 0, 11, lambda: V((0, -4, 1)), .25), (522, 26, 582, (0, -8.4, 1.80), (0, .5, 1.50), 48, (.02, -3.0, 1.62), (.02, .1, 1.02), 46, 0, 6, fh, .1), (574, 22, 668, (.10, -2.55, 1.66), (.05, .05, .98), 45, (-.10, -2.0, 1.56), (.02, .05, .98), 44, 0, 5, fh, .1), (656, 24, 712, (-.02, -2.72, 1.62), (-.06, .1, 1.03), 46, (.04, -2.68, 1.70), (-.04, .1, 1.05), 46, 0, 5, fh, .1), (712, 5, 747, (0, -2.85, 1.62), (-.02, .1, 1.06), 46, (.02, -2.62, 1.66), (-.0, .1, .98), 45, 0, 5, fh, .15)])
 KICKS += [(COIN, .3), (SNZ, .25), (HIT, 1.3)]
 if __name__ == "__main__": run(anim, cut=False)
