@@ -76,7 +76,8 @@ def anim(f):
         if f >= 973:
             sh = key(f, (973, CT.grip(-1)), (980, V((-.42, .02, .86))), (a_, mid), (b_, mid), (b_ + 7, V((-.45, -.02, .66)))); S.at(SX, .30, lerp(90, -38, tn)); S.pose(f, "grin", nb=True, armR=sh, armL=V(CT.grip(1)).lerp(V((SX + .22, .16, .62)), tn), head_tilt=.06 * w)
         rc = ss((f - 976) / 6); oh = V((OX + .22, OY - .16, .66)).lerp(mid + V((-.03, -.02, -.05)), rc).lerp(V((OX + .20, OY - .26, 1.00)), ss((f - b_ - 1) / 7)); pt = bump(f, 958, 14)
-        O.at(OX, OY, lerp(8, 48, rc) - 22 * ss((f - b_ - 3) / 6)); O.pose(f, "worried" if f < 950 else "smug" if f < b_ else "dl_joy", nb=f >= b_, armL=oh.lerp(V((OX + .36, OY - .14, .84)), pt), armR=V((OX - .17, OY + .02, .60)), head_tilt=.05 * w)
+        if f < 973: walk(O, f, x - 1.64, lerp(.10, OY, ss((f - 950) / 18)), 90 - 34 * ss((f - 964) / 9), d + .2, m, expr="smug", nb=False, armL=(.17, -.10, .62 + .03 * w), armR=(-.17, .02, .62 - .03 * w))
+        else: O.at(OX, OY, lerp(56, 48, rc) - 22 * ss((f - b_ - 3) / 6)); O.pose(f, "smug" if f < b_ else "dl_joy", nb=f >= b_, armL=oh, armR=V((OX - .17, OY + .02, .60)), head_tilt=.05 * w)
         c = CN[0]
         if 978 <= f < b_ - 2: hold(c, S, "R", (0, -.04, .05), 1.35 * min(1, (f - 977) / 3))
         elif f >= b_ - 2: hold(c, O, "L", (0, -.04, .05), 1.35)
