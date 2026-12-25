@@ -16,7 +16,7 @@ SS = 2                            # supersampling factor
 N = S * SS
 
 EXPRS = ["neutral", "smile", "grin", "smug", "confused", "shock", "nervous", "pained",
-         "bored", "angry", "laugh", "skeptical", "happy", "worried"]
+         "bored", "angry", "laugh", "skeptical", "happy", "worried", "bs_want", "bs_drool"]
 
 def P(x, y):
     return (N / 2 + x * N / 2, N / 2 + y * N / 2)
@@ -249,6 +249,14 @@ def face(expr, blink=0.0, look=0.0):
     elif expr == "worried":                    # small dots, steep worried brows, wavy mouth
         eyes("dot", rx=0.07, ry=0.105); brows(-0.09, 0.05, arch=0.0)
         stroke(d, [(mx - 0.17, my + 0.015), (mx - 0.085, my - 0.035), (mx, my + 0.015), (mx + 0.085, my - 0.035), (mx + 0.17, my + 0.015)], MW * 0.9, taper=0.5)
+    elif expr == "bs_want":                    # eager, pleading: wide dot eyes, inner brows raised, small open mouth reaching
+        eyes("dot", rx=0.10, ry=0.15); brows(-0.10, 0.02, arch=0.05)
+        ell(d, mx, my + 0.02, 0.08, 0.06, fill=INK)
+        ell(d, mx, my + 0.025, 0.055, 0.035, fill=MOUTH)
+    elif expr == "bs_drool":                   # dazed, hungry: heavy lids, slack open mouth with a drip
+        eyes("lid", heavy=0.48); brows(0.02, 0.02, arch=0.02, quirk=0.0)
+        open_mouth(im, mx, my - 0.06, 0.28, 0.20, teeth=0.0)
+        stroke(d, [(mx + 0.10, my + 0.16), (mx + 0.115, my + 0.24), (mx + 0.11, my + 0.31)], MW * 0.6, taper=0.6)
     else:
         raise KeyError(expr)
     return im.resize((S, S), Image.LANCZOS)
