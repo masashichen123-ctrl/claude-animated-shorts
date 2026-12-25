@@ -3,7 +3,7 @@ import os; os.environ["BLIGHT"] = "interior"
 from pc import *; from pc import _em, _hull, _cyl
 from char3d import FACES
 from PIL import Image, ImageDraw
-F0, F1 = 58, 140
+F0, F1 = 58, 140            # and 1127-1207 "So the snack they tried to keep out helped save the movies."
 JAB = 82                  # his best punch: nothing happens ("lost" 91)
 WIND = 98; HIT = 109      # "fight" 110
 LANDS = 122               # "it" 125
@@ -108,7 +108,28 @@ def owner(f):
         O.ch.root.rotation_euler.x = -.25 * fl
     for s in "LR": h = O.ch.hand[s].location; aim_glove(OG[s], h, O.ch.joint["elbow" + s].location)
     bpy.context.view_layer.update()
+SHAKE, SAVE = 1150, 1181
+def friends(f):
+    """the two shake gloves, then cheer together"""
+    w = math.sin(f * .33); go = ss((f - 1137) / 10); up = ss((f - SAVE + 5) / 7); hp = .06 * abs(math.sin((f - SAVE) * .30)) * (f > SAVE); X0, Y0 = -.50, .02
+    sh = .035 * math.sin((f - SHAKE) * .62) * ss((f - SHAKE) / 4) * (1 - up); mid = V((-.13, -.24, .84 + sh)); top_ = V((-.22, -.16, 1.17 + .7 * hp)); m = mid.lerp(top_, up)
+    O.at(X0, Y0, 58 - 34 * up, hp); aL = V((X0 + .10, Y0 - .19, .66)).lerp(m, go); aR = V((X0 - .16, Y0 - .12, .60)).lerp(V((X0 - .27, Y0 - .10, 1.14 + hp)), up)
+    O.pose(f, "bs_beg" if f < SHAKE - 4 else "smile" if f < SHAKE + 12 else "grin" if f < SAVE - 2 else "laugh", nb=True, armL=aL, armR=aR, lean=.08 * go * (1 - up), head_tilt=.05 * w, head_nod=.10 * (1 - go)); O.ch.root.rotation_euler.x = 0
+    for s in "LR": aim_glove(OG[s], O.ch.hand[s].location, O.ch.joint["elbow" + s].location)
+    bpy.context.view_layer.update(); gr = V((-.34, -.27, .84)).lerp(ploc(m + V((.17, .01, .0))), go); gl = V((.36, -.24, .80 + .02 * w)).lerp(V((.44, -.06, 1.30 + .05 * w)), up)
+    champ(f, gl, gr, (.03 * w * up, .03 * math.sin(f * .16)), 1 + .012 * w, hp); pface("skeptical" if f < SHAKE - 6 else "smile" if f < SHAKE + 10 else "grin" if f < SAVE - 2 else "laugh", 0, -1 if f < SHAKE - 6 else 0); tp = BD.matrix_world @ V((0, 0, H + .10))
+    for i, o in enumerate(FLY):
+        r = random.Random(i + 9); a = i * 2.4; o.scale = (0,) * 3; t = f - SAVE - (i % 2) * 7; vz = .080 + .06 * r.random(); v = .012 + .024 * r.random(); g = .0060
+        if t > 0:
+            tl = (vz + math.sqrt(vz * vz + 2 * g * tp.z)) / g; tt = min(t, tl); o.location = V((tp.x - .2 + v * 1.4 * math.cos(a) * tt, tp.y + v * .7 * math.sin(a) * tt - .1, max(.05, tp.z + vz * tt - g * tt * tt / 2))); o.scale = (1,) * 3; o.rotation_euler = (tt * .25 + i, tt * .2, i)
+    for i, o in enumerate(BAM): q = (f >= SAVE) * (1 - ss((f - SAVE - 3 + i) / 6)) * min(1, (f - SAVE + 1.6) / 2.5); o.scale = ((.30 - .11 * i) * q,) * 3; o.location = V((-.20, -.42 - .05 * i, 1.24)); o.rotation_euler = (0, .4 + .3 * i, 0)
+    for i, o in enumerate(STARS): u = (f - SAVE - 3 - i) / 16; o.scale = (.085 * math.sin(math.pi * max(0, min(1, u))),) * 3; o.location = V((-.85 + .42 * i, .3, 1.75 + .16 * (i % 2))); o.rotation_euler = (0, u + i, 0)
+    crowd(f, SAVE); fk = lambda: V((0, -.1, 1.0)); cams(f, [(1127, 0, 1174, (-.40, -4.05, 1.25), (-.02, .1, .90), 44, (-.10, -3.80, 1.20), (-.02, .1, .92), 44, -1.2, 4.0, fk, .1), (1170, 14, 1208, (.10, -4.35, 1.30), (-.02, .1, 1.02), 45, (.35, -4.65, 1.38), (-.02, .1, 1.04), 45, 1.4, 4.0, fk, .1)])
+def crowd(f, t0):
+    for i, (a, (x, y)) in enumerate(zip(CR, CX)):
+        up = ss((f - t0 - i) / 5); jp = .05 * abs(math.sin((f + 5 * i) * .3)) * (.3 + .7 * up); a.at(x, y, 180 + (14, 0, -14)[i], -.86); ar = lerp(.70, 1.42, up); a.pose(f, "happy", armL=(.26, -.06, ar), armR=(-.26, -.06, ar), bob=jp, head_tilt=.05 * math.sin(f * .2 + i * 2))
 def anim(f):
+    if f > 1000: return friends(f)
     owner(f); j = f - JAB; h = f - HIT; w = math.sin(f * .33)
     gl, gr = V((.34, -.30, .82 + .02 * w)), V((-.33, -.25, .90 - .02 * w))
     hitp = ploc((-.40, -.10, 1.10)); back = V((-.46, .10, .60))
@@ -135,6 +156,6 @@ def anim(f):
         up = ss((f - HIT - i) / 5); jp = .05 * abs(math.sin((f + 5 * i) * .3)) * (.3 + .7 * up); a.at(x, y, 180 + (14, 0, -14)[i], -.86); ar = lerp(.70, 1.42, up); a.pose(f, "happy", armL=(.26, -.06, ar), armR=(-.26, -.06, ar), bob=jp, head_tilt=.05 * math.sin(f * .2 + i * 2))
     fk = lambda: V((0, -.1, 1.0))
     cams(f, [(F0, 0, HIT - 4, (.42, -4.35, 1.42), (.0, .1, .86), 44, (.16, -3.92, 1.34), (.0, .1, .86), 44, 1.2, 4.0, fk, .1), (HIT - 6, 14, F1, (-.26, -4.36, 1.36), (-.06, .15, .88), 44, (-.40, -4.12, 1.32), (-.02, .15, .88), 44, -1.6, 4.0, fk, .1)])
-KICKS += [(JAB, .35), (HIT, 1.0), (LANDS, .5)]
+KICKS += [(JAB, .35), (HIT, 1.0), (LANDS, .5), (1181, .8)]
 if __name__ == "__main__":
     print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), flush=True); run(anim)
