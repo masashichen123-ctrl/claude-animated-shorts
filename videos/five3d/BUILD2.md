@@ -32,3 +32,7 @@ The ink line of an edge appears and disappears from frame to frame when surfaces
 - Keep render cost low: at most about 60 s a frame on 4 cores; interiors of closed objects and glass inside glass are very slow.
 - Split long scenes: ranges in READY.md at most about 170 frames each, one row per range.
 - Branch names begin with `claude/six-build-`. The last commit message is exactly `READY <short>`.
+- Colours, lights and visible parts never switch back and forth on a threshold of a wobbling value (an oven window that jumped between two yellows every few frames had to be repaired by hand): change them once, or blend smoothly.
+- Any frame must come out the same when it is rendered alone, and any scene may be cut into slices at any frame (say so in READY.md if a scene script builds only the part its first frame belongs to).
+- Be economical: do not re-read big files, look at contact sheets instead of single stills, and stop polishing once the checks pass.
+- Do not schedule reminders; background commands wake you when they end.
