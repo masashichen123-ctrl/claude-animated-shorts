@@ -23,6 +23,7 @@ def cjar(name, col, r=.10, h=.24, kind=0):
     for k in range(3):                       # rows of sweets that show through the glass
         for i in range(7): a = -math.pi / 2 + D2(-72 + 24 * i + 12 * (k % 2)); b_ = T.bm_sphere(1, 12, 8); b_.transform(Matrix.Translation((r * .97 * math.cos(a), r * .97 * math.sin(a), .045 + .058 * k)) @ Matrix.Diagonal((.024, .024, .024, 1))); P_.append(b_)
     n = len(P_) // 2; o = merged(name + "s1", P_[:n], mk("cs" + col[1:], col, gloss=.5)); o.parent = e; o.visible_shadow = False; c2 = SWEET[(SWEET.index(col) + 2) % 6]; o = merged(name + "s2", P_[n:], mk("cs" + c2[1:], c2, gloss=.5)); o.parent = e; o.visible_shadow = False; return e
+_BS = []
 class _B: pass
 def bakee(e, name): q = _B(); q.root = e; me = bake(q, name); [bpy.data.objects.remove(o) for o in [*e.children_recursive, e]]; return me
 JM = [bakee(cjar(f"jm{i}", c), f"jme{i}") for i, c in enumerate(SWEET)]; BM = []
@@ -39,6 +40,20 @@ for j in range(NZ):
 def ctr(d, S): w, h = S; d.rectangle((0, 0, w, h), fill="#fff0d4"); [d.rectangle((w * i / 12, 0, w * (i + .5) / 12, h), fill="#ff8fb4") for i in range(12)]; d.rectangle((0, 0, w, 16), fill="#e05a88"); d.rectangle((0, h - 60, w, h), fill="#e05a88")
 o = T.box("ctr", (2.5, .52, CT - .05), (0, 0, (CT - .05) / 2), T.toon("sh_ctr", "#ffffff", tex=tex("sh_ctr", (1500, 440), ctr), shadow=SH), c="noline"); uvplane(o); _hull(o, .010, taper=0); ib("ctrt", 2.66, .64, .06, (0, 0, CT - .03), CHO, .02, .009)
 CJ = [cjar(f"kj{i}", SWEET[i], .12, .30) for i in (0, 2, 4)]; CJ[2].location = (.12, .04, CT); CJ[0].location = (-1.05, .06, CT); CJ[1].location = (1.06, .06, CT)
+# in front of the counter: a big wrapped sweet, two swags of ribbon and two gumball machines
+q = T.ell("bsw", (.20, .055, .20), (0, -.30, .42), mk("bsw", "#ff5f8f", gloss=.6), c="noline", seg=40, rings=24); _hull(q, .010, taper=0)
+for s in (-1, 1): q = merged(f"bsf{s}", [bmv for bmv in [T.bm_sphere(1, 16, 10) for _ in range(3)] if not bmv.transform(Matrix.Translation((s * .25, 0, 0)) @ Matrix.Rotation(D2(s * -34 * (len([0 for z in _BS if z == s]) - 1)), 4, "Y") @ Matrix.Translation((s * .07, 0, 0)) @ Matrix.Diagonal((.12, .035, .045, 1))) and not _BS.append(s)], mk("bsf", "#ffd84a")); q.location = (0, -.30, .42); _hull(q, .009, taper=0)
+for i, (r, c) in enumerate(((.145, "#fff6e4"), (.085, "#48c0f0"))): q = T.ell(f"bsr{i}", (r, .03, r), (0, -.335 - .012 * i, .42), mk("bsr" + c[1:], c), c="noline", seg=36, rings=20)
+for s in (-1, 1):
+    q = Tube(f"swg{s}", 40, .022, mk("swg", "#48c0f0", shade=SH), .008); q.set([(s * lerp(.22, 1.20, u / 39), -.305, .70 - .15 * math.sin(math.pi * u / 39)) for u in range(40)])
+    m = REDD if s < 0 else mk("gmt", "#2fae9a", shade=SH); q = lathe(f"gmb{s}", [(0, 0), (.13, 0), (.13, .03), (.075, .07), (.085, .24), (.13, .29), (0, .29)], m, "noline", 32, smooth=True); q.location = (s * .70, -.56, 0); _hull(q, .008, taper=0)
+    q = T.ell(f"gmg{s}", (.165, .165, .155), (s * .70, -.56, .415), mk("jg", "#dff2fa"), c="noline", seg=32, rings=20); _hull(q, .008, taper=0); q = lathe(f"gmc{s}", [(0, .60), (.03, .59), (.06, .565), (.10, .545), (0, .545)], m, "noline", 28, smooth=True); q.location = (s * .70, -.56, 0); _hull(q, .007, taper=0)
+    for k, c in enumerate(SWEET[:4]):
+        P2_ = []
+        for i in range(22):
+            if i % 4 != k: continue
+            a, e_ = D2(-165 + 30 * (i % 6) + 15 * (i // 6 % 2)), D2(-42 + 19 * (i // 6)); b_ = T.bm_sphere(1, 12, 8); b_.transform(Matrix.Translation((.150 * math.cos(a) * math.cos(e_), .150 * math.sin(a) * math.cos(e_), .142 * math.sin(e_))) @ Matrix.Diagonal((.029, .029, .029, 1))); P2_.append(b_)
+        q = merged(f"gmk{s}{k}", P2_, mk("cs" + c[1:], c, gloss=.5)); q.location = (s * .70, -.56, .415); q.visible_shadow = False
 def lolly(name, x, y, z, col, r=.065, h=.22, par=None):
     e = _em(name); e.parent = par; e.location = (x, y, z); A(e, rod(name + "s", V((0, 0, 0)), V((0, 0, h)), .008, WHT, c="noline"), .004); A(e, _cyl(name + "d", r, .024, (0, 0, h + r * .8), mk("lo" + col[1:], col, gloss=.6), X90), .006); t = [V(((r * .12 + r * .72 * i / 26) * math.cos(i * .62), -.0125, h + r * .8 + (r * .12 + r * .72 * i / 26) * math.sin(i * .62))) for i in range(27)]; q = Tube(name + "w", 27, .006, WHT, 0.0001, 6); q.set(t); q.b.o.hide_render = True; q.a.o.parent = e; q.a.o.visible_shadow = False; return e
 LB = lathe("lbase", [(0, 0), (.13, 0), (.15, .07), (.11, .12), (0, .12)], REDD, "noline", 30, smooth=True); LB.location = (-.78, .10, CT); _hull(LB, .007, taper=0); LO = [lolly(f"lo{i}", -.78 + .075 * (i - 1), .10 + .03 * (i % 2), CT + .10, SWEET[(1, 4, 3)[i]]) for i in range(3)]
@@ -95,9 +110,10 @@ def anim(f):
     [show(o, 0) for o in ST + HE + CAN]; [show(c[0], 0) for c in CF]; show(LAST, 0); show(NEED, 0); THR.set([], False); show(SPO, 1 if f < SWAP else 0); NP.shape(None, False); show(SGN, 0); TB.root.location.z = -20
     for a in CI + [KD, GK]: a.hide()
     for i, o in enumerate(LO): show(o, 1 if not (i == 1 and f >= EAT - 8) else 0)
+    for e in (*TB.leg, TB.h, *TB.ears): e.scale = (1, 1, 1)
     # shelves: the panels turn in a wave
     for e, i, j in CELL: u = clamp((f - WAVE - 2.2 * i - 3.0 * (NZ - 1 - j)) / 13); k = u * u * (3 - 2 * u) + .10 * math.sin(math.pi * u) * u; e.rotation_euler = (0, 0, math.pi * k)
-    mx, wx = -.52, .52; jx = ss((f - 822) / 7); CJ[2].location = (lerp(.12, .82, jx), .04 + .10 * jx, CT + .10 * math.sin(math.pi * jx)); 
+    mx, wx = -.52, .52; jx = ss((f - 822) / 7); CJ[2].location = (lerp(.05, .82, jx), .04 + .10 * jx, CT + .10 * math.sin(math.pi * jx)); 
     if f < SWAP:                                 # ---- newspaper, idea, sewing
         tl = ss((f - LOW) / 12); aw = ss((f - 822) / 7); pz = 1.12 + .010 * math.sin(f * .2) * tl; th = tl * 1.02; c = V((-.30, .10, pz)).lerp(V((-.30, .30, .93)), tl); c = c.lerp(V((-1.6, .5, .95)), aw)
         ux = V((1, 0, 0)); uz = V((0, math.sin(th), math.cos(th))); nn = ux.cross(uz) * -1
@@ -114,7 +130,7 @@ def anim(f):
         if f >= 822: mL = gL.lerp(V((-.26, .05, CT + .22 + .04 * math.sin(f * .7))), ss((f - 824) / 6)); mR = gR.lerp(V((-.62, .20, CT + .18)), ss((f - 824) / 6))
         SM.at(mx + .20 * (1 - sew), .60, 10 * sew * (1 - jo)); SM.pose(f, "neutral" if f < LOW + 6 else "smile" if f < SAW - 1 else "pt_ooh" if f < IDEA - 2 else "dl_joy" if f < 830 else "smug" if f < 850 else "dl_joy", nb=saw, armL=mL.lerp(V((-.28, .20, 1.14)), jo), armR=mR.lerp(V((-.84, .24, 1.18)), jo), head_nod=.16 * tl * (1 - ss((f - SAW) / 4)), head_yaw=.10 * tl, head_tilt=.06 * math.sin(f * .15), bob=bn * .9 + .02 * abs(math.sin(f * .5 + 1)) * jo)
         # sweets hop out of her jar
-        for i, o in enumerate(CAN): fly(o, f - TOSS - i * .7, (.12, .0, CT + .34), (.0026 * (i % 5 - 2.), -.008 - .004 * (i % 3), .040 + .005 * (i % 4)), .0046, .02, life=34)
+        for i, o in enumerate(CAN): fly(o, f - TOSS - i * .7, (.05, .0, CT + .34), (.0024 * (i % 5 - 2.), -.008 - .004 * (i % 3), .040 + .005 * (i % 4)), .0046, .02, life=34)
         CJ[2].rotation_euler = (0, .16 * math.sin(f * 1.3) * bump(f, TOSS + 3, 9), 0)
         for i, o in enumerate(ST): u = (f - IDEA + 1 - (i % 3)) / 15; an = D2(12 + 156 * i / 7); o.location = (.0 + (.72 + .22 * u) * math.cos(an), .45, 1.36 + (.42 + .20 * u) * math.sin(an)); show(o, .055 * math.sin(math.pi * clamp(u))) if 0 < u < 1 else None
         if f >= 829:                             # the bear grows part by part
@@ -139,13 +155,13 @@ def anim(f):
         if t > 0: z = lerp(1.05, 0, min(1, t / 9) ** 2) if t < 9 else .05 * math.exp(-(t - 9) / 5) * math.sin((t - 9) * .8); SGN.location = (0, YF - .30, 2.02 + z); SGN.rotation_euler = (.10 * math.exp(-max(0, t - 9) / 12) * math.sin(t * .45), .05 * math.exp(-max(0, t - 9) / 14) * math.sin(t * .4), 0); show(SGN)
         for i, o in enumerate(ST): u = (f - SIGN - (i % 2)) / 14; s = -1 if i < 4 else 1; o.location = (s * (.74 + .14 * u), YF - .40, 1.62 + .13 * (i % 4) + .06 * u); show(o, .06 * math.sin(math.pi * clamp(u))) if 0 < u < 1 else None
         # everybody runs in
-        W_ = ((GK, -2.9, -.56, YF - 1.20, 0), (KD, 2.9, .58, YF - 1.22, 2), (CI[0], -3.2, -.92, YF - .72, 3), (CI[1], 3.2, .94, YF - .74, 5), (CI[2], -3.9, -1.27, YF - 1.10, 9), (CI[3], 3.9, 1.27, YF - 1.12, 11))
+        W_ = ((GK, -2.9, -.56, YF - 1.20, 0), (KD, 2.9, .58, YF - 1.22, 2), (CI[0], -3.2, -.92, YF - .72, 3), (CI[1], 3.2, .94, YF - .74, 5), (CI[2], -3.9, -1.18, YF - 1.00, 9), (CI[3], 3.9, 1.18, YF - 1.02, 11))
         if f >= CROWD - 6:
             for i, (a, xa, xb, y, dl) in enumerate(W_):
                 f0, f1 = CROWD - 6 + dl, CROWD + 9 + dl; s = 1 if xb < 0 else -1; u = clamp((f - f0) / (f1 - f0)); x = lerp(xa, xb, 1 - (1 - u) ** 1.5); d = abs(x - xa); m = 1 - ss((u - .8) / .2); j = f - f1; hp = abs(math.sin(j * .36 + i)) * (.17 if i < 2 else .08) if j > 0 else 0; hp *= ss(j / 4); hh = a.ch.scale if hasattr(a.ch, "scale") else 1.
                 if u < 1: walk(a, f, x, y, 74 * s, d, m, st=.36, expr="dl_joy", nb=True, lean=.10, armL=V((x + .25 * s, y - .16, .85)), armR=V((x + .05 * s, y - .24, .9)))
                 else: fr = V((x + s * .32, y + .10, 1.20 * hh + hp + .04 * math.sin(f * .7 + i))); bk = V((x - s * .06, y - .26, 1.02 * hh + hp)); a.at(x, y, 62 * s); a.pose(f, ("dl_joy", "gr_awe", "rm_adore", "ck_awe", "dl_joy", "gr_awe")[i], nb=True, bob=hp, legs=((.085, 0, hp * .85), (-.085, 0, hp * .85)), armL=bk if s > 0 else fr, armR=fr if s > 0 else bk, head_yaw=-.25 * s, head_nod=-.06, head_tilt=.08 * math.sin(f * .3 + i))
-            for i, o in enumerate(HE): u = ((f - CROWD - 14 - 4 * i) % 34) / 30; s = (-1, 1)[i % 2]; o.location = (s * (.05 + .05 * (i % 3)), YF - .32, 1.24 + .34 * u); o.rotation_euler = (0, .2 * math.sin(f * .2 + i), 0); show(o, .9 * math.sin(math.pi * clamp(u)) ** .7) if f > CROWD + 14 + 4 * i and 0 < u < 1 else None
+            for i, o in enumerate(HE): u = ((f - CROWD - 14 - 4 * i) % 34) / 30; s = (-1, 1)[i % 2]; o.location = (s * (.05 + .05 * (i % 3)), YF - .32, 1.24 + .34 * u); o.rotation_euler = (0, .2 * math.sin(f * .2 + i), 0); show(o, .9 * math.sin(math.pi * clamp(u)) ** .7 * (1 - ss((f - 994) / 5))) if f > CROWD + 14 + 4 * i and 0 < u < 1 else None
     if f >= 990:                                 # ---- toys instead of candy
         ea = ss((f - EAT + 8) / 6); mou = ss((f - EAT + 1) / 3); shr = ss((f - EAT - 4) / 5) * (1 - ss((f - JUMP + 1) / 5)); wk = 1 - ea; lk = ss((f - JUMP + 2) / 5)
         b_ = .025 * abs(math.sin(f * .55)); SM.at(mx, .60, 0); hz = V((mx + .22, .16, .90 + .06 * math.sin(f * .8))); hm = V((mx - .10, .18, .98)).lerp(V((mx - .15, .26, 1.07)), mou)
@@ -156,17 +172,17 @@ def anim(f):
         k = pop((f - 1015) / 8); j = f - JUMP; TB.at(0, -.05, CT, 0); hop = .09 * abs(math.sin((f - 1012) * .30)) * (f > 1012) * (1 - ss((f - JUMP + 8) / 6)); cr = bump(f, JUMP - 1, 4)
         if j <= 0: TB.root.location.z = CT + hop; TB.pose(yaw=12 * math.sin(f * .2) * (1 - ss((f - JUMP + 8) / 6)), tilt=6 * math.sin(f * .3), wide=1.1, lid=bblink(f, 1, 31), mouth="smile", arms=((1.05, -.62, 1.5 + .3 * math.sin(f * .6)), (-1.05, -.62, 1.5 - .3 * math.sin(f * .6))), sq=1 - .22 * cr, k=k)
         else:
-            u = clamp(j / 10.); e_ = V((0, -.05, CT)); cm = cam.matrix_world; tgt = cm @ V((0, 0, -.30)) - V((0, -.10, BU * 1.98)); p = e_.lerp(tgt, u ** 1.25) + V((0, 0, .30 * math.sin(math.pi * u) * (1 - u * .4))); TB.at(p.x, p.y, p.z, 0); TB.pose(yaw=0, tilt=14 * math.sin(u * math.pi), pitch=0, wide=1.25, mouth="open", open_=.8 * (1 - ss((u - .5) / .4)) + .1, arms=((1.15, -.75, 1.75), (-1.15, -.75, 1.75)), sq=1.06, legs=(-20, -20), k=1)
+            u = clamp(j / 10.); e_ = V((0, -.05, CT)); cm = cam.matrix_world; tgt = cm @ V((0, 0, -.42 / .17 * BU)) - V((0, 0, BU * 2.02)); p = e_.lerp(tgt, u ** 1.25) + V((0, 0, .30 * math.sin(math.pi * u) * (1 - u * .4))); TB.at(p.x, p.y, p.z, 0); TB.pose(yaw=0, tilt=14 * math.sin(u * math.pi), pitch=0, wide=lerp(1.25, 1.1, ss((u - .5) / .4)), mouth="open" if u < .65 else "smile", open_=.8 * (1 - ss((u - .35) / .3)) + .1, arms=((1.15, -.75, 1.75), (-1.15, -.75, 1.75)), sq=1.06, legs=(-20, -20), k=1)
         for i, (o, a, b2, c2) in enumerate(CF): t = f - WAVE - 6 - 10 * a; o.location = (lerp(-1.5, 1.5, b2), .9 + .5 * c2, 3.1 - .055 * t); o.rotation_euler = (t * .3 + i, t * .2, i); show(o, 1 if 0 < t < 46 else 0)
     cams(f, SHOTS)
 DP = .31 * 1920 / 2040 / .9412 * .9412 / math.tan(D2(23)); PY = .10
 SHOTS = [(745, 0, 764, (-.30, PY - DP, 1.12), (-.30, PY, 1.12), 46, (-.02, -3.0, 1.30), (-.02, .4, 1.17), 46, 0, 7, lambda: V((-.1, .4, 1.0)), .0),
          (758, 14, 828, (-.03, -2.98, 1.30), (-.02, .4, 1.17), 46, (.02, -2.62, 1.28), (.0, .4, 1.16), 46, 0, 7, lambda: V((0, .4, 1.0)), .0),
-         (820, 16, 862, (.10, -2.45, 1.30), (.0, .2, 1.11), 46, (-.06, -2.15, 1.26), (.0, .2, 1.08), 46, 0, 7, lambda: V((0, 0, 1.0)), .0),
+         (820, 16, 862, (.10, -2.68, 1.30), (.0, .2, 1.11), 46, (-.06, -2.45, 1.26), (.0, .2, 1.08), 46, 0, 7, lambda: V((0, 0, 1.0)), .0),
          (859, 13, SWAP, (0, -.40, CT + BU * 2.02), (0, 0, CT + BU * 2.02), 46, (0, -.40, CT + BU * 2.02), (0, 0, CT + BU * 2.02), 46, 0, 12, lambda: V((0, -.2, 1.1)), .0),
          (SWAP, 0, 912, (0, YF + .36 + .03 - .40, PZ + .16 + BU * 2.02), (0, YF + .36, PZ + .16 + BU * 2.02), 46, (.10, YF - 3.15, 1.36), (.0, YF, 1.34), 46, 0, 8, lambda: V((0, YF + .3, 1.0)), .1),
          (904, 20, 948, (.10, YF - 3.15, 1.36), (.0, YF, 1.34), 46, (-.10, YF - 3.6, 1.42), (.0, YF, 1.44), 46, 0, 8, lambda: V((0, YF + .3, 1.0)), .0),
-         (944, 14, 996, (.06, YF - 6.3, 1.45), (.0, YF, 1.62), 46, (-.06, YF - 5.75, 1.45), (.0, YF, 1.55), 46, 0, 8, lambda: V((0, YF - .4, 1.0)), .0),
+         (944, 14, 996, (.08, YF - 7.2, 1.45), (.0, YF, 1.66), 46, (-.08, YF - 6.5, 1.45), (.0, YF, 1.55), 46, 0, 8, lambda: V((0, YF - .4, 1.0)), .0),
          (992, 18, 1060, (.0, -3.10, 1.42), (.0, 1.0, 1.30), 46, (.0, -2.95, 1.40), (.0, 1.0, 1.26), 46, 0, 8, lambda: V((0, .8, 1.1)), .0)]
 KICKS += [(SAW, .25), (IDEA, .3), (857, .3), (SIGN, .4), (CROWD + 9, .3)]
 if __name__ == "__main__": run2(anim)

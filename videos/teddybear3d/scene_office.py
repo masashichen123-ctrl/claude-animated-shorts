@@ -61,8 +61,9 @@ def anim(f):
     [show(o, 0) for q in PUF for o in q]; [show(o, 0) for o in HE]; GLO.rotation_euler = (0, 0, f * .02)
     # the bear: held out, put on the stool, grabbed
     dn = ss((f - PUT + 6) / 8); gr = ss((f - HUG + 1) / 4); hld = V((SX, SY - .02, .60 + .015 * math.sin(f * .3))); sit = V((SX, SY, SZ)); hg = V((X - .015, -.40, .385)); cu = ss((f - CAUGHT) / 3); tw = .05 * math.sin((f - HUG) * .42) * gr * (1 - cu)
-    p = hld.lerp(sit, dn).lerp(hg, gr) + V((0, 0, .14 * math.sin(math.pi * gr))); TB.at(p.x + tw, p.y, p.z, 0)
-    TB.pose(yaw=14 * math.sin((f - 1062) * .08) * ss((f - 1062) / 8) * (1 - gr) + (28 * ss((f - 1090) / 6) * (1 - ss((f - PEEK) / 6)) * (1 - gr)), tilt=(6 * math.sin(f * .13)) * ss((f - 1062) / 8) * (1 - gr) - 9 * gr * (1 - cu), wide=1.1 + .18 * cu, lid=0 if cu or f < 1064 else bblink(f, 1, 39), mouth="smile", brow="up" if 1090 < f < PEEK + 6 else None, arms=((.92, -.62, .74 + .10 * math.sin(f * .3)), (-.92, -.62, .74 - .10 * math.sin(f * .3))) if gr < .5 else ((.80, -.78, 1.60), (-.80, -.78, 1.60)), legs=(0, 0) if gr < .5 else (-16, -16), sq=1 + .05 * bump(f, PUT + 3, 3) - .06 * bump(f, HUG + 4, 3), k=1)
+    hop = max(0, math.sin((f - 1101) * math.pi / 7)) if 1101 < f < 1108 or 1115 < f < 1122 else 0; wv = ss((f - 1099) / 4) * (1 - ss((f - 1121) / 5))
+    p = hld.lerp(sit, dn).lerp(hg, gr) + V((0, 0, .14 * math.sin(math.pi * gr) + .07 * hop)); TB.at(p.x + tw, p.y, p.z, 0)
+    TB.pose(yaw=14 * math.sin((f - 1062) * .08) * ss((f - 1062) / 8) * (1 - gr) + (28 * ss((f - 1090) / 6) * (1 - ss((f - PEEK) / 6)) * (1 - gr)), tilt=(6 * math.sin(f * .13)) * ss((f - 1062) / 8) * (1 - gr) - 9 * gr * (1 - cu), wide=1.1 + .18 * cu, lid=0 if cu or f < 1064 else bblink(f, 1, 39), mouth="smile", brow="up" if 1090 < f < PEEK + 6 else None, arms=((.92 + .10 * wv, -.62, .74 + .10 * math.sin(f * .3) + .75 * wv), (-.92, -.62, .74 - .10 * math.sin(f * .3))) if gr < .5 else ((.80, -.78, 1.60), (-.80, -.78, 1.60)), legs=(0, 0) if gr < .5 else (-16, -16), sq=1 + .05 * bump(f, PUT + 3, 3) - .06 * bump(f, HUG + 4, 3) + .07 * bump(f, 1109, 3) + .07 * bump(f, 1123, 3), k=1)
     # the girl: brings it, tiptoes away, peeks out from behind the red curtain
     if f < 1118:
         gx = -.56; go = f - 1090

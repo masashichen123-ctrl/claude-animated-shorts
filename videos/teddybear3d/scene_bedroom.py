@@ -66,7 +66,7 @@ def anim(f):
     # the bear listens, shrugs, stares
     shr = bump(t, SHRUG + 2, 13); wk = 1 if -20 <= t < -9 else 0; to = ss((t + 38) / 8) * (1 - ss((t + 26) / 6)) if t < 0 else 0; fk = ss((t + 25) / 6) if t < 0 else 1
     yw = lerp(0, -20, to) + lerp(0, -17, fk) * (1 - ss((t - SHRUG + 12) / 8)) * (1 if t > -26 else 0) + 24 * tn; yw = yw * (1 - .75 * (1 if False else 0))
-    BE.at(BX, BY, BT, 0); BE.pose(yaw=yw, pitch=3 * math.sin(fr * .10), tilt=8 * math.sin(t * .13 + .5) * (1 - tn) * (1 - shr) + 13 * shr, lids=(0, 1) if wk else None, lid=1 if t in (-33, -32) else bblink(t + 400, 0, 53) if t < BURST and not wk else 0, wide=1.02 + .30 * sc_ - .0 * no, brow=None if not sc_ else "up", mouth="stitch" if -36 < t < SHRUG + 14 and not wk else "smile" if t < RAT + 4 else "o", open_=.6, look=(.5 * tn, 0),
+    BE.at(BX, BY, BT, 0); BE.pose(yaw=yw, pitch=3 * math.sin(fr * .10), tilt=8 * math.sin(t * .13 + .5) * (1 - tn) * (1 - shr) + 13 * shr, lids=(0, 1) if wk else None, lid=1 if t in (-33, -32) else bblink(t + 400, 0, 53) if -9 < t < BURST else 0, wide=1.02 + .30 * sc_ - .0 * no, brow=None if not sc_ else "up", mouth="stitch" if -36 < t < SHRUG + 14 and not wk else "smile" if t < RAT + 4 else "o", open_=.6, look=(.5 * tn, 0),
             arms=((lerp(.92, 1.10, shr), -.62, lerp(.74, 1.75, shr)), (lerp(-.92, -1.10, shr), -.62, lerp(.74, 1.75, shr))), sq=1 + .012 * math.sin(fr * .11) + .05 * bump(t, SHRUG, 6) + .06 * bump(t, BURST + 2, 4), ear=.12 * math.sin(t * 1.1) * bump(t, 28, 8))
     # the president steps out of the wardrobe
     if BURST - 2 < t < 200:
@@ -74,7 +74,7 @@ def anim(f):
         if u < 1: walk(TR, t, x, y, lerp(6, -14, q), d, m, st=.34, expr="smug", nb=True, armL=V((x + .22, y - .20, .72 + z)), armR=V((x - .20, y - .22, .74 + z))); TR.ch.root.location.z += z if hasattr(TR.ch, "root") else 0
         else:
             w_ = (.02 * math.sin((t - NO) * 1.5) * math.exp(-(t - NO) / 5) if t > NO else 0); hd = V((x - .22, y - .20, .66)).lerp(V((x - .37, y - .34, 1.02)), ss((t - 77) / 6)).lerp(V((x - .38, y - .40, 1.08)), no); sp = ss((t - GO_) / 6); hd = hd.lerp(V((x - .30 + .16 * math.cos(t * .9), y - .30, 1.10 + .14 * math.sin(t * .9))), sp)
-            TR.at(x, y, -14); TR.pose(min(t, 88) if t < GO_ else t, "smug" if t < NO - 4 else "angry" if t < GO_ + 1 else "smug", nb=True, armR=hd + V((0, 0, w_)), armL=(.30, -.10, .66), head_yaw=.30 * math.sin((t - NO) * .75) * ss((t - NO) / 2) * (1 - ss((t - 103) / 6)), head_tilt=-.05 * pr, head_nod=.08 * no, bob=.02 * bump(t, NO, 4), poles={"L": (.9, -.1, .2)})
+            TR.at(x, y, -14); TR.pose(min(t, 88) if t < GO_ else t, "smug" if t < NO - 4 else "angry" if t < GO_ + 1 else "smug", nb=True, armR=hd + V((0, 0, w_)), armL=(.25, -.12, .50), head_yaw=.30 * math.sin((t - NO) * .75) * ss((t - NO) / 2) * (1 - ss((t - 103) / 6)), head_tilt=-.05 * pr, head_nod=.08 * no, bob=.02 * bump(t, NO, 4), poles={"L": (.5, .3, .1)})
     # leaves blow out of the wardrobe, hang in the air at his "no", then sweep over the lens into the forest
     if BURST - 1 < t < 200:
         for i, o in enumerate(LV.o):
@@ -88,9 +88,9 @@ def anim(f):
             r = random.Random(i * 5 + 1); a = (t - 121) / 17; u0 = r.uniform(-.1, 1.1); v0 = r.uniform(-.05, 1.05); k = ss((t - GO_ - 3 * r.random()) / 8.); e_ = fq(u0, v0 - .25 * a + .1 * math.sin(i + a * 4)); b_ = V((WX - .1, WY, 1.2)); o.location = b_.lerp(e_, k); o.rotation_euler = (a * 5 + i, a * 4, i); show(o, .25 + .75 * k)
 FOV = [46]
 Z_ = BT + BU * 2.02
-SHOTS = [(-42, 0, -18, (BX - .01, BY - .95, Z_), (BX - .01, 0, Z_), 46, (.03, -3.75, 1.16), (-.03, 0, 1.02), 46, 0, 9, lambda: V((BX, BY - .3, 1.1)), .0),
-         (-26, 16, 56, (.03, -3.75, 1.16), (-.03, 0, 1.02), 46, (-.02, -3.35, 1.18), (-.05, 0, 1.04), 46, 0, 9, lambda: V((0, -.3, 1.1)), .0),
+SHOTS = [(-42, 0, -18, (BX - .01, BY - .95, Z_), (BX - .01, 0, Z_), 46, (-.04, -3.85, 1.16), (-.09, 0, 1.02), 46, 0, 9, lambda: V((BX, BY - .3, 1.1)), .0),
+         (-26, 16, 56, (-.04, -3.85, 1.16), (-.09, 0, 1.02), 46, (-.07, -3.45, 1.18), (-.09, 0, 1.04), 46, 0, 9, lambda: V((0, -.3, 1.1)), .0),
          (50, 15, 104, (.62, -5.15, 1.26), (.56, 0, 1.12), 46, (.60, -4.75, 1.20), (.56, 0, 1.08), 46, 0, 8, lambda: V((1.1, -.4, 1.1)), .0),
          (100, 16, 124, (.60, -4.75, 1.20), (.56, 0, 1.08), 46, (1.00, -3.4, 1.16), (1.0, 0, 1.08), 46, 0, 8, lambda: V((1.1, -.4, 1.1)), .0)]
-KICKS += [(BURST, .5), (NO, .6)]
+KICKS += [(BURST, .5), (NO, 1.)]
 if __name__ == "__main__": run2(anim)
