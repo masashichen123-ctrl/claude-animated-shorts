@@ -251,10 +251,11 @@ class Specs:
     def m_pet(d): bpy.context.view_layer.update(); return d.h.matrix_world @ Matrix.Translation((0, d.hf(0, d.ez) - .040, d.ez - .002)) @ Matrix.Scale(1.06, 4)
 def mblend(A_, B_, u): l, q, k = A_.decompose(); l2, q2, k2 = B_.decompose(); return Matrix.LocRotScale(l.lerp(l2, u), q.slerp(q2, u), k.lerp(k2, u))
 # ---------------------------------------------------------------- the cast (same clothes in every scene)
-def george(name="ge", seed=4, hat=False, glasses=True):
+def george(name="ge", seed=4, hat=False, glasses=True, cap=False):
     """our engineer: red jumper, braces, round glasses, brown hair; green hat with a feather outside"""
-    a = Act(Char(name, shirt="#e8452f", hair="#7a4222", hair_style="none" if hat else "mop"), seed); braces(a.ch, "#3a2f6a"); tie(a.ch, "#ffc23a", bow=True)
+    a = Act(Char(name, shirt="#e8452f", hair="#7a4222", hair_style="none" if hat or cap else "mop"), seed); braces(a.ch, "#3a2f6a"); tie(a.ch, "#ffc23a", bow=True)
     if hat: felt_hat(a.ch, "#3f9a4a", "#ffd23f", feather="#ffd23f")
+    if cap: beret(a.ch, "#3f4fb8", "#ffd23f")
     a.sp = Specs(name + "_sp") if glasses else None
     if a.sp: a.sp.e.parent = a.ch.head; a.sp.e.location = (.004, -RY * 1.075, .002)
     return a
@@ -375,10 +376,21 @@ def trousers_tex(): return clothpaint("trou", "#3f63c8", "#3350ac", "#5078dc", l
 def velvet_tex(): return clothpaint("velv", "#c8286a", "#a01c58", "#e2488a")
 def coat_tex(): return clothpaint("coat", "#f6f8ff", "#dde2f6", "#ffffff", lambda d, S: ([d.ellipse((330, y, 372, y + 42), fill="#5a78d8", outline="#33243a", width=6) for y in (180, 400, 620, 840)], d.line((300, 0, 300, S[1]), fill="#33243a", width=6), d.rounded_rectangle((450, 500, 640, 720), 20, fill="#eef2ff", outline="#33243a", width=6)))
 BUSHM2 = T.toon("vc_bush", "#ffffff", tex=leafpaint("vcb", "#4aa03c"), shadow=(.48, .54, .76)); BUSHM3 = T.toon("vc_bush3", "#ffffff", tex=leafpaint("vcc", "#78b83c"), shadow=(.50, .54, .74))
+def nightsky(d, S, cs=("#0c1238", "#121a4a", "#1a2460", "#1c2664", "#1c2664")):
+    """the same stars over the moon and over the village"""
+    w, h = S; gradient(d, S, *cs); R_ = random.Random(12)
+    for i in range(330):
+        x, y, r = R_.uniform(0, w), R_.uniform(0, h * .92), R_.choice((2.2, 3, 3, 4.2, 5.5)); r *= max(.35, 1 - y / h * .8); c = R_.choice(("#ffffff", "#fff2b8", "#cfe0ff")); d.ellipse((x - r, y - r, x + r, y + r), fill=c)
+        if r > 4: d.polygon([(x - r * 3, y), (x, y - r * .5), (x + r * 3, y), (x, y + r * .5)], fill=c); d.polygon([(x, y - r * 3), (x + r * .5, y), (x, y + r * 3), (x - r * .5, y)], fill=c)
+SKYP = dict(w=30, h=56, loc=(0, 14, 24)); UP0, UP1 = V((0, -4.6, 1.5)), V((0, 14, 23.7))          # picture plane and the look up into the stars where one place becomes the other
 # ---------------------------------------------------------------- camera
 def gpos(f, K_):
     """smooth curve through knots (frame, place, look, fov)"""
-    n = len(K_); X = [k[0] for k in K_]; Y = [list(k[1]) + list(k[2]) + [k[3]] for k in K_]; f = clamp(f, X[0], X[-1]) if n > 1 else f; i = max(0, min(n - 2, next((j for j in range(n - 1) if f < X[j + 1]), n - 2))); tg = lambda j, c: ((Y[1][c] - Y[0][c]) / (X[1] - X[0]) if j == 0 else (Y[-1][c] - Y[-2][c]) / (X[-1] - X[-2]) if j == n - 1 else (Y[j + 1][c] - Y[j - 1][c]) / (X[j + 1] - X[j - 1])); h = X[i + 1] - X[i]; u = (f - X[i]) / h
+    n = len(K_); X = [k[0] for k in K_]; Y = [list(k[1]) + list(k[2]) + [k[3]] for k in K_]; f = clamp(f, X[0], X[-1]) if n > 1 else f; i = max(0, min(n - 2, next((j for j in range(n - 1) if f < X[j + 1]), n - 2))); tg = lambda j, c: ((Y[1][c] - Y[0][c]) / (X[1] - X[0]) if j == 0 else (Y[-1][c] - Y[-2][c]) / (X[-1] - X[-2]) if j == n - 1 else (Y[j + 1][c] - Y[j - 1][c]) / (X[j + 1] - X[j - 1])); h = X[i + 1] - X[i]; u = (f - X[i]) / h; tg0 = tg
+    def tg(j, c):          # no overshoot after a fast move
+        t = tg0(j, c)
+        if 0 < j < n - 1: a, b = (Y[j][c] - Y[j - 1][c]) / (X[j] - X[j - 1]), (Y[j + 1][c] - Y[j][c]) / (X[j + 1] - X[j]); m = 2.5 * min(abs(a), abs(b)); t = clamp(t, -m, m) if a * b > 0 else 0.
+        return t
     return [(2 * u ** 3 - 3 * u * u + 1) * Y[i][c] + (u ** 3 - 2 * u * u + u) * h * tg(i, c) + (3 * u * u - 2 * u ** 3) * Y[i + 1][c] + (u ** 3 - u * u) * h * tg(i + 1, c) for c in range(7)]
 def glide(f, K_, roll=0., fstop=7, focus=(0, 0, 0)):
     """one camera that never stops"""
