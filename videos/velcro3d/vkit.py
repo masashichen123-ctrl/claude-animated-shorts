@@ -332,6 +332,24 @@ class LeafWipe:
     def set(s, u):
         on = 0 < u < 1; tagv(s.e, on)
         if on: h = s.D * 12 / cam.data.lens if False else 1.; bpy.context.view_layer.update(); fov = cam.data.angle; k = s.D * math.tan(fov / 2) / .52; s.e.matrix_world = cam.matrix_world @ Matrix.Translation((lerp(1.02, -1.02, u) * k, 0, -s.D)) @ Matrix.Rotation(lerp(.12, -.12, u), 4, "Z") @ Matrix.Scale(k, 4)
+class Flash:
+    """glow card right in front of the lens; set(g) after the camera: 0 = off, 1 = nearly covers everything"""
+    def __init__(s, col="#ffe9a0", name="flash"): s.m = flatm(name, col, 1.15, .5); s.o = box(name, 1, .001, 1, ZERO, s.m); s.o.visible_shadow = False; s.mx = next(n for n in s.m.node_tree.nodes if n.bl_idname == "ShaderNodeMixShader"); hide(s.o, True)
+    def set(s, g):
+        hide(s.o, g <= .002)
+        if g > .002: bpy.context.view_layer.update(); D_ = .11; h_ = 2 * D_ * math.tan(cam.data.angle / 2) * 1.3; s.mx.inputs[0].default_value = .85 * g; s.o.matrix_world = cam.matrix_world @ Matrix.Translation((0, 0, -D_)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Diagonal((h_, 1, h_, 1))
+class Eyes:
+    """a pair of comic eyes for things: at(M) or parent; pose(open 0..1, look, brow None | sad | angry | up)"""
+    def __init__(s, name, r=.06, gap=1.05, par=None):
+        e = s.e = _em(name); e.parent = par; s.r = r; s.op = []; s.br = []
+        for x in (-1, 1):
+            o = _em(f"{name}o{x}"); o.parent = e; o.location = (x * r * gap, 0, 0); E_(f"{name}w{x}", (r, r * .55, r * 1.2), ZERO, EWH, o, r * .13, seg=26, rings=18); p = _em(f"{name}p{x}"); p.parent = o; q = T.ell(f"{name}q{x}", (r * .56, r * .22, r * .70), (0, -r * .46, 0), EYEB, c="noline", seg=20, rings=12); q.parent = p; q.visible_shadow = False; g = T.ell(f"{name}g{x}", (r * .20, r * .07, r * .20), (-r * .18, -r * .68, r * .26), GLW, c="noline", seg=10, rings=8); g.parent = p; g.visible_shadow = False
+            w = _em(f"{name}b{x}"); w.parent = e; ink_line(f"{name}l{x}", [(u * r, 0, v * r) for u, v in arcp(0, -.5, .95, .60, 25, 155)], r * .17, w); s.op.append((o, p)); s.br.append((w, x))
+    def pose(s, k=1., look=(0, 0), brow=None, wide=1.):
+        tagv(s.e, k > .03)
+        if k <= .03: return
+        for o, p in s.op: o.scale = (wide, 1, max(.06, k) * wide); p.location = (s.r * .32 * look[0], 0, s.r * .36 * look[1])
+        for w, x in s.br: tagv(w, brow is not None); bz, ba = dict(sad=(1.75, -.40), angry=(1.35, .42), up=(1.95, -.10)).get(brow, (1.6, 0)); w.location = (x * s.r * 1.05, -s.r * .45, s.r * (bz + (k - 1) * .8 + (wide - 1))); w.rotation_euler = (0, -x * ba, 0)
 def clothpaint(name, base, dark, light_, extra=None):
     """cloth with long painted folds; extra(d, S) draws buttons, seams ..."""
     def fn(d, S):
