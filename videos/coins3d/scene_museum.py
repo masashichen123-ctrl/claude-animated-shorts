@@ -14,8 +14,19 @@ def sky(d, S):
     for i in range(64): q = i / 63; d.rectangle((0, h * i / 64, w, h * (i + 1) / 64 + 1), fill=tuple(int(lerp(a, b, q)) for a, b in zip((38, 104, 196), (112, 172, 222))))
     for cx, cy, r in ((.25, .30, .10), (.36, .27, .13), (.48, .31, .10), (.62, .62, .11), (.74, .58, .14), (.87, .63, .10)): d.ellipse((w * (cx - r), h * cy - w * r, w * (cx + r), h * cy + w * r * .6), fill="#c9dcf0")
 picture("win", tex("mu_sky", (600, 900), sky), 1.30, 1.95, (0, YB - .03, 2.10), c=W, d=.03)
-for x in (-.70, 0, .70): T.box(f"wf{x}", (.09 if x else .05, .10, 2.05), (x, YB - .06, 2.10), CREAM)
-for z in (1.08, 1.75, 2.42, 3.12): T.box(f"wh{z}", (1.49, .10, .09 if z in (1.08, 3.12) else .05), (0, YB - .06, z), CREAM)
+def lattice(name, vs, hs, y0, y1, m):
+    """window frame as ONE welded solid (bars that share a surface made the ink lines flip from frame to frame); vs / hs = (from, to) of each bar"""
+    X = sorted({q for b in vs for q in b}); Z = sorted({q for b in hs for q in b}); n, k = len(X) - 1, len(Z) - 1; bm = bmesh.new(); G = {}
+    v = lambda i, j, y: G.setdefault((i, j, y), None) or G.__setitem__((i, j, y), bm.verts.new((X[i], (y0, y1)[y], Z[j]))) or G[(i, j, y)]
+    on = lambda i, j: 0 <= i < n and 0 <= j < k and (any(a <= X[i] and X[i + 1] <= b for a, b in vs) or any(a <= Z[j] and Z[j + 1] <= b for a, b in hs))
+    for i in range(n):
+        for j in range(k):
+            if not on(i, j): continue
+            bm.faces.new((v(i, j, 0), v(i + 1, j, 0), v(i + 1, j + 1, 0), v(i, j + 1, 0))); bm.faces.new((v(i, j, 1), v(i, j + 1, 1), v(i + 1, j + 1, 1), v(i + 1, j, 1)))
+            for a, b, o in (((i, j), (i + 1, j), (i, j - 1)), ((i + 1, j), (i + 1, j + 1), (i + 1, j)), ((i + 1, j + 1), (i, j + 1), (i, j + 1)), ((i, j + 1), (i, j), (i - 1, j))):
+                if not on(*o): bm.faces.new((v(*a, 0), v(*a, 1), v(*b, 1), v(*b, 0)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return T.mesh_obj(name, bm, m, smooth=False)
+lattice("wframe", ((-.745, -.655), (-.025, .025), (.655, .745)), ((1.035, 1.125), (1.725, 1.775), (2.395, 2.445), (3.075, 3.165)), YB - .18, YB - .01, CREAM)
 T.box("wsill", (1.7, .22, .09), (0, YB - .10, 1.02), GOLDW)
 def coinpic(d, S, bg, c, k):
     w, h = S; d.rectangle((0, 0, w, h), fill=bg); r = w * .33; x, y = w / 2, h / 2; d.ellipse((x - r, y - r, x + r, y + r), fill=c, outline="#2a2240", width=11); q = r * .72; d.ellipse((x - q, y - q, x + q, y + q), outline="#2a2240", width=5)
