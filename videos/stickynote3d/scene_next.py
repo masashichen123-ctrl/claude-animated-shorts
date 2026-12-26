@@ -10,7 +10,7 @@ WA, WB = ttex("naw", tex("sn_naw", (1024, 1024), wa)), ttex("nbw", tex("sn_nbw",
 FA, FB = ttex("naf", tex("sn_naf", (1024, 1024), chk("#ffd9a0", "#f2a765"))), ttex("nbf", tex("sn_nbf", (1024, 1024), chk("#8fd0c8", "#63b3b8"))); TR = mt("ntrim", "#fff0cf")
 WX = (-1.62, -.58, 1.52, 2.60); wall("wa", -3.6, 1.40, YW, 4.4, WA, 1.6, WX); wall("wb", 1.40, 6.2, YW, 4.4, WB, 1.6); floor("fa", -3.6, 1.385, -6, YW + .1, FA, 1.9); floor("fb", 1.385, 6.2, -6, YW + .1, FB, 1.9)
 for n, a, b in (("a", -3.6, X0 + .05), ("b", X1 - .05, 6.2)): strip("sk" + n, a, b, YW, .06, .16, .13, TR); strip("co" + n, a, b, YW, 3.40, .16, .22, TR)
-o = lattice("div", ((-.78, -.60), (.52, YW + .06)), ((2.02, 3.9),), -X1, -X0, mt("divm", "#ffe2b0"), c="noline"); o.rotation_euler = (0, 0, math.pi / 2); _hull(o, .010, taper=0)
+o = lattice("div", ((-.80, -.70), (.52, YW + .06)), ((-.04, -.02), (1.92, 3.9)), -X1, -X0, mt("divm", "#ffe2b0"), c="noline"); o.rotation_euler = (0, 0, math.pi / 2); _hull(o, .010, taper=0)
 def sky(d, S):
     grad(d, S, "#3f9af0", "#a8dcff", "#eaf8ff"); w, h = S; [d.ellipse((w * (x - r), h * y - w * r * .6, w * (x + r), h * y + w * r * .6), fill="#ffffff") for x, y, r in ((.25, .25, .12), (.38, .20, .14), (.52, .27, .10), (.85, .35, .09))]; d.ellipse((-w * .3, h * .72, w * .8, h * 1.6), fill="#6fcf6a"); d.ellipse((w * .4, h * .78, w * 1.5, h * 1.7), fill="#4fb85a")
 picture("sky", tex("sn_nsky", (900, 900), sky), 2.4, 2.4, (-1.0, YW + 1.2, 2.1)); frame("wf", *WX, YW, TR, 1, 1)
@@ -37,15 +37,15 @@ SBX, SBY = 3.08, -.12; BX = _em("bx"); BX.location = (SBX, SBY, 0); hb("bxa", .3
 finish_uv()
 # ---------------- cast and the things in their hands
 AR = art(); SP = spencer(); CK = clerk(); JR = jar("jr"); BK = Book("bk", "#e8352f", .175, .25); WT = bpy.data.materials.get("sn_white") or T.toon("sn_white", "#ffffff", shadow=(.74, .70, .88), ao=False, grad=.35); GS = Slab("gs", .062, .20, WT, WT, 2, 10, .003, .006); GS.o.rotation_mode = "QUATERNION"; DB = goopad("db", .020, .006); DB.rotation_mode = "QUATERNION"
-SK = _em("sk"); SK.rotation_mode = "QUATERNION"; stack("sks", .27, .20, .20, (0, 0, .10), 0, SK); ST = stars(6); PF = puffs(6); STR = Drip("sd"); W_ = Walk([(-.25, -.10), (.18, -.52), (.92, -.44), (1.24, -.06), (1.66, -.04), (2.02, -.12)], GO, IN_, .30); WP, WN = Wipe("wp", "song", (-.25, 1.), .3), Wipe("wn", "note", (-.35, 1.), .5)
-K_ = [(803, (.02, -2.35, 1.12), (.05, 0, 1.02), 48), (822, (.0, -2.45, 1.14), (.05, 0, 1.03), 48), (846, (-.12, -2.35, 1.12), (-.02, 0, 1.01), 48), (880, (-.02, -2.32, 1.12), (.02, 0, 1.01), 48), (908, (.12, -2.62, 1.16), (.12, 0, 1.04), 48), (930, (.75, -3.05, 1.22), (.72, 0, 1.08), 48), (952, (2.10, -3.15, 1.24), (2.22, 0, 1.11), 48), (972, (2.50, -3.00, 1.22), (2.42, 0, 1.11), 48), (1006, (2.46, -2.88, 1.20), (2.42, 0, 1.08), 48), (1050, (2.36, -2.62, 1.18), (2.40, 0, 1.08), 48)]
+SK = _em("sk"); SK.rotation_mode = "QUATERNION"; stack("sks", .27, .20, .20, (0, 0, .10), 0, SK); ST = stars(6); PF = puffs(6); STR = Drip("sd"); W_ = Walk([(-.25, -.10), (.14, -.46), (.92, -.40), (1.24, -.24), (1.66, -.18), (2.02, -.12)], GO, IN_, .30); WP, WN = Wipe("wp", "song", (-.25, 1.), .3), Wipe("wn", "note", (-.35, 1.), .5)
+K_ = [(803, (.10, -2.80, 1.14), (.12, 0, 1.03), 48), (822, (.12, -2.86, 1.15), (.13, 0, 1.04), 48), (846, (.05, -2.72, 1.14), (.10, 0, 1.03), 48), (880, (.13, -2.66, 1.13), (.12, 0, 1.03), 48), (906, (.10, -2.84, 1.16), (.12, 0, 1.05), 48), (918, (.14, -2.98, 1.18), (.14, 0, 1.06), 48), (934, (.84, -3.10, 1.22), (.82, 0, 1.08), 48), (954, (2.20, -3.15, 1.24), (2.28, 0, 1.11), 48), (972, (2.50, -3.00, 1.22), (2.42, 0, 1.11), 48), (1006, (2.46, -2.88, 1.20), (2.42, 0, 1.08), 48), (1050, (2.36, -2.66, 1.18), (2.40, 0, 1.08), 48)]
 def rot(*e): return Euler(e).to_quaternion()
 TRAY = Matrix(((0, 0, 1), (0, -1, 0), (1, 0, 0))).to_quaternion()
 def anim(f):
     w = math.sin(f * .33); [show(o, 0) for o in (*ST, *PF)]; STR.off(); nx = f >= IN_
     # ---------------- Art
     wl = GO <= f < IN_ + 1; ex = pick(f, "tn_awe", (817, "dl_joy"), (828, "ip_sly"), (839, "ck_strain"), (844, "tn_glad"), (FLIP, "ip_sly"), (856, "tn_glad"), (864, "dl_joy"), (871, "ck_strain"), (OFF, "gr_awe"), (887, "dl_joy"), (897, "bs_huh"), (906, "rm_puzzle"), (915, "tn_awe"), (923, "smile"), (948, "tn_glad"), (957, "gr_awe"), (THUD, "pt_scream"), (988, "ck_strain"), (996, "bs_huh"), (ITS - 3, "bored"), (1034, "skeptical"))
-    if wl: W_.go(AR, f, yaw_end=34, yaw0=-2, turn=9, expr=ex, armL=(.05, -.24, .76), armR=(-.05, -.24, .76), head_nod=.0, nb=True); ay = math.degrees(AR.yaw)
+    if wl: W_.go(AR, f, yaw_end=34, yaw0=-2, turn=9, expr=ex, armL=(.05, -.24, .76), armR=(-.05, -.24, .76), head_nod=.0, head_yaw=-.40 * ss((f - GO - 4) / 6) * (1 - ss((f - IN_ + 8) / 8)), nb=True); ay = math.degrees(AR.yaw)
     elif not nx: ay = -2; AR.at(-.25, -.10, ay)
     else: ay = key(f, (IN_, 34), (1003, 34), (1011, 4)); AR.at(2.02, -.12, ay)
     Y = rot(0, 0, AR.yaw); bz = .84 + .006 * math.sin(f * .12); ctr = AR.w((0, -.285, bz)); flat = rot(0, 0, math.pi); an = 14 + 66 * ss((f - SHUT) / 5); fu = max(0., min(1., (f - FLIP) / (FLIPE - FLIP))); fa = 2 * math.tau * (fu - math.sin(math.tau * fu) / math.tau * .8); shk = .10 * math.sin(f * 1.35) * ss((f - FLIPE) / 2) * (1 - ss((f - 869) / 3)); ap = ss((f - 806) / 6)
@@ -58,7 +58,7 @@ def anim(f):
     if tray > 0: t1, t2 = (ctr + Y @ V((s * .125, -.09, -.045)) for s in (1, -1)); e1, e2 = e1.lerp(t1, tray), e2.lerp(t2, tray)
     # his left hand: dips the strip into the jar, sticks it on the page, later pulls it off again
     jt = V((.085, -.40, 1.045)); page = M @ V((-.075, .062 + .015, .115)); peel = AR.w((.22, -.33, 1.00)); hl = e1
-    if f < DAB + 2: hl = AR.w((.17, -.24, .98 + .05 * math.sin(f * .45))).lerp(jt, ss((f - 818) / 9))
+    if f < DAB + 2: hl = AR.w((.17, -.24, .90 + .05 * math.sin(f * .45))).lerp(jt, ss((f - 818) / 9))
     elif f < FLIP: hl = jt.lerp(page + V((0, -.012, -.035)), ss((f - DAB - 4) / (STICK - DAB - 4))).lerp(e1, ss((f - STICK - 1) / 4))
     elif f < SHUT + 3:
         hl = e1.lerp(page + V((0, -.012, -.030)), ss((f - 866) / 6)); pk = ss((f - PULL) / (OFF - PULL)); pull = page + V((.055 * pk, -.10 * pk, .035 * pk)); hl = hl.lerp(pull, ss((f - 871) / 2)); hl = hl.lerp(peel + V((0, 0, .015 * math.sin(f * .35))), ss((f - OFF) / 6)); hl = hl.lerp(M @ V((-.02, .12, .13)), ss((f - 906) / 7))
