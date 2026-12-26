@@ -14,6 +14,7 @@ def lift(path, *names):
     for n in ast.parse(src).body:
         if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name in names: exec(compile(ast.get_source_segment(src, n), path, "exec"), globals())
 HULLM = C._ink_hull_mat()
+mnote = note      # pc2's music note
 lift("elevator3d/ekit.py", "Dyn", "tube"); lift("pencap3d/kit.py", "coat", "glasses"); lift("microwave3d/kit.py", "campath", "camk", "pick", "Drip")
 PO.P["vig"] = .06; TOT = 1189
 CHOC = GOO = mt("goo", "#ff6fae", shade=(.78, .50, .72), gloss=.8); GOO2 = mt("goo2", "#ff9ccb", gloss=.5)      # Drip draws with CHOC
@@ -39,7 +40,7 @@ def scrib(k):
             for x in (.40, .52, .64): d.line([(w * (x + .02 * math.sin(i)), h * (.45 - .035 * i)) for i in range(6)], fill=B, width=t, joint="curve")
         elif k == 7: d.line([(w * (.14 + .72 * i / 6), h * (.76, .52, .66, .40, .54, .34, .74)[i]) for i in range(7)], fill=R, width=int(t * 1.5), joint="curve"); d.line((w * .12, h * .26, w * .12, h * .86, w * .88, h * .86), fill=I_, width=t)
         elif k == 8: [_wig(d, w, h * y, .16, .84, B, 11) for y in (.36, .50)]; d.line((w * .14, h * .30, w * .86, h * .56), fill=R, width=int(t * 1.4)); d.line((w * .86, h * .30, w * .14, h * .56), fill=R, width=int(t * 1.4)); _wig(d, w, h * .74, .20, .70)
-        elif k == 9: word(d, (w, int(h * 1.12)), "OOPS", "#d8283a", .30, .045)
+        elif k == 9: word(d, (w, int(h * 1.12)), "OOPS", "#d8283a", .255, .035)
     return fn
 NTEX = [tex(f"sn_note{k}", (360, 360), scrib(k)) for k in range(10)]; BLNK = tex("sn_noteb", (64, 64), lambda d, S: _base(d, S))
 def paper(name, path): m = T.toon(name, "#ffffff", tex=path, shadow=(.86, .66, .62), ao=False, grad=.35); return m
@@ -82,11 +83,12 @@ def shake(f, a=1.): return a * math.sin(f * 1.9)
 class Wipe:
     """set(f, cut): covers the whole picture from cut - 2 to cut + 1; both scenes call it with the same cut, so the sheet moves on without a step. way = direction it travels in the picture"""
     def __init__(s, name="wp", kind="note", way=(-.35, 1.), spin=.5):
-        p = tex("sn_wipe_" + kind, (900, 900), {"note": scrib(0), "oops": scrib(9), "song": lambda d, S: songpage(d, S), "plain": lambda d, S: _base(d, S)}[kind]); m = emit_tex(name + "_m", p); b = T.flat(name + "_b", YELB if kind != "song" else "#fff6dc"); s.s = Slab(name, 1., 1., m, b, 6, 10, .004, .012); s.o = s.s.o; s.o.visible_shadow = False; s.way = V((way[0], way[1], 0)).normalized(); s.spin = spin
+        s.go = 3.0 if abs(way[1]) > abs(way[0]) else 4.6
+        p = tex("sn_wipe_" + kind, (900, 900), {"note": scrib(0), "oops": scrib(9), "song": lambda d, S: songpage(d, S), "plain": lambda d, S: _base(d, S), "door": lambda d, S: (d.rectangle((0, 0, *S), fill="#2a8f9e"), [d.rounded_rectangle((90, y, 810, y + 350), 20, fill="#37aabb", outline="#1f6f80", width=12) for y in (70, 480)])}[kind]); m = emit_tex(name + "_m", p); b = T.flat(name + "_b", {"song": "#fff6dc", "door": "#1f6f80"}.get(kind, YELB)); s.s = Slab(name, 1., 1., m, b, 6, 10, .004, .012); s.o = s.s.o; s.o.visible_shadow = False; s.way = V((way[0], way[1], 0)).normalized(); s.spin = spin
     def set(s, f, cut, lead=10, tail=13):
         t = f - (cut - .5); on = -lead < t < tail; show(s.o, 1 if on else 0)
         if not on: return
-        u = t / (lead if t < 0 else tail); e = math.copysign(max(0., (abs(u) - .10) / .90) ** 1.5, u); M = cam.matrix_world; k = 12 / cam.data.lens; D = .62; p = s.way * e * 3.0 * k * D; s.s.bend(.25 + .9 * abs(u), .3, 0, .012, f * .5)
+        u = t / (lead if t < 0 else tail); e = math.copysign(max(0., (abs(u) - .10) / .90) ** 1.5, u); M = cam.matrix_world; k = 12 / cam.data.lens; D = .62; p = s.way * e * s.go * k * D; s.s.bend(.25 + .9 * abs(u), .3, 0, .012, f * .5)
         s.o.matrix_world = M @ Matrix.Translation((p.x, p.y, -D)) @ Matrix.Rotation(s.spin * e, 4, "Z") @ Matrix.Rotation(-math.pi / 2, 4, "X") @ Matrix.Scale(k * D * 2.75, 4) @ Matrix.Translation((0, .10, .5)); cam.data.dof.aperture_fstop = lerp(cam.data.dof.aperture_fstop, 90, ss((1.15 - abs(u)) / .3))
 def songpage(d, S, big=False):
     """a page of music: staves with notes, no words"""
@@ -127,6 +129,23 @@ def jar(name, par=None):
         fc = bm.faces.new((R[i][0], R[i + 1][0], R[i + 1][1], R[i][1]))
         for l, q in zip(fc.loops, ((i / n, 0), ((i + 1) / n, 0), ((i + 1) / n, 1), (i / n, 1))): l[uv].uv = q
     q = T.mesh_obj(name + "l", bm, emit_tex(name + "_lt", tex("sn_jar", (380, 300), lab)), "noline"); q.parent = e; q.visible_shadow = False; return e
+# ---------------- song book and paper strips
+PASTEL = ("#ffffff", "#ffd3e2", "#cfe6ff", "#d8f5d0")
+def pstrip(name, k=0, c=.35, w=.050, h=.19, par=None):
+    """loose paper bookmark; origin = middle of its upper edge, front to -y"""
+    q = ("s", k, round(c, 2), w, h)
+    if q not in _NM: m = T.toon("pst" + PASTEL[k][1:], PASTEL[k], shadow=(.74, .70, .88), ao=False, grad=.35); s = Slab(f"sm{len(_NM)}", w, h, m, m, 2, 6, .003, .0055); s.bend(c, .3); s.o.scale = (0, 0, 0); _NM[q] = (s.o.data, s.b.o.data)
+    a, b = (bpy.data.objects.new(name + e, m) for e, m in zip(("", "_i"), _NM[q])); T.link(a, "noline"); T.link(b, "noline"); b.parent = a; b.visible_shadow = False; a.parent = par; a.rotation_mode = "QUATERNION"; return a
+class Book:
+    """song book: root = middle of the spine; the pages look to +y (to the singer), the covers to -y. open(a): degrees each half stands back from flat (90 = shut)"""
+    def __init__(s, name, col="#e8352f", w=.165, h=.24, tk=.022):
+        s.root = _em(name); s.root.rotation_mode = "QUATERNION"; s.w, s.h = w, h; s.f = []; m = mt("bkc" + col[1:], col, gloss=.25); pg = mt("bkp", "#fff6dc")
+        for x in (-1, 1):
+            e = _em(f"{name}f{x}"); e.parent = s.root; hb(f"{name}c{x}", w, .012, h, (x * w / 2, 0, 0), m, .004, .006, e); hb(f"{name}p{x}", w - .014, tk, h - .022, (x * (w / 2 - .004), tk / 2 + .004, 0), pg, .004, .004, e); s.f.append((e, x))
+        hb(name + "s", .022, .016, h, (0, -.002, 0), m, .004, .006, s.root)
+        for i, (a, b) in enumerate((((-.030, .035), (-.030, -.035)), ((.030, .050), (.030, -.020)), ((-.030, .035), (.030, .050)))): q = hrod(f"{name}n{i}", V((w / 2 + a[0], -.011, a[1])), V((w / 2 + b[0], -.011, b[1])), .0055, GLD, 0, s.f[1][0]); q.visible_shadow = False
+        for i, (x, z) in enumerate(((-.041, -.036), (.019, -.021))): q = T.ell(f"{name}m{i}", (.015, .006, .011), (w / 2 + x, -.011, z), GLD, c="noline", seg=14, rings=8); q.parent = s.f[1][0]; q.visible_shadow = False
+    def open(s, a): [setattr(e, "rotation_euler", (0, 0, x * D2(a))) for e, x in s.f]
 # ---------------- rooms
 def wall(name, x0, x1, y, z1, mat, uv=1.6, hole=None, z0=-.05):
     """back wall as one welded sheet with thickness; hole = (x0, x1, z0, z1) of one or several windows of the same height"""
@@ -149,6 +168,11 @@ def bookrow(name, x, y, z, n, seed=1, h=.24, d=.16):
     for i in range(n): w = r.uniform(.042, .066); q = h * r.uniform(.78, 1.0); hb(f"{name}{i}", w, d, q + .02, (x + w / 2, y, z + q / 2 - .01), mt("bk" + cs[(i * 3 + seed) % 7][1:], cs[(i * 3 + seed) % 7]), .005, .005); x += w + .014
     return x
 def ledge(name, x0, x1, y, z, mat, d=.24): hb(name, x1 - x0, d, .05, ((x0 + x1) / 2, y - d / 2 + .04, z), mat, .010, .008); [hb(f"{name}b{i}", .045, d * .62, .13, (s, y - d * .31 + .04, z - .075), mat, .010, .006) for i, s in enumerate((x0 + .16, x1 - .16))]
+def bottles(name, x0, x1, y, z, n, seed=1):
+    for k in range(n):
+        x = lerp(x0, x1, k / max(1, n - 1)); c = ("#7fe0ff", "#ff8fb8", "#ffd84a", "#8a7bff", "#ff9a4a")[(k * 2 + seed) % 5]; h = (.20, .26, .17)[(k + seed) % 3]; m = mt("bt" + c[1:], c, gloss=.6)
+        lth(f"{name}{k}", [(0, -.01), (.050, -.01), (.058, h * .30), (.050, h * .62), (.022, h * .80), (.022, h)] if (k + seed) % 2 else [(0, -.01), (.052, -.01), (.052, h * .60), (.024, h * .74), (.024, h * .90)] + [(0, h * .90)], m, (x, y, z), .006, None, 26); lth(f"{name}c{k}", [(0, 0), (.028, 0), (.028, .035), (0, .035)], TRC, (x, y, z + h * (1. if (k + seed) % 2 else .90) - .005), .005, None, 18)
+TRC = mt("cork", "#b8733a")
 def ground_uv(o, k): T.uv_box(o, k)
 # ---------------- cast (same clothes in every scene)
 class Me(Act):
