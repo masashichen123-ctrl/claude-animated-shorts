@@ -63,7 +63,7 @@ for i, x in enumerate((-1.5, 1.5)): lampshade(f"sl{i}", x, .4, 2.62, .24, "#ff6f
 WX, WZ0, WZ1 = .98, .56, 2.12
 def boards(d, S): w, h = S; d.rectangle((0, 0, w, h), fill="#58c4b4"); [(d.rectangle((0, h * i / 8, w, h * i / 8 + 8), fill="#3a9a92"), d.rectangle((0, h * i / 8 + 8, w, h * i / 8 + 16), fill="#7adccb")) for i in range(8)]
 FM = T.toon("sh_front", "#ffffff", tex=tex("sh_boards", (512, 512), boards), shadow=SH); FRONT = [lattice("front", [(-5, -WX), (WX, 5)], [(-.05, WZ0), (WZ1, 6.2)], YF - .16, YF, FM, .012)]; T.uv_box(FRONT[0], 1.5)
-FRONT.append(lattice("wframe", [(-WX - .10, -WX + .015), (WX - .015, WX + .10)], [(WZ0 - .11, WZ0 + .015), (WZ1 - .015, WZ1 + .10)], YF - .23, YF - .10, CRM, .009)); FRONT.append(ib("wsill", 2 * WX + .42, .24, .07, (0, YF - .20, WZ0 - .10), REDD, .015, .009)); FRONT.append(ib("wpan", 2 * WX + .10, .05, .30, (0, YF - .175, .22), PINK, .02, .008))
+FRONT.append(lattice("wframe", [(-WX - .10, -WX + .015), (WX - .015, WX + .10)], [(WZ0 - .11, WZ0 + .015), (WZ1 - .015, WZ1 + .10)], YF - .23, YF + .03, CRM, .017)); FRONT.append(ib("wsill", 2 * WX + .42, .24, .07, (0, YF - .20, WZ0 - .10), REDD, .015, .009)); FRONT.append(ib("wpan", 2 * WX + .10, .05, .30, (0, YF - .175, .22), PINK, .02, .008))
 PLT = ib("plat", 2 * WX - .06, .74, .06, (0, YF + .42, WZ0 + .0), CRM, .015, .008); PLB = T.box("platb", (2 * WX - .10, .66, WZ0 - .04), (0, YF + .42, (WZ0 - .04) / 2), PINK, c="noline"); PZ = WZ0 + .03
 def awn(name, x0, x1, y, z, d, dz, n):
     """striped cloth roof with round flaps, stripes as real faces"""

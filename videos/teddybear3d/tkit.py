@@ -335,7 +335,10 @@ def cam_quad(d, fov, asp=9 / 16):
     """picture plane at distance d in front of the camera: fn(u, v) -> world point (fills the frame exactly at 1)"""
     M = cam.matrix_world; h = d * math.tan(D2(fov) / 2); return lambda u, v, k=1.: M @ V(((u - .5) * 2 * h * asp * k, (.5 - v) * 2 * h * k, -d))
 # ---------------------------------------------------------------- rooms: everything "noline" with its own ink hull, so no line can flicker
-def ib(name, sx, sy, sz, loc, mat, bev=.012, ol=.008, par=None): o = box(name, sx, sy, sz, loc, mat, bev, c="noline"); _hull(o, ol, taper=0) if ol else None; o.parent = par; return o
+def ib(name, sx, sy, sz, loc, mat, bev=.012, ol=.008, par=None):
+    b_ = loc[2] - sz / 2
+    if par is None and -.03 < b_ < .015: sz += b_ + .07; loc = (loc[0], loc[1], loc[2] - (b_ + .07) / 2)      # stands on the floor: goes a little into it, so its lower edge never flashes there
+    o = box(name, sx, sy, sz, loc, mat, bev, c="noline"); _hull(o, ol, taper=0) if ol else None; o.parent = par; return o
 def ir(name, a, b, r, mat, ol=.006, par=None): o = rod(name, V(a), V(b), r, mat, c="noline"); _hull(o, ol, taper=0) if ol else None; o.parent = par; return o
 def ic(name, r, h, loc, mat, rot=None, ol=.007, par=None): o = _cyl(name, r, h, loc, mat, rot); _hull(o, ol, taper=0) if ol else None; o.parent = par; return o
 def lattice(name, vs, hs, y0, y1, m, ol=.008):
