@@ -1,7 +1,7 @@
 # The radar lab at night. 0-604: the melting bar in the pocket; "In the 1940s ... Percy Spencer"; "a puddle!"; "change their pants"; "popcorn all over the lab!"
 import os; os.environ["BLIGHT"] = "interior"
 from kit import *; from kit import _em, _hull, _cyl
-CUT, FELT, CANDY, REACH, WAS, SPLAT, PANTS, IDEA, DASH, BACK, POUR, POP, ALL, WIPE_ = 84, 250, 299, 316, 334, 355, 403, 418, 429, 457, 489, 536, 547, 596
+CUT, FELT, CANDY, REACH, WAS, SPLAT, PANTS, IDEA, DASH, BACK, POUR, POP, ALL, WIPE_ = 84, 250, 299, 316, 334, 355, 403, 418, 429, 457, 489, 538, 549, 596
 PX, PY = .50, -.02; TX, TY, BZ = -.50, .34, .62; PLT = V((-.04, .06, BZ + .012))
 # ---------------- set
 YB = 1.6; XL, XR = -4.4, 5.0
@@ -58,7 +58,7 @@ finish_uv()
 KH = [(0, (PX - .075, -.735, .585), (PX - .02, 0, .955), 67), (30, (PX - .05, -.745, .580), (PX - .015, 0, .950), 67), (62, (PX - .02, -.785, .600), (PX - .01, 0, .930), 67), (84, (PX + .02, -.83, .63), (PX, 0, .93), 67)]
 KB = [(440, (1.04, -3.80, 1.30), (1.06, 0, .96), 46), (462, (.98, -3.85, 1.30), (1.02, 0, .97), 46), (486, (.45, -3.35, 1.28), (.45, 0, .97), 46)]
 K1_ = [(84, (.10, -3.3, 2.45), (-.04, 1.6, 2.20), 46), (106, (.05, -3.6, 2.05), (-.03, .8, 1.60), 46), (138, (-.10, -3.75, 1.50), (.0, .1, 1.14), 46), (176, (-.16, -3.45, 1.38), (.02, .1, 1.07), 46), (226, (-.02, -3.00, 1.26), (.05, .05, 1.02), 46), (254, (.22, -2.35, 1.10), (.36, 0, 1.00), 46), (292, (.36, -2.02, 1.02), (.42, 0, .95), 46), (322, (.32, -2.12, 1.00), (.41, 0, .88), 46), (356, (.28, -2.62, 1.02), (.42, -.05, .74), 46), (382, (.62, -3.45, 1.20), (.80, 0, .90), 46), (412, (.86, -3.62, 1.26), (.94, 0, .96), 46), *KB]
-K2_ = [*KB, (512, (.12, -2.80, 1.26), (.27, 0, .94), 46), (537, (.10, -2.60, 1.22), (.27, 0, .94), 46), (556, (.12, -4.0, 1.65), (.20, 0, 1.06), 46), (580, (.24, -5.9, 2.30), (.24, -.1, 1.02), 46), (608, (.16, -6.1, 2.42), (.22, -.1, 1.02), 46)]
+K2_ = [*KB, (512, (.13, -2.82, 1.26), (.29, 0, .94), 46), (537, (.12, -2.66, 1.22), (.32, 0, .94), 46), (556, (.12, -4.0, 1.65), (.20, 0, 1.06), 46), (580, (.24, -5.9, 2.30), (.24, -.1, 1.02), 46), (608, (.16, -6.1, 2.42), (.22, -.1, 1.02), 46)]
 # ---------------- cast and props
 PC = Percy(); WD = ward(); RO = rose(); TN_ = tiny(); CB = Choco("cb", w=.140, h=.30); CB.lip = .40; HB = Choco("hb", w=.105, h=.26); PD = Puddle("pd", .21, .030); DR = [Drip(f"dr{i}") for i in range(5)]; BD = [bead(f"bd{i}") for i in range(3)]; SP = [bead(f"sp{i}", .015) for i in range(8)]; WV = Waves("wv", 4)
 JN, _j = jeans("jn", s=.56, rivets=False, tiny=False); BAG = cornbag(); GH = grainheap("gh", .085, .045, .017, 2); STM = [grains(f"sg{i}", [((0, 0, 0), .017, i)]) for i in range(16)]; HP = heap("hp", .15, .13, .10, .040, 7); PF = puffs(8); ST = stars(6); K1 = kern("k1", 1, 2); BUL = _em("bulb"); PW = PopWipe()
@@ -141,7 +141,7 @@ def anim(f):
     else: WV.set(f, (0, 0, 0), (1, 0, 0), 0)
     # pulled out: a long limp strand, it lets go, SPLAT
     if WAS - 4 <= f < SPLAT + 1:
-        h = PC.ch.hand_world("R"); fr_ = max(0, f - 346); u = ss((f - WAS) / 9); z = h.z - .0215 * fr_ ** 2 / 2; HB.root.location = V((h.x + .006, h.y - .012, max(.0, z - .235))); show(HB.root, ss((f - WAS + 3) / 3)); HB.root.scale.z = HB.root.scale.x * (1 + .30 * u * (1 - ss(fr_ / 4))); HB.shape(.55 + .30 * ss((f - 348) / 7), .10 * math.sin(f * .4), .05, f * .2, "pt_scream" if fr_ else "ck_dizzy")
+        out_ = max(.12, ss((f - WAS + 4) / 7)); h = PC.ch.hand_world("R"); fr_ = max(0, f - 346); u = ss((f - WAS) / 9); z = h.z - .0215 * fr_ ** 2 / 2; HB.root.location = V((h.x + .006, h.y - .012, max(.0, z - .235 * out_))); show(HB.root, .55 + .45 * out_); HB.root.scale.z = out_ * (1 + .30 * u * (1 - ss(fr_ / 4))); HB.shape(.55 + .30 * ss((f - 348) / 7), .10 * math.sin(f * .4), .05, f * .2, "pt_scream" if fr_ else "ck_dizzy")
         if f < 351: DR[4].link(PC.lip(-.02, -.02), HB.root.location + V((0, .0, .03)), .014, .014, .03 * u, lerp(.8, .30, u))
         if f > 346: DR[3].link(h + V((0, -.01, 0)), V((h.x, h.y, max(h.z - .10 - .01 * fr_, z - .02))), .012, .006, 0, .6)
     if f >= SPLAT and f < DASH + 60 and not hook:

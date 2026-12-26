@@ -1,7 +1,7 @@
 # Three kitchens side by side. 874-1134: "Good luck fitting that on the counter! That took another 20 years. Now it heats your lunch in two minutes, and the middle is still frozen. So who do we thank?"
 import os; os.environ["BLIGHT"] = "interior"
 from kit import *; from kit import _em, _hull, _cyl
-LAND, CRACK, FLIP, YEARS, DING, STILL, FROZE, WHO = 900, 908, 930, 960, 1000, 1064, 1077, 1105
+LAND, CRACK, FLIP, YEARS, DING, STILL, FROZE, WHO = 900, 908, 930, 960, 1000, 1071, 1082, 1105
 YB = 1.6; XB, XC = 3.4, 6.8; D1, D2X = 1.7, 5.1; CZ = .62
 ROOM = {}
 class Part:
@@ -153,20 +153,20 @@ def anim(f):
         dl, dr = W3(ET, (.20, -.08, .58)), W3(ET, (-.20, -.08, .58)); gr = V((MX + .74 / 2 - .055, MY - .270, CZ + .125)); g0 = ss((f - 990) / 6); hr = dr.lerp(gr, g0); hl = dl
         pr, pl = p + V((-.135, -.05, .008)), p + V((.140, -.05, .008)); hold1 = ss((f - 1002) / 6); hr = hr.lerp(V((home.x + .13, MY - .10, home.z + .02)).lerp(p + V((.135, -.055, .010)), u1), hold1); hl = hl.lerp(p + V((.150, -.02, .010)), ss((f - 1010) / 6)); fr = ss((f - 1020) / 6)
         fk_rest = W3(ET, (-.29, -.33, .80)); dip = p + V((-.045, -.02, .185)); mouth = W3(ET, (-.105, -.325, .955)); up_ = W3(ET, (-.31, -.35, .93)); dip2 = dip + V((.022, 0, .010))
-        fh = key(f, (1020, fk_rest), (1025, dip), (1028, dip + V((0, 0, -.012))), (1036, mouth), (1039, mouth), (1046, fk_rest), (1053, dip2), (1059, dip2 + V((0, 0, .006 * math.sin(f * 2.2)))), (STILL, up_), (1069, up_), (1074, mouth), (1080, mouth), (1088, up_), (1140, up_)); hr = hr.lerp(fh, fr)
-        fa = key(f, (1018, V((-2.9, 0, 0))), (1025, V((-.18, 0, 0))), (1028, V((-.18, 0, 0))), (1035, V((-2.45, 0, 0))), (1040, V((-2.45, 0, 0))), (1046, V((-2.9, 0, 0))), (1053, V((-.18, 0, 0))), (1059, V((-.18, 0, 0))), (STILL, V((-3.0, 0, 0))), (1069, V((-3.0, 0, 0))), (1074, V((-2.45, 0, 0))), (1080, V((-2.45, 0, 0))), (1088, V((-3.0, 0, 0)))).x
+        fh = key(f, (1020, fk_rest), (1025, dip), (1028, dip + V((0, 0, -.012))), (1036, mouth), (1039, mouth), (1046, fk_rest), (1053, dip2), (1064, dip2 + V((0, 0, .006 * math.sin(f * 2.2)))), (STILL, up_), (1074, up_), (1079, mouth), (1085, mouth), (1092, up_), (1140, up_)); hr = hr.lerp(fh, fr)
+        fa = key(f, (1018, V((-2.9, 0, 0))), (1025, V((-.18, 0, 0))), (1028, V((-.18, 0, 0))), (1035, V((-2.45, 0, 0))), (1040, V((-2.45, 0, 0))), (1046, V((-2.9, 0, 0))), (1053, V((-.18, 0, 0))), (1064, V((-.18, 0, 0))), (STILL, V((-3.0, 0, 0))), (1074, V((-3.0, 0, 0))), (1079, V((-2.45, 0, 0))), (1085, V((-2.45, 0, 0))), (1092, V((-3.0, 0, 0)))).x
         FM = Matrix.Rotation(ET.yaw, 3, "Z") @ Matrix.Rotation(fa, 3, "Y"); FK.rotation_euler = FM.to_euler()
         if f >= 1020: FK.location = hr + V((0, -.004, 0)) - FM @ V((0, 0, .050)); show(FK, fr)
-        ex = pick(f, "bs_drool", (DING, "tn_awe"), (1004, "dl_joy"), (1026, "bs_want"), (1036, "bs_gape"), (1039, "bs_chewa"), (1053, "bs_huh"), (STILL - 1, "pt_huh"), (1069, "skeptical"), (1073, "bs_gape"), (FROZE - 1, "ck_strain"), (1102, "ck_awe"))
+        ex = pick(f, "bs_drool", (DING, "tn_awe"), (1004, "dl_joy"), (1026, "bs_want"), (1036, "bs_gape"), (1039, "bs_chewa"), (1053, "bs_huh"), (STILL - 1, "pt_huh"), (1075, "bs_gape"), (FROZE - 1, "ck_strain"), (1102, "ck_awe"))
         if 1039 <= f < 1051: ex = "bs_chewa" if f % 8 < 4 else "happy"
-        ET.pose(f, ex, armL=hl, armR=hr, legs=legs, nb=f > 1050, head_nod=.10 * ss((f - 1016) / 8) * (1 - ss((f - 1034) / 4)) + .12 * ss((f - 1050) / 5) * (1 - ss((f - 1066) / 5)) - .06 * sh, head_tilt=.06 * w * (1 - sh), lean=.05 * (1 - sb), squash=1 - .03 * sh + .012 * math.sin(f * 2.4) * sh)
+        ET.pose(f, ex, armL=hl, armR=hr, legs=legs, nb=f > 1050, head_nod=.10 * ss((f - 1016) / 8) * (1 - ss((f - 1034) / 4)) + .12 * ss((f - 1050) / 5) * (1 - ss((f - 1068) / 4)) - .06 * sh, head_tilt=.06 * w * (1 - sh), lean=.05 * (1 - sb), squash=1 - .03 * sh + .012 * math.sin(f * 2.4) * sh)
         tip = FK.location + FM @ V((0, 0, -.066))
         if 1027 < f < 1038: BT.location = tip; show(BT, ss((f - 1027) / 2) * (1 - ss((f - 1035) / 3)))
-        if f >= 1056:                         # the icy middle comes up on the fork
-            rs = ss((f - 1056) / 7); ICE.location = tip + FM @ V((0, 0, -.024)); ICE.rotation_euler = (FM @ Matrix.Rotation(.25, 3, 'Z')).to_euler(); show(ICE, rs * 1.0)
-        if f >= 1062: burst(SC, f, 1062, tip + V((-.03, 0, 0)), .07, .13, .040, 9)
+        if f >= 1063:                         # the icy middle comes up on the fork
+            rs = ss((f - 1063) / 6); ICE.location = tip + FM @ V((0, 0, -.024)); ICE.rotation_euler = (FM @ Matrix.Rotation(.25, 3, 'Z')).to_euler(); show(ICE, rs * 1.0)
+        if f >= 1069: burst(SC, f, 1069, tip + V((-.03, 0, 0)), .07, .13, .040, 9)
         if f >= FROZE - 2: show(FRO, eo(min(1, (f - FROZE + 3) / 4), 2)); f >= FROZE and burst(SC, f, FROZE - 1, head(ET) + V((0, -.1, .02)), .34, .55, .070, 16)
-        if DING + 2 < f < 1062:
+        if DING + 2 < f < 1066:
             for i, o in enumerate(STM_): u = ((f * .030) + i / 6) % 1; o.location = p + V((.06 * math.sin(i * 2.5 + f * .08) - .02, .06 * math.cos(i * 1.9), .09 + .20 * u)); show(o, (.5 + .8 * u) * math.sin(math.pi * u) * ss((f - DING - 2) / 6) * (1 - ss((f - 1050) / 10)))
         # who do we thank: the bar turns on the plate and waves
         rs = eo(max(0, min(1, (f - 1094) / 8)), 2); t = f - WHO; BAR.root.location = (home.x, BY, home.z - .006); show(BAR.root, rs); turn = .9 * math.sin((f - 1101) * .24) * math.exp(-max(0, f - 1104) / 9); BAR.root.rotation_euler = (0, 0, turn); BAR.shape(.05, .05 * math.sin(f * .24), .03, f * .1, "dl_joy" if WHO + 3 < f < 1124 else "smile", 0, 0, math.sin(f * .55) if f > 1103 else 0); GLB.location = (home.x, BY + .10, home.z + .15); show(GLB, 0)

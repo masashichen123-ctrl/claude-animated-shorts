@@ -1,7 +1,7 @@
 # The workshop hall. 605-873: "So his company built an oven. The first one was almost six feet tall. It weighed 750 pounds, and it cost about $5,000."
 import os; os.environ["BLIGHT"] = "golden"
 from kit import *; from kit import _em, _hull, _cyl
-WIPE_, OPEN, OVEN, FIRST, TALL, LIFT, SLAM, BOSS, PRICE, DOLL = 596, 616, 640, 653, 709, 737, 765, 783, 826, 855
+WIPE_, OPEN, OVEN, FIRST, TALL, LIFT, SLAM, BOSS, PRICE, DOLL = 596, 616, 638, 653, 709, 737, 765, 783, 833, 856
 YB, HX, HZ, OY, ZD = 2.2, 1.32, 2.50, .55, .12
 # ---------------- set
 BR = T.toon("hl_br", "#ffffff", tex=P.brick("mw_brick", "#d9603f", "#8a3a3c", n_rows=12, n_cols=4, size=1024), shadow=SH); CRM = trim_mat("#ffe2a0"); BEAM = T.toon("hl_beam", "#3f55a8", shadow=SH)
@@ -71,7 +71,7 @@ def bill(d, S):
     [d.rounded_rectangle((90, 372 + 30 * i, w - 90 - 60 * i, 384 + 30 * i), 6, fill="#b9b2c9") for i in range(2)]; im = Image.new("RGB", (w - 80, 190), "#fff6da"); word(ImageDraw.Draw(im), im.size, "$5,000", "#e2332f", .80, .02); d._image.paste(im, (40, h - 252))
 BI = Sheet("bill", tex("mw_bill", (600, 700), bill), .54, .63)
 KY = [(604, (.0, -4.0, 1.45), (0, 1.0, 1.25), 46), (622, (.0, -4.0, 1.40), (0, 1.0, 1.20), 48), (642, (.06, -4.05, 1.20), (.0, .5, 1.00), 51), (662, (-.14, -3.95, .55), (-.02, .3, .82), 52), (688, (-.24, -3.90, 1.15), (-.04, .3, 1.02), 52), (711, (-.18, -3.95, 1.75), (-.02, .3, 1.16), 52), (737, (.0, -4.05, 1.40), (0, .3, .98), 52), (764, (.04, -3.85, 1.05), (0, .3, .92), 52), (782, (.14, -4.05, 1.20), (.03, .2, .96), 52), (804, (.42, -3.7, 1.22), (.36, 0, .94), 48), (828, (.52, -3.10, 1.10), (.50, -.4, .88), 46), (853, (.56, -3.05, 1.08), (.53, -.4, .95), 46), (873, (.52, -3.25, 1.18), (.50, -.4, 1.00), 46)]
-def oveny(f): return key(f, (620, V((0, 4.4, 0))), (640, V((0, OY, 0))), e=lambda u: 1 - (1 - u) ** 1.8).y
+def oveny(f): return key(f, (620, V((0, 4.4, 0))), (638, V((0, OY, 0))), e=lambda u: 1 - (1 - u) ** 1.8).y
 def anim(f):
     w = math.sin(f * .33); [show(o, 0) for o in (*ST, *PF)]; [a.hide() for a in (PC, TN_, BO)]; [setattr(e, "rotation_euler", (0, d * f * .045 + p, 0)) for e, d, p in zip(GR, (1, -1.5, 1.1), (0, .39, 0))]; q_ = max(0, f - SLAM); jolt = math.exp(-q_ / 6) * math.cos(q_ * 1.1) if f >= SLAM else 0
     for i, e in enumerate(LMP): e.rotation_euler = (.03 * math.sin(f * .07 + i), .04 * math.sin(f * .09 + i) + .16 * jolt * (f >= SLAM), 0)
@@ -117,7 +117,7 @@ def anim(f):
     # ---------------- the man who has to pay
     show(BI.root, 0)
     if f >= BOSS - 4:
-        u = max(0, min(1, (f - BOSS + 4) / 25)); X0, X1 = 2.45, .58; e_ = 1 - (1 - u) ** 1.5; X = lerp(X0, X1, e_); m = 1 - ss((f - 800) / 5); yw = lerp(-76, 2, ss((f - 798) / 8)); sho = ss((f - DOLL) / 3); BO.at(X, -.55, yw, .10 * max(0, 1 - ((f - DOLL - 4) / 4) ** 2) * (f > DOLL)); rs = ss((f - 797) / 7); hz = lerp(.66, .82, rs) + .010 * w - .02 * sho; hs = V((.250, -.300, hz)); L = .06 + .38 * ss((f - 804) / 12) + .56 * ss((f - 816) / 15); bz = .02 * math.sin(f * 2.2) * sho * (1 - ss((f - 866) / 8))
+        u = max(0, min(1, (f - BOSS + 4) / 25)); X0, X1 = 2.45, .58; e_ = 1 - (1 - u) ** 1.5; X = lerp(X0, X1, e_); m = 1 - ss((f - 800) / 5); yw = lerp(-76, 2, ss((f - 798) / 8)); sho = ss((f - DOLL) / 3); BO.at(X, -.55, yw, .10 * max(0, 1 - ((f - DOLL - 4) / 4) ** 2) * (f > DOLL)); rs = ss((f - 797) / 7); hz = lerp(.66, .82, rs) + .010 * w - .02 * sho; hs = V((.250, -.300, hz)); L = .06 + .38 * ss((f - 804) / 12) + .56 * ss((f - 820) / 16); bz = .02 * math.sin(f * 2.2) * sho * (1 - ss((f - 866) / 8))
         aL, aR = W3(BO, (hs.x, hs.y, hz + bz)), W3(BO, (-hs.x, hs.y, hz + bz)); kw = dict(armL=aL, armR=aR, head_nod=.20 * ss((f - 806) / 8) - .30 * sho * (1 - ss((f - 864) / 6)), head_tilt=.04 * w, nb=f > 820)
         ex = pick(f, "smug", (806, "skeptical"), (826, "worried"), (842, "bs_huh"), (DOLL - 1, "pt_scream"), (869, "ck_dizzy"))
         if m > .001: walk(BO, f, X, -.55, yw, X0 - X, m, .36, expr=ex, **kw)
