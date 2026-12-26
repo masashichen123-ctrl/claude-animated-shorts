@@ -106,15 +106,16 @@ def anim(f):
     PC.put((0, 0, -9)); PO_.put((0, 0, -9))
     if f < 673:
         G1.at(q1.x, q1.y, -72); rch = ss((f - 663) / 4); hd = G1.W((.20, -.20, .62)).lerp(M1 + V((.03, -.02, -.02)), rch); G1.pose(f, "ck_awe" if f < 668 else "dl_joy", armR=hd, armL=G1.W((.20, -.24, .74)), bob=.03 * hop(0, .5) * (f < 663), head_yaw=.30, head_nod=-.10, nb=0 if f > 666 else None)
-        if f >= 660: g = V((.29, .02, .94)).lerp(M1, ss((f - 662.5) / 5)); hl(PC, g, V((.05, -.05, 1)), ss((f - 660) / 2)); 
-        if f >= 668: hl(PC, hd, V((.05, -.05, 1)))
+        bpy.context.view_layer.update(); g = F_B.ch.hand_world("R").lerp(G1.ch.hand_world("R"), ss((f - 667) / 4)) + V((0, -.012, 0))      # from hand to hand
+        if f >= 660: hl(PC, g, V((.05, -.05, 1)), ss((f - 660) / 2)) 
     else:
         wk = ss((f - 673) / 3) * (1 - ss((f - 716) / 4)); u = max(0, min(1, (f - 674) / 44)); u = u * .75 + ss(u) * .25; way = lambda u: V((lerp(q1.x, -.62, u), -.06 - .54 * ss(u / .28) + .16 * ss((u - .7) / .3), 0)); pth = way(u); d = sum((way(u * (i + 1) / 24) - way(u * i / 24)).length for i in range(24))
-        yaw = lerp(-72, -40, bump(f, 678, 6)) - 14 * ss((f - 676) / 6) + 250 * ss((f - 712) / 10) * 0 + 196 * ss((f - 711) / 9); r_ = hop(1); G1.at(pth.x, pth.y, yaw); hd = G1.W((-.10, -.30, .72)); stride(G1, f, pth.x, pth.y, yaw, d, wk, expr="ip_lick" if False else "dl_joy" if f < 700 else "happy" if f < 746 else "shock" if f < 760 else "ck_awe" if f < 774 else "dl_joy", st=.32, armR=hd, armL=G1.W((.20, -.05, .56)).lerp(G1.W((.26, -.10, 1.25)), cheer), head_yaw=.45 * wk + .45 * ss((f - 716) / 6), head_nod=-.10 * ss((f - 740) / 6), nb=0 if f > 746 else None); hl(PC, hd, V((-.08, -.12, 1)))
+        yaw = lerp(-72, -40, bump(f, 678, 6)) - 14 * ss((f - 676) / 6) + 250 * ss((f - 712) / 10) * 0 + 196 * ss((f - 711) / 9); r_ = hop(1); G1.at(pth.x, pth.y, yaw); hd = G1.W((-.08, -.27, 1.00)).lerp(G1.W((-.10, -.30, .72)), ss((f - 681) / 5)); stride(G1, f, pth.x, pth.y, yaw, d, wk, expr="ip_lick" if False else "dl_joy" if f < 700 else "happy" if f < 746 else "shock" if f < 760 else "ck_awe" if f < 774 else "dl_joy", st=.32, armR=hd, armL=G1.W((.20, -.05, .56)).lerp(G1.W((.26, -.10, 1.25)), cheer), head_yaw=.45 * wk + .45 * ss((f - 716) / 6), head_nod=-.10 * ss((f - 740) / 6), nb=0 if f > 746 else None); hl(PC, hd, V((-.08, -.12, 1)))
     # ---- boy: steps up, takes the second, stays and watches
     st = ss((f - 674) / 8); p = q2.lerp(q1 + V((.02, .02, 0)), st); d = st * .46; rch = ss((f - 680) / 4); G2.at(p.x, p.y, -72); hd = G2.W((-.20, -.20, .62)).lerp(M1 + V((.03, -.02, -.02)), rch).lerp(G2.W((-.08, -.30, .72)), ss((f - 687) / 5)); lkk = ss((f - 696) / 5) * (1 - ss((f - 740) / 5)); jy = .05 * hop(0, .45) * cheer
     G2.at(p.x, p.y, -72, jy); G2.pose(f, "rm_adore" if f < 684 else "dl_joy" if f < 694 else "happy" if f < 746 else "shock" if f < 760 else "ck_awe" if f < 774 else "dl_joy", armR=hd, armL=G2.W((.18, -.06, .56)).lerp(G2.W((.26, -.12, 1.25)), cheer), legs=[tuple(V((.085, 0, 0)).lerp(V(walk_feet(d / .5, .3, .085)[0]), bump(f, 678, 5))), tuple(V((-.085, 0, 0)).lerp(V(walk_feet(d / .5, .3, .085)[1]), bump(f, 678, 5)))], head_yaw=.25, head_nod=-.10, head_tilt=.08 * math.sin(f * .2), nb=None)
-    if 677 <= f: hl(PO_, V((.24, .04, .98)).lerp(M1, ss((f - 679.5) / 5)) if f < 685 else hd, V((-.03, -.08, 1)), ss((f - 677) / 2))
+    bpy.context.view_layer.update()
+    if 677 <= f: hl(PO_, F_B.ch.hand_world("R").lerp(G2.ch.hand_world("R"), ss((f - 684) / 4)) + V((0, -.012, 0)), V((-.03, -.08, 1)), ss((f - 677) / 2))
     # ---- man with the bowler
     st = ss((f - 680) / 12); p = q3.lerp(q2 + V((.16, .12, 0)), st); jy = .04 * hop(2, .40) * cheer; stride(G3, f, p.x, p.y, -66, st * .33, bump(f, 686, 7), expr="smile" if f < 700 else "skeptical" if f < 746 else "shock" if f < 762 else "happy" if f < 774 else "dl_joy", z=jy, head_yaw=.20, armR=G3.W((-.18, -.10, .60)).lerp(G3.W((-.24, -.10, 1.28)), cheer), nb=None)
     # ---- coins fly into the jar
