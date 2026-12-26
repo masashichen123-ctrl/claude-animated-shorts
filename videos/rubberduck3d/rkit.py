@@ -249,7 +249,7 @@ class Wipe:
         r = random.Random(seed); it = []
         for j in range(15):
             for i in range(9): e = min(j, 14 - j); q = .115 if e > 1 else .15 + .03 * e; it.append((((i - 4) * .16 + r.uniform(-.04, .04) + .08 * (j % 2), r.uniform(-.0, .02), (j - 7) * .19 + r.uniform(-.05, .05)), q * r.uniform(.95, 1.35)))
-        s.e = _em(name); s.e.parent = cam; b = balls(name + "b", it, selflit("wipe", "#ffffff"), 18, 12); b.parent = s.e; b.rotation_euler = (-math.pi / 2, 0, 0); b.visible_shadow = False; q = _hull(b, .018, taper=0); bk = box(name + 'bk', 1.5, .02, 2.1, (0, -.02, 0), selflit('wipe', '#ffffff')); bk.parent = b; bk.visible_shadow = False; T_ = [(c, .07 * r.uniform(.6, 1.1)) for c, _ in it[::3]]; k = balls(name + "c", [((c[0], -.20, c[2]), (g, .02, g * .75)) for c, g in T_], selflit("wipe2", "#dcf1ff"), 14, 8); k.parent = b; k.visible_shadow = False
+        s.e = _em(name); s.e.parent = cam; b = balls(name + "b", it, selflit("wipe", "#ffffff"), 18, 12); b.parent = s.e; b.rotation_euler = (-math.pi / 2, 0, 0); b.visible_shadow = False; q = _hull(b, .018, taper=0); bk = box(name + 'bk', 1.5, .02, 2.1, (0, -.085, 0), selflit('wipe', '#ffffff')); bk.parent = b; bk.visible_shadow = False; T_ = [(c, .07 * r.uniform(.6, 1.1)) for c, _ in it[::3]]; k = balls(name + "c", [((c[0], -.20, c[2]), (g, .02, g * .75)) for c, g in T_], selflit("wipe2", "#dcf1ff"), 14, 8); k.parent = b; k.visible_shadow = False
     def set(s, u):
         on = 0 < u < 1; q = .50; z = 12 / cam.data.lens * q; s.e.location = (0, lerp(-2.75, 2.75, u) * z, -q); s.e.scale = (z if on else 1e-5,) * 3; [setattr(o, "hide_render", not on) for o in s.e.children_recursive]
 # ================================================================ small things of the story
