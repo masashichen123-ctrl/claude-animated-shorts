@@ -244,8 +244,8 @@ def tv_render(anim, clip, soft=()):
     w = int(os.environ["TVPIC"]); sc.render.resolution_x, sc.render.resolution_y = w, w * 3 // 4; PO.P["vig"] = .16; os.environ["BSCALE"] = str(w / 1080 * .95); run(anim, soft=soft)
     for d in ("g", "c")[:2 if clip == "c" else 1]: os.makedirs(os.path.join(TVDIR, clip + d), exist_ok=True)
     for f in FRAMES_ARG():
-        im = Image.open(os.path.join(sys.argv[1], f"f{f:05d}.png")).convert("RGB"); n = (f - 632) % LOOPN if clip == "c" else f; g = im.convert("L"); g.save(os.path.join(TVDIR, clip + "g", f"{n:04d}.jpg"), quality=86)
-        if clip == "c": im.save(os.path.join(TVDIR, "cc", f"{n:04d}.jpg"), quality=86)
+        im = Image.open(os.path.join(sys.argv[1], f"f{f:05d}.png")).convert("RGB"); n = (f - 632) % LOOPN if clip == "c" else f; g = im.convert("L"); g.save(os.path.join(TVDIR, clip + "g", f"{n:04d}.jpg"), quality=74, optimize=True)
+        if clip == "c": im.save(os.path.join(TVDIR, "cc", f"{n:04d}.jpg"), quality=74, optimize=True)
 def FRAMES_ARG(): s = sys.argv[2]; return range(int(s.split("-")[0]), int(s.split("-")[1]) + 1) if "-" in s else [int(x) for x in s.split(",")]
 # ================================================================ people (same clothes in every scene)
 def pigtails(ch, col, tie_="#ffd23f"):
