@@ -85,12 +85,12 @@ def anim(f):
     c = SP.at(5.5); hx = Mp @ V((.68, 0, .035))
     if f < HIT + 1:
         q = eo(clamp((f - HIT + 3) / 4), 2); SP.stack(G[0], 1 + .03 * math.sin(f * .2) * am * 0, yaw=0, top=V((.10 * ss((f - HIT) / 2), 0, 0)))
-        back = ss((f - 268) / 12); x = lerp(.56, .74, back); R_.at(x, PY + .04 + .02 * back, lerp(-22, -8, back)); nod = .06 * math.sin((f - 78) * .2) * am
+        back = ss((f - 268) / 12); x = lerp(.515, .74, back); R_.at(x, PY + .04 + .02 * back, lerp(-22, -8, back)); nod = .06 * math.sin((f - 78) * .2) * am
         ex = "ck_strain" if False else ("smile" if f < 104 else "grin" if f < 150 else "skeptical" if f < 196 else "pt_ooh" if f < 226 else "happy" if f < 262 else "smug" if f < HIT else "pt_huh")
         # left hand: pointing at the dial / pencil idea / proud fist on the hip that sticks out the elbow
         la = wpt(R_, (.24, -.12, .56)); lb = wpt(R_, (.25, -.24, .76 + .03 * w)); lc = wpt(R_, (.10, -.13, .60)); hipk = ss((f - 276) / 7)
         u1 = bump(f, 122, 14); u2 = ss((f - 158) / 7) * (1 - ss((f - 228) / 9)); L_ = la.lerp(lb, max(u1, u2)).lerp(lc, hipk); el = lerp(0, .10, q)
-        R_.pose(f, ex, armR=(hx + V((.02, -.01, 0))).lerp(wpt(R_, (-.20, -.14, .62)), back), armL=L_ + V((-el * .3, 0, 0)), head_yaw=lerp(-.42 + .10 * math.sin(f * .07), .0 if f < HIT - 4 else .35, hipk), head_nod=.08 + nod, head_tilt=sw * 1.2 * am, lean=.05 + .04 * math.sin((f - 78) * .2) * am, poles=None if hipk < .02 else {"L": (1.2, .15, .35)}, squash=1 - .03 * math.sin((f - 78) * .2) * am, nb=f in range(284, 300)); reach(f, R_, "R", hx) if f < 268 else None
+        R_.pose(f, ex, armR=(hx + V((.045, -.01, .025))).lerp(wpt(R_, (-.20, -.14, .62)), back), armL=L_ + V((-el * .3, 0, 0)), head_yaw=lerp(-.42 + .10 * math.sin(f * .07), .0 if f < HIT - 4 else .35, hipk), head_nod=.08 + nod, head_tilt=sw * 1.2 * am, lean=.05 + .04 * math.sin((f - 78) * .2) * am, poles=None if hipk < .02 else {"L": (1.2, .15, .35)}, squash=1 - .03 * math.sin((f - 78) * .2) * am, nb=f in range(284, 300)); reach(f, R_, "R", hx) if f < 268 else None
     else:
         j, u = SP.walk(f, G, T0, PER); c = SP.at(5.5); [burst(ST[:9], f, t, G[k] + V((0, -.12, .06)), .24, .44, .055, 11) for k, t in ((1, T0 + PER * .5), (2, T0 + PER * 1.5), (3, T0 + PER * 2.5)) if t <= f < t + 11]
         # he follows behind the furniture with his eyes on it
