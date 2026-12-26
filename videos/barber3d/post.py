@@ -169,14 +169,9 @@ def setup(sc, scale):
     bpy.app.handlers.render_pre.append(pre)
 
 def fast_ink(sc):
-    """same picture, 2-3x faster ink (opt in with FASTINK=1): lines outside the frame are skipped, and characters rely on their hull outline alone
-    (their Freestyle strokes are hidden under it anyway), so hulls need not enter the line pass. Call after setup(), once all objects exist."""
-    vl = bpy.context.view_layer; fs = vl.freestyle_settings; fs.use_culling = True
+    """same picture, faster ink (opt in with FASTINK=1): lines outside the frame are skipped, and characters rely on their hull outline alone
+    (their Freestyle strokes are hidden under it anyway). The hulls must stay in the line pass: they hide the lines of things behind;
+    without them little stubs poke over every outline. Call after setup(), once all objects exist."""
+    fs = bpy.context.view_layer.freestyle_settings; fs.use_culling = True
     for ls in fs.linesets:
         if ls.name.startswith(("ch_", "chsh_")): ls.show_render = False
-    c = bpy.data.collections.new("hulls"); sc.collection.children.link(c)
-    for o in list(bpy.data.objects):
-        if o.type == "MESH" and o.data.materials and o.data.materials[0] and o.data.materials[0].name == "char_outline":
-            for k in list(o.users_collection): k.objects.unlink(o)
-            c.objects.link(o)
-    vl.layer_collection.children["hulls"].indirect_only = True
