@@ -1,7 +1,7 @@
 # Spencer's laboratory in 1968. Frames 144-412: "In 1968, a scientist named Spencer wanted a super strong glue. He got ... this. It sticks. It peels off. It sticks again. Useless!"
 import os; os.environ["BLIGHT"] = "shop"
 from kit import *; from kit import _em, _hull, _cyl
-BZ = .62; YW = 1.30; CY = .26; PLATE = 1.14; SX, SY = .36, -.13; DROP, LAND, GRAB, ST1, PEEL, CATCH, ST2, FLOP = 273, 281, 299, 308, 341, 346, 362, 388
+BZ = .62; YW = 1.30; CY = .26; PLATE = 1.14; SX, SY = .39, -.13; DROP, LAND, GRAB, ST1, PEEL, CATCH, ST2, FLOP = 273, 281, 299, 308, 341, 346, 362, 388
 # ---------------- set
 def wp(d, S):
     d.rectangle((0, 0, *S), fill="#2fa866"); q = 256
@@ -43,7 +43,7 @@ CAR = Car("car"); PADG = goopad("pg", .055, .020); PADG.rotation_mode = "QUATERN
 SP = spencer(); PF = puffs(6); ST = stars(6); WP, WD = Wipe("wp", "note", (-.35, 1.), .5), Wipe("wd", "door", (-1., 0.), 0.)
 QI = Euler((0, 0, 0)).to_quaternion()
 def q_(rx=0., ry=0., rz=0.): return Euler((rx, ry, rz)).to_quaternion()
-K_ = [(143, (-.62, -1.65, 1.30), (-.46, .3, 1.12), 48), (168, (-.44, -2.25, 1.38), (-.36, .3, 1.27), 48), (212, (-.24, -2.50, 1.36), (-.30, .2, 1.24), 48), (242, (.02, -3.00, 1.38), (-.055, .2, 1.36), 48), (268, (.05, -2.98, 1.36), (-.05, .2, 1.35), 48), (286, (.10, -2.60, 1.25), (.05, .1, 1.12), 48), (306, (.14, -2.10, 1.16), (.17, .05, 1.05), 48), (345, (.20, -1.98, 1.14), (.19, .05, 1.03), 48), (380, (.13, -2.04, 1.13), (.18, .05, 1.03), 48), (396, (.18, -2.14, 1.15), (.21, 0, 1.02), 48), (414, (.62, -2.12, 1.16), (.68, 0, 1.04), 48)]
+K_ = [(143, (-.62, -1.65, 1.30), (-.46, .3, 1.12), 48), (168, (-.44, -2.25, 1.38), (-.36, .3, 1.27), 48), (212, (-.24, -2.50, 1.36), (-.30, .2, 1.24), 48), (242, (.02, -3.00, 1.38), (-.055, .2, 1.36), 48), (268, (.05, -2.98, 1.36), (-.05, .2, 1.35), 48), (286, (.10, -2.60, 1.25), (.05, .1, 1.12), 48), (306, (.20, -2.16, 1.16), (.235, .05, 1.05), 48), (345, (.26, -2.05, 1.14), (.255, .05, 1.03), 48), (380, (.19, -2.10, 1.13), (.245, .05, 1.03), 48), (396, (.23, -2.18, 1.15), (.26, 0, 1.02), 48), (414, (.62, -2.12, 1.16), (.68, 0, 1.04), 48)]
 REST = PLATE - Car.H - .014           # wheels of the car when it hangs under the plate
 def car_at(f):
     """(place, turn, squash, held 0..1) of the car after the dream"""
@@ -93,7 +93,7 @@ def anim(f):
     else: CAR.root.scale = (sq ** -.5, sq ** -.5, sq)
     CAR.root.location = p; CAR.root.rotation_quaternion = q; spin = (p.x - CX) / .034 + (f * .5 if ST1 < f < PEEL and f < ST1 + 14 else 0); [setattr(o, "rotation_euler", (0, spin, 0)) for o in CAR.w]
     # ---------------- glue on the roof, strands while it comes off
-    stuck = ST1 - 1 <= f < PEEL or ST2 - 1 <= f < FLOP - 5; M = Matrix.Translation(p) @ q.to_matrix().to_4x4() @ Matrix.Diagonal((*CAR.root.scale, 1)); PADG.location = M @ V((.018, 0, Car.H - .004)); PADG.rotation_quaternion = q; show(PADG, 1 if f >= DROP else 0); pr = 1 if stuck else 0; PADG.scale = (1 + .18 * pr, 1 + .18 * pr, (1 if f >= DROP else 0) * (1 - .25 * pr))
+    stuck = ST1 - 1 <= f < PEEL or ST2 - 1 <= f < FLOP - 5; M = Matrix.Translation(p) @ q.to_matrix().to_4x4() @ Matrix.Diagonal((*CAR.root.scale, 1)); PADG.location = M @ V((.018, 0, Car.H - .004)); PADG.rotation_quaternion = q; show(PADG, 1 if f >= DROP else 0); pr = 1 if stuck else 0; k_ = 1 if f >= DROP else 0; PADG.scale = (k_ * (1 + .18 * pr), k_ * (1 + .18 * pr), k_ * (1 - .25 * pr))
     for i, d in enumerate(STRD):
         a_ = V((-.075 + .05 * i, CY - .03 + .02 * i, PLATE + .004)); b_ = M @ V((-.030 + .048 * i, -.012 + .012 * i, Car.H + .004))
         if ST1 + 20 < f < PEEL + 2 or FLOP - 12 < f < FLOP - 3: gp = (a_ - b_).length; d.link(a_, b_, .013, .014, 0, max(.16, 1 - gp * 9))

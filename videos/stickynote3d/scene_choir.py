@@ -62,16 +62,16 @@ def anim(f):
         if i in (0, 1):
             b = (B1, B2)[i]; q = a.w((0, -.25, .80 + .006 * beat)); b.root.location = q; b.root.rotation_quaternion = rot(0, 0, a.yaw) @ rot(-.42, 0, 0); b.open(22); m = Matrix.Translation(q) @ b.root.rotation_quaternion.to_matrix().to_4x4(); h1, h2 = (m @ V((s * (b.w * math.cos(D2(22)) * .74 + .010), .018, -.050)) for s in (1, -1))
         elif i == 2:                 # turns a page with too much swing; the heavy book slips out of the hands
-            rs = ss((f - 762) / 9); q = a.w((0, -.29, .86)).lerp(V((.17, .60, 1.54)), rs) + V((0, 0, .02 * math.sin(f * .9) * rs)); t = f - 776; h1, h2 = q + V((.11, -.01, -.06)), q + V((-.11, -.01, -.06))
+            rs = ss((f - 762) / 9); q = a.w((0, -.29, .86)).lerp(V((.05, .60, 1.66)), rs) + V((0, 0, .02 * math.sin(f * .9) * rs)); t = f - 776; h1, h2 = q + V((.11, -.01, -.06)), q + V((-.11, -.01, -.06))
             if t > 0: h1 = h1.lerp(a.w((.27, -.22, 1.02 + .03 * w)), ss(t / 5)); h2 = h2.lerp(a.w((-.27, -.22, 1.02 - .03 * w)), ss(t / 5))
         else: h1, h2 = a.w((.05, -.20, .74)), a.w((-.05, -.20, .74))
         hy = s_ * .45 * look - s_ * .02; a.pose(f, e_, armL=h1, armR=h2, head_tilt=swa * (1 if i % 2 else .8), head_yaw=hy, head_nod=.10 * look + (.26 if i > 1 else 0) * ss((f - 778) / 5) - .10 * ss((f - 764) / 6) * (i == 2) * (1 - ss((f - 776) / 4)) - .12 * bump(f, 742, 5) * (i == 0), bob=.012 * abs(beat) * on, squash=1 + .05 * bump(f, 742, 4) * (i == 0), nb=True)
         if i == 2:
             if t <= 0: HB_.root.location = q; HB_.root.rotation_quaternion = rot(-.35, 0, 0); HB_.open(lerp(30, 14, rs))
             else:
-                p0, p1 = V((.17, .60, 1.54)), V((.015, .03, 1.475)); u = t / (HIT - 776)
-                if u <= 1: p = p0.lerp(p1, u); p.z += 4 * .17 * u * (1 - u) + 0; HB_.root.location = p; HB_.root.rotation_quaternion = rot(lerp(-.35, -1.60, u), 0, .3 * u); HB_.open(lerp(14, 82, ss(u * 1.4)))
-                else: v = f - HIT; p = p1 + V((.052 * v, -.012 * v - .022 * min(v, 10), .055 * v - .0072 * v * v)); HB_.root.location = p; HB_.root.rotation_quaternion = rot(-1.60 - .12 * v, .16 * v, .3 + .1 * v); HB_.open(82)
+                p0, p1 = V((.05, .60, 1.66)), V((.015, -.05, 1.50)); u = t / (HIT - 776)
+                if u <= 1: p = p0.lerp(p1, u); p.z += 4 * .20 * u * (1 - u) + 0; HB_.root.location = p; HB_.root.rotation_quaternion = rot(lerp(-.35, -1.60, u), 0, .3 * u); HB_.open(lerp(14, 82, ss(u * 1.4)))
+                else: v = f - HIT; p = p1 + V((-.004 * v, .010 * v, .098 * v - .0036 * v * v)); HB_.root.location = p; HB_.root.rotation_quaternion = rot(-1.60 - .12 * v, .16 * v, .3 + .1 * v); HB_.open(82)
     # ---------------- bookmarks: peeping out of the book, then raining
     N0 = sum(1 for r in RG if r["b"] == 0 and f >= r["t"]); vis = 0 if f < 640 else 1
     for i, o in enumerate(STK):
@@ -90,7 +90,7 @@ def anim(f):
     # ---------------- music in the air
     if 600 < f < 664:
         for i, o in enumerate(MN): u = ((f - 602) / 46 + i / 7) % 1; b0 = f - u * 46; s = 1 if i % 2 else -1; on_ = 1 if 602 <= b0 < 642 else 0; o.location = (s * (.36 + .10 * (i % 3)) + .05 * math.sin(f * .12 + i) - (.62 if i % 3 == 0 else -.62 if i % 3 == 1 else 0) * .55, .55 + .06 * i, 1.62 + .85 * u); show(o, .95 * math.sin(math.pi * min(1, u * 1.02)) ** .5 * on_ if 0 < u < .98 else 0); o.rotation_euler = (0, .18 * math.sin(f * .2 + i), 0)
-    if f >= HIT: burst(ST, f, HIT - 1, (0, -.02, 1.50), .22, .46, .075, 15)
+    if f >= HIT: burst(ST, f, HIT - 1, (0, 1.32, 1.72), .40, .82, .13, 15)
     camk(f, K_, 6, V((0, 0, 1.1))); WP.set(f, 564); WE.set(f, 805, 7)
 KICKS += [(715, .4), (733, .45), (752, .6), (HIT, .8)]
 if __name__ == "__main__": run2(anim)

@@ -1,6 +1,6 @@
 # The home office of today, a wall full of yellow notes. Frames 0-143 ("Why are sticky notes so bad at sticking? Because the glue was a FAILURE!") and 1049-1188 ("So if you fail at something ... just ask..."), 1188 leads into 0
 import os; os.environ["BLIGHT"] = "day"
-from kit import *; from kit import _em, _hull, _cyl
+from kit import *; from kit import _em, _hull, _cyl, _base
 YW = 1.0; PX, PY = .41, .66; H = V((.01, YW - .012, 1.16)); LOOP = 1189
 light((-.42, .74, -.60)) if "light" in globals() else None
 # ---------------- set
@@ -35,13 +35,18 @@ for i in range(-6, 3):
         o = note(f"n{i}_{j}", k, (.30, .55, .80)[(i * 2 + j) % 3], (0, .5, -.4)[(i + j * 2) % 3]); N_.append(dict(o=o, p=p, r=R_.uniform(-.10, .10), sd=i * 11 + j * 7 + 90, near=near, t=116.5 + R_.uniform(0, 6) + (3 if near else 0), dy=-.10 if near else R_.uniform(-1.7, -.55), dx=(R_.uniform(.05, .3) if p.x > PX else R_.uniform(-.4, .02)) if not near else 0))
 for n, t in ((next(q for q in N_ if abs(q["p"].x - (H.x - .30)) < .05 and abs(q["p"].z - H.z) < .05), 95), (next(q for q in N_ if abs(q["p"].x - (H.x + .60)) < .05 and abs(q["p"].z - (H.z + .305)) < .05), 104), (next(q for q in N_ if abs(q["p"].x - (H.x - .30)) < .05 and abs(q["p"].z - (H.z + .610)) < .05), 109)): n["t"] = t; n["dy"] = -.75
 HN = Slab("hero", .25, .25, YM[9], YB, 6, 12, ol=.007); HN.o.rotation_mode = "QUATERNION"
-PAD = _em("pad"); hb("padb", .19, .19, .035, (0, 0, 0), mt("padm", YEL), .004, .006, PAD); q = box("padt", .182, .006, .182, (0, -.0205, 0), YBL); uvplane(q); q.parent = PAD; bpy.data.objects["padb"].scale = (1, .19 / .19, 1); bpy.data.objects["padb"].rotation_euler = (math.pi / 2, 0, 0)
+def wr_(n):
+    def fn(d, S):             # the first n letters of the word, exactly where note 9 has them
+        _base(d, S); h = int(S[1] * 1.12); ft = ImageFont.truetype(FONT, int(h * .255)); ws = [d.textlength(c, font=ft) for c in "OOPS"]; g = h * .035; x = (S[0] - sum(ws) - 3 * g) / 2
+        for c, a in list(zip("OOPS", ws))[:n]: d.text((x + a / 2, h / 2), c, font=ft, fill="#d8283a", anchor="mm"); x += a + g
+    return fn
+PAD = _em("pad"); hb("padb", .19, .19, .035, (0, 0, 0), mt("padm", YEL), .004, .006, PAD); PT = [box(f"padt{i}", .182, .006, .182, (0, -.0205, 0), m) for i, m in enumerate([YBL] + [paper(f"sn_wr{i}", tex(f"sn_wr{i}", (360, 360), wr_(i))) for i in (1, 2, 3, 4)])]; [(uvplane(q), setattr(q, "parent", PAD)) for q in PT]; bpy.data.objects["padb"].scale = (1, .19 / .19, 1); bpy.data.objects["padb"].rotation_euler = (math.pi / 2, 0, 0)
 PEN = _em("pen"); hrod("pna", V((0, 0, .02)), V((0, 0, .17)), .0115, mt("pncl", "#2f9fe8"), .005, PEN); lth("pnb", [(0, -.012), (.0115, .022), (0, .022)], mt("pntip", "#ffe9c0"), ol=.004, par=PEN); lth("pnc", [(0, .17), (.0125, .17), (.0125, .195), (0, .195)], mt("rubber", "#ff7f9f"), ol=.004, par=PEN); PEN.rotation_mode = "QUATERNION"
 WK = worker(); WP = Wipe("wp", "note", (-.35, 1.), .5)
 FACE = V((PX, PY - .2, 1.17))
 # ---------------- camera
-CK = [(0, (-.04, -1.02, 1.22), (.215, .66, 1.13), 52), (26, (-.05, -1.16, 1.20), (.21, .66, 1.09), 52), (60, (-.02, -1.36, 1.18), (.20, .66, 1.08), 52), (92, (.10, -1.70, 1.20), (.20, .66, 1.06), 52), (118, (.20, -2.35, 1.30), (.16, .66, 1.15), 52), (134, (.12, -3.05, 1.42), (.12, .66, 1.25), 52), (146, (.10, -3.20, 1.44), (.12, .66, 1.26), 52)]
-CE = [(1047, (.56, -2.30, 1.36), (.26, .66, 1.16), 52), (1075, (.30, -1.62, 1.20), (.30, .66, 1.03), 52), (1100, (.02, -1.36, 1.17), (.20, .66, 1.05), 52), (1128, (-.02, -1.52, 1.20), (.19, .66, 1.08), 52), (1156, (-.03, -1.36, 1.19), (.21, .66, 1.08), 52), (LOOP, *CK[0][1:]), (LOOP + 26, *CK[1][1:])]
+CK = [(0, (-.02, -1.12, 1.22), (.245, .66, 1.13), 52), (26, (-.03, -1.22, 1.20), (.235, .66, 1.09), 52), (60, (-.02, -1.36, 1.18), (.20, .66, 1.08), 52), (92, (.10, -1.70, 1.20), (.20, .66, 1.06), 52), (118, (.20, -2.35, 1.30), (.16, .66, 1.15), 52), (134, (.12, -3.05, 1.42), (.12, .66, 1.25), 52), (146, (.10, -3.20, 1.44), (.12, .66, 1.26), 52)]
+CE = [(1047, (.56, -2.30, 1.36), (.26, .66, 1.16), 52), (1075, (.30, -1.62, 1.20), (.30, .66, 1.03), 52), (1100, (.02, -1.36, 1.17), (.20, .66, 1.05), 52), (1128, (-.02, -1.52, 1.20), (.19, .66, 1.08), 52), (1156, (-.02, -1.38, 1.19), (.23, .66, 1.08), 52), (LOOP, *CK[0][1:]), (LOOP + 26, *CK[1][1:])]
 # ---------------- the hero note: (frame, upper edge, tilt x / y / z)
 F0 = [(5, H, (0, 0, 0), 0), (11, V((.0, .70, 1.17)), (-.5, .25, .1), 0), (18, V((-.13, .02, 1.33)), (-.75, -.45, -.1), 0), (24, V((-.10, -.10, 1.18)), (-.2, .40, .1), 0), (30, V((.02, .16, 1.10)), (.1, -.35, .0), 0), (36, V((.10, .34, 1.02)), (-.1, .0, .0), 0)]      # flutters out to the lens and round into the hand
 F1 = [(1139, H, (0, 0, 0), 0), (1145, V((.0, .66, 1.18)), (-.5, .25, .1), 0), (1150, V((-.05, .26, 1.12)), (-.6, -.35, -.1), 0), (1155, V((.10, .34, 1.02)), (-.1, 0., 0.), 0)]
@@ -78,12 +83,12 @@ def anim(f):
         wr = 1 - ss((f - 1094) / 6); yaw = key(f, (1049, 12), (1090, 6), (1099, 0), (1108, -58), (1114, -58), (1122, -4), (1168, -14)); ex = pick(f, "ip_sly", (1066, "smile"), (1093, "tn_glad"), (1106, "smile"), (1118, "dl_joy"), (1134, "smile"), (1140, "pt_ooh"), (1147, "tn_cross"), (1155, "bored"), (1165, "skeptical")); wt = f < 1093
         hy = key(f, (1049, -.05), (1096, 0), (1108, .45), (1115, .40), (1124, 0), (1134, 0), (1140, -.40), (1150, -.15), (1158, .35), (1166, .0), (1169, -.10)); nod = key(f, (1049, .20), (1088, .20), (1095, .0), (1112, .0), (1124, -.05), (1140, .0), (1152, .14), (1160, .02)); WK.at(PX, PY, yaw)
         if f >= 1146: yaw = key(f, (1146, -4), (1154, -14), (1161, -52), (1164, -52), (1168, -24)); WK.at(PX, PY, yaw)
-        hipL, hipR = W_((.20, -.10, .66)), W_((-.20, -.10, .66)); pc = W_((.075, -.255, .80)); a = f * .95; tip = pc + Matrix.Rotation(WK.yaw, 3, "Z") @ V((-.035 + .045 * math.sin(a) * 1., -.025, .018 + .030 * math.cos(a * .53)))
-        hl = (pc + Matrix.Rotation(WK.yaw, 3, "Z") @ V((.100, .0, -.02))).lerp(hipL, ss((f - 1112) / 9)); pad = 1 if f < 1121 else 0; pen = 1 if f < 1100 else 0; hr = tip + V((-.045, -.030, .060))
+        hipL, hipR = W_((.20, -.10, .66)), W_((-.20, -.10, .66)); pc = W_((.075, -.255, .775)); a = f * .95; R3 = Matrix.Rotation(WK.yaw, 3, "Z"); tip = pc + R3 @ V((-.035 + .045 * math.sin(a) * 1., -.025, .018 + .030 * math.cos(a * .53)))
+        hl = (pc + Matrix.Rotation(WK.yaw, 3, "Z") @ V((.100, .0, -.02))).lerp(hipL, ss((f - 1112) / 9)); pad = pen = 1 if f < 1122 else 0; hl = pc + R3 @ V((.100, .0, -.02)); hl = hl.lerp(W_((.30, .02, .74)), ss((f - 1111) / 6)).lerp(W_((.10, .19, .72)), ss((f - 1115) / 6)).lerp(hipL, ss((f - 1122) / 6)); hr = hr_ = tip + V((-.045, -.030, .060))
         if f < 1093: hp = V((0, 0, -9)); PEN.location = tip; PEN.rotation_quaternion = (hr - tip).to_track_quat("Z", "Y")
         elif f < 1139:                   # tears it off, shows it, up on the wall
             u = ss((f - 1093) / 6); s1 = pc + Matrix.Rotation(WK.yaw, 3, "Z") @ V((0, -.035, .095)); sw = V((.10, .34, 1.02)); hp = s1.lerp(sw, u); hq = Euler((-.05, 0, WK.yaw * (1 - u))).to_quaternion(); c = .25 + .25 * u; k_ = lerp(.78, 1, u)
-            PEN.location = pc + V((.02, -.045, -.02)); PEN.rotation_quaternion = Euler((0, 1.2, 0)).to_quaternion(); hr = (hp + V((-.03, -.028, -.045))) if f > 1096 else hr.lerp(hp + V((-.03, -.028, -.045)), ss((f - 1092) / 4))
+            hr = (hp + V((-.03, -.028, -.045))) if f > 1096 else hr.lerp(hp + V((-.03, -.028, -.045)), ss((f - 1092) / 4))
             if f >= 1101: hp, hq, hr = slap(f, 1101, 1109, 1); c = .45
             if f >= 1113: hr = slap(1109, 1101, 1109, 1)[2].lerp(hipR, ss((f - 1113) / 8)); d_ = ss((f - 1127) / 12); c = .42 + .6 * d_; top = 1.15 * d_
         elif f < 1155: hp, hq = path(f, F1); c = .8 + .2 * math.sin(f * .6); top = .8 * (1 - ss((f - 1139) / 8)); hr = hipR.lerp(V((.12, .31, .98)), ss((f - 1146) / 8))
@@ -93,7 +98,9 @@ def anim(f):
     if f >= 1093 or not end: HN.bend(c, tw, top, wv, f * .6); k_ = .74 + .26 * ss((f - 1093) / 6) if end and f < 1100 else 1.; put(HN.o, hp, hq, k_)
     else: show(HN.o, 0)
     show(PAD, pad); show(PEN, pen)
-    if pad: PAD.location = WK.w((.075, -.255, .80)) if f < 1112 else WK.ch.hand_world("L") + Matrix.Rotation(WK.yaw, 3, "Z") @ V((-.10, 0, .02)); PAD.rotation_euler = (-.35, 0, WK.yaw); show(PAD, 1 - ss((f - 1115) / 6))
+    if pad: 
+        PAD.location = pc if f < 1111 else hl + R3 @ V((-.10, 0, .02)); PAD.rotation_euler = (-.35 * (1 - ss((f - 1111) / 8)), 0, WK.yaw); nl = 0 if f >= 1093 else sum(f >= t for t in (1064, 1073, 1081, 1089)); [show(q, 1 if i == nl else 0) for i, q in enumerate(PT)]
+        if f >= 1093: lay = ss((f - 1092) / 5); m_ = Matrix.Translation(PAD.location) @ PAD.rotation_euler.to_matrix().to_4x4(); PEN.location = tip.lerp(m_ @ V((.066, -.040, -.066)), lay); PEN.rotation_quaternion = (hr_ - tip).to_track_quat("Z", "Y").slerp(m_.to_quaternion() @ Euler((0, -.785, 0)).to_quaternion(), lay)
     if end: camk(f, CE, 6, V((.2, .55, 1.1)))
     else: camk(f, CK, 6, V((.2, .55, 1.1)))
     if end: WP.set(f, 1049)
