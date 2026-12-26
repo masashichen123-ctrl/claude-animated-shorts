@@ -128,7 +128,7 @@ for _n, _fn in (("cc_shine", _f_shine), ("cc_teeth", _f_teeth), ("cc_narrow", _f
 MIRM = soft("cc_mir", "#dff0fb", shade=(.62, .70, .92), lo=0., hi=1.1, gloss=.9); BANDM = mk("cc_band", "#5a4a8a")
 def headmirror(ch, up=.62, tilt=.35):
     """dentist's round head mirror on a band; ch.mir = the mirror's empty (its -y is the shiny side)"""
-    b = lathe(ch.name + "_hmb", [(RX * 1.075, -.018), (RX * 1.105, -.018), (RX * 1.095, .020), (RX * 1.065, .020)], BANDM, "noline", 48); b.scale.y = .97; b.rotation_euler = (.16, 0, 0); b.location = (0, .004, RZ * .50); _add(ch, b, .006)
+    b = lathe(ch.name + "_hmb", [(RX * 1.075, -.018), (RX * 1.105, -.018), (RX * 1.095, .020), (RX * 1.065, .020)], BANDM, "noline", 48); b.scale.y = .97; b.rotation_euler = (.20, 0, 0); b.location = (0, .004, RZ * .60); _add(ch, b, .006)
     e = _em(ch.name + "_mir"); e.parent = ch.head; e.location = (0, -RY * 1.02, RZ * up); e.rotation_euler = (-tilt, 0, 0); A(e, _cyl(ch.name + "_mi1", .098, .022, (0, 0, 0), GOLD, X90), .007); q = _cyl(ch.name + "_mi2", .082, .010, (0, -.012, 0), MIRM, X90); q.parent = e; q.visible_shadow = False
     q = _cyl(ch.name + "_mi3", .017, .012, (0, -.0135, 0), INKM, X90); q.parent = e; q.visible_shadow = False
     for i, (x, w) in enumerate(((-.036, .012), (-.014, .006))): g = box(f"{ch.name}_mig{i}", w, .004, .085 - .02 * i, (x, -.0185, .012), flatm("mig", "#ffffff"), .0015); g.rotation_euler = (0, .5, 0); g.parent = e; g.visible_shadow = False
@@ -142,9 +142,9 @@ def coat(ch, col, trim="#ffffff", badge_=True):
 def beard(ch, col="#8a4f2a"):
     """full round chin beard that leaves the mouth free, with side whiskers"""
     m = mk("cc_bd" + col[1:], col, shade=(.62, .50, .68)); P_ = []
-    for i in range(15):
-        t = i / 14 * 2 - 1; a = t * 1.42; x = RX * 1.00 * math.sin(a); z = -RZ * (.90 * math.cos(a) ** .8 if math.cos(a) > 0 else 0) - .010; y = -RY * (.62 * math.cos(a) + .30); r = .046 + .020 * math.cos(a); P_.append(_ball((x, y, z + .02), (r, r * .9, r * 1.05)))
-    for i in range(7): t = (i - 3) / 3; P_.append(_ball((t * .115, -RY * .58, -RZ * 1.06 - .035 * (1 - t * t)), (.050, .046, .058)))
+    for i in range(17):
+        t = i / 16 * 2 - 1; a = t * 1.36; ca = math.cos(a); x = RX * 1.0 * math.sin(a); z = -RZ * 1.00 * ca ** .75 - .004; y = -RY * (.50 * ca + .22); r = .030 + .022 * ca; P_.append(_ball((x, y, z), (r, r * .9, r * 1.10)))
+    for i in range(5): t = (i - 2) / 2; P_.append(_ball((t * .075, -RY * .52, -RZ * 1.14 - .030 * (1 - t * t)), (.042, .040, .046)))
     o = merged(ch.name + "_bd", P_, m); weld(o, .011, 5); _add(ch, o, .010)
 def paperhat(ch, col="#fff6e4", band="#ff5f7a"):
     """candy maker's folded paper hat (flat boat shape); ch.hat = its empty, so it can fly off"""
@@ -153,11 +153,11 @@ def paperhat(ch, col="#fff6e4", band="#ff5f7a"):
     for p, q in zip(R, R[1:]): [bm.faces.new((p[i], p[(i + 1) % N], q[(i + 1) % N], q[i])) for i in range(N)]
     bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); A(e, T.mesh_obj(ch.name + "_ph", bm, m, "noline"), .011)
     b = lathe(ch.name + "_phb", [(RX * .99, .000), (RX * 1.045, .000), (RX * 1.06, .050), (RX * 1.0, .050)], mk("cc_phb" + band[1:], band), "noline", 48); b.scale.y = .92; A(e, b, .005); ch.hat = e; e["z0"] = RZ * .60; return e
-def dentist(name="dt", seed=4): a = Act(Char(name, shirt="#54d3c2", hair="#5a3a2a"), seed); coat(a.ch, "#54d3c2"); headmirror(a.ch, .66); return a               # today's dentist: mint jacket
+def dentist(name="dt", seed=4): a = Act(Char(name, shirt="#54d3c2", hair="#5a3a2a"), seed); coat(a.ch, "#54d3c2"); headmirror(a.ch, .80); return a               # today's dentist: mint jacket
 def kid(name="kd", seed=7): return Act(Char(name, shirt="#ffc42e", stripes="#ff7a45", hair="#6a3a22", scale=.86), seed)                                          # today's kid: yellow with orange stripes
-def morrison(name="mo", seed=2): a = Act(Char(name, shirt="#f4e6c8", hair="#8a4f2a"), seed); coat(a.ch, "#f4e6c8", "#c8483c"); beard(a.ch); headmirror(a.ch, .66); return a      # Dr William Morrison: cream jacket, beard
+def morrison(name="mo", seed=2): a = Act(Char(name, shirt="#f4e6c8", hair="#8a4f2a"), seed); coat(a.ch, "#f4e6c8", "#c8483c"); beard(a.ch); headmirror(a.ch, .80); return a      # Dr William Morrison: cream jacket, beard
 def wharton(name="wh", seed=9): a = Act(Char(name, shirt="#e8404f", stripes="#fff3dc", hair="#3a2430", hair_style="none", moustache=True), seed); apron(a.ch, "#fff6e4"); paperhat(a.ch); return a      # the candy maker: red stripes, apron, paper hat
-def lascaux(name="la", seed=5): a = Act(Char(name, shirt="#5f9cf0", hair="#241c30", moustache=True), seed); coat(a.ch, "#5f9cf0", "#fff3dc"); headmirror(a.ch, .66); return a      # the second inventor: blue jacket, black hair, small moustache
+def lascaux(name="la", seed=5): a = Act(Char(name, shirt="#5f9cf0", hair="#241c30", moustache=True), seed); coat(a.ch, "#5f9cf0", "#fff3dc"); headmirror(a.ch, .80); return a      # the second inventor: blue jacket, black hair, small moustache
 # ================================================================ the machine of 1897 and its boxes
 STL = mk("cc_steel", "#cfd9ea", shade=(.56, .58, .84), gloss=.6); STLI = mk("cc_steeli", "#b3c0d8", shade=(.56, .58, .84), gloss=.4); BRS = mk("cc_brass", "#ffc13a", shade=(.74, .50, .46), gloss=.7); RDM = mk("cc_mred", "#e2433f", shade=(.64, .44, .66), gloss=.35); GRN = mk("cc_mgrn", "#2f9d8a", shade=(.54, .54, .78), gloss=.3)
 HOLE = flatm("cc_hole", "#4a2338"); HGL = flatm("cc_hgl", "#ffb03a", 1.1)
