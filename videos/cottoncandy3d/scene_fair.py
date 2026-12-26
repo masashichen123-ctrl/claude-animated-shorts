@@ -77,7 +77,7 @@ def strp(a, b, n=9, top="#fff4dc"):
     def fn(d, S): w, h = S; d.rectangle((0, 0, w, h), fill=a); [d.rectangle((w * i / n, 0, w * (i + .5) / n, h), fill=b) for i in range(n)]; d.rectangle((0, 0, w, 22), fill=top); d.rectangle((0, h - 34, w, h), fill=b)
     return fn
 def counter(name, x, w, a, b, n):
-    q = T.box(name, (w, .46, CT - .05), (x, 0, (CT - .05) / 2), T.toon("fa_" + name, "#ffffff", tex=tex("cc_" + name, (int(900 * w), 660), strp(a, b, n)), shadow=SH), c="noline"); uvplane(q); _hull(q, .010, taper=0); ib(name + "t", w + .10, .58, .06, (x, 0, CT - .03), WD, .02, .009)
+    q = T.box(name, (w, .46, CT - .05), (x, 0, (CT - .05) / 2), T.toon("fa_" + name, "#ffffff", tex=tex("cc_" + name, (int(900 * w), 660), strp(a, b, n)), shadow=SH), c="noline"); uvplane(q); _hull(q, .010, taper=0); [ib(f"{name}e{s}", .05, .49, CT - .06, (x + s * w / 2, 0, (CT - .06) / 2), mk("fa_ce", "#fff4dc", shade=(.76, .66, .86)), .008, .008) for s in (-1, 1)]; ib(name + "t", w + .10, .58, .06, (x, 0, CT - .03), WD, .02, .009)
 counter("ctb", BX, .92, "#fff4dc", "#3f8ff0", 6); counter("cts", SX, 1.30, "#fff4dc", "#ff5f8a", 8)
 for nm, x, w, m in (("b", BX, .92, BLU), ("s", SX, 1.30, REDD)):
     for s in (-1, 1): ir(f"ps{nm}{s}", (x + s * (w / 2 - .02), .30, 0), (x + s * (w / 2 - .02), .30, 2.05), .032, CR, .009); ir(f"pr{nm}{s}", (x + s * (w / 2 - .02), 1.35, 0), (x + s * (w / 2 - .02), 1.35, 2.35), .032, CR, .009)

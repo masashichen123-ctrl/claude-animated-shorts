@@ -15,7 +15,7 @@ PWALL = tex("cc_bzpw", (1024, 1024), lambda d, S: wallpaint(d, S, "#ffb4d0", "#f
 for s, t in ((-1, PWALL), (1, MWALL)): o = T.box(f"hw{s}", (W, .12, H), (s * W / 2, YB + .06, H / 2), T.toon(f"bz_w{s}", "#ffffff", tex=t, shadow=SH), c="noline"); T.uv_box(o, 1.5); o = T.box(f"hf{s}", (W, 1.95, .10), (s * W / 2, .60, .06), T.toon(f"bz_f{s}", "#ffffff", tex=tex(f"cc_bzf{s}", (512, 512), lambda d, S, s=s: [d.rectangle((i * 128, j * 128, i * 128 + 128, j * 128 + 128), fill=(("#fff0dc", "#ff9cc0") if s < 0 else ("#f4fff8", "#6fd2c8"))[(i + j) % 2]) for i in range(4) for j in range(4)]), shadow=SH), c="noline"); T.uv_box(o, 1.2)
 ib("hst", 2 * W + .3, .10, .16, (0, -.42, .055), CRM, .015, .010)
 for s in (-1, 1): ib(f"hs{s}", .16, 1.99, H, (s * (W + .06), .62, H / 2), (PNK, None, MIN)[s + 1], .015, .012)
-ib("hm", .13, 1.0, H, (0, 1.12, H / 2), CRM, .015, .010); ib("hr", 2 * W + .44, 2.16, .24, (0, .60, H + .10), CRM, .02, .014)
+ib("hm", .13, 1.0, H, (0, 1.12, H / 2), CRM, 0, 0); [T.box(f"hmi{s}", (.012, .03, H), (s * .062, .615, H / 2), INKM, c="noline") for s in (-1, 1)]; ib("hr", 2 * W + .44, 2.16, .24, (0, .60, H + .10), CRM, .02, .014)
 def awnx(name, x0, x1, y, z, d, dz, n, ma, mb):
     bm = bmesh.new(); w = (x1 - x0) / n
     for i in range(n):
