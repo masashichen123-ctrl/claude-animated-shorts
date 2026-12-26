@@ -43,7 +43,7 @@ def sack(name, x, y, k=1.):
 sack("sk1", -1.36, .55); sack("sk2", -1.06, .82, .86)
 finish_uv()
 # ---------------- people and things
-MO, WH = morrison(), wharton(); MC = Machine("mc"); ST = Stars("st", 10); PU = Puffs("pu", 16, .075); GS = Stars("gs", 6, "#ffffff"); HE = [heart(f"he{i}", ("#ff4f7a", "#ff8fb4")[i % 2]) for i in range(4)]
+MO, WH = morrison(), wharton(); MC = Machine("mc"); ST = Stars("st", 10); PU = Puffs("pu", 16, .075); GS = Stars("gs", 6, "#ffffff"); BLN = Candy("lens", r=.62, L=.6, n=24, seed=8, ol=.010); HE = [heart(f"he{i}", ("#ff4f7a", "#ff8fb4")[i % 2]) for i in range(4)]
 TT = tooth("hero", .15, .010); BR = brush("hbr", .30, "#4fb0f0"); LO = _em("lol"); A(LO, rod("lol1", V((0, 0, -.12)), V((0, 0, .32)), .014, CRM, c="noline"), .006); A(LO, _cyl("lol2", .155, .045, (0, 0, .46), mk("ws_lo", "#ff5f8a", gloss=.6), X90), .010); q = Tube("lol3", 60, .014, CRM, .0001, 6); q.set([V(((.012 + .125 * i / 59) * math.cos(i * .30), -.026, .46 + (.012 + .125 * i / 59) * math.sin(i * .30))) for i in range(60)]); q.b.o.hide_render = True; q.a.o.parent = LO
 WR = _em("wrench"); par(ib("wr1", .045, .030, .34, (0, 0, .10), STL, .010, 0), WR, .006); A(WR, torus("wr2", .050, .020, (0, 0, .315), X90, STL, c="noline", seg=24, rs=8), .005); HM = _em("hammer"); A(HM, rod("hm1", V((0, 0, -.08)), V((0, 0, .26)), .017, WOODP, c="noline"), .006); A(HM, _cyl("hm2", .042, .17, (0, 0, .27), IRONP, (0, math.pi / 2, 0)), .007)
 SCO = _em("scoop"); q = lathe("sc1", [(0, 0), (.055, .01), (.075, .10), (.065, .10), (.045, .02), (0, .02)], COP, "noline", 24, smooth=True); A(SCO, q, .006); A(SCO, rod("sc2", V((.06, 0, .05)), V((.24, 0, .08)), .013, WOODP, c="noline"), .005); q = T.ell("sc3", (.062, .062, .045), (0, 0, .095), mk("ws_sug", "#ffffff"), c="noline", seg=18, rings=10); q.parent = SCO
@@ -118,6 +118,7 @@ def anim(f):
     fk = lambda: V((0, -.3, 1.1))
     if f < 300: S = [(140, 0, 172, mp_ + md * .145, mp_, 46, mp_ + md * .60, mp_ + V((.02, 0, -.06)), 46, 0, 12, mp_, .0), (148, 26, 214, (-.34, -2.35, 1.26), (-.30, 0, 1.18), 46, (-.22, -2.62, 1.24), (-.20, 0, 1.16), 46, 0, 7, fk, .0), (204, 20, 256, (.18, -4.0, 1.22), (.10, 0, 1.10), 46, (.10, -3.75, 1.20), (.09, 0, 1.08), 46, 0, 7, fk, .1), (250, 14, 272, (.06, -3.75, 1.42), (.02, 0, 1.14), 46, (.0, -3.45, 1.62), (.0, 0, 1.10), 46, 0, 7, fk, .0), (DIP, 15, 286, (.0, -1.9, 2.15), (MX, MY, 1.02), 46, (MX, MY - .34, 1.62), (MX, MY - .02, 1.0), 46, 0, 9, (MX, MY, 1.0), .0)]
     else: S = [(394, 0, 420, (.0, -.68, 1.20), (.0, 0, 1.17), 46, (.0, -3.7, 1.42), (.0, 0, 1.36), 46, 0, 7, fk, .2), (404, 20, 476, (.0, -3.95, 1.42), (.0, 0, 1.42), 46, (.10, -3.75, 1.36), (.0, 0, 1.46), 46, 0, 7, fk, .0), (470, 18, 512, (-.42, -2.35, 1.24), (-.36, 0, 1.20), 46, (-.34, -2.15, 1.24), (-.34, 0, 1.20), 46, 0, 7, lambda: V((-.5, -.3, 1.1)), .0), (507, 13, 547, (.34, -2.85, 1.28), (.24, 0, 1.22), 46, (.48, -2.45, 1.26), (.42, 0, 1.21), 46, 0, 7, lambda: V((.4, -.3, 1.1)), .1)]
-    cams(f, S)
+    cams(f, S); off(BLN.root)
+    if f >= 538: bpy.context.view_layer.update(); u = ss((f - 537) / 9); BLN.at(cam.matrix_world @ V((lerp(-1.15, .0, u), lerp(-.35, -.54, u), lerp(-1.5, -.70, u))), (0, -.4 * (1 - u), 0), 1.)   # the cloud swallows the picture: into the fair
 KICKS += [(SHAKE, .3), (BUILD, .55), (BUILD + 5, .3), (CLOUD, .5)]
 if __name__ == "__main__": run2(anim)

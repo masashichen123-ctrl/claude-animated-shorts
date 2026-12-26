@@ -160,13 +160,13 @@ def anim(f):
         if m > .02: walk(MAN_, f, x, y, yw, x - x0, m, st=.36, **{**kw, "armR": kw["armR"]})
         else: MAN_.at(x, y, yw, hop); MAN_.pose(f, **kw, head_nod=.20 * ss((f - LOOK) / 5) * (1 - ss((f - TOO + 1) / 5)), head_tilt=.10 * tn * math.sin(f * .30) * (1 - no))
         hw = MAN_.ch.hand_world("L"); off(*HC)
-        for i, o in enumerate(HC): q = hw + V((-.055 + .055 * i, -.045, .052 + .02 * abs(math.sin(f * .3 + i)) + no * (.0))); fly_ = max(0, f - NOPE); q += V(((-.02 + .02 * i) * fly_, -.01 * fly_, .085 * fly_ - .0045 * fly_ ** 2)); at(o, q, 1. if fly_ < 24 else 0, (0, 0, .3 * i + fly_ * .5))
+        for i, o in enumerate(HC): q = hw + V((-.055 + .055 * i, -.045, .052 + .02 * abs(math.sin(f * .3 + i)) + no * (.0))); fly_ = max(0, f - NOPE); q += V(((-.02 + .02 * i) * fly_, -.01 * fly_, .085 * fly_ - .0045 * fly_ ** 2)); at(o, q, clamp((15 - fly_) / 6), (0, 0, .3 * i + fly_ * .5))
     else: MAN_.hide()
     # ---- the queue round the block, boxes for everybody
     if f >= NOPE - 1:
-        sh = 21 * (1 - ss((f - NOPE + 6) / 34)) ** 1.5
+        sh = 1 - ss((f - NOPE - 1) / 30)
         for i in range(NQ):
-            p, yw = smoothway(i * .47 + sh); st_ = 1 - ss((f - 792) / 10); eat = ss((f - 812 - (i * 7) % NQ * .75) / 5); hp = abs(math.sin(f * (.30 + .02 * (i % 3)) + i * 1.7)) * (.05 + .06 * st_ + .05 * (i % 4 == 0)); tn = yw * (.35 + .65 * st_) if abs(yw) < 100 else yw * .4; k = .97 + .05 * ((i * 3) % 4) / 3
+            p, yw = smoothway(i * .47); p = p + V(((2.2 if p.y > -1.25 else -5.2 if p.y > -2.55 else 5.2) * sh, 0, 0)); st_ = 1 - ss((f - 792) / 10); eat = ss((f - 812 - (i * 7) % NQ * .75) / 5); hp = abs(math.sin(f * (.30 + .02 * (i % 3)) + i * 1.7)) * (.05 + .06 * st_ + .05 * (i % 4 == 0)); tn = yw * (.35 + .65 * st_) if abs(yw) < 100 else yw * .4; k = .97 + .05 * ((i * 3) % 4) / 3
             o = QB[i] if eat > .5 else QA[i]; at(o, p + V((0, 0, hp)), k, (0, .06 * math.sin(f * .2 + i), D2(tn)))
             if eat > .5: r = D2(tn); s_ = (.92, 1, .86, 1, 1, .92)[(i * 5 + i // 6) % 6] * k; at(QF[i], p + V((.36 * s_ * math.sin(r), -.36 * s_ * math.cos(r), .86 * s_ + hp)), pop((eat - .5) * 2) * 1.05, (0, .06 * math.sin(f * .2 + i), 0))
     if f >= FLY - 2:
