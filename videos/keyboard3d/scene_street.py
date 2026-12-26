@@ -5,7 +5,7 @@ PO.P["curve"] = [(0., .012), (.1, .085), (.25, .275), (.5, .575), (.75, .785), (
 SH1, SH2, NO, LATE = 885, 906, 929, 935
 # ---------------- set: the street runs along x, the camera follows it from the shop (x 0) to the square (x 5)
 YF = 1.9; PAVE = T.toon("sr_pave", "#ffffff", tex=P.tiles("sr_pavep", "#e8c8a8", "#b08a7a", 5, bond=.5, size=512), shadow=SH); ROAD = T.toon("sr_road", "#ffffff", tex=P.tiles("sr_roadp", "#6a5a9c", "#453a78", 7, bond=.5, size=512), shadow=SH); CURB = T.toon("sr_curb", "#fff0d8", shadow=SH)
-g_ = T.box("pave", (22, 4.4, .1), (3, .3, -.05), PAVE); T.uv_box(g_, 1.7); T.box("curb", (22, .16, .14), (3, -1.96, -.07), CURB); T.uv_box(T.box("road", (22, 5, .1), (3, -4.5, -.17), ROAD), 1.2)
+g_ = T.box("pave", (22, 4.4, .1), (3, .3, -.05), PAVE); T.uv_box(g_, 1.7); T.box("curb", (22, .16, .40), (3, -1.96, -.20), CURB); T.uv_box(T.box("road", (22, 5, .1), (3, -4.43, -.17), ROAD), 1.2)
 def house(x0, x1, base, trim, k, tw_=True):
     w = x1 - x0; xm = (x0 + x1) / 2; m = T.toon("hs" + base[1:], "#ffffff", tex=P.planks("hsp" + base[1:], base, "#%02x%02x%02x" % tuple(int(int(base[i:i + 2], 16) * .78) for i in (1, 3, 5)), 7, vertical=False, knots=False, nails=False, grain=.12, size=512), shadow=SH); q = T.box(f"h{k}", (w, .5, 7), (xm, YF + .25, 3.5), m); T.uv_box(q, 1.8); tr = sf("tr" + trim[1:], trim)
     T.box(f"hb{k}", (w + .02, .56, .34), (xm, YF + .22, .17), tr); T.box(f"hc{k}", (w + .02, .62, .16), (xm, YF + .2, 2.72), tr); [T.box(f"hp{k}{s}", (.15, .58, 7), (x0 + .075 if s < 0 else x1 - .075, YF + .22, 3.5), tr) for s in (-1, 1)]
