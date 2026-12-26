@@ -20,7 +20,7 @@ The ink line of an edge appears and disappears from frame to frame when surfaces
 - Joints between flat wall panels, tiles, skirting on the wall: collection "noline", or paint them in the texture.
 - No long thin slivers, no hundreds of tiny bars far away: paint them.
 - Nearly edge-on faces (a box seen exactly from its front) flicker: turn them a few degrees or bevel them.
-- TEST it: for every scene render at least two runs of 12 neighbouring frames with `FASTINK=1` at 1.0 during camera movement, then look at them one after the other in a strip and with `python3 videos/five3d/blink.py` (read its first comment). Fix, then test again.
+- TEST it: for every scene render at least two runs of 12 neighbouring frames with `FASTINK=1` at 1.0 during camera movement, then look at them one after the other in a strip and with `python3 videos/five3d/mcblink.py <clip.mkv>` (join the frames losslessly with ffmpeg first; it prints frames with boxes where a dark line blinks; fast real motion also gives hits, so look at each). Fix, then test again.
 
 ## Also
 - Stars, puffs and flying things never cross a face; hands really close around what they hold.
