@@ -10,6 +10,7 @@ _LK3.PRESETS["macro"] = dict(top="#123a5a", mid="#1f6a7a", hor="#3aa08a", gnd="#
 _LK3.PRESETS["cafe"] = dict(top="#3f6fd0", mid="#ff9f8a", hor="#ffd2a0", gnd="#9a7a98", sun=(.60, .66, -.56), col="#ffe4b8", tint=(1.08, .98, .88), k=1.)
 _LK3.PRESETS["moon"] = dict(top="#0a1030", mid="#141c48", hor="#1c2658", gnd="#3a4070", sun=(.62, .60, -.56), col="#f4f6ff", tint=(.98, 1.0, 1.06), k=1.05)
 _LK3.PRESETS["dusk"] = dict(top="#2a2a78", mid="#7a4a9a", hor="#ff9a7a", gnd="#4a3a6a", sun=(.66, .60, -.50), col="#ffd0a0", tint=(1.07, .95, .92), k=.98)
+_LK3.PRESETS["shop"] = dict(top="#20305a", mid="#2f4a78", hor="#4a6a90", gnd="#2a2a48", sun=(.54, .70, -.62), col="#fff0cc", tint=(1.06, 1.0, .90), k=1.03)
 import tkit as TK
 globals().update({k: v for k, v in vars(TK).items() if not k.startswith("__") and k not in ("_H", "_iu", "_sp")})
 from tkit import _em, _hull, _cyl, _solid, _add, _tor
@@ -331,6 +332,30 @@ class LeafWipe:
     def set(s, u):
         on = 0 < u < 1; tagv(s.e, on)
         if on: h = s.D * 12 / cam.data.lens if False else 1.; bpy.context.view_layer.update(); fov = cam.data.angle; k = s.D * math.tan(fov / 2) / .52; s.e.matrix_world = cam.matrix_world @ Matrix.Translation((lerp(1.02, -1.02, u) * k, 0, -s.D)) @ Matrix.Rotation(lerp(.12, -.12, u), 4, "Z") @ Matrix.Scale(k, 4)
+def clothpaint(name, base, dark, light_, extra=None):
+    """cloth with long painted folds; extra(d, S) draws buttons, seams ..."""
+    def fn(d, S):
+        w, h = S; d.rectangle((0, 0, w, h), fill=base); R_ = random.Random(name)
+        for i in range(11):
+            x = w * (i + .5) / 11 + R_.uniform(-18, 18); a, k = R_.uniform(16, 34), R_.uniform(.7, 1.3); q = [(x + a * math.sin(j * .30 * k + i), h * j / 24) for j in range(25)]; wd = R_.uniform(16, 40); d.polygon([(px - wd * math.sin(math.pi * (j + 1) / 26), py) for j, (px, py) in enumerate(q)] + [(px, py) for px, py in q[::-1]], fill=dark if i % 2 else light_)
+        if extra: extra(d, S)
+    return tex("vc_cl_" + name, (700, 1100), fn)
+class ClothWipe:
+    """a big cloth is pulled across the lens and hides a change of place. set(u, ang) after the camera: u 0 = still outside, .4 .. .6 everything covered, 1 = gone; ang 0 = falls down, 90 = to the right, 180 = up"""
+    def __init__(s, name, path, D=.5, nx=18, ny=24):
+        s.D = D; s.g = [(-1 + 2 * i / nx, -1 + 2 * j / ny) for j in range(ny + 1) for i in range(nx + 1)]; F_ = [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)]
+        s.f = Dyn(name, len(s.g), F_, emit_tex(name + "_m", path)); me = s.f.o.data; uv = me.uv_layers.new().data
+        for l in me.loops: a, b = s.g[l.vertex_index]; uv[l.index].uv = (a / 2 + .5, b / 2 + .5)
+        s.f.o.visible_shadow = False; r = [i for i in range(nx + 1)] + [j * (nx + 1) + nx for j in range(1, ny + 1)] + [ny * (nx + 1) + i for i in range(nx - 1, -1, -1)] + [j * (nx + 1) for j in range(ny - 1, -1, -1)]; s.r = r; s.t = Tube(name + "_r", len(r), .0032, INKM, .0001, 6)
+    def set(s, u, ang=0.):
+        on = 0 < u < 1; hide(s.f.o, not on); s.t.set([(0, 0, 0)] * len(s.r), on); hide(s.t.b.o, True)
+        if not on: return
+        bpy.context.view_layer.update(); M = cam.matrix_world; h = s.D * math.tan(cam.data.angle / 2); off = lerp(2.75, -2.75, u); c, n = math.cos(D2(ang)), math.sin(D2(ang)); co = []
+        for a, b in s.g: x = a * 1.5 + .05 * math.sin(b * 6 + u * 9); y = b * 1.5 + off + .09 * math.sin(a * 5 + u * 10) + .04 * math.sin(a * 11 - u * 6); co.append(tuple(M @ V(((x * c - y * n) * h, (x * n + y * c) * h, -s.D + .05 * h * math.sin(a * 7 + b * 2 + u * 8)))))
+        s.f.set(co); s.t.set([co[i] for i in s.r]); hide(s.t.b.o, True)
+def trousers_tex(): return clothpaint("trou", "#3f63c8", "#3350ac", "#5078dc", lambda d, S: ([d.line((x, 0, x, S[1]), fill="#ffc23a", width=5) for x in (330, 348)], d.rounded_rectangle((430, 420, 610, 640), 18, fill="#4a70d4", outline="#ffc23a", width=5)))
+def velvet_tex(): return clothpaint("velv", "#c8286a", "#a01c58", "#e2488a")
+def coat_tex(): return clothpaint("coat", "#f6f8ff", "#dde2f6", "#ffffff", lambda d, S: ([d.ellipse((330, y, 372, y + 42), fill="#5a78d8", outline="#33243a", width=6) for y in (180, 400, 620, 840)], d.line((300, 0, 300, S[1]), fill="#33243a", width=6), d.rounded_rectangle((450, 500, 640, 720), 20, fill="#eef2ff", outline="#33243a", width=6)))
 BUSHM2 = T.toon("vc_bush", "#ffffff", tex=leafpaint("vcb", "#4aa03c"), shadow=(.48, .54, .76)); BUSHM3 = T.toon("vc_bush3", "#ffffff", tex=leafpaint("vcc", "#78b83c"), shadow=(.50, .54, .74))
 # ---------------------------------------------------------------- camera
 def gpos(f, K_):
