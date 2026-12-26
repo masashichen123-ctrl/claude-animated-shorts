@@ -56,12 +56,12 @@ def anim(f):
     C.ARM_L = .27; [show(q, 0) for q in ST]; [on(q.root, 0) for q in BITS]
     # ---------------- teacher
     tx, ty = (TX, .30) if f < 606 else tuple(GT.pos(GT.dist(f)))[:2]; idea = ss((f - IDEA) / 4); jump = bump(f, IDEA + 2, 8); look_ = math.sin((f - 545) * .16)
-    tl = V((tx, ty - .33, .665)); tl.z += .04 * jump; gv = ss((f - 628) / 5); dn = ss((f - 658) / 8); pr = V((0, .72, .91)); tl = tl.lerp(pr, gv).lerp(V((.0, .74, .89)), dn); tip = 0
+    tl = V((tx, ty - .33, .665)); sk_ = ss((f - 563) / 5) * (1 - ss((f - 583) / 6)); tl += V((.034 * math.sin(f * 1.25), 0, .075 + .012 * math.sin(f * 2.5))) * sk_; tl.z += .04 * jump; gv = ss((f - 628) / 5); dn = ss((f - 658) / 8); pr = V((0, .72, .91)); tl = tl.lerp(pr, gv).lerp(V((.0, .74, .89)), dn); tip = 0
     for k in range(4): tip += bump(f, GIVE + 5 * k + 1, 4) * (.55 if k % 2 else -.55)
     TN.location = tl; TN.rotation_euler = (0, tip, .12 * math.sin(f * .2) * (f < 606)); on(TN, f < 694); lo = ss((f - OPEN) / 4); LID.location = V((0, 0, .197)) + V((.5 * lo * 1.0, .1 * lo, 1.6 * lo - 1.3 * lo * lo)) if lo < 1 else V((0, 0, .2)); LID.rotation_euler = (0, 5 * lo, 0); on(LID, f < OPEN + 4)
     hh = .115; wd = ss((f - WILD) / 5); hz = ss((f - 690) / 5); hold = dict(armL=tl + V((hh, -.02, .09)), armR=tl + V((-hh, -.02, .09)))
     e = pick(f, "rm_puzzle", (572, "pt_huh"), (IDEA, "dl_joy"), (640, "happy"), (WILD, "pt_ooh"), (712, "worried"), (SNK, "ck_awe"), (HAT + 1, "dl_joy"), (BIG + 6, "shock"))
-    if f < 606: TE.at(tx, ty, 0); TE.pose(f, e, nb=True, head_tilt=.13 * look_ * (1 - idea), head_nod=.16 * (1 - idea), bob=.07 * jump, **hold)
+    if f < 606: TE.at(tx, ty, 0); TE.pose(f, e, nb=True, head_tilt=.13 * look_ * (1 - idea) + .10 * sk_, head_nod=.16 * (1 - idea), bob=.07 * jump, **hold)
     elif f < 634: GT.go(TE, f, 0, 0, 9, expr=e, nb=True, z=SZ * ss((f - 626) / 5), head_yaw=-.85 * math.sin(math.pi * clamp((f - 604) / 29)) ** .6, **hold)
     else:
         w = math.sin(f * .42); up_ = V((.40, -.10, 1.22 + .05 * w)), V((-.40, -.10, 1.22 - .05 * w)); g = ss((f - SNK + 2) / 6); ck = V((.22, -.24, .88)), V((-.22, -.24, .88)); aL = tl + V((hh, -.02, .09)); aR = tl + V((-hh, -.02, .09)); O = V((0, 1.06, SZ)); aL = V(aL).lerp(O + ck[0], hz).lerp(O + up_[0], g); aR = V(aR).lerp(O + ck[1], hz).lerp(O + up_[1], g)

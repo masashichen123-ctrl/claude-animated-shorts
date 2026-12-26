@@ -14,6 +14,7 @@ def sky(d, S):
     w, h = S; gradient(d, S, "#4a8af0", "#9fd0ff", "#ffe6c8"); [d.rectangle((w * x, h * y, w * (x + .09), h), fill="#c8584a") for x, y in ((.12, .42), (.30, .52), (.78, .46))]; [d.rectangle((w * x - 6, h * y - 26, w * (x + .09) + 6, h * y), fill="#fff0d8") for x, y in ((.12, .42), (.30, .52), (.78, .46))]; d.rectangle((0, h * .74, w, h), fill="#8a5a9a"); d.polygon([(0, h * .74), (w * .2, h * .62), (w * .2, h * .74), (w * .4, h * .62), (w * .4, h * .74), (w * .6, h * .62), (w * .6, h * .74), (w * .8, h * .62), (w * .8, h * .74), (w, h * .62), (w, h * .74)], fill="#8a5a9a")
 SK = tex("fa_sky", (900, 900), sky)
 for i, x in enumerate((-2.9, 2.55, 8.6)): window(f"fwn{i}", x, 2.15, 1.5, 1.5, YW, SK, CREAM if "CREAM" in globals() else WHT, 1.8, 2, 2)
+for s in (-1, 1): window(f"fwm{s}", BX + s * .88, 2.16, .92, 1.45, YW, SK, WHT, 1.1, 1, 2)
 tubeobj("fpp", [V((-4.7, YW - .16, 3.30)), V((3.7, YW - .16, 3.30)), V((3.85, YW - .16, 3.2)), V((3.85, YW - .16, .3))], .085, RED, .010, None, 18); tubeobj("fpp2", [V((4.15, YW - .16, .3)), V((4.15, YW - .16, 3.35)), V((4.3, YW - .16, 3.5)), V((10.7, YW - .16, 3.5))], .07, TEAL, .010, None, 18)
 # ---------------- office: shelves and towers of unsold tins, a falling chart
 N_ = [0]
@@ -62,11 +63,11 @@ ib("banc", 1.10, .03, .78, (0, 0, -.41), T.toon("fa_ban", "#ffffff", tex=tex("fa
 uvl = q.data.uv_layers.new().data if not q.data.uv_layers else q.data.uv_layers.active.data
 for l in q.data.loops: v = q.data.vertices[l.vertex_index].co; uvl[l.index].uv = (v.x / 1.10 + .5, v.z / .78 + .5)
 STB = star("bstar", "#ffe04a"); _hull(STB, .06, taper=0.); STB.parent = BN2; STB.location = (0, -.05, -.41); TW = stars(8, "fs"); finish_uv()
-BO, TE = boss(), teacher()
+DL_ROOTS = [D_.root for D_ in DL]; BO, TE = boss(), teacher()
 K1 = [(487, (-.40, -.94, 1.355), (-.40, -.32, 1.325), 40), (496, (-.20, -1.75, 1.22), (-.18, -.2, 1.08), 44), (510, (.05, -2.95, 1.10), (.05, .1, .99), 47), (526, (.10, -2.75, 1.10), (.10, .1, 1.01), 47), (536, (.05, -2.70, 1.10), (.05, .1, 1.03), 47), (545, (.0, -2.60, 1.10), (.0, .1, 1.03), 47)]
 K2 = [(787, (BX, -.72, .90), (BX, -.1, .82), 40), (799, (BX - .03, -3.30, 1.18), (BX - .03, .2, 1.04), 47), (809, (BX - .14, -3.25, 1.18), (BX - .10, .2, 1.06), 47), (822, (BX - .04, -3.4, 1.22), (BX - .03, .2, 1.10), 47), (842, (BX, -3.35, 1.24), (BX, .2, 1.10), 47), (856, (BX, -3.55, 1.16), (BX, .2, 1.04), 48), (868, (BX, -3.90, 1.08), (BX, .2, 1.04), 48), (881, (BX, -3.75, 1.10), (BX, .2, 1.05), 48), (890, (BX, -.80, .94), (BX, -.1, .83), 40)]
 def office(f):
-    C.ARM_L = .25; on(RAIL, 0); bx, by = 0., .14; lif = ss((f - PICK) / 6); dn = ss((f - 520) / 6); up_ = lif * (1 - dn); sh = .05 * math.sin((f - LISTEN) * .95) * (LISTEN + 2 < f < 519)
+    C.ARM_L = .25; on(RAIL, 0); on(SPI, 1); on(STH, 1); [on(e, 1) for e in DL_ROOTS]; bx, by = 0., .14; lif = ss((f - PICK) / 6); dn = ss((f - 520) / 6); up_ = lif * (1 - dn); sh = .05 * math.sin((f - LISTEN) * .95) * (LISTEN + 2 < f < 519)
     BO.at(bx, by, 0); base = V((.36, -.36, DKZ + .160)); ear = V((.40, -.10, 1.06 + sh * .5)); H = base.lerp(ear, up_) + V((0, -.12 * math.sin(math.pi * up_), .06 * math.sin(math.pi * up_))); HS.location = H; HS.rotation_euler = (0, lerp(0, D2(72), up_) + sh * 3, 0); sg = ss((f - SPID + 1) / 3)
     tap = .03 * abs(math.sin(f * .5)); e = pick(f, "bored", (PICK + 3, "pt_huh"), (513, "worried"), (SPID, "shock"), (DROP + 2, "pt_scream"))
     BO.pose(f, e, nb=f > 515, armL=(H + V((.02, -.03, 0))) if f < 526 else V((.36, -.36, DKZ + .19)).lerp(V((.33, -.22, DKZ + .05)), sg), armR=V((-.22, -.18, DKZ + .035 + tap)).lerp(V((-.40, -.04, 1.0)), ss((f - DROP) / 3)), head_tilt=.13 * up_ + .04 * math.sin(f * .3) * (1 - sg), head_yaw=.28 * up_ + .22 * sg * (1 - ss((f - DROP) / 3)) - .30 * ss((f - DROP) / 3), head_nod=.14 * (1 - up_) * (1 - sg), bob=.05 * bump(f, SPID + 1, 6) + .04 * bump(f, DROP + 2, 6), lean=-.06 * sg)
@@ -75,7 +76,7 @@ def office(f):
     v = f - DROP; w = ss((f - 522) / 10); FT.location = FT0 + V((-.012 * math.sin(f * .9) * w, 0, .0)); FT.rotation_euler = (0, .10 * math.sin(f * .9) * w, .5)
     if v > 0: k = clamp(v / 10.5); p0 = FT0 + V((0, 0, .10)); p1 = V((.0, -2.27, 1.075)); q = p0.lerp(p1, k ** 1.25) + V((0, 0, .34 * math.sin(math.pi * k))); r = V((.9 * k * 7 * (1 - k), 0, 0)); rx = -TAU * (1 - (1 - k) ** 1.4); E = __import__("mathutils").Euler((rx, .5 * math.sin(math.pi * k), .5 * (1 - k))); FT.rotation_euler = E; FT.location = q - E.to_matrix() @ V((0, 0, .10))
 def mixing(f):
-    C.ARM_L = .27; ch = f * .22
+    C.ARM_L = .27; ch = f * .22; [on(t, 1) for t in TB]; on(RAIL, 1); on(BAN, 1); on(WB, 1); on(FT, 1)
     for i, D_ in enumerate(DL):
         t0 = POUR + 2 + (0, 3, 6)[i]; k = ss((f - t0) / 9); setcol(D_.m, mixcol(PALE, CC[i], k)); sq = .07 * math.sin(ch + i * 2.1); pop = .16 * bump(f, t0 + 7, 7); a = ss((f - 806) / 5) * (1 - ss((f - 814) / 6)); D_.at(DP[i] + V((0, 0, .02 * math.sin(ch + i) + .07 * pop)), (0, 0, .25 * math.sin(f * .06 + i))); D_.shape((1 + sq, 1 + sq * .6, .92 - sq + pop), 1.4 * i + f * .05, .11, [((.3, -.6, .8), .13, .16), ((-.5, -.2, .9), .12, .14)])
     BO.at(BX - .66, .44, 10); u1 = ss((f - SOAP + 1) / 6); th = ss((f - 818) / 4); kn = .04 * math.sin(f * .7)
