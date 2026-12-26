@@ -11,7 +11,7 @@ CUES = [
     (116, 'peel', -13., -.2), (119, 'flump', -8., 0.), (121, 'flutter', -13., .2), (127, 'flutter', -14., -.3), (134, 'page', -16., .1), (143, 'whoosh_in', -15., 0.),
     (166, 'steps', -17., .4), (182, 'steps', -17., .2), (219, 'pop_in', -13., -.2), (233, 'boing', -14., -.2), (262, 'groan', -17., -.2), (273, 'fallw', -17., -.2), (281, 'softbump', -8., -.1), (283, 'squeak', -16., -.1),
     (308, 'splat', -11., 0.), (320, 'putt', -16., 0.), (334, 'peel', -12., 0.), (341, 'drip', -11., 0.), (346, 'catch', -11., 0.), (362, 'splat', -11., 0.), (380, 'peel', -13., 0.), (388, 'dull', -7., 0.), (391, 'giggle', -18., 0.), (410, 'whoosh_in', -15., 0.),
-    (424, 'steps', -16., 0.), (440, 'steps', -16., 0.), (454, 'hey', -15., .2), (460, 'steps', -17., 0.), (476, 'steps', -17., .1), (490, 'steps', -16., .1), (514, 'claps', -16., 0.), (536, 'peel', -12., 0.), (538, 'uh_oh', -12., 0.), (547, 'tin_clang', -9., 0.), (551, 'bounce_', -15., 0.), (561, 'whoosh_in', -14., 0.),
+    (424, 'steps', -16., 0.), (440, 'steps', -16., 0.), (454, 'hey', -15., .2), (460, 'steps', -17., 0.), (476, 'steps', -17., .1), (490, 'steps', -16., .1), (514, 'claps', -16., 0.), (536, 'peel', -12., 0.), (538, 'uh_oh', -15., 0.), (547, 'tin_clang', -9., 0.), (551, 'bounce_', -15., 0.), (561, 'whoosh_in', -14., 0.),
     (584, 'cork', -9., 0.), (593, 'boing', -15., 0.), (603, 'aah', -14., -.2), (622, 'aah', -15., .2), (652, 'page', -15., 0.), (676, 'flick', -13., 0.), (684, 'flutter', -14., -.1), (696, 'flutter', -15., .1),
     (714, 'board', -13., 0.), (717, 'flutter', -14., -.2), (732, 'board', -13., 0.), (735, 'flutter', -14., .2), (742, 'gulp', -12., -.3), (751, 'board', -12., 0.), (754, 'flutter', -13., 0.),
     (780, 'fallw', -19., .2), (786, 'bonk', -4., 0.), (793, 'tiny_ting', -13., 0.), (797, 'idea_ding', -13., 0.), (802, 'whoosh_in', -15., 0.),
@@ -22,7 +22,7 @@ CUES = [
 """ + S[j:]
 i = S.index("MUSIC_DIPS = ["); k = S.index("\n", i)
 S = S[:i] + "MUSIC_DIPS = [(115, 128, -5.), (278, 286, -4.), (384, 396, -6.), (533, 552, -7.), (712, 719, -3.), (730, 737, -3.), (749, 757, -5.), (783, 796, -7.), (978, 990, -5.), (1008, 1020, -5.), (1136, 1150, -4.)]" + S[k:]
-i = S.index("VOICE_GAIN_DB ="); k = S.index("\n", i); S = S[:i] + "VOICE_GAIN_DB = 6.0    # one constant gain for the whole voice" + S[k:]
+i = S.index("VOICE_GAIN_DB ="); k = S.index("\n", i); S = S[:i] + "VOICE_GAIN_DB = 6.7    # one constant gain for the whole voice" + S[k:]
 i = S.index("# (from, to, lead, one chord per bar"); j = S.index("\ndef music():", i); k = S.index("\n# ------", j)
 S = S[:i] + '''# a cheerful office polka in G major that slips into E minor when things fall off: root-fifth bass, off-beat chords, a held chorale for the choir
 G_, C_, D7, Em, Am, B7 = (43, [59, 62, 67, 71]), (48, [60, 64, 67, 72]), (38, [57, 60, 66, 69]), (40, [59, 64, 67, 71]), (45, [60, 64, 69, 72]), (47, [57, 63, 66, 69])

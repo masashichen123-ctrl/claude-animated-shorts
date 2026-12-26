@@ -31,9 +31,9 @@ for i in range(-6, 3):
     for j in range(-1, 5):
         x = H.x + i * .300; z = H.z + j * .305
         if (i, j) == (0, 0) or z > 2.50 or (j == -1 and x < .1) or (x > .72): continue
-        k = (i * 5 + j * 3 + 40) % 9; p = V((x + R_.uniform(-.018, .018), H.y, z + R_.uniform(-.014, .014))); near = abs(p.x - PX) < .34
-        o = note(f"n{i}_{j}", k, (.30, .55, .80)[(i * 2 + j) % 3], (0, .5, -.4)[(i + j * 2) % 3]); N_.append(dict(o=o, p=p, r=R_.uniform(-.10, .10), sd=i * 11 + j * 7 + 90, near=near, t=116.5 + R_.uniform(0, 6) + (3 if near else 0), dy=-.10 if near else R_.uniform(-1.7, -.55), dx=(R_.uniform(.05, .3) if p.x > PX else R_.uniform(-.4, .02)) if not near else 0))
-for n, t in ((next(q for q in N_ if abs(q["p"].x - (H.x - .30)) < .05 and abs(q["p"].z - H.z) < .05), 95), (next(q for q in N_ if abs(q["p"].x - (H.x + .60)) < .05 and abs(q["p"].z - (H.z + .305)) < .05), 104), (next(q for q in N_ if abs(q["p"].x - (H.x - .30)) < .05 and abs(q["p"].z - (H.z + .610)) < .05), 109)): n["t"] = t; n["dy"] = -.75
+        k = (i * 5 + j * 3 + 40) % 9; p = V((x + R_.uniform(-.018, .018), H.y, z + R_.uniform(-.014, .014))); near = abs(p.x - PX) < .43
+        o = note(f"n{i}_{j}", k, (.30, .55, .80)[(i * 2 + j) % 3], (0, .5, -.4)[(i + j * 2) % 3]); N_.append(dict(o=o, p=p, r=R_.uniform(-.10, .10), sd=i * 11 + j * 7 + 90, near=near, t=116.5 + R_.uniform(0, 6) + (3 if near else 0), dy=-.03 if near else R_.uniform(-1.7, -.55), dx=(R_.uniform(.05, .3) if p.x > PX else R_.uniform(-.4, .02)) if not near else 0))
+for n, t in ((next(q for q in N_ if abs(q["p"].x - (H.x - .30)) < .05 and abs(q["p"].z - H.z) < .05), 95), (next(q for q in N_ if abs(q["p"].x - (H.x + .60)) < .05 and abs(q["p"].z - (H.z + .305)) < .05), 104), (next(q for q in N_ if abs(q["p"].x - (H.x - .30)) < .05 and abs(q["p"].z - (H.z + .610)) < .05), 109)): n["t"] = t; n["dy"] = -1.0 if t == 104 else -.75
 HN = Slab("hero", .25, .25, YM[9], YB, 6, 12, ol=.007); HN.o.rotation_mode = "QUATERNION"
 def wr_(n):
     def fn(d, S):             # the first n letters of the word, exactly where note 9 has them
@@ -61,7 +61,7 @@ def anim(f):
         t = g - n["t"] if not end else -1
         if t <= 0:
             tr = .06 * math.sin(f * 1.7 + n["sd"]) * ss((t + 9) / 8) if t > -9 and not end else 0; put(n["o"], n["p"], Euler((-abs(tr), n["r"] + tr * .6, 0)).to_quaternion())
-        else: p, q, u = leaf(t, n["p"], .024, n["sd"], n["dx"], n["dy"], .05 if n["near"] else .16, .0110, .085, 0); put(n["o"], p, Euler((0, n["r"] * (1 - u), 0)).to_quaternion() @ q)
+        else: p, q, u = leaf(t, n["p"], .024, n["sd"], n["dx"], n["dy"], .05 if n["near"] else .16, .0110, .085, 0); q = Euler((-.10 * ss(t / 6), .22 * math.sin(t * .24 + n["sd"]) * ss(t / 6), 0)).to_quaternion().slerp(q, ss((u - .70) / .30)) if n["near"] else q; put(n["o"], p, Euler((0, n["r"] * (1 - u), 0)).to_quaternion() @ q)
     # ---------------- the worker and the hero note
     ph, pen, pad = None, 0, 0; W_ = WK.w; WK.at(PX, PY, -10); rl, rr = W_((.19, -.05, .56)), W_((-.19, -.05, .56)); q0 = Euler((0, 0, 0)).to_quaternion(); c, top, tw, wv = .42, 0, .3, 0; hp, hq = H, q0
     if on:
