@@ -11,7 +11,7 @@ MI = Mirror("mi", (-HX - .1, HX + .1, -.05, 2.72), YM, PAN, GLD, .085, 1.6); MI.
 kb = wbox("kickb", 2.2, .03, .34, (0, YM - .017, .17), KICK); NOMIR.append(kb)
 wbox("cfloor", 2.2, YM - YD, .06, (0, (YM + YD) / 2, -.03), T.toon("ca_floor", "#ffffff", tex=tex("ca_chk", (1024, 1024), chk), shadow=SH), 1.7)
 for s in (-1, 1): wbox(f"side{s}", .06, YM - YD - .001, 2.72, (s * (HX + .03), (YM + YD) / 2 - .001, 1.33), PAN, 1.6); wbox(f"sk{s}", .02, YM - YD, .34, (s * (HX - .008), (YM + YD) / 2, .17), KICK); wbox(f"sg{s}", .03, YM - YD, .05, (s * (HX - .012), (YM + YD) / 2, .36), GOLDW); o = rod(f"rail{s}", V((s * (HX - .075), YM - .12, .86)), V((s * (HX - .075), YD + .30, .86)), .022, GLD, c="noline"); _hull(o, .008, taper=0)
-wbox("ceil", 2.2, YM - YD, .06, (0, (YM + YD) / 2, 2.66), CEIL); o = wbox("ceil2", 7, 2.2, .06, (0, YD - 1.1 - .001, 2.66), CEIL); NOMIR.append(o); o.visible_shadow = False; o = wbox("ceil3", 2.4, 3, .06, (-2.301, .78, 2.66), CEIL); NOMIR.append(o); o.visible_shadow = False; wbox("lampf", 1.3, 1.0, .03, (0, .15, 2.62), GOLDW); q = wbox("lamp", 1.16, .86, .03, (0, .15, 2.605), T.flat("ca_lamp", "#fffbe0", 1.5))
+wbox("ceil", 1.1 + HX - .012, YM - YD - .015, .06, ((HX - .012 - 1.1) / 2, (YM + YD - .015) / 2, 2.66), CEIL); o = wbox("ceil2", 7, 2.2, .06, (0, YD - 1.1 - .001, 2.66), CEIL); NOMIR.append(o); o.visible_shadow = False; o = wbox("ceil3", 2.4, 3, .06, (-2.301, .78, 2.66), CEIL); NOMIR.append(o); o.visible_shadow = False; wbox("lampf", 1.3, 1.0, .03, (0, .15, 2.62), GOLDW); q = wbox("lamp", 1.16, .86, .03, (0, .15, 2.605), T.flat("ca_lamp", "#fffbe0", 1.5))
 # button panel on the left wall
 bp = box("bp", .03, .30, .74, (-HX + .012, .30, 1.42), GLD, .012); _hull(bp, .008, taper=0)
 BT = []
