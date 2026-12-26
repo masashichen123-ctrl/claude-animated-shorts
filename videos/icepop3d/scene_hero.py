@@ -7,7 +7,7 @@ ICL = [(icicle(f"ic{i}", .020 + .006 * (i % 3), .10 + .05 * ((i * 5) % 4) / 3), 
 for e, x in ICL: e.location = (x, YR - .10, .706)
 SN = [T.ell(f"sn{i}", (.012,) * 3, (0, 0, 0), selflit("snow", "#ffffff"), c="noline", seg=8, rings=6) for i in range(16)]
 finish_uv(); tinted(FROSTY)
-KICKS += [(23, .5), (52, .7), (93, 1.)]
+KICKS += [(23, .5), (52, .7), (93, .55)]
 EMP = [*ST]
 def anim(f):
     tod(3.); FRO.default_value = .60; [hide(o) for o in EMP]; IC.location = (.04, -.36, 0); CT.set(f, (.86, YR - .02, .768), .92)

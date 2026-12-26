@@ -91,6 +91,7 @@ def anim(f):
         gd = ss((f - 1034) / 4); gr = ss((f - 1030) / 3) * (1 - ss((f - 1039) / 3)); gc = lambda s: K.ch.head.matrix_world @ V((s * .150, -RY * 1.02, lerp(RZ * .60, -.012, gd))); K.pose(f, "ip_sly"); bpy.context.view_layer.update(); AL, AR = AL.lerp(gc(1), gr), rr.lerp(gc(-1), gr) if f > 1033 else sth.lerp(gc(-1), gr); AL = V((-.02, .08, TZ + .12)).lerp(AL, 1) if f < 1034 else rl.lerp(gc(1), gr)
         rs = ss((f - 1040) / 4) * (1 - ss((f - 1049) / 4)); bk0 = V((.02, .10, TZ)); AL = AL.lerp(K.W((.20, -.16, 1.22)), rs); AR = AR.lerp(K.W((-.20, -.14, 1.20)), rs); ex = "ip_sly" if f < 1040 else "dl_joy"; hn = .05 - .10 * rs; sq = 1 + .08 * bump(f, 1045, 4) + .04 * bump(f, 1038, 3); gy = gd; ht = -.06 * rs
         if f >= 1050:
+            DR.rotation_euler = (0, 0, (eo((f - 1057) / 11, 2.6) if f > 1057 else 0) * 1.98)      # the door first: the hand follows it
             hp = DR.matrix_basis @ V((-FW + .07, -.10, Z0 + .16)); t = ss((f - 1052) / 5); lt = 1 - ss((f - 1066) / 6); AL = rl.lerp(K.W((.20, -.10, 1.10)), ss((f - 1063) / 4)); AR = rr.lerp(hp + V((-.018, -.015, 0)), t * lt); ex = "dl_joy" if f < 1062 else "gr_awe"; hy = .10; le = .05 - .12 * bump(f, 1059, 5); sq = 1.
     if f < 1031: K.pose(f, ex, armL=AL, armR=AR, head_yaw=hy, head_tilt=ht, head_nod=hn, lean=le, squash=sq, nb=0 if ex in ("shock",) else None)
     elif mv in (0., 1.): K.pose(f, ex, armL=AL, armR=AR, head_yaw=hy, head_tilt=ht, head_nod=hn, lean=le, squash=sq, nb=0)

@@ -98,7 +98,7 @@ def anim(f):
             yy = lerp(yw, -84, tr); lk = ss((f - 303) / 5)
             if f < 322: re = ss((f - 311) / 6); K.at(x, y, yy); K.pose(f, "smile" if f < 304 else "ck_awe" if f < 313 else "rm_adore", armR=(V((-.115, -.045, TZ + .36))).lerp(K.W((-.22, -.28, .95)), re), armL=(SG + V((-.105, .075, .14))).lerp(K.W((.20, -.26, .92)), re), head_yaw=lerp(-.50, -.95 if tr < .3 else -.2, lk) * (1 - tr), head_nod=-.22 * lk, squash=1 + .06 * bump(f, 305, 4), lean=.04)
             else: stride(K, f, x - d, y - .05 * tr, yy, d, min(1, (f - 322) / 5), expr="rm_adore" if f < 334 else "dl_joy", st=.36, armL=(.20, -.30 - .04 * math.sin(f * .6), 1.04), armR=(-.20, -.30 + .04 * math.sin(f * .6), 1.04), head_nod=-.15, head_yaw=.25 * tr)
-        else: K.at(-3, 0, 0)
+        else: K.at(-3, 0, 0); K.pose(f, "smile")      # really away, whatever frame was rendered before
         # firefly path
         P_ = [(298, V((.62, -.25, 1.72))), (306, V((.10, -.42, 1.52))), (313, V((-.16, -.46, 1.36))), (320, V((-.50, -.50, 1.52))), (330, V((-.72, -.36, 1.40))), (342, V((-1.05, -.30, 1.50))), (366, V((-2.4, -.2, 1.55)))]
         if f < 366: p = key(f, *P_, e=lambda u: u * u * (3 - 2 * u) * .5 + u * .5); FF.location = p + V((.02 * math.sin(f * .7), 0, .025 * math.sin(f * .9))); show(FF, 1.5 * ss((f - 297) / 3) if f >= 298 else 0); FFW[0].scale.x = FFW[1].scale.x = .012 * (1 + .4 * math.sin(f * 2.6)); [setattr(o, "scale", V((r_, .002, r_)) * (1 + .15 * math.sin(f * .5))) for o, r_ in zip(FG_, (.060, .105, .16))]
