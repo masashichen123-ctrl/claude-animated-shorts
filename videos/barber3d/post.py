@@ -173,6 +173,49 @@ def fast_ink(sc):
     (their Freestyle strokes are hidden under it anyway). The hulls must stay in the line pass: they hide the lines of things behind;
     without them little stubs poke over every outline. Call after setup(), once all objects exist.
     No view culling here: with it Freestyle misjudges which lines are hidden, and they blink from frame to frame."""
+    hide_covered(sc)
     fs = bpy.context.view_layer.freestyle_settings; fs.use_culling = False
     for ls in fs.linesets:
         if ls.name.startswith(("ch_", "chsh_")): ls.show_render = False
+
+def hide_covered(sc, eps=.012):
+    """Freestyle now and then draws an edge that lies inside or behind something solid, for a single frame. Test every line point against the
+    real scene: it goes when the ray to it and four rays right beside it (1.6 px) all meet a surface clearly nearer to the camera."""
+    import parameter_editor as PE
+    from freestyle.types import StrokeShader
+    from mathutils import Vector as V3
+    skip = {}
+    def see_through(o):
+        k = o.name
+        if k not in skip:
+            m = o.data.materials[0] if getattr(o.data, "materials", None) and len(o.data.materials) else None
+            skip[k] = o.hide_render or m is None or m.name == "char_outline" or m.surface_render_method == "BLENDED"
+        return skip[k]
+    class Hide(StrokeShader):
+        def __init__(s, scene):
+            StrokeShader.__init__(s); s.sc = scene; s.dg = bpy.context.evaluated_depsgraph_get(); c = scene.camera.evaluated_get(s.dg); s.m = c.matrix_world.copy(); s.o = s.m.translation.copy()
+            s.px = 1.6 * 2 * math.tan(c.data.angle / 2) / max(scene.render.resolution_x, scene.render.resolution_y); s.n = s.t = 0
+        def clear(s, p, d):
+            """True when nothing solid stands before p"""
+            u = p - s.o; L = u.length; u /= L; a = s.o; lim = L - max(eps, .004 * L); done = 0.
+            for _ in range(24):
+                h, loc, nor, i, ob, mw = s.sc.ray_cast(s.dg, a, u, distance=max(lim - done, 1e-4))
+                if not h: return True
+                if not see_through(ob): return False
+                a = loc + u * 1e-4; done = (a - s.o).length
+                if done >= lim: return True
+            return True
+        def shade(s, stroke):
+            vs = [v for v in stroke]; bad = []
+            for v in vs:
+                q = v.point_3d; r = -q.z * s.px; ok = False
+                for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+                    if s.clear(s.m @ V3((q.x + dx * r, q.y + dy * r, q.z)), 0): ok = True; break
+                bad.append(not ok); s.t += 1
+            n = len(bad)
+            for i, v in enumerate(vs):                                                  # lone verdicts follow their neighbours
+                w = bad[max(0, i - 2):i + 3]
+                if sum(w) * 2 > len(w): v.attribute.alpha = 0.; v.attribute.thickness = (0., 0.); s.n += 1
+    keep = []
+    def add(scene, layer, lineset): h = Hide(scene); keep[:] = keep[-3:] + [h]; return [h]
+    PE.callbacks_modifiers_post.append(add); PE.callbacks_lineset_post.append(lambda *a: print("covered line points hidden", keep[-1].n, "of", keep[-1].t, flush=True) if keep else None)
