@@ -1,0 +1,4 @@
+# Facts and limits: Why is it called a teddy bear?
+- November 1902, Mississippi: Roosevelt had found no bear; guides caught an old bear and tied it to a tree; he refused to shoot it as unsportsmanlike. nps.gov/thrb/learn/historyculture/storyofteddybear.htm, nps.gov/articles/teddybear.htm. (The real bear was then put down: never show or say that it went free.)
+- Clifford Berryman's cartoon, 16 Nov 1902; in later cartoons the bear became smaller and cuter (Smithsonian). Morris and Rose Michtom, Brooklyn candy shop, made "Teddy's bear" and later founded a toy company. Roosevelt is widely reported to have disliked the nickname.
+- Draw our own cartoon, not a copy of the historical one. No gun aimed, no injury, no real newspaper name, no flags or party symbols, no guide shown as a stereotype. The only sign allowed: "Teddy's Bear" at the shop window.

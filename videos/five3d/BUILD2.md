@@ -1,0 +1,29 @@
+# Build one new Short in the Blender 3D cartoon look (second series)
+Do what `videos/five3d/BUILD.md` says, with these differences. Your message names the Short.
+
+| Short | source folder | your folder | branch | N frames |
+|---|---|---|---|---|
+| icepop | videos/icepop | videos/icepop3d | claude/six-build-icepop | 1091 |
+| slinky | videos/slinky | videos/slinky3d | claude/six-build-slinky | 1096 |
+| microwave | videos/microwave | videos/microwave3d | claude/six-build-microwave | 1135 |
+| soccer | videos/soccer | videos/soccer3d | claude/six-build-soccer | 1207 |
+| teddybear | videos/teddybear | videos/teddybear3d | claude/six-build-teddybear | 1201 |
+
+- There is no old video and no old mix of these. The source folder has voice/voice.wav (final voice: never change it), voice/script.txt, voice/words.json (recognised words, times in seconds), BRIEF.md, FACTS.md.
+- Newer finished examples than popcorn: coins3d, pencap3d, piggybank3d, keyboard3d, elevator3d (kit.py, scenes, READY.md). Reuse their sets, props, faces and helpers. Do not repeat a set unchanged.
+- Sound: take `coins3d/mix_full.py` as pattern (it runs coins/audio/mix.py with new cues), but the voice is `videos/<short>/voice/voice.wav`, and any later step that reads words or cues of the coin film must use yours. Write a different tune (other key, tempo and melody) for this Short. Result `full_mix.wav`: exactly N frames, -14 LUFS (+-0.5), true peak at most -1 dB, voice clearly on top.
+
+## Lines must not blink (this cost us a whole night)
+The ink line of an edge appears and disappears from frame to frame when surfaces touch or lie in the same plane. So:
+- Nothing is coplanar with or just touching a wall, floor or another prop: overlap it clearly (at least 2 cm deep) or leave a gap of 6 mm or more.
+- A frame, lattice or moulding made of several bars is ONE welded solid (see `lattice()` in coins3d/scene_museum.py), not crossing boxes.
+- Joints between flat wall panels, tiles, skirting on the wall: collection "noline", or paint them in the texture.
+- No long thin slivers, no hundreds of tiny bars far away: paint them.
+- Nearly edge-on faces (a box seen exactly from its front) flicker: turn them a few degrees or bevel them.
+- TEST it: for every scene render at least two runs of 12 neighbouring frames with `FASTINK=1` at 1.0 during camera movement, then look at them one after the other in a strip and with `python3 videos/five3d/blink.py` (read its first comment). Fix, then test again.
+
+## Also
+- Stars, puffs and flying things never cross a face; hands really close around what they hold.
+- Keep render cost low: at most about 60 s a frame on 4 cores; interiors of closed objects and glass inside glass are very slow.
+- Split long scenes: ranges in READY.md at most about 170 frames each, one row per range.
+- Branch names begin with `claude/six-build-`. The last commit message is exactly `READY <short>`.
