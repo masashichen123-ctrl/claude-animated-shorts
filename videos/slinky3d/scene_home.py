@@ -29,7 +29,7 @@ FA = ttex("hm_fa", P.planks("sl_hm_fa", "#d98a46", "#8e4e2c", 6, joints=True, si
 WIN = ((5.62, 1.0), (9.45, 1.35)); WZ, WH = 1.80, 1.0
 def back(n, x0, x1, m, hole=None):
     if not hole: wb(n, x1 - x0, .14, HC + .1, ((x0 + x1) / 2, YB + .07, HC / 2), m, 1.4); return
-    c, w = hole; wb(n + "a", c - w / 2 - x0, .14, HC + .1, ((x0 + c - w / 2) / 2, YB + .07, HC / 2), m, 1.4); wb(n + "b", x1 - c - w / 2, .14, HC + .1, ((x1 + c + w / 2) / 2, YB + .07, HC / 2), m, 1.4); wb(n + "c", w, .14, WZ - WH / 2 + .05, (c, YB + .07, (WZ - WH / 2) / 2 - .025), m, 1.4); z = WZ + WH / 2; wb(n + "d", w, .14, HC + .05 - z, (c, YB + .07, (HC + .05 + z) / 2), m, 1.4)
+    c, w = hole; o = lattice(n + "a", ((x0, c - w / 2), (c + w / 2, x1)), ((-.05, WZ - WH / 2), (WZ + WH / 2, HC + .05)), YB, YB + .14, m); T.uv_box(o, 1.4)      # one solid with a hole: no seams
     lattice(n + "l", ((c - w / 2 - .09, c - w / 2 + .03), (c - .025, c + .025), (c + w / 2 - .03, c + w / 2 + .09)), ((WZ - WH / 2 - .09, WZ - WH / 2 + .03), (WZ + .02, WZ + .07), (WZ + WH / 2 - .03, WZ + WH / 2 + .09)), YB - .08, YB + .04, CRM); wb(n + "s", w + .3, .18, .06, (c, YB - .08, WZ - WH / 2 - .12), CRM)
 back("bl", XA, XB_, WL, WIN[0]); back("bg", XB_, XC, WG, WIN[1]); back("bp", XC, XE, WP)
 for i, (a, b, m, c) in enumerate(((XA, XB_, FA, "#fff0d2"), (XB_, XC, FB_, "#fff0d2"), (XC, XE, FC, "#ffc94a"))):
