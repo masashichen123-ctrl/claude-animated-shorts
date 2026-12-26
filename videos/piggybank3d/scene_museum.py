@@ -168,7 +168,7 @@ def anim(f):
         if f < 876 or inside: a.at(-50 - 2 * i, 0, 0); a.pose(f, 'smile'); continue
         ex = "smile" if f < POPF + 8 else ("tn_glad", "gr_awe", "ck_awe")[i] if f < 912 else ("skeptical", "pt_ooh", "rm_puzzle")[i] if f < 966 else ("neutral", "worried", "skeptical")[i] if f < WORD + 2 else ("bored", "rm_puzzle", "neutral")[i]; hn = .24 * ss((f - 910) / 6) * (1 - g_) + nodk(i); up_ = -.26 * bump(f, 906, 8)
         if i != 1:
-            s = -1 if i == 0 else 1; u = ss((f - 876) / 14); x0 = s * 2.7; xx = lerp(x0, x, u); d = abs(xx - x0); m = clamp((890 - f) / 4); wrk = ss((f - 907) / 6) * (1 - g_)
+            s = -1 if i == 0 else 1; u = ss((f - 875) / 18); x0 = s * 1.45; xx = lerp(x0, x, u); d = abs(xx - x0); m = clamp((893 - f) / 4); wrk = ss((f - 907) / 6) * (1 - g_)
             hl, hr = V((xx + .21, y - .14, .97)), V((xx - .21, y - .14, .97)); osc = math.sin(f * .17 + i)
             tool = V((s * (.40 + .03 * osc), .42, 1.13 + .03 * math.cos(f * .13 + i))); ghl = ss((f - 891) / 4) * (1 - ss((f - 903) / 4)); gp_ = V((s * .45, .37, PZ + .26 + min(cz, .44)))
             if i == 0: hl = hl.lerp(gp_, ghl).lerp(tool, wrk)
@@ -176,7 +176,7 @@ def anim(f):
             if 895 < f < 902: reach(f, a, 'L' if i == 0 else 'R', gp_)
             sc_ = ss((f - 968) / 4) * (1 - ss((f - 1003) / 6)) 
             if i == 0: hr = hr.lerp(V((xx - .15, y - .23, 1.18)), wd)        # chin
-            zs = .25 if u > .55 else .25 * ss((u - .40) / .15); dz_ = V((0, 0, zs)); walk(a, f, xx, y, lerp(-s * 70, yw_, ss((f - 883) / 7)), d, m, expr=ex, nb=i == 0 and f > 896, armL=hl - dz_, armR=hr - dz_, head_nod=hn + up_, head_tilt=.05 * math.sin(f * .2 + i) - .08 * wd * s, lean=.08 * wrk); wz(a, zs)
+            zs = .25 if u > .55 else .25 * ss((u - .40) / .15); dz_ = V((0, 0, zs)); walk(a, f, xx, y, lerp(-s * 70, yw_, ss((f - 883) / 7)), d, m, expr=ex, nb=i == 0 and f > 896, armL=hl - dz_, armR=hr - dz_, head_nod=hn + up_, head_tilt=.05 * math.sin(f * .2 + i) - .08 * wd * s, lean=.08 * wrk); wz(a, .25)
             if f > 900 and wrk > .9: reach(f, a, "L" if i == 0 else "R", tool + V((0, 0, .0)))
             if i == 0: MG[0].location = a.ch.hand_world("L"); d_ = V((.62, -.55, .16 + .2 * osc)).normalized(); MG[0].rotation_euler = (V((0, 0, 1)).lerp(d_, wrk)).normalized().to_track_quat("Z", "Y").to_euler(); tagv(MG[0], f > 906)
             else: TO.location = a.ch.hand_world("R"); d_ = (V((0, -.05, PZ + .30)) - V(TO.location)).normalized(); TO.rotation_euler = (V((0, -.2, 1)).lerp(d_, wrk)).normalized().to_track_quat("Z", "Y").to_euler(); tagv(TO, f > 906); BM.hide_render = not (912 < f < 968)
