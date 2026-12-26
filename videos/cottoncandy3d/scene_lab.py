@@ -74,8 +74,8 @@ def anim(f):
     LA.at(X0 + .10 * (1 - ss((f - 948) / 10)), Y0 + .12 * (1 - ss((f - 948) / 10)), yaw); x, y = LA.x, LA.y
     # in his world: screen right hand = R while his back is to us
     rR = V((MX - .24, MY - .32, .74 + .14 * hit)); rL = V((MX - .44, MY - .34, 1.02))
-    top = ss((f - LID + 8) / 5) * (1 - ss((f - LID - 5) / 6)); rR = rR.lerp(V((MX - .12, MY - .30, 1.10 + .7 * lid)), top)
-    cR = V((x + .40, y + .06, 1.17 + .025 * math.sin(f * .3))); cL = V((x - .40, y + .06, 1.17 + .025 * math.sin(f * .3 + 1.5))); up1 = .10 * bump(f, 966, 9) + .08 * bump(f, 1000, 9); up2 = .10 * bump(f, 983, 9) + .08 * bump(f, 1007, 7); cL.z += up1; cR.z += up2; mid = V((x, y + .20, 1.48))
+    top = ss((f - LID + 8) / 5) * (1 - ss((f - LID - 12) / 8)); rR = rR.lerp(V((MX - .12, MY - .30, 1.10 + .7 * lid)), top)
+    cR = V((x + .40, y + .06, 1.17 + .025 * math.sin(f * .3))); cL = V((x - .40, y + .06, 1.17 + .025 * math.sin(f * .3 + 1.5))); up1 = .16 * bump(f, 966, 9) + .12 * bump(f, 1000, 9); up2 = .16 * bump(f, 983, 9) + .08 * bump(f, 1007, 7); cL.z += up1; cR.z += up2; mid = V((x, y + .20, 1.48))
     rR = rR.lerp(cR, sh).lerp(mid + V((.03, 0, 0)), jn); rL = rL.lerp(cL, sh).lerp(mid + V((-.03, 0, 0)), jn)
     if hd: g = ss((f - SMASH - 5) / 8); rR = (mid + V((.03, 0, 0))).lerp(V((x + .30, y - .02, 1.02)), g); rL = (mid + V((-.03, 0, 0))).lerp(V((x - .26, y, .80)), g)
     if f >= TURN:                                  # carried round with the turn: hands in his own frame
@@ -87,11 +87,11 @@ def anim(f):
         for j in range(5): ST_ = 895 + 9.24 * j; SP.ring(f, ST_, V((MX - .20, MY - .42, .80)), .04, .20, .030, 8, ids=[(j * 2 + q) % 8 for q in range(3)], a0=70 * j, a1=70 * j + 200)
     HEAD.location = (0, 0, .87 + lid); hide(HEAD, f < LID - 9)
     if LID <= f < LID + 14: ST.ring(f, LID + 1, V((MX, MY - .3, 1.22)), .30, .26, .05, 13, ids=range(6))
-    if f > 944 and f < SMASH: k = pop((f - 948) / 7); CB.location = LA.ch.hand_world("L"); CB.rotation_euler = (0, -.14 + .10 * w, 0); show(CB, k * 1.3); LO.location = LA.ch.hand_world("R"); LO.rotation_euler = (0, .14 + .10 * w, 0); show(LO, k * 1.3)
+    if f > 950 and f < SMASH: k = pop((f - 953) / 8); CB.location = LA.ch.hand_world("L"); CB.rotation_euler = (0, -.14 + .10 * w, 0); show(CB, k * 1.3); LO.location = LA.ch.hand_world("R"); LO.rotation_euler = (0, .14 + .10 * w, 0); show(LO, k * 1.3)
     if f >= SMASH: k = lerp(.35, 1., pop((f - SMASH + 1) / 10)); CC.at(LA.ch.hand_world("R"), (0, .16 * (1 - u) * 1. - .16 * u + .04 * w, 0), k); PU.burst(f, SMASH - 1, (mid.x, mid.y - .1, mid.z + .25), v=.050, vz=.030, life=30, sy=.4); ST.ring(f, SMASH, mid + V((0, -.2, .25)), .30, .40, .06, 15, ids=range(8))
     if f >= 1035: glint(GS, 0, f, DEN + 3, face_pt(LA, .20, -.30, 1.06), .042, 12); glint(GS, 1, f, 1070, LA.ch.mir.matrix_world.translation + V((.05, -.05, .05)), .05, 14); ST.ring(f, DEN, V((x, y + .25, 1.25)), .34, .22, .05, 15, ids=range(8, 12), a0=30, a1=150)
     if f >= DROP - 12: BT.location = TP + V((0, 0, drop(f, DROP, 1.9, 9))); BT.rotation_euler = (0, .10 * math.exp(-max(0, f - DROP) / 9) * math.sin((f - DROP) * .5), 0); show(BT, 1)
-    S = [(858, 0, 896, (-.50, -.95, 2.34), (-.56, YB, 2.40), 46, (-.40, -2.25, 1.80), (-.36, YB, 2.02), 46, 0, 8, lambda: V((CKX, YB, CKZ)), .1), (884, 22, 950, (.12, -2.95, 1.42), (.04, 0, 1.20), 46, (.20, -2.65, 1.36), (.08, 0, 1.18), 46, 0, 7, lambda: V((0, 0, 1.1)), .0), (934, 22, 1034, (-.30, -3.05, 1.40), (-.20, 0, 1.30), 46, (-.20, -2.70, 1.36), (-.20, 0, 1.30), 46, 0, 7, lambda: V((-.2, 0, 1.1)), .0), (1028, 18, 1076, (-.26, -2.85, 1.34), (-.26, 0, 1.32), 46, (-.24, -2.62, 1.34), (-.24, 0, 1.36), 46, 0, 7, lambda: V((-.2, 0, 1.1)), .0), (DIVE, 15, 1090, (-.10, -2.5, 1.45), (-.10, 0, 1.50), 46, TP + V((0, -.44, .07)), TP + V((0, 0, .07)), 46, 0, 9, TP, .0)]
+    S = [(858, 0, 896, (-.50, -.95, 2.34), (-.56, YB, 2.40), 46, (-.40, -2.25, 1.80), (-.36, YB, 2.02), 46, 0, 8, lambda: V((CKX, YB, CKZ)), .1), (884, 22, 950, (.12, -2.95, 1.42), (.04, 0, 1.20), 46, (.20, -2.65, 1.36), (.08, 0, 1.18), 46, 0, 7, lambda: V((0, 0, 1.1)), .0), (934, 22, 1034, (-.30, -3.15, 1.40), (-.23, 0, 1.30), 46, (-.25, -2.95, 1.36), (-.25, 0, 1.30), 46, 0, 7, lambda: V((-.2, 0, 1.1)), .0), (1028, 18, 1076, (-.26, -2.85, 1.34), (-.26, 0, 1.32), 46, (-.24, -2.62, 1.34), (-.24, 0, 1.36), 46, 0, 7, lambda: V((-.2, 0, 1.1)), .0), (DIVE, 15, 1090, (-.10, -2.5, 1.45), (-.10, 0, 1.50), 46, TP + V((0, -.44, .07)), TP + V((0, 0, .07)), 46, 0, 9, TP, .0)]
     cams(f, S); bpy.context.view_layer.update(); M = cam.matrix_world
     if f < 878: u = ss((f - 858) / 17); BLN.at(M @ V((lerp(.0, -.95, u), lerp(-.54, -1.15, u), lerp(-.70, -1.3, u))), (0, -.3 * u, 0), 1.)
 KICKS += [(LID, .3), (SMASH, .4), (DROP, .3)]

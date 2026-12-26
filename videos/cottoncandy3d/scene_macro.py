@@ -39,7 +39,7 @@ def cubes(name, items, ol=.006):
     o = T.mesh_obj(name, bm, SGM, "noline", smooth=False); _hull(o, ol, taper=0); return o
 it = []
 for i in range(150): a = i * 2.39996; q = math.sqrt((i + .5) / 150); it.append(((q * RH * .72 * math.cos(a), q * RH * .72 * math.sin(a), .34 * (1 - q * q) + R_.uniform(-.02, .02)), .105, i))
-HEAP = cubes("heap", it); HEAP.parent = HE; FALL = [cubes(f"fa{i}", [((0, 0, 0), .088, 400 + i)]) for i in range(34)]
+HEAP = cubes("heap", it); HEAP.parent = HE; FALL = [cubes(f"fa{i}", [((0, 0, 0), .088, 400 + i)]) for i in range(50)]
 GL = glow("syg", (0, -.02, HZ + .62), 1.25, "#ffb84a", .36); GL2 = glow("syg2", (0, 0, HZ + HH * PS + .05), .9, "#ffd070", .5, flat=True)
 # ---------------- threads: thick strings of syrup that bend with the spin and turn pink on the way
 NT = 12; TM = [mk("mc_t0", "#ffb52e", shade=(.90, .62, .50), gloss=.6), mk("mc_t1", "#ff9ccb", shade=(.84, .60, .86), gloss=.3)]; TH = [Tube(f"th{i}", 26, .027, TM[0], .009) for i in range(NT)]
@@ -59,7 +59,7 @@ def anim(f):
     HEAP.scale = (lerp(1, 1.06, ml), lerp(1, 1.06, ml), max(.001, 1 - ml * .98)); HEAP.location = (0, 0, lerp(.17, .20, ml)); hide(HEAP, ml > .97)
     SYR.location = (0, 0, lerp(.165, .44, ml)); SYR.scale = (1,) * 3; GL.scale = (.85 * (.55 + .45 * ml + .03 * w),) * 3; hide(GL, ml < .05); GL2.scale = (.62 * ml + .001,) * 3
     for i, o in enumerate(FALL):
-        t = f - 282 - i * .85; r = random.Random(i); z = 3.6 - .11 * t - .010 * t * t; x, y = r.uniform(-.17, .17), r.uniform(-.17, .17); at(o, V((x, y, z)), 1. if t > 0 and z > HZ + .32 else 0, (t * .2 + i, t * .15, i))
+        t = f - 272 - i * .95; r = random.Random(i); z = 3.6 - .11 * t - .010 * t * t; x, y = r.uniform(-.17, .17), r.uniform(-.17, .17); at(o, V((x, y, z)), 1. if t > 0 and z > HZ + .32 else 0, (t * .2 + i, t * .15, i))
     # threads: tip runs from the hole to the wall
     for i, t in enumerate(TH):
         u = clamp((f - SHOOT - (i * 5) % 12 * .55) / 13); on = u > .02; a0 = a + math.tau * i / NH; L = lerp(0, RW - RH * PS - .16, 1 - (1 - u) ** 1.6) * lerp(1, .30, ss((f - FULL + 3) / 8)); pts = []
