@@ -100,6 +100,7 @@ VX = 5.0 / 150                                    # speed of the march
 def smooth_go(f, f0, f1, x0, x1):                # way gone with soft start and stop
     T_ = f1 - f0; t = clamp(f - f0, 0, T_); r = min(8, T_ / 3); v = (x1 - x0) / (T_ - r); s = v * t * t / (2 * r) if t < r else v * (t - r / 2) if t < T_ - r else (x1 - x0) - v * (T_ - t) ** 2 / (2 * r); m = clamp(min(t, T_ - t) / r); return x0 + s, abs(s), m
 def anim(f):
+    cams(f, SHOTS)                               # the camera first: things that follow it must not see the frame rendered before
     if SK: f = 585
     LV.fall(f, (cam.location.x - 1.6, cam.location.x + 1.6, .80, 2.4, 0, 3.6), .017); LW.reset()
     [show(o, 0) for o in ST]; NP.shape(None, False); show(GLS, 0); show(NT, 0); show(ZZ[0], 0); RP.set([], False); bow(0)

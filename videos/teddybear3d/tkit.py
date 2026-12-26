@@ -391,4 +391,13 @@ def run2(anim, soft=(), cut=True):
         def anim(f):
             if not st: st[0] = 1; sc.render.use_compositing = os.environ.get("GRADE") == "1"
             sc.eevee.taa_render_samples = 1; a0(f)
+    elif not os.environ.get("OLDINK"):
+        # every outline of this film is a hull (all objects are in "noline"), so the slow line pass would only draw nothing: it stays off
+        a1 = anim; st1 = {}
+        def anim(f):
+            if not st1:
+                st1[0] = 1; sc.render.use_freestyle = False; ng = sc.compositing_node_group; ao_ = [n for n in ng.nodes if n.bl_idname == "CompositorNodeAlphaOver"][0]
+                for l in list(ao_.inputs["Foreground"].links): ng.links.remove(l)
+                ao_.inputs["Foreground"].default_value = (0, 0, 0, 0)
+            a1(f)
     run(anim, soft=soft, cut=cut)

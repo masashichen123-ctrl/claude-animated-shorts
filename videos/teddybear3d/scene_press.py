@@ -73,6 +73,7 @@ def hold(a, tip=None, back=(.10, -.18, .05)):
     """pencil in the right hand; tip = point it touches"""
     bpy.context.view_layer.update(); h = a.ch.hand_world("R"); d = (V(tip) - h).normalized() if tip is not None else V((.25, -.35, -.9)).normalized(); PCL.location = h + d * .13 if tip is None else V(tip); PCL.rotation_quaternion = (h - V(tip) if tip is not None else -d).to_track_quat("Z", "Y"); show(PCL)
 def anim(f):
+    cams(f, SHOTS)                               # the camera first: things that follow it must not see the frame rendered before
     [show(o, 0) for o in HE + ST]; hop = 0
     if f < RUN:
         k = ss((f - DREW - 2) / 8); sc_ = f * .9; bw = f - 586

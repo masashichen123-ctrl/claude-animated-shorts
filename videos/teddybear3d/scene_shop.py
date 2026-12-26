@@ -105,6 +105,7 @@ def path(f, pts):                               # pts = (frame, x, y): straight 
         if f >= a and L > 0: x, y = lerp(xa, xb, u), lerp(ya, yb, u); d += L * u; m = 1. if u < 1 else 0; yw = math.degrees(math.atan2(xb - xa, -(yb - ya)))
     return x, y, yw, d, m
 def anim(f):
+    cams(f, SHOTS)                               # the camera first: things that follow it must not see the frame rendered before
     out = f >= SWAP; street = SWAP <= f < 1012
     for o in FRONT: hide(o, not street)
     for o in (PLT, PLB): hide(o, not street)
