@@ -117,10 +117,10 @@ def anim(f):
                 l = ss((f - 489) / 8) * (1 - ss((f - 524) / 7)); r_ = ss((f - 499) / 8) * (1 - ss((f - 516) / 8)); roll = math.pi * r_; cen = (SG + V((0, 0, .15))).lerp(V((-.02, -.30, TZ + .42)), l); cen += V((.0, 0, .022 * math.sin(f * 1.7))) * ss((f - 507) / 2) * (1 - ss((f - 516) / 2)); g = cen - V((math.sin(roll), 0, math.cos(roll))) * .15
                 gb = ss((f - 487) / 4) * (1 - ss((f - 529) / 5)); AL = rl.lerp(cen + V((-.118, .045, 0)), gb); AR = K.W((-.22, -.22, .86)).lerp(cen + V((-.088, -.090, .0)), gb) if f < 520 else K.W((-.22, -.18, .80)).lerp(cen + V((-.088, -.090, 0)), gb); ex = "shock" if f < 498 else "pt_ooh" if f < 511 else "dl_joy" if f < 524 else "grin"; hy = -.35 - .2 * r_; ht = .32 * r_; hn = .05; le = .06
             elif f < 556:                        # "pulled it out": tug, tug ...
-                u = ss((f - 535) / 6); tg = [bump(f, 545, 3), bump(f, 551, 3.5)]; pl = tg[0] + 1.3 * tg[1]; sh = .008 * math.sin(f * 2.3) * ss((f - 542) / 3); AR = K.W((-.22, -.18, .80)).lerp(TOP + V((0, 0, .012 * pl)), u); AL = rl.lerp(SG + V((-.112, -.035, .14)), u); ex = "grin" if f < 542 else "ck_strain"; sq = 1 - .10 * pl; le = -.02 - .10 * pl; ht = .10 * math.sin(f * 1.1) * ss((f - 542) / 3); hy = -.35; roll = sh * 2; g = SG + V((sh, 0, .012 * pl)); hn = .10
+                u = ss((f - 535) / 6); tg = [bump(f, 545, 3), bump(f, 551, 3.5)]; pl = tg[0] + 1.3 * tg[1]; sh = .008 * math.sin(f * 2.3) * ss((f - 542) / 3); AR = K.W((-.22, -.18, .80)).lerp(TOP + V((0, 0, .012 * pl)), u); AL = rl.lerp(SG + V((-.112, -.035, .14)), u); ex = "grin" if f < 542 else "ck_strain"; sq = 1 - .10 * pl; le = .02 - .035 * pl; ht = .10 * math.sin(f * 1.1) * ss((f - 542) / 3); hy = -.35; roll = sh * 2; g = SG + V((sh, 0, .012 * pl)); hn = .10
             else:                                # ... POP
                 u = eo((f - 556) / 5, 3); flip = ss((f - 563) / 10); hi = V((-.15, -.27, 1.27)); mid = K.W((-.03, -.36, .80)); gr = TOP.lerp(hi, u).lerp(mid, ss((f - 562) / 10)); lk = ss((f - 606) / 9)
-                hy = -.55; ex = "dl_joy" if f < 577 else "ip_sly"; le = -.06 * bump(f, 559, 6) + .03
+                hy = -.55; ex = "dl_joy" if f < 577 else "ip_sly"; le = .03
                 if 577 <= f < 612: s_ = ss((f - 578) / 4) - 2 * ss((f - 589) / 5) + ss((f - 602) / 5); hy = -.62 + .62 * s_; ht = .06 * s_
                 if f >= 603: ex = "grin"
                 sway = .02 * math.sin((f - 566) * .3) * (1 - lk); gr = gr.lerp(K.W((-.03, -.375, .80)), lk); dn_ = V((0, 0, -1)); a_ = math.pi * flip; dirn = V((math.sin(a_) * .8 + .10 * flip, -.10 * flip, -math.cos(a_))).normalized(); stretch = ss((f - 622) / 9) * (f < 634)
@@ -128,6 +128,7 @@ def anim(f):
                 rec = bump(f, 636, 4); le = le - .16 * stretch - .08 * (f >= 634) * (1 - ss((f - 634) / 5)); sq = 1 + .08 * bump(f, 558, 5) - .06 * rec; hop = .24 * math.sin(math.pi * min(1, max(0, (f - 555) / 12))); K.at(HOME[0], HOME[1], lerp(HOME[2], 46, ss((f - 566) / 12)), hop); gr += V((.03 * stretch, 0, sway))
                 AR = gr; AL = K.W((.17, -.05, .55)).lerp(K.W((.26, -.10, 1.12)), u * (1 - ss((f - 566) / 7))); jy = ss((f - 635) / 3); AL = AL.lerp(K.W((.24, -.14, 1.10)), jy); hold = (gr, dirn)
                 burst(ST, f, 557, (0, -.05, TZ + .42), .16, .42, .070, 16, .3, math.pi - .5)
+            le += .12 * (ss((f - 466) / 4) * (1 - ss((f - 480) / 6)) + ss((f - 535) / 6) * (1 - ss((f - 557) / 6)))      # leans in, so the hand really reaches
             K.pose(f, ex, armL=AL, armR=AR, head_yaw=hy, head_tilt=ht, head_nod=hn, lean=le, squash=sq, nb=0 if ex in ("ck_awe", "shock", "ck_strain", "dl_joy", "ip_lick", "ip_stuck", "pt_ooh") else None)
             if f >= 556:
                 P2.hold(hold[0], hold[1], 1., .55, (0, -1, 0))
