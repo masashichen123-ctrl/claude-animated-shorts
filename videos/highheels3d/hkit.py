@@ -105,11 +105,11 @@ class Shoe:
         elif kind == "buckle": q = tubeobj(n + "bu", [V((x * .062 * L, -.02 * L, z * .045 * L)) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], .012 * L, GOLDM, ol * .7, e, 8, closed=True)
     def put(s, p, yaw=0, rot=None, k=1.): s.r.location = p; s.r.rotation_euler = rot or (0, 0, D2(yaw)); s.r.scale = (max(k, 0),) * 3
 SPOT_ = .80             # where the ankle stands, as part of the length
-def fit(a, up, heel=None, L=.27, H=.36, orn=None, trim=None, kind="court", lin=None, lift=True):
+def fit(a, up, heel=None, L=.27, H=.36, orn=None, trim=None, kind="court", lin=None, lift=True, ns=22, na=18):
     """put heeled shoes on an actor: they ride on its feet and lift it by the height of the heel"""
     a.shoes = {}
     for k in "LR":
-        ft = a.ch.foot[k]; ft.hide_render = True; sh = Shoe(f"{a.ch.name}sh{k}", L, H, kind, up, heel, lin=lin, ol=.0055, orn=orn, trim=trim, ns=22, na=18, glint=False); sh.r.parent = ft; z = (sh.zs(SPOT_) + .030) * L; sh.r.location = (0, -(SPOT_ - .5) * L, -z); a.shoes[k] = sh
+        ft = a.ch.foot[k]; ft.hide_render = True; sh = Shoe(f"{a.ch.name}sh{k}", L, H, kind, up, heel, lin=lin, ol=.0055, orn=orn, trim=trim, ns=ns, na=na, glint=False); sh.r.parent = ft; z = (sh.zs(SPOT_) + .030) * L; sh.r.location = (0, -(SPOT_ - .5) * L, -z); a.shoes[k] = sh
     a.lift = z if lift else 0; return a
 class Act(Act):
     """an actor who may stand on heels (.lift); world targets land right for scaled actors too"""
@@ -287,7 +287,7 @@ class Horse:
         for lp in o.data.loops: c = o.data.vertices[lp.vertex_index].co; u.data[lp.index].uv = ((math.degrees(math.atan2(c.x, c.z + .012)) + 118) / 236, (c.y + .26) / .60)
         q = o.copy(); q.data = o.data.copy(); T.link(q, "noline"); bpy.data.objects.remove(q); e = [g[0] for g in G] + G[-1][1:] + [g[-1] for g in G[::-1]][1:] + G[0][::-1][1:-1]; tubeobj(n + "rge", e, .013, GOLDM, .006, s.sd, 8, closed=True)
         melt(n + "sa", [((0, .03, .275), (.150, .21, .045), O_), ((0, -.16, .325), (.090, .045, .070), O_), ((0, .22, .320), (.130, .050, .065), O_), ((.15, .02, .20), (.045, .15, .10), O_), ((-.15, .02, .20), (.045, .15, .10), O_)], hm("sadl", "#7a3f2a", gloss=.25), .020, 3, s.sd, .009)
-        tr = torus(n + "gi", .262, .015, (0, -.02, -.005), (math.pi / 2, 0, 0), LT, c="noline", seg=40, rs=8); tr.scale = (1, 1.03, 1); A(s.sd, tr, .005)
+        tr = torus(n + "gi", .262, .015, (0, -.02, -.005), (math.pi / 2, 0, 0), LT, c="noline", seg=40, rs=8); tr.scale = (.97, .95, 1); A(s.sd, tr, .005)
     def expr(s, mouth="smile", look=(0, 0), brow=0., lid=0., f=None):
         """look = (sideways to +x, up) -1..1; brow > 0 worried, < 0 cheeky; lid 0 open .. 1 shut"""
         if mouth != s.cur: s.mm.node_tree.nodes["face"].image = bpy.data.images.load(MOUTHS[mouth], check_existing=True); s.cur = mouth
@@ -323,9 +323,9 @@ def _gent(name, seed, shirt, br, hat, band, plume, shoe, mo, shoes=True):
 def count(name="co", seed=4, shoes=True): return _gent(name, seed, "#1fa8a0", "#ffb52e", "#5a2f9a", "#ffc62e", "#ff5f8a", REDS if False else BEIGE, "#4a2418", shoes)     # our hero: teal doublet, yellow breeches, violet hat with a pink feather
 def gent2(name="g2", seed=9, shoes=True): return _gent(name, seed, "#d8303f", "#7a2f9a", "#2f6fd0", "#fff0c8", "#ffd23f", TEALS, "#c8702a", shoes)
 def gent3(name="g3", seed=15, shoes=True): return _gent(name, seed, "#6a48d0", "#f07a2a", "#2a9a58", "#ffc62e", "#ffffff", PURPS, "#2b1a24", shoes)
-def rider(name="ri", seed=6, coat="#2456c8", trim="#ffc62e", sa="#e8483a", cap="#d8323a", gem="#2fb8c8", shoe=None):
+def rider(name="ri", seed=6, coat="#2456c8", trim="#ffc62e", sa="#e8483a", cap="#d8323a", gem="#2fb8c8", shoe=None, ns=22):
     """Persian horseman: long coat with a gold edge, sash, turban, green heeled riding shoes"""
-    a = Act(Char(name, shirt=coat, hair="#2b1a1e", hair_style="none", moustache=True), seed); turban(a.ch, "#fff4e0", cap, gem); coat_tail(a.ch, coat, trim); sash(a.ch, sa); buttons(a.ch, n=2); return fit(a, shoe or GREENS, HEELW, trim=GOLDM)
+    a = Act(Char(name, shirt=coat, hair="#2b1a1e", hair_style="none", moustache=True), seed); turban(a.ch, "#fff4e0", cap, gem); coat_tail(a.ch, coat, trim); sash(a.ch, sa); buttons(a.ch, n=2); return fit(a, shoe or GREENS, HEELW, trim=GOLDM, ns=ns, na=ns)
 def king(name="kg", seed=3):
     a = Act(Char(name, shirt="#fff0d0", hair="#4a2a22", hair_style="none"), seed); bigwig(a.ch); mantle(a.ch); breeches(a.ch, "#ffc62e", .95); a.ch_ = None
     cr = lathe(name + "_cv", [(0, 0), (.034, 0), (.070, -.11), (.060, -.125), (0, -.12)], hm("ruff", "#ffffff", shade=(.74, .74, .92)), "noline", 24); cr.scale.y = .5; cr.location = (0, -.110, .150); cr.parent = a.ch.torso; _hull(cr, .005, taper=0); return fit(a, CREMS, REDS, L=.30, H=.40, orn="bow")
@@ -362,3 +362,65 @@ def curtain(name, x0, x1, y, z0, z1, n, mat, amp=.06, hem=None, ol=.010, yaw=0.)
     for p in o.data.polygons: p.material_index = int(p.index // nx == 1 and hem is not False)
     for k in range(n): x = lerp(x0, x1, (k + .5) / n); q = tubeobj(f"{name}f{k}", [V((x, y + (amp * math.sin(((k + .5) * 12) / 12 * math.tau)) * (1.1 - .3 * v) - .004, lerp(z0 + .02, z1, v))) for v in (0, .3, .6, .95)], .006, INKT, 0); q.visible_shadow = False
     return o
+
+# ================================================================ ropes that move, riding
+class Cord:
+    """round cord with a steady outline, given new points every frame"""
+    def __init__(s, name, n, r, mat, ol=.005, m=8):
+        s.n, s.m, s.r, s.ol, s.o = n, m, r, ol, []; F = [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(n - 1) for j in range(m)] + [tuple(range(m))[::-1], tuple((n - 1) * m + j for j in range(m))]
+        for nm, ff, mm in ((name, F, mat), (name + "_ol", [q[::-1] for q in F], _ink_hull_mat())): me = bpy.data.meshes.new(nm); me.from_pydata([(0, 0, 0)] * (n * m), [], ff); me.materials.append(mm); me.shade_smooth(); o = bpy.data.objects.new(nm, me); T.link(o, "noline"); s.o.append(o)
+        s.o[1].visible_shadow = False
+    def set(s, P_):
+        P_ = [V(p) for p in P_]; n = len(P_); L = [0.]
+        for a, b in zip(P_, P_[1:]): L.append(L[-1] + (b - a).length)
+        x = np.linspace(0, L[-1], s.n); P_ = np.stack([np.interp(x, L, [p[i] for p in P_]) for i in range(3)], 1); D = np.gradient(P_, axis=0); D /= np.maximum(np.linalg.norm(D, axis=1, keepdims=True), 1e-9); up = np.array(V(D[0]).orthogonal().normalized()); U = []
+        for d in D: up = up - d * up.dot(d); up = up / max(np.linalg.norm(up), 1e-9); U.append(up)
+        U = np.array(U); Q = np.cross(D, U); a = math.tau * np.arange(s.m) / s.m
+        for o, r in zip(s.o, (s.r, s.r + s.ol)): e = np.zeros(s.n); e[0], e[-1] = -(r - s.r), r - s.r; co = (P_ + D * e[:, None])[:, None] + (U[:, None] * np.cos(a)[None, :, None] + Q[:, None] * np.sin(a)[None, :, None]) * r; o.data.vertices.foreach_set("co", co.astype("f4").ravel()); o.data.update()
+def sagline(a, b, s, n=14): a, b = V(a), V(b); return [a.lerp(b, i / n) - V((0, 0, 4 * s * (i / n) * (1 - i / n))) for i in range(n + 1)]
+class Ride:
+    """rider + horse: saddle straps, stirrups, reins. pose() after the horse has been posed"""
+    def __init__(s, a, h, n="rd"):
+        s.a, s.h = a, h; s.st, s.sp, s.rn = {}, {}, []; m = hm("lea", "#8a2f3a", gloss=.2); s.ct = bpy.data.objects.get(a.ch.name + "_ct")
+        for k, x in (("L", 1), ("R", -1)):
+            e = _em(n + "si" + k); w, h_ = .060, .125; P_ = [V((-w, 0, 0)), V((0, 0, -.004)), V((w, 0, 0)), V((w * 1.08, 0, .035)), V((w * .86, 0, .080)), V((w * .45, 0, .112)), V((0, 0, h_)), V((-w * .45, 0, .112)), V((-w * .86, 0, .080)), V((-w * 1.08, 0, .035))]
+            Q_ = []
+            for i in range(len(P_)): p0, p1, p2, p3 = P_[i - 1], P_[i], P_[(i + 1) % 10], P_[(i + 2) % 10]; Q_ += [.5 * ((2 * p1) + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3) for t in (0, .25, .5, .75)] if i not in (0, 1) else [p1]
+            tubeobj(n + "sa" + k, Q_, .0095, GOLDM, .0055, e, 10, closed=True); hb(n + "tr" + k, .118, .040, .012, (0, 0, .001), GOLDM, .004, .0055, e); s.st[k] = e; s.sp[k] = Cord(n + "sp" + k, 8, .012, m, .0055)
+        s.rn = [Cord(f"{n}rn{i}", 14, .009, m, .0045) for i in range(2)]
+    def pose(s, f, up=0., lean=0., tilt=0., yaw=0., slide=0., dy=0., arms=True, sw=0., **k):
+        """up 0 sits .. 1 stands in the stirrups; slide = the camera-side (R) foot pulled back out of the stirrup, m; tilt = whole body leans to the camera side"""
+        a, h = s.a, s.h; bpy.context.view_layer.update(); M = h.b.matrix_world; k_ = a.ch.scale; hs = h.r.scale.x; Y0 = M.to_euler().z; zf = -.045; F_ = {}
+        for q, x in (("L", 1), ("R", -1)): F_[q] = V((x * (.350 + .03 * abs(tilt)), -.03, zf + .02 * (1 - up)))                                     # tread, in the horse's body
+        yw = Y0 + yaw; hipz = zf + a.lift * k_ / hs + (.402 + .205 * up) * k_ / hs; rz = hipz - .602 * k_ / hs; p = M @ V((0, .05 - .02 * up + dy, rz)); a.at(p.x, p.y, math.degrees(yw), p.z - a.lift * k_)
+        if s.ct: q = lerp(.42, .72, up); s.ct.scale = (1.28 - .22 * up, .88 * (1.30 - .25 * up), q); s.ct.location.z = .72 * (1 - q)
+        if arms: k.setdefault("armL", (.10, -.26, .66 - .05 * up)); k.setdefault("armR", (-.10, -.26, .66 - .05 * up))
+        a.pose(f, lean=lean, **k); R_ = a.ch.root
+        if tilt: c = M @ F_["R"]; ax = M.to_3x3() @ V((0, 1, 0)); Rt = Matrix.Rotation(tilt, 4, ax.normalized()); R0 = Matrix.LocRotScale(R_.location, R_.rotation_euler, R_.scale); N_ = Matrix.Translation(c) @ Rt @ Matrix.Translation(-c) @ R0; R_.location, R_.rotation_euler = N_.translation, N_.to_euler()
+        W_ = Matrix.LocRotScale(R_.location, R_.rotation_euler, R_.scale); I_ = W_.inverted(); ch = a.ch; Mt = ch.torso.matrix_basis
+        for q, x in (("L", 1), ("R", -1)):
+            sh = a.shoes[q]; fd = V((0, 1, 0)) * (slide if q == "R" else 0); tread = F_[q]; an = Euler((sw if q == "R" else 0, 0, 0)).to_matrix()
+            # the arch of the sole lies on the tread just in front of the heel
+            sL = .27 * k_ / hs; ank = tread + fd + V((0, (SPOT_ - .655) * sL, .008 + a.lift * k_ / hs - (sh.zs(.655)) * sL + .0)); w = M @ ank; t = I_ @ w; hip = Mt @ V((.055 * x, 0, -.17)); kn, t2 = C.Char.ik(hip, t + V((0, 0, .022)), .30, .30, hip + V((x * .9, -.55, .1))); T.stick(ch.seg["thigh" + q], hip, kn, .0135 if False else ch.seg["thigh" + q].scale.x); T.stick(ch.seg["shin" + q], kn, t2, ch.seg["shin" + q].scale.x); ch.joint["knee" + q].location = kn; ch.foot[q].location = t2 - V((0, 0, .022)); ch.foot[q].rotation_euler = (I_.to_3x3() @ M.to_3x3()).to_euler()
+            e = s.st[q]; tw = M @ (tread + V((0, 0, -.006))); e.location = tw; e.rotation_euler = M.to_euler(); e.scale = (hs * 1.12,) * 3; top = M @ V((x * .222, -.03, .225)); s.sp[q].set(sagline(top, M @ (tread + V((0, 0, .128 * 1.12))), 0))
+        kn = M @ V((0, -.50, .47)); Mh = h.b.matrix_world @ Matrix.LocRotScale(h.h.location, h.h.rotation_euler, h.h.scale)
+        for i, x in enumerate((-1, 1)): A_ = Mh @ V((x * .168, -.150, -.05)); mid = M @ V((x * .215, -.62, .34)); L_ = [A_.lerp(mid, u / 8) - V((0, 0, .10 * u / 8 * (1 - u / 8))) for u in range(9)] + [mid.lerp(M @ V((x * .13, -.36, .40)), u / 6) for u in range(1, 7)] + [(M @ V((x * .13, -.36, .40))).lerp(M @ V((0, -.33, .385)), 1.)]; s.rn[i].set(L_)
+        bpy.context.view_layer.update()
+def cypress(n, loc, h=2.6, col="#2f8a5a"):
+    e = _em(n); e.location = loc; m = hm("cy" + col[1:], col, shade=(.50, .56, .76)); lth(n + "a", [(0, .28), (.20, .32), (.30, .62), (.27, 1.15), (.17, 1.85), (.05, 2.42), (0, 2.6)], m, (0, 0, 0), .014, e, 22); lth(n + "b", [(0, 0), (.055, 0), (.055, .4), (0, .4)], hm("trk", "#8a5236"), (0, 0, 0), .010, e, 12); e.scale = (h / 2.6,) * 3; return e
+def palm(n, loc, h=2.6, seed=1):
+    e = _em(n); e.location = loc; r = random.Random(seed); b = r.uniform(-.3, .3); P_ = [V((b * (i / 8) ** 2, 0, h * i / 8)) for i in range(9)]; tubeobj(n + "t", P_, .075, hm("palmt", "#b87a42"), .012, e, 10); m = hm("palml", "#3fae5a", shade=(.50, .60, .74))
+    for i in range(9):
+        a = i * math.tau / 9 + r.random() * .3; L = r.uniform(.85, 1.1); G = []
+        for j in range(9): u = j / 8; w = .13 * math.sin(math.pi * min(1, u * .88 + .1)); c = V((b, 0, h)) + V((math.cos(a), math.sin(a), 0)) * L * u + V((0, 0, .36 * math.sin(u * 2.6) - .55 * u * u)); sd = V((-math.sin(a), math.cos(a), 0)); G.append([c - sd * w - V((0, 0, .05 * w / .13)), c + V((0, 0, .02)), c + sd * w - V((0, 0, .05 * w / .13)), c - V((0, 0, .025))])
+        grid_obj(f"{n}l{i}", G, m, True, .010, e)
+    return e
+def cloud(n, loc, k=1.):
+    o = blob(n, [((-.62, 0, -.02), (.50, .18, .30), O_), ((0, 0, .12), (.62, .2, .46), O_), ((.62, 0, -.02), (.52, .18, .32), O_), ((.05, 0, -.14), (.95, .16, .20), O_)], T.toon("hh_cloud", "#ffffff", shadow=(.84, .86, .98), ao=False), 0, None); o.location = loc; o.scale = (k,) * 3; o.visible_shadow = False; return o
+def strip(name, y, xs, hf, mat, ol=.03, d=2.5, tile=8., z0=-.3):
+    """a long rolling hill: front slope rising to the height hf(x), painted by its own coordinates"""
+    vs = [0, .12, .28, .45, .62, .78, .90, 1.]; G = [[V((x, y + d * v, z0 + (hf(x) - z0) * math.sin(v * math.pi / 2))) for x in xs] for v in vs] + [[V((x, y + d * 1.6, z0 + (hf(x) - z0) * .6)) for x in xs]]; o = grid_obj(name, G, mat, ol=ol); u = o.data.uv_layers.new(name="UVMap") if not o.data.uv_layers else o.data.uv_layers[0]
+    for lp in o.data.loops: c = o.data.vertices[lp.vertex_index].co; u.data[lp.index].uv = (c.x / tile, (c.z - z0) / 3.)
+    return o
+def padlock(n="lock"):
+    e = _em(n); hb(n + "a", .22, .08, .18, (0, 0, 0), GOLDM, .03, .009, e); s = _em(n + "s"); s.parent = e; tubeobj(n + "b", [V((.068 * math.cos(a), 0, .09 + .06 * (1 if 0 < i < 12 else 0) + .068 * math.sin(a) - (.02 if i in (0, 12) else 0))) for i, a in ((i, math.pi * i / 12) for i in range(13))], .019, hm("steel", "#c8d4ee", gloss=.6), .009, s, 10); q = ell_(n + "k", (.026, .012, .026), (0, -.040, .018), INKT, 0, e, seg=16, rings=10); hb(n + "k2", .020, .012, .055, (0, -.042, -.022), INKT, .004, 0, e); e.children_recursive and [setattr(o, "visible_shadow", False) for o in e.children_recursive]; return e, s
