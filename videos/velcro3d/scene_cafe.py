@@ -78,7 +78,7 @@ def anim(f):
     # ---- two words, squeezed into one
     u1, u2 = fade(f, 957, 966), fade(f, 972, 982); pr = fade(f, SQ - 9, SQ); sq = 1 - .30 * bump(f, SQ + 1, 6) - .14 * fade(f, SQ - 1, SQ + 4) * (1 - fade(f, 1026, 1031)) + .10 * damp(f - SQ - 6, 6, .9); back = fade(f, 1023, 1030); gx = lerp(.265, .206 * sq, pr); gx = lerp(gx, .235, back); hopa, hopb = .26 * (1 - u1), .26 * (1 - u2)
     for c, sx, u, hp in ((CA, -1, u1, hopa), (CB, 1, u2, hopb)): c.e.location = (TX + sx * gx + sx * .35 * (1 - u), TY + .40, TZ + .004 + .12 * math.sin(math.pi * u) * (1 - u)); c.e.scale = (max(.001, min(1, u * 1.4)) * sq, 1, min(1, u * 1.4) * (1 + .5 * (1 - sq))) if u > 0 else ZERO; c.e.rotation_euler = (-.10, 0, sx * -.10 * (1 - pr) - sx * .06 * back)
-    burst(ST, f, 965, (TX - .32, TY + .30, TZ + .10), .20, .28, .045, 12); burst(ST, f, 981, (TX + .32, TY + .30, TZ + .10), .20, .28, .045, 12); burst(ST, f, SQ + 1, (TX, TY + .30, TZ + .08), .40, .54, .055, 16, 0, .30, 15)
+    burst(ST, f, 965, (TX - .32, TY + .30, TZ + .10), .20, .28, .045, 12); burst(ST, f, 981, (TX + .32, TY + .30, TZ + .10), .20, .28, .045, 12); burst(ST, f, SQ + 1, (TX, TY + .30, TZ + .08), .40, .54, .055, 15, 0, .30)
     # ---- velvet and hook held up
     v1 = fade(f, VEL - 9, VEL); h1 = fade(f, HOO - 9, HOO); vx, vz = lerp(-.10, -.41, v1), lerp(.66, 1.17, v1); HV = V((vx, -.11 + .06 * (1 - v1), vz + .02 * w)); hide(VC.o, v1 <= 0 or f > 1071); VR.set([(0, 0, 0)] * 55, v1 > 0 and f <= 1071); hide(VR.b.o, True)
     if v1 > 0:
