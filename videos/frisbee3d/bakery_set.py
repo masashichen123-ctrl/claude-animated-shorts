@@ -85,7 +85,7 @@ for x in (TBX0 + .18, TBX1 - .18):
 # sacks and a barrel near the right end, worker's washing stand under the window
 def flour(name, x, y, k=1., col="#f2dcb4"): o = lathe(name, [(0, -.03), (.22, -.03), (.265, .08), (.265, .34), (.20, .50), (.115, .575), (.10, .60), (.16, .68), (.13, .69), (0, .62)], mt("by_sack", col, shade=(.70, .58, .70)), "noline", 30, smooth=True); o.location = (x, y, 0); o.scale = (k, k * .85, k); H(o, .010); q = torus(name + "t", .112 * k, .018, (x, y, .588 * k), (0, 0, 0), mt("by_tie", "#e2553d"), c="noline", seg=26); H(q, .006); return o
 flour("fs1", 4.25, 2.15, 1.05); flour("fs2", 4.62, 1.78, .95, "#e8c898"); flour("fs3", -1.95 - .15, 2.02, .9)
-STX, STY, STZ = 1.55, 1.78, .66
+STX, STY, STZ = (2.45 if DUSK else 1.55), 1.78, .66
 ib("stt", .62, .52, .06, (STX, STY, STZ - .03), OAKL, .014, .009); [ib(f"stl{x}{y}", .06, .06, STZ, (STX + x * .24, STY + y * .19, STZ / 2 - .04), OAKP, .008, .008) for x in (-1, 1) for y in (-1, 1)]; ib("stb", .50, .40, .04, (STX, STY, .20), OAKP, .008, .008)
 # broom and peel leaning on the wall, a clock, a picture sign of a pie (no words)
 tubeobj("peel", [V((-1.80, YB - .42, .0)), V((-1.76, YB - .10, 2.05))], .022, OAKL, .008); o = prism2("peelb", rprof(.34, .44, .10), -.012, .012, OAKL, None, .008); o.location = (-1.754, YB - .07, 2.22); o.rotation_euler = (math.pi / 2 - .12, 0, 0)
