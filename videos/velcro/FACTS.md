@@ -1,0 +1,3 @@
+# Facts and limits: Who invented the hook and loop fastener?
+- George de Mestral, Swiss engineer, 1941 (some sources 1948): burrs on his trousers and dog, microscope, hooks and loops; people laughed at the idea; years until nylon worked, patent in the 1950s; name from French velours (velvet) and crochet (hook); used in space flight up to the moon. lemelson.mit.edu/resources/george-de-mestral, history.com/articles/velcro-invention, wipo.int "The Velcro IP story", aps.org February 2004.
+- He came from a hunt: we only show a walk, no weapon. No brand name, logo, space agency mark or flag. The dog: one breed look in all scenes, brown and white, friendly.

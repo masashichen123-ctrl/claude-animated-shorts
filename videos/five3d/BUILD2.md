@@ -8,6 +8,11 @@ Do what `videos/five3d/BUILD.md` says, with these differences. Your message name
 | microwave | videos/microwave | videos/microwave3d | claude/six-build-microwave | 1135 |
 | soccer | videos/soccer | videos/soccer3d | claude/six-build-soccer | 1207 |
 | teddybear | videos/teddybear | videos/teddybear3d | claude/six-build-teddybear | 1201 |
+| playdoh | videos/playdoh | videos/playdoh3d | claude/six-build-playdoh | 1083 |
+| stickynote | videos/stickynote | videos/stickynote3d | claude/six-build-stickynote | 1189 |
+| cottoncandy | videos/cottoncandy | videos/cottoncandy3d | claude/six-build-cottoncandy | 1273 |
+| frisbee | videos/frisbee | videos/frisbee3d | claude/six-build-frisbee | 1245 |
+| velcro | videos/velcro | videos/velcro3d | claude/six-build-velcro | 1325 |
 
 - There is no old video and no old mix of these. The source folder has voice/voice.wav (final voice: never change it), voice/script.txt, voice/words.json (recognised words, times in seconds), BRIEF.md, FACTS.md.
 - Newer finished examples than popcorn: coins3d, pencap3d, piggybank3d, keyboard3d, elevator3d (kit.py, scenes, READY.md). Reuse their sets, props, faces and helpers. Do not repeat a set unchanged.

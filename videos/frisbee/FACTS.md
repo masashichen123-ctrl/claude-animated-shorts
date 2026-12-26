@@ -1,0 +1,3 @@
+# Facts and limits: Where does the name of the flying disc come from?
+- Frisbie Pie Company, Bridgeport, Connecticut (from 1871); its tins were thrown by workers and by college students (Yale is usually named) who yelled "Frisbie!"; Walter Fred Morrison sold plastic discs in California, Pluto Platter 1955; sold to a toy company January 1957, which used the name Frisbee from 1957 with another spelling; the bakery closed about 1958. en.wikipedia.org/wiki/Frisbie_Pie_Company, history.com January 23, smithsonianmag.com 180985855.
+- Accounts differ which students began: show a college without a name or crest. No company names or logos in the picture except the letter blocks. Nobody is hurt; hits are soft and funny.
