@@ -4,8 +4,8 @@ from kit import *; from kit import _em, _hull, _cyl
 PO.P["curve"] = [(0., .012), (.1, .085), (.25, .275), (.5, .575), (.75, .785), (.9, .895), (1., .985)]; PO.P["sat"] = 1.16      # bright evening sun: softer curve and richer colour, so that nothing washes out
 SH1, SH2, NO, LATE = 885, 906, 929, 935
 # ---------------- set: the street runs along x, the camera follows it from the shop (x 0) to the square (x 5)
-YF = 1.9; PAVE = T.toon("sr_pave", "#ffffff", tex=P.tiles("sr_pavep", "#e8c8a8", "#b08a7a", 5, bond=.5, size=512), shadow=SH); ROAD = T.toon("sr_road", "#8a6a9a", shadow=SH); CURB = T.toon("sr_curb", "#fff0d8", shadow=SH)
-g_ = T.box("pave", (22, 4.4, .1), (3, .3, -.05), PAVE); T.uv_box(g_, 1.7); T.box("curb", (22, .16, .14), (3, -1.96, -.07), CURB); T.box("road", (22, 5, .1), (3, -4.5, -.17), ROAD)
+YF = 1.9; PAVE = T.toon("sr_pave", "#ffffff", tex=P.tiles("sr_pavep", "#e8c8a8", "#b08a7a", 5, bond=.5, size=512), shadow=SH); ROAD = T.toon("sr_road", "#ffffff", tex=P.tiles("sr_roadp", "#6a5a9c", "#453a78", 7, bond=.5, size=512), shadow=SH); CURB = T.toon("sr_curb", "#fff0d8", shadow=SH)
+g_ = T.box("pave", (22, 4.4, .1), (3, .3, -.05), PAVE); T.uv_box(g_, 1.7); T.box("curb", (22, .16, .14), (3, -1.96, -.07), CURB); T.uv_box(T.box("road", (22, 5, .1), (3, -4.5, -.17), ROAD), 1.2)
 def house(x0, x1, base, trim, k, tw_=True):
     w = x1 - x0; xm = (x0 + x1) / 2; m = T.toon("hs" + base[1:], "#ffffff", tex=P.planks("hsp" + base[1:], base, "#%02x%02x%02x" % tuple(int(int(base[i:i + 2], 16) * .78) for i in (1, 3, 5)), 7, vertical=False, knots=False, nails=False, grain=.12, size=512), shadow=SH); q = T.box(f"h{k}", (w, .5, 7), (xm, YF + .25, 3.5), m); T.uv_box(q, 1.8); tr = sf("tr" + trim[1:], trim)
     T.box(f"hb{k}", (w + .02, .56, .34), (xm, YF + .22, .17), tr); T.box(f"hc{k}", (w + .02, .62, .16), (xm, YF + .2, 2.72), tr); [T.box(f"hp{k}{s}", (.15, .58, 7), (x0 + .075 if s < 0 else x1 - .075, YF + .22, 3.5), tr) for s in (-1, 1)]
@@ -24,7 +24,7 @@ def awning(n, x, w, col):
     m = 9; A_, B_ = sf("aw" + col[1:], col), WHT
     for i in range(m): x_ = x - w / 2 + w * (i + .5) / m; q = box(f"{n}{i}", w / m, .80, .035, (x_, YF - .40, 2.16), (A_, B_)[i % 2], 0, c=W); q.rotation_euler = (.50, 0, 0); q = _cyl(f"{n}s{i}", w / m / 2, .035, (x_, YF - .752, 1.97), (A_, B_)[i % 2], UP, c=W)
 def door(x, k, col): box(f"dr{k}", .74, .10, 1.80, (x, YF - .02, .92), sf("dr" + col[1:], col), .02, c=W); box(f"drf{k}", .92, .06, 1.98, (x, YF, .99), WHT, .01, c=W); box(f"drg{k}", .46, .12, .66, (x, YF - .02, 1.36), sf("drg", "#9fe0ff"), .02, c=W); T.ell(f"drk{k}", (.035,) * 3, (x + .28, YF - .10, .90), GOLD, c=W, seg=12, rings=8)
-house(-5.2, -1.6, "#7a9ae0", "#fff0d8", 0); house(-1.6, 1.7, "#ff9a78", "#fff0d8", 1); house(1.7, 4.3, "#8fd0a8", "#d8604a", 2); house(4.3, 7.4, "#ffd27a", "#8e5bd0", 3); house(7.4, 11, "#f08ab0", "#fff0d8", 4)
+house(-5.2, -1.6, "#4f7fe6", "#ffc23a", 0); house(-1.6, 1.7, "#ff7f52", "#2a9d98", 1); house(1.7, 4.3, "#6cc890", "#d8604a", 2); house(4.3, 7.4, "#ffd27a", "#8e5bd0", 3); house(7.4, 11, "#f08ab0", "#fff0d8", 4)
 front(-.35, 1.7, 0, "#ffe2a0", "#e2332f"); door(1.12, 0, "#2f7fe0"); front(2.62, 1.3, 1, "#ffd0b8", "#ffc23a"); door(3.72, 1, "#8e3f5a"); door(4.95, 2, "#2fa39a"); front(6.25, 1.6, 2, "#d8f0ff", "#8e5bd0"); front(-3.0, 1.9, 3, "#ffe2a0", "#2fa39a")
 def signw(d, S): d.rectangle((0, 0, *S), fill="#2a4a8f"); d.rounded_rectangle((14, 14, S[0] - 14, S[1] - 14), 24, outline="#ffc23a", width=9); word(d, S, "TYPEWRITERS", "#fff3cf", .52, .05)
 box("sgb", 1.96, .10, .36, (-.35, YF - .10, 2.72), GLD, .02, c=W); picture("sgn", tex("sr_sign", (1100, 180), signw), 1.86, .29, (-.35, YF - .16, 2.72), c=W, d=.02)
@@ -79,7 +79,20 @@ FALL = {c: LATE + 1.6 * i for i, c in enumerate("PCXHMRTAEDSO")}; ST = stars(6)
 def bslot(l, c): x, j = BS[l][c]; return V((x, -.085, .155 - .155 * j))
 def coin(n): e = _em(n); A(e, _cyl(n + "a", .052, .018, (0, 0, 0), GOLD, UP), .006); return e
 CN = [coin(f"cn{i}") for i in range(4)]
+def prism(n, x, y, z, m):
+    import bmesh
+    b = bmesh.new(); a = [[b.verts.new((x + u, y + d, z + v)) for u, v in ((-.12, 0), (.12, 0), (0, -.24))] for d in (0, .02)]; b.faces.new(a[0]); b.faces.new(a[1][::-1]); [b.faces.new((a[0][i], a[0][(i + 1) % 3], a[1][(i + 1) % 3], a[1][i])) for i in range(3)]; bmesh.ops.recalc_face_normals(b, faces=b.faces[:]); return T.mesh_obj(n, b, m, W)
+# depth: bunting across the street, flower boxes, planters at the kerb, a soft shadow under everyone and everything
+for j, (y, z) in enumerate(((.55, 3.42), (-.25, 3.72))):
+    for i in range(46):
+        x = -3.6 + .30 * i; zz = z - .20 * math.sin(math.pi * ((x + 3.6 + j * 1.2) % 2.6) / 2.6); q = prism(f"bt{j}{i}", x, y, zz, (sf("bt0", "#e2332f"), sf("bt1", "#ffc23a"), sf("bt2", "#2f7fe0"), sf("bt3", "#8e5bd0"))[(i + j) % 4])
+for i, x in enumerate((-2.55, -.45, 1.45, 3.35, 4.45, 6.75, 8.4)):
+    box(f"pl{i}", .74, .26, .24, (x, -1.72, .12), sf("plb", "#b0673a"), .02, c=W); r = random.Random(i)
+    for k in range(9): T.ell(f"plf{i}{k}", (.085, .08, .075), (x - .30 + .075 * k, -1.74 + .05 * (-1) ** k, .27 + .025 * r.random()), (sf("bush", "#4fae5a"), sf(f"plr{i % 3}", ("#ff5a8a", "#ffd23f", "#ff8a3a")[i % 3]))[k % 2], c=W, seg=14, rings=10)
+[shadow(f"sht{i}", rx, ry, (x, y, .004 + .0004 * i)) for i, (x, y, rx, ry) in enumerate([(-.45, .66, 1.05, .42), (EX, .12, .62, .38), (-1.55, 1.40, .32, .22), (4.85, 1.40, .32, .22), (1.72, 1.2, .22, .15), (5.45, 1.2, .22, .15)] + [(t.x, t.y, .52, .32) for t in TY if t.z == 0])]
+SW_ = [shadow(f"shw{i}", .27, .16) for i in range(3)]; SS_ = shadow("shs", .26, .16, (-1.52, .40, .0075)); SI_ = shadow("shi", .27, .16, (6.07, -.24, .0075)); [shadow(f"shy{t.i}", .26, .16, (t.x - .57, t.y - .24, t.z + .0085)) for t in TY]
 def anim(f):
+    for i, o in enumerate(SW_): x_ = -.10 + .98 * i - (f - 777) * .034; o.location = (x_, (-.52, -.72, -.60)[i] - .02, .0085); o.hide_render = x_ < -4.5
     for o in (*ST, *CN): show(o, 0)
     w = math.sin(f * .33)
     # shop: one after the other walks away to the right with a typewriter in the arms
@@ -107,7 +120,7 @@ def anim(f):
     I.at(X, Y, lerp(-34, -14, pr)); I.pose(f, "smile" if f < SH1 - 2 else "pt_ooh" if f < SH1 + 13 else "confused" if f < SH2 - 3 else "pt_ooh" if f < SH2 + 9 else "laugh" if f < NO + 3 else "worried" if f < 938 else "bs_beg", nb=f > SH1, armR=hR, armL=hL, lean=.10 * sad, head_tilt=.06 * w * (1 - sad) + .10 * sad, head_nod=.16 * sad, squash=1 + .04 * fl - .05 * sad, bob=.04 * pr * (1 - sad) * abs(math.sin(f * .33)))
     for i, o in enumerate(ST): v = (f - 916 - i % 3) / 15; a = math.pi * i / 5; o.location = V((EX + .75 * math.cos(a), EY - .1, 1.25 + .45 * math.sin(a) + .08 * v)); show(o, .10 * math.sin(math.pi * max(0, min(1, v)))); o.rotation_euler = (0, v * 2, 0)
     fx = key(f, (777, -.45), (806, .20), (836, 2.62), (858, 2.95), (880, 5.42), (946, 5.42), e=lambda u: u * u * (3 - 2 * u)); fk = lambda: V((fx, -.25, 1.0))
-    cams(f, [(777, 0, 814, (-.95, -5.7, 1.85), (-.62, .3, 1.26), 46, (.55, -5.4, 1.75), (.35, .3, 1.24), 46, 1.2, 5, fk, .1), (800, 30, 866, (1.9, -5.7, 1.95), (2.35, .3, 1.15), 46, (3.1, -5.4, 1.85), (2.95, .3, 1.13), 46, -1.0, 5, fk, .1), (856, 28, 930, (5.0, -4.9, 1.70), (5.38, .1, 1.05), 46, (5.75, -4.6, 1.60), (5.46, .1, 1.05), 46, 1.2, 5, fk, .1), (924, 14, 947, (5.45, -5.7, 1.95), (4.92, .2, 1.16), 48, (5.2, -5.6, 1.90), (4.92, .2, 1.13), 48, -1.2, 5, fk, .1)])
+    cams(f, [(777, 0, 814, (-1.05, -6.3, 1.95), (-.58, .3, 1.44), 50, (-.10, -6.0, 1.75), (-.30, .3, 1.42), 50, 1.2, 5, fk, .1), (806, 24, 874, (2.6, -6.35, 2.0), (3.02, .3, 1.42), 50, (3.45, -6.1, 1.85), (3.10, .3, 1.40), 50, -1.0, 5, fk, .1), (864, 22, 930, (5.0, -4.9, 1.70), (5.38, .1, 1.05), 46, (5.75, -4.6, 1.60), (5.46, .1, 1.05), 46, 1.2, 5, fk, .1), (924, 14, 947, (5.45, -6.25, 1.95), (5.05, .2, 1.50), 52, (5.2, -6.1, 1.90), (5.03, .2, 1.48), 52, -1.2, 5, fk, .1)])
 KICKS += [(LATE, .4)]
 if __name__ == "__main__":
     print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), flush=True); run(anim)

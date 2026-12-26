@@ -14,7 +14,7 @@ def _w():
     return [round(x) for x in t]
 TYPE = list(zip(_w(), WORD))                                                             # ... the last R lands at 1152
 # workshop: faster and faster, then the crash (only keys on the inventor's side)
-W_SLOW = [(99, "A"), (109, "C"), (119, "B"), (129, "A")]
+W_SLOW = [(99, "A"), (109, "C"), (119, "B"), (129, "A"), (198, "C"), (208, "B"), (218, "A"), (241, "C")]
 W_FAST = [(251, "B"), (258, "K"), (264, "T"), (269, "A"), (274, "L"), (278, "C"), (282, "J"), (285, "B"), (288, "S"), (291, "K"), (294, "A"), (296, "U"), (298, "L")]; CRASH = 300; JAMMED = "ABKLT"
 W_NEW = [(421, "Q"), (426, "A"), (431, "E"), (436, "S"), (441, "W"), (446, "D")]
 SHUF = 392

@@ -91,6 +91,7 @@ class TW:
     def kpos(s, slot): return V((slot[0], (-.185, -.285, -.385)[slot[1]], (.315, .258, .201)[slot[1]]))
     def lay(s, a, b=None, u=0., hop=.0, ids=None):
         """keys and arms at layout a, or u (0..1, or a function of the letter) of the way to layout b"""
+        for c, o in s.f.items(): o.data.materials[0] = ACC.get(c, CREAM)      # no key stays lit from an earlier frame: every frame looks the same, whichever was rendered before
         A_, B_ = s.sl[a], s.sl[b or a]; ang = lambda S: {c: i for i, c in enumerate(sorted(S, key=lambda c: (S[c][0], S[c][1])))}; ia, ib = ang(A_), ang(B_)
         for i, c in enumerate(sorted(A_)):
             w = u(c) if callable(u) else u; e = ss(w); m = (.5 + .5 * ((i * .618) % 1)) * math.sin(math.pi * w); mv = 1 if A_[c] != B_[c] else .45; k = s.ks[c]; g_ = i * 2.39996; r_ = math.sqrt((i + .5) / 26); k.location = s.kpos(A_[c]).lerp(s.kpos(B_[c]), e).lerp(V((.62 * r_ * math.cos(g_), -.42 - .10 * (i % 3), .40 + .36 * r_ * math.sin(g_) + hop * .35)), .92 * (hop > 0) * math.sin(math.pi * w) ** 1.3 * (1 if mv == 1 else .25)); k.rotation_euler = (s.TILT, 0, .5 * math.sin(math.tau * w) * (-1) ** i * (hop > 0)); s.stem[c].hide_render = False
@@ -197,3 +198,13 @@ def pill(name, dash, k=1.0):
     """a dot or a dash of the telegraph code"""
     e = _em(name); m = sf("morse", "#ffd021", gloss=.3); L = .055 if dash else .0; o = loft(name + "m", [(0, -L - .032 * math.cos(a), .032 * math.sin(a), .032 * math.sin(a)) for a in [math.pi / 2 * i / 5 for i in range(1, 6)]] + [(0, L + .032 * math.sin(a), .032 * math.cos(a), .032 * math.cos(a)) for a in [math.pi / 2 * i / 5 for i in range(0, 5)]], m, seg=16); o.rotation_euler = (0, math.pi / 2, 0); A(e, o, .009); e.scale = (k,) * 3; return e
 def shade(name, r=1.0): o = T.cyl(name, 1, .006, (0, 0, 0), T.flat("kb_shd", "#2a1838", 1.0, .40), c="noline", seg=36); o.visible_shadow = False; return o
+def shade_mat():
+    """violet see-through shadow: letters stay readable under it"""
+    m = bpy.data.materials.get("kshade")
+    if m: return m
+    m = bpy.data.materials.new("kshade"); m.use_nodes = True; n = m.node_tree.nodes; n.clear(); o = n.new("ShaderNodeOutputMaterial"); e = n.new("ShaderNodeEmission"); e.inputs[0].default_value = (.045, .015, .13, 1); t = n.new("ShaderNodeBsdfTransparent"); x = n.new("ShaderNodeMixShader"); x.inputs[0].default_value = .60
+    k = m.node_tree.links; k.new(t.outputs[0], x.inputs[1]); k.new(e.outputs[0], x.inputs[2]); k.new(x.outputs[0], o.inputs[0]); m.surface_render_method = "BLENDED"; return m
+def shadow(name, rx, ry, loc=(0, 0, 0)):
+    """flat ground shadow (one see-through ellipse, no outline, casts nothing itself)"""
+    import bmesh
+    b = bmesh.new(); b.faces.new([b.verts.new((rx * math.cos(math.tau * i / 40), ry * math.sin(math.tau * i / 40), 0)) for i in range(40)]); o = T.mesh_obj(name, b, shade_mat(), "noline"); o.location = loc; o.visible_shadow = False; return o

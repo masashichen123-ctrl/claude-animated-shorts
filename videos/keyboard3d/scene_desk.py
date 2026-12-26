@@ -47,6 +47,18 @@ K = Keyboard("kb", 0, .155); SQ, SA = slots(QWERTY, K.P_), slots(ABC, K.P_); H =
 HOPS = [(-10, "G"), *HOPS0]
 H2 = [(947, "G"), (FLOP, "G"), (1024, "G"), (1034, "D"), *TYPE, (1164, "R"), (1182, "G"), (1200, "G")]
 P0 = K.top(K.loc(SQ["G"]))
+HSH = shadow("hsh", .20, .13)
+def hshade(p, h):
+    """shadow of the hero on the keys: small and tight high up, wide when he lands"""
+    HSH.matrix_world = Matrix.Translation(p + V((0, -.02, .012))) @ K.M.to_3x3().normalized().to_4x4() @ Matrix.Diagonal((*(3 * (1.15 - .50 * min(1, h),)),)).to_4x4()
+def crouch(f, hops, lens):
+    """1 just before the feet leave the key"""
+    for (t, c), (t2, c2) in zip(hops, hops[1:]):
+        if t <= f < t2: dx = abs(K.loc(SQ[c2]).x - K.loc(SQ[c]).x) / .4; L = min(lens + dx, t2 - t - 1) if t2 - t < lens + 3 else lens + dx; q = t2 - L - f; return ss(1 - q / 4) if 0 <= q < 4 and t2 - t > lens + 3 else 0
+    return 0
+def jlegs(u):
+    """legs of a jump: push off (feet trail), tuck at the top, reach for the landing"""
+    k = math.sin(math.pi * u) ** 2; r = ss((u - .5) / .4); b = (1 - r) * ss(u / .2); return [(.045 + .03 * r, .12 * b - .07 * r * (1 - u) * 4, .05 * b + .17 * k), (-.045 - .03 * r, .07 * b - .05 * r * (1 - u) * 4, .02 * b + .20 * k)]
 def flight(f, hops, S, lens=9):
     """(position, height, side) of the hero: he stands on a key, then jumps so that he lands on the frame of the next one"""
     i = max([j for j, (t, c) in enumerate(hops) if t <= f], default=0); t, c = hops[i]; a = K.loc(S[c])
@@ -71,14 +83,14 @@ def anim(f):
             p, h, sd, c, pr, u = flight(f, HOPS, SQ); K.put(c, K.loc(SQ[c]), pr) if u == 0 and f < ORDER - 1 else None
             air = min(1, h * 6); tk = ss((f - 14) / 6) * (1 - ss((f - 22) / 3))
             q = V((-.10, -.24, .84)), V((.24, -.05, .66))
-            H.at(p.x, p.y, 8 + 26 * sd * air, p.z + h); up = lambda s: V((s * .33, -.08, 1.05)); wav = .04 * w
+            hshade(p, h); H.at(p.x, p.y, 8 + 26 * sd * air, p.z + h); up = lambda s: V((s * .33, -.08, 1.05)); wav = .04 * w
             shr = ss((f - 54) / 4); aR = q[0].lerp(V((-.34, -.10, .84)), shr); aL = q[1].lerp(V((.34, -.10, .84)), max(shr, 0)); pt = bump(f, 16, 9); aL = aL.lerp(V((.30, -.30, .66)), pt)
-            H.pose(f, "confused" if f < 24 else "pt_huh" if f < 33 else "grin" if f < 52 else "skeptical" if f < 60 else "pt_ooh", nb=f > 8, armL=tuple(aL.lerp(up(1), air)), armR=tuple(aR.lerp(up(-1), air)), legs=((.045, 0, .06 * air), (-.045, .0, .10 * air)), head_tilt=(.10 + .05 * w) * (1 - air), head_nod=.12 * pt + .10 * (1 - air) * (33 <= f < 54), squash=1 - .13 * pr * (pr > .35) * (f > 30) + .05 * air, lean=.04)
+            H.pose(f, "confused" if f < 24 else "pt_huh" if f < 33 else "grin" if f < 52 else "skeptical" if f < 60 else "pt_ooh", nb=f > 8, armL=tuple(aL.lerp(up(1), air)), armR=tuple(aR.lerp(up(-1), air)), legs=jlegs(u) if u > 0 else ((.045, 0, 0), (-.045, 0, 0)), head_tilt=(.10 + .05 * w) * (1 - air), head_nod=.12 * pt + .10 * (1 - air) * (33 <= f < 54), squash=1 - .13 * crouch(f, HOPS, 9) + .09 * air * (u < .35) - .13 * pr * (pr > .35) * (f > 30) + .05 * air, lean=.04)
         else:
             u = (f - T0) / (T1 - T0); a, b = K.top(K.loc(SQ["C"])), K.top(K.loc(SA["N"])) ; pr = .8 * math.exp(-max(0, f - T1) / 3) if f >= T1 else 0
             if f < T1: p = a.lerp(b, u); p.y += .34 * math.sin(math.pi * u); h = 1.05 * 4 * u * (1 - u)
             else: K.put("N", K.loc(SA["N"]), pr); p = K.top(K.loc(SA["N"]), pr); h = 0
-            air = min(1, h * 3); fl = .10 * math.sin(f * 1.3); H.at(p.x, p.y, 30 * math.sin(u * 5) * (f < T1), p.z + h); H.pose(f, "pt_scream" if f < 78 else "tn_glad" if f < T1 else "grin", nb=True, armL=tuple(V((.30, -.06, .95)).lerp(V((.40, -.05, 1.12 + fl)), air)), armR=tuple(V((-.30, -.06, .95)).lerp(V((-.40, -.05, 1.12 - fl)), air)), legs=((.055 + .05 * air, 0, (.10 + fl * .6) * air), (-.055 - .05 * air, 0, (.10 - fl * .6) * air)), squash=1 - .15 * pr + .05 * air, head_tilt=.12 * math.sin(f * .5) * air)
+            air = min(1, h * 3); fl = .10 * math.sin(f * 1.3); hshade(p, h); H.at(p.x, p.y, 30 * math.sin(u * 5) * (f < T1), p.z + h); H.pose(f, "pt_scream" if f < 78 else "tn_glad" if f < T1 else "grin", nb=True, armL=tuple(V((.30, -.06, .95)).lerp(V((.40, -.05, 1.12 + fl)), air)), armR=tuple(V((-.30, -.06, .95)).lerp(V((-.40, -.05, 1.12 - fl)), air)), legs=[(x + (.03 if x > 0 else -.03) * air, y, z + fl * (.4 if x > 0 else -.4) * air) for x, y, z in (jlegs(u) if u < 1 else [(.055, 0, 0), (-.055, 0, 0)])], squash=1 - .15 * pr + .05 * air + .07 * air * (u < .3), head_tilt=.12 * math.sin(f * .5) * air)
         for c, k in K.k.items(): k.lit(litk.get(c, False))
         for i, o in enumerate(LA): e = 1 + .16 * math.exp(-max(f - 33 - 3 * i, 0) / 4) * (f >= 33 + 3 * i) + .03 * math.sin(f * .2 + i) - 0; show(o, .46 * e); o.rotation_euler = (math.pi / 2, .06 * math.sin(f * .15 + i * 1.3), 0)
         [show(o, 0) for o in LW]; show(CUR, 0); show(JM, 0); show(DOT, 0); RY_.set(f, ORDER + 1, K.top(K.loc(SQ["G"])) + V((0, -.2, .3)), .9, 10); RS.set(f, 85, K.top(K.loc(SA["N"])) + V((0, -.25, .02)), .3, 8, 10, 170)
@@ -112,7 +124,8 @@ def anim(f):
         else:                                   # "Go on, try it!"
             g = ss((f - 1166) / 5) * (1 - ss((f - 1181) / 5)); q = ss((f - 1178) / 7); aL, aR = V((.24, -.05, .66)), V((-.22, -.08, .70)).lerp(V((-.10, -.24, .84)), q); aR = aR.lerp(V((-.13, -.42, .92 + .02 * w)), g * (1 - q)); aL = aL.lerp(up(1), air * .6); ex = "laugh" if f < 1172 else "grin" if f < 1183 else "confused"; nb = True; tilt = (.10 + .05 * w) * q; yaw = 8 * q + yaw * .5
         if TYPE[-1][0] < f < 1168: h *= .35      # stay below the word
-        H.at(p.x, p.y, yaw, p.z + h + z); H.pose(f, ex, nb=nb, armL=tuple(aL), armR=tuple(aR), legs=legs, bob=bob, lean=lean, head_nod=nod, head_tilt=tilt, squash=sq)
+        if u > 0 and not (FLOP - 12 <= f < 1024): legs = jlegs(u); sq += .07 * (u < .35)
+        sq -= .13 * crouch(f, H2, 9 if f < 1090 or f > 1166 else 20) * (f >= 1024 or f < FLOP - 12); hshade(p, h); H.at(p.x, p.y, yaw, p.z + h + z); H.pose(f, ex, nb=nb, armL=tuple(aL), armR=tuple(aR), legs=legs, bob=bob, lean=lean, head_nod=nod, head_tilt=tilt, squash=sq)
         for c, k in K.k.items(): k.lit(bool(litk.get(c)))
         # phone: comes in with two hops and leaves the same way
         a = max(0, min(1, (f - PH + 10) / 10)); b = max(0, min(1, (f - 1068) / 10)); q = a - b; hp = abs(math.sin(math.tau * (a if b == 0 else b))) * .16 * (0 < q < 1); PF_.location = (.66 + 2.3 * (1 - q), 1.0, .32 + hp); PF_.rotation_euler = (0, .08 * math.sin(math.tau * (a + b)) + .05 * math.exp(-max(0, f - PH) / 4) * math.cos((f - PH) * .9) * (f >= PH and b == 0), -.12)
