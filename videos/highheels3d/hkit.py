@@ -424,3 +424,56 @@ def strip(name, y, xs, hf, mat, ol=.03, d=2.5, tile=8., z0=-.3):
     return o
 def padlock(n="lock"):
     e = _em(n); hb(n + "a", .22, .08, .18, (0, 0, 0), GOLDM, .03, .009, e); s = _em(n + "s"); s.parent = e; tubeobj(n + "b", [V((.068 * math.cos(a), 0, .09 + .06 * (1 if 0 < i < 12 else 0) + .068 * math.sin(a) - (.02 if i in (0, 12) else 0))) for i, a in ((i, math.pi * i / 12) for i in range(13))], .019, hm("steel", "#c8d4ee", gloss=.6), .009, s, 10); q = ell_(n + "k", (.026, .012, .026), (0, -.040, .018), INKT, 0, e, seg=16, rings=10); hb(n + "k2", .020, .012, .055, (0, -.042, -.022), INKT, .004, 0, e); e.children_recursive and [setattr(o, "visible_shadow", False) for o in e.children_recursive]; return e, s
+
+# ================================================================ old town houses
+def facade(d, S, col, tim, fl, nw, dcol, sd=0, date=None):
+    """painted house front, 240 px a metre"""
+    w, h = S; q = 240; r = random.Random(sd); d.rectangle((0, 0, w, h), fill=col); d.rectangle((0, h - .42 * q, w, h), fill="#a89aa8")
+    for i in range(int(w / 90) + 1): d.rectangle((i * 90 + 4, h - .40 * q, i * 90 + 82, h - .22 * q), outline="#8a7c90", width=6); d.rectangle((i * 90 - 40, h - .20 * q, i * 90 + 38, h - 4), outline="#8a7c90", width=6)
+    fh = 1.25 * q; z0 = h - 1.62 * q
+    if tim:
+        for k in range(fl + 2): y = z0 - k * fh + 10; d.rectangle((0, y, w, y + 34), fill=tim)
+        n = nw + 1
+        for k in range(fl + 2):
+            y1 = z0 - k * fh + 10; y0 = y1 - fh + 34
+            for i in range(n + 1): x = min(w - 26, i * w / n - (0 if i == 0 else 13)); d.rectangle((x, y0, x + 26, y1), fill=tim)
+            for i in range(n):
+                if (i + k) % 2: x0, x1 = i * w / n + 20, (i + 1) * w / n - 20; d.line((x0, y1, x1, y0 + 34), fill=tim, width=22)
+    for k in range(fl):
+        for i in range(nw):
+            cx = (i + .5) * w / nw; cy = z0 - k * fh - .50 * fh; a, b = .27 * q, .38 * q; d.rectangle((cx - a - 16, cy - b - 16, cx + a + 16, cy + b + 16), fill="#fff4dc"); d.rectangle((cx - a, cy - b, cx + a, cy + b), fill="#3f8fd0" if r.random() < .6 else "#ffd66a"); d.polygon([(cx - a, cy + b * .2), (cx - a, cy - b), (cx + a * .3, cy - b)], fill="#a8dcf6" if r.random() < 2 else 0)
+            for u in (-.33, .33): d.line((cx + a * u, cy - b, cx + a * u, cy + b), fill="#5a3a3a", width=9)
+            for v in (-.5, 0, .5): d.line((cx - a, cy + b * v, cx + a, cy + b * v), fill="#5a3a3a", width=9)
+            d.rectangle((cx - a, cy - b, cx + a, cy + b), outline="#4a2c38", width=12)
+            for s in (-1, 1): x = cx + s * (a + 52); d.rectangle((x - 34, cy - b - 8, x + 34, cy + b + 8), fill=dcol, outline="#4a2c38", width=8); [d.line((x - 24, cy - b + 22 + j * 30, x + 24, cy - b + 22 + j * 30), fill="#4a2c38", width=5) for j in range(int(2 * b / 30))]
+    dx = w * (.28 if sd % 2 else .70); a = .36 * q; d.rounded_rectangle((dx - a - 18, h - 1.50 * q, dx + a + 18, h), 60, fill="#fff0d0"); d.rounded_rectangle((dx - a, h - 1.42 * q, dx + a, h + 60), 50, fill=dcol, outline="#4a2c38", width=12); [d.line((dx + a * u, h - 1.36 * q, dx + a * u, h), fill="#4a2c38", width=7) for u in (-.4, 0, .4)]; d.ellipse((dx + a * .62 - 12, h - .72 * q, dx + a * .62 + 12, h - .72 * q + 24), fill="#ffd23f", outline="#4a2c38", width=4)
+    wx = w - dx; a = .42 * q; d.rectangle((wx - a - 16, h - 1.36 * q, wx + a + 16, h - .52 * q), fill="#fff4dc"); d.rectangle((wx - a, h - 1.30 * q, wx + a, h - .58 * q), fill="#ffdf8a", outline="#4a2c38", width=12); [d.line((wx + a * u, h - 1.30 * q, wx + a * u, h - .58 * q), fill="#5a3a3a", width=9) for u in (-.4, 0, .4)]; d.line((wx - a, h - .95 * q, wx + a, h - .95 * q), fill="#5a3a3a", width=9)
+    if date:
+        from PIL import ImageFont; f_ = ImageFont.truetype(os.path.join(_HH, "../barberpole/assets/Nunito-Black.ttf"), 130); cy = z0 - fl * fh - .30 * fh; d.rounded_rectangle((w / 2 - 210, cy - 95, w / 2 + 210, cy + 95), 30, fill="#fff4dc", outline="#4a2c38", width=14); d.text((w / 2, cy), date, font=f_, fill="#4a2c38", anchor="mm")
+def oldhouse(n, x, y, w, fl, col, tim, roof, dcol, nw=2, sd=0, date=None, dep=2.2, awn=None, gable=None):
+    """tall narrow house with a gable toward -y"""
+    hz = 1.62 + 1.25 * fl + .05; gh = gable or w * .62; H_ = hz + gh; P_ = tex(f"hh_fc_{n}", (int(w * 240), int(H_ * 240)), lambda d, S: facade(d, S, col, tim, fl, nw, dcol, sd, date)); bm = bmesh.new(); pr = [(-w / 2, 0), (w / 2, 0), (w / 2, hz), (0, H_), (-w / 2, hz)]
+    R_ = [[bm.verts.new((x + a, q, b)) for a, b in pr] for q in (y, y + dep)]; bm.faces.new(R_[0]); bm.faces.new(R_[1])
+    for i in range(5): bm.faces.new((R_[0][i], R_[0][(i + 1) % 5], R_[1][(i + 1) % 5], R_[1][i])).material_index = 1
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(n, bm, [ht_("fc" + n, P_), hm("hw" + col[1:], col)], "noline", smooth=False); u = o.data.uv_layers.new(name="UVMap")
+    for lp in o.data.loops: c = o.data.vertices[lp.vertex_index].co; u.data[lp.index].uv = ((c.x - x) / w + .5, c.z / H_)
+    _hull(o, .020, taper=0); L = math.hypot(w / 2, gh); a = math.atan2(gh, w / 2); m = hm("rf" + roof[1:], roof, shade=(.60, .50, .72))
+    for s in (-1, 1): ov = .22; hb(f"{n}rf{s}", L + ov, dep + .5, .13, (x + s * (w / 4 + ov / 2 * math.cos(a)), y + dep / 2 - .05, hz + gh / 2 - ov / 2 * math.sin(a) + .075), m, .03, .016, None, (0, s * a, 0))
+    hb(n + "ch", .34, .34, .95, (x + w * .26, y + dep * .5, hz + gh * .5 + .45), hm("chim", "#c8644a"), .03, .014)
+    for i in range(nw): cx = x - w / 2 + (i + .5) * w / nw; hb(f"{n}fb{i}", .62, .20, .15, (cx, y - .10, 1.62 + 1.25 * .5 - .42), hm("fbx", "#a8583a"), .02, .010); blob(f"{n}fl{i}", [((-.22 + .11 * j, 0, .02 * (j % 2)), (.085, .08, .085), O_) for j in range(5)], hm("fl" + str((i + sd) % 3), ("#ff5f8a", "#ffd23f", "#ff8a3a")[(i + sd) % 3]), .009, None).location = (cx, y - .11, 1.62 + 1.25 * .5 - .29)
+    if awn: wx = x + (w / 2 - w * (.28 if sd % 2 else .70)); awning(n + "aw", wx, y, 1.46, 1.15, awn)
+def awning(n, x, y, z, w, col):
+    G = [[V((x - w / 2 + w * i / 24, y - .62 * v, z - .26 * v - (.07 * (1 + math.cos(i / 24 * math.tau * 4)) if v > 1 else 0) - (.10 if v > 1 else 0))) for i in range(25)] for v in (0, .5, 1, 1.001)]; o = grid_obj(n, G, [hm("aw" + col[1:], col), hm("awh", "#fff4e0")], ol=.010, two=.02)
+    for p in o.data.polygons: p.material_index = int((p.center.x - x + w / 2) / w * 8) % 2
+def cobble(d, S):
+    w, h = S; d.rectangle((0, 0, w, h), fill="#b9a6b4"); n = 14; r = random.Random(4); q = w / n
+    for j in range(n):
+        for i in range(-1, n + 1):
+            k = (i % n) * 31 + j; rr = random.Random(k); x, y = (i + .5 * (j % 2)) * q, j * q; c = rr.choice(("#d6c2c4", "#cdb8c0", "#dccac6", "#c6b2be", "#d2bfca")); d.rounded_rectangle((x + 6, y + 6, x + q - 5, y + q - 5), 30, fill=c); d.arc((x + 16, y + 14, x + q - 16, y + q - 16), 185, 265, fill="#eee0dc", width=6)
+def fountain(x, y):
+    m = hm("stone", "#e6d8dc", shade=(.70, .66, .84)); lth("fo1", [(0, 0), (1.05, 0), (1.05, .10), (.95, .14), (.95, .46), (1.04, .50), (1.04, .58), (.84, .58), (.84, .40), (0, .40)], m, (x, y, 0), .016, None, 48); lth("fo2", [(0, .38), (.86, .38), (.86, .47), (0, .47)], hm("water", "#5fc0f0", gloss=.5), (x, y, 0), 0, None, 40); lth("fo3", [(0, .4), (.20, .4), (.13, .7), (.13, 1.15), (.50, 1.35), (.54, 1.44), (.44, 1.44), (.1, 1.36), (.09, 1.75), (.16, 1.80), (0, 2.0)], m, (x, y, 0), .014, None, 40)
+    for i in range(6): a = i * math.tau / 6 + .2; o = tubeobj(f"fw{i}", [V((x + math.cos(a) * (.46 + .26 * u), y + math.sin(a) * (.46 + .26 * u), 1.42 + .22 * u - 1.18 * u * u)) for u in (j / 8 for j in range(9))], .022, T.flat("hh_wat", "#b8e8ff"), .006)
+def sockfoot(ch, k, c0="#fff0d8", c1="#ff5f6f"):
+    ft = ch.foot[k]; e = _em(ch.name + "_sk" + k); e.parent = ft; o = melt(ch.name + "_so" + k, [((0, 0, .055), (.036, .038, .060), O_), ((0, -.045, .006), (.037, .072, .034), O_)], hm("sk" + c0[1:], c0), .008, 2, e, .007); o.data.materials.append(hm("sk" + c1[1:], c1))
+    for p in o.data.polygons: c = p.center; p.material_index = int(c.y < -.085 or int((c.z + 1) / .026) % 2 == 0 and c.z > .02 or (c.y > .012 and c.z < .02))
+    return e
