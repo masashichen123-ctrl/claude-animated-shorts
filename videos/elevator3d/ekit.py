@@ -74,8 +74,8 @@ def reflect(y=None):
     s0 = PO.setup; f0 = PO.fast_ink
     def setup(sc_, k):
         s0(sc_, k); fast = os.environ.get("FASTINK"); PO.fast_ink = lambda q: None
-        if fast: f0(sc_); hc = bpy.data.collections["hulls"]
-        else: hc = bpy.data.collections.new("hulls"); sc_.collection.children.link(hc)
+        if fast: f0(sc_)
+        hc = bpy.data.collections.new("hulls"); sc_.collection.children.link(hc)       # line-free objects only; character outlines stay in the line pass
         for o in NOINK: [k_.objects.unlink(o) for k_ in list(o.users_collection)]; hc.objects.link(o)
         if y is None: (bpy.context.view_layer.layer_collection.children.__getitem__("hulls").__setattr__("indirect_only", True) if fast else None); return
         ex = set(NOMIR) | {c for o in NOMIR for c in o.children_recursive}; only = set(MIRONLY) | {c for o in MIRONLY for c in o.children_recursive}; mir = bpy.data.collections.new("mir"); mih = bpy.data.collections.new("mirh")
