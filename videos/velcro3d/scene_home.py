@@ -82,9 +82,14 @@ def anim(f):
     op = eo((f - BANG) / 7, 2.5); LEAF.rotation_euler = (0, 0, -D2(118) * op + .10 * damp(f - BANG - 7, 5, .9)); pose_puffs(PF, (-.42, 1.75, .06), .30, (f - BANG) / 15)
     # ---- George and the dog waddle in like two hedgehogs
     if early:
-        u = clamp((f - 270) / (IN1 - 270)); u = u * .7 + .3 * ss(u); y = lerp(2.75, .55, u); d = 2.75 - y; m = 1 - ss((f - IN1 + 3) / 4); shk = fade(f, SHAKE, SHAKE + 3) * (1 - fade(f, SHAKE + 14, SHAKE + 20)); q = math.sin((f - SHAKE) * 1.9) * shk; lk = 0 if f < 306 else 1 if f < 316 else -1 if f < 326 else 0
+        u = clamp((f - 270) / (IN1 - 270)); u = u * .7 + .3 * ss(u); y = lerp(2.75, .55, u); d = 2.75 - y; m = 1 - ss((f - IN1 + 3) / 4); shk = fade(f, SHAKE, SHAKE + 3) * (1 - fade(f, SHAKE + 14, SHAKE + 20)); q = math.sin((f - SHAKE) * 1.9) * shk; lk = 0
         ex = "worried" if f < 296 else "pt_fear" if f < 326 else "bs_huh" if f < 352 else "shock" if f < SHAKE else "ck_strain" if f < SHAKE + 17 else "gr_awe"; toc = fade(f, 328, 336) * (1 - fade(f, 360, 366))
-        walk(G1, f, -.30, y, 6 + 26 * q, d, m, .26, expr=ex, look=lk, armL=(.36 + .03 * q, -.06 + .10 * q, .84 + .02 * w), armR=(-.36 + .03 * q, -.06 - .10 * q, .84 - .02 * w), head_tilt=.07 * math.sin(d * 9) * m + .10 * q, nb=ex != "worried", head_yaw=.30 * toc + .5 * fade(f, SHAKE + 19, SHAKE + 26), head_nod=.22 * toc)
+        # he plucks one off his chest, looks at it closely - ouch
+        pk1 = fade(f, 301, 308); up1 = fade(f, 309, 318); ou = damp(f - 328, 5, 1.1); dn1 = fade(f, 344, 354); aR = (-.36 + .03 * q, -.06 - .10 * q, .84 - .02 * w); hold1 = 301 < f < 354
+        if hold1: aR = V((-.66, y - .06, .84)).lerp(V((-.36, y - .19, .88)), pk1).lerp(V((-.58, y - .30, 1.02)), up1).lerp(V((-.66, y - .06, .84)), dn1) + V((-.07 * abs(ou), 0, .07 * ou))
+        if 309 <= f < 326: ex = "bs_huh"
+        if 327 <= f < 337: ex = "pt_scream"
+        walk(G1, f, -.30, y, 6 + 26 * q, d, m, .26, expr=ex, look=lk, armL=(.36 + .03 * q, -.06 + .10 * q, .84 + .02 * w), armR=aR, head_tilt=.07 * math.sin(d * 9) * m + .10 * q + .10 * bump(f, 329, 8), nb=ex != "worried", head_yaw=-.38 * up1 * (1 - fade(f, 334, 341)) + .30 * toc + .5 * fade(f, SHAKE + 19, SHAKE + 26), head_nod=.22 * toc)
         tug = fade(f, STUCK + 9, STUCK + 14) * (1 - fade(f, SHAKE + 6, SHAKE + 12)); D.pose(f, .42 + .03 * tug * math.sin(f * 1.3), y - .10, 0, 14 + 5 * tug * math.sin(f * 1.3), "walk" if m > .02 else "stand", d=d, st=.22, mouth="none" if f < 330 else "sad", wide=1.12, brow="up" if f < 330 else "sad", look=(.9 * fade(f, 328, 334), .1), hy=.45 * fade(f, 330, 338), nb=not 306 < f < 310, wag=.4)
         # the cat strolls in, rubs its side on the dog, stays stuck and hangs there
         if f < STUCK: u = clamp((f - 300) / (STUCK - 300)); x = lerp(2.35, .84, u); CT.pose(f, x, .26, 0, -90, "walk", d=2.35 - x, st=.17, mouth="smile", eye="happy" if f > 322 else "open", wag=.7, wagv=.2, hy=.55)
@@ -105,7 +110,9 @@ def anim(f):
         hr = V((NX - .24, NY - .06, .56)).lerp(V((NX + .0, NY - .20, .80)), pk).lerp(V((NX - .30, NY - .34, 1.02 + .02 * w)), aw).lerp(V((NX - .02, NY - .30, .93)), th).lerp(V((NX - .40, NY - .26, 1.06)), fl) + V((.03 * sh, 0, .07 * sh)); hl = V((NX + .24, NY - .06, .56)).lerp(V((NX + .32, NY - .22, .98)), aw).lerp(V((NX + .06, NY - .33, .93)), th).lerp(V((NX + .40, NY - .26, 1.04)), fl) + V((.03 * sh, 0, -.07 * sh))
         ex = "smile" if n < 0 else "shock" if n < 12 else "tn_cross" if f < UGH - 9 else "angry" if f < UGH + 3 else "pt_scream"; NB.pose(f, ex, armL=hl, armR=hr, nb=n > 0, head_tilt=-.10 * aw * (1 - fl) + .06 * sh, lean=-.10 * aw * (1 - fl) - .08 * bump(f, HITN + 3, 5), head_nod=.18 * pk * (1 - aw) + .05 * aw, head_yaw=-.35 * aw * (1 - fl), look=-1 if n > 20 and f < UGH else 0)
         hide(NBB, n < 12); NBB.location = NB.ch.hand_world("R" if f < UGH - 1 else "L") + V((0, -.035, .02)); NBB.rotation_euler = (1, .5 + .4 * sh, 0); show(NBB, .060)
-    else: NB.hide(); hide(NBB, True)
+    else:
+        NB.hide(); hide(NBB, not 308 <= f < 367)
+        if 308 <= f < 367: NBB.location = G1.ch.hand_world("R") + V((-.01, -.035, .035)); NBB.rotation_euler = (1, .5, 0); show(NBB, .060)
     # ---- George at the table: puts the microscope down, looks into it
     if f > 436:
         GX = 4.52; lf = fade(f, 456, SETD - 3); dn = fade(f, SETD - 3, SETD); z = TZ + .003 + .16 * math.sin(math.pi * lf) * (1 - dn) + .10 * lf * (1 - dn); mx = lerp(4.96, 5.10, lf); my = TY - .10; MI.location = (mx, my, z); MI.rotation_euler = (0, .05 * w * lf * (1 - dn), 0); ln = fade(f, 476, 484)
@@ -115,7 +122,7 @@ def anim(f):
         burst(ST, f, SETD, (5.30, TY - .25, .92), .14, .30, .055, 14); KN_.rotation_euler = (math.pi / 2, f * .1 * ln, 0)
     else: G2.hide(); MI.location = (4.96, TY - .10, TZ + .003); MI.rotation_euler = ZERO
     B_ = MI.location + V((0, 0, .195)); SB.location = B_; show(SB, .046); SB.rotation_euler = (.3, .5, 0)
-    glide(f, [(259, (.10, -2.85, 1.15), (.05, 1.2, 1.02), 42), (270, (.10, -3.10, 1.15), (.05, 1.2, .98), 43), (292, (.12, -3.30, 1.12), (.06, .4, .86), 42), (318, (.20, -3.55, 1.02), (.18, .4, .80), 43), (350, (.30, -3.45, .98), (.27, .3, .76), 43), (367, (.42, -3.45, 1.08), (.40, .4, .90), 43), (387, (2.72, -3.15, 1.28), (2.86, .6, 1.10), 44), (414, (3.00, -2.75, 1.22), (2.98, .2, .98), 41), (436, (3.10, -2.45, 1.18), (3.00, .1, .95), 41), (455, (4.95, -3.70, 1.36), (5.10, .5, 1.02), 43), (474, (5.12, -3.30, 1.24), (5.14, .5, 1.0), 42), (486, (5.10, -2.20, 1.12), (5.08, .42, .97), 40), (F1 + 1, (5.10, .13, .955), (5.10, .42, .937), 34)], 0, 6 if f < 480 else 4, V((0, .3, .9)) if f < 372 else (V((2.95, .2, .9)) if f < 446 else V((5.0, .4, 1.0)) if f < 484 else B_))
+    glide(f, [(259, (.10, -2.85, 1.15), (.05, 1.2, 1.02), 42), (270, (.10, -3.10, 1.15), (.05, 1.2, .98), 43), (292, (.12, -3.30, 1.12), (.06, .4, .86), 42), (318, (.20, -3.55, 1.02), (.18, .4, .80), 43), (350, (.18, -3.45, .98), (.15, .3, .76), 43), (361, (.16, -3.60, 1.02), (.14, .4, .82), 43), (368, (.42, -3.50, 1.08), (.42, .4, .90), 43), (387, (2.72, -3.15, 1.28), (2.86, .6, 1.10), 44), (414, (3.00, -2.75, 1.22), (2.98, .2, .98), 41), (436, (3.10, -2.45, 1.18), (3.00, .1, .95), 41), (455, (4.95, -3.70, 1.36), (5.10, .5, 1.02), 43), (474, (5.12, -3.30, 1.24), (5.14, .5, 1.0), 42), (486, (5.10, -2.20, 1.12), (5.08, .42, .97), 40), (F1 + 1, (5.10, .13, .955), (5.10, .42, .937), 34)], 0, 6 if f < 480 else 4, V((0, .3, .9)) if f < 372 else (V((2.95, .2, .9)) if f < 446 else V((5.0, .4, 1.0)) if f < 484 else B_))
     LW_.set((f - 248) / 20); g = ss((f - 495) / 7)
     if g > 0: FMX.inputs[0].default_value = .85 * g; hide(FQ, False); D_ = .11; h_ = 2 * D_ * math.tan(cam.data.angle / 2) * 1.3; FQ.matrix_world = cam.matrix_world @ Matrix.Translation((0, 0, -D_)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Diagonal((h_, 1, h_, 1))
 KICKS += [(BANG + 5, .6), (STUCK, .25), (SETD, .4)]
