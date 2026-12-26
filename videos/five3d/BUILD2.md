@@ -13,6 +13,11 @@ Do what `videos/five3d/BUILD.md` says, with these differences. Your message name
 | cottoncandy | videos/cottoncandy | videos/cottoncandy3d | claude/six-build-cottoncandy | 1273 |
 | frisbee | videos/frisbee | videos/frisbee3d | claude/six-build-frisbee | 1245 |
 | velcro | videos/velcro | videos/velcro3d | claude/six-build-velcro | 1325 |
+| rubberduck | videos/rubberduck | videos/rubberduck3d | claude/six-build-rubberduck | 1278 |
+| highheels | videos/highheels | videos/highheels3d | claude/six-build-highheels | 1299 |
+| ketchup | videos/ketchup | videos/ketchup3d | claude/six-build-ketchup | 1278 |
+| carrot | videos/carrot | videos/carrot3d | claude/six-build-carrot | 1312 |
+| potatochip | videos/potatochip | videos/potatochip3d | claude/six-build-potatochip | 1363 |
 
 - There is no old video and no old mix of these. The source folder has voice/voice.wav (final voice: never change it), voice/script.txt, voice/words.json (recognised words, times in seconds), BRIEF.md, FACTS.md.
 - Newer finished examples than popcorn: coins3d, pencap3d, piggybank3d, keyboard3d, elevator3d (kit.py, scenes, READY.md). Reuse their sets, props, faces and helpers. Do not repeat a set unchanged.
@@ -36,3 +41,5 @@ The ink line of an edge appears and disappears from frame to frame when surfaces
 - Any frame must come out the same when it is rendered alone, and any scene may be cut into slices at any frame (say so in READY.md if a scene script builds only the part its first frame belongs to).
 - Be economical: do not re-read big files, look at contact sheets instead of single stills, and stop polishing once the checks pass.
 - Do not schedule reminders; background commands wake you when they end.
+- Nobody is there to answer permission prompts: keep each shell command to one simple job, no wildcards over other folders (`*/../`), no commands that schedule, message or start other sessions. If a command is refused, leave it out and go on another way inside the project.
+- Hook, order of beats and jokes come from BRIEF.md; every claim and every limit in FACTS.md is binding. Never put a video frame, script line or character of anyone else in the film.

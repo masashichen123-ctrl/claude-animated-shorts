@@ -1,0 +1,3 @@
+# Facts and limits: Were carrots purple?
+- Carrots were first grown in Central Asia / the Persian plateau, purple and yellow types, by the 10th century; white ones are known too. The purple colour runs in cooking and makes soups and pots brown-purple. Dutch growers of the 1600s selected and spread orange carrots. That it was done to honour William of Orange has no documentary proof (World Carrot Museum), and orange carrots are older than that. livescience.com/why-are-carrots-orange.html, dutchnews.nl/2016/05/90146-2, carrotmuseum.co.uk
+- The story about the prince is clearly shown as a story (stage, cardboard set). No flags of today, no real portrait. Farmers in Asia are shown with respect.

@@ -1,0 +1,4 @@
+# Facts and limits: Was ketchup sold as medicine?
+- 1834/35, Ohio: Dr. John Cook Bennett praised tomatoes and tomato ketchup against indigestion and other stomach trouble. From 1837 tomato pills were sold ("Compound Extract of Tomato") with many competitors; analyses found no tomato in some of them. The craze ended by about 1840-1850. Older "ketchup" goes back to fermented fish sauces of Asia. popsci.com/science/ketchup-history-medicine, daily.jstor.org/tomatoes-as-medicine, atlasobscura.com/articles/tomato-pill
+- The film makes clear that it did not work ("did not cure everything"). The pills are giant comic pills, nobody (and no child) is shown taking medicine; people juggle them or carry the jar. The doctor is an invented figure without a name. Our own bottle: no brand, no known bottle shape or label.
+- The fish sauce maker is shown with respect in a harbour kitchen of old Southeast Asia, no accent jokes.
