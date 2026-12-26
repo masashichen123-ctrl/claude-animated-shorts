@@ -41,18 +41,18 @@ BL = blob("blob", [((0, 0, 0), (.30, .12, .30), (0, 0, 0)), ((.22, 0, .12), (.16
 PATHC = [(-127, (.0, -7.4, 6.3), (.35, 6, 9.2), 47), (-104, (.0, -6.4, 5.2), (.30, 6, 7.0), 47), (-82, (.1, -4.9, 2.9), (.15, 2, 2.6), 46), (-60, (.10, -3.75, 1.50), (.05, 0, 1.32), 46), (-30, (.02, -3.35, 1.32), (.10, 0, 1.38), 47), (0, (.0, -3.20, 1.26), (.12, 0, 1.36), 47), (30, (.04, -3.12, 1.25), (.10, 0, 1.33), 47), (56, (.10, -2.75, 1.26), (.10, 0, 1.26), 46), (72, (.10, -2.30, 1.24), (.03, 0, 1.14), 45), (90, (.06, -2.12, 1.22), (.0, 0, 1.12), 45)]
 HEADP = V((KX, KY, HEAD_C * .94)); P0 = V((-.04, -2.02, 1.545)); HOVER = lambda g: P0 + V((.045 * math.sin(g * .13), .0, .030 * math.sin(g * .21)))
 PF = [(-127, (.05, -6.05, 7.05)), (-119, (.45, -3.6, 7.75)), (-106, (1.25, 1.2, 7.2)), (-92, (.6, 3.2, 4.9)), (-79, (-1.15, 1.9, 3.3)), (-68, (-.35, .9, 2.25)), (BONK, (KX + .02, KY - .02, HEADP.z + RZ + .075)), (-46, (KX + .16, -.10, 2.02)), (-32, (KX + .10, -.75, 2.02)), (-16, (.03, -1.55, 1.72)), (0, tuple(P0))]
-FOVC = [47]
+FOVC = [47]; TURN = lambda g: ss((g + 126) / 15); SWAP = next(k / 10 for k in range(-1260, -1100) if TURN(k / 10) > .30)        # it turns over once in the air and comes round as the red disc
 def disc(g):
     """place, direction of the open side, spin"""
     sp = g * .62
     if g < 0:
-        p = path(g, PF); a = path(g - 1, PF); b = path(g + 1, PF); v = b - a; dn = V((-.9 * v.x * 2.0, -.35 + .0, -1)).normalized() if g < -70 else V((0, -.10, -1)); tl = ss((g + 40) / 34); w = bump(g, BONK + 4, 9); dn = dn.lerp(V((.16, .93, -.42)), tl) + V((.35 * w, 0, 0)); return p, dn, sp
+        p = path(g, PF); a = path(g - 1, PF); b = path(g + 1, PF); v = b - a; dn = V((-.9 * v.x * 2.0, -.35 + .0, -1)).normalized() if g < -70 else V((0, -.10, -1)); tl = ss((g + 40) / 34); w = bump(g, BONK + 4, 9); dn = dn.lerp(V((.16, .93, -.42)), tl) + V((.35 * w, 0, 0)); fl = TURN(g); dn = Matrix.Rotation(math.tau * fl, 3, V((1, .25, 0)).normalized()) @ dn if 0 < fl < 1 else dn; return p, dn, sp
     if g < 1e-6: g = 0
     fl = ss((g - 37) / 12); n = V((.16, .93, -.42)); m = V((.10, -.74, .66)); ax = V((1, .1, 0)).normalized(); q = Matrix.Rotation(-math.pi * .90 * fl, 3, ax) @ n; q = q.lerp(m, ss((g - 43) / 6)); q = q + V((.10 * math.sin((g - 49) * .7), 0, .08 * math.cos((g - 49) * .7))) * math.exp(-max(0, g - 49) / 5) * ss((g - 47) / 3)
     s = sp if g < 30 else 30 * .62 + .62 * (g - 30) * (1 - .5 * clamp((g - 30) / 20)) if g < 50 else 30 * .62 + .62 * 10
     gq = min(g, 57); e = ss((g - 6) / 34); P1 = cam_quad(1.42, FOVC[0])(.50 + .02 * math.sin(gq * .13), .235 + .012 * math.sin(gq * .21))
     if g <= 57: return mix(HOVER(g), P1, e), q, s
-    u = clamp((g - 57) / (SPLAT - 57)); face = HEADP + V((-.01, -RY - .075, -.005)); p0 = P1; u2 = u ** 1.5; p = p0.lerp(face, u2) + V((0, 0, .26 * math.sin(math.pi * u))); n1 = Matrix.Rotation(-(math.pi + .72) * ss(u), 3, V((1, 0, 0))) @ m if u < 1 else V((0, 1, 0)); return p, n1, s
+    u = clamp((g - 57) / (SPLAT - 57)); face = HEADP + V((-.01, -RY - .075, -.005)); p0 = P1; u2 = u ** 1.5; p = p0.lerp(face, u2) + V((0, 0, .26 * math.sin(math.pi * u))); n1 = Matrix.Rotation(-(math.pi + .72) * ss(u / .82), 3, V((1, 0, 0))) @ m if u < .82 else V((0, 1, 0)); return p, n1, s
 def anim(f):
     g = f - 1245 if f > 600 else f; w = math.sin(g * .33); [show(o, 0) for o in (*ST, *DROP)]; show(TIN.root, 0); glide(g, PATHC, .3, 9, (.1, 0, 1.1)); FOVC[0] = gpos(g, PATHC)[6]
     p, up, sp = disc(g); PIE.show_pie(g > 30)
@@ -71,16 +71,16 @@ def anim(f):
     TR_.off()
     if g >= SPLAT:
         s = ss((g - SLIP + 2) / 7); a = HEADP + V((-.01, -RY - .075 + .04 * bump(g, SPLAT, 3), -.005 - .05 * ss((g - SPLAT - 3) / 6))); b = wpt(K, (0, -.34, .775)); p = a.lerp(b, s) + V((0, -.10 * math.sin(math.pi * s), 0)); up = V((0, 1, 0)).lerp(V((0, -.30, 1)), s) if s < .5 or s > 0 else V((0, 1, 0)); up = Matrix.Rotation(-(math.pi / 2 + .29) * 0, 3, "X") @ up; PIE.show_pie(False)
-    if g < 4: m = ss((g + 127) / 3); TR_.draw(g, lambda t: disc(t)[0], 6, .9 * (1 - ss((g + 12) / 10)) * (1 - bump(g, BONK, 5)) * m, f0=-127)
-    PIE.put(p, up, sp, 1.); tm = ss((g + 124) / 9)
-    if g < -112: TIN.put(p, up, sp, 1.); PIE.put(p, up, sp, 1.); hidek(TIN, PIE, tm); PIE.show_pie(False)
+    if g < 4: m = ss((g + 119) / 5); TR_.draw(g, lambda t: disc(t)[0], 6, .9 * (1 - ss((g + 12) / 10)) * (1 - bump(g, BONK, 5)) * m, f0=-119)
+    PIE.put(p, up, sp, 1.)
+    if g < SWAP: TIN.put(p, up, sp, 1.); show(PIE.root, 0)
     STEAM.up(g, p + V((0, -.02, .10)), .75, .40, .085, 34, ss((g - 46) / 8) * (1 - ss((g - 55) / 3)))
     [burst2(g, BONK, HEADP + V((0, -.05, .22)), .20, .46, .085, 15) if BONK < g < BONK + 18 else None]
     # ---- cream
     c = ss((g - SPLAT + .5) / 1.5); show(CE, c if g >= SPLAT else 0)
     for i, o in enumerate(DROP):
         t = g - SPLAT; r = random.Random(i + 3)
-        if 0 < t < 24: a = math.tau * i / len(DROP) + r.uniform(-.2, .2); v = r.uniform(.030, .058); z = HEADP.z + math.sin(a) * (.16 + v * t) + .030 * t - .0042 * t * t; o.location = (KX + math.cos(a) * (.18 + v * t), -.26 - .016 * t, max(.03, z)); show(o, min(1, t / 2) * (1 - ss((t - 17) / 6)))
+        if 0 < t < 24: a = math.tau * i / len(DROP) + r.uniform(-.2, .2); v = r.uniform(.030, .058); z = HEADP.z + math.sin(a) * (.16 + v * t) + .030 * t - .0042 * t * t; cx = abs(math.cos(a)) if -.95 < math.sin(a) < .75 else math.cos(a); o.location = (KX + cx * (.18 + v * t), -.26 - .016 * t, max(.03, z)); show(o, min(1, t / 2) * (1 - ss((t - 17) / 6)))
     # ---- dog
     j = ss((g - LICK + 5) / 6); hop = .12 * bump(g, BONK + 5, 6) + .07 * abs(math.sin(g * .28)) * (g > HAPPY and g < 34) ; lk = math.sin((g - LICK) * 1.05); D = V((KX, KY, 1.0)) if g < BONK else p; hh = clamp(math.atan2(D.x - DX, DY - D.y), -.95, .95) - D2(24); u2 = clamp((p.z - 1.0) * .30, -.1, .42)
     DG.pose(g, lerp(DX, DX + .235, j), lerp(DY, DY - .10, j), DZ, lerp(24, 62, j), hy=lerp(hh * .75, .28, j), nod=lerp(.30 if g < BONK else .28 - u2, -.02 + .16 * lk * (g > LICK), j), tilt=lerp(.10 * math.sin(g * .13), .16, j), look=(.4, .6 if g > BONK else .2), tongue=True, hop=hop + .05 * math.sin(math.pi * j), wag=1.3)
@@ -91,7 +91,4 @@ def anim(f):
     if g > 77: M = cam.matrix_world; a = HEADP + V((.12, -.25, .10)); b = M @ V((0, .02, -.36)); q = a.lerp(b, u ** 1.4) + V((0, 0, .16 * math.sin(math.pi * u))); BL.location = q; BL.rotation_euler = (M.to_euler().x - math.pi / 2, .9 * u, 0); show(BL, .16 + 1.75 * u ** 2.2)
 def burst2(f, t0, c, r0, r1, s, life):
     for i, o in enumerate(ST): u = (f - t0 - i % 3) / life; a = math.pi * (.02 + .96 * i / (len(ST) - 1)); q = r0 + (r1 - r0) * eo(max(0, u), 2); o.location = V(c) + V((q * math.cos(a), -.02, q * math.sin(a))); o.rotation_euler = (0, u * 1.2 + i, 0); show(o, s * math.sin(math.pi * clamp(u))) if 0 < u < 1 else None
-def hidek(a, b, k):
-    """tin turns red once: the tin shrinks into the red disc that grows around it"""
-    a.root.scale = (lerp(1., .90, k),) * 3; b.root.scale = (lerp(.86, 1., k),) * 3; tagv(a.root, k < .97); tagv(b.root, k > .03)
 if __name__ == "__main__": run2(anim)
