@@ -10,7 +10,7 @@ WA, WB = ttex("naw", tex("sn_naw", (1024, 1024), wa)), ttex("nbw", tex("sn_nbw",
 FA, FB = ttex("naf", tex("sn_naf", (1024, 1024), chk("#ffd9a0", "#f2a765"))), ttex("nbf", tex("sn_nbf", (1024, 1024), chk("#8fd0c8", "#63b3b8"))); TR = mt("ntrim", "#fff0cf")
 WX = (-1.62, -.58, 1.52, 2.60); wall("wa", -3.6, 1.40, YW, 4.4, WA, 1.6, WX); wall("wb", 1.40, 6.2, YW, 4.4, WB, 1.6); floor("fa", -3.6, 1.385, -6, YW + .1, FA, 1.9); floor("fb", 1.385, 6.2, -6, YW + .1, FB, 1.9)
 for n, a, b in (("a", -3.6, X0 + .05), ("b", X1 - .05, 6.2)): strip("sk" + n, a, b, YW, .06, .16, .13, TR); strip("co" + n, a, b, YW, 3.40, .16, .22, TR)
-o = lattice("div", ((-.80, -.70), (.52, YW + .06)), ((-.04, -.02), (1.92, 3.9)), -X1, -X0, mt("divm", "#ffe2b0"), c="noline"); o.rotation_euler = (0, 0, math.pi / 2); _hull(o, .010, taper=0)
+o = lattice("div", ((-.80, -.70), (.52, YW + .06)), ((-.04, -.02), (1.92, 3.9)), -X1, -X0, mt("divm", "#ffe2b0"), c="noline"); o.rotation_euler = (0, 0, math.pi / 2); _hull(o, .015, taper=0)
 def sky(d, S):
     grad(d, S, "#3f9af0", "#a8dcff", "#eaf8ff"); w, h = S; [d.ellipse((w * (x - r), h * y - w * r * .6, w * (x + r), h * y + w * r * .6), fill="#ffffff") for x, y, r in ((.25, .25, .12), (.38, .20, .14), (.52, .27, .10), (.85, .35, .09))]; d.ellipse((-w * .3, h * .72, w * .8, h * 1.6), fill="#6fcf6a"); d.ellipse((w * .4, h * .78, w * 1.5, h * 1.7), fill="#4fb85a")
 picture("sky", tex("sn_nsky", (900, 900), sky), 2.4, 2.4, (-1.0, YW + 1.2, 2.1)); frame("wf", *WX, YW, TR, 1, 1)

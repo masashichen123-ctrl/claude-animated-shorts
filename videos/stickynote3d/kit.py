@@ -154,11 +154,11 @@ def wall(name, x0, x1, y, z1, mat, uv=1.6, hole=None, z0=-.05):
         hs = hole if isinstance(hole[0], tuple) else (hole,); xs = [x0] + [q for h in hs for q in h[:2]] + [x1]; o = lattice(name, tuple(zip(xs[::2], xs[1::2])), ((z0, hs[0][2]), (hs[0][3], z1)), y, y + .16, mat, c="noline")
     T.uv_box(o, uv); return o
 def floor(name, x0, x1, y0, y1, mat, uv=1.7): o = T.box(name, (x1 - x0, y1 - y0, .1), ((x0 + x1) / 2, (y0 + y1) / 2, -.05), mat, c="noline"); T.uv_box(o, uv); return o
-def strip(name, x0, x1, y, z, h, d, mat, ol=.007): return hb(name, x1 - x0, d, h, ((x0 + x1) / 2, y - d / 2 + .04, z), mat, .012, ol)      # skirting, rail, cornice: goes 4 cm into the wall
+def strip(name, x0, x1, y, z, h, d, mat, ol=.011): return hb(name, x1 - x0, d, h, ((x0 + x1) / 2, y - d / 2 + .04, z), mat, .012, ol)      # skirting, rail, cornice: goes 4 cm into the wall
 def frame(name, x0, x1, z0, z1, y, mat, nx=1, nz=1, b=.09, c=.045, sill=True):
     """window frame, one welded solid with its own outline"""
     vs = [(x0 - b, x0 + .03)] + [(lerp(x0, x1, (i + 1) / (nx + 1)) - c / 2, lerp(x0, x1, (i + 1) / (nx + 1)) + c / 2) for i in range(nx)] + [(x1 - .03, x1 + b)]; hs = [(z0 - b, z0 + .03)] + [(lerp(z0, z1, (i + 1) / (nz + 1)) - c / 2, lerp(z0, z1, (i + 1) / (nz + 1)) + c / 2) for i in range(nz)] + [(z1 - .03, z1 + b)]
-    o = lattice(name, vs, hs, y - .07, y + .09, mat, c="noline"); _hull(o, .008, taper=0)
+    o = lattice(name, vs, hs, y - .07, y + .09, mat, c="noline"); _hull(o, .014, taper=0)
     if sill: hb(name + "s", x1 - x0 + 2 * b + .14, .26, .06, ((x0 + x1) / 2, y - .07, z0 - b - .012), mat, .012, .008)
     return o
 def shade_blob(name, rx, ry, loc=(0, 0, 0)):
