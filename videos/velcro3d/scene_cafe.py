@@ -71,14 +71,14 @@ def half(nm, sx):
     [bm.faces.new((G[i][j], G[i + 1][j], G[i + 1][j + 1], G[i][j + 1])) for i in range(12) for j in range(8)]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(nm, bm, mv("jack", "#7a4fd0", shade=(.56, .50, .80)), "noline"); _solid(o, .016); _hull(o, .008, taper=0); e = _em(nm + "e"); e.parent = KD.ch.torso; e.location = (0, 0, .01); h = _em(nm + "h"); h.parent = e; h.location = (sx * .172, .02, 0); o.parent = h; o.location = (-sx * .172, -.02, 0); return h, o
 JL, JR = half("jl", 1), half("jr", -1); JK = [(tubes(f"jh{i}", [hook_path((-.012, 0, z), .026, .0075, 0) for z in ZERO[:1]], .0032, HOOKM, .002, None, 6)) for i in range(4)]; JB = [box(f"jlb{i}", .040, .010, .045, ZERO, LOOPM, .004, c="noline") for i in range(4)]
 for i, (a, b) in enumerate(zip(JK, JB)): z = -.10 + .066 * i; a.parent = JR[0]; a.location = (.172 + .012, -.180, z); a.rotation_euler = (math.pi / 2, 0, 0); b.parent = JL[0]; b.location = (-.172 + .026, -.190, z); _hull(b, .004, taper=0)
-CAM = [(953, (.05, -3.55, 1.32), (0, 0, 1.0), 41), (980, (.0, -3.15, 1.24), (0, 0, 1.0), 41), (SQ, (.0, -2.65, 1.14), (0, -.2, .98), 40), (1026, (-.02, -2.95, 1.14), (-.03, -.2, 1.0), 41), (1050, (.12, -3.0, 1.16), (.08, -.2, 1.0), 41), (1063, (.50, -3.1, 1.16), (.60, .1, .95), 41), (1072, (QX - .16, -1.75, .86), (QX + .02, .5, .72), 41), (1096, (QX + .12, -1.42, .82), (QX + .06, .5, .69), 41), (1104, (QX + .08, -2.3, 1.05), (QX + .02, .5, .90), 41), (1114, (QX + .02, -2.15, 1.12), (QX + .02, .5, .93), 41), (1124, (6.75, 1.2, 9.2), (6.8, 9.5, 16.16), 16)]
+CAM = [(953, (.05, -3.55, 1.32), (0, 0, 1.0), 41), (980, (.0, -3.15, 1.24), (0, 0, 1.0), 41), (SQ, (.0, -2.65, 1.14), (0, -.2, .98), 40), (1026, (-.02, -2.95, 1.14), (-.03, -.2, 1.0), 41), (1050, (.12, -3.0, 1.16), (.08, -.2, 1.0), 41), (1063, (.50, -3.1, 1.16), (.60, .1, .95), 41), (1072, (QX - .16, -1.75, .86), (QX + .02, .5, .72), 41), (1096, (QX + .12, -1.42, .82), (QX + .06, .5, .69), 41), (1104, (QX + .08, -2.3, 1.05), (QX + .02, .5, .90), 41), (1113, (QX + .02, -2.15, 1.12), (QX + .02, .5, .93), 41), (1121, (6.75, 1.2, 9.2), (6.8, 9.5, 16.16), 18), (1124, (6.75, 1.3, 9.3), (6.8, 9.5, 16.16), 15)]
 def anim(f):
     reset(ST); w = math.sin(f * .2); tab = f < 1072; q2 = f > 1058
     tagv(DS.root, tab)
     # ---- two words, squeezed into one
     u1, u2 = fade(f, 957, 966), fade(f, 972, 982); pr = fade(f, SQ - 9, SQ); sq = 1 - .30 * bump(f, SQ + 1, 6) - .14 * fade(f, SQ - 1, SQ + 4) * (1 - fade(f, 1026, 1031)) + .10 * damp(f - SQ - 6, 6, .9); back = fade(f, 1023, 1030); gx = lerp(.265, .206 * sq, pr); gx = lerp(gx, .235, back); hopa, hopb = .26 * (1 - u1), .26 * (1 - u2)
     for c, sx, u, hp in ((CA, -1, u1, hopa), (CB, 1, u2, hopb)): c.e.location = (TX + sx * gx + sx * .35 * (1 - u), TY + .40, TZ + .004 + .12 * math.sin(math.pi * u) * (1 - u)); c.e.scale = (max(.001, min(1, u * 1.4)) * sq, 1, min(1, u * 1.4) * (1 + .5 * (1 - sq))) if u > 0 else ZERO; c.e.rotation_euler = (-.10, 0, sx * -.10 * (1 - pr) - sx * .06 * back)
-    burst(ST, f, 965, (TX - .28, TY + .30, TZ + .10), .20, .30, .045, 12); burst(ST, f, 981, (TX + .28, TY + .30, TZ + .10), .20, .30, .045, 12); burst(ST, f, SQ + 1, (TX, TY + .30, TZ + .02), .42, .58, .055, 15)
+    burst(ST, f, 965, (TX - .32, TY + .30, TZ + .10), .20, .28, .045, 12); burst(ST, f, 981, (TX + .32, TY + .30, TZ + .10), .20, .28, .045, 12); burst(ST, f, SQ + 1, (TX, TY + .30, TZ + .08), .40, .54, .055, 16, 0, .30, 15)
     # ---- velvet and hook held up
     v1 = fade(f, VEL - 9, VEL); h1 = fade(f, HOO - 9, HOO); vx, vz = lerp(-.10, -.41, v1), lerp(.66, 1.17, v1); HV = V((vx, -.11 + .06 * (1 - v1), vz + .02 * w)); hide(VC.o, v1 <= 0 or f > 1071); VR.set([(0, 0, 0)] * 55, v1 > 0 and f <= 1071); hide(VR.b.o, True)
     if v1 > 0:
@@ -87,7 +87,7 @@ def anim(f):
             for i in range(15): a, b = i / 14 - .5, j / 12; s_ = lerp(.35, 1, ss(b * 2.2)); co.append((HV.x + a * .28 * s_ + .02 * b * math.sin(f * .18 + b * 2), HV.y - .02 + .028 * math.sin(a * 17 + b * 2) * min(1, b * 3 + .2) + .02 * b * math.sin(f * .2 + a * 4), HV.z + .03 - (.36 * b + .06 * abs(a) * 2 * (1 - b)) * min(1, v1 * 1.2)))
         VC.set(co); VR.set([co[i] for i in VRI]); hide(VR.b.o, True)
     HK_ = V((lerp(.12, .41, h1), -.11 + .06 * (1 - h1), lerp(.66, 1.10, h1) - .02 * w)); CK.location = HK_ + V((0, -.02, .10)); CK.rotation_euler = (0, .16 + .22 * math.sin(f * .33) * h1, 0); CK.scale = (max(.001, min(1, h1 * 1.5)) * 1.15,) * 3; hide(CK, False); tagv(CK, h1 > 0 and tab); YB_.location = (1.50, 1.05, .724); tagv(YB_, tab)
-    burst(ST, f, VEL + 1, (-.42, -.2, 1.0), .28, .40, .05, 13) if VEL + 1 < f < VEL + 18 else None; burst(ST, f, HOO + 1, (.44, -.2, 1.24), .20, .32, .05, 13) if f > HOO + 1 else None
+    burst(ST, f, VEL + 1, (-.48, -.2, 1.0), .15, .24, .05, 13) if VEL + 1 < f < VEL + 18 else None; burst(ST, f, HOO + 1, (.50, -.2, 1.26), .12, .20, .05, 13) if f > HOO + 1 else None
     if tab:
         GE.at(0, .12, 0); hA = V((TX - gx - .215 * sq, TY + .41, TZ + .10)); hB = V((TX + gx + .215 * sq, TY + .41, TZ + .10)); hold = fade(f, SQ - 15, SQ - 9) * (1 - back); idle = lambda sx: V((sx * .27, -.14, TZ + .06 + .03 * math.sin(f * .3 + sx)))
         pt1 = bump(f, 964, 10); pt2 = bump(f, 980, 10); aR = idle(-1).lerp(V((-.36, -.10, TZ + .30)), pt1).lerp(hA, hold); aL = idle(1).lerp(V((.36, -.10, TZ + .30)), pt2).lerp(hB, hold)
@@ -112,8 +112,8 @@ def anim(f):
         [setattr(h, "rotation_euler", (0, 0, sx * lerp(1.15 + .05 * w, 0, jc))) for (h, o), sx in ((JL, 1), (JR, -1))]; bpy.context.view_layer.update(); eL = JL[0].matrix_world @ V((-.150, -.190, .02)); eR = JR[0].matrix_world @ V((.150, -.190, .02))
         sitR = V((QX + .02, ky - .30, .62)); aL = endp + V((.0, -.012, .01)); aL = aL.lerp(V((kx + .26, ky - .2, .60)), fade(f, STRAP + 5, STRAP + 9)); aR = V((QX - .30, ky - .02, .58)); aL = aL.lerp(eL, fade(f, 1099, 1104)); aR = aR.lerp(eR, fade(f, 1099, 1104)); up = fade(f, CLOSE + 3, CLOSE + 8); aL = aL.lerp(V((kx + .30, ky - .1, 1.24)), up); aR = aR.lerp(V((kx - .30, ky - .1, 1.24)), up)
         KD.pose(f, "happy" if f < 1082 else "gr_awe" if f < STRAP + 1 else "dl_joy" if f < 1102 else "happy" if f < CLOSE else "laugh", armL=aL, armR=aR, legs=lg, lean=.30 * seat * ap * (1 - fade(f, STRAP + 5, STRAP + 10)), head_nod=.25 * seat * (1 - fade(f, STRAP + 5, STRAP + 10)), nb=f > 1080)
-        burst(ST, f, CLOSE + 1, (QX, .1, .72), .30, .50, .06, 14) if f > CLOSE + 1 else None
+        burst(ST, f, CLOSE + 1, (QX, .1, .72), .30, .44, .06, 14, 0, .1) if f > CLOSE + 1 else None
     else: KD.hide(); [setattr(e, "location", (0, 0, -9)) for e in SHO]; STP.set([V((0, 0, -9 - .01 * i)) for i in range(25)], V((0, 1, 0))); [setattr(o, "location", (0, 0, -9)) for o in STP2]
-    glide(f, CAM, 0, 6, (TX, TY, .9) if f < 1064 else (QX, .3, .5) if f < 1100 else (QX, .3, .9) if f < 1116 else (QX + 4, 9, 12)); W2.set((f - 945.5) / 14, 180); FL.set(fade(f, 1117, 1123) * 1.12)
+    glide(f, CAM, 0, 6, (TX, TY, .9) if f < 1064 else (QX, .3, .5) if f < 1100 else (QX, .3, .9) if f < 1116 else (QX + 4, 9, 12)); W2.set((f - 945.5) / 14, 180); FL.set(fade(f, 1120, 1123) * 1.12)
 KICKS += [(SQ + 1, .5), (STRAP + 4, .35), (CLOSE, .35)]
 if __name__ == "__main__": run2(anim)

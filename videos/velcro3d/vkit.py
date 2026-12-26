@@ -400,11 +400,11 @@ def look_at(a, p):
     h = V((a.x, a.y, a.z + 1.155 * a.ch.scale)); d = V(p) - h; w = math.atan2(d.x, -d.y) - a.yaw; w = (w + math.pi) % math.tau - math.pi; return clamp(w, -1.0, 1.0), clamp(-math.atan2(d.z, d.xy.length), -.5, .5)
 KNEEL = ((.085, -.13, .30), (-.085, .27, .315))     # with z = -.30: one foot in front, one knee on the floor
 def starset(n, name="st", col="#fff0a0"): L = [star(f"{name}{i}", col) for i in range(n)]; [_hull(o, .12, taper=0) for o in L]; [setattr(o, "visible_shadow", False) for o in L]; return L
-def burst(ST, f, t0, c, r0=.3, r1=.6, s=.09, life=16, up=0):
+def burst(ST, f, t0, c, r0=.3, r1=.6, s=.09, life=16, up=0, top=2.):
     """ring of stars popping out round c; call hide_all(ST) first"""
     for i, o in enumerate(ST):
         u = (f - t0 - i % 3) / life; a = math.tau * (i + .3) / len(ST); q = r0 + (r1 - r0) * eo(max(0, u), 2)
-        if 0 < u < 1: o.location = V(c) + V((q * math.cos(a), -.05, q * math.sin(a) + up * u)); show(o, s * math.sin(math.pi * u)); o.rotation_euler = (0, u * 1.2 + i, 0)
+        if 0 < u < 1 and math.sin(a) < top: o.location = V(c) + V((q * math.cos(a), -.05, q * math.sin(a) + up * u)); show(o, s * math.sin(math.pi * u)); o.rotation_euler = (0, u * 1.2 + i, 0)
 def reset(L): [show(o, 0) for o in L]
 def fade(f, a, b): return ss((f - a) / (b - a))
 def damp(n, k=5., w=.9): return math.exp(-n / k) * math.sin(n * w) if n >= 0 else 0.
