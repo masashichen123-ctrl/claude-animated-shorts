@@ -169,9 +169,10 @@ def setup(sc, scale):
     bpy.app.handlers.render_pre.append(pre)
 
 def fast_ink(sc):
-    """same picture, faster ink (opt in with FASTINK=1): lines outside the frame are skipped, and characters rely on their hull outline alone
+    """same picture, faster ink (opt in with FASTINK=1): characters rely on their hull outline alone
     (their Freestyle strokes are hidden under it anyway). The hulls must stay in the line pass: they hide the lines of things behind;
-    without them little stubs poke over every outline. Call after setup(), once all objects exist."""
-    fs = bpy.context.view_layer.freestyle_settings; fs.use_culling = True
+    without them little stubs poke over every outline. Call after setup(), once all objects exist.
+    No view culling here: with it Freestyle misjudges which lines are hidden, and they blink from frame to frame."""
+    fs = bpy.context.view_layer.freestyle_settings; fs.use_culling = False
     for ls in fs.linesets:
         if ls.name.startswith(("ch_", "chsh_")): ls.show_render = False
