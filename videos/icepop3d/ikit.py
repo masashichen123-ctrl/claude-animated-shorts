@@ -237,10 +237,10 @@ def jumper(ch, col="#2458c8"):
         o = T.mesh_obj(f"{ch.name}_j{i}", bm, m, "noline"); o.parent = ch.torso; o.visible_shadow = False
 def frank(name="fk", seed=2):
     """Frank Epperson, 11: teal cap, yellow jumper with blue stripes, brown hair"""
-    a = Kid(Char(name, shirt="#ffc02e", hair="#6a3d22", hair_style="none", scale=.84), seed); hairdo(a.ch, "#6a3d22"); jumper(a.ch); a.cap = newsboy(a.ch.head, name + "_cap"); return a
+    a = Kid(Char(name, shirt="#ffc02e", hair="#6a3d22", hair_style="none", scale=.84), seed); hairdo(a.ch, "#6a3d22"); jumper(a.ch); a.cap = newsboy(a.ch.head, name + "_cap"); a.cap.location = (0, 0, .020); a.cap.rotation_euler = (-.12, 0, 0); return a      # pushed back a little: the eyes stay free
 def frankbig(name="fb", seed=2):
     """the same man years later: same cap and jumper, moustache, red bow tie"""
-    a = Kid(Char(name, shirt="#ffc02e", hair="#6a3d22", hair_style="none", moustache=True), seed); hairdo(a.ch, "#6a3d22"); jumper(a.ch); tie(a.ch, "#e2332f", bow=True); a.cap = newsboy(a.ch.head, name + "_cap"); return a
+    a = Kid(Char(name, shirt="#ffc02e", hair="#6a3d22", hair_style="none", moustache=True), seed); hairdo(a.ch, "#6a3d22"); jumper(a.ch); tie(a.ch, "#e2332f", bow=True); a.cap = newsboy(a.ch.head, name + "_cap"); a.cap.location = (0, 0, .020); a.cap.rotation_euler = (-.12, 0, 0); return a      # pushed back a little: the eyes stay free
 def bow(ch, col, x=0., z=.98, s=1.):
     m = soft("bow" + col[1:], col, shade=(.62, .48, .70), lo=0., hi=1.2, gloss=.2)
     for q in (-1, 1): o = lathe(f"{ch.name}_bo{q}", [(0, 0), (.020, .004), (.058, .085), (.045, .105), (0, .098)], m, "noline", 20, smooth=True); o.scale = (s, s * .5, s); o.rotation_euler = (0, q * 1.35, 0); o.location = (x * RX, -.03, RZ * z); _add(ch, o, .008)

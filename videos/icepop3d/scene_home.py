@@ -95,7 +95,7 @@ def anim(f):
     gL = (cp + V((-.17, .12, .02))).lerp(cp + a_ + V((0, 0, .02)), fr); gR = (cp + V((-.17, -.15, .02))).lerp(cp - a_ + V((0, 0, .02)), fr)
     l1 = l0.lerp(H2.W((-.09, -.16, .74)), cr).lerp(gL, grab).lerp(H2.W((.19, -.03, 1.36)), U[1]).lerp(l0, got[1]); r1 = r0.lerp(H2.W((.09, -.19, .70)), cr).lerp(H2.W((-.03, -.34, .84)), pt).lerp(gR, grab).lerp(H2.W((-.19, -.03, 1.36)), U[1]).lerp(H2.W((-.10, -.30, .76)), got[1])
     stride(H2, f, p.x, p.y, yw, d, min(1, wk), z=z, expr=face(6), st=.30, armL=l1, armR=r1, head_yaw=(-.30 + .15 * pt) * (f < 866) + (-.30) * (f > 912) + shk(818, 840, 1.), squash=1 + .05 * bump(f, 930, 4) - .10 * bump(f, 870, 3) + .06 * bump(f, 875, 4), nb=None)
-    if f < 875: CAP.parent = FB.ch.head; CAP.location = (0, 0, 0); CAP.rotation_euler = (0, 0, 0); CAP.scale = (1, 1, 1)
+    if f < 875: CAP.parent = FB.ch.head; CAP.location = (0, 0, .020); CAP.rotation_euler = (-.12, 0, 0); CAP.scale = (1, 1, 1)
     else: CAP.parent = None; CAP.scale = (ck,) * 3; CAP.location = cp - V((0, 0, RZ * .50 * ck)); CAP.rotation_euler = (0, wob + .10 * math.sin(f * .5) * fr * (f < 893), D2(-14) * (1 - fr) if f < 893 else 0)
     # the smallest, right
     H3.at(.77, -.26, -44); z = .04 * bob(6, 1) * (f > 937) * (1 - .4 * fin); H3.at(.77, -.26, -44, z); l0, r0 = H3.W((.17, -.05, .56)), H3.W((-.17, -.05, .56)); l1 = l0.lerp(H3.W((.05, -.34, .86)), pt).lerp(H3.W((.19, -.03, 1.36)), U[2]).lerp(H3.W((.10, -.30, .76)), got[2]); r1 = r0.lerp(H3.W((-.19, -.03, 1.36)), U[2]).lerp(r0, got[2])
@@ -104,7 +104,7 @@ def anim(f):
     for i, (q, a, s) in enumerate(((KP[0], H1, -1), (KP[1], H2, -1), (KP[2], H3, 1))):
         if f < 951: q.put((0, 0, -9)); continue
         s0 = TRAY.location + V((-.09 + .09 * i, -.02 + .03 * (i == 1), .085)) * trk; hd = a.W((s * .10, -.30, .76)); u = got[i]; g = s0.lerp(hd, u) + V((s * .03, -.16, .0)) * math.sin(math.pi * u); hl(q, g, V((.12 - .12 * i, -.08, 1)), .95 * trk)
-    burst(ST, f, 898, V((PX_, .02, 1.22)), .24, .46, .07, 15, .1, math.pi - .1) if f < 925 else burst(ST, f, 966, V((.0, .3, 1.55)), .20, .50, .07, 14, .1, math.pi - .1)
+    burst(ST, f, 898, V((PX_ - .04, .02, 1.22)), .22, .38, .06, 14, 1.15, math.pi + .35) if f < 925 else burst(ST, f, 966, V((.0, .3, 1.55)), .20, .50, .07, 14, .1, math.pi - .1)
     cams(f, [(799, 0, 862, (-.62, -4.25, 1.50), (.03, .1, .88), 41, (.06, -4.10, 1.32), (.05, .1, .86), 41, .4, 5, lambda: V((0, .1, .9)), 0), (850, 30, 922, (.10, -3.85, 1.28), (.06, .1, .90), 41, (-.10, -3.35, 1.24), (.05, .1, .92), 41, 0, 5, lambda: V((0, .1, .9)), 0), (914, 22, 977, (-.02, -4.45, 1.34), (.05, .1, .92), 41, (.16, -4.15, 1.26), (.05, .1, .90), 41, -.3, 5, lambda: V((0, .1, .9)), 0)])
     for q in (BP, *KP): q.twinkle(f, .8)
 if __name__ == "__main__": finish(anim)

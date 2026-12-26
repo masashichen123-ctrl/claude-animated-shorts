@@ -47,8 +47,15 @@ def straw(par, k, col, a, h=.40):
     for i in range(8): o = rod(f"{par.name}st{i}", V((0, 0, h * k * i / 8)), V((0, 0, h * k * (i + 1) / 8)), .0085, T.toon("ki_s" + (col[1:] if i % 2 else "w"), col if i % 2 else "#ffffff", shadow=SHD), c="noline"); o.parent = q; _hull(o, .0035, taper=0)
 GLS = []
 for i, (x, y, k, h, c, sw) in enumerate(((-.94, -.22, .66, .22, "#ff4f8a", ("#3aa0ff", .28)), (-.80, .02, .80, .17, "#5fd04a", None), (-.62, -.30, .56, .20, "#ffc21f", ("#ff5a5a", -.26)), (-.10, -.32, .62, .23, "#3aa0ff", ("#ffb52e", .26)), (.08, -.14, .78, .20, "#ff8a1e", None), (.24, -.30, .56, .16, "#a45cf0", ("#5fd04a", .30)), (.28, .02, .66, .22, "#ff4f8a", None))): e = tumbler(f"g{i}", .105 * k, .30 * k, .012 * k); e.location = (x, y, TZ); liquid(e, k, h, c); straw(e, k, sw[0], sw[1]) if sw else None; GLS.append(e)
+# knobs, and a striped towel over the last door
+[n_(T.ell(f"knb{i}", (.021, .021, .021), (TX - .42 + .42 * i - .13, TY - .292, .39), T.toon("ki_knob", "#ffd23f", shadow=(.7, .54, .7)), c="noline"), .006) for i in range(3)]
+def twl(d, S):
+    w, h = S; d.rectangle((0, 0, w, h), fill="#fff4e4")
+    for k in range(5): d.rectangle((0, h * (.06 + .2 * k), w, h * (.15 + .2 * k)), fill="#ff5a6e")
+b = box("twl", .17, .022, .25, (TX + .44, TY - .300, .315), T.toon("ki_twl", "#ffffff", tex=tex("ki_twl", (256, 384), twl), shadow=(.72, .60, .80)), .008, c="noline"); T.uv_box(b, .25); n_(b, .007); n_(rod("twr", V((TX + .32, TY - .312, .445)), V((TX + .56, TY - .312, .445)), .011, T.toon("ki_knob", "#ffd23f"), c="noline"), .005)
+RLN = (.075, .045, .085, .12, .06, .068, .045)
 FALL = tumbler("gf", .068, .20, .008); PRZ = [patch(f"sp{i}", rx, ry, i + 2, c, .006) for i, (rx, ry, c) in enumerate(((.17, .085, "#ff7ab0"), (.13, .06, "#8ae070"), (.11, .055, "#ffd84a")))]; [setattr(e, "location", (x, y, TZ + .001)) for e, x, y in zip(PRZ, (-.40, -.80, .10), (-.33, -.36, -.40))]
-DRP = [T.ell(f"dr{i}", (.014, .014, .020), (0, 0, 0), T.toon("ki_drop", "#ff7ab0", shadow=(.7, .56, .8)), c="noline") for i in range(3)]; [n_(o, .005) for o in DRP]; RUN = [n_(T.ell(f"run{i}", (.020, .010, l), (x, TY - .316, TZ - l * .8), bpy.data.materials["ki_drop"], c="noline"), .005) for i, (x, l) in enumerate(((-.46, .075), (-.38, .11), (-.33, .055)))]
+DRP = [T.ell(f"dr{i}", (.014, .014, .020), (0, 0, 0), T.toon("ki_drop", "#ff7ab0", shadow=(.7, .56, .8)), c="noline") for i in range(3)]; [n_(o, .005) for o in DRP]; RUN = [n_(T.ell(f"run{i}", (.026, .024, l), (x, TY - .312, TZ - l * .72), bpy.data.materials["ki_drop"], c="noline"), .005) for i, (x, l) in enumerate(zip((-.80, -.735, -.46, -.385, -.32, .0, .20), RLN))]
 for i, (x, y, r, c) in enumerate(((-.70, -.16, .055, "#ff8a3a"), (.0, .06, .045, "#a45cf0"), (.18, -.40, .035, "#ff4f8a"))): n_(lathe(f"pwd{i}", [(0, r * .75), (r * .3, r * .6), (r, .004), (r * 1.1, 0), (0, 0)], T.toon("ki_p" + c[1:], c, shadow=(.7, .56, .8)), "noline", 24), .005).location = (x, y, TZ)
 BWL = lathe("bwl", [(0, 0), (.06, 0), (.10, .03), (.135, .10), (.142, .10), (.130, .085), (0, .085)], T.toon("ki_bowl", "#ffffff", shadow=(.70, .68, .9)), "noline", 36); BWL.location = (-.34, -.10, TZ); n_(BWL, .008); BWQ = _cyl("bwq", .128, .008, (-.34, -.10, TZ + .088), T.toon("ki_goo", "#5fe0c8", shadow=(.6, .6, .84)))
 CAN = [n_(_cyl(f"can{i}", .040, .10, (x, y, TZ + .05), T.toon("ki_c" + c[1:], c, shadow=SHD)), .007) for i, (x, y, c) in enumerate(((-.52, .06, "#ff5a5a"), (.30, -.18, "#ffd23f")))]
@@ -68,7 +75,7 @@ def anim(f):
     co = ss((f - 1058) / 16); AMB.default_value = (1 - .14 * co, 1 - .03 * co, 1., 1); ICEA.default_value = (1, 1, 1, 1); light((.62, .44, -.66), 1. - .15 * co, "#fff2dc"); [hide(o) for o in (*ST, *PUF, *SPK, *DRP)]; MI.off()
     # ---- a glass falls over
     q = ss((f - 980) / 6); bo = .10 * math.sin((f - 986) * 1.1) * math.exp(-max(0, f - 986) / 4) * (f >= 986); FALL.location = (-.44 + .02 * q, -.28, TZ + .076 * q); FALL.rotation_mode = "XYZ"; FALL.rotation_euler = (0, (math.pi / 2 - .10) * q - abs(bo), -.25 * q); PRZ[0].scale = (max(.02, ss((f - 984) / 10)),) * 2 + (1,)
-    for i, o in enumerate(RUN): o.scale.z = max(1e-3, ss((f - 990 - 4 * i) / 12)) * (.075, .11, .055)[i]; o.location.z = TZ - .02 - o.scale.z * .8; show_ = 1
+    for i, o in enumerate(RUN): o.scale.z = max(1e-3, ss((f - (990 + 4 * i if 1 < i < 5 else 940)) / 14)) * (1 + .10 * ss((f - 977 - 9 * i) / 60)); o.location.z = TZ + .004 - o.scale.z * RLN[i] * .72; show_ = 1
     for i, o in enumerate(DRP): u = ((f - 1000 - 9 * i) % 27) / 9; (setattr(o, "location", (-.38, TY - .318, TZ - .20 - .38 * u * u)), show(o, 1), setattr(o, "scale", (.014, .014, .020))) if f > 1002 and 0 < u < 1 else None
     for i, o in enumerate(BUB): u = (f * .045 + i * .37) % 1; o.location = (-.34 + .075 * math.cos(i * 2.4), -.10 + .06 * math.sin(i * 2.4), TZ + .092); r = .026 * math.sin(math.pi * u) ** .6 * (1 + .3 * (i % 2)); o.scale = (max(1e-4, r),) * 3
     # ---- kid

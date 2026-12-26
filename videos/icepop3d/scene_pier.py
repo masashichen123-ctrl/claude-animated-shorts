@@ -69,12 +69,12 @@ def anim(f):
     # ---- Frank
     K = F_B; K.at(FX, FY, 0); rl, rr = K.W((.17, -.05, .56)), K.W((-.17, -.05, .56)); AL, AR = V((.30, .10, CT + .02)), V((-.12, .12, CT + .02)); LC, RC = V(AL), V(AR); ex, hy, ht, hn, le, sq, yaw = "happy", 0., 0., 0., .02, 1., 0.
     show(P0.root, 0); P0.put((0, 0, -9)); hl = lambda c, p, d, k=1.: c.hold(p, d, k, .55, (0, -1, 0))
-    M1 = V((.50, -.02, 1.00)); M2 = V((.50, -.02, 1.00)); bp, bs, br = V((-.075, FY - .155, .80)), .42, 0.; ip, ir, iv = V((.2, .3, .5)), 0., 0
+    M1 = V((.45, -.04, 1.00)); M2 = V((.50, -.02, 1.00)); bp, bs, br = V((-.075, FY - .155, .80)), .42, 0.; ip, ir, iv = V((.2, .3, .5)), 0., 0
     yaw = lerp(24, 0, ss((f - 650) / 8))
     if f < 660:                                 # the same lick, the same cap: only the moustache is new
         lk = .5 - .5 * math.cos((f - 640) * TAU / 14); out = 1 - ss((f - 648) / 3); K.at(FX, FY, yaw); g = V((.165, .06, .885)).lerp(V((.29, .02, .94)), ss((f - 650) / 7)); AR = g; hl(P0, g, V((.20, -.10, 1))); AL = LC; ex = "ip_lick" if f < 650 else "dl_joy"; hy = -.30 * (1 - ss((f - 650) / 6)); ht = -.06 * lk
     elif f < 694:                               # sells: one for the girl, one for the boy
-        t0 = 660 if f < 677 else 677; pc = PC if f < 677 else PO_; w = f - t0; tk, gv, bk = ss(w / 3.5), ss((w - 2.5) / 5), ss((w - 9.5) / 4); gp = V((.29, .02, .94)) if t0 == 660 else V((.24, .04, .98)); AR = (V((.29, .02, .94)) if t0 == 660 else RC).lerp(gp, tk).lerp(M1 + V((-.02, .045, -.005)), gv).lerp(RC, bk); AL = LC; ex = "dl_joy" if w < 10 else "happy"; hy = .42 * gv * (1 - bk * .5); hn = .10 * gv; le = .10 * gv * (1 - bk)
+        t0 = 660 if f < 677 else 677; pc = PC if f < 677 else PO_; w = f - t0; tk, gv, bk = ss(w / 3.5), ss((w - 2.5) / 5), ss((w - 9.5) / 4); gp = V((.29, .02, .94)) if t0 == 660 else V((.24, .04, .98)); AR = (V((.29, .02, .94)) if t0 == 660 else RC).lerp(gp, tk).lerp(M1 + V((-.02, .045, -.005)), gv).lerp(RC, bk); AL = LC; ex = "dl_joy" if w < 10 else "happy"; hy = .42 * gv * (1 - bk * .5); le = .02 + .20 * gv * (1 - bk); yaw = 22 * gv * (1 - bk)
         if t0 == 660: hl(P0, V((.29, .02, .94)).lerp(V((.16, .30, .66)), ss(w / 3)), V((.20, -.10, 1))) if w < 3 else None
     else:                                       # his own badge + an icicle, mashed
         tk = ss((f - 695) / 4); up = ss((f - 700) / 7); wd = ss((f - 737) / 5); cl = ss((f - 742) / 4); kn = f >= 746; op = ss((f - 767) / 6)
@@ -85,17 +85,18 @@ def anim(f):
         if f >= 722: iv = 1; ih = V((.26, .30, .88)).lerp(RB, iu); ip = ih + V((0, -.02, .10)); ir = .10 * math.sin(f * .4) * (1 - wd); AL = ih
         hy = -.28 * up * (1 - ic) + .30 * iu * (1 - wd); ht = .06 * math.sin((f - 700) * .16) * (1 - wd)
         if f >= 737:
-            wl, wr = LB + V((-.12, .02, .06)), RB + V((.12, .02, .06)); bp = LB.lerp(wl, wd).lerp(C + V((-.05, 0, .0)), cl); q = RB.lerp(wr, wd).lerp(C + V((.05, 0, 0)), cl); AR = bp + V((-.11, 0, -.02)); AL = q; ip = q + V((0, -.02, .10)); sq = 1 + .05 * wd * (1 - cl) - .10 * bump(f, 747, 3); hn = .12 * cl
+            wl, wr = LB + V((-.12, .02, .06)), RB + V((.12, .02, .06)); bp = LB.lerp(wl, wd).lerp(C + V((-.05, 0, .0)), cl); q = RB.lerp(wr, wd).lerp(C + V((.05, 0, 0)), cl); AR = bp + V((-.11, 0, -.02)); AL = q; ip = q + V((0, -.02, .10)); sq = 1 + .05 * wd * (1 - cl) - .10 * bump(f, 747, 3); hn = .03 * cl
         if kn:                                  # kneads the lump
-            iv = 0; bs = 0; j = f - 746; a = j * .95; s_ = 1 - op; SQ.location = C; wz = .22 * math.sin(a); k = ss(j / 2) * (1 - ss((f - 770) / 2)); SQ.scale = (max(1e-4, k * (1 + wz)), max(1e-4, k), max(1e-4, k * (1 - wz))); SQ.rotation_euler = (0, a * .3, 0); hw = .085 * (1 + wz); AR = C + V((-hw - .015, -.01, .035 * math.sin(a * .5))); AL = C + V((hw + .015, -.01, -.035 * math.sin(a * .5))); ht = .07 * math.sin(a * .5) * s_; hn = .12 * s_; hy = 0
+            iv = 0; bs = 0; j = f - 746; a = j * .95; s_ = 1 - op; SQ.location = C; wz = .22 * math.sin(a); k = ss(j / 2) * (1 - ss((f - 770) / 2)); SQ.scale = (max(1e-4, k * (1 + wz)), max(1e-4, k), max(1e-4, k * (1 - wz))); SQ.rotation_euler = (0, a * .3, 0); hw = .085 * (1 + wz); AR = C + V((-hw - .015, -.01, .035 * math.sin(a * .5))); AL = C + V((hw + .015, -.01, -.035 * math.sin(a * .5))); ht = .07 * math.sin(a * .5) * s_; hn = .03 * s_; hy = 0
             for i in range(7):
                 u = (f - 747 - i * 3.1) / 9; an = .35 + i * 2.4
                 if 0 < u < 1 and f < 772: PF.puff(i, C + V((.17 * math.cos(an) * (1 + .6 * u), -.05, .04 + .10 * abs(math.sin(an)) * u - .04)), .030 + .030 * u, .75 * (1 - u))
-            burst(ST, f, 746, C + V((0, -.08, 0)), .16, .34, .05, 13, -2.6, -.5)
+            [burst(q_, f, 746, C + V((0, -.08, .02)), .24, .44, .045, 11, a_, a_ + .62) for q_, a_ in ((ST[:4], .0), (ST[4:], math.pi - .62))]
             if f >= 770:
                 hi = V((.33, .02, 1.12)); g = C.lerp(hi, eo((f - 770) / 6, 3)); tw = .10 * math.sin((f - 776) * .28) * ss((f - 776) / 4); hl(P0, g, V((.12 + tw, -.05, 1)), eo((f - 769.5) / 4, 2)); AL = g; AR = AR.lerp(K.W((-.33, -.16, 1.16)), ss((f - 772) / 5)); sq = 1 + .07 * bump(f, 775, 5); ht = -.08 * op; hy = .10 * op
                 for i, o in enumerate(MI): u = ((f - 774 - i * 3) % 20) / 20; an = i * .9; o.location = V((.38, -.12, 1.32)) + V((.19 * math.cos(an), 0, .20 * math.sin(an))); o.rotation_euler = (0, .3 * u, 0); show(o, .038 * math.sin(math.pi * u) if f >= 774 + i * 3 and math.cos(an) > -.35 else 0)
-    if f >= 660: K.at(FX, FY, 0)
+    K.cap.location = (0, 0, .020); K.cap.rotation_euler = (-.12, 0, 0)      # cap pushed back a little: the eyes stay free
+    if f >= 660: K.at(FX, FY, yaw)
     K.pose(f, ex, armL=AL, armR=AR, head_yaw=hy, head_tilt=ht, head_nod=hn, lean=le, squash=sq, nb=0 if ex in ("ip_lick", "ck_strain", "gr_awe", "dl_joy") else None)
     if f < 652 and out > .03:                   # the tongue, once the head is where it belongs
         bpy.context.view_layer.update(); m = mouth(K, .04, .36); c = V(P0.root.matrix_basis @ V((0, 0, .15))); sd = (m - c); ax = V((.20, -.10, 1)).normalized(); sd = (sd - ax * sd.dot(ax)).normalized(); t = c + sd * .088 + ax * lerp(-.03, .06, lk); TG.set(m - (t - m).normalized() * .03, m.lerp(t, max(.05, out)), .032)
