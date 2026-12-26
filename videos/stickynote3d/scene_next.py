@@ -38,7 +38,7 @@ finish_uv()
 # ---------------- cast and the things in their hands
 AR = art(); SP = spencer(); CK = clerk(); JR = jar("jr"); BK = Book("bk", "#e8352f", .175, .25); WT = bpy.data.materials.get("sn_white") or T.toon("sn_white", "#ffffff", shadow=(.74, .70, .88), ao=False, grad=.35); GS = Slab("gs", .062, .20, WT, WT, 2, 10, .003, .006); GS.o.rotation_mode = "QUATERNION"; DB = goopad("db", .020, .006); DB.rotation_mode = "QUATERNION"
 SK = _em("sk"); SK.rotation_mode = "QUATERNION"; stack("sks", .27, .20, .20, (0, 0, .10), 0, SK); ST = stars(6); PF = puffs(6); STR = Drip("sd"); W_ = Walk([(-.25, -.10), (.14, -.46), (.92, -.40), (1.24, -.24), (1.66, -.18), (2.02, -.12)], GO, IN_, .30); WP, WN = Wipe("wp", "song", (-.25, 1.), .3), Wipe("wn", "note", (-.35, 1.), .5)
-K_ = [(803, (.10, -2.80, 1.14), (.12, 0, 1.03), 48), (822, (.12, -2.86, 1.15), (.13, 0, 1.04), 48), (846, (.05, -2.72, 1.14), (.10, 0, 1.03), 48), (880, (.13, -2.66, 1.13), (.12, 0, 1.03), 48), (906, (.10, -2.84, 1.16), (.12, 0, 1.05), 48), (918, (.14, -2.98, 1.18), (.14, 0, 1.06), 48), (934, (.84, -3.10, 1.22), (.82, 0, 1.08), 48), (954, (2.20, -3.15, 1.24), (2.28, 0, 1.11), 48), (972, (2.50, -3.00, 1.22), (2.42, 0, 1.11), 48), (1006, (2.46, -2.88, 1.20), (2.42, 0, 1.08), 48), (1050, (2.36, -2.66, 1.18), (2.40, 0, 1.08), 48)]
+K_ = [(803, (.10, -2.80, 1.14), (.12, 0, 1.03), 48), (822, (.12, -2.86, 1.15), (.13, 0, 1.04), 48), (846, (.02, -2.80, 1.14), (.075, 0, 1.03), 48), (880, (.10, -2.74, 1.13), (.095, 0, 1.03), 48), (906, (.10, -2.84, 1.16), (.12, 0, 1.05), 48), (918, (.14, -2.98, 1.18), (.14, 0, 1.06), 48), (934, (.84, -3.10, 1.22), (.82, 0, 1.08), 48), (954, (2.20, -3.15, 1.24), (2.28, 0, 1.11), 48), (972, (2.50, -3.00, 1.22), (2.42, 0, 1.11), 48), (1006, (2.44, -2.98, 1.20), (2.39, 0, 1.08), 48), (1050, (2.33, -2.86, 1.18), (2.365, 0, 1.08), 48)]
 def rot(*e): return Euler(e).to_quaternion()
 TRAY = Matrix(((0, 0, 1), (0, -1, 0), (1, 0, 0))).to_quaternion()
 def anim(f):
@@ -51,7 +51,7 @@ def anim(f):
     Y = rot(0, 0, AR.yaw); bz = .84 + .006 * math.sin(f * .12); ctr = AR.w((0, -.285, bz)); flat = rot(0, 0, math.pi); an = 14 + 66 * ss((f - SHUT) / 5); fu = max(0., min(1., (f - FLIP) / (FLIPE - FLIP))); fa = 2 * math.tau * (fu - math.sin(math.tau * fu) / math.tau * .8); shk = .10 * math.sin(f * 1.35) * ss((f - FLIPE) / 2) * (1 - ss((f - 869) / 3)); ap = ss((f - 806) / 6)
     tray = ss((f - 953) / 9); dip = .10 * ss((f - THUD) / 3) * (1 - .55 * ss((f - THUD - 5) / 9)) + .012 * math.sin(f * 1.3) * ss((f - THUD) / 3) * (1 - ss((f - 1002) / 5)); carry = ss((f - SHUT) / 5)
     if wl or nx: ctr = AR.w((0, lerp(-.20, -.17, tray), lerp(.76, .74, tray))) + V((0, 0, .014 * math.sin(f * .7) * (1 if wl and f < IN_ - 5 else 0) - dip))
-    else: ctr = ctr.lerp(AR.w((0, -.20, .76)), carry) + V((0, -.03 * math.sin(math.pi * fu), .10 * math.sin(math.pi * fu)))
+    else: ctr = ctr.lerp(AR.w((0, -.20, .76)), carry) + V((0, -.05 * math.sin(math.pi * fu), .03 * math.sin(math.pi * fu)))
     bq = Y @ flat @ rot(-.20 * (1 - carry) + fa + shk, 0, 0); bq = bq.slerp(Y @ TRAY, tray) if tray > 0 else bq; BK.root.location = ctr; BK.root.rotation_quaternion = bq; BK.open(an); M = Matrix.Translation(ctr) @ bq.to_matrix().to_4x4()
     hx, hy = BK.w * math.cos(D2(an)) + .020, BK.w * math.sin(D2(an)) * .9 + .008; e1, e2 = M @ V((-hx, hy, 0)), M @ V((hx, hy, 0))
     if carry > 0: e1, e2 = e1.lerp(M @ V((-.056, .085, .02)), carry), e2.lerp(M @ V((.056, .085, .02)), carry)
