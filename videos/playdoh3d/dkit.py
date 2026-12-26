@@ -188,7 +188,7 @@ def flowers(d, S, base, stripe, petal, heart_, leaf, n=4):
     for i in range(n):
         for j in range(n):
             x, y = (i + .25 + .5 * (j % 2)) * q, (j + .5) * h / n
-            for ox in (0, -w):
+            for ox in (0, -w, w):
                 X = x + ox; r = q * .15
                 for s in (-1, 1): d.ellipse((X + s * r * 1.5 - r * .75, y + r * 1.1, X + s * r * 1.5 + r * .75, y + r * 1.9), fill=leaf)
                 [d.ellipse((X + r * math.cos(a) - r * .72, y + r * math.sin(a) - r * .72, X + r * math.cos(a) + r * .72, y + r * math.sin(a) + r * .72), fill=petal) for a in (.31, 1.57, 2.83, 4.08, 5.34)]; d.ellipse((X - r * .55, y - r * .55, X + r * .55, y + r * .55), fill=heart_)
@@ -246,3 +246,7 @@ class Go:
 def wk(a, f, x, y, yaw, d, m=1., st=.33, z=0., back=False, **k):
     a.at(x, y, yaw, z); k_ = a.ch.scale; n = d / k_ / (2 * st); ph = -n if back else n; B = ((.085, 0, 0), (-.085, 0, 0)); lg = [tuple(V(b).lerp(V(q), m)) for q, b in zip(walk_feet(ph, st, .085), B)]; s = .11 * math.sin(ph * TAU) * m
     k.setdefault("armL", (.175, s, .53)); k.setdefault("armR", (-.175, -s, .53)); a.pose(f, k.pop("expr", "neutral"), legs=lg, bob=k.pop("bob", 0) + .016 * abs(math.sin(ph * TAU)) * m, lean=k.pop("lean", .05 * m), **k)
+def _thickwin():
+    """tkit's window with outlines thick enough to stay solid from far away (they shimmered at 2 pixels)"""
+    s = open(os.path.join(_D, "..", "teddybear3d", "tkit.py")).read(); n = next(q for q in ast.parse(s).body if isinstance(q, ast.FunctionDef) and q.name == "window"); s = ast.get_source_segment(s, n).replace("y - .085, y + .02, m)", "y - .085, y + .02, m, .013)").replace("m, .012)", "m, .012, .013)"); assert s.count(".013") == 2; exec(s, globals())
+_thickwin()

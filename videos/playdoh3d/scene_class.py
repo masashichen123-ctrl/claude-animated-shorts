@@ -10,7 +10,7 @@ def dots(d, S):
         for j in range(6): x, y = (i + .25 + .5 * (j % 2)) * q, (j + .5) * q; r = q * .13; d.ellipse((x - r, y - r, x + r, y + r), fill="#b4dcff")
 o = T.box("cw", (12.6, .1, 4.6), (-1.0, YW + .05, 2.2), T.toon("cl_wall", "#ffffff", tex=tex("cl_dots", (1024, 1024), dots), shadow=SH), c="noline"); T.uv_box(o, 1.5)
 floor("cwf", -7.3, 5.3, -7., YW + .1, T.toon("cl_floor", "#ffffff", tex=boards("clfl", "#f0b878", "#a86a44"), shadow=SH)); COR = mk("clcor", "#ff7a5c", shade=(.72, .52, .68)); SUN = mk("clsun", "#ffd02e", shade=(.76, .56, .62), gloss=.25); GRN = mk("clgrn", "#2fbf6a", gloss=.25); BLU = mk("clblu", "#3f7af0", gloss=.25); WD = mk("clwd", "#c87a44", shade=(.64, .52, .70), gloss=.2)
-ib("cdd", 12.6, .06, .80, (-1., YW - .01, .40), COR, .01, .007); ib("cdr", 12.6, .12, .07, (-1., YW - .05, .83), WHT, .015, .008)
+ib("cdd", 12.6, .06, .80, (-1., YW - .01, .40), COR, .01, .007); ib("cdr", 12.6, .12, .07, (-1., YW - .05, .83), WHT, .015, .013)
 rugell("crg", 0, -.35, 1.75, 1.45, ((1., "#ff4f7a"), (.93, "#ffe27a"), (.86, "#35b56a"), (.70, "#5fd08a"), (.66, "#35b56a"))); rugell("crg2", TX, -.30, 1.05, .80, ((1., "#3f7af0"), (.92, "#ffe27a"), (.85, "#6a9cff")))
 def board_(d, S):
     w, h = S; d.rectangle((0, 0, w, h), fill="#1f6a55"); c = "#f4fff0"; d.ellipse((w * .70, h * .10, w * .84, h * .10 + w * .14), outline="#ffe27a", width=12); [d.line((w * .77 + 85 * math.cos(a), h * .10 + w * .07 + 85 * math.sin(a), w * .77 + 120 * math.cos(a), h * .10 + w * .07 + 120 * math.sin(a)), fill="#ffe27a", width=11) for a in [i * TAU / 8 for i in range(8)]]
@@ -19,7 +19,7 @@ framed("cbd", tex("cl_bd", (1100, 760), board_), 1.75, 1.18, (TX, YW, 1.68), "#c
 def yard(d, S): w, h = S; gradient(d, S, "#3f9af0", "#9ad4ff", "#e8f8ff"); [d.ellipse((x * w - r, y * h - r * .5, x * w + r, y * h + r * .5), fill="#ffffff") for x, y, r in ((.2, .2, 110), (.32, .24, 90), (.82, .3, 100))]; d.rectangle((0, h * .72, w, h), fill="#6ad060"); d.rectangle((w * .64, h * .45, w * .69, h * .80), fill="#a86a44"); [d.ellipse((w * .665 - r + x, h * y - r, w * .665 + r + x, h * y + r), fill=c) for x, y, r, c in ((-70, .42, 95, "#3fae50"), (70, .40, 100, "#48bc58"), (0, .30, 110, "#5acc64"))]; d.line((w * .08, h * .84, w * .20, h * .52, w * .32, h * .84), fill="#ff5a4a", width=16, joint="curve"); d.line((w * .20, h * .52, w * .44, h * .84), fill="#ffd02e", width=18)
 window("cwn", .0, 2.05, 1.70, 1.35, YW, tex("cl_yd", (1100, 880), yard), WHT, 1.7, 2, 1)
 for s in (-1, 1): cloth(f"ccu{s}", s * 1.12 - .20, s * 1.12 + .20, YW - .19, 1.15, 2.95, 3, .036, mk("clcu", "#ffd02e", shade=(.76, .56, .62)), .009)
-hrod("ccr", V((-1.45, YW - .19, 2.98)), V((1.45, YW - .19, 2.98)), .025, GLD2, .006)
+hrod("ccr", V((-1.45, YW - .19, 2.98)), V((1.45, YW - .19, 2.98)), .025, GLD2, .012)
 def kidpic(k):
     def fn(d, S):
         w, h = S; d.rectangle((0, 0, w, h), fill=("#fff8e0", "#ffe9f0", "#e8fbe8", "#eaf0ff")[k % 4]); c = ("#ff4f5a", "#3f7af0", "#2fae5a", "#ff9a1f")[k % 4]
@@ -81,7 +81,7 @@ def anim(f):
         reach_ = V((0, 0, 0)); hL, hR = P_ + sd * wl, P_ - sd * wl
         if f < land - 2: k = ss((f - 640 + 14) / 8); hL, hR = O + ft * .20 + sd * .22 + V((0, 0, .40)), O + ft * .20 - sd * .22 + V((0, 0, .40)); hL = hL.lerp(H + sd * .13, ss((f - land + 9) / 6)); hR = hR.lerp(H - sd * .13, ss((f - land + 9) / 6))
         gL = (hL, hR); wv = math.sin(f * .38 + ph); C.ARM_L = lerp(.27, .39 if i > 1 else .345, up); top = O + ft * .16 + V((0, 0, (1.24 if i > 1 else 1.12) + hop)); uL, uR = top + sd * (.36) + V((0, 0, .05 * wv)), top - sd * (.36) - V((0, 0, .05 * wv)); hL, hR = hL.lerp(uL, up), hR.lerp(uR, up)
-        if i < 2: so = -1 if i == 0 else 1; b0 = V((x + so * .20, y - .30, .74 + hop)); hL, hR = P_ + sd * wl, P_ - sd * wl; hL = hL if f >= land - 2 else H; k_ = b0 + V((so * .02, -.02, .05)), b0 + V((-so * .02, -.02, -.10)); m_ = (k_[0], k_[1]) if so > 0 else (k_[1], k_[0]); hi = ss((f - HAT + 6) / 5); m_ = tuple(q.lerp(O + ft * .10 + V((z_ * .36, 0, 1.12 + hop)), hi) for q, z_ in zip(m_, (1, -1))); base_ = (H0[0], H0[1]) if (H0 := (hL, hR) if f >= land - 2 else gL) else 0; hL, hR = base_[0].lerp(m_[0], up), base_[1].lerp(m_[1], up)
+        if i < 2: so = -1 if i == 0 else 1; b0 = V((x + so * .20, y - .30, .74 + hop)); hL, hR = P_ + sd * wl, P_ - sd * wl; hL = hL if f >= land - 2 else H; k_ = b0 + V((so * .02, -.02, .05)), b0 + V((-so * .02, -.02, -.10)); m_ = (k_[0], k_[1]) if so > 0 else (k_[1], k_[0]); hi = ss((f - HAT + 6) / 5); m_ = tuple(q.lerp(O + (V((z_ * .37, -.10, 1.12 + hop)) if z_ == so else V((z_ * .215, -.17, .52 + hop))), hi) for q, z_ in zip(m_, (1, -1))); base_ = (H0[0], H0[1]) if (H0 := (hL, hR) if f >= land - 2 else gL) else 0; hL, hR = base_[0].lerp(m_[0], up), base_[1].lerp(m_[1], up)
         ex = pick(f, ("happy", "smile", "rm_puzzle", "happy")[i], (land, ("pt_ooh", "ck_awe", "pt_huh", "dl_joy")[i]), (668 + 3 * i, ("ip_sly", "happy", "grin", "ip_lick" if 0 else "happy")[i]), (WILD - 1, ("dl_joy", "laugh", "dl_joy", "gr_awe")[i]), (HAT + 2, ("grin", "dl_joy", "laugh", "dl_joy")[i]), (BIG + 5, ("ck_awe", "dl_joy", "pt_ooh", "laugh")[i]))
         yv = yw * (1 - .55 * up); a.at(x, y, yv, hop); a.pose(f, ex, nb=True, armL=hL, armR=hR, head_yaw=(0, 0, .55, -.55)[i] * (0 if not wild else 0) - D2(yv) * .45 * (1 if i > 1 else 0), head_nod=.10 * got * (1 - wd), head_tilt=.10 * math.sin(f * .30 + ph) * (.4 + .6 * wd))
         # small snakes, thrown up and away before the hats come down
@@ -93,7 +93,7 @@ def anim(f):
         else: sn.set(((0, 0, 0), (0, 0, 1)), .01, vis=False)
         # hats
     for i, h in enumerate(HT):
-        t0 = HAT + (0, 1, 2, 1, 4)[i]; u = clamp((f - t0 + 6) / 6); on(h, f >= t0 - 6); b = bump(f, t0 + 1, 5) * (f >= t0); h.scale = (1 + .14 * b, 1 + .14 * b, 1 - .30 * b); h.location = (0, .012, RZ * .44 + 2.4 * (1 - u * u)); h.rotation_euler = (0, .5 * (1 - u) + (.05 * math.sin(f * .4 + i) if u >= 1 else 0), 0)
+        t0 = HAT + (0, 1, 2, 1, 4)[i]; u = clamp((f - t0 + 6) / 6); on(h, f >= t0 - 6); b = bump(f, t0 + 1, 5) * (f >= t0); hs = 1.07 if i in (0, 3) else 1.; h.scale = (hs * (1 + .14 * b), hs * (1 + .14 * b), (1.16 if i in (0, 3) else 1.) * (1 - .30 * b)); h.location = (0, .012, RZ * .44 + (.035 if i in (0, 3) else 0) + 2.4 * (1 - u * u)); h.rotation_euler = (0, .5 * (1 - u) + (.05 * math.sin(f * .4 + i) if u >= 1 else 0), 0)
     # bits of dough fly when it all goes off
     for i, q in enumerate(BITS):
         v = (f - WILD - (i % 3)) / 22; a = D2(18 + 11 * i if i < 6 else 162 - 11 * (i - 6)); on(q.root, 0 < v < 1)
