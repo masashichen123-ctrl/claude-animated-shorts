@@ -214,7 +214,7 @@ def true_lines(sc, eps=.012, step=5.):
             except Exception as x: seen = None; s.x = x
             R = [s.m @ V3((q.x + dx * r, q.y + dy * r, q.z)) for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (.7, .7), (-.7, .7), (.7, -.7), (-.7, -.7))]
             if seen: return not any(d is None or d > -e for d in (s.first(p, -e, 1) for p in R[:5])), seen
-            g = max(.05, .012 * L); D = []; s.h += 1                                      # own surface on one side, open depth on the other, nothing before either
+            g = max(.03, .005 * L); D = []; s.h += 1                                      # own surface on one side, open depth on the other, nothing before either
             for p in R[1:]:
                 d = s.first(p, g, 2)
                 if d is not None and d < -g: s.why[s.last] = s.why.get(s.last, 0) + 1; return True, seen

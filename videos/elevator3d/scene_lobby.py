@@ -4,6 +4,11 @@ from ekit import *; from ekit import _em, _hull, _cyl
 B0, B1, B2 = 205, 318, 553; HIT1, HIT2, SHINE = 335, 343, 354; SLIP, DING, CLOSE = 419, 519, 540
 YM = 0.0; YB = -9.6; ZT = 4.9; MX, MHW, MHH, MZ = 1.0, .35, .80, 1.35; DW, ZL = .42, 2.06
 light((.46, .58, -.68), 1.0, "#ffe2b0")
+_wb = wbox
+def wbox(name, sx, sy, sz, loc, mat, uv=None):
+    """pieces on the wall stop 6 mm before it: a back edge lying exactly in the wall made its ink line break up"""
+    if abs(loc[1] + sy / 2 - YM) < 1e-4: sy -= .006; loc = (loc[0], loc[1] - .003, loc[2])
+    return _wb(name, sx, sy, sz, loc, mat, uv)
 # ---------------- set
 UW = 7.2                          # the door wall is one painting, 7.2 m wide: peach stone with the long evening shadow of the windows behind us
 def wallp(d, S):
