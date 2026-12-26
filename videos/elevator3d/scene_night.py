@@ -22,9 +22,9 @@ for s in (-1, 1):
     wbox(f"side{s}", .03, YM - YD - .02, ZT - .01, (s * (HX + .015), (YM + YD) / 2 + .01, ZT / 2), CARN, 1.4); wbox(f"sk{s}", .02, YM - YD - .04, .26, (s * (HX - .006), (YM + YD) / 2, .13), CARD_); o = rod(f"rail{s}", V((s * (HX - .035), YM - .06, .80)), V((s * (HX - .035), YD + .16, .80)), .016, GLD, c="noline"); _hull(o, .007, taper=0)
     b = wbox(f"blk{s}", 6, YM - YD, ZT, (s * (HX + .03 + 3), (YM + YD) / 2, ZT / 2), WALLN, 2.0); NOMIR.append(b)
     wbox(f"dad{s}", 5.95, .04, .90, (s * (HX + .10 + 3), YD - .02, .45), DADON); wbox(f"dadr{s}", 5.95, .07, .06, (s * (HX + .10 + 3), YD - .03, .92), BRN)
-    wbox(f"jam{s}", .15, .16, ZL + .12, (s * (DW + .075), YD - .02, (ZL + .12) / 2), BRN); wbox(f"jami{s}", .05, .17, ZL + .02, (s * (DW + .068), YD - .024, ZL / 2), CARD_)
+    wbox(f"jam{s}", .15, .16, ZL - .016, (s * (DW + .075), YD - .02, (ZL - .016) / 2), BRN); wbox(f"jami{s}", .05, .17, ZL + .02, (s * (DW + .068), YD - .024, ZL / 2), CARD_)
 kb = wbox("kickb", 2 * HX, .02, .26, (0, YM - .011, .13), CARD_); NOMIR.append(kb)
-LIN = [wbox("lin", 2 * HX + .062, .12, ZT - ZL, (0, YD + .0585, (ZT + ZL) / 2), WALLN, 2.0), wbox("lint", 2 * DW + .30, .16, .13, (0, YD - .02, ZL + .05), BRN)]
+LIN = [wbox("lin", 2 * HX + .062, .12, ZT - ZL, (0, YD + .0585, (ZT + ZL) / 2), WALLN, 2.0), wbox("lint", 2 * DW + .33, .19, .13, (0, YD - .035, ZL + .05), BRN)]
 crn = wbox("crown", 13, .14, .16, (0, YD - .07, 3.06), BRN); LIN.append(crn)
 # floor dial over the door
 dl = lathe("dial", [(0, .02), (.24, .02), (.25, 0), (0, 0)], WHT, "noline", 40); dl.rotation_euler = (math.pi / 2, 0, 0); dl.location = (0, YD - .01, 2.52); _hull(dl, .012, taper=0); LIN.append(dl); dn = rod("dneed", V((0, YD - .045, 2.52)), V((.13, YD - .045, 2.63)), .013, RED, c="noline"); LIN.append(dn)

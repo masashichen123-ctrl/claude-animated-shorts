@@ -36,7 +36,7 @@ glow("lgl", LX, YB - .20, 1.98, .9, .9, "#ffe3a0", .34)
 # round table
 TB = _em("tb"); o = _cyl("tbt", 1.0, .06, (0, 0, TZ - .03), sf("table", "#d9743e", gloss=.35)); o.scale = (1.02, .66, 1); A(TB, o, .010); o = _cyl("tbr", 1.0, .035, (0, 0, TZ - .075), sf("table2", "#9a4a32")); o.scale = (.97, .62, 1); A(TB, o, .008); A(TB, lathe("tbl", [(0, .10), (.30, .10), (.27, .125), (.10, .16), (.075, .32), (.12, .43), (.20, .54), (0, .54)], sf("table2", "#9a4a32"), "noline", 32, smooth=True), .010)
 for i, (r1, z1, h1) in enumerate(((.47, .012, .045), (.37, .057, .045))): o = _cyl(f"tbf{i}", r1, h1, (0, 0, z1 + h1 / 2), sf("table" if i else "table2", "#d9743e" if i else "#9a4a32", gloss=.3)); A(TB, o, .011)       # stepped foot, flat on the rug
-TB.location = (0, -.02, 0); o = _cyl("tbsh", 1.0, .004, (.10, .10, .0265), T.flat("st_fsh", "#7a1f52"), c=W); o.scale = (.62, .56, 1); o.visible_shadow = False
+TB.location = (0, -.02, 0); o = _cyl("tbsh", 1.0, .004, (.10, .10, .0265), T.flat("st_fsh", "#7a1f52"), c="noline"); o.scale = (.62, .56, 1); o.visible_shadow = False
 # ---------------- the book: hinge along y at x = 0; right half lies still, the cover and four sheets turn over
 BK = _em("bk"); BK.location = (0, -.06, TZ); PW, PD = .56, .74; COV = sf("cover", "#6a3fc0", gloss=.3); PAP = sf("paper", "#fff4d8"); SHT = [_em(f"sh{i}") for i in range(5)]
 A(BK, box("bkc", PW + .03, PD + .05, .022, (PW / 2 + .01, 0, .011), COV, .006), .008); A(BK, box("bkp", PW, PD, .042, (PW / 2, 0, .044), PAP, .004), .006); [A(BK, box(f"bkl{i}", PW + .002, PD + .002, .003, (PW / 2, 0, .033 + .009 * i), sf("paper2", "#d9b98a")), 0) for i in range(3)]
@@ -117,6 +117,7 @@ def anim(f):
         aL, aR = V((HX + .17, HY - .28, .70)).lerp(fx + V((gap, 0, 0)), cl).lerp(V((HX + .33, HY - .10, 1.00)), sh), V((HX - .20, HY - .30, .70)).lerp(fx - V((gap, 0, 0)), cl).lerp(V((HX - .33, HY - .14, 1.00)), sh)
         H.pose(f, "happy" if f < 574 else "pt_huh" if f < FOLD else "shock" if f < SHUT + 6 else "bs_beg", nb=True, armL=aL, armR=aR, head_yaw=-.35 - .25 * lk * (1 - ss((f - FOLD) / 5)), head_nod=.05, head_tilt=.10 * w * cl - .20 * sh); H.quiff(0, .35 * math.sin(f * .5) * cl + .6 * ju, .2 * w)
         pose_puffs(PF, (.25, -.10, TZ + .10), .46, (f - SHUT - 1) / 15, .0)
+    for o in PF: o.location.z = max(o.location.z, TZ + .06 + o.scale.x * .5)      # dust stays above the table top
     CT.pose(-1.45, YB - .02, 20, f, None, .35 * math.sin(f * .06), z=.125 + .465 * 4, sc_=.84)
     nt = ss((f - 606) / 16) if late else 0; sun.data.energy = T.KEY * lerp(1.05, .82, nt); sun.data.color = tuple(lerp(a, b, nt) for a, b in zip(T.hexrgb("#ffd9a0")[:3], T.hexrgb("#c9b0ff")[:3]))
     fk = lambda: V((0, .1, 1.0))
