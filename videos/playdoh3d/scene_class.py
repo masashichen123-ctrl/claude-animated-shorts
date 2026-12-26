@@ -93,7 +93,7 @@ def anim(f):
         else: sn.set(((0, 0, 0), (0, 0, 1)), .01, vis=False)
         # hats
     for i, h in enumerate(HT):
-        t0 = HAT + (0, 1, 2, 1, 4)[i]; u = clamp((f - t0 + 6) / 6); on(h, f >= t0 - 6); b = bump(f, t0 + 1, 5) * (f >= t0); hs = 1.07 if i in (0, 3) else 1.; h.scale = (hs * (1 + .14 * b), hs * (1 + .14 * b), (1.16 if i in (0, 3) else 1.) * (1 - .30 * b)); h.location = (0, .012, RZ * .44 + (.035 if i in (0, 3) else 0) + 2.4 * (1 - u * u)); h.rotation_euler = (0, .5 * (1 - u) + (.05 * math.sin(f * .4 + i) if u >= 1 else 0), 0)
+        t0 = HAT + (0, 1, 2, 1, 4)[i]; u = clamp((f - t0 + 6) / 6); on(h, f >= t0 - 6); b = bump(f, t0 + 1, 5) * (f >= t0); hs = (1.07, 1.12, 1., 1.07, 1.)[i]; h.scale = (hs * (1 + .14 * b), hs * (1 + .14 * b), (1.16, 1.12, 1., 1.16, 1.)[i] * (1 - .30 * b)); h.location = (0, .012, RZ * .44 + (.035, .075, 0, .035, 0)[i] + 2.4 * (1 - u * u)); h.rotation_euler = (0, .5 * (1 - u) + (.05 * math.sin(f * .4 + i) if u >= 1 else 0), 0)
     # bits of dough fly when it all goes off
     for i, q in enumerate(BITS):
         v = (f - WILD - (i % 3)) / 22; a = D2(18 + 11 * i if i < 6 else 162 - 11 * (i - 6)); on(q.root, 0 < v < 1)

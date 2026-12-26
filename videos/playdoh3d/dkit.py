@@ -246,7 +246,8 @@ class Go:
 def wk(a, f, x, y, yaw, d, m=1., st=.33, z=0., back=False, **k):
     a.at(x, y, yaw, z); k_ = a.ch.scale; n = d / k_ / (2 * st); ph = -n if back else n; B = ((.085, 0, 0), (-.085, 0, 0)); lg = [tuple(V(b).lerp(V(q), m)) for q, b in zip(walk_feet(ph, st, .085), B)]; s = .11 * math.sin(ph * TAU) * m
     k.setdefault("armL", (.175, s, .53)); k.setdefault("armR", (-.175, -s, .53)); a.pose(f, k.pop("expr", "neutral"), legs=lg, bob=k.pop("bob", 0) + .016 * abs(math.sin(ph * TAU)) * m, lean=k.pop("lean", .05 * m), **k)
+WOL, WBK = .013, .02      # outline of a window frame, and where the frame ends (behind or in front of the glass)
 def _thickwin():
     """tkit's window with outlines thick enough to stay solid from far away (they shimmered at 2 pixels)"""
-    s = open(os.path.join(_D, "..", "teddybear3d", "tkit.py")).read(); n = next(q for q in ast.parse(s).body if isinstance(q, ast.FunctionDef) and q.name == "window"); s = ast.get_source_segment(s, n).replace("y - .085, y + .02, m)", "y - .085, y + .02, m, .013)").replace("m, .012)", "m, .012, .013)"); assert s.count(".013") == 2; exec(s, globals())
+    s = open(os.path.join(_D, "..", "teddybear3d", "tkit.py")).read(); n = next(q for q in ast.parse(s).body if isinstance(q, ast.FunctionDef) and q.name == "window"); s = ast.get_source_segment(s, n).replace("y - .085, y + .02, m)", "y - .085, y + WBK, m, WOL)").replace("m, .012)", "m, .012, .013)"); assert s.count(".013") == 1 and s.count("WOL") == 1; exec(s, globals())
 _thickwin()

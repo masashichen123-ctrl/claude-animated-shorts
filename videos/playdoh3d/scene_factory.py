@@ -13,6 +13,7 @@ floor("fwf", -4.8, 10.8, -6., YW + .1, T.toon("fa_floor", "#ffffff", tex=boards(
 def sky(d, S):
     w, h = S; gradient(d, S, "#4a8af0", "#9fd0ff", "#ffe6c8"); [d.rectangle((w * x, h * y, w * (x + .09), h), fill="#c8584a") for x, y in ((.12, .42), (.30, .52), (.78, .46))]; [d.rectangle((w * x - 6, h * y - 26, w * (x + .09) + 6, h * y), fill="#fff0d8") for x, y in ((.12, .42), (.30, .52), (.78, .46))]; d.rectangle((0, h * .74, w, h), fill="#8a5a9a"); d.polygon([(0, h * .74), (w * .2, h * .62), (w * .2, h * .74), (w * .4, h * .62), (w * .4, h * .74), (w * .6, h * .62), (w * .6, h * .74), (w * .8, h * .62), (w * .8, h * .74), (w, h * .62), (w, h * .74)], fill="#8a5a9a")
 SK = tex("fa_sky", (900, 900), sky)
+import dkit; dkit.WOL, dkit.WBK = .024, -.060   # far windows: the frame ends in front of the glass, so its outline shows at full width and does not shimmer
 for i, x in enumerate((-2.9, 2.55, 8.6)): window(f"fwn{i}", x, 2.15, 1.5, 1.5, YW, SK, CREAM if "CREAM" in globals() else WHT, 1.8, 2, 2)
 for s in (-1, 1): window(f"fwm{s}", BX + s * .88, 2.16, .92, 1.45, YW, SK, WHT, 1.1, 1, 2)
 tubeobj("fpp", [V((-4.7, YW - .16, 3.30)), V((3.7, YW - .16, 3.30)), V((3.85, YW - .16, 3.2)), V((3.85, YW - .16, .3))], .085, RED, .010, None, 18); tubeobj("fpp2", [V((4.15, YW - .16, .3)), V((4.15, YW - .16, 3.35)), V((4.3, YW - .16, 3.5)), V((10.7, YW - .16, 3.5))], .07, TEAL, .010, None, 18)
