@@ -46,3 +46,6 @@ You build ALL scenes of one Short (your message names it), check them, make its 
 - Commit and push after every finished scene to your branch only (`git push -u origin HEAD:<branch>`). Do not commit preview pictures. Commit messages must not name an AI model.
 - Be quick: aim to push the first finished scene within an hour and everything within about three. Long commands go in the background; never let a check be skipped to save time.
 - The last commit's message is exactly `READY <short>`. Then stop.
+
+## Voice: Liam (ElevenLabs, user's choice)
+`voice_liam/<x>.mp3` is the paid take (one per script, do not generate again), `<x>.wav` is that take fitted to the film by `fit.py`, `<x>_mix.wav` is the finished sound of a Short that is still rendering: copy it over `<x>3d/full_mix.wav` before assemble.py.
