@@ -46,8 +46,8 @@ for p in GLO.data.polygons:
     for li in p.loop_indices: v = GLO.data.vertices[GLO.data.loops[li].vertex_index].co; a = (math.atan2(v.y, v.x) / math.tau) % 1; uv[li].uv = (a if abs(a - (math.atan2(p.center.y, p.center.x) / math.tau) % 1) < .5 else a - round(a - (math.atan2(p.center.y, p.center.x) / math.tau) % 1), .5 + v.z / .36)
 A(GB, GLO, .008)
 # rug, footstool, hat on a stand
-for i, (r, c) in enumerate(((1.75, "#b8283c"), (1.60, "#f0b840"), (1.50, "#d83a4a"), (1.05, "#f0b840"), (.98, "#a8223a"))): q = _cyl(f"rug{i}", r, .010, (.1, -.25, .006 + .007 * i), mk("ofrg" + c[1:], c, shade=(.60, .46, .68))); q.scale = (1, .52, 1)
-SX, SY, SZ = -.06, -.36, .44; o = lathe("stool", [(0, SZ - .11), (.20, SZ - .11), (.225, SZ - .06), (.20, SZ - .01), (.10, SZ), (0, SZ)], RD, "noline", 36, smooth=True); o.location = (SX, SY, 0); _hull(o, .008, taper=0); o = torus("stoolr", .205, .018, (SX, SY, SZ - .115), (0, 0, 0), GO, c="noline", seg=36, rs=8); _hull(o, .005, taper=0)
+for i, (r, c) in enumerate(((1.75, "#b8283c"), (1.60, "#f0b840"), (1.50, "#d83a4a"), (1.05, "#f0b840"), (.98, "#a8223a"))): q = lathe(f"rug{i}", [(0, 0), (r, 0), (r, .010), (0, .010)], mk("ofrg" + c[1:], c, shade=(.60, .46, .68)), "noline", 120); q.location = (.1, -.25, .002 + .007 * i); q.scale = (1, .52, 1)
+SX, SY, SZ = -.06, -.36, .44; o = lathe("stool", [(0, SZ - .11), (.20, SZ - .11), (.225, SZ - .06), (.20, SZ - .01), (.10, SZ), (0, SZ)], RD, "noline", 80, smooth=True); o.location = (SX, SY, 0); _hull(o, .008, taper=0); o = torus("stoolr", .205, .018, (SX, SY, SZ - .115), (0, 0, 0), GO, c="noline", seg=80, rs=8); _hull(o, .005, taper=0)
 for i in range(4): a = D2(45 + 90 * i); ir(f"stl{i}", (SX + .13 * math.cos(a), SY + .13 * math.sin(a), SZ - .10), (SX + .19 * math.cos(a), SY + .19 * math.sin(a), .035), .020, WD2, .006)
 ir("hsp", (1.16, .28, .02), (1.16, .28, 1.52), .026, WD2, .007); ic("hsb", .17, .05, (1.16, .28, .055), WD2)
 o = lathe("hsh", [(0, .17), (.07, .185), (.13, .16), (.155, .03), (.30, .012), (.34, .035), (.335, .015), (.29, -.012), (0, -.012)], mk("hsh", "#d9b070", shade=(.68, .54, .64)), "noline", 40, smooth=True); o.location = (1.16, .28, 1.53); _hull(o, .008, taper=0); q = _cyl("hshb", .160, .04, (0, 0, .045), mk("hshb", "#7a3a2a")); q.parent = o
@@ -57,7 +57,7 @@ PUF = [[puffball(f"puf{s}{i}", [(-.55, 0, -.1, .62), (.5, 0, -.15, .60), (0, -.0
 finish_uv()
 pop_ = lambda u: 0 if u <= 0 else 1 - math.exp(-5 * u) * math.cos(8 * u) if u < 1.4 else 1.
 def anim(f):
-    C.ARM_L = lerp(.20, .375, ss((f - HUG + 1) / 4))
+    C.ARM_L = lerp(.235, .375, ss((f - HUG + 1) / 4))
     [show(o, 0) for q in PUF for o in q]; [show(o, 0) for o in HE]; GLO.rotation_euler = (0, 0, f * .02)
     # the bear: held out, put on the stool, grabbed
     dn = ss((f - PUT + 6) / 8); gr = ss((f - HUG + 1) / 4); hld = V((SX, SY - .02, .60 + .015 * math.sin(f * .3))); sit = V((SX, SY, SZ)); hg = V((X - .015, -.40, .385)); cu = ss((f - CAUGHT) / 3); tw = .05 * math.sin((f - HUG) * .42) * gr * (1 - cu)

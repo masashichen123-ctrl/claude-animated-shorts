@@ -137,8 +137,9 @@ def anim(f):
         if f < HUG - 5: g = V((x + .34, -.38, 1.12)); walk(TR, f, x, -.12, lerp(70, 30, ss((f - 333) / 6)), d, m, st=.22, expr="rm_puzzle" if f < 336 else "gr_awe", nb=True, armR=V((x + .33, -.38, .80)), armL=V((x + .16, -.10, .62)), head_nod=.08, head_yaw=.2 * math.sin(f * .3) - .15); mgl(TR)
         else:
             TR.at(xx, yy, lerp(50, 66, j)); s_ = .02 * math.sin(f * .5) * j * (1 - pe); TR.pose(f, "gr_awe" if f < HUG - 1 else "dl_joy" if f < OWL + 3 else "tn_awe" if f < 368 else "nervous", nb=True, bob=hop + s_, legs=((.085, 0, max(0, hop - .02)), (-.085, .05, max(0, hop - .02))), armL=V((x + .24, -.2, .7)).lerp(V((HX + .265, HY - .06, .84 + s_)), j), armR=V((x + .33, -.38, .80)).lerp(V((HX + .13, HY - .27, .98 + s_)), j), head_tilt=.16 * j * (1 - pe), head_nod=-.22 * pe, head_yaw=-.62 * j)
-            fl = f - HUG + 5; p = V((x + .33, -.42, .80)); GLS.location = p + V((-.075 * fl, -.012 * fl, .034 * fl - .0042 * fl * fl)); GLS.rotation_euler = (-.1, .55 - .16 * fl, .5); show(GLS, 1 if GLS.location.z > .04 else 0)
-            if GLS.location.z <= .04: GLS.location = (x - .55, -.62, .03); GLS.rotation_euler = (1.5, 0, -.9); show(GLS)
+            fl = f - HUG + 5; p = V((x + .33, -.42, .80)); GLS.location = p + V((-.02 * fl, -.02 * fl, -.0063 * fl * fl)); lq = min(1, fl / 11); GLS.rotation_euler = (-.1 + 1.6 * lq, .55 * (1 - lq), .5 - 1.4 * lq)
+            if fl >= 11: GLS.location = (x + .11, -.64, .038); GLS.rotation_euler = (1.5, 0, -.9)
+            show(GLS)
         for i, o in enumerate(ST): u = (f - HUG - i % 2) / 12; a = D2(8 + 32 * i); o.location = (HX + (.40 + .35 * u) * math.cos(a), HY - .30, 1.0 + (.62 + .3 * u) * math.sin(a) * 1.2); show(o, .06 * math.sin(math.pi * clamp(u))) if i in (0, 1, 5) and 0 < u < 1 else None
     if 312 <= f < 400:
         k = ss((f - OWL) / 4) * (1 - ss((f - 372) / 5)); OW.location = (HX, HY - .23 - .05 * k, 1.80 + .115 * k); hide(OW, k < .02); q = 1 - (1 if f % 34 in (30, 31) else 0) * .9; [setattr(e, "scale", (1 + .15 * k, 1, q)) for e in OWE]; OW.rotation_euler = (.25 * k, .35 * math.sin((f - OWL) * .16) * k, -.5 * k)

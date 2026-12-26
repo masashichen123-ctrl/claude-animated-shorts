@@ -35,7 +35,7 @@ for j in range(NZ):
         e = _em(f"cell{i}{j}"); e.location = (X0 + CW * (i + .5), YB + .24, Z0 + CH_ * j + b); q = ib(f"cp{i}{j}", CW - .10, .024, CH_ - .10, (0, 0, (CH_ - .06) / 2), CRM, 0, .005, e)
         q = ib(f"cf{i}{j}", CW - .13, .42, .022, (0, 0, .020), CRM, 0, .005, e)
         for k in (0, 1): o = inst(f"cj{i}{j}{k}", JM[(i * 2 + j + k * 3) % 6], 1.18, (-.135 + .27 * k, -.115, .034)); o.parent = e; o.visible_shadow = False
-        o = inst(f"cb{i}{j}", BM[(i + 2 * j) % 4], .137, (0, .125, .034), 180); o.parent = e; o.visible_shadow = False; CELL.append((e, i, j))
+        o = inst(f"cb{i}{j}", BM[(i + 2 * j) % 4], .137, (0, .125, .034), 180); o.parent = e; o.visible_shadow = False; e["n"] = f"{i}{j}"; CELL.append((e, i, j))
 # counter
 def ctr(d, S): w, h = S; d.rectangle((0, 0, w, h), fill="#fff0d4"); [d.rectangle((w * i / 12, 0, w * (i + .5) / 12, h), fill="#ff8fb4") for i in range(12)]; d.rectangle((0, 0, w, 16), fill="#e05a88"); d.rectangle((0, h - 60, w, h), fill="#e05a88")
 o = T.box("ctr", (2.5, .52, CT - .05), (0, 0, (CT - .05) / 2), T.toon("sh_ctr", "#ffffff", tex=tex("sh_ctr", (1500, 440), ctr), shadow=SH), c="noline"); uvplane(o); _hull(o, .010, taper=0); ib("ctrt", 2.66, .64, .06, (0, 0, CT - .03), CHO, .02, .009)
@@ -54,6 +54,7 @@ for s in (-1, 1):
             if i % 4 != k: continue
             a, e_ = D2(-165 + 30 * (i % 6) + 15 * (i // 6 % 2)), D2(-42 + 19 * (i // 6)); b_ = T.bm_sphere(1, 12, 8); b_.transform(Matrix.Translation((.150 * math.cos(a) * math.cos(e_), .150 * math.sin(a) * math.cos(e_), .142 * math.sin(e_))) @ Matrix.Diagonal((.029, .029, .029, 1))); P2_.append(b_)
         q = merged(f"gmk{s}{k}", P2_, mk("cs" + c[1:], c, gloss=.5)); q.location = (s * .70, -.56, .415); q.visible_shadow = False
+EMB = [o for o in bpy.data.objects if o.name.startswith(("bsw", "bsf", "bsr"))]
 def lolly(name, x, y, z, col, r=.065, h=.22, par=None):
     e = _em(name); e.parent = par; e.location = (x, y, z); A(e, rod(name + "s", V((0, 0, 0)), V((0, 0, h)), .008, WHT, c="noline"), .004); A(e, _cyl(name + "d", r, .024, (0, 0, h + r * .8), mk("lo" + col[1:], col, gloss=.6), X90), .006); t = [V(((r * .12 + r * .72 * i / 26) * math.cos(i * .62), -.0125, h + r * .8 + (r * .12 + r * .72 * i / 26) * math.sin(i * .62))) for i in range(27)]; q = Tube(name + "w", 27, .006, WHT, 0.0001, 6); q.set(t); q.b.o.hide_render = True; q.a.o.parent = e; q.a.o.visible_shadow = False; return e
 LB = lathe("lbase", [(0, 0), (.13, 0), (.15, .07), (.11, .12), (0, .12)], REDD, "noline", 30, smooth=True); LB.location = (-.78, .10, CT); _hull(LB, .007, taper=0); LO = [lolly(f"lo{i}", -.78 + .075 * (i - 1), .10 + .03 * (i % 2), CT + .10, SWEET[(1, 4, 3)[i]]) for i in range(3)]
@@ -111,8 +112,9 @@ def anim(f):
     for a in CI + [KD, GK]: a.hide()
     for i, o in enumerate(LO): show(o, 1 if not (i == 1 and f >= EAT - 8) else 0)
     for e in (*TB.leg, TB.h, *TB.ears): e.scale = (1, 1, 1)
+    for o in EMB: hide(o, SWAP <= f < 1003)
     # shelves: the panels turn in a wave
-    for e, i, j in CELL: u = clamp((f - WAVE - 2.2 * i - 3.0 * (NZ - 1 - j)) / 13); k = u * u * (3 - 2 * u) + .10 * math.sin(math.pi * u) * u; e.rotation_euler = (0, 0, math.pi * k)
+    for e, i, j in CELL: u = clamp((f - WAVE - 2.2 * i - 3.0 * (NZ - 1 - j)) / 13); k = u * u * (3 - 2 * u) + .10 * math.sin(math.pi * u) * u; e.rotation_euler = (0, 0, math.pi * k); [hide(bpy.data.objects[n + e["n"] + t], off) for n, t, off in (("cb", "", u <= 0), ("cj", "0", u >= 1), ("cj", "1", u >= 1))]
     mx, wx = -.52, .52; jx = ss((f - 822) / 7); CJ[2].location = (lerp(.05, .82, jx), .04 + .10 * jx, CT + .10 * math.sin(math.pi * jx)); 
     if f < SWAP:                                 # ---- newspaper, idea, sewing
         tl = ss((f - LOW) / 12); aw = ss((f - 822) / 7); pz = 1.12 + .010 * math.sin(f * .2) * tl; th = tl * 1.02; c = V((-.30, .10, pz)).lerp(V((-.30, .30, .93)), tl); c = c.lerp(V((-1.6, .5, .95)), aw)
