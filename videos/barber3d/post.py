@@ -173,49 +173,62 @@ def fast_ink(sc):
     (their Freestyle strokes are hidden under it anyway). The hulls must stay in the line pass: they hide the lines of things behind;
     without them little stubs poke over every outline. Call after setup(), once all objects exist.
     No view culling here: with it Freestyle misjudges which lines are hidden, and they blink from frame to frame."""
-    hide_covered(sc)
+    true_lines(sc)
     fs = bpy.context.view_layer.freestyle_settings; fs.use_culling = False
     for ls in fs.linesets:
         if ls.name.startswith(("ch_", "chsh_")): ls.show_render = False
 
-def hide_covered(sc, eps=.012):
-    """Freestyle now and then draws an edge that lies inside or behind something solid, for a single frame. Test every line point against the
-    real scene: it goes when the ray to it and four rays right beside it (1.6 px) all meet a surface clearly nearer to the camera."""
-    import parameter_editor as PE
+def true_lines(sc, eps=.012, step=5.):
+    """Decide by ray casting which world lines are seen; Freestyle's own answer flips from frame to frame on big or touching shapes.
+    Lines Freestyle shows go when the ray to them and four rays right beside them (1.6 px) all meet something solid clearly nearer.
+    Lines Freestyle hides come back only where they are a real edge in plain sight: nothing before them, and open depth right beside them."""
+    import os, parameter_editor as PE
     from freestyle.types import StrokeShader
     from mathutils import Vector as V3
-    skip = {}
-    def see_through(o):
+    for ls in bpy.context.view_layer.freestyle_settings.linesets:
+        if ls.name.startswith("world"): ls.select_by_visibility = False
+    kind = {}                                                                            # 0 solid, 1 outline shell, 2 glass and light beams, 3 not rendered
+    def kd(o):
         k = o.name
-        if k not in skip:
+        if k not in kind:
             m = o.data.materials[0] if getattr(o.data, "materials", None) and len(o.data.materials) else None
-            skip[k] = o.hide_render or m is None or m.name == "char_outline" or m.surface_render_method == "BLENDED"
-        return skip[k]
-    class Hide(StrokeShader):
+            kind[k] = 3 if o.hide_render else 2 if m is None or m.surface_render_method == "BLENDED" else 1 if m.name == "char_outline" else 0
+        return kind[k]
+    class True_(StrokeShader):
         def __init__(s, scene):
             StrokeShader.__init__(s); s.sc = scene; s.dg = bpy.context.evaluated_depsgraph_get(); c = scene.camera.evaluated_get(s.dg); s.m = c.matrix_world.copy(); s.o = s.m.translation.copy()
-            s.px = 1.6 * 2 * math.tan(c.data.angle / 2) / max(scene.render.resolution_x, scene.render.resolution_y); s.n = s.t = 0
-        def clear(s, p, d):
-            """True when nothing solid stands before p"""
-            u = p - s.o; L = u.length; u /= L; a = s.o; lim = L - max(eps, .004 * L); done = 0.
+            s.px = 1.6 * 2 * math.tan(c.data.angle / 2) / max(scene.render.resolution_x, scene.render.resolution_y); s.n = s.t = s.r = s.h = 0; s.x = None; s.why = {}; s.last = ""
+        def first(s, p, far, skip):
+            """depth of the first hit on the ray through p, relative to p, looking up to far behind it; None when nothing is met"""
+            u = p - s.o; L = u.length; u /= L; a = s.o; done = 0.
             for _ in range(24):
-                h, loc, nor, i, ob, mw = s.sc.ray_cast(s.dg, a, u, distance=max(lim - done, 1e-4))
-                if not h: return True
-                if not see_through(ob): return False
+                h, loc, nor, i, ob, mw = s.sc.ray_cast(s.dg, a, u, distance=max(L + far - done, 1e-4))
+                if not h: return None
+                if kd(ob) < skip: s.last = ob.name; return (loc - s.o).length - L
                 a = loc + u * 1e-4; done = (a - s.o).length
-                if done >= lim: return True
-            return True
+                if done >= L + far: return None
+            return None
+        def test(s, v):
+            q = v.point_3d; r = -q.z * s.px; L = q.length; e = max(eps, .004 * L)
+            try: seen = v.fedge.viewedge.qi == 0
+            except Exception as x: seen = None; s.x = x
+            R = [s.m @ V3((q.x + dx * r, q.y + dy * r, q.z)) for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (.7, .7), (-.7, .7), (.7, -.7), (-.7, -.7))]
+            if seen: return not any(d is None or d > -e for d in (s.first(p, -e, 1) for p in R[:5])), seen
+            g = max(.05, .012 * L); D = []; s.h += 1                                      # own surface on one side, open depth on the other, nothing before either
+            for p in R[1:]:
+                d = s.first(p, g, 2)
+                if d is not None and d < -g: s.why[s.last] = s.why.get(s.last, 0) + 1; return True, seen
+                D.append(d is None)
+            ok = any(D) and not all(D); s.r += ok; return not ok, seen
         def shade(s, stroke):
-            vs = [v for v in stroke]; bad = []
-            for v in vs:
-                q = v.point_3d; r = -q.z * s.px; ok = False
-                for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
-                    if s.clear(s.m @ V3((q.x + dx * r, q.y + dy * r, q.z)), 0): ok = True; break
-                bad.append(not ok); s.t += 1
-            n = len(bad)
-            for i, v in enumerate(vs):                                                  # lone verdicts follow their neighbours
-                w = bad[max(0, i - 2):i + 3]
-                if sum(w) * 2 > len(w): v.attribute.alpha = 0.; v.attribute.thickness = (0., 0.); s.n += 1
+            stroke.resample(step); vs = [v for v in stroke]; n = len(vs); bad = [None] * n; s.t += n
+            for i in list(range(0, n, 4)) + [n - 1]: bad[i] = s.test(vs[i])               # every 20 px, and all points where the answer changes
+            for i in range(0, n, 4):
+                j = min(i + 4, n - 1)
+                for k in range(i + 1, j): bad[k] = bad[i] if bad[i] == bad[j] else s.test(vs[k])
+            for i, v in enumerate(vs):                                                   # lone verdicts follow their neighbours
+                w = [b[0] for b in bad[max(0, i - 2):i + 3]]
+                if sum(w) * 2 > len(w): v.attribute.alpha = 0.; v.attribute.thickness = (0., 0.); s.n += bool(bad[i][1])
     keep = []
-    def add(scene, layer, lineset): h = Hide(scene); keep[:] = keep[-3:] + [h]; return [h]
-    PE.callbacks_modifiers_post.append(add); PE.callbacks_lineset_post.append(lambda *a: print("covered line points hidden", keep[-1].n, "of", keep[-1].t, flush=True) if keep else None)
+    def add(scene, layer, lineset): h = True_(scene); keep[:] = keep[-3:] + [h]; return [h]
+    PE.callbacks_modifiers_post.append(add); PE.callbacks_lineset_post.append(lambda *a: print("line points", keep[-1].t, "hidden", keep[-1].n, "brought back", keep[-1].r, "of", keep[-1].h, keep[-1].x or "", sorted(keep[-1].why.items(), key=lambda q: -q[1])[:6] if os.environ.get("INKWHY") else "", flush=True) if keep else None)
