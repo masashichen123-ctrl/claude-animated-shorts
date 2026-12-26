@@ -11,8 +11,8 @@ wall("w", -3.6, 3.6, YW, 4.4, WL, 1.6, WX); floor("fl", -3.6, 3.6, -6, YW + .1, 
 def sky(d, S):
     grad(d, S, "#3f9af0", "#9fd8ff", "#e8f8ff"); w, h = S
     for x, y, r in ((.25, .30, .10), (.36, .26, .13), (.48, .31, .09), (.78, .18, .08), (.86, .20, .06)): d.ellipse((w * (x - r), h * y - w * r * .62, w * (x + r), h * y + w * r * .62), fill="#ffffff")
-    for x, y, q, c in ((.0, .62, .22, "#ff8a5a"), (.22, .52, .20, "#ffc94a"), (.44, .66, .20, "#e2607a"), (.66, .56, .18, "#7fc8e8"), (.85, .64, .2, "#ff9f6a")):
-        d.rectangle((w * x, h * y, w * (x + q), h), fill=c); [d.rectangle((w * (x + .035 + .07 * i), h * (y + .06 + .10 * j), w * (x + .070 + .07 * i), h * (y + .115 + .10 * j)), fill="#fff3c0") for i in range(2) for j in range(3)]
+    for x, y, q, c in ((.0, .47, .22, "#ff8a5a"), (.22, .37, .20, "#ffc94a"), (.44, .51, .20, "#e2607a"), (.66, .41, .18, "#7fc8e8"), (.85, .49, .2, "#ff9f6a")):
+        d.rectangle((w * x, h * y, w * (x + q), h), fill=c); [d.rectangle((w * (x + .035 + .07 * i), h * (y + .06 + .10 * j), w * (x + .070 + .07 * i), h * (y + .115 + .10 * j)), fill="#fff3c0") for i in range(2) for j in range(5)]
 picture("sky", tex("sn_ofsky", (900, 1000), sky), 2.6, 2.7, (1.5, YW + 1.5, 2.2)); frame("wf", *WX, YW, TR, 1, 1)
 # desk with laptop, lamp, mug
 DK = mt("desk", "#ff9a3d"); DKD = mt("deskd", "#d9662e"); hb("dt", 1.16, .50, .06, (-.86, .70, .60), DK, .012, .010); hb("dc", .40, .42, .50, (-1.16, .72, .30), mt("deskc", "#22b8a8"), .012, .009); [hb(f"dw{i}", .33, .04, .20, (-1.16, .505, .18 + .24 * i), mt("deskw", "#4fd8c4"), .010, .006) for i in range(2)]; [lth(f"dk{i}", [(0, 0), (.022, 0), (.022, .02), (0, .028)], TR, (-1.16, .485, .18 + .24 * i), .005, None, 18, rot=X90) for i in range(2)]; [hrod(f"dl{i}", V((x, y, .58)), V((x, y, -.02)), .024, DKD, .008) for i, (x, y) in enumerate(((-.34, .52), (-.34, .88)))]
