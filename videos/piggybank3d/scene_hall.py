@@ -61,20 +61,32 @@ for s, e in ((-1, BL), (1, BR)):
     for l in q.data.uv_layers[0].data: l.uv[0] = .5 * l.uv[0] + (.5 if s > 0 else 0)
 CD = []   # folding cards: (hinge, delay)
 def pop(e, o, x, y, d=0): h = _em(o.name + "_h"); h.parent = e; h.location = (x * K, y * K, .003 + .0012 * len(CD)); o.parent = h; o.scale = (K,) * 3; CD.append((h, d)); return h
-def skp(d, P_, k):
-    (x0, y1), (x1, y0) = P_(-PW, 0), P_(PW, 5.4)
-    for y in range(int(y1 - y0) + 2): q = clamp(y / (y1 - y0)); d.line((x0, y0 + y, x1, y0 + y), fill=(int(lerp(60, 190, q)), int(lerp(158, 232, q)), int(lerp(240, 250, q))))
-    [d.ellipse((*P_(x - .5, z + .25), *P_(x + .5, z - .25)), fill="#ffffff") for x, z in ((.9, 3.3), (2.6, 3.8), (-1.3, 3.7), (-2.7, 3.1))]; d.ellipse((*P_(-.75, 4.4), *P_(-.05, 3.7)), fill="#ffd84a")
+def skp(d, P_, k):   # the same picture as the last village frame: hills, rainbow, puffy clouds, smiling sun
+    (x0, y1), (x1, y0) = P_(-PW, 0), P_(PW, 5.4); el = lambda x, z, a, b, c, **q: d.ellipse((*P_(x - a, z + b), *P_(x + a, z - b)), fill=c, **q)
+    for y in range(int(y1 - y0) + 2): q = clamp(y / (y1 - y0)); d.line((x0, y0 + y, x1, y0 + y), fill=(int(lerp(50, 150, q)), int(lerp(158, 222, q)), int(lerp(236, 250, q))))
+    [el((abs(math.sin(i * 12.9898)) * 4375.85) % 1 * 2 * PW - PW, 1.9 + (abs(math.sin(i * 78.233)) * 2543.31) % 1 * 2.6, .022, .022, "#ffffff") for i in range(60)]
+    [el(x, z, a, b, c) for x, z, a, b, c in ((-2.3, .2, 1.9, 2.05, "#5fd0a4"), (2.9, .1, 1.9, 1.85, "#5fd0a4"), (.2, .1, 1.5, 1.45, "#8fdcae"))]
+    [el(1.02, 1.30, 1.36 - .11 * i, 1.36 - .11 * i, c) for i, c in enumerate(("#ffffff", "#f4574e", "#ff9a3c", "#ffe04a", "#5fcf62", "#4aa8f0", "#9a6ae0", "#a8e4f6"))]
+    d.rectangle((*P_(-PW, 1.12), *P_(PW, 0)), fill="#79cf6a")
+    for x, z, r in ((-1.45, 3.35, .36), (1.35, 3.55, .30), (.30, 2.95, .40), (2.95, 2.95, .34), (-3.1, 2.75, .34)): [el(x + a * r, z + b * r, c * r, c * r * .86, "#ffffff") for a, b, c in ((-1.1, -.1, .62), (-.35, .25, .85), (.5, .15, .78), (1.2, -.12, .55), (0, -.25, .8))]
+    d.polygon([P_(-.40 + (.44 if i % 2 else .35) * math.cos(D2(i * 11.25)), 3.98 + (.44 if i % 2 else .35) * math.sin(D2(i * 11.25))) for i in range(32)], fill="#ffb52e"); el(-.40, 3.98, .31, .31, "#ffd84a"); d.arc((*P_(-.52, 4.0), *P_(-.28, 3.82)), 20, 160, fill=INK, width=5); [el(-.40 + q * .11, 4.03, .022, .035, INK) for q in (-1, 1)]
 for s, e in ((-1, BL), (1, BR)):
     pts = [(-PW + .1, 0), (0, 0)] if s < 0 else [(0, 0), (PW - .1, 0)]; pts += [(x, 4.55 + .16 * abs(math.sin(math.pi * (x + PW) * 1.05)) + .5 * math.cos(x / PW * 1.5)) for x in [(0 if s < 0 else PW - .1) - (PW - .1) * i / 14 for i in range(15)]]
-    pop(e, card(f"msk{s}", pts, skp, None, .05, 900, .07, ol=.05), 0, PY1 - .05, 0)
-for i, (x, y, w, h, c, r) in enumerate(((-3.05, 1.55, .95, .92, "#ffd98a", "#e2566a"), (-1.95, 1.72, .80, 1.10, "#ffb59a", "#5a78d8"), (-.95, 1.52, .86, .80, "#fff0c4", "#3fa38a"), (.85, 1.62, .84, 1.02, "#ffc6d0", "#8a5ac8"), (1.80, 1.74, .80, .84, "#d8ecff", "#e88a3a"), (3.0, 1.55, .95, 1.0, "#ffe08f", "#d8463c"))): pop(BL if x < 0 else BR, c_house(f"ms{i}", w * 1.15, h * 1.15, c, r, par=None, ol=.05), x, y, 1 + i % 2)
-def pers(c, hc):
-    def dr(d, P_, k): d.rectangle((*P_(-.3, 1.5), *P_(.3, 0)), fill="#fffaf0"); d.rounded_rectangle((*P_(-.13, .92), *P_(.13, .38)), int(.1 * k), fill=c, outline=INK, width=6); [d.line((P_(s * .06, .38), P_(s * .06, .04)), fill=INK, width=9) for s in (-1, 1)]; d.ellipse((*P_(-.25, 1.42), *P_(.25, .88)), fill=hc, outline=INK, width=7); d.ellipse((*P_(-.20, 1.32), *P_(.20, .90)), fill="#ffffff"); [d.ellipse((*P_(s * .08 - .025, 1.18), *P_(s * .08 + .025, 1.08)), fill=INK) for s in (-1, 1)]; d.arc((*P_(-.09, 1.10), *P_(.09, .95)), 20, 160, fill=INK, width=6)
+    pop(e, card(f"mvt{s}", pts, skp, None, .05, 1100, .035, ol=.05), 0, PY1 - .05, 0)
+for i, (x, y, w, h, c, r) in enumerate(((-3.05, 1.55, .95, .92, "#ffd98a", "#e2566a"), (-1.95, 1.72, .80, 1.10, "#ffb59a", "#5a78d8"), (-.95, 1.52, .86, .80, "#fff0c4", "#3fa38a"), (.85, 1.62, .84, 1.02, "#ffc6d0", "#8a5ac8"), (1.80, 1.74, .80, .84, "#d8ecff", "#e88a3a"), (3.0, 1.55, .95, 1.0, "#ffe08f", "#d8463c"))): pop(BL if x < 0 else BR, c_house(f"mh{i}", w * 1.15, h * 1.15, c, r, par=None, ol=.05), x, y, 1 + i % 2)
+def pers(c, hc, jar):
+    def dr(d, P_, k):
+        el = lambda x, z, a, b, c, **q: d.ellipse((*P_(x - a, z + b), *P_(x + a, z - b)), fill=c, **q); d.rectangle((*P_(-1, 2), *P_(1, 0)), fill="#fffaf0")
+        [d.line((P_(s * .07, .45), P_(s * .08, .03)), fill=INK, width=9) for s in (-1, 1)]; el(0, .64, .155, .27, c, outline=INK, width=6); el(0, 1.20, .27, .29, hc, outline=INK, width=7); el(0, 1.13, .23, .22, "#ffffff", outline=INK, width=4); [el(s * .08, 1.17, .024, .045, INK) for s in (-1, 1)]; d.chord((*P_(-.09, 1.12), *P_(.09, .97)), 0, 180, fill="#7a2438")
+        if jar: [d.line((P_(s * .14, .72), P_(s * .20, .50)), fill=INK, width=8) for s in (-1, 1)]; el(0, .32, .24, .25, "#f0902e", outline=INK, width=6); d.rounded_rectangle((*P_(-.17, .60), *P_(.17, .50)), 8, fill="#ffb45a", outline=INK, width=5)
+        else: [d.line((P_(s * .14, .74), P_(s * .26, .50)), fill=INK, width=8) for s in (-1, 1)]
     return dr
-for i, (x, y, c, hc) in enumerate(((-2.95, .3, "#b05ae8", "#ffd98a"), (-2.2, .3, "#3f9fe8", "#c8453a"), (-1.45, .3, "#e2466a", "#8fd0c0"), (1.12, .5, "#6fa83a", "#5a4fb0"), (2.1, .5, "#2f9d8a", "#e8a93a"))): pop(BL if x < 0 else BR, card(f"mp{i}", rounded(.62, 1.52, .25), pers(c, hc), None, .03, 380, .05, ol=.04), x, y, 2)
-def sgn(d, P_, k): d.rectangle((*P_(-.9, 2.3), *P_(.9, 0)), fill="#fffaf0"); d.rounded_rectangle((*P_(-.84, 2.2), *P_(.84, 1.5)), 20, fill="#ffc85a", outline=INK, width=8); d.text(P_(0, 1.84), "PYGG", font=ImageFont.truetype(FONT, int(.56 * k)), fill="#33244a", anchor="mm"); d.rectangle((*P_(-.08, 1.5), *P_(.08, 0)), fill="#c97a3e", outline=INK, width=6)
-pop(BR, card("msg", [(-.16, 0), (.16, 0), (.16, 1.42), (.92, 1.42), (.92, 2.28), (-.92, 2.28), (-.92, 1.42), (-.16, 1.42)], sgn, None, .03, 700, .05, ol=.04), .98, 1.1, 1)
+def man(jar): r = [(.31 * math.cos(D2(a)), 1.19 + .34 * math.sin(D2(a))) for a in range(-50, 231, 14)]; w = .27 if jar else .20; return [(-w, 0), (w, 0), (w + .02, .45), (w, .72)] + r + [(-w, .72), (-w - .02, .45)]
+for i, (x, y, c, hc, jar) in enumerate(((-2.95, .3, "#b05ae8", "#ffd98a", 1), (-2.2, .3, "#3f7fe8", "#e8453a", 1), (-1.45, .3, "#e2466a", "#6fd8cc", 1), (1.12, .5, "#6fb83a", "#5a4fd0", 0), (2.1, .5, "#2f9d8a", "#f0b93a", 1))): pop(BL if x < 0 else BR, card(f"mq{i}", man(jar), pers(c, hc, jar), None, .03, 460, .03, ol=.04), x, y, 2)
+def sgn(d, P_, k):   # the four letter tiles on their frame
+    d.rectangle((*P_(-1, 2.4), *P_(1, 0)), fill="#8fdcae"); [d.rectangle((*P_(x - .05, 2.2), *P_(x + .05, 0)), fill="#d98a3e", outline=INK, width=4) for x in (-.76, .76)]; d.rectangle((*P_(-.84, 2.14), *P_(.84, 2.04)), fill="#e89a4a", outline=INK, width=4)
+    for i, c in enumerate(("#f4574e", "#ffb52e", "#4aa8f0", "#9a6ae0")): x = -.525 + .35 * i; d.rectangle((*P_(x - .16, 1.96), *P_(x + .16, 1.50)), fill="#fff6dc", outline=c, width=9); d.text(P_(x, 1.72), "PYGG"[i], font=ImageFont.truetype(FONT, int(.36 * k)), fill="#33244a", anchor="mm")
+pop(BR, card("mtl", [(-.84, 0), (-.68, 0), (-.68, 1.46), (.68, 1.46), (.68, 0), (.84, 0), (.84, 2.18), (-.84, 2.18)], sgn, None, .03, 800, .02, ol=.04), .92, 1.1, 1)
 # cover plate that shows on top once the book is shut (it is the underside of the right half)
 plt = picture("cvp", tex("ha_cover", (700, 780), lambda d, S: (d.rectangle((0, 0, *S), fill="#c8283c"), d.rectangle((30, 30, 670, 750), outline="#ffc23a", width=16), d.rectangle((58, 58, 642, 722), outline="#ffc23a", width=5))), PW * K, (PY1 - PY0) * K, (PW * K / 2, .036, -HZ - .004), BR, d=.002); plt.rotation_euler = (math.pi / 2, 0, 0)
 # ---------------- ladder, drawer
