@@ -126,9 +126,10 @@ def _f_munch(im, d, b, lk): [(F.eye_happy(d, s * .262 + _SQ(lk), -.08), F.brow(d
 for _n, _fn in (("cc_shine", _f_shine), ("cc_teeth", _f_teeth), ("cc_narrow", _f_narrow), ("cc_whistle", _f_whistle), ("cc_munch", _f_munch)): _mkface(_n, _fn)
 # ================================================================ the cast
 MIRM = soft("cc_mir", "#dff0fb", shade=(.62, .70, .92), lo=0., hi=1.1, gloss=.9); BANDM = mk("cc_band", "#5a4a8a")
-def headmirror(ch, up=.62, tilt=.35):
+def headmirror(ch, up=.62, tilt=.35, hair="#5a3a2a"):
     """dentist's round head mirror on a band; ch.mir = the mirror's empty (its -y is the shiny side)"""
     b = lathe(ch.name + "_hmb", [(RX * 1.075, -.018), (RX * 1.105, -.018), (RX * 1.095, .020), (RX * 1.065, .020)], BANDM, "noline", 48); b.scale.y = .97; b.rotation_euler = (.20, 0, 0); b.location = (0, .004, RZ * .60); _add(ch, b, .006)
+    u_ = lathe(ch.name + "_hmu", [(RX * 1.050, -.004), (RX * 1.050, .022), (RX * .93, .078), (RX * .80, .078), (RX * .80, -.004)], mk("hmu" + hair[1:], hair), "noline", 48, smooth=True); u_.scale.y = .97; u_.rotation_euler = (.20, 0, 0); u_.location = b.location; u_.parent = ch.head      # hair under the band: no white gap
     e = _em(ch.name + "_mir"); e.parent = ch.head; e.location = (0, -RY * 1.02, RZ * up); e.rotation_euler = (-tilt, 0, 0); A(e, _cyl(ch.name + "_mi1", .098, .022, (0, 0, 0), GOLD, X90), .007); q = _cyl(ch.name + "_mi2", .082, .010, (0, -.012, 0), MIRM, X90); q.parent = e; q.visible_shadow = False
     q = _cyl(ch.name + "_mi3", .017, .012, (0, -.0135, 0), INKM, X90); q.parent = e; q.visible_shadow = False
     for i, (x, w) in enumerate(((-.036, .012), (-.014, .006))): g = box(f"{ch.name}_mig{i}", w, .004, .085 - .02 * i, (x, -.0185, .012), flatm("mig", "#ffffff"), .0015); g.rotation_euler = (0, .5, 0); g.parent = e; g.visible_shadow = False
@@ -155,9 +156,9 @@ def paperhat(ch, col="#fff6e4", band="#ff5f7a"):
     b = lathe(ch.name + "_phb", [(RX * .99, .000), (RX * 1.045, .000), (RX * 1.06, .050), (RX * 1.0, .050)], mk("cc_phb" + band[1:], band), "noline", 48); b.scale.y = .92; A(e, b, .005); ch.hat = e; e["z0"] = RZ * .60; return e
 def dentist(name="dt", seed=4): a = Act(Char(name, shirt="#54d3c2", hair="#5a3a2a"), seed); coat(a.ch, "#54d3c2"); headmirror(a.ch, .80); return a               # today's dentist: mint jacket
 def kid(name="kd", seed=7): return Act(Char(name, shirt="#ffc42e", stripes="#ff7a45", hair="#6a3a22", scale=.86), seed)                                          # today's kid: yellow with orange stripes
-def morrison(name="mo", seed=2): a = Act(Char(name, shirt="#f4e6c8", hair="#8a4f2a"), seed); coat(a.ch, "#f4e6c8", "#c8483c"); beard(a.ch); headmirror(a.ch, .80); return a      # Dr William Morrison: cream jacket, beard
+def morrison(name="mo", seed=2): a = Act(Char(name, shirt="#f4e6c8", hair="#8a4f2a"), seed); coat(a.ch, "#f4e6c8", "#c8483c"); beard(a.ch); headmirror(a.ch, .80, hair="#8a4f2a"); return a      # Dr William Morrison: cream jacket, beard
 def wharton(name="wh", seed=9): a = Act(Char(name, shirt="#e8404f", stripes="#fff3dc", hair="#3a2430", hair_style="none", moustache=True), seed); apron(a.ch, "#fff6e4"); paperhat(a.ch); return a      # the candy maker: red stripes, apron, paper hat
-def lascaux(name="la", seed=5): a = Act(Char(name, shirt="#5f9cf0", hair="#241c30", moustache=True), seed); coat(a.ch, "#5f9cf0", "#fff3dc"); headmirror(a.ch, .80); return a      # the second inventor: blue jacket, black hair, small moustache
+def lascaux(name="la", seed=5): a = Act(Char(name, shirt="#5f9cf0", hair="#241c30", moustache=True), seed); coat(a.ch, "#5f9cf0", "#fff3dc"); headmirror(a.ch, .80, hair="#241c30"); return a      # the second inventor: blue jacket, black hair, small moustache
 # ================================================================ the machine of 1897 and its boxes
 STL = mk("cc_steel", "#cfd9ea", shade=(.56, .58, .84), gloss=.6); STLI = mk("cc_steeli", "#b3c0d8", shade=(.56, .58, .84), gloss=.4); BRS = mk("cc_brass", "#ffc13a", shade=(.74, .50, .46), gloss=.7); RDM = mk("cc_mred", "#e2433f", shade=(.64, .44, .66), gloss=.35); GRN = mk("cc_mgrn", "#2f9d8a", shade=(.54, .54, .78), gloss=.3)
 HOLE = flatm("cc_hole", "#4a2338"); HGL = flatm("cc_hgl", "#ffb03a", 1.1)
@@ -194,4 +195,4 @@ def skyboard(name, y, w, h, z, cs, clouds=()):
         gradient(d, S, *cs)
         for cx, cy, r in clouds:
             for dx, dy, q in ((-1.1, .15, .62), (-.45, -.2, .85), (.35, -.28, .92), (1.05, .12, .66), (0, .2, .8)): x, y_, R_ = (cx + dx * r * .08) * S[0], (cy + dy * r * .08 * S[0] / S[1]) * S[1], q * r * .08 * S[0]; d.ellipse((x - R_, y_ - R_ * .8, x + R_, y_ + R_ * .8), fill="#ffffff")
-    return pic(name, tex("cc_" + name, (1024, int(1024 * h / w)), fn), w, h, (0, y, z), em=1., d=.05)
+    return pic(name, tex("cc_" + name + "3", (3072, int(3072 * h / w)), fn), w, h, (0, y, z), em=1., d=.05)
