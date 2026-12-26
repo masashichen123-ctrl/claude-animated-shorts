@@ -52,7 +52,7 @@ q = lathe("tray", [(0, .0), (.11, .0), (.13, .03), (.12, .03), (.10, .012), (0, 
 q = lathe("gls", [(0, 0), (.045, 0), (.055, .12), (.045, .12), (0, .10)], mk("rm_gl", "#bfe6ff", shade=(.66, .74, .94), gloss=.7), "noline", 24, smooth=True); q.location = (-.30, CYY - .10, .784); _hull(q, .006, taper=0)
 finish_uv()
 # ---------------- people
-KD, DT = kid(), dentist(); CA = Candy("ca", .40, .52, seed=2, n=22, sz=1.0, sy=.62, ol=.013, cr=.062, sx=1.08); BR = brush("tb", .30, "#ff6f6f"); PU, ST = Puffs("pu", 14, .055), Stars("st", 8)
+KD, DT = kid(), dentist(); CA = Candy("ca", .40, .52, seed=2, n=22, sz=1.0, sy=.62, ol=.013, cr=.062, sx=1.08); BR = brush("tb", .30, "#ff6f6f"); PU, ST = Puffs("pu", 14, .055), Stars("st", 8); BLN = Candy("lens", r=.62, L=.6, n=24, seed=8, ol=.010)
 TUF = [floss(f"tuf{i}", (.085, .065, .055)[i], n=7, seed=i + 4, ol=.008, k=.52, uvk=1.5, seg=14) for i in range(3)]
 KZ = .04; GR = V((.24, -.40, .90)); TL = -.50             # grip of the cone and its lean to the left at rest
 LEGS = ((.085, -.36, .27), (-.085, -.36, .27)); SIDE = ((-.10, .02, 0), (-.22, .02, 0)); TUCK = ((.05, .16, .70), (-.05, .16, .70))
@@ -92,6 +92,7 @@ def anim(f):
     S = [(0, 0, 96, *C0, 46, (.02, -2.78, 1.24), (.02, 0, 1.20), 46, 0, 7, fk, .1), (84, 26, 124, (.02, -2.78, 1.24), (.02, 0, 1.20), 46, (-.06, -2.45, 1.32), (-.05, 0, 1.30), 46, 0, 7, fk, .0)] if f < 1000 else \
         [(1183, 0, 1250, (.26, -3.45, 1.18), (.20, 0, 1.14), 46, (.12, -3.12, 1.18), (.16, 0, 1.15), 46, 0, 7, fk, .1), (1246, 24, 1273, (.14, -3.20, 1.18), (.16, 0, 1.15), 46, *C0, 46, 0, 7, fk, .0)]
     if DIVE <= f < 1000: S.append((DIVE, 20, 140, mp + md * .60, mp, 46, mp + md * .145, mp, 46, 0, 12, mp, .0))
-    cams(f, S)
+    cams(f, S); off(BLN.root)
+    if 1183 <= f < 1200: bpy.context.view_layer.update(); u = ss((f - 1183) / 15); BLN.at(cam.matrix_world @ V((lerp(.0, .95, u), lerp(-.54, -1.05, u), lerp(-.70, -1.3, u))), (0, .35 * u, 0), 1.)   # the pink of scene_biz swings away
 KICKS += [(HEAD, .7)]
 if __name__ == "__main__": run2(anim)
