@@ -64,15 +64,15 @@ def anim(f):
         if f > 806: walk(PB, f, px, .62, -84, d, expr="happy" if (f // 9) % 2 else "smile", head_tilt=.05 * w)
         burst(ST, f, SLIP, PN.rim(150, -.1, .03), .10, .28, .06, 12) if f < FALL else burst(ST, f, FALL, (PX + .3, PY - .5, .12), .40, .75, .075, 12)
         if f < 796: burst(SQ, f, 783, (PX + .12, PY - .35, .78), .30, .55, .07, 14)
-        fk = lambda: V((-.2, -.3, .9)); cams(f, [(781, 0, 824, (-.66, -4.15, 1.18), (-.10, 0, .86), 44, (-.38, -3.90, 1.08), (-.14, 0, .82), 44, -1.4, 4.5, fk, .25), (812, 22, 860, (.10, -4.10, 1.20), (-.06, 0, .84), 45, (.34, -4.55, 1.28), (.10, 0, .74), 45, 1.2, 4.5, fk, .15)]); return
+        fk = lambda: V((-.2, -.3, .9)); cams(f, [(781, 0, 824, (-.66, -4.15, 1.18), (-.10, 0, .86), 44, (-.38, -3.90, 1.08), (-.14, 0, .82), 44, -1.4, 4.5, fk, .25), (812, 22, 860, (.10, -4.10, 1.20), (-.06, 0, .84), 45, (.42, -4.75, 1.30), (.30, 0, .76), 45, 1.2, 4.5, fk, .15)]); return
     # ---- the quarter from the pocket: ridges, but copper inside
-    PN.put((PX, PY, -9)); pk = V((KX + .11, KY - .13, .56)); hc = V((KX + .02, KY - .33, .85)); out = ss((f - PULL + 5) / 7); op = ss((f - OPEN + 3) / 5) * (1 - ss((f - 935) / 6)); dv = ss((f - 934) / 9)
-    hc = hc.lerp(V((KX - .10, KY - .40, .66)), dv); c0 = pk.lerp(hc, out) + V((0, 0, .10 * math.sin(math.pi * out) + .010 * w * out)); yw = lerp(-20, 32, out) + 6 * w * (1 - dv) * (1 - op); yw = lerp(yw, 84, dv); th = .0105 + .0110
+    PN.put((PX, PY, -9)); pk = V((KX + .11, KY - .13, .56)); hc = V((KX + .02, KY - .33, .85)); out = ss((f - PULL + 5) / 7); op = ss((f - OPEN + 3) / 5) * (1 - ss((f - 935) / 6)); dv = ss((f - 934) / 11)
+    hc = hc.lerp(V((KX - .36, KY - .20, .80)), dv); c0 = pk.lerp(hc, out) + V((0, 0, .10 * math.sin(math.pi * out) + .010 * w * out)); yw = lerp(-20, 32, out) + 6 * w * (1 - dv) * (1 - op); yw = lerp(yw, 84, dv); th = .0105 + .0110
     ya, yb = lerp(yw, -26, op), lerp(yw, 20, op); F = fdir(yw); a_ = (c0 + F * th).lerp(hc + V((.205, .02, .03)), op); b_ = c0.lerp(hc + V((-.19, .0, .03)), op); jl = 14 * bump(f, OPEN + 1, 5)
     if f > PULL - 5: A1.put(a_, ya - jl, 0); A2.put(b_, yb + jl, 0); A3.put(b_ - fdir(yb + jl) * th, yb + jl, 0)
     if dv > 0.001 and op < .02: pass
     gr = lambda c, y, s: c + (Matrix.Rotation(D2(y), 3, "Z") @ V((s * QR * .50, -.045, -QR * .84)))
-    hr = V((KX - .17, KY - .06, .55)).lerp(gr(b_, yb, -1), ss((f - 893) / 8)); hl = pk.lerp(gr(a_, ya, 1), ss((f - PULL + 6) / 5)) if f > PULL - 6 else pk + V((.0, 0, .030 * math.sin(f * 1.1))); lowr = V((0, 0, 0)) * dv; hr, hl = hr + lowr, hl + lowr
+    hr = V((KX - .17, KY - .06, .55)).lerp(gr(b_, yb, -1), ss((f - 893) / 8)); hl = pk.lerp(gr(a_, ya, 1), ss((f - PULL + 6) / 5)) if f > PULL - 6 else pk + V((.0, 0, .030 * math.sin(f * 1.1))); lowr = V((0, 0, 0)) * dv; hr = hr.lerp(c0 + V((.040, .02, -.07)), ss((f - 935) / 5)); hl = hl.lerp(V((KX + .17, KY - .06, .55)), ss((f - 934) / 6))
     if f < 873: kx = KX - .75 * (1 - ss((f - 846) / 27)); pk0 = V((kx + .13, KY - .11, .56)); walk(K, f, kx, KY, lerp(70, 6, ss((f - 861) / 11)), kx - KX + 4, 1 - ss((f - 862) / 10), expr="happy" if f < 868 else "bs_huh", armL=V((kx + .16, KY - .10 + .08 * w, .56)).lerp(pk, ss((f - 864) / 8)), armR=hr + V((kx - KX, 0, 0)), head_tilt=.05 * w)
     else: K.at(KX, KY, 6, hop(f, PULL, PULL + 9, .05)); K.pose(f, "bs_huh" if f < PULL - 2 else "dl_joy" if f < 902 else "smile" if f < OPEN - 1 else "gr_awe" if f < 930 else "smile", nb=PULL < f < 895, armL=hl, armR=hr, head_nod=.10 * (f < PULL) + .12 * out, head_tilt=(.07 if f < PULL else .04) * w, lean=.04 + .04 * op, legs=((.085, 0, 0), (-.085, 0, 0)))
     # the thief comes up behind the flowers, sees copper, and gives up

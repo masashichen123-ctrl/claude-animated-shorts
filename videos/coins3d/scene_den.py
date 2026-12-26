@@ -73,7 +73,7 @@ def anim(f):
         if grin_: hl = con.lerp(V((X + .24, Y - .22, .92)), ss((f - 235) / 5))
         rub = .025 * math.sin(f * .9) * (156 < f < 178); hr = V((X - .16, Y - .22, .72 - Z0 + z)); 
         if 154 < f < 178: q = ss((f - 156) / 5) * (1 - ss((f - 173) / 5)); hl = hl.lerp(V((X + .035, Y - .26, .84 + rub)), q); hr = hr.lerp(V((X - .025, Y - .26, .84 - rub)), q)
-        wk = on and f < 236; TH.at(X, Y, 20, z); TH.pose(f, "gr_awe" if f < 156 else "dl_joy" if f < 180 else "smug" if f < 188 else ("ck_strain" if (f - F1) % 18 < 9 else "smug") if wk else "laugh", armL=hl, armR=hr, lean=.08 + .03 * math.sin(f * .7) * wk, head_tilt=.05 * w - .06 * wk, head_nod=.10, head_yaw=.20)
+        wk = on and f < 236; TH.at(X, Y, 20, z); TH.pose(f, "gr_awe" if f < 156 else "dl_joy" if f < 180 else "smug" if f < 188 else ("grin" if (f - F1) % 18 < 9 else "smug") if wk else "laugh", armL=hl, armR=hr, lean=.08 + .03 * math.sin(f * .7) * wk, head_tilt=.05 * w - .06 * wk, head_nod=.10, head_yaw=.20)
         FT.location = fl if f < 183 else TH.ch.hand_world("L"); FT.rotation_euler = (0, 0, -.12 * (1 - lifted)); show(FT, .86)
         SV.spray(f, F1, 236, lambda t: (NX_ + .02, NY_ - .05, cp.z + r), ZT + .05, 2, (-.012, -.008), 24); g = ss((f - F1 - 8) / 40); HP.scale = (.55 * g, .42 * g, .45 * g) if g > .02 else (0, 0, 0)
         burst(ST, f, 157, (NX_, -.02, rest.z), .20, .36, .075, 18); fk = lambda: V((NX_ - .1, .1, .95)); fz = lambda: V((NX_, NY_ - .03, rest.z))
@@ -94,9 +94,9 @@ def anim(f):
     con = V((NX_ - .255 + sx * work, NY_ - .01, max(top, rz(NX_) + RC * 1.8) + .012 + li + .05 * (not work))); hl = con; hr = V((X - .16, Y - .22, .74)); th_ = V((TRX, TRY + .02, ZT + .07))
     ctr = th_.lerp(V((TRX, TRY + .015, .86)), ss((f - 341) / 8)).lerp(V((TRX, TRY + .015, .955)), up); ctr.z = lerp(ctr.z, ZT + .045 + .125, dn) + bz; wd = lerp(.17, .172, pack); pat = .022 * math.sin(f * 1.5) * (340 < f < LUMP); a, b = ctr + V((wd * .97 + pat, -.07, -.02)), ctr + V((-wd * .97 - pat, -.07, -.02))
     hl = hl.lerp(a, pinch); hr = hr.lerp(b, pinch); shk = .008 * math.sin(f * 2.2) * (LUMP + 4 < f < DROP)
-    TH.at(X + shk + .16 * pinch, Y, 20 * (1 - pinch), Z0); TH.pose(f, "dl_joy" if f < 338 else "ck_strain" if f < LUMP else "gr_awe" if f < LUMP + 7 else "ck_strain" if f < DROP + 2 else "laugh", armL=hl, armR=hr, lean=.08 + .10 * pinch * (1 - up) + .10 * dn, head_tilt=.06 * w, head_nod=.12 - .12 * up + .06 * dn, head_yaw=.20 * (1 - pinch), squash=1 - .05 * dn)
+    TH.at(X + shk + .16 * pinch, Y, 20 * (1 - pinch), Z0); TH.pose(f, "dl_joy" if f < 338 else "grin" if f < LUMP else "gr_awe" if f < LUMP + 7 else "bs_huh" if f < DROP + 2 else "laugh", armL=hl, armR=hr, lean=.08 + .10 * pinch * (1 - up) + .10 * dn, head_tilt=.06 * w, head_nod=.12 - .12 * up + .06 * dn, head_yaw=.20 * (1 - pinch), squash=1 - .05 * dn)
     if f < 334: FT.location = TH.ch.hand_world("L"); FT.rotation_euler = (0, 0, 0); show(FT, .86)
-    else: h = min(1, (f - 333) / 10); FT.location = con.lerp(V((.40, -.17, ZT + .025)), h) + V((0, 0, .30 * 4 * h * (1 - h))); FT.rotation_euler = (0, -math.tau * ss(h), .08 * h); show(FT, .86)
+    else: h = min(1, (f - 333) / 10); FT.location = con.lerp(V((.40, -.17, ZT + .025)), h) + V((0, -.42 * ss(h * 3.2) * (1 - ss((h - .55) / .45)), .30 * 4 * h * (1 - h))); FT.rotation_euler = (0, -math.tau * ss(h), .08 * h); show(FT, .86)
     g = lerp(.45, 1, max(0, min(1, (f - F1) / 50))); k = g * (1 - pack); HP.scale = (k, .74 * k, k) if k > .03 else (0, 0, 0)
     SV.spray(f, F1 - 20, 336, lambda t: (NX_ + .02, NY_ - .05, rz(NX_) + RC * 1.9), ZT + .06, 1, (-.014, -.008), 20)
     lk = pack * (1 + .14 * bump(f, LUMP + 2, 5)); LM.location = ctr; show(LM, lk); LM.rotation_euler = (0, .10 * math.sin(f * .2), .4); burst(ST, f, LUMP, ctr + V((0, 0, -.04)), .30, .42, .060, 14); burst(ST, f, DROP, ctr, .22, .36, .06, 11) if f >= DROP else None
