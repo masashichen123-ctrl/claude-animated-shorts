@@ -5,11 +5,31 @@ B0, B1, B2 = 205, 318, 553; HIT1, HIT2, SHINE = 335, 343, 354; SLIP, DING, CLOSE
 YM = 0.0; YB = -9.6; ZT = 4.9; MX, MHW, MHH, MZ = 1.0, .35, .80, 1.35; DW, ZL = .42, 2.06
 light((.46, .58, -.68), 1.0, "#ffe2b0")
 # ---------------- set
-MARB = T.toon("lo_marb", "#ffffff", tex=P.tiles("lo_marb", "#f7d9a4", "#c98f55", n=4, size=1024, seed=3), shadow=SH); GRN = T.toon("lo_grn", "#1f8f7a", shadow=SH); GRN2 = T.toon("lo_grn2", "#17695f", shadow=SH); BRS = GOLDW; CEIL = T.toon("lo_ceil", "#f6c98a", shadow=(.80, .70, .80)); RUBY = T.toon("lo_ruby", "#c2304f", shadow=SH)
+UW = 7.2                          # the door wall is one painting, 7.2 m wide: peach stone with the long evening shadow of the windows behind us
+def wallp(d, S):
+    n = S[0]; m = n / UW; X = lambda x: (x + UW / 2) * m; Y = lambda z: n - z * m; r = random.Random(3); cs = ("#ffcf90", "#ffc680", "#ffd59c", "#fbc07a")
+    H_ = [0, .235, .78, 1.33, 1.88, 2.43, 2.98, 3.53, 4.08, 4.63, 5.2]
+    def stones(dr, cs, ln):
+        r = random.Random(3)
+        for j, (a, b) in enumerate(zip(H_, H_[1:])):
+            x = -UW / 2 - (.45 if j % 2 else 0)
+            while x < UW / 2: dr.rectangle((X(x), Y(b), X(x + .9), Y(a)), fill=r.choice(cs), outline=ln, width=5); x += .9
+    stones(d, cs, "#c4783f"); dk = Image.new("RGB", (n, n)); stones(ImageDraw.Draw(dk), ("#c97f86", "#c1767f", "#d0878c", "#bb7079"), "#8a4668"); mk = Image.new("L", (n, n), 0); q = ImageDraw.Draw(mk)
+    q.polygon([(X(-4), Y(2.55)), (X(4), Y(.75)), (X(4), Y(6)), (X(-4), Y(6))], fill=255)
+    for x0 in (-3.3, -1.45, .40, 2.25):   # tall window lights, slanted by the low sun
+        for i in range(2):
+            for j in range(3): a = x0 + i * .52; z = 1.50 + j * .80 - (x0 + 1.5) * .22; q.polygon([(X(a + .30 * z - .5 + dx), Y(z + dz - .22 * dx)) for dx, dz in ((0, 0), (.44, 0), (.44 + .21, .70), (.21, .70))], fill=0)
+    d._image.paste(dk, (0, 0), mk)
+def walluv(o):
+    u = o.data.uv_layers.active or o.data.uv_layers.new()
+    for l in o.data.loops: p = o.matrix_basis @ o.data.vertices[l.vertex_index].co; u.data[l.index].uv = ((p.x + UW / 2) / UW, p.z / UW)
+def wallbox(*a): o = wbox(*a, 1.0); bpy.context.view_layer.update(); walluv(o); return o
+WALLP = T.toon("lo_wallp", "#ffffff", tex=tex("lo_wall2", (4096, 4096), wallp), shadow=SH); TEAL = T.toon("lo_teal", "#1d9a94", shadow=SH); TEAL2 = T.toon("lo_teal2", "#127074", shadow=SH)
+MARB = T.toon("lo_marb2", "#ffffff", tex=P.tiles("lo_marb2", "#f2b277", "#b96a48", n=4, size=1024, seed=3), shadow=SH); GRN = T.toon("lo_grn", "#1f8f7a", shadow=SH); GRN2 = T.toon("lo_grn2", "#17695f", shadow=SH); BRS = GOLDW; CEIL = T.toon("lo_ceil", "#f6c98a", shadow=(.80, .70, .80)); RUBY = T.toon("lo_ruby", "#c2304f", shadow=SH)
 def chk(d, S): n = 4; q = S[0] / n; [d.rectangle((i * q, j * q, (i + 1) * q, (j + 1) * q), fill=("#ffe6b8", "#c9546a")[(i + j) % 2]) for i in range(n) for j in range(n)]; [d.rectangle((i * q - 7, j * q - 7, i * q + 7, j * q + 7), fill="#ffb52e") for i in range(n + 1) for j in range(n + 1)]
-ML = Mirror("ml", (-7, -.60, 0, ZT), YM, MARB, GLD, .085, 2.4); MR = Mirror("mr", (.60, 7, 0, ZT), YM, MARB, GLD, .085, 2.4); ML.shape(-MX, MZ, MHW, MHH, .12)
-wbox("lint", 1.2, .06, ZT - ZL, (0, YM + .03, (ZT + ZL) / 2), MARB, 2.4)
-for s in (-1, 1): wbox(f"stp{s}", .18, .06, ZL, (s * .51, YM + .03, ZL / 2), MARB, 2.4); wbox(f"jm{s}", .13, .16, ZL + .02, (s * (DW + .055), YM - .05, (ZL + .02) / 2), BRS); wbox(f"jm2{s}", .05, .20, ZL + .02, (s * (DW + .05), YM - .06, (ZL + .02) / 2), RUBY)
+ML = Mirror("ml", (-7, -.60, 0, ZT), YM, WALLP, GLD, .085, UW, uv0=(-UW / 2, 0)); MR = Mirror("mr", (.60, 7, 0, ZT), YM, WALLP, GLD, .085, UW, uv0=(-UW / 2, 0)); ML.shape(-MX, MZ, MHW, MHH, .12)
+wallbox("lint", 1.2, .06, ZT - ZL, (0, YM + .03, (ZT + ZL) / 2), WALLP)
+for s in (-1, 1): wallbox(f"stp{s}", .18, .06, ZL, (s * .51, YM + .03, ZL / 2), WALLP); wbox(f"jm{s}", .13, .16, ZL + .02, (s * (DW + .055), YM - .05, (ZL + .02) / 2), BRS); wbox(f"jm2{s}", .05, .20, ZL + .02, (s * (DW + .05), YM - .06, (ZL + .02) / 2), RUBY)
 wbox("lt0", 1.24, .22, .13, (0, YM - .07, ZL + .075), BRS); wbox("lt1", 1.12, .18, .05, (0, YM - .06, ZL + .165), RUBY)
 SK = []
 for s in (-1, 1): SK.append(wbox(f"skt{s}", 6.3, .05, .20, (s * (.62 + 3.15), YM - .025, .10), GRN2)); SK.append(wbox(f"skr{s}", 6.3, .06, .035, (s * (.62 + 3.15), YM - .03, .215), BRS))
@@ -25,17 +45,41 @@ for s in (-1, 1):                  # brass sun rays beside the dial
     for i, a in enumerate((24, 44, 64)): k = V((s * math.cos(D2(a)), 0, math.sin(D2(a)))); rod(f"ray{s}{i}", C0 + k * .60, C0 + k * (.86 - .05 * abs(i - 1)), .022, BRS)
 for i, x in enumerate((-2.42, 2.42)): sconce(f"sc{i}", x, YM - .01, 2.10); glow(f"fg{i}", x, YM - .012, 2.36, .55, .75, "#fff0b0", .7)
 glow("dgl", 0, YM - .008, 2.72, 1.25, 1.05, "#ffe9a0", .5)
+# framed panels over the mirrors: a hanging fern on the left, the clock on the right; globe lamps on the pillars
+PZ = 2.93
+for s in (-1, 1):
+    x = s * 1.29; wbox(f"up{s}", .74, .05, .92, (x, YM - .02, PZ), BRS); wbox(f"upi{s}", .64, .06, .82, (x, YM - .025, PZ), TEAL); wbox(f"upj{s}", .52, .07, .70, (x, YM - .025, PZ), TEAL2)
+    for k in (0, 1): wbox(f"lpn{s}{k}", .80 if k else 1.02, .035, .24, (s * 2.43 if k else s * 1.15, YM - .012, .375), BRS); wbox(f"lpm{s}{k}", .72 if k else .94, .045, .17, (s * 2.43 if k else s * 1.15, YM - .014, .375), TEAL)
+    wbox(f"sp{s}", .74, .05, 1.75, (s * 2.43, YM - .02, 1.60), BRS); wbox(f"spi{s}", .64, .06, 1.65, (s * 2.43, YM - .025, 1.60), TEAL)
+    a_ = _em(f"gb{s}"); a_.location = (s * 1.86, YM - .16, 2.52); A(a_, rod(f"gba{s}", V((0, 0, 0)), V((0, -.13, .05)), .020, GLD, c="noline"), .007); A(a_, T.ell(f"gbb{s}", (.105,) * 3, (0, -.17, .15), T.flat("lo_glb", "#fff4c4", 1.3), c="noline", seg=22, rings=14), .010); A(a_, _cyl(f"gbc{s}", .060, .035, (0, -.17, .055), GLD), .007); glow(f"gbg{s}", s * 1.86, YM - .158, 2.68, .42, .46, "#fff0b0", .6)
+CKX = 1.29; o = _cyl("ckr", .285, .06, (CKX, YM - .075, PZ), GLD, (math.pi / 2, 0, 0)); _hull(o, .010, taper=0); _cyl("ckf", .235, .07, (CKX, YM - .076, PZ), T.toon("lo_face", "#fff3d2", shadow=SH), (math.pi / 2, 0, 0))
+for i in range(12): a = D2(30 * i); _cyl(f"ckm{i}", .016 if i % 3 == 0 else .009, .012, (CKX + .195 * math.sin(a), YM - .113, PZ + .195 * math.cos(a)), INKT, (math.pi / 2, 0, 0))
+CKH = []
+for i, (L, r_) in enumerate(((.115, .014), (.175, .010))): e = _em(f"ckh{i}"); e.location = (CKX, YM - .125 - .006 * i, PZ); k = rod(f"ckhr{i}", V((0, 0, -.02)), V((0, 0, L)), r_, INKT, c="noline"); k.parent = e; CKH.append(e)
+_cyl("ckc", .022, .03, (CKX, YM - .125, PZ), RED, (math.pi / 2, 0, 0)); FN = _em("fern"); FN.location = (-1.29, YM - .15, PZ - .12)
+A(FN, lathe("fnp", [(0, -.13), (.09, -.11), (.15, 0), (.17, 0), (.17, .04), (0, .04)], sf("potfern", "#ff7a4a", gloss=.25), "noline", 28), .009); [A(FN, rod(f"fnw{s}", V((s * .15, 0, .04)), V((0, 0, .44)), .006, INKT, c="noline"), 0) for s in (-1, 1)]
+for i, (dx, dy, dz, r) in enumerate(((0, 0, .12, .15), (-.15, -.02, .07, .11), (.15, -.02, .06, .11), (-.21, -.03, -.09, .075), (.20, -.03, -.13, .070), (.21, -.02, -.02, .07))): A(FN, blob(f"fnl{i}", (r, r * .8, r), (dx, dy, dz), LEAF[i % 3], "noline", 17 * i + 3), .008)
+NOMIR.extend([bpy.data.objects[n] for n in ("lint", "stp-1", "stp1")])       # they lie behind the mirror plane: a mirrored copy would stick out in front of the wall
+# evening light on the floor: violet shade with the slanted lights of the tall windows
+def floorshade():
+    p = os.path.join(P.OUT, "lo_fshade.png"); n = 1536; im = Image.new("RGBA", (n, n), (96, 30, 120, 105)); q = ImageDraw.Draw(im); X = lambda x: (x + 5) / 10 * n; Y = lambda y: -y / 10 * n
+    for x0 in (-6.6, -4.4, -2.2, 0, 2.2, 4.4):
+        for i in range(2):
+            for j in range(4): a, b = x0 + i * .72, -9.2 + j * 2.25; sk = lambda x, y: (X(x + .42 * (y + 9.2)), Y(y)); q.polygon([sk(a, b), sk(a + .62, b), sk(a + .62, b + 2.1), sk(a, b + 2.1)], fill=(96, 30, 120, 0))
+    t_ = f"{p}.{os.getpid()}.png"; im.save(t_); os.replace(t_, p); return p
+m_ = T.decal_mat("lo_fsh", floorshade()); m_.surface_render_method = "BLENDED"; me = bpy.data.meshes.new("fsh"); me.from_pydata([(-5, -10, 0), (5, -10, 0), (5, 0, 0), (-5, 0, 0)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new(); [setattr(uv.data[i], "uv", q) for i, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]; me.materials.append(m_)
+FSH = bpy.data.objects.new("fsh", me); T.link(FSH, "noline"); FSH.location.z = .0175; FSH.visible_shadow = False; NOINK.append(FSH)
 # doors: two leaves on each side that slide behind each other; behind them the empty car
 DR = []
 for s in (-1, 1):
-    for j in range(2): d = _em(f"dr{s}{j}"); A(d, box(f"drb{s}{j}", DW / 2 + .004, .03, ZL, (0, 0, ZL / 2), sf("ldoor", "#ffb93a", gloss=.5), .004), .005); A(d, box(f"drp{s}{j}", DW / 2 - .07, .04, ZL - .35, (0, 0, ZL / 2), sf("ldoor2", "#e2703a", gloss=.3), .012), .004); DR.append((d, s, j))
+    for j in range(2): d = _em(f"dr{s}{j}"); A(d, box(f"drb{s}{j}", DW / 2 + .004, .03, ZL, (0, 0, ZL / 2), sf("ldoor", "#ffb93a", gloss=.5), .004), .005); A(d, box(f"drp{s}{j}", DW / 2 - .07, .04, ZL - .35, (0, 0, ZL / 2), sf("ldoor2", "#e2703a", gloss=.3), .012), .004); DR.append((d, s, j)); NOMIR.append(d)
 def doors(k):
     for d, s, j in DR: d.location = (s * (DW / 4 + j * DW / 2 + DW / 2 * k * (2 - j) * .98), YM + .022 + .045 * j, .003)
 CARW = T.toon("lo_car", "#ffffff", tex=P.planks("lo_carp", "#ff7a4a", "#c94a3a", 4, knots=False, nails=False, grain=.1, size=512), shadow=(.9, .7, .75)); KB = [wbox("kb", .96, .04, 2.3, (0, 1.25, 1.15), CARW, 1.2), wbox("kf", .96, 1.12, .04, (0, .70, -.018), T.toon("lo_kf", "#3a9a8a")), wbox("kc", .96, 1.12, .04, (0, .70, 2.28), T.flat("lo_lamp", "#fff6c8", 1.2)), wbox("kr", .94, .05, .06, (0, 1.20, .92), BRS)] + [wbox(f"kw{s}", .04, 1.12, 2.3, (s * .47, .70, 1.15), CARW, 1.2) for s in (-1, 1)]; NOMIR.extend(KB)
 cbx = box("cbx", .10, .03, .24, (.545 + .035, YM - .16, 1.10), GLD, .012); cbx.location.x = .475; _hull(cbx, .007, taper=0); BT = [_cyl(f"cb{i}", .028, .03, (.475, YM - .18, 1.05 + .09 * i), WHT, (math.pi / 2, 0, 0)) for i in range(2)]; LITB = T.flat("lo_lit", "#ff5a2a", 1.3)
 # plain panels where the mirrors will hang
 PLG = []
-for s in (-1, 1): PLG += [wbox(f"plg{s}", 2 * MHW + .22, .05, 2 * MHH + .22, (s * MX, YM - .02, MZ), MARB, 2.4), *[wbox(f"plm{s}{i}", *z, BRS) for i, z in enumerate(((.03, .03, 1.62, (s * MX - .36, YM - .05, MZ)), (.03, .03, 1.62, (s * MX + .36, YM - .05, MZ)), (.75, .03, .03, (s * MX, YM - .05, MZ - .81)), (.75, .03, .03, (s * MX, YM - .05, MZ + .81))))]]
+for s in (-1, 1): PLG += [wallbox(f"plg{s}", 2 * MHW + .22, .05, 2 * MHH + .22, (s * MX, YM - .02, MZ), WALLP), *[wbox(f"plm{s}{i}", *z, BRS) for i, z in enumerate(((.03, .03, 1.62, (s * MX - .36, YM - .05, MZ)), (.03, .03, 1.62, (s * MX + .36, YM - .05, MZ)), (.75, .03, .03, (s * MX, YM - .05, MZ - .81)), (.75, .03, .03, (s * MX, YM - .05, MZ + .81))))]]
 NOMIR.extend(PLG)
 wbox("floor", 14, 10, .06, (0, -5, -.03), T.toon("lo_floor", "#ffffff", tex=tex("lo_chk", (1024, 1024), chk), shadow=SH), 2.2); wbox("sill", 2 * DW, .22, .012, (0, YM - .0, .004), BRS); wbox("rug", 1.10, 7.5, .014, (0, -3.95, .005), RUBY); [wbox(f"rugb{s}", .06, 7.5, .018, (s * .46, -3.95, .006), BRS) for s in (-1, 1)]
 ce = wbox("ceil", 14, 10, .06, (0, -5, ZT + .03), CEIL)
@@ -89,7 +133,7 @@ def hang(f):
         show(o, (.075 if i > 1 else .055) * math.sin(math.pi * max(0, min(1, n / 11)))); o.location = (p[0], YM - .16, p[1]); o.rotation_euler = (0, n * .12, 0)
 def anim(f):
     for o in ST: show(o, 0)
-    early = f < B1; mirror_on(not early); ML.vis(True); [setattr(o, "hide_render", not early) for o in PLG]; [setattr(o, "hide_render", early) for m in (ML, MR) for o in m.objs[1:]]
+    CKH[0].rotation_euler = (0, D2(170 + f * .02), 0); CKH[1].rotation_euler = (0, D2(-60 + f * .9), 0); early = f < B1; mirror_on(not early); ML.vis(True); [setattr(o, "hide_render", not early) for o in PLG]; [setattr(o, "hide_render", early) for m in (ML, MR) for o in m.objs[1:]]
     [pose_puffs(p, V((0, 0, 0)), .1, -1) for p in PF]
     show(WT, early); show(HM, not early); [setattr(q, "hide_render", not f >= 500) for o in KB for q in (o, *o.children_recursive)]
     # the needle hardly moves; the snail on the ring is faster
@@ -97,7 +141,7 @@ def anim(f):
     sa = key(f, (384, 172.), (404, 128.), (440, 34.), (470, 8.), e=lambda u: u); SN.location = C0 + V(((R0 + .028) * math.cos(D2(sa)), -.05, (R0 + .028) * math.sin(D2(sa)))); SN.rotation_euler = (0, D2(90 - sa), 0); show(SN, .62 if 380 < f < 480 else 0); SN.scale.x *= 1 + .10 * math.sin(f * .7)
     k = ss((f - DING) / 8) * (1 - ss((f - CLOSE) / 8)); doors(k); BT[1].data.materials[0] = LITB if f < DING else WHT
     if early:
-        MR.shape(MX, MZ, MHW, MHH, .12); CT.hide(); line(f); fk = lambda: V((0, -1.5, 1.1)); cams(f, [(205, 0, 248, (-1.35, -8.3, 1.25), (0, -1.3, 1.42), 40, (.55, -8.0, 1.15), (.0, -1.3, 1.36), 40, 1.6, 7, fk, .0)]); return
+        MR.shape(MX, MZ, MHW, MHH, .12); CT.hide(); line(f); fk = lambda: V((0, -1.5, 1.1)); cams(f, [(205, 0, 248, (-1.35, -8.9, 1.25), (0, -1.3, 1.46), 40, (.55, -8.6, 1.15), (.0, -1.3, 1.36), 40, 1.6, 7, fk, .0)]); return
     ML.shape(-MX, MZ, MHW, MHH, .12, 0, .10 * math.sin(f * .05)); hang(f)
     if f < 368:                      # they wait behind the camera and watch in the mirror
         w = math.sin(f * .33); q = ss((f - 352) / 6)
@@ -106,7 +150,7 @@ def anim(f):
     else: preen(f)
     fk = lambda: V((0, -.3, 1.2)); z0 = lambda: V((0, .5, 1.2))
     cams(f, [(318, 0, 384, (.25, -4.75, 1.40), (1.28, -.2, 1.27), 40, (.62, -4.35, 1.30), (1.34, -.2, 1.25), 40, 1.5, 8, fk, .0), (378, 24, 428, (.35, -4.9, 1.55), (.06, -.1, 2.35), 40, (.10, -4.6, 1.75), (0, -.1, 2.42), 40, -1.0, 9, fk, .0),
-             (418, 26, 474, (.45, -5.2, 1.42), (-1.24, -.1, 1.12), 40, (.22, -5.0, 1.38), (-1.20, -.1, 1.12), 40, .8, 9, z0, .0), (458, 30, 512, (-.10, -5.0, 1.38), (1.20, -.1, 1.12), 40, (-.42, -4.9, 1.34), (1.26, -.1, 1.12), 40, .4, 9, z0, .0), (500, 26, 554, (-.10, -9.1, 1.75), (0, 0, 1.55), 48, (0, -8.7, 1.60), (0, 0, 1.45), 48, .0, 9, fk, .1)])
+             (418, 26, 474, (.45, -5.2, 1.42), (-1.24, -.1, 1.12), 40, (.22, -5.0, 1.38), (-1.26, -.1, 1.12), 40, .8, 9, z0, .0), (462, 28, 512, (-.10, -5.0, 1.38), (1.20, -.1, 1.12), 40, (-.42, -4.9, 1.34), (1.26, -.1, 1.12), 40, .4, 9, z0, .0), (500, 26, 554, (-.10, -9.1, 1.75), (0, 0, 1.55), 48, (0, -8.7, 1.60), (0, 0, 1.45), 48, .0, 9, fk, .1)])
 KICKS += [(HIT1, .7), (HIT2, .45), (220, .3)]
 if __name__ == "__main__":
     reflect(YM); print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), flush=True); run(anim, soft=(ML.wall.o, ML.fr.o, ML.ink.o, MR.wall.o, MR.fr.o, MR.ink.o))

@@ -11,7 +11,7 @@ MI = Mirror("mi", (-HX - .1, HX + .1, -.05, 2.72), YM, PAN, GLD, .085, 1.6); MI.
 kb = wbox("kickb", 2.2, .03, .34, (0, YM - .017, .17), KICK); NOMIR.append(kb)
 wbox("cfloor", 2.2, YM - YD, .06, (0, (YM + YD) / 2, -.03), T.toon("ca_floor", "#ffffff", tex=tex("ca_chk", (1024, 1024), chk), shadow=SH), 1.7)
 for s in (-1, 1): wbox(f"side{s}", .06, YM - YD - .001, 2.72, (s * (HX + .03), (YM + YD) / 2 - .001, 1.33), PAN, 1.6); wbox(f"sk{s}", .02, YM - YD, .34, (s * (HX - .008), (YM + YD) / 2, .17), KICK); wbox(f"sg{s}", .03, YM - YD, .05, (s * (HX - .012), (YM + YD) / 2, .36), GOLDW); o = rod(f"rail{s}", V((s * (HX - .075), YM - .12, .86)), V((s * (HX - .075), YD + .30, .86)), .022, GLD, c="noline"); _hull(o, .008, taper=0)
-wbox("ceil", 2.2, YM - YD, .06, (0, (YM + YD) / 2, 2.66), CEIL); wbox("lampf", 1.3, 1.0, .03, (0, .15, 2.62), GOLDW); q = wbox("lamp", 1.16, .86, .03, (0, .15, 2.605), T.flat("ca_lamp", "#fffbe0", 1.5))
+wbox("ceil", 2.2, YM - YD, .06, (0, (YM + YD) / 2, 2.66), CEIL); o = wbox("ceil2", 7, 2.2, .06, (0, YD - 1.1 - .001, 2.66), CEIL); NOMIR.append(o); o.visible_shadow = False; o = wbox("ceil3", 2.4, 3, .06, (-2.301, .78, 2.66), CEIL); NOMIR.append(o); o.visible_shadow = False; wbox("lampf", 1.3, 1.0, .03, (0, .15, 2.62), GOLDW); q = wbox("lamp", 1.16, .86, .03, (0, .15, 2.605), T.flat("ca_lamp", "#fffbe0", 1.5))
 # button panel on the left wall
 bp = box("bp", .03, .30, .74, (-HX + .012, .30, 1.42), GLD, .012); _hull(bp, .008, taper=0)
 BT = []
@@ -64,10 +64,10 @@ def anim(f):
     else: e = ("bs_want" if say else "smile") if f < STOPC - 6 else "skeptical" if f < FLOP + 3 else "dl_wink"; hy = .16 * math.sin((f - STOPC) * .62) * (STOPC <= f < FLOP + 6) * bump(f, 67, 12) * 1.6 + .55 * ss((f - 74) / 7)
     a_ = D2(DYAW); sit(D, WCH, f, dx - mv * math.sin(a_), dy + mv * math.cos(a_), DYAW, -mv, e, nb=True, push=.25 + (1.1 * (mv - .14) + .9 * bump(f, 984, 9) if late else 0), armR=hand(f), head_yaw=-.12 + hy, head_tilt=.05 * w, head_nod=-.12)
     # question mark: pops at "question", stays over the cut to frame 0
-    n = f - ASK - 6 if late else f + 17; q = 0 if n < 0 else min(1.0, n / 5) * (1 + .22 * math.exp(-n / 4) * math.cos(n * .8)); q *= 1 if late else 1 - ss((f - 48) / 8); QM.scale = (.95 * q,) * 3; QM.location = V((dx - .02, dy + .02, 1.34 + .02 * w)); QM.rotation_euler = (0, .10 * math.sin(n * .2), math.radians(-14))
-    fk = lambda: V((.0, .6, 1.2)); q = lambda t, dist, ang, z: V((t[0] - dist * math.sin(D2(ang)), t[1] - dist * math.cos(D2(ang)), z)); a, b, c_, d_ = (.17, .50, 1.10), (.18, .52, 1.12), (.18, .55, 1.14), (.23, .55, 1.15)
-    cams(f, [(0, 0, 60, q(a, 4.45, 33, 1.62), a, 40, q(b, 4.15, 35, 1.56), b, 40, 1.0, 9, fk, .15), (56, 14, 86, q(b, 4.15, 35, 1.56), b, 40, q(d_, 3.80, 37, 1.48), d_, 41, -1.0, 9, fk, .15)] if f < 200 else
-         [(947, 0, 1037, q(a, 5.2, 20, 1.30), (.14, .5, 1.12), 41, q(a, 4.46, 32.9, 1.62), a, 40, 1.0, 9, fk, .0)])
+    n = f - ASK - 6 if late else f + 17; q = 0 if n < 0 else min(1.0, n / 5) * (1 + .22 * math.exp(-n / 4) * math.cos(n * .8)); q *= 1 if late else 1 - ss((f - 48) / 8); QM.scale = (.95 * q,) * 3; QM.location = V((dx + .01, dy + .02, 1.36 + .02 * w)); QM.rotation_euler = (0, .10 * math.sin(n * .2), math.radians(-14))
+    fk = lambda: V((.0, .6, 1.2)); q = lambda t, dist, ang, z: V((t[0] - dist * math.sin(D2(ang)), t[1] - dist * math.cos(D2(ang)), z)); a, b, c_, d_ = (.09, .55, 1.12), (.09, .56, 1.13), (.18, .55, 1.14), (.08, .60, 1.15)
+    cams(f, [(0, 0, 60, q(a, 4.95, 34, 1.62), a, 40, q(b, 4.75, 36, 1.56), b, 40, 1.0, 9, fk, .15), (56, 14, 86, q(b, 4.75, 36, 1.56), b, 40, q(d_, 4.6, 39, 1.48), d_, 41, -1.0, 9, fk, .15)] if f < 200 else
+         [(947, 0, 1037, q(a, 5.5, 22, 1.30), (.10, .52, 1.12), 41, q(a, 4.96, 33.9, 1.62), a, 40, 1.0, 9, fk, .0)])
 def hand(f):
     """her hand nearest to him (her right): taps his arm, then stays up, presenting the question"""
     dx, dy = DXY; WCH.put(dx, dy, DYAW, 0); rest = WCH.rim(-1, .25); up = V((dx - .24, dy + .22, .98)); near = V((dx - .26, dy + .20, .90)); tch = V((HXY[0] + .225, HXY[1] - .03, .83))

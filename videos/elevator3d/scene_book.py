@@ -34,8 +34,9 @@ LX, LY = 1.42, 1.25; LE = _em("le"); LE.location = (LX, LY, 0); A(LE, _cyl("lm0"
 for o in (*LE.children_recursive,): o.visible_shadow = False
 glow("lgl", LX, YB - .20, 1.98, .9, .9, "#ffe3a0", .34)
 # round table
-TB = _em("tb"); o = _cyl("tbt", 1.0, .06, (0, 0, TZ - .03), sf("table", "#d9743e", gloss=.35)); o.scale = (1.02, .66, 1); A(TB, o, .010); o = _cyl("tbr", 1.0, .035, (0, 0, TZ - .075), sf("table2", "#9a4a32")); o.scale = (.97, .62, 1); A(TB, o, .008); A(TB, lathe("tbl", [(.05, 0), (.34, 0), (.34, .05), (.10, .12), (.075, .30), (.12, .42), (.20, .54), (0, .54)], sf("table2", "#9a4a32"), "noline", 32, smooth=True), .010)
-TB.location = (0, -.02, 0)
+TB = _em("tb"); o = _cyl("tbt", 1.0, .06, (0, 0, TZ - .03), sf("table", "#d9743e", gloss=.35)); o.scale = (1.02, .66, 1); A(TB, o, .010); o = _cyl("tbr", 1.0, .035, (0, 0, TZ - .075), sf("table2", "#9a4a32")); o.scale = (.97, .62, 1); A(TB, o, .008); A(TB, lathe("tbl", [(0, .10), (.30, .10), (.27, .125), (.10, .16), (.075, .32), (.12, .43), (.20, .54), (0, .54)], sf("table2", "#9a4a32"), "noline", 32, smooth=True), .010)
+for i, (r1, z1, h1) in enumerate(((.47, .012, .045), (.37, .057, .045))): o = _cyl(f"tbf{i}", r1, h1, (0, 0, z1 + h1 / 2), sf("table" if i else "table2", "#d9743e" if i else "#9a4a32", gloss=.3)); A(TB, o, .011)       # stepped foot, flat on the rug
+TB.location = (0, -.02, 0); o = _cyl("tbsh", 1.0, .004, (.10, .10, .0265), T.flat("st_fsh", "#7a1f52"), c=W); o.scale = (.62, .56, 1); o.visible_shadow = False
 # ---------------- the book: hinge along y at x = 0; right half lies still, the cover and four sheets turn over
 BK = _em("bk"); BK.location = (0, -.06, TZ); PW, PD = .56, .74; COV = sf("cover", "#6a3fc0", gloss=.3); PAP = sf("paper", "#fff4d8"); SHT = [_em(f"sh{i}") for i in range(5)]
 A(BK, box("bkc", PW + .03, PD + .05, .022, (PW / 2 + .01, 0, .011), COV, .006), .008); A(BK, box("bkp", PW, PD, .042, (PW / 2, 0, .044), PAP, .004), .006); [A(BK, box(f"bkl{i}", PW + .002, PD + .002, .003, (PW / 2, 0, .033 + .009 * i), sf("paper2", "#d9b98a")), 0) for i in range(3)]
@@ -103,7 +104,7 @@ def anim(f):
         u = max(0, min(1, (f - FOLD) / (SHUT + 2 - FOLD))); SN.location = V((-.114, -.245, TZ + .13 + .80)).lerp(V((.22, -.20, TZ + .108)), u) + V((0, 0, .75 * u * (1 - u) + .04 * abs(math.sin((f - SHUT - 2) * .6)) * math.exp(-max(0, f - SHUT - 2) / 3) * (u >= 1))); SN.rotation_euler = (0, -math.pi / 2 + (math.pi / 2 + math.tau) * u, 0); show(SN, lerp(.34, .52, u)); SN.location.x += max(0, f - SHUT - 4) * .0022; SN.scale.x *= sq if u >= 1 else 1
     # her: she knows the book by heart; him: he believes every word
     if not late:
-        e = "smile" if f < 104 else "smug" if f < 150 else "dl_joy" if f < 166 else "bored" if f < 188 else "dl_wink"; pnt = ss((f - 152) / 8) * (1 - ss((f - 192) / 8)); L = V((DX + .20, DY - .30, .72)); L = L.lerp(V((DX + .30, DY - .30, 1.00 + .02 * w)), pnt)
+        e = "smile" if f < 104 else "smug" if f < 150 else "dl_joy" if f < 166 else "dl_wink" if f > 176 else "bored"; pnt = ss((f - 152) / 8) * (1 - ss((f - 192) / 8)); L = V((DX + .20, DY - .30, .72)); L = L.lerp(V((DX + .30, DY - .30, 1.00 + .02 * w)), pnt)
         sit(D, WCH, f, DX, DY, 16, 0, e, nb=f > 188, armL=L, armR=V((DX - .16, DY - .28, .70)), head_yaw=.45 - .35 * bump(f, 196, 12) - .30 * ss((f - 128) / 10) * (1 - ss((f - 150) / 8)), head_tilt=.05 * w, head_nod=.08)
         lift = ss((f - 87) / 6) * (1 - ss((f - 100) / 5)); a_ = math.pi * op(0); tab = V((HX + .17, HY - .28, .70)); cor = V((min(.60, .60 * math.cos(min(a_, .9)) + .06), .33, TZ + .10 + .52 * math.sin(min(a_, .9)))); aw = bump(f, RISE + 10, 12); T_ = tab.lerp(cor, lift); hR = V((HX - .20, HY - .30, .70)).lerp(cor, lift).lerp(V((HX - .32, HY - .16, 1.10)), aw)
         ex = "smile" if f < 100 else "neutral" if f < RISE else "ck_awe" if f < 150 else "rm_adore" if f < 172 else "pt_huh" if f < 184 else "bored"; H.at(HX, HY, -14, .05 * bump(f, RISE + 7, 5)); H.pose(f, ex, nb=True, armR=hR, armL=tab.lerp(V((HX + .32, HY - .12, 1.10)), aw), head_yaw=-.40, head_nod=.10 - .22 * ss((f - RISE) / 12) + .16 * ss((f - 150) / 8), head_tilt=.06 * w, lean=.10 * lift); H.quiff(0, .18 * math.sin(f * .4) + .5 * bump(f, RISE + 8, 8), .2 * w)
@@ -119,8 +120,10 @@ def anim(f):
     CT.pose(-1.45, YB - .02, 20, f, None, .35 * math.sin(f * .06), z=.125 + .465 * 4, sc_=.84)
     nt = ss((f - 606) / 16) if late else 0; sun.data.energy = T.KEY * lerp(1.05, .82, nt); sun.data.color = tuple(lerp(a, b, nt) for a, b in zip(T.hexrgb("#ffd9a0")[:3], T.hexrgb("#c9b0ff")[:3]))
     fk = lambda: V((0, .1, 1.0))
-    cams(f, [(86, 0, 128, (.62, -4.75, 2.65), (.02, .30, 1.02), 40, (.30, -5.05, 2.10), (.0, .30, 1.22), 40, 1.5, 7, fk, .0), (114, 26, 206, (.40, -5.15, 1.90), (0, .30, 1.30), 40, (-.42, -4.85, 1.52), (-.02, .30, 1.36), 40, -1.0, 7, fk, .0)] if not late else
-         [(553, 0, 626, (-.45, -4.90, 1.52), (-.02, .30, 1.32), 40, (.35, -4.85, 2.00), (.0, .30, 1.12), 40, 1.2, 7, fk, .1)])
+    q = lambda ang, dist, z, py=.55: V((-dist * math.sin(D2(ang)), py - dist * math.cos(D2(ang)), z)); C_ = V((0, .55, 1.02))       # orbit round the table
+    cams(f, [(86, 0, 130, q(-19, 5.45, 2.75), C_, 40, q(-5, 5.75, 2.15), (0, .55, 1.24), 40, 1.5, 7, fk, .0), (112, 30, 186, q(-7, 5.75, 2.0), (0, .55, 1.28), 40, q(9, 5.65, 1.45), (0, .55, 1.34), 40, -1.0, 7, fk, .0),
+             (177, 27, 206, (-.55, -4.2, 1.42), (0, -.20, 1.24), 40, (.12, -1.78, 1.24), (0, -.22, 1.19), 40, .0, 7, lambda: V((0, -.2, 1.1)), .0)] if not late else
+         [(553, 0, 600, q(10, 5.5, 1.45), (.02, .55, 1.32), 40, q(-8, 5.70, 1.85), (0, .55, 1.24), 40, 1.2, 7, fk, .0), (584, 26, 626, q(-4, 5.70, 1.9), (0, .55, 1.22), 40, q(-20, 5.35, 2.35), (0, .55, 1.06), 40, -.6, 7, fk, .1)])
 KICKS += [(RISE + 8, .5), (NYC, .25), (SHUT, .7)]
 if __name__ == "__main__":
     print("polys", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), flush=True); reflect(); run(anim, soft=())
