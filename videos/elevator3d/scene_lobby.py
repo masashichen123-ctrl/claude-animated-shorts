@@ -35,6 +35,8 @@ def chk(d, S): n = 4; q = S[0] / n; [d.rectangle((i * q, j * q, (i + 1) * q, (j 
 ML = Mirror("ml", (-7, -.60, 0, ZT), YM, WALLP, GLD, .085, UW, uv0=(-UW / 2, 0)); MR = Mirror("mr", (.60, 7, 0, ZT), YM, WALLP, GLD, .085, UW, uv0=(-UW / 2, 0)); ML.shape(-MX, MZ, MHW, MHH, .12)
 wallbox("lint", 1.2, .06, ZT - ZL, (0, YM + .03, (ZT + ZL) / 2), WALLP)
 for s in (-1, 1): wallbox(f"stp{s}", .18, .06, ZL, (s * .51, YM + .03, ZL / 2), WALLP); wbox(f"jm{s}", .13, .16, ZL + .02, (s * (DW + .055), YM - .05, (ZL + .02) / 2), BRS); wbox(f"jm2{s}", .05, .20, ZL + .02, (s * (DW + .05), YM - .06, (ZL + .02) / 2), RUBY)
+for n in ("lint", "stp-1", "stp1"):  # they are part of one flat wall: no ink on the joints
+    o = bpy.data.objects[n]; [c.objects.unlink(o) for c in list(o.users_collection)]; T.link(o, "noline")
 wbox("lt0", 1.24, .22, .13, (0, YM - .07, ZL + .075), BRS); wbox("lt1", 1.12, .18, .05, (0, YM - .06, ZL + .165), RUBY)
 SK = []
 for s in (-1, 1): SK.append(wbox(f"skt{s}", 6.3, .05, .20, (s * (.62 + 3.15), YM - .025, .10), GRN2)); SK.append(wbox(f"skr{s}", 6.3, .06, .035, (s * (.62 + 3.15), YM - .03, .215), BRS))
