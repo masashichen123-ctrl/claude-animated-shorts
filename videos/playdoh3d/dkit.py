@@ -45,7 +45,7 @@ def sootfac(N, L, org, scale=6., amp=.9, wall=False):
     else: tc = N.new("ShaderNodeTexCoord"); L.new(tc.outputs["Object"], ns.inputs["Vector"])
     q = _m(N, L, "MULTIPLY", _m(N, L, "SUBTRACT", ns.outputs[0], .5), amp); R = _val(N, -9.); X = _val(N, 99.); K = _val(N, 1.); SOOT["R"].append(R); SOOT["X"].append(X); SOOT["K"].append(K)
     a = _sm(N, L, _m(N, L, "ADD", _m(N, L, "SUBTRACT", R.outputs[0], d.outputs["Value"]), q), -.05, .08); b = _sm(N, L, _m(N, L, "ADD", _m(N, L, "SUBTRACT", X.outputs[0], x.outputs[0]), q), -.05, .10)
-    h = _m(N, L, "MULTIPLY_ADD", _sm(N, L, ns.outputs[0], .40, .56), .25, .75)          # uneven cover
+    h = _m(N, L, "MULTIPLY_ADD", _sm(N, L, ns.outputs[0], .40, .56), .42, .58)          # uneven cover
     return _m(N, L, "MULTIPLY", _m(N, L, "MULTIPLY", _m(N, L, "MULTIPLY", a, b), K.outputs[0]), h), K
 def sooty(mats, org, val=.13, scale=6., amp=.9):
     """insert soot into finished toon / soft materials; returns their own strength nodes"""
