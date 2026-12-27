@@ -285,13 +285,13 @@ class Ladder:
     def rz(s, i): return s.L * (i + .6) / s.n
 def climbpose(a, f, ld, q, yaw, off=-.23, hands=True, dz=0., **k):
     """stands on the ladder with the feet on rung q (float: climbing); body on the near side (-y of the ladder)"""
-    st = ld.L / ld.n; i = math.floor(q); u = q - i; z = ld.rz(0) + st * q; c = ld.at(0, z, off); a.at(c.x, c.y, yaw, c.z + .02 + dz)
+    st = ld.L / ld.n; i = math.floor(q); u = q - i; z = ld.rz(0) + st * q; c = ld.at(0, z, off); a.at(c.x, c.y, yaw, c.z - .055 + dz)
     def rung(j): return ld.at(0, ld.rz(0) + st * j)
     F = []; H = []
     for sd, sx in ((0, 1), (1, -1)):
         b = i + ((i + sd) % 2); lo = b if (i + sd) % 2 == 0 else b - 0
         r0 = i if (i + sd) % 2 == 0 else i - 1; w = ss(u) if (i + sd) % 2 else 0.; r1 = r0 + 2 * w if (i + sd) % 2 else r0
-        p = ld.at(sx * .085, ld.rz(0) + st * r1, -.035 - .05 * math.sin(math.pi * w)); F.append(tuple(V(a.loc(p)) + V((0, 0, .02))))
+        p = ld.at(sx * .085, ld.rz(0) + st * (r1 + 1), -.035 - .05 * math.sin(math.pi * w)); F.append(tuple(V(a.loc(p)) + V((0, 0, .02))))
         r0 = i if (i + sd) % 2 else i - 1; w = 0. if (i + sd) % 2 else ss(u); r1 = r0 + 2 * w; H.append(ld.at(sx * (ld.w / 2 - .0), ld.rz(0) + st * (r1 + 2.9), -.035))
     if hands: k.setdefault("armL", H[0]); k.setdefault("armR", H[1])
     k.setdefault("legs", F); k.setdefault("lean", .06); a.pose(f, **k)

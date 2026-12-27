@@ -3,7 +3,7 @@ import os; os.environ["BLIGHT"] = "gym"
 from bkit import *
 from bkit import _em
 H = Hall(far=False); JN = naismith(); CK, CH = wclock("ck", (0, 1.60, 4.08), .46)
-SM = [student(i) for i in range(18)]; [droop(a, .5) for a in SM]; EXB = ("bored", "tn_down", "skeptical", "neutral")
+SM = [student(i) for i in range(18)]; [droop(a, .20) for a in SM]; EXB = ("bored", "tn_down", "skeptical", "neutral")
 PX_ = bm_("dumb", "#4a4a78", gloss=.5)
 def dumb(n): e = _em(n); hrod(n + "a", V((0, 0, .05)), V((0, 0, .27)), .020, bm_("wood", "#ffb45a"), .007, e); [ell_(f"{n}{i}", (.075, .075, .070), (0, 0, z), PX_, .010, e) for i, z in enumerate((.06, .27))]; return e
 DB = dumb("db"); bench("bn1", (0, -.62, 0), 3.7); MB = [oldball("mb0"), oldball("mb1")]
