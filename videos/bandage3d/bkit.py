@@ -259,15 +259,19 @@ def gauze_cloth():
         for j in range(72): y = h * j / 72; d.line((0, y, w, y), fill="#eadfd8", width=5)
         for i in range(5): x = w * (i + .5) / 5; d.line([(x + 18 * math.sin(j * .5 + i), h * j / 30) for j in range(31)], fill="#d8c8d4", width=16, joint="curve")
     return tex("bd_gcloth", (700, 1100), fn)
+def lid_tex():
+    def fn(d, S):
+        w, h = S; d.rectangle((0, 0, w, h), fill="#e2402f"); d.rounded_rectangle((20, 20, w - 20, h - 20), 60, outline="#ffd98a", width=18); r = w * .30; d.ellipse((w / 2 - r, h / 2 - r, w / 2 + r, h / 2 + r), fill="#fff8ec", outline=INK, width=12); d.polygon([(w / 2 + x * r * .62, h * .51 - z * r * .62) for x, z in heart_pts()], fill="#ff5f7a", outline=INK)
+    return tex("bd_lid", (640, 1167), fn)
 class LidWipe:
     """the red lid of the tin shuts over the lens and opens again. set(u): 0 = open above, .5 = shut, 1 = open"""
     def __init__(s, name="lw", D=.5):
-        s.D = D; e = s.e = _em(name); m = emit_tex(name + "_m", tin_tex()); q = box(name + "b", 2.6, .10, 2.7, (0, 0, -1.30), flatm("lidr", "#e2402f"), .05); A(e, q, .03); p = box(name + "p", 1.02, .02, 1.86, (0, -.065, -1.05), m, 0); uvplane(p); p.parent = e; [setattr(o, "visible_shadow", False) for o in e.children_recursive]
+        s.D = D; e = s.e = _em(name); m = emit_tex(name + "_m", lid_tex()); q = box(name + "b", 2.6, .10, 2.7, (0, 0, -1.30), flatm("lidr", "#e2402f"), .05); A(e, q, .03); p = box(name + "p", 1.02, .02, 1.86, (0, -.065, -1.05), m, 0); uvplane(p); p.parent = e; [setattr(o, "visible_shadow", False) for o in e.children_recursive]
         for x in (-.75, .75): pass
     def set(s, u):
         on = 0 < u < 1; tagv(s.e, on)
         if not on: return
-        bpy.context.view_layer.update(); k = lens_k(s.D); g = min(u, 1 - u) * 2; a = lerp(D2(96), 0, g); s.e.matrix_world = cam.matrix_world @ Matrix.Translation((0, 1.20 * k + (1 - g) * .35 * k, -s.D - .02)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Rotation(-a, 4, "X") @ Matrix.Scale(k, 4)
+        bpy.context.view_layer.update(); k = lens_k(s.D); g = min(u, 1 - u) * 2; a = lerp(D2(96), 0, g); s.e.matrix_world = cam.matrix_world @ Matrix.Translation((0, 1.20 * k + (1 - g) * .35 * k, -s.D - .02)) @ Matrix.Rotation(-math.pi / 2, 4, "X") @ Matrix.Rotation(a, 4, "X") @ Matrix.Scale(k, 4)
 class CloudWipe:
     """the picture fills with thick comic steam and clears again. set(u): 0 = clear, .5 = all white, 1 = clear"""
     def __init__(s, name="cw", D=.5):
@@ -278,6 +282,17 @@ class CloudWipe:
         if not on: return
         bpy.context.view_layer.update(); s.e.matrix_world = cam.matrix_world @ Matrix.Translation((0, 0, -s.D)) @ Matrix.Scale(lens_k(s.D), 4); tagv(s.b, .36 < u < .64)
         for o, d in s.P: q = ss((u * 2 - d * .35) / .74) if u < .5 else 1 - ss((u * 2 - 1 - (.75 - d) * .35) / .74); show(o, 1.04 * q)
+class Moony:
+    """round yellow friend with a sleepy face: the moon of the camp and the balloon of the playroom look the same. r = 1; a plaster sits at PLM"""
+    PL = (.47, .52, -.62)
+    def __init__(s, name, balloon=False):
+        s.e = _em(name); m = T.toon(name + "_m", "#ffe07a", shadow=(.96, .86, .84), ao=False, grad=.2); o = T.ell(name + "b", (1, 1, 1), ZERO, m, c="noline", seg=72, rings=48); A(s.e, o, .030); o.visible_shadow = False; s.ey = Eyes(name + "e", .125, 1.75, s.e); s.ey.e.location = (0, -.965, .10); f = lambda x, z, k=1.008: -math.sqrt(max(1e-6, k * k - x * x - z * z))
+        s.sm = ink_line(name + "sm", [(x, f(x, z), z) for x, z in [(.20 * u, -.24 - .10 * (1 - u * u)) for u in np.linspace(-1, 1, 13)]], .017, s.e); s.sm.visible_shadow = False
+        for i, (x, z, q) in enumerate(((-.52, .42, .15), (-.62, -.36, .11), (.60, -.30, .13), (.08, .70, .10), (-.22, -.66, .12))):
+            c = V((x, f(x, z, 1.0), z)); d = T.ell(f"{name}c{i}", (q, .012, q * .92), ZERO, bm_("mspot", "#ffcf52", shade=(.96, .86, .84)), c="noline", seg=28, rings=12); d.parent = s.e; d.visible_shadow = False; d.matrix_local = Matrix.Translation(c * .996) @ (-c).to_track_quat("Y", "Z").to_matrix().to_4x4()
+    def spot(s, x, z, rot=0.):
+        """matrix (local) of a plaster lying on the ball at x, z"""
+        c = V((x, -math.sqrt(max(1e-6, 1 - x * x - z * z)), z)); return Matrix.Translation(c * 1.004) @ (-c).to_track_quat("Y", "Z").to_matrix().to_4x4() @ Matrix.Rotation(rot, 4, "Y")
 def path_arc(a, b, h, u): u = clamp(u); return V(a).lerp(V(b), u) + V((0, 0, h * 4 * u * (1 - u)))
 def pop(f, t0, n=7, o=.35): u = (f - t0) / n; return 0. if u <= 0 else 1. if u >= 1.8 else ss(u) if u < 0 else (1 - math.exp(-4.5 * u) * math.cos(u * 7.5)) * (1 if u > 0 else 0)
 def pick(f, *q):
