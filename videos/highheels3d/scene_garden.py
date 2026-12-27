@@ -66,7 +66,7 @@ for i in range(2):
         for q in range(12): u = q / 11; w = .016 + .092 * math.sin(math.pi * min(1, u * .84 + .12)) ** .8; c = V((0, .012 * (j % 2), .82)) + dr * (.04 + .52 * u) + V((0, -.10 * u * u, 0)); G.append([c + sd * w * math.cos(b) + V((0, 1, 0)) * w * .20 * math.sin(b) for b in (math.tau * k / 10 for k in range(10))])
         grid_obj(f"ff{i}{j}", G, hm("fea" + str((i + j) % 2), (("#ffffff", "#ff8ab8"), ("#fff4c0", "#48c0c8"))[i][(i + j) % 2] if False else ("#ff8ab8", "#fff6ea")[(i + j) % 2]), True, .008, e)
     FAN.append(e)
-PATH = [(712, (1.65, -5.2, 1.9), (.04, .2, 1.46), 45), (744, (1.15, -5.0, 1.6), (.03, .2, 1.48), 45), (776, (.90, -4.45, 1.35), (.09, .1, 1.40), 45), (799, (.76, -4.35, 1.28), (.09, .1, 1.40), 45), (840, (-.10, -4.9, 1.45), (.02, .2, 1.50), 45)]
+PATH = [(712, (1.60, -5.45, 1.93), (-.03, .2, 1.46), 45), (744, (1.08, -5.3, 1.62), (-.05, .2, 1.48), 45), (776, (.76, -4.85, 1.38), (-.01, .1, 1.40), 45), (799, (.60, -4.75, 1.31), (-.01, .1, 1.40), 45), (840, (-.18, -5.2, 1.48), (-.04, .2, 1.50), 45)]
 def anim(f):
     [show(o, 0) for o in (*ST, *GL)]; w = math.sin(f * .12)
     # ---- the count: leans on the head end, legs along the bed; swings one shoe up on "look at me"
@@ -79,7 +79,7 @@ def anim(f):
     a.pose(f, ex, lean=lie, legs=((.080, -.62 + .02 * kick, m0 + .045 + .20 * kick + flr), (-.080, -.63 + .015 * w, m0 + .045)), armL=tuple(aL), armR=tuple(aR), head_yaw=-.48 + .10 * math.sin(f * .07), head_nod=.0 - .05 * fl * nv, head_tilt=.06 * w, bob=0); a.feet((-.95 - .25 * kick + .12 * fl * kick, 0), (-.95, 0))
     # ---- the servants
     for i, (s, e) in enumerate(zip(SV, FAN)):
-        x, y = ((-1.30, 1.10), (1.0, 1.30))[i]; sg = (1, -1)[i]; ph = f * .20 + i * math.pi + .25 * i; sw = math.sin(ph); s.at(x, y, 22 * sg, .33); P0 = V((x + sg * .20, y - .30, 1.27)); d = V((sg * (.32 + .30 * sw), -.22 - .05 * sw, 1.)).normalized(); e.location = P0 + V((0, 0, .06)); e.rotation_euler = d.to_track_quat("Z", "Y").to_euler(); m_ = e.matrix_basis if False else None
+        x, y = ((-1.25, 1.10), (1.0, 1.30))[i]; sg = (1, -1)[i]; ph = f * .20 + i * math.pi + .25 * i; sw = math.sin(ph); s.at(x, y, 22 * sg, .33); P0 = V((x + sg * .20, y - .30, 1.27)); d = V((sg * (.32 + .30 * sw), -.22 - .05 * sw, 1.)).normalized(); e.location = P0 + V((0, 0, .06)); e.rotation_euler = d.to_track_quat("Z", "Y").to_euler(); m_ = e.matrix_basis if False else None
         e.rotation_euler = Matrix((V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1)))).to_euler(); qx = V((d.z, 0, -d.x)).normalized(); qy = d.cross(qx).normalized(); M3 = Matrix((qx, qy, d)).transposed(); e.rotation_euler = M3.to_euler(); g1 = e.location + d * -.14; g2 = e.location + d * .09
         hy = clamp(look_at(s, V((-.45, 0, 1.6)))[0], -.7, .7); lau = bump(f, NEV + 6, 14)
         s.pose(f, "happy" if i == 0 else ("smile" if f < POINT else "dl_joy"), nb=True, armL=V(g2 if sg > 0 else g1), armR=V(g1 if sg > 0 else g2), head_yaw=hy * (.6 + .3 * math.sin(f * .05 + i)), head_tilt=.06 * sw * sg, lean=.05 + .03 * sw, bob=.012 * abs(math.sin(ph)))

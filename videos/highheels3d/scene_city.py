@@ -29,9 +29,15 @@ barrel("ba1", X0 + 1.75, 1.45); barrel("ba2", X0 + 2.35, 1.55); barrel("ba3", X0
 MX = X0 + 3.95; mud = blob("mud", [((0, 0, 0), (1.55, .95, .035), O_), ((1.4, .25, 0), (1.3, .80, .034), O_), ((2.9, -.1, 0), (1.4, .9, .035), O_), ((-.9, -.35, 0), (.8, .5, .030), O_), ((.6, .75, 0), (.9, .5, .031), O_), ((4.3, .1, 0), (1.4, .9, .034), O_)], hm("mud", "#8a5236", shade=(.56, .46, .66), gloss=.35), .012, None); mud.location = (MX, .05, 0)
 for i, (x, y, a, b) in enumerate(((-.55, .35, .30, .10), (.95, -.42, .42, .13), (1.9, .45, .38, .12), (.2, .62, .24, .07), (3.1, -.35, .4, .12))): q = T.ell(f"pd{i}", (a, b, .012), (MX + x, .05 + y, .036), hm("pudl", "#a8788a", gloss=.6), c="noline", seg=30, rings=10)
 for s in (-1, 1): G = [[V((MX - 1.0 + .25 * i, .05 + s * .40 + .04 * math.sin(i * .8) + dy, z)) for i in range(25)] for dy, z in ((-.07, .030), (-.035, .052), (0, .042), (.035, .052), (.07, .030))]; grid_obj(f"rut{s}", G, hm("mud2", "#6f3f30", shade=(.56, .46, .66)), ol=0)
+def crate_(d, S):                              # the second gentleman stands on a crate to see better
+    w, h = S; d.rectangle((0, 0, w, h), fill="#d8924e")
+    for i in range(1, 5): d.line((0, i * h / 5, w, i * h / 5), fill="#8a5236", width=12)
+    for q in (0, w - 90): d.rectangle((q, 0, q + 90, h), fill="#eab068", outline="#8a5236", width=10)
+    [d.ellipse((q + 34, z, q + 56, z + 22), fill="#8a5236") for q in (0, w - 90) for z in (40, h - 62)]
+hb("crate", .66, .50, .60, (-.38, 1.02, .30), ht_("ci_crate", tex("hh_ci_crate", (600, 400), crate_)), .02, .012)
 finish_uv()
 # ---------------- cast
-G_ = [count(), gent2(), gent3()]; SQ = [(.05, .40), (-.40, 1.02), (-.86, .42)]
+G_ = [count(), gent2(), gent3()]; SQ = [(.02, .40), (-.40, 1.02), (-.80, .42)]; CRZ = .60
 A1 = scaled(rider(ns=30), 1.15); H1 = Horse("h1"); R1 = Ride(A1, H1, "r1"); A2 = scaled(rider("ri2", 13, "#c8324a", "#ffe08a", "#2a9a8a", "#2466c0", "#ffd23f", TEALS), 1.12); H2 = Horse("h2_", col="#f0e6da", mane="#8a7a94", sock="#b8a8b8"); R2 = Ride(A2, H2, "r2"); SV = servant()
 ST = stars(9); PF = puffs(6); DR = [ell_(f"md{i}", (.030, .026, .034), (0, 0, 0), hm("mud", "#8a5236"), .007, None, seg=12, rings=8) for i in range(12)]
 C0, YS = G_[0], -.45; LX = [X0 + .74, X0 + .03, X0 - .68]; Lg = [q.lift for q in G_]
@@ -45,9 +51,9 @@ def heels(a, on, i):
     a.lift = Lg[i] if on else 0
     for k in "LR": vis(a.shoes[k].r, on); a.ch.foot[k].hide_render = on
 def tilt(a, t, p=0.): a.ch.root.rotation_euler = (p, t, a.yaw); bpy.context.view_layer.update()
-YH = 22; dirv = V((math.sin(D2(YH)), -math.cos(D2(YH)), 0)); PE1, PE2 = V((.86, .12, 0)), V((-1.25, 2.9, 0))
-CA = [(310, (-1.5, -5.4, 2.5), (-.20, 2.4, 1.75), 45), (350, (-1.15, -5.0, 2.15), (-.10, 1.8, 1.62), 45), (392, (-.75, -4.6, 1.80), (.02, 1.0, 1.45), 45), (428, (-.50, -4.60, 1.60), (-.08, .2, 1.33), 45), (458, (-.45, -4.3, 1.45), (-.06, .15, 1.28), 45), (490, (-.36, -3.75, 1.26), (.03, .15, 1.20), 45), (510, (-.42, -3.8, 1.27), (-.05, .2, 1.20), 45), (533, (-.42, -4.25, 1.32), (-.10, .25, 1.25), 45), (565, (-.34, -4.0, 1.34), (-.08, .25, 1.25), 45)]
-CB = [(550, (X0 - .15, -5.0, .95), (X0 + .04, -.4, .74), 45), (578, (X0 + .10, -4.85, 1.10), (X0 + .04, -.4, .82), 45), (604, (X0 + .30, -4.75, 1.25), (X0 + .10, -.4, .88), 45), (634, (X0 + 1.35, -4.8, 1.35), (X0 + 1.05, -.4, .90), 45), (664, (X0 + 2.60, -4.6, 1.25), (X0 + 2.25, -.4, .86), 45), (686, (X0 + 3.25, -3.9, 1.02), (X0 + 2.86, -.4, .74), 45), (703, (X0 + 3.15, -3.85, 1.02), (X0 + 2.70, -.4, .80), 45), (732, (X0 + 2.9, -3.45, 1.02), (X0 + 2.62, -.4, .84), 45)]
+YH = 22; dirv = V((math.sin(D2(YH)), -math.cos(D2(YH)), 0)); PE1, PE2 = V((.78, .12, 0)), V((-1.25, 2.9, 0))
+CA = [(310, (-1.2, -5.7, 2.5), (-.12, 2.4, 1.75), 45), (350, (-.95, -5.3, 2.2), (-.06, 1.8, 1.66), 45), (392, (-.60, -4.95, 1.92), (.00, 1.0, 1.52), 45), (428, (-.36, -4.75, 1.72), (-.04, .3, 1.44), 45), (458, (-.28, -4.55, 1.62), (-.04, .3, 1.40), 45), (490, (-.12, -4.35, 1.50), (.02, .3, 1.38), 45), (510, (-.14, -4.35, 1.50), (.01, .3, 1.38), 45), (533, (-.18, -4.6, 1.52), (-.01, .3, 1.40), 45), (565, (-.12, -4.4, 1.52), (.0, .3, 1.40), 45)]
+CB = [(550, (X0 - .15, -5.0, .95), (X0 + .04, -.4, .74), 45), (578, (X0 + .10, -4.85, 1.10), (X0 + .04, -.4, .82), 45), (604, (X0 + .16, -5.15, 1.28), (X0 + .06, -.4, .90), 45), (634, (X0 + 1.06, -5.45, 1.38), (X0 + .90, -.4, .92), 45), (662, (X0 + 2.18, -5.45, 1.28), (X0 + 1.98, -.4, .88), 45), (686, (X0 + 2.98, -4.65, 1.12), (X0 + 2.66, -.4, .82), 45), (703, (X0 + 2.92, -4.6, 1.10), (X0 + 2.58, -.4, .84), 45), (732, (X0 + 2.74, -4.25, 1.08), (X0 + 2.50, -.4, .87), 45)]
 def square(f):
     u = clamp((f - 318) / (ARR - 318)); e = u * 1.18 - .18 * u ** 6 if u < 1 else 1; e = min(1, u + .22 * u * (1 - u)); m = ss((ARR - f) / 10); cy = 1.12
     for H, R, pe, off, tw in ((H1, R1, PE1, 0, 0), (H2, R2, PE2, .45, 1)):
@@ -58,8 +64,9 @@ def square(f):
     sh = H1.r.matrix_world @ V((-.35, -.08, .97)) if False else H1.b.matrix_world @ V((-.35, -.10, .0)); q = ss((f - THOSE + 4) / 4); lk = ss((f - 462) / 8)
     for i, a in enumerate(G_):
         x, y = SQ[i]; j = hop(f, THOSE - 3 + i, .13, 9) + hop(f, THOSE + 9 + 2 * i, .06, 8); w = math.sin(f * .16 + i * 2); see = ss((f - 372 - 5 * i) / 10); base = (28, 6, -32)[i] * (1 - see)
-        to = math.degrees(math.atan2(sh.x - x, -(sh.y - y))); yaw = lerp(base, (12 if f < 440 else 12), see); yaw = lerp(yaw, lerp(to - (26, 28, 40)[i], 20, q), ss((f - 440 - 3 * i) / 10)); a.at(x + .05 * lk * (1 - q), y, yaw, j)
+        to = math.degrees(math.atan2(sh.x - x, -(sh.y - y))); yaw = lerp(base, (12 if f < 440 else 12), see); yaw = lerp(yaw, lerp(to - (26, 28, 40)[i], 20, q), ss((f - 440 - 3 * i) / 10)); a.at(x + .05 * lk * (1 - q), y, yaw, j + (CRZ if i == 1 else 0))
         hy, hn = look_at(a, sh); hy2, hn2 = look_at(a, V((H1.r.location.x, H1.r.location.y, 1.9))); hy = lerp(hy, .17, q); hy, hn = hy * (.75 + .25 * q) * lk + (1 - lk) * see * hy2 * .8, (hn + .10) * lk + (1 - lk) * see * hn2 * .7
+        if i == 1: hn *= .55
         hip = V((-.205, -.07, .63)); aR, aL = hip, V((.19, -.12, .62 + .015 * w))
         if f < 380: aL = V((.27, -.20, .84 + .05 * math.sin(f * .45 + i * 2.1)))
         cn = V((.035, -.17, .90)); aL = aL.lerp(cn, ss((f - 466 - 4 * i) / 7) * (1 - q)); ex = ("smile", "neutral", "happy")[i] if f < 378 + 5 * i else "gr_awe" if f < 440 else "ck_awe" if f < 474 else ("pt_ooh", "bs_want", "ck_awe")[i] if f < 512 else ("smug", "bs_want", "bs_want")[i] if f < THOSE - 1 else "hh_star"
@@ -67,7 +74,7 @@ def square(f):
         if q > 0: tg = V(a.loc(sh)); s0 = V((.105, 0, .87)); t = s0 + (tg - s0).normalized() * .40; aL = tuple(V(cn).lerp(t, q) + V((0, 0, .012 * math.sin(f * .9 + i) * q)))
         a.pose(f, ex, nb=f > 440, armL=aL, armR=tuple(aR), poles={"R": (-1.2, .15, .1)}, head_yaw=hy, head_nod=hn, head_tilt=.05 * w + (.09 * (-1) ** i) * lk * (1 - q), lean=.10 * lk * (1 - q) + .05 * q, squash=1 + .06 * bump(f, THOSE, 4) - .05 * bump(f, THOSE + 7, 4)); a.feet()
     p = -.42 + .10 * math.sin(f * .1); SV.at(1.35, 5.9, -12); SV.pose(f, "happy", armR=(-.32, -.10, 1.12 + .06 * math.sin(f * .5)), head_yaw=-.2)
-    burst(ST, f, THOSE + 1, V((-.52, .72, 1.50)), .75, 1.05, .075, 18); glide(f, CA, 0, 8, V((-.2, .4, 1.1)))
+    burst(ST, f, THOSE + 1, V((-.40, .85, 1.60)), .85, 1.05, .075, 18); glide(f, CA, 0, 8, V((-.2, .4, 1.1)))
 def street(f):
     for H, a in ((H1, A1), (H2, A2)): H.at(0, 0, 0, -40); H.legs(None); a.hide()
     SV.hide(); land = [PUT - 4 + 4 * i for i in (0, 1, 2)]
