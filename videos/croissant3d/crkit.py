@@ -200,9 +200,18 @@ def pshop(d, S, col, trim, kind):
     d.rounded_rectangle((dx - 12, 44, dx + dw + 12, H), 10, fill=trim, outline=I_, width=6); d.rectangle((dx, 58, dx + dw, H - 8), fill=lt, outline=I_, width=6); d.rectangle((dx + 22, 78, dx + dw - 22, H - 160), fill="#ffe08a", outline=I_, width=5); d.rectangle((dx + 22, H - 124, dx + dw - 22, H - 34), fill=dk, outline=I_, width=5); d.ellipse((dx + 4, H - 152, dx + 22, H - 134), fill="#ffd23f", outline=I_, width=3)
 PAL = (("#ffe9c4", "#4f8fd0"), ("#ffd6c0", "#3f9d86"), ("#fff4e0", "#7a86c8"), ("#ffe0a0", "#c8584a"), ("#f4dcf0", "#5a7ad8"), ("#e2f0f0", "#d87a3a"))
 SHOPS = (("#c83a4a", "#fff0d0", "bread"), ("#2f7f6a", "#ffe9b0", "books"), ("#4a5fc0", "#fff0d0", "flowers"), ("#e0912a", "#fff6e0", "cheese"), ("#7a4aa8", "#ffe9c0", "books"), ("#2f8fb8", "#fff4d8", "bread"))
+FINE = {}  # house name -> how many times finer its front is painted (for close cameras)
+class Big:
+    """draws the same picture k times larger"""
+    def __init__(s, d, k): s.d, s.k = d, k
+    def _p(s, p): return [tuple(c * s.k for c in q) if isinstance(q, (tuple, list)) else q * s.k for q in p]
+    def rectangle(s, p, fill=None, outline=None, width=1): s.d.rectangle(s._p(p), fill=fill, outline=outline, width=width * s.k)
+    def rounded_rectangle(s, p, r=0, fill=None, outline=None, width=1): s.d.rounded_rectangle(s._p(p), r * s.k, fill=fill, outline=outline, width=width * s.k)
+    def polygon(s, p, fill=None): s.d.polygon(s._p(p), fill=fill)
+    def line(s, p, fill=None, width=1): s.d.line(s._p(p), fill=fill, width=width * s.k)
 def paris(n, x, y, yaw=0, w=3.2, fl=3, pal=0, shop=0, awn=None, sd=0, dep=2.6, lit=.15, nw=None, ol=.018, up=False):
     """town house with a shop and a slate mansard roof; its front looks to local -y"""
-    r = _em(n); r.location = (x, y, 0); r.rotation_euler = (0, 0, D2(yaw)); wall, sh = PAL[pal % 6]; nw = nw or max(2, round(w / 1.15)); gh = 1.85; h = gh + 1.32 * fl; p = tex(f"cr_f_{n}", (int(w * 150), int((h - gh) * 150)), lambda d, S: pfac(d, S, w, fl, nw, wall, sh, gh, sd + 3, lit))
+    r = _em(n); r.location = (x, y, 0); r.rotation_euler = (0, 0, D2(yaw)); wall, sh = PAL[pal % 6]; nw = nw or max(2, round(w / 1.15)); gh = 1.85; h = gh + 1.32 * fl; K_ = FINE.get(n, 1); Z_ = (int(w * 150), int((h - gh) * 150)); p = tex(f"cr_f_{n}" + (f"_{K_}x" if K_ > 1 else ""), (Z_[0] * K_, Z_[1] * K_), lambda d, S: pfac(Big(d, K_) if K_ > 1 else d, Z_, w, fl, nw, wall, sh, gh, sd + 3, lit))
     m = mk("wl" + wall[1:], wall, shade=(.76, .66, .82)); ib(n + "b", w, dep, h + .1 - (gh if up else 0), (0, dep / 2, h / 2 - .05 + (gh / 2 if up else 0)), m, 0, ol, r); picture2(n + "fp", p, w - .02, h - gh, (0, -.012, gh + (h - gh) / 2), r)
     if shop is not None and not up: c = SHOPS[shop % 6]; q = tex(f"cr_s_{n}", (int(w * 200), 360), lambda d, S: pshop(d, S, *c)); ib(n + "sb", w + .02, .16, gh, (0, -.02, gh / 2), mk("sh" + c[0][1:], c[0]), .01, .010, r); picture2(n + "sp", q, w - .10, gh - .10, (0, -.112, gh / 2 - .02), r)
     ib(n + "c0", w + .16, .34, .16, (0, -.04, gh + .02), STONE, .02, .010, r); ib(n + "c1", w + .26, .40, .17, (0, -.05, h), STONE, .02, .011, r); ib(n + "c2", w + .12, .24, .08, (0, -.03, h - .16), STONE, .01, .008, r)
