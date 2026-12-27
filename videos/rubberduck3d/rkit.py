@@ -10,7 +10,7 @@ _P["alaska"] = dict(top="#3a78d8", mid="#86c0f4", hor="#ffe9dc", gnd="#8a90a8", 
 _P["study"] = dict(top="#3a2030", mid="#5a3038", hor="#7a4040", gnd="#3a2030", sun=(.50, .72, -.60), col="#ffe2b4", tint=(1.08, .98, .84), k=1.)
 _P["arctic"] = dict(top="#1a2c78", mid="#3f6fc8", hor="#c8e6ff", gnd="#2a6fa8", sun=(.56, .70, -.50), col="#f2f0ff", tint=(.98, 1., 1.06), k=1.)
 _P["bath"] = dict(top="#2f86c8", mid="#5fb4e0", hor="#a8e0f0", gnd="#3a7090", sun=(.50, .74, -.66), col="#fff0d2", tint=(1.05, 1., .92), k=1.)
-from ikit import *; from ikit import _em, _hull, _cyl, _add, _tor, _hx, _knob, _grp, _face, _big, _wide
+from ikit import *; from cast3d import _bvh; from ikit import _em, _hull, _cyl, _add, _tor, _hx, _knob, _grp, _face, _big, _wide
 from mathutils import Quaternion as Q
 _H = os.path.dirname(os.path.abspath(__file__)); GROW = lambda u: eo(u, 3)
 # ================================================================ ink made of geometry
@@ -286,11 +286,11 @@ def coat(ch, col, k=1.22, trim=None):
     return o
 def beanie(ch, col, pom="#ffffff", band=None):
     shell_hat(ch, "bn", col, .44, -.50, -.05, 1.10); p = blob(ch.name + "_pom", (.062, .062, .058), (0, .01, RZ * 1.18), soft("pom" + pom[1:], pom, shade=(.76, .74, .90), lo=0., hi=1.2), "noline", 3); _add(ch, p, .011)
-def specs(ch, col="#2a1a3c", r=.082):
+def specs(ch, col="#2a1a3c", r=.062):
     """round glasses"""
     m = T.flat("specs" + col[1:], col); bv = _bvh()
-    for q in (-1, 1): x = q * .262 * RX + .005; p = bv.ray_cast(V((x, -1, .05 * RZ)), V((0, 1, 0)))[0]; t = torus(f"{ch.name}_sp{q}", r, .0085, (x, p.y - .022, .05 * RZ), (math.pi / 2, 0, q * .20), m, c="noline", seg=30, rs=6); t.parent = ch.head; t.visible_shadow = False
-    b = pline(ch.name + "_spb", [V((-.02, -RY - .024, .03)), V((.03, -RY - .024, .03))], .0085, m); b.parent = ch.head
+    for q in (-1, 1): x = q * .262 * RX + .005; p = bv.ray_cast(V((x, -1, .05 * RZ)), V((0, 1, 0)))[0]; t = torus(f"{ch.name}_sp{q}", r, .0070, (x, p.y - .020, .05 * RZ), (math.pi / 2, 0, q * .20), m, c="noline", seg=30, rs=6); t.parent = ch.head; t.visible_shadow = False
+    b = pline(ch.name + "_spb", [V((-.004, -RY - .022, .05 * RZ)), V((.014, -RY - .022, .05 * RZ))], .0070, m); b.parent = ch.head
 def wildhair(ch, col, n=11):
     """hair sticking out to both sides and up"""
     hairdo(ch, col, .60, -.70, .05, 1.05); m = bpy.data.materials["hr_" + ch.name]; it = []
