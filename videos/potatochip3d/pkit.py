@@ -18,7 +18,8 @@ def grab(path, *names):
     src = open(os.path.join(_P, "..", path)).read()
     for n in ast.parse(src).body:
         if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name in names: exec(compile(ast.get_source_segment(src, n), path, "exec"), globals())
-grab("slinky3d/kit.py", "scarf2", "arm_", "pose_arm")
+grab("slinky3d/kit.py", "scarf2", "arm_", "pose_arm", "look_at")
+HEAD_C = 1.155
 TOT = N = 1363
 eo3 = lambda u: 1 - (1 - clamp(u)) ** 3
 ei = lambda u: clamp(u) ** 2
@@ -254,18 +255,18 @@ def bookstand(name, w=.50):
     e = _em(name); ib(name + "a", w, .10, .035, (0, .02, .018), WOODK, .008, .008, e); q = ib(name + "b", w * .8, .025, .46, (0, .085, .25), WOODK, .008, .008, e); ir(name + "c", (0, .10, .36), (0, .26, .012), .014, WOODD, .006, e); return e
 
 def pagepic(k):
-    """old printed pages: 0 = left ("1817" and a potato being sliced), 1 = right (a pan with thin round slices); wavy lines instead of words"""
+    """old printed pages: 0 = left (a potato being sliced), 1 = right ("1817", a pan with thin round slices); wavy lines instead of words"""
     def dr(d, S):
         w, h = S; K_ = "#5a3a34"; d.rectangle((0, 0, w, h), fill="#f8e8c2"); R = random.Random(4 + k); [d.ellipse((x - r, y - r * .8, x + r, y + r * .8), fill="#f3dfb2") for x, y, r in [(R.uniform(0, w), R.uniform(0, h), R.uniform(20, 90)) for _ in range(12)]]
         d.rectangle((w * .06, w * .06, w * .94, h - w * .06), outline=K_, width=7); d.rectangle((w * .085, w * .085, w * .915, h - w * .085), outline=K_, width=3)
         ln = lambda y, a, b: d.line([(lerp(a, b, i / 60) * w, y * h + 7 * math.sin(i * 1.3) * (0 if i % 13 > 10 else 1)) for i in range(61)], fill=K_, width=6)
         if k == 0:
-            word(ImageDraw.Draw(d._image) if False else d, (w, int(h * .50)), "1817", "#a8202c", .46, .05, .02); [ln(.52 + .05 * i, .16, .84 if i < 3 else .6) for i in range(4)]
-            X, Y = w * .43, h * .82; d.ellipse((X - 210, Y - 100, X + 130, Y + 100), fill="#e2b06a", outline=K_, width=10); [d.ellipse((X + 90 + 62 * i, Y - 92, X + 150 + 62 * i, Y + 92), fill="#fff2c8", outline=K_, width=9) for i in range(4)]
+            [ln(.16 + .055 * i, .16, .84 if i % 4 < 3 else .6) for i in range(8)]
+            X, Y = w * .43, h * .76; d.ellipse((X - 210, Y - 100, X + 130, Y + 100), fill="#e2b06a", outline=K_, width=10); [d.ellipse((X + 90 + 62 * i, Y - 92, X + 150 + 62 * i, Y + 92), fill="#fff2c8", outline=K_, width=9) for i in range(4)]
         else:
-            X, Y, r = w * .5, h * .40, w * .34; d.rounded_rectangle((X - 30, Y + r * .9, X + 30, Y + r * 1.85), 26, fill="#8a5a3a", outline=K_, width=10); d.ellipse((X - r, Y - r, X + r, Y + r), fill="#6a6a86", outline=K_, width=13); d.ellipse((X - r * .84, Y - r * .84, X + r * .84, Y + r * .84), fill="#ffdf8a", outline=K_, width=8)
+            word(d, (w, int(h * .42)), "1817", "#a8202c", .52, .04, .02); X, Y, r = w * .5, h * .575, w * .30; d.rounded_rectangle((X - 30, Y + r * .9, X + 30, Y + r * 1.85), 26, fill="#8a5a3a", outline=K_, width=10); d.ellipse((X - r, Y - r, X + r, Y + r), fill="#6a6a86", outline=K_, width=13); d.ellipse((X - r * .84, Y - r * .84, X + r * .84, Y + r * .84), fill="#ffdf8a", outline=K_, width=8)
             for a, b in ((-.42, -.36), (.0, -.50), (.42, -.34), (-.52, .10), (-.06, -.02), (.42, .14), (-.22, .46), (.24, .50)): q = r * .23; d.ellipse((X + a * r - q, Y + b * r - q * .9, X + a * r + q, Y + b * r + q * .9), fill="#ffb93a", outline=K_, width=9); d.arc((X + a * r - q * .6, Y + b * r - q * .55, X + a * r + q * .6, Y + b * r + q * .55), 190, 280, fill="#fff0b0", width=9)
-            [ln(.80 + .045 * i, .16, .84 if i < 2 else .5) for i in range(3)]
+            pass
     return tex(f"pch_page{k}", (1000, 1320), dr)
 class OldBook:
     """red cookery book standing upright, front to -y, root = middle of its foot, .50 x .66; open(u): the cover swings to the left, u = 0 shut .. 1 open"""

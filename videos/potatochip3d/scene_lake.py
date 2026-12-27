@@ -52,20 +52,22 @@ BKX, BKY = 3.55, 1.02; ib("bkt", .74, .56, .05, (BKX, BKY + .06, .74), WOODL, .0
 finish_uv()
 # ================================================================ George
 GE = george("ge"); WK = whisk("wk"); BW = bowl("bw", .105, "#4fb0f0")
-IN = Go([(-1.02, -1.38), (0, -1.38)], 561, 583, .34); PATH = Go([(0, -1.38), (.12, .05), (.62, 1.45), (1.6, 1.72), (2.95, 1.62)], 598, 692, .40, .16)
-KC = [(560, (.0, -3.10, 1.20), (.0, -.75, 1.05), 46), (578, (.02, -3.42, 1.24), (.02, -1.0, 1.04), 46), (598, (.03, -3.48, 1.27), (.03, -.8, 1.06), 46), (622, (.10, -2.75, 1.32), (.22, .6, 1.08), 47), (644, (.72, -1.75, 1.33), (.86, 1.6, 1.10), 47), (664, (1.90, -1.05, 1.32), (1.98, 1.7, 1.12), 47), (680, (3.10, -.75, 1.26), (3.12, 1.5, 1.14), 47), (690, (3.55, .28, 1.15), (3.55, .98, 1.135), 47), (692, (3.55, .34, 1.15), (3.55, .98, 1.135), 47)]
+IN = Go([(-1.55, -1.38), (0, -1.38)], 559, 584, .40); PA = Go([(0, -1.38), (.08, .10), (.35, 1.22)], 596, 646, .42, .16); PB = Go([(.35, 1.22), (1.2, 1.72), (3.0, 1.80)], 647, 694, .42, .14)
+KC = [(560, (.0, -3.10, 1.20), (.0, -.75, 1.05), 46), (578, (.02, -3.42, 1.24), (.02, -1.0, 1.04), 46), (598, (.03, -3.48, 1.27), (.03, -.8, 1.06), 46), (620, (.05, -2.75, 1.32), (.10, .3, 1.10), 46), (640, (.22, -1.42, 1.33), (.34, 1.4, 1.10), 47), (654, (.58, -.84, 1.33), (.72, 1.6, 1.12), 48), (668, (1.50, -.62, 1.32), (1.62, 1.7, 1.13), 48), (680, (2.72, -.50, 1.27), (2.78, 1.5, 1.14), 47.5), (690, (3.55, .28, 1.15), (3.55, .98, 1.135), 47), (692, (3.55, .34, 1.15), (3.55, .98, 1.135), 47)]
 def anim(f):
     CUR.set(ss((f - 588) / 26), f); C.ARM_L = .235
     st = .10 * f * TAU * .9
     ex = pick(f, "smile", (577, "happy"), (590, "smile"), (606, "smug"), (622, "happy"), (636, "smile"), (654, "happy"), (668, "smile"))
     k = dict(expr=ex, bob=.004 * math.sin(f * .1)); L_, R_ = (.115, -.175, .665), None
-    ang = st if f < 577 or f > 586 else st; rr = .030; R_ = (-.02 + .115 - .02 + rr * math.cos(ang), -.185 + rr * .7 * math.sin(ang), .905)
+    sh_ = 0; rr = .030; R_ = (-.02 + .115 - .02 + rr * math.cos(st), -.185 + rr * .7 * math.sin(st), .905)
     nod = .14 * bump(f, 581, 7)
     if f < 592: IN.go(GE, f, 78, 0, 9, armL=L_, armR=R_, head_nod=nod, head_yaw=-.6 * (1 - ss((f - 574) / 6)), **k)
     else:
-        w = PATH.pos(PATH.dist(f)); PATH.go(GE, f, 0, 22, 14, armL=L_, armR=R_, **k)
-        c = cam.matrix_world.translation; y, n = look_at(GE, V(campath(f, KC)[:3])); m = ss((f - 604) / 12) * 1.; hy = clamp(y, -1.0, 1.0) * m; k["expr"] = ex; PATH.go(GE, f, 0, 22, 14, armL=L_, armR=R_, head_yaw=hy, head_nod=.08 * bump(f, 626, 8), **k)
-    upd(); M_ = GE.ch.root.matrix_world; BW.matrix_world = M_ @ Matrix.Translation((.0, -.185, .665)) @ Matrix.Scale(1., 4); h = hw(GE, "R"); put(WK, h, (0, 0, 0)); d = (V(h) - (M_ @ V((.0, -.185, .71)))); WK.rotation_euler = (V((0, 0, 1)).lerp(d.normalized(), .75)).to_track_quat("Z", "Y").to_euler()
+        sh_ = ss((f - 612) / 8) * (1 - ss((f - 634) / 9)); R_ = tuple(V(R_).lerp(V((-.33, -.20, 1.12)), sh_)); k["head_tilt"] = .06 * math.sin((f - 600) * .14)
+        if f < 647: PA.go(GE, f, 0, 0, 7, face=0, armL=L_, armR=R_, head_nod=.10 * bump(f, 607, 6) + .10 * bump(f, 640, 6), lean=-.03, **k)
+        else:
+            PB.go(GE, f, 0, 90, 12, armL=L_, armR=R_, **k); c = V(campath(f, KC)[:3]) - V((GE.x, GE.y, 0)); y = clamp((math.atan2(c.x, -c.y) - GE.yaw + math.pi) % TAU - math.pi, -1.25, 1.25); PB.go(GE, f, 0, 90, 12, armL=L_, armR=R_, head_yaw=y, **k)
+    upd(); M_ = GE.ch.root.matrix_world; BW.matrix_world = M_ @ Matrix.Translation((.0, -.185, .665)) @ Matrix.Scale(1., 4); h = hw(GE, "R"); put(WK, h, (0, 0, 0)); d = V(h) - (M_ @ V((.0, -.185, .71))); d = d.normalized().lerp((V((.55, .15, -.8))).normalized() * 1.0 + V((.3, -.2, 0)) * math.sin(math.pi * sh_), sh_); WK.rotation_euler = (V((0, 0, 1)).lerp(d.normalized(), .75)).to_track_quat("Z", "Y").to_euler()
     # guests: follow George with their eyes, clap, raise their glasses
     for j, (a, x, y, yaw, i) in enumerate(G_):
         t0 = 626 + 6 * j; up = ss((f - t0) / 8) * (1 - ss((f - t0 - 34) / 9)); a.at(x, y, yaw); yy, nn = look_at(a, V((GE.x, GE.y, 1.2))); s = 1 if a is G_[j - j % 2][0] else -1; TX, TY = TB[i]
