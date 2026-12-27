@@ -208,7 +208,7 @@ def lantern(n, loc, c, k=1.): q = ell_(n, (.115 * k, .115 * k, .13 * k), loc, T.
 class Form:
     """gown on a dressmaker's stand"""
     def __init__(s, n, loc, col, trim=None, R=1.12, lace=False, collar=True, k=1., sash_=None, hem=.03, base="#a8603a"):
-        s.e = _em(n); s.e.location = loc; s.e.scale = (k,) * 3; WD = wm("fb" + base[1:], base); lth(n + "b", [(0, 0), (.17, 0), (.15, .03), (.03, .05), (.025, .70), (0, .70)], WD, (0, 0, 0), .008, s.e, 20); lth(n + "t", [(0, .60), (.10, .62), (.138, .74), (.130, .84), (.085, .89), (.045, .92), (.045, .975), (0, .975)], wm("fbu", "#f0d0a8"), (0, 0, 0), .008, s.e, 28); ell_(n + "k", (.035, .035, .040), (0, 0, 1.005), WD, .007, s.e, None, 16, 10)
+        s.e = _em(n); s.e.location = loc; s.e.scale = (k,) * 3; WD = wm("fb" + base[1:], base); lth(n + "b", [(0, 0), (.17, 0), (.15, .03), (.03, .05), (.025, .70), (0, .70)], WD, (0, 0, 0), .008, s.e, 20); lth(n + "t", [(0, .60), (.09, .62), (.112, .74), (.108, .84), (.078, .89), (.045, .92), (.045, .975), (0, .975)], wm("fbu", "#f0d0a8"), (0, 0, 0), .008, s.e, 28); ell_(n + "k", (.035, .035, .040), (0, 0, 1.005), WD, .007, s.e, None, 16, 10)
         m = [wm("g" + col[1:], col), wm("g" + (trim or col)[1:], trim or col)]; s.g = Skin(n + "_gw", 66, 22, m, par=s.e, ol=.011); s.R, s.hem = R, hem
         if trim: mi = np.zeros((21, 66), int); mi[-1:] = 1; s.g.paint(mi)
         a = -math.tau * np.arange(72) / 72; w = np.array([0, .02, .04, .06, .08])[:, None] * np.cos(12 * a)[None]; rr = np.array([.118, .160, .178, .190, .196]); zz = np.array([.888, .880, .855, .826, .800])
