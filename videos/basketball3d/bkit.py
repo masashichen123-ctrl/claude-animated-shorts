@@ -81,7 +81,7 @@ def _wall_old(kind, w, z0, z1):
         k = S[0] / w; Y = lambda z: S[1] - (z - z0) * k; X = lambda x: (x + w / 2) * k
         d.rectangle((0, 0, *S), fill="#3fa896")
         for i in range(6): x = S[0] * (i + .5) / 6; d.line((x, Y(4.75), x, Y(1.5)), fill="#4ab5a2", width=int(S[0] / 15))
-        d.rectangle((0, Y(5.7), S[0], Y(4.85)), fill="#f6dfae"); d.rectangle((0, Y(4.93), S[0], Y(4.75)), fill="#b5653a"); d.line((0, Y(4.93), S[0], Y(4.93)), fill=SEAM, width=7); d.line((0, Y(4.75), S[0], Y(4.75)), fill=SEAM, width=7)
+        d.rectangle((0, min(0, Y(5.7)), S[0], Y(4.85)), fill="#f6dfae"); d.rectangle((0, Y(4.93), S[0], Y(4.75)), fill="#b5653a"); d.line((0, Y(4.93), S[0], Y(4.93)), fill=SEAM, width=7); d.line((0, Y(4.75), S[0], Y(4.75)), fill=SEAM, width=7)
         boards(d, 0, Y(1.36), S[0], Y(0), 7, ("#c06c3c", "#b8643a", "#ca7644"), seed=3); d.rectangle((0, Y(1.46), S[0], Y(1.34)), fill="#e89a54"); d.line((0, Y(1.46), S[0], Y(1.46)), fill=SEAM, width=7); d.line((0, Y(1.34), S[0], Y(1.34)), fill=SEAM, width=7); d.rectangle((0, Y(.20), S[0], Y(0)), fill="#8a4630"); d.line((0, Y(.20), S[0], Y(.20)), fill=SEAM, width=7)
         if kind == "win":
             a, b, c, e = X(-.44), Y(4.35), X(.44), Y(1.95); 
@@ -94,7 +94,6 @@ def _wall_old(kind, w, z0, z1):
             for i in range(3): x = lerp(a, c, i / 2); d.rectangle((x - 13, b, x + 13, e), fill="#fff0cf", outline=SEAM, width=6)
             for j in range(4): y = lerp(b, e, j / 3); d.rectangle((a, y - 13, c, y + 13), fill="#fff0cf", outline=SEAM, width=6)
             d.rectangle((a - 34, b - 40, c + 34, e + 30), outline=SEAM, width=8)
-        d.line((0, 0, 0, S[1]), fill=SEAM if False else "#36927f", width=5)
     return fn
 def _wall_new(kind, w, z0, z1, i=0):
     def fn(d, S):
