@@ -226,7 +226,7 @@ def basketbottom(n, r, hole=0.):
     return o
 def bracket(n, col="#8a4630"):
     """wooden block that holds the rim to the rail; local to the hoop's middle"""
-    e = _em(n); hb(n + "a", .30, .13, .10, (0, HR + .045, -.035), bm_("brk" + col[1:], col), .012, .009, e); return e
+    e = _em(n); hb(n + "a", .96, .10, .12, (0, HR + .045, -.035), bm_("brk" + col[1:], col), .012, .009, e); s_ = [ell_(f"{n}n{x}", (.026, .014, .026), (x * .40, HR - .012, -.035), bm_("iron", "#7f8cb0", gloss=.5), .006, e) for x in (-1, 1)]; e["n"] = 1; return e
 class Hoop:
     """today's hoop: orange ring, white net, board. now(k) 1 = there, 0 = folded away behind the basket"""
     def __init__(s, n="hp"):
@@ -441,3 +441,20 @@ def wclock(n, loc, r=.42):
     H_ = []
     for i, (l, w) in enumerate(((.42, .034), (.68, .024))): h = _em(f"{n}h{i}"); h.parent = e; h.location = (0, -.055 - .012 * i, 0); hrod(f"{n}k{i}", V((0, 0, -.05)), V((0, 0, r * l)), w * r / .42, INKT, 0, h); H_.append(h)
     return e, H_
+def droop(a, k):
+    """moustache ends hang down (k > 0)"""
+    for s in (-1, 1):
+        o = bpy.data.objects.get(f"{a.ch.name}_mu{s}")
+        if o: o.rotation_euler = (0, s * k, 0)
+def drop_path(p0, t0, land, f, z=.075, g=.011, b=.42, roll=(0, 0), n=2):
+    """a small round thing let go at p0 on frame t0: falls to land (x, y), bounces n times going on by roll (x, y per frame). returns (point, metres rolled)"""
+    p0 = V(p0); t = f - t0
+    if t <= 0: return p0, 0.
+    T0 = math.sqrt(2 * max(.01, p0.z - z) / g); q = V((land[0], land[1], z))
+    if t < T0: u = t / T0; return V((lerp(p0.x, q.x, u), lerp(p0.y, q.y, u), p0.z - .5 * g * t * t)), .0
+    v = g * T0 * b; s = t - T0; D_ = V((roll[0], roll[1], 0)); d = 26 * (1 - math.exp(-s / 26)); p = q + D_ * d; h = 0; a = 0.
+    for _ in range(n):
+        T_ = 2 * v / g
+        if a <= s < a + T_: h = v * (s - a) - .5 * g * (s - a) ** 2; break
+        a += T_; v *= b
+    p.z += h; return p, D_.length * d
