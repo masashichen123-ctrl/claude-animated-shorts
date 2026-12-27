@@ -12,7 +12,7 @@ for i, z in enumerate((3.02,)): ib(f"beam{i}", X1 - X0, .24, .22, ((X0 + X1) / 2
 for i, x in enumerate((-3.2, -1.0, 1.2, 3.9)): ib(f"rf{i}", .20, 4.2, .20, (x, .7, 3.24), OAKD, .02, .010)
 ceil = wbx("ceil", X1 - X0 + 2, 9, .1, ((X0 + X1) / 2, -1.6, 3.45), tn("by_ceil", "#f6d6a4"))
 # window: outer frame and sill, two leaves that stand open into the room, curtains
-TK.lattice("wfr", [(WX0 - .10, WX0 + .03), (WX1 - .03, WX1 + .10)], [(WZ0 - .06, WZ0 + .03), (WZ1 - .03, WZ1 + .10)], YB - .07, YB + .27, CRM, .014); ib("sill", WX1 - WX0 + .42, .40, .065, ((WX0 + WX1) / 2, YB - .06, WZ0 - .045), CRM, .014, .009)
+TK.lattice("wfr", [(WX0 - .10, WX0 + .03), (WX1 - .03, WX1 + .10)], [(WZ0 - .06, WZ0 + .03), (WZ1 - .03, WZ1 + .10)], YB - .07, YB + .27, CRM, .014); ib("sill", WX1 - WX0 + .42, .58 if DUSK else .40, .065, ((WX0 + WX1) / 2, YB - (.15 if DUSK else .06), WZ0 - .045), CRM, .014, .009)
 LEAFW = []
 for s, x in ((-1, WX0 + .01), (1, WX1 - .01)):
     e = _em(f"wl{s}"); e.location = (x, YB - .09, 0); w = (WX1 - WX0) / 2 - .02; q = TK.lattice(f"wlf{s}", [(-s * w if s > 0 else 0, -s * w + .06 if s > 0 else .06), (-.06 if s > 0 else w - .06, 0 if s > 0 else w)], [(WZ0 + .04, WZ0 + .11), ((WZ0 + WZ1) / 2 - .02, (WZ0 + WZ1) / 2 + .025), (WZ1 - .11, WZ1 - .04)], -.022, .022, CRM, .013); q.parent = e

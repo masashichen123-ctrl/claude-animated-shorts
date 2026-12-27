@@ -19,7 +19,7 @@ finish_uv()
 B = baker(); TT = Disc("tt", "tin"); TRL = Trail("trl"); LEAVES = []
 for i in range(9): o = prism2(f"lf{i}", [(0, -.050), (.026, -.015), (.024, .018), (0, .052), (-.024, .018), (-.026, -.015)], -.004, .004, mt("dl" + str(i % 3), ("#ff9a3a", "#ffd23f", "#e2553d")[i % 3]), None, .004); LEAVES.append(o)
 DM = T.flat("fb_dim", "#1c1458", 1., .30); DIM = T.mesh_obj("dim", T.bm_box(1, 1, 1) if hasattr(T, "bm_box") else bmesh.new(), DM, "noline", smooth=False) if False else box("dim", 1, 1, .0005, (0, 0, 0), DM); DIM.visible_shadow = False; DFAC = next(n for n in DM.node_tree.nodes if n.bl_idname == "ShaderNodeMixShader").inputs[0]
-RELP, RELU = V((.0174 - .043, .4473 - .089, -1.4789 + .283)), V((-.02, -.855, .52)); SILL = V((2.68, YB - .08, WZ0 + .052 - .010))
+RELP, RELU = V((.0174 - .043, .4473 - .089, -1.4789 + .283)), V((-.02, -.855, .52)); SILL = V((2.68, YB - .26, WZ0 + .062))
 KN = [(993, (.62, -2.55, 1.36), (.62, 1.4, 1.17), 46), (1012, (1.12, -1.35, 1.44), (1.22, 1.9, 1.36), 46), (1026, (1.14, -1.75, 1.43), (1.18, 1.8, 1.30), 47), (1039, (.98, -2.15, 1.42), (.98, 1.8, 1.24), 47), (1047, (.60, -1.95, 1.44), (.50, 2.0, 1.30), 47), (1056, (-.12, -1.35, 1.49), (-.34, 2.3, 1.42), 46), (1066, (-.36, -.45, 1.62), (-.45, 2.5, 1.58), 46), (1080, (-.04, -.06, 1.66), (.02, 2.5, 1.60), 46), (1092, (1.60, -.30, 1.58), (1.95, 2.5, 1.46), 46), (1102, (2.46, -.12, 1.42), (2.66, 2.6, 1.34), 46), (1111, (2.58, .10, 1.36), (2.74, 3.4, 1.95), 47), (1118, (2.62, .28, 1.36), (2.78, 4.0, 2.52), 47)]
 TK_ = [(LIFT, SILL), (1108, SILL + V((.02, -.16, .28))), (1113, V((2.66, 1.90, 1.98)))]
 def camp(f): M = gpos(f, KN); return V(M[:3]), V(M[3:6])
@@ -55,7 +55,7 @@ def anim(f):
     TAIL.set([MS.location + V((.03 + .020 * i, .05 - .004 * i, .012 + .020 * math.sin(i * .7 + f * .22) * (i / 9) + .0035 * i)) for i in range(10)])
     # ---- the last tin: rattles in the wind, lifts, sails to the lens
     rt = ss((f - 1092) / 5) * (1 - ss((f - LIFT - 1) / 4)); sp = 0 if f < LIFT - 4 else .030 * (f - LIFT + 4) ** 2
-    if f < LIFT: p, u = SILL + V((.012 * math.sin(f * 2.3) * rt, 0, .014 * abs(math.sin(f * 1.7)) * rt)), V((.10 * math.sin(f * 1.7) * rt, .06 * math.sin(f * 2.1) * rt, 1))
+    if f < LIFT: p, u = SILL + V((.012 * math.sin(f * 2.3) * rt, 0, .155 * math.hypot(.10 * math.sin(f * 1.7), .06 * math.sin(f * 2.1)) * rt)), V((.10 * math.sin(f * 1.7) * rt, .06 * math.sin(f * 2.1) * rt, 1))
     else:
         C_, L_ = camp(1117); fw = (L_ - C_).normalized(); rt_ = fw.cross(V((0, 0, 1))).normalized(); upv = rt_.cross(fw); E1 = C_ + rt_ * RELP.x + upv * RELP.y - fw * RELP.z; U1 = rt_ * RELU.x + upv * RELU.y - fw * RELU.z
         p = path(f, [*TK_, (1117, E1)]); v = ss((f - LIFT) / 12); u = Matrix.Rotation(-math.pi * .5 * ss((f - LIFT) / 7), 3, "X") @ V((0, 0, 1)); u = u.lerp(U1, v) if v < 1 else U1

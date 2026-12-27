@@ -21,7 +21,7 @@ def reflpic(name, face):
     p = os.path.join(P.OUT, name + ".png"); S = 600; im = Image.new("RGB", (S, S), "#b9c9ea"); d = ImageDraw.Draw(im); [d.ellipse((S / 2 - r, S / 2 - r, S / 2 + r, S / 2 + r), fill=c) for r, c in ((290, "#cfdcf6"), (215, "#b4c4e8"), (205, "#d6e2fa"))]
     h = Image.new("RGBA", (S, S), (0, 0, 0, 0)); q = ImageDraw.Draw(h); q.ellipse((165, 150, 435, 440), fill="#2f2636"); q.ellipse((172, 178, 428, 442), fill="#f4f6ff", outline="#241726", width=9); q.polygon([(175, 270), (190, 190), (300, 150), (412, 190), (425, 270), (380, 225), (340, 240), (300, 220), (255, 240), (215, 222)], fill="#2f2636"); f_ = Image.open(os.path.join(VIDS, "barber3d", "faces", face + "_0_0.png")).convert("RGBA").resize((330, 330)); h.alpha_composite(f_, (138, 160)); q.rectangle((262, 436, 338, 600), fill="#22a08f"); im.paste(h, (0, 0), h); im = im.rotate(180); im.save(p); return p
 RF = lathe("rfl", [(0, -.0385), (.150, -.0385), (.150, -.0405), (0, -.0405)], T.toon("fb_rfl", "#ffffff", tex=reflpic("fb_refl", "gr_awe"), shadow=(.80, .82, .96), ao=False, grad=.2), "noline", 44, smooth=False); RF.parent = ET.root; RF.visible_shadow = False; ul = RF.data.uv_layers.new().data
-for lp in RF.data.loops: v = RF.data.vertices[lp.vertex_index].co; ul[lp.index].uv = (.5 + v.x / .29, .5 + v.y / .29)
+for lp in RF.data.loops: v = RF.data.vertices[lp.vertex_index].co; ul[lp.index].uv = (.5 + v.x / .31, .5 + v.y / .31)
 KN = [(87, (-1.30, -.62, 1.42), (-1.30, .16, .86), 40), (96, (-1.28, -1.02, 1.50), (-1.26, .4, .98), 42), (118, (-.88, -2.05, 1.40), (-.92, .9, 1.16), 45), (146, (-.34, -2.30, 1.34), (-.36, .9, 1.13), 46), (172, (-.12, -2.02, 1.30), (-.20, .9, 1.08), 46), (205, (-.08, -1.86, 1.27), (-.17, .7, 1.06), 46), (232, (.08, -1.46, 1.25), (.0, .6, 1.05), 44), (252, (.20, -1.36, 1.25), (.13, .6, 1.03), 42), (263, (1.00, -2.35, 1.34), (1.02, 1.2, 1.10), 46), (276, (1.72, -1.75, 1.36), (1.86, 1.6, 1.16), 46), (289, (2.00, -1.35, 1.40), (2.20, 2.0, 1.24), 47), (299, (2.40, -.55, 1.46), (2.62, 2.6, 1.46), 47), (310, (2.62, .85, 1.58), (2.72, 3.4, 1.72), 48), (319, (2.68, 2.55, 1.80), (2.90, 6.0, 2.10), 48)]
 EX, EY, TX_ = .06, .84, .06; ETP = V((TX_, .30, TBZ + .058)); WX, WY = 1.98, 1.42
 TF = [(THROW, (WX + .34, WY + .02, 1.02)), (296, (2.62, 2.05, 1.38)), (303, (2.74, 2.75, 1.68)), (311, (2.76, 3.7, 1.90)), (319, (2.86, 5.0, 2.12))]
@@ -40,11 +40,11 @@ def anim(f):
     # ---- eater: fork up, eats in no time, looks for more, finds the tin
     n = (f - EAT0) / (EAT1 - EAT0) * 8; left = 8 - int(clamp(n, 0, 8)); eat = pulse(f, EAT0 - 2, EAT1, 3); up = ss((f - UP) / 10) * (1 - ss((f - 260) / 9)); E_.at(EX, EY, 0); wait = 1 - ss((f - EAT0 + 4) / 4)
     show(ET.root, 1); q = eat * math.sin(f * 2.4); lk = ss((f - EAT1 - 2) / 6)
-    pt = ETP + V((0, 0, .008 * eat * math.sin(f * 2.9))); tilt = V((0, -.66, .75)); ep = mix(pt, V((EX + .03, EY - .46, .918 + .006 * w)), up); eu = V((0, 0, 1)).lerp(tilt, up); ET.put(ep, eu, 0.); hide(RF, f < EAT1 + 1)
+    pt = ETP + V((0, 0, .008 * eat * math.sin(f * 2.9))); tilt = V((0, -.66, .75)); ep = mix(pt, V((EX + .0, EY - .475, .918 + .006 * w)), up); eu = V((0, 0, 1)).lerp(tilt, up); ET.put(ep, eu, 0.); hide(RF, f < EAT1 + 1)
     if f <= PUT: show(ET.root, 0)
     for i, o in enumerate(WG): hide(o, not (PUT < f and (3, 7, 0, 4, 1, 6, 5, 2).index(i) < left))
     fh = V((EX - .22, EY - .30, .90 + .03 * w)); fl = V((EX + .22, EY - .30, .90 - .03 * w)); shv = lambda s, ph: V((EX + s * (.10 + .05 * math.sin(f * 2.1 + ph)), EY - .36 + .07 * math.cos(f * 2.1 + ph), .93 + .13 * math.sin(f * 2.1 + ph)))
-    rim = [mix(ep + V((s * .238, 0, .010)), V((EX + s * .25, EY - .30, TBZ + .03)), 1 - max(up, ss((f - 218) / 6)) if f < 250 else ss((f - 262) / 6)) for s in (1, -1)]
+    rim = [mix(ep + V((s * (.240 - .008 * up), .052 * up, .010 + .046 * up)), V((EX + s * .25, EY - .30, TBZ + .03)), 1 - max(up, ss((f - 218) / 6)) if f < 250 else ss((f - 262) / 6)) for s in (1, -1)]
     aL = mix(mix(fl, shv(1, 0), eat), rim[0], ss((f - EAT1 - 1) / 6)); aR = mix(mix(fh, shv(-1, math.pi), eat), rim[1], ss((f - EAT1 - 1) / 6))
     a, b = look_at(E_, ep) if f > PUT else look_at(E_, cp); hy = clamp(a, -.6, .6) * (1 - ss((f - 262) / 8)) + .62 * ss((f - 272) / 8)
     ex = "bs_want" if f < EAT0 - 2 else ("bs_chewa" if (f // 3) % 2 else "bs_drool") if f < EAT1 else "bs_chewb" if f < EAT1 + 5 else "happy" if f < 219 else "pt_huh" if f < UP + 6 else "ck_awe" if f < 268 else "tn_awe" if f > THROW + 3 else "smile"
