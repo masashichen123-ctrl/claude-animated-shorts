@@ -46,6 +46,7 @@ R0 = .24
 TINP = [(0, -.055), (.150, -.055), (.166, -.050), (.214, .004), (.240, .008), (.244, .015), (.240, .021), (.210, .018), (.158, -.040), (.146, -.044), (0, -.044)]
 REDP = [(0, -.066), (.060, -.066), (.064, -.070), (.076, -.070), (.080, -.065), (.120, -.063), (.124, -.067), (.136, -.066), (.140, -.060), (.180, -.052), (.216, -.032), (.236, -.004), (.243, .022), (.236, .030), (.226, .022), (.206, -.018), (.172, -.038), (0, -.046)]
 PLUP = [(0, -.148), (.030, -.146), (.058, -.134), (.076, -.112), (.082, -.090), (.086, -.074), (.110, -.066), (.150, -.058), (.154, -.062), (.166, -.060), (.170, -.052), (.214, -.028), (.238, .000), (.244, .022), (.237, .030), (.226, .022), (.206, -.018), (.172, -.038), (0, -.046)]
+RIMD = flatm("fb_rimd", "#8c1226")
 class Disc:
     """kind tin | red | pluto. put(p, up, spin): place of the middle, direction of the open side, turn about its own axis (radians)"""
     def __init__(s, name, kind="tin", k=1., pie=None, ol=.0085):
@@ -60,8 +61,8 @@ class Disc:
             for i, (a, L, r) in enumerate(((2.2, .5, .184), (2.95, .20, .184))):           # painted gleam on the sloping side: shows that it spins
                 P_ = [V((r * math.cos(a + L * j / 6), r * math.sin(a + L * j / 6), -.0345)) for j in range(7)]; q = tubeobj(f"{name}_g{i}", P_, .0075, flatm("glw", "#ffffff"), 0, e, 8); q.visible_shadow = False
         if kind == "red":
-            st = prism2(name + "_st", [( (.047 if i % 2 == 0 else .021) * math.cos(math.pi / 2 + math.tau * i / 10), (.047 if i % 2 == 0 else .021) * math.sin(math.pi / 2 + math.tau * i / 10)) for i in range(10)], -.075, -.060, YELD, e, .004)
-            for i in range(3): a = math.tau * i / 3; q = tubeobj(f"{name}_w{i}", [V(((.100) * math.cos(a + .62 * j / 6), .100 * math.sin(a + .62 * j / 6), -.0635)) for j in range(7)], .0085, YELD, .0035, e, 8); q.visible_shadow = False
+            st = prism2(name + "_st", [( (.047 if i % 2 == 0 else .021) * math.cos(math.pi / 2 + math.tau * i / 10), (.047 if i % 2 == 0 else .021) * math.sin(math.pi / 2 + math.tau * i / 10)) for i in range(10)], -.075, -.060, YELD, e, 0); pd = prism2(name + "_sd", [((.055 if i % 2 == 0 else .0265) * math.cos(math.pi / 2 + math.tau * i / 10), (.055 if i % 2 == 0 else .0265) * math.sin(math.pi / 2 + math.tau * i / 10)) for i in range(10)], -.0685, -.056, RIMD, e, 0); pd.visible_shadow = False      # painted dark rims instead of ink: they never come and go while it spins
+            for i in range(3): a = math.tau * i / 3; q = tubeobj(f"{name}_w{i}", [V(((.100) * math.cos(a + .62 * j / 6), .100 * math.sin(a + .62 * j / 6), -.0635)) for j in range(7)], .0085, YELD, 0, e, 8); q.visible_shadow = False; q = tubeobj(f"{name}_x{i}", [V(((.100) * math.cos(a - .03 + .68 * j / 6), .100 * math.sin(a - .03 + .68 * j / 6), -.0555)) for j in range(7)], .0145, RIMD, 0, e, 12); q.visible_shadow = False
         if kind == "pluto":
             for i in range(8): a = math.tau * i / 8; q = T.ell(f"{name}_w{i}", (.011, .017, .017), (.0765 * math.cos(a), .0765 * math.sin(a), -.108), flatm("ufow", "#fff2a0", 1.15), c="noline", seg=16, rings=10); q.rotation_euler = (0, .25, a); A(e, q, .0045)
             for i in range(10): a = math.tau * (i + .5) / 10; q = tubeobj(f"{name}_v{i}", [V((r * math.cos(a), r * math.sin(a), z)) for r, z in ((.182, -.0505), (.212, -.0345))], .0065, YELD, .003, e, 8); q.visible_shadow = False

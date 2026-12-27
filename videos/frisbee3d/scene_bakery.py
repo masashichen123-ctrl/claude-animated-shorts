@@ -11,7 +11,7 @@ pies("ft1", "cherry", -1.72, .36, TBZ + .003, .2, .92); pies("ft2", "apple", -.7
 lth("pin", [(0, -.20), (.018, -.20), (.022, -.145), (.034, -.14), (.034, .14), (.022, .145), (.018, .20), (0, .20)], CRM, (.62, .02, TBZ + .030), .007, seg=20, rot=(0, math.pi / 2, .5))
 STACK = [pies(f"ts{i}", "tin", STX + .01 * (i % 2), STY - .02 + .008 * (i % 3), STZ + .0245 * i + .002, i * .4) for i in range(7)]
 finish_uv()
-B, E_, W_ = baker(), eater(), worker(); CP = Disc("cp", "tin", pie="cherry"); ET = Disc("et", "tin"); WG = [wedge(f"wg{i}", ET.root, i) for i in range(8)]; TT = Disc("tt", "tin"); STM = [Steam("sa", 5), Steam("sb", 4)]; TRL = Trail("trl"); GS = [star(f"gs{i}", "#ffffff") for i in range(2)]; [H(o, .10) for o in GS]
+B, E_, W_ = baker(), eater(), worker(); CP = Disc("cp", "tin", pie="cherry"); ET = Disc("et", "tin"); WG = [wedge(f"wg{i}", ET.root, i) for i in range(8)]; TT = Disc("tt", "tin"); STM = [None, Steam("sb", 4)]; TRL = Trail("trl"); GS = [star(f"gs{i}", "#ffffff") for i in range(2)]; [H(o, .10) for o in GS]
 CRB = [T.ell(f"cb{i}", (.016 + .006 * (i % 3), .014, .012), (0, 0, -9), (CRU, CHER, CRUD)[i % 3], c="noline", seg=10, rings=6) for i in range(22)]; [H(o, .004) for o in CRB]
 FK = _em("fork"); tubeobj("fk0", [V((0, 0, -.10)), V((0, 0, .06))], .009, STL, .004, FK); [tubeobj(f"fk{i}", [V((0, 0, .06)), V(((i - 2) * .017, 0, .075)), V(((i - 2) * .017, 0, .135))], .0055, STL, .003, FK) for i in (1, 2, 3)]
 # face of the eater mirrored in the tin (upside down, like in a spoon)
@@ -28,7 +28,6 @@ TF = [(THROW, (WX + .34, WY + .02, 1.02)), (296, (2.62, 2.05, 1.38)), (303, (2.7
 def anim(f):
     w = math.sin(f * .33); glide(f, KN, .25 * math.sin(f * .05), 8, (0, .4, 1.)); [show(o, 0) for o in (*GS, *CRB)]; TRL.off(); [c.set(f, .08 + .05 * math.sin(f * .07)) for c in CUR]
     for i, (o, s) in enumerate(FIRE): o.scale = (s * (1 + .08 * math.sin(f * .8 + i * 2)), .10, s * (1 + .16 * math.sin(f * .63 + i * 1.7)))
-    STM[0].up(f, (-1.30, .06, TBZ + .16), .6, .22, .09, 40, 1 - ss((f - 125) / 10))
     # ---- baker: smells his pie, walks along behind the table, serves
     t0, t1 = 112, 158; x0, x1 = -1.22, -.62; u = clamp((f - t0) / (t1 - t0)); u = .8 * u + .2 * ss(u); x = lerp(x0, x1, u); m = ss((f - t0) / 4) * (1 - ss((f - t1 + 4) / 5)); yw = lerp(4, 58, m); by = 1.02
     if f >= 262: yb = by
@@ -37,7 +36,7 @@ def anim(f):
     side = V((math.cos(B.yaw), math.sin(B.yaw), 0)); hL, hR = cp + side * .235 + V((0, 0, .0)), cp - side * .235; fin = ss((f - PUT - 3) / 8); rl, rr = wpt(B, (.17, -.06, .58)), wpt(B, (-.17, -.06, .58)); joy = pulse(f, 182, 214, 7); a, b = look_at(B, (EX, EY, 1.1))
     hL = mix(mix(hL, rl, fin), wpt(B, (.20, -.18, .90 + .02 * w)), joy); hR = mix(mix(hR, rr, fin), wpt(B, (-.20, -.18, .90 - .02 * w)), joy)
     walk(B, f, x, by, B.yaw / D2(1), x - x0, m, st=.15, expr=pick(f, (0, "happy"), (104, "smile"), (124, "dl_joy"), (150, "smile"), (186, "tn_down"), (200, "gr_awe"), (222, "smile")), armL=hL, armR=hR, nb=f > 180, head_yaw=clamp(a, -.6, .6) * ss((f - 160) / 8), head_nod=.18 * (1 - ss((f - 100) / 8)) + .05, head_tilt=.03 * w); worn(B.hat, B)
-    CP.put(cp, (0, 0, 1), .3 * u) if f < PUT + 1 else show(CP.root, 0); STM[1].up(f, cp + V((0, -.02, .08)), .6, .16, .07, 36, (1 - ss((f - 156) / 8)) * ss((f - 90) / 4))
+    CP.put(cp, (0, 0, 1), .3 * u) if f < PUT + 1 else show(CP.root, 0); STM[1].up(f, cp + V((.20, .0, .06)), .6, .16, .06, 36, (1 - ss((f - 156) / 8)) * ss((f - 90) / 4))
     # ---- eater: fork up, eats in no time, looks for more, finds the tin
     n = (f - EAT0) / (EAT1 - EAT0) * 8; left = 8 - int(clamp(n, 0, 8)); eat = pulse(f, EAT0 - 2, EAT1, 3); up = ss((f - UP) / 10) * (1 - ss((f - 260) / 9)); E_.at(EX, EY, 0); wait = 1 - ss((f - EAT0 + 4) / 4)
     show(ET.root, 1); q = eat * math.sin(f * 2.4); lk = ss((f - EAT1 - 2) / 6)
