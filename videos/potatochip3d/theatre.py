@@ -1,5 +1,5 @@
 # the little theatre: proscenium, red curtain, footlights, audience. Shared by scene_stage and scene_lake (both show the closed curtain at the cut 559 | 560). Import after setting BLIGHT.
-from pkit import *; from pkit import _em, _hull, _cyl
+from pkit import *; from pkit import _em, _hull, _cyl, _solid
 CY, OW, OH = -.75, 1.35, 2.75           # curtain plane, half width and height of the opening
 GD = mk("thgold", "#ffbe32", shade=(.70, .50, .58), gloss=.45); WALLM = tn("th_wall", "#ffffff", tex=tex("th_wallp", (1024, 1024), lambda d, S: flowers(d, S, "#1f8a96", "#279aa4", "#4ab8b8", "#ffd23f", "#1a7580", 4)))
 def theatre(audience=True, gold=True):
@@ -24,12 +24,12 @@ def theatre(audience=True, gold=True):
         if sum(q.normal.y for q in bm.faces) > 0: bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
         o = T.mesh_obj(f"thv{i}", bm, [VEL, GD], "noline"); _solid(o, .02); _hull(o, .010, taper=0)
     ib("thst", 9.4, .16, .95, (0, -2.31, -.46), mk("thst", "#7a2f5a"), .02, .012); ib("thsg", 9.4, .20, .07, (0, -2.32, -.03), GD, .02, .009)
-    for i in range(7): x = -1.5 + .5 * i; e = _em(f"thl{i}"); e.location = (x, -2.12, 0); lth(f"thls{i}", [(0, 0), (.09, 0), (.10, .03), (.085, .10), (.05, .13), (0, .14)], GD, (0, .0, 0), .007, e, 18)
+    for i in range(7): x = -1.5 + .5 * i; e = _em(f"thl{i}"); e.location = (x, -2.12, 0); e.scale = (1.35, .55, 1.25); lth(f"thls{i}", [(0, 0), (.09, 0), (.10, .03), (.085, .10), (.05, .13), (0, .14)], GD, (0, .0, 0), .007, e, 18)
     T.box("thp", (14, 8, .1), (0, -6.4, -.95), tn("th_pf", "#5a2348"), c="noline")
     if audience:
         for i, (x, y, c) in enumerate(((-1.02, -4.70, "#8a4a26"), (-.38, -4.62, "#2b2430"), (.30, -4.68, "#e0a040"), (.95, -4.60, "#5a2f22"), (1.6, -4.7, "#c8562c"), (-1.65, -4.66, "#7a4a8a"))):
             m = mk("aud" + c[1:], c, shade=(.52, .48, .72), gloss=.15); bm = T.bm_sphere(1, 30, 20)
             for v in bm.verts: a = math.atan2(v.co.x, v.co.z); v.co = V((v.co.x * .235, v.co.y * .22, v.co.z * .225)) * (1 + .035 * math.sin(a * 11 + i) * max(0, -v.co.y * .5 + .5))
-            o = T.mesh_obj(f"aud{i}", bm, m, "noline"); o.location = (x, y, .34 + .05 * (i % 2)); _hull(o, .012, taper=0); ib(f"auds{i}", .52, .14, .8, (x, y - .30, -.42), mk("audst", "#c22f4a"), .06, .011)
+            o = T.mesh_obj(f"aud{i}", bm, m, "noline"); o.location = (x, y, .60 + .05 * (i % 2)); _hull(o, .012, taper=0); ib(f"auds{i}", .52, .14, .8, (x, y - .30, -.42), mk("audst", "#c22f4a"), .06, .011)
     for s in (-1, 1): lth(f"thsc{s}", [(.05, 0), (.15, .20), (.14, .20), (.04, .01)], T.toon("pc_shade", "#fff0c0", shadow=(.95, .80, .6)), (s * 2.05, -1.22, 1.75), .008, None, 24); ib(f"thsp{s}", .10, .10, .26, (s * 2.05, -1.10, 1.72), GD, .015, .008); glow(f"thgl{s}", (s * 2.05, -1.28, 2.05), .55, "#ffe08a", .35)
     return Curtain("cur", 2 * OW + .10, OH + .12, CY, -.0, n=9)

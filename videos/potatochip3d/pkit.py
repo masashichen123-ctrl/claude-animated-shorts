@@ -222,3 +222,54 @@ def slices(name, n, r=.055):
         e.scale = (r,) * 3; e.rotation_mode = "QUATERNION"; out.append(e)
     def setraw(u): st(u); setcol(ed, mixcol("#e8941e", "#fff0bc", clamp(u)), (.80, .62, .57))
     return out, setraw
+# ================================================================ small furniture and things used in several scenes
+def roundtable(name, x, y, r=.34, h=.70, cloth="#fffaf0", band="#f0403c"):
+    """cloth down to the floor, waved hem"""
+    e = _em(name); e.location = (x, y, 0); m = mk("rt" + cloth[1:], cloth, shade=(.76, .70, .88)); o = lathe(name + "c", [(0, h), (r, h), (r * 1.02, h - .02), (r * 1.04, h - .25), (r * 1.16, .03), (0, .03)], m, "noline", 64, smooth=True)
+    for v in o.data.vertices: a = math.atan2(v.co.y, v.co.x); q = 1 + .06 * math.sin(a * 10) * clamp((h - .02 - v.co.z) / .5); v.co.x *= q; v.co.y *= q
+    A(e, o, .010); q = lathe(name + "b", [(r * 1.005, h + .001), (r * 1.028, h - .018), (r * 1.032, h - .055), (r * 1.01, h - .055)], mk("rt" + band[1:], band), "noline", 64, smooth=True); A(e, q, .004); return e
+def glassup(name, col="#ffd86a"):
+    """drinking glass, root at the hand (stem)"""
+    e = _em(name); A(e, lathe(name + "g", [(0, -.05), (.026, -.05), (.026, -.044), (.006, -.038), (.006, .012), (.030, .035), (.036, .095), (0, .095)], mk("dr" + col[1:], col, shade=(.80, .66, .66), gloss=.6), "noline", 22, smooth=True), .0055); return e
+def whisk(name):
+    """root at the hand, wires to -z"""
+    e = _em(name); A(e, tubeobj(name + "h", [V((0, 0, .07)), V((0, 0, -.06))], .012, WOODK, 0), .006)
+    for i in range(4): a = math.pi * i / 4; q = tubeobj(f"{name}w{i}", [V((.034 * math.sin(math.pi * u) ** .7 * math.cos(a) * s_, .034 * math.sin(math.pi * u) ** .7 * math.sin(a) * s_, -.05 - .13 * (u if s_ > 0 else u))) for s_, u in [(1, k / 10) for k in range(11)] + [(-1, 1 - k / 10) for k in range(1, 11)]], .0042, SILV, .0030, e, 6)
+    return e
+def bowl(name, r=.12, col="#ffc23a", fill="#fff4d0"):
+    """mixing bowl, root on its foot, .10 high"""
+    e = _em(name); A(e, lathe(name + "b", [(0, 0), (r * .50, 0), (r * .52, .012), (r * .82, .045), (r, .100), (r * 1.05, .102), (r * 1.05, .112), (r * .94, .110), (r * .84, .085), (0, .085)], mk("bw" + col[1:], col, gloss=.45), "noline", 40, smooth=True), .008); q = lathe(name + "f", [(0, .096), (r * .5, .094), (r * .90, .088), (0, .080)], mk("bwf", fill, shade=(.86, .76, .72)), "noline", 36, smooth=True); q.parent = e; q.visible_shadow = False; return e
+def leather(d, S):
+    """red book cover: gold border, a pan with round slices, no words"""
+    w, h = S; R = random.Random(3); d.rectangle((0, 0, w, h), fill="#b3202e")
+    for i in range(1500): x, y, r = R.uniform(0, w), R.uniform(0, h), R.uniform(2, 6); d.ellipse((x - r, y - r, x + r, y + r), fill=R.choice(("#a81c2a", "#bd2a36", "#b0222f")))
+    G_ = "#ffc64a"; K_ = "#5a1020"
+    for m, t in ((.055, 14), (.085, 6)): d.rectangle((w * m, w * m, w - w * m, h - w * m), outline=G_, width=t)
+    for sx in (0, 1):
+        for sy in (0, 1): X, Y = w * (.085 if sx == 0 else .915), (w * .085 if sy == 0 else h - w * .085); d.pieslice((X - w * .10, Y - w * .10, X + w * .10, Y + w * .10), 90 * [[0, 3], [1, 2]][sx][sy], 90 * [[0, 3], [1, 2]][sx][sy] + 90, fill=G_)
+    X, Y = w * .5, h * .50; r = w * .235; d.rounded_rectangle((X - r * .16, Y + r * .8, X + r * .16, Y + r * 2.05), 26, fill=G_); d.ellipse((X - r, Y - r, X + r, Y + r), fill=G_); d.ellipse((X - r * .84, Y - r * .84, X + r * .84, Y + r * .84), fill="#8a1624"); [d.ellipse((X + a * r - r * .30, Y + b * r - r * .27, X + a * r + r * .30, Y + b * r + r * .27), fill=G_, outline=K_, width=7) for a, b in ((-.34, -.30), (.32, -.34), (.02, .06), (-.40, .30), (.42, .32))]
+def coverpic(): return tex("pch_cover", (1000, 1320), leather)
+def bookstand(name, w=.50):
+    """slanting wooden rest that holds a book upright: root = middle of the table edge under the book"""
+    e = _em(name); ib(name + "a", w, .10, .035, (0, .02, .018), WOODK, .008, .008, e); q = ib(name + "b", w * .8, .025, .46, (0, .085, .25), WOODK, .008, .008, e); ir(name + "c", (0, .10, .36), (0, .26, .012), .014, WOODD, .006, e); return e
+
+def pagepic(k):
+    """old printed pages: 0 = left ("1817" and a potato being sliced), 1 = right (a pan with thin round slices); wavy lines instead of words"""
+    def dr(d, S):
+        w, h = S; K_ = "#5a3a34"; d.rectangle((0, 0, w, h), fill="#f8e8c2"); R = random.Random(4 + k); [d.ellipse((x - r, y - r * .8, x + r, y + r * .8), fill="#f3dfb2") for x, y, r in [(R.uniform(0, w), R.uniform(0, h), R.uniform(20, 90)) for _ in range(12)]]
+        d.rectangle((w * .06, w * .06, w * .94, h - w * .06), outline=K_, width=7); d.rectangle((w * .085, w * .085, w * .915, h - w * .085), outline=K_, width=3)
+        ln = lambda y, a, b: d.line([(lerp(a, b, i / 60) * w, y * h + 7 * math.sin(i * 1.3) * (0 if i % 13 > 10 else 1)) for i in range(61)], fill=K_, width=6)
+        if k == 0:
+            word(ImageDraw.Draw(d._image) if False else d, (w, int(h * .50)), "1817", "#a8202c", .46, .05, .02); [ln(.52 + .05 * i, .16, .84 if i < 3 else .6) for i in range(4)]
+            X, Y = w * .43, h * .82; d.ellipse((X - 210, Y - 100, X + 130, Y + 100), fill="#e2b06a", outline=K_, width=10); [d.ellipse((X + 90 + 62 * i, Y - 92, X + 150 + 62 * i, Y + 92), fill="#fff2c8", outline=K_, width=9) for i in range(4)]
+        else:
+            X, Y, r = w * .5, h * .40, w * .34; d.rounded_rectangle((X - 30, Y + r * .9, X + 30, Y + r * 1.85), 26, fill="#8a5a3a", outline=K_, width=10); d.ellipse((X - r, Y - r, X + r, Y + r), fill="#6a6a86", outline=K_, width=13); d.ellipse((X - r * .84, Y - r * .84, X + r * .84, Y + r * .84), fill="#ffdf8a", outline=K_, width=8)
+            for a, b in ((-.42, -.36), (.0, -.50), (.42, -.34), (-.52, .10), (-.06, -.02), (.42, .14), (-.22, .46), (.24, .50)): q = r * .23; d.ellipse((X + a * r - q, Y + b * r - q * .9, X + a * r + q, Y + b * r + q * .9), fill="#ffb93a", outline=K_, width=9); d.arc((X + a * r - q * .6, Y + b * r - q * .55, X + a * r + q * .6, Y + b * r + q * .55), 190, 280, fill="#fff0b0", width=9)
+            [ln(.80 + .045 * i, .16, .84 if i < 2 else .5) for i in range(3)]
+    return tex(f"pch_page{k}", (1000, 1320), dr)
+class OldBook:
+    """red cookery book standing upright, front to -y, root = middle of its foot, .50 x .66; open(u): the cover swings to the left, u = 0 shut .. 1 open"""
+    def __init__(s, name, pages=False):
+        s.root = _em(name); ib(name + "b", .50, .055, .66, (0, .008, .335), CRE, .004, .009, s.root); s.cv = _em(name + "c"); s.cv.parent = s.root; s.cv.location = (-.262, -.036, 0); ib(name + "k", .52, .018, .69, (.262, 0, .335), mk("bkred", "#b3202e", shade=(.60, .42, .62)), .003, .009, s.cv); picture(name + "p", coverpic(), .505, .6666, (.262, -.0155, .335), s.cv, d=.006); ib(name + "s", .035, .085, .70, (-.268, .010, .335), mk("bkred", "#b3202e"), .012, .009, s.root)
+        if pages: e = _em(name + "i"); e.parent = s.cv; e.location = (.262, .0155, .335); e.rotation_euler = (0, 0, math.pi); picture(name + "q", pagepic(0), .490, .647, (0, 0, 0), e, d=.006); picture(name + "r", pagepic(1), .490, .647, (0, -.0255, .335), s.root, d=.006)
+    def open(s, u): s.cv.rotation_euler = (0, 0, -D2(171) * u)
