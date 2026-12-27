@@ -76,12 +76,12 @@ def anim(f):
         # the candy maker walks in with a huge lollipop
         x, d, m = walkin(WH, f, MEET - 10, SHAKE - 6, 1.75, .44, -.30); yw = lerp(-78, -34, ss((f - SHAKE + 9) / 7)); yw = lerp(yw, -52, tool); lp = V((x + .10, -.56, .74)); tw = (f - 256) * .5
         if f > MEET - 12:
-            wl = lp.lerp(V((x + .20, -.30, .80)), ss((f - 246) / 6)).lerp(V((x + .02, -.36, 1.04 + .03 * math.sin(tw))), tool); wr = V((x - .20, -.46, .82)).lerp(mid + V((.022, 0, 0)), sh).lerp(V((x - .13, -.16, .86)), tool); X_ = x + .10 * tool
+            wl = lp.lerp(V((x + .20, -.30, .80)), ss((f - 246) / 6)).lerp(V((x + .06, -.44, .80 + .03 * math.sin(tw))), tool); wr = V((x - .20, -.46, .82)).lerp(mid + V((.022, 0, 0)), sh).lerp(V((x - .13, -.16, .86)), tool); X_ = x + .10 * tool
             kw = dict(expr="grin" if f < SHAKE else "dl_joy" if f < 262 else "ck_strain" if f < 274 else "dl_joy", nb=f > 226, armL=wl, armR=wr, head_tilt=-.06 * w)
             if m > .02: walk(WH, f, X_, -.30, yw, d, m, st=.36, **kw)
             else: WH.at(X_, -.30 + .10 * tool, yw); WH.pose(f, **kw, bob=.02 * abs(math.sin(f * .37)) * sh)
             lk = 1 - ss((f - 249) / 5); LO.location = WH.ch.hand_world("L"); LO.rotation_euler = (0, .10 + .05 * w, -.1); show(LO, lk)
-            if tool > .02: track(WR, V((-.75, .30, .30 + .3 * math.sin(tw)))); WR.location = WH.ch.hand_world("L"); show(WR, tool)
+            if tool > .02: track(WR, V((-.85, .02, .12 + .30 * math.sin(tw)))); WR.location = WH.ch.hand_world("L"); show(WR, tool)
         else: WH.hide()
         ST.ring(f, SHAKE + 1, mid + V((0, -.1, 0)), .10, .22, .045, 13, ids=range(5)); ST.ring(f, BUILD + 1, (MX, -.45, .95), .45, .30, .06, 14, ids=range(5, 10)); 
         MC.spin(.0)
