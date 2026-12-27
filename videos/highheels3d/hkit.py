@@ -113,13 +113,15 @@ def fit(a, up, heel=None, L=.27, H=.36, orn=None, trim=None, kind="court", lin=N
     a.lift = z if lift else 0; return a
 class Act(Act):
     """an actor who may stand on heels (.lift); world targets land right for scaled actors too"""
-    lift = 0.
-    def at(s, x, y, yaw, z=0.): super().at(x, y, yaw, z + s.lift * s.ch.scale); return s
+    lift = 0.; _hid = False
+    def at(s, x, y, yaw, z=0.):
+        if s._hid: s.hide(False)
+        super().at(x, y, yaw, z + s.lift * s.ch.scale); return s
     def loc(s, p): return tuple(V(super().loc(p)) / s.ch.scale)
     def feet(s, L=(0, 0), R=(0, 0)):
         """(pitch, roll) of each shoe"""
         for k, sx, (p, r) in (("L", 1, L), ("R", -1, R)): s.ch.foot[k].rotation_euler = (p, r, -sx * .28)
-    def hide(s, on=True): vis(s.ch.root, not on); [setattr(o, "hide_render", True) for o in s.ch.foot.values()] if hasattr(s, "shoes") else None
+    def hide(s, on=True): s._hid = on; vis(s.ch.root, not on); [setattr(o, "hide_render", True) for o in s.ch.foot.values()] if hasattr(s, "shoes") else None
 def step(a, f, x, y, yaw, d, m=1., st=.30, z=0., **k):
     """walk on heels, feet planted; d = way gone, m = how much walking"""
     a.at(x, y, yaw, z); ph = d / (2 * st) / a.ch.scale; F_ = walk_feet(ph, st, .075); lg = [tuple(V(b).lerp(V(q), m)) for q, b in zip(F_, ((.085, 0, 0), (-.085, 0, 0)))]; s = .11 * math.sin(ph * math.tau) * m
@@ -202,7 +204,7 @@ def crown(ch, z, r=.105):
 def mantle(ch, col="#2f49c8", L=.10, spread=.30):
     """royal cloak: hangs from the shoulders behind the body, ermine edge"""
     G, H_ = [], []; N_ = 40
-    for z, r in ((.93, .13), (.86, .185), (.70, .215), (.45, .25), (.25, .28), (L, spread)): G.append([V((r * math.sin(a) * (1 + .03 * math.cos(a * 11) * (z < .6)), -r * .80 * math.cos(a) + .02, z)) for a in (D2(62) + (math.tau - 2 * D2(62)) * i / N_ for i in range(N_ + 1))])
+    for z, r in ((.93, .13), (.86, .185), (.70, .215), (.45, .25), (.25, .28), (L, spread)): G.append([V((r * math.sin(a) * (1 + .03 * math.cos(a * 11) * (z < .6)), -r * .80 * math.cos(a) + .02, z)) for a in (D2(80) + (math.tau - 2 * D2(80)) * i / N_ for i in range(N_ + 1))])
     o = grid_obj(ch.name + "_ma", G, hm("ma" + col[1:], col), ol=.010, par=ch.root, two=.016); W_ = hm("erm", "#fffaf0", shade=(.78, .76, .92))
     for k, i in ((0, 0), (1, N_)): tubeobj(f"{ch.name}_me{k}", [g[i] + V((0, -.012, 0)) for g in G], .026, W_, .007, ch.root, 10)
     tubeobj(ch.name + "_mh", G[-1], .028, W_, .007, ch.root, 10); q = lathe(ch.name + "_mc", [(.09, .03), (.165, .015), (.185, -.03), (.160, -.05), (.09, -.03)], W_, "noline", 40, smooth=True); q.scale.y = .86; q.location = (0, 0, .165); q.parent = ch.torso; _hull(q, .008, taper=0)
