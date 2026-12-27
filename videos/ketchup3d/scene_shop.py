@@ -44,7 +44,7 @@ for i, x in enumerate((-2.7, .3, 3.2)): fir(f"otr{i}", x, 13., 5.2, "#3aa05a")
 finish_uv()
 # ---------------- cast
 CL = clerk(); OUT = [(folk(i, f"o{i}"), x, z) for i, (x, z) in enumerate(((-.92, 0), (.05, 0), (.98, 0), (-.47, 0), (.52, 0), (-.72, .20), (.30, .30), (.78, .28)))]
-INS = [(citizen(i, f"i{i}"), x, y, yw) for i, (x, y, yw) in enumerate(((-.66, -.62, 160), (.68, -.70, 205), (-1.08, -1.45, 140), (1.10, -1.55, 220), (-.42, -1.95, 172), (.46, -2.05, 190)))]
+INS = [(citizen(i, f"i{i}"), x, y, yw) for i, (x, y, yw) in enumerate(((-.84, -.62, 160), (.86, -.70, 205), (-1.08, -1.45, 140), (1.10, -1.55, 220), (-.42, -1.95, 172), (.46, -2.05, 190)))]
 PL = pill("hero", .16); FP = [pill(f"fp{i}", .10) for i in range(14)]; BIG = pill("bigp", .2); PF = puffs("pf", 6, "#ffd8b0"); S1 = stars(8, "ss")
 KS = [(323, (0, .24, 1.86), (0, .55, 1.86), 46), (330, (0, .02, 1.85), (-.01, .55, 1.84), 46), (346, (-.10, -1.75, 1.66), (-.12, .7, 1.56), 47), (362, (-.06, -2.35, 1.60), (-.06, .7, 1.42), 47), (384, (.08, -2.95, 1.76), (0, .9, 1.36), 47), (402, (.06, -3.10, 1.98), (0, .9, 1.26), 48), (424, (-.06, -4.0, 2.32), (0, .6, 1.10), 49), (443, (-.02, -4.55, 2.42), (0, .5, 1.04), 49)]
 KICKS += [(LAND, .5), (CRAZY + 1, .9)]
@@ -60,7 +60,7 @@ def anim(f):
         rz_ = CZ + .06 + PR + 3 * .132 + .165; w = .012 * math.sin(f * .25) * (f < DROP - 4); z = 1.86 + w if d <= 0 else max(rz_, 1.86 - (1.86 - rz_) * (d / (LAND - DROP)) ** 2); b_ = .05 * abs(math.sin((f - LAND) * .55)) * math.exp(-(f - LAND) / 5) if f > LAND else 0; go = ss((f - CRAZY) / 3); show(PL, .16 * (1 - go)); PL.location = (0, CY, z + b_ + .3 * go); PL.rotation_euler = (lerp(math.pi / 2, .30, ss((f - 326) / 12)), .25 * ss((f - 328) / 12), 0)
     # the jar shines and shakes
     pu = .5 + .5 * math.sin(f * .28); k = .55 + .30 * ss((f - LAND) / 6) + .12 * pu + .25 * bump(f, LAND + 2, 9) + .2 * cz; GLO.scale = (.95 * k + .35,) * 3; GLF.scale = (.35 + .4 * k, .28 + .26 * k, 1); sh_ = math.exp(-(f - LAND) / 5) * math.sin((f - LAND) * 1.4) * .05 if f >= LAND else 0; sq = 1 + .5 * sh_ + .02 * math.sin(f * 1.3) * cz; j.scale = (sq ** -.5, sq ** -.5, sq); j.rotation_euler = (0, .35 * sh_ + .02 * math.sin(f * 1.7) * cz, 0)
-    burst(S1, f, LAND, (0, CY - .35, CZ + .62), .46, .74, .085, 15)
+    burst(S1, f, LAND, (.24, CY - .35, CZ + .98), .14, .40, .075, 15)
     # ---------------- noses on the window
     for i, (a, x, z) in enumerate(OUT):
         row = 1 if z else 0; m = lerp(.30, 1., ss((f - 386) / 10)); m = m * (1 + .5 * cz); hop = z + (.10 + .05 * row) * m * abs(math.sin(f * (.24 + .03 * (i % 3)) + i * 1.9)) * (.55 if not row else 1); y = YW + .10 + .275 + (.42 * row); hz = 1.30 + .10 * (i % 2); pr = .5 + .5 * math.sin(f * .19 + i * 2.2); a.at(x, y, 6 * math.sin(f * .11 + i), hop)

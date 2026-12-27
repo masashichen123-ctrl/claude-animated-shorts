@@ -59,9 +59,9 @@ def anim(f):
     tolens = max(hm * (1 - ss((f - 578) / 8)), ss((f - LENSL + 4) / 5) * (1 - ss((f - LEAVE) / 6))); H.h.rotation_euler = (0, H.h.rotation_euler.y + .10 * tolens - .22 * ss((f - OFFER - 2) / 6) * (1 - ss((f - 578) / 8)), -.95 * tolens + shake + .10 * math.sin(f * .07)); H.look(lerp(0, -.9, tolens * .35) if f > DOUBT else -.1, 0, lerp(.25, .52, tolens) if (f + 9) % 71 > 3 else 1., .22 * tolens)
     if f < 583:
         if f < 534: p = GOF.go(OF, f, -90, -90, face=-90, armL=(.12, -.34, .72), armR=(-.12, -.34, .72), expr="grin")
-        elif f >= 564: p = GOB.go(OF, f, -90, 70, expr="ip_pout", armL=(.12, -.34, .72), armR=(-.12, -.34, .72))
+        elif f >= 564: p = GOB.go(OF, f, -60, 70, expr="ip_pout", armL=(.12, -.34, .72), armR=(-.12, -.34, .72))
         else:
-            r_ = ss((f - 532) / 5); push = .05 * math.sin((f - 540) * .5) * ss((f - 538) / 4) * (1 - ss((f - 575) / 8)); OF.at(.42, -1.93, -90 + 22 * ss((f - 578) / 8)); q = (0, -.36 - push, lerp(.72, .93, r_ * (1 - ss((f - 582) / 10)))); OF.pose(f, pick(f, "grin", (548, "dl_joy"), (560, "bs_huh"), (580, "smile"), (640, "bs_huh"), (MO0 + 4, "shock"), (LENSL, "nervous")), armL=(.12, q[1], q[2]), armR=(-.12, q[1], q[2]), lean=.08 * r_, look=1 if f > 580 else 0)
+            r_ = ss((f - 532) / 5); push = .05 * math.sin((f - 540) * .5) * ss((f - 538) / 4) * (1 - ss((f - 575) / 8)); OF.at(.42, -1.93, -90 + 30 * ss((f - 532) / 6)); q = (0, -.36 - push, lerp(.72, .93, r_ * (1 - ss((f - 582) / 10)))); OF.pose(f, pick(f, "grin", (548, "dl_joy"), (560, "bs_huh"), (580, "smile"), (640, "bs_huh"), (MO0 + 4, "shock"), (LENSL, "nervous")), armL=(.12, q[1], q[2]), armR=(-.12, q[1], q[2]), lean=.08 * r_, look=1 if f > 580 else 0)
         bpy.context.view_layer.update(); l, r = OF.ch.hand_world("L"), OF.ch.hand_world("R"); m = (l + r) / 2; fw = Matrix.Rotation(OF.yaw, 3, "Z") @ V((0, -1, 0)); show(OP, .15 if f > 508 else 0); OP.location = m + fw * .085 + V((0, 0, .035)); OP.rotation_euler = (.3, 0, OF.yaw)
     else: OF.hide()
     # ---------------- clerk with the magnifying glass
