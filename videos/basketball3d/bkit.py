@@ -359,7 +359,10 @@ def pro(name="pr", seed=3):
     a = Act(Char(name, shirt="#6a3ff0", hair="#3a2028"), seed); a.arm = .29; fr = _tor(a.ch); m = bm_("prs", "#ffd23f")
     for x in (-1, 1): o = patch(f"{name}_ps{x}", [(x * (.050 + .012) - .012, x * (.050 + .012) + .012, z) for z in (.15, .08, .0, -.08, -.14)], fr, .008, m, n=3); o.parent = a.ch.torso; _hull(o, .003, taper=0)
     bv = _bvh(); G = []; n = 72; z = RZ * .43
-    for dz, o_ in ((.040, .006), (.030, .026), (-.030, .026), (-.040, .006)): G.append([V((math.sin(t), -math.cos(t), 0)) * ((bv.ray_cast(V((0, 0, z + dz)), V((math.sin(t), -math.cos(t), 0)))[0] or V((0, -.2, 0))).xy.length * 1.05 + o_) + V((0, 0, z + dz)) for t in (math.tau * i / n for i in range(n))])
+    def hb_pt(t, dz, o_):  # the front rises a little and stands off the head, so the wavy fringe stays under the band seen from above; HBUP=1 is for frames 1336-1360 only
+        w = max(0, .35 + math.cos(t)) / 1.35 if os.environ.get('HBUP') else 0; zz = z + dz + (.034 if dz > 0 else 0) * w; d = V((math.sin(t), -math.cos(t), 0)); h = bv.ray_cast(V((0, 0, zz)), d)[0] or V((0, -.2, 0))
+        return d * (h.xy.length * 1.05 + o_ + (.020 if dz > .035 else .014 if dz > 0 else .004) * w) + V((0, 0, zz))
+    for dz, o_ in ((.040, .006), (.030, .026), (-.030, .026), (-.040, .006)): G.append([hb_pt(math.tau * i / n, dz, o_) for i in range(n)])
     o = grid_obj(name + "_hb", G, bm_("hband", "#ff3f5a"), True, .007, a.ch.head); a.short = shorts(a.ch, "#6a3ff0"); return a
 def shorts(ch, col):
     m = bm_("sh" + col[1:], col); bm = _bean_bm(C.TOR_RX * 1.05, C.TOR_RY * 1.05, C.TOR_RZ * 1.02); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, -.075), plane_no=(0, 0, 1), clear_outer=True); o = T.mesh_obj(ch.name + "_trb", bm, m, "chars"); o.parent = ch.torso; _hull(o, .012)
