@@ -44,7 +44,7 @@ def anim(f):
         if i == 0:          # dog
             k0, k1 = fade(f, 1150, 1154), fade(f, 1154, DOG); aR = aR.lerp(tn, k0)
             hr = aR; yaw = -34 * k1 * (1 - fade(f, DOG + 4, DOG + 10)); hy = -.30 * k1 * (1 - fade(f, DOG + 5, DOG + 11)); ex = pick(f, ex, (1151, "tn_down"), (DOG + 2, "dl_joy"), (THR, "tn_awe"))
-        if i == 1: k0 = fade(f, 1155, 1159); k1 = fade(f, 1159, 1168); k2 = ss((f - 1168) / 4.); aL = aL.lerp(tn, k0).lerp(V((x + .24, .92, .96)), k1).lerp(V((x + .12, .52, 1.26)), k2).lerp(V((x + .36, .66, .98)), fade(f, 1176, 1182)); aR = aR.lerp(V((x - .24, .58, 1.02)), k1 * (1 - fade(f, 1174, 1180))); lean = -.12 * k1 * (1 - k2) + .16 * k2 * (1 - fade(f, 1175, 1181)); hn = .10 * (1 - k1) - .22 * k1; ex = pick(f, ex, (1156, "tn_down"), (1161, "ck_strain"), (THR, "cc_teeth"), (1178, "tn_awe")); jy += .10 * math.sin(math.pi * clamp((f - 1169) / 8))
+        if i == 1: k0 = fade(f, 1155, 1159); k1 = fade(f, 1159, 1168); k2 = ss((f - 1168) / 4.); aL = aL.lerp(tn, k0).lerp(V((x + .24, .53, .70)), k1).lerp(V((x + .26, .50, 1.03)), k2).lerp(V((x + .36, .66, .98)), fade(f, 1176, 1182)); aR = aR.lerp(V((x - .24, .58, 1.02)), k1 * (1 - fade(f, 1174, 1180))); lean = -.12 * k1 * (1 - k2) + .16 * k2 * (1 - fade(f, 1175, 1181)); hn = .10 * (1 - k1) - .22 * k1; ex = pick(f, ex, (1156, "tn_down"), (1161, "ck_strain"), (THR, "cc_teeth"), (1178, "tn_awe")); jy += .10 * math.sin(math.pi * clamp((f - 1169) / 8))
         look = fade(f, THR + 2, THR + 8); hn = hn * (1 - look) - .28 * look if i != 1 else hn
         if i == 0: DGK = (k1, tn)
         a.at(x, SY, yaw, jy); a.pose(f, ex, armL=aL, armR=aR, lean=lean, head_nod=hn, head_yaw=hy + .10 * math.sin(f * .11 + i * 2) * (1 - look), head_tilt=.05 * math.sin(f * .17 + i), nb=q - 2 < f < q + 8)
@@ -60,7 +60,7 @@ def anim(f):
     h1 = SCT[1].ch.hand_world("L"); u = clamp((f - THR) / (MOON - THR)); M0 = mixm(Ti(1, .04), inh(h1, .3), fade(f, 1157, 1161)); k0, k1 = .19, 2.3
     if u <= 0: PM.matrix_world = M0 @ Matrix.Scale(k0, 4)
     elif u >= 1: PM.matrix_world = MO.e.matrix_world @ MO.spot(*Moony.PL) if False else Matrix.LocRotScale(MO.e.location, Euler(MO.e.rotation_euler), MO.e.scale) @ MO.spot(*Moony.PL)
-    else: g = u ** 1.6; p = V((.30, .47, 1.30)).lerp(ML.translation, g) + V((2.0 * u * (1 - u), 0, 5.5 * u * (1 - u))); kk = lerp(k0, k1, g ** .9); PM.matrix_world = Matrix.Translation(p) @ (M0.to_quaternion().slerp(ML.to_quaternion(), u).to_matrix().to_4x4()) @ Matrix.Rotation(math.tau * 2 * (1 - u), 4, "Y") @ Matrix.Scale(kk, 4)
+    else: g = u ** 1.6; p = V((.42, .47, 1.05)).lerp(ML.translation, g) + V((2.0 * u * (1 - u), 0, 5.5 * u * (1 - u))); kk = lerp(k0, k1, g ** .9); PM.matrix_world = Matrix.Translation(p) @ (M0.to_quaternion().slerp(ML.to_quaternion(), u).to_matrix().to_4x4()) @ Matrix.Rotation(math.tau * 2 * (1 - u), 4, "Y") @ Matrix.Scale(kk, 4)
     TE.pose(1 if f % 37 > 2 else .1, (-.6, -.5) if f < THR else (-.4, .8), "sad" if f < TREE else "up", 1 + .2 * bump(f, TREE + 2, 6)); [hide(o, (k == "smile") != (f >= TREE)) for k, o in TMO.items()]
     if f >= 1147: burst(ST[:4], f, TREE, MT.translation + V((-.02, -.08, .02)), .10, .18, .034, 10); burst(ST[4:8], f, DOG, hp + V((0, -.06, .06)), .12, .20, .034, 10)
     if f >= MOON: burst(ST[8:], f, MOON, ML.translation + V((0, -.8, .0)), 1.1, 1.9, .34, 12)
