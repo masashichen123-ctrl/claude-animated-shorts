@@ -23,6 +23,11 @@ Do what `videos/five3d/BUILD.md` says, with these differences. Your message name
 | bandage | videos/bandage | videos/bandage3d | claude/six-build-bandage | 1493 |
 | croissant | videos/croissant | videos/croissant3d | claude/six-build-croissant | 1497 |
 | weddingdress | videos/weddingdress | videos/weddingdress3d | claude/six-build-weddingdress | 1462 |
+| bubblegum | videos/bubblegum | videos/bubblegum3d | claude/six-build-bubblegum | 1580 |
+| teabag | videos/teabag | videos/teabag3d | claude/six-build-teabag | 1575 |
+| umbrella | videos/umbrella | videos/umbrella3d | claude/six-build-umbrella | 1506 |
+| rollercoaster | videos/rollercoaster | videos/rollercoaster3d | claude/six-build-rollercoaster | 1484 |
+| tennislove | videos/tennislove | videos/tennislove3d | claude/six-build-tennislove | 1510 |
 
 - There is no old video and no old mix of these. The source folder has voice/voice.wav (final voice: never change it), voice/script.txt, voice/words.json (recognised words, times in seconds), BRIEF.md, FACTS.md.
 - Newer finished examples than popcorn: coins3d, pencap3d, piggybank3d, keyboard3d, elevator3d (kit.py, scenes, READY.md). Reuse their sets, props, faces and helpers. Do not repeat a set unchanged.
