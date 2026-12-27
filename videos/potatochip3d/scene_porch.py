@@ -11,7 +11,7 @@ def tree(n, x, y, h, c): o = puffball(n, [(0, 0, h * .72, h * .26), (h * .20, .1
 for i, a in enumerate(((-6.6, 3.5, 6.4, "#4ab85a"), (6.8, 3.8, 6.0, "#58c050"), (-8.6, 8, 7.5, "#3aa858"), (9, 8, 7.5, "#4ab85a"))): tree(f"tr{i}", *a)
 # ================================================================ hotel: floor, wall with tall windows, two galleries, columns, roof with cupolas
 floor_ = T.box("dk", (11, 3.2, DZ), (0, 1.15, DZ / 2), woodtex("po_dk", "#e8b078", "#a86a4a", 8, True), c="noline"); T.uv_box(floor_, 1.5); ib("dke", 11.1, .10, .10, (0, -.47, DZ - .05), WHT_, .012, .010)
-ib("dkf", 11, .06, DZ - .08, (0, -.43, (DZ - .08) / 2), WHB, .0, .008); [ib(f"st{i}", 1.9 - .0 * i, .30, .10 + .0 * i, (0, -.62 - .26 * i, DZ - .15 - .10 * i), WHT_, .010, .009) for i in range(2)]
+ib("dkf", 11, .06, DZ - .08, (0, -.43, (DZ - .08) / 2), WHB, .0, .008); [ib(f"st{i}", 2.62 - .10 * i, .30, .10 + .0 * i, (0, -.62 - .26 * i, DZ - .15 - .10 * i), WHT_, .010, .009) for i in range(2)]
 def hall(d, S):
     w, h = S; d.rectangle((0, 0, w, h), fill="#fff0c8")
     for i in range(24): y = i * h / 24; d.rectangle((0, y, w, y + 5), fill="#ecd4a4")

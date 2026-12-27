@@ -114,9 +114,9 @@ finish_uv()
 Bz = R0
 KC = [(689, (0, -.70, Bz + .347), (0, -.06, Bz + .333), 47), (691, (0, -.735, Bz + .350), (0, -.06, Bz + .335), 47), (702, (-.01, -1.25, Bz + .43), (-.01, -.05, Bz + .34), 47), (714, (.01, -1.72, Bz + .50), (.01, -.05, Bz + .35), 47), (728, (.07, -1.78, Bz + .50), (.06, -.05, Bz + .36), 47), (748, (.37, -2.62, 1.46), (.35, .1, 1.09), 47), (776, (.34, -2.42, 1.40), (.33, .1, 1.09), 47), (798, (.31, -2.60, 1.48), (.30, .2, 1.17), 47), (816, (.22, -2.98, 1.70), (.22, .3, 1.45), 47), (838, (.27, -2.66, 1.76), (.27, .2, 1.50), 47), (853, (.28, -2.50, 1.80), (.28, .1, 1.54), 47)]
 PER = V((-.10, .02, R0 + .692 + Stork.LEG))           # standing on top of the open book
-FLY = [(798, V((-.72, 5.6, 2.55))), (806, V((-.62, 3.8, 2.24))), (814, V((-.52, 2.1, 2.02))), (822, V((-.38, .85, 2.06))), (830, V((-.14, .06, PER.z + .10))), (833, PER), (900, PER)]
+FLY = [(788, V((-.78, 6.2, 4.3))), (798, V((-.72, 5.4, 2.75))), (806, V((-.62, 3.8, 2.02))), (814, V((-.52, 2.1, 1.72))), (822, V((-.38, .85, 2.06))), (830, V((-.14, .06, PER.z + .10))), (833, PER), (900, PER)]
 def fly(f):
-    F_ = [k[0] for k in FLY]; i = max(0, min(len(FLY) - 2, max([j for j in range(len(FLY)) if FLY[j][0] <= f] or [0]))); a, b = FLY[i], FLY[i + 1]; u = clamp((f - a[0]) / (b[0] - a[0])); tan = lambda j: V((0, 0, 0)) if j >= 5 else (FLY[min(j + 1, 5)][1] - FLY[max(j - 1, 0)][1]) / (F_[min(j + 1, 5)] - F_[max(j - 1, 0)]); h = b[0] - a[0]; return a[1] * (2 * u ** 3 - 3 * u * u + 1) + tan(i) * h * (u ** 3 - 2 * u * u + u) + b[1] * (3 * u * u - 2 * u ** 3) + tan(i + 1) * h * (u ** 3 - u * u)
+    F_ = [k[0] for k in FLY]; i = max(0, min(len(FLY) - 2, max([j for j in range(len(FLY)) if FLY[j][0] <= f] or [0]))); a, b = FLY[i], FLY[i + 1]; u = clamp((f - a[0]) / (b[0] - a[0])); tan = lambda j: V((0, 0, 0)) if j >= 6 else (FLY[min(j + 1, 6)][1] - FLY[max(j - 1, 0)][1]) / (F_[min(j + 1, 6)] - F_[max(j - 1, 0)]); h = b[0] - a[0]; return a[1] * (2 * u ** 3 - 3 * u * u + 1) + tan(i) * h * (u ** 3 - 2 * u * u + u) + b[1] * (3 * u * u - 2 * u ** 3) + tan(i + 1) * h * (u ** 3 - u * u)
 KICKS += [(833, .35)]
 def anim(f):
     C.ARM_L = .235; BK.open(1.02 * eo(clamp((f - 697) / 21), 2.2) - .02 * ss((f - 716) / 6))
@@ -147,6 +147,6 @@ def anim(f):
     A_, B_ = SK.M @ V((.165, .0, .115)), rg; CHN.set([A_.lerp(B_, i / 15) + V((0, -.050 * math.sin(math.pi * i / 15) * (1 - .3 * lk), -.035 * math.sin(math.pi * i / 15))) for i in range(16)]); HN[0].rotation_euler = (0, .9 + .01 * a, 0); HN[1].rotation_euler = (0, a * .16, 0)
     # bundle hangs from the beak
     b = SK.beak(); BU.location = b + V((-.012, 0, -.012)); BU.rotation_euler = (.55 * (1 - ss((f - 818) / 14)) * 0 + .06 * math.sin(a * .3), .20 * math.sin((f - 830) * .42) * math.exp(-max(0, f - 830) * .07) + .05 * math.sin(a * .31), 0)
-    vis = f >= 798; [on(o, vis) for o in (SK.root, SK.hd, BU, WT)]; [on(o, vis) for o in (SK.neck.a.o, SK.neck.b.o, CHN.a.o, CHN.b.o)]
+    vis = f >= 788; [on(o, vis) for o in (SK.root, SK.hd, BU, WT)]; [on(o, vis) for o in (SK.neck.a.o, SK.neck.b.o, CHN.a.o, CHN.b.o)]
     camk(f, KC, 10, V((0, -.05, 1.1)) if f < 730 else V((.3, .1, 1.1)).lerp(V((.05, 0, 1.6)), ss((f - 808) / 14)))
 run2(anim)
