@@ -12,7 +12,7 @@ for n, x0, x1, z0, z1 in (("a", -4.2, -WX, 0, 4.8), ("b", WX, 4.2, 0, 4.8), ("c"
 lattice("shwn", [(-WX - .11, -WX + .01), (-.025, .025), (WX - .01, WX + .11)], [(WZ0 - .10, WZ0 + .01), (WZ1 - .012, WZ1 + .11)], YW - .09, YW + .10, WDL, .011); ib("shws", WX * 2 + .5, .26, .06, (0, YW - .13, WZ0 - .12), WDL, .012, .009)
 for n, x0, x1 in (("l", -4.2, 4.2),): ib("shda" + n, x1 - x0, .07, .74, ((x0 + x1) / 2, YW - .02, .37), WD, .0, .008); [ib(f"shdp{i}", .50, .04, .48, (-3.6 + .62 * i, YW - .07, .38), WDL, .012, .007) for i in range(12) if True]; ib("shdb", 8.4, .12, .14, (0, YW - .06, .07), WDD, .01, .008)
 ib("shcn", 8.4, .28, .22, (0, YW - .08, 4.35), WDL, .03, .011); [ib(f"shbm{i}", .16, 6., .20, (x, -.9, 4.15), WDD, .01, .012) for i, x in enumerate((-2.0, 0, 2.0))]
-framed("shsg", pill_pic(), 1.02, .60, (0, YW, 2.88), "#ffc23a"); [cloth(f"shcu{s}", s * 1.52 - .20, s * 1.52 + .20, YW - .20, .80, 2.44, 3, .035, mk("shcur", "#ff8a3a", shade=(.70, .48, .60)), .009) for s in (-1, 1)]; hrod("shcr", V((-1.85, YW - .20, 2.47)), V((1.85, YW - .20, 2.47)), .024, GLD2, .006)
+framed("shsg", pill_pic(), 1.02, .60, (0, YW, 2.88), "#ffc23a"); [cloth(f"shcu{s}", s * 1.52 - .20, s * 1.52 + .20, YW - .20, .80, 2.44, 3, .035, mk("shcur", "#ff8a3a", shade=(.70, .48, .60)), .009) for s in (-1, 1)]; hrod("shcr", V((-1.85, YW - .20, 2.47)), V((1.85, YW - .20, 2.47)), .032, GLD2, .013)
 # shelves with jars left and right
 R1 = random.Random(6)
 for s in (-1, 1):
@@ -53,7 +53,7 @@ def anim(f):
     C.ARM_L = .27; nopuff(PF); [show(o, 0) for o in (*S1, *FP, BIG, PL)]; cz = ss((f - CRAZY) / 5)
     # ---------------- clerk drops the last pill
     hx = V((0, CY, 1.86)); d = f - DROP; up = 1 - ss((f - 364) / 8); X, Y, Z = -.53, .80, .52
-    CL.at(X, Y, key(f, (336, 24), (346, 14), (372, 4)), Z); hr = lambda x, y, z: CL.ch.root and V((X + x, Y + y, Z + z)); L = V((-.19, CY + .02, 1.84)) if f < DROP else V((-.19, CY + .02, 1.84)).lerp(V((-.26, CY - .05, 1.95)), ss((f - DROP) / 3)); L = L.lerp(V((-.24, CY - .12, 1.98)), 1 - up); L = L.lerp(hr(.33, -.20, 1.22 + .05 * math.sin(f * .9)), cz)
+    CL.at(X, Y, key(f, (336, 24), (346, 14), (372, 4)), Z); hr = lambda x, y, z: CL.ch.root and V((X + x, Y + y, Z + z)); L = V((-.19, CY + .02, 1.84)) if f < DROP else V((-.19, CY + .02, 1.84)).lerp(V((-.26, CY - .05, 1.95)), ss((f - DROP) / 3)); L = L.lerp(V((-.27, CY - .14, 1.545)), 1 - up); L = L.lerp(hr(.33, -.20, 1.22 + .05 * math.sin(f * .9)), cz)
     R = hr(-.36, -.08, .62).lerp(hr(-.42, -.20, 1.00 + .03 * math.sin(f * .3)), ss((f - 364) / 7)); R = R.lerp(hr(-.36, -.15, 1.22 - .05 * math.sin(f * .9)), cz)
     CL.pose(f, pick(f, "tn_awe", (340, "ck_awe"), (LAND, "dl_joy"), (386, "smug"), (396, "bs_huh"), (CRAZY, "shock"), (424, "nervous")), armL=L, armR=R, lean=.05 + .04 * bump(f, LAND + 1, 5), look=1 if f < 366 else 0, bob=.02 * abs(math.sin(f * .5)) * cz, head_nod=.10 * (f < LAND) * ss((f - 330) / 9))
     if f < CRAZY + 3:
