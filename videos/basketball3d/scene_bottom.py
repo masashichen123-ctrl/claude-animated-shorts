@@ -2,7 +2,7 @@
 import os; os.environ["BLIGHT"] = "gym"
 from bkit import *
 from bkit import _em, _hull
-H = Hall(far=False); JN = naismith(); JA = janitor(); BK = Basket(); BK.r.location = HC; BO = Basket("bo", bottom=False); BO.r.location = HC; BR = bracket("bk"); BR.location = HC; OB = oldball(); SHB = shade_("shb"); LD = Ladder(); LD.put((.92, -1.02, 0), 0, .318); IDS = (0, 2, 3, 4, 5, 6, 8, 10, 14); SM = {i: student(i) for i in IDS}; GA = [student(15), student(16)]
+H = Hall(); JN = naismith(); JA = janitor(); BK = Basket(); BK.r.location = HC; BO = Basket("bo", bottom=False); BO.r.location = HC; BR = bracket("bk"); BR.location = HC; OB = oldball(); SHB = shade_("shb"); LD = Ladder(); LD.put((.92, -1.02, 0), 0, .318); IDS = (0, 2, 3, 4, 5, 6, 8, 10, 14); SM = {i: student(i) for i in IDS}; GA = [student(15), student(16)]
 bench("bn1", (-3.75, -2.7, 0), 2.0, 90)
 RW = .175; RING = basketbottom("rng", Basket.RB - .012, RW); RING.location = HC + V((0, 0, -.44 + .012)); _hull(RING, .007, taper=0); DISC = _em("disc"); DISC.rotation_mode = "QUATERNION"; q = basketbottom("dsc", RW - .004); A(DISC, q, .007)
 SW = saw_(); STO = lth("sto", [(0, .16), (.21, .16), (.225, .18), (.225, .21), (.21, .225), (0, .225)], bm_("sto", "#4f8fe0"), (0, -.52, 0), .010, None, 36); [hrod(f"stl{i}", V((.15 * math.cos(a), -.52 + .15 * math.sin(a), .17)), V((.19 * math.cos(a), -.52 + .19 * math.sin(a), .0)), .022, bm_("sto2", "#ffd23f"), .007) for i, a in enumerate((.8, 2.3, 3.9, 5.5))]
@@ -33,8 +33,8 @@ def climbs(f):
     c = ss((u - .58) / .08) * (1 - ss((u - .76) / .06)); hd = lambda s: b + Matrix.Rotation(S0.yaw, 3, "Z") @ V((s * .15, .02, 0)); idle = [V(S0.W((s * .22, -.18, 1.02))) for s in (1, -1)]; S0.pose(f, ex(u, (0, "happy"), (.5, "gr_awe"), (.74, "dl_joy")), armL=idle[0].lerp(hd(1), c), armR=idle[1].lerp(hd(-1), c), poles=dict(L=(.6, .1, -.2), R=(-.6, .1, -.2)), nb=True, **look(S0, b, .9)); return b, i, u
 W1 = {0: (-.12, -1.52, 172), 2: (-.92, -1.30, 130), 3: (-.70, -2.12, 160), 4: (-1.50, -1.75, 125), 5: (.42, -2.35, 190), 6: (-.18, -2.75, 176), 8: (-1.28, -2.62, 150), 10: (1.42, -2.55, 215), 14: (-1.62, -.65, 95)}
 W2 = {0: (*S0P, 154), 2: (-1.42, -.85, 60), 3: (-1.78, -1.75, 90), 4: (-.62, .42, 25), 5: (1.62, .10, -45), 6: (1.95, -1.35, -80), 8: (-1.95, -.10, 55), 10: (.35, .62, 10), 14: (-1.22, .30, 40)}
-W3 = {0: (-.74, -.90, 48), 2: (-1.42, -.40, 48), 3: (-1.75, -1.20, 70), 4: (-.62, .42, 25), 5: (1.52, -.30, -45), 6: (1.80, -1.15, -62), 8: (-2.05, -.10, 55), 10: (.62, .55, -15), 14: (-1.22, .55, 40)}
-CAM1 = [(851, (.34, -.16, 4.40), (.0, -1.02, 1.95), 50), (880, (.16, -.20, 4.12), (.0, -.90, 1.95), 48), (902, (.62, -.34, 3.95), (-.02, -.80, 1.95), 49), (914, (1.75, -.85, 2.95), (-.02, -.62, 1.95), 54), (925, (1.72, -.02, 1.62), (.0, -.75, 1.75), 60), (938, (.95, .72, 1.10), (-.02, -.85, 1.66), 62), (968, (.42, .98, 1.02), (-.04, -.90, 1.68), 60)]
+W3 = {0: (-.74, -.90, 48), 2: (-1.42, -.40, 48), 3: (-1.75, -1.20, 70), 4: (-1.02, 1.0, 25), 5: (1.52, -.30, -45), 6: (1.80, -1.15, -62), 8: (-2.05, -.10, 55), 10: (1.02, .95, -15), 14: (-1.70, .70, 40)}
+CAM1 = [(851, (.34, -.16, 4.40), (.12, -.98, 1.95), 51), (880, (.16, -.20, 4.12), (.08, -.86, 1.95), 50), (902, (.62, -.34, 3.95), (.12, -.74, 1.95), 51), (914, (1.75, -.85, 2.95), (.02, -.44, 1.95), 56), (925, (1.72, -.10, 1.62), (.04, -.60, 1.80), 62), (938, (.95, .30, 1.10), (-.02, -.75, 1.80), 68), (968, (.42, .42, 1.02), (-.04, -.90, 1.78), 65)]
 CAM2 = [(968, (-.55, -5.4, 1.55), (.16, -.6, 1.66), 50), (1010, (-.10, -5.1, 1.6), (.16, -.6, 1.70), 50), (1045, (.35, -4.8, 1.65), (.20, -.6, 1.78), 50), (1079, (.55, -4.4, 1.75), (.26, -.6, 1.92), 48)]
 CAM3 = [(1079, (-.62, -3.75, 1.28), (.02, -.5, 1.60), 45), (1105, (.05, -3.55, 1.25), (.0, -.5, 1.60), 45), (1128, (.35, -3.85, 1.30), (-.02, -.55, 1.52), 47), (1145, (.25, -4.5, 1.42), (-.04, -.6, 1.55), 49), (1169, (-.25, -5.2, 1.50), (.0, -.6, 1.75), 51)]
 KICKS.extend([(944, .5), (952, .9), (1118, .6), (1132, 1.0), (1149, .8)])
@@ -50,13 +50,13 @@ def CR(f, i):
 def anim(f):
     gain(1.03, .985, .90); s3 = f >= CUT3; s2 = CUT2 <= f < CUT3; CAM = CAM3 if s3 else CAM2 if s2 else CAM1; glide(f, CAM, 0, 9)
     vis(LD.r, not s3); vis(BK.r, not s3); [vis(o, s3) for o in (BO.r, RING, DISC, SW, STO)]; [vis(bpy.data.objects[f"stl{i}"], s3) for i in range(4)]; vis(POLE, not s3); BK.r.location = HC; mo_len(JA, spl(f, (983, 1.5), (1013, 1.9), (1034, 2.5), (1050, 3.1), (1066, 3.6)) if f < CUT3 else 3.6)
-    [vis(o, False) for o in SD]
+    [vis(o, False) for o in SD]; LD.put((.92 if f >= CUT2 else 2.62, -1.02, 0), 0, .318)
     if not s2 and not s3:
         # silence; then the boy knocks at the bottom with the broom
         kn = max(math.exp(-(f - h) / 4) * abs(math.sin((f - h + 1) * .5)) if f >= h else 0 for h in (944, 952)); b = REST + V((0, 0, .32 * max(hop(f, 944, .6, 9), hop(f, 952, 1., 13)))); S0 = SM[0]; S0.arm = .34; S0.at(*W1[0][:2], W1[0][2], 0); u = ss((f - 924) / 14); tap = 1 - max(0, 1 - abs(f - 944) / 5) - max(0, 1 - abs(f - 952) / 4); tz = lerp(1.32, 1.995 - .14 * clamp(tap, 0, 1), u); tip = V((lerp(.32, .02, u), lerp(-1.35, -.50, u), tz)); ax = V((lerp(.0, .10, u), lerp(.0, .42, u), 1)).normalized(); c = tip - ax * .62; POLE.location = c; POLE.rotation_mode = "QUATERNION"; POLE.rotation_quaternion = V((0, 0, 1)).rotation_difference(ax)
         cheer, e, up = CR(f, 0); S0.pose(f, e if f < 924 else ex(f, (0, "skeptical"), (942, "ck_strain"), (953, "shock"), (962, "confused")), armL=c + ax * .10, armR=c - ax * .22, poles=dict(L=(.5, .2, -.3), R=(-.5, .2, -.3)), nb=f > 940, **look(S0, HC + V((0, 0, -.1)), .95)); BK.r.location = HC + V((0, 0, .02 * kn))
         crowd(f, W1, HC, lambda i: i == 0); k, e, up = CR(f, 1); JN.arm = .27; JN.at(.52, -1.62, 196 - 360, .1 * k * abs(math.sin(f * .3))); JN.pose(f, ex(f, (0, "laugh"), (860, "pt_ooh"), (882, "confused"), (918, "nervous"), (946, "shock"), (957, "worried")), armL=tuple(V((.20, -.03, .55)).lerp(V((.31, -.04, 1.3)), k)), armR=tuple(V((-.20, -.03, .55)).lerp(V((-.31, -.04, 1.3)), k).lerp(V((-.10, -.25, .94)), ss((f - 884) / 6))), **look(JN, HC, .95))
-        JA.arm = .30; JA.at(1.55, -1.35, 284, 0); JA.pose(f, ex(f, (0, "smile"), (870, "bs_huh"), (900, "worried"), (955, "tn_cross")), armL=LD.at(.23, .95), armR=LD.at(.23, .62), poles=dict(L=(.5, .2, -.3), R=(-.5, .2, -.3)), **{**look(JA, HC, .9)})
+        JA.arm = .30; JA.at(3.20, -1.35, 284, 0); JA.pose(f, ex(f, (0, "smile"), (870, "bs_huh"), (900, "worried"), (955, "tn_cross")), armL=LD.at(.23, .95), armR=LD.at(.23, .62), poles=dict(L=(.5, .2, -.3), R=(-.5, .2, -.3)), **{**look(JA, HC, .9)})
         for i, a in enumerate(GA): a.at((-1.35, 1.75)[i], .36, (20, -20)[i], 2.33); a.pose(f, CR(f, i)[1], armL=(.20, -.36, .87), armR=(-.20, -.36, .87), **look(a, HC, .9))
     elif s2:
         if f < 983:       # he looks at the ladder, sighs, takes hold
@@ -65,7 +65,7 @@ def anim(f):
         for i, a in enumerate(GA): a.at((-1.35, 1.75)[i], .36, (20, -20)[i], 2.33); a.pose(f, ("happy", "smile")[i], armL=(.20, -.36, .87), armR=(-.20, -.36, .87), **look(a, b, .9))
     else:
         cut = clamp((f - 1079) / 38, 0, 1); an = -math.pi / 2 + .5 + math.tau * cut; osc = .055 * math.sin(f * 1.9) * (1 - ss((f - 1116) / 2)); sp = V((HC.x + RW * math.cos(an), HC.y + RW * math.sin(an), 1.77 + osc)); done = ss((f - 1118) / 7)
-        JA.arm = .34; bonk = math.exp(-(f - 1132) / 4) * math.cos((f - 1132) * .9) if f >= 1132 else 0; joy = ss((f - 1146) / 5); JA.at(0, -.52, 0, .225 + joy * .10 * abs(math.sin(f * .3))); dn = V(JA.W((-.36, -.12, .72))); sp2 = sp.lerp(dn, done); SW.location = sp2; SW.rotation_mode = "XYZ"; SW.rotation_euler = (0, lerp(-math.pi / 2, math.pi / 2, done), lerp(an, math.pi, ss((f - 1116) / 3)))
+        JA.arm = .34; bonk = math.exp(-(f - 1132) / 4) * math.cos((f - 1132) * .9) if f >= 1132 else 0; joy = ss((f - 1146) / 5); JA.at(0, -.52, 0, .225 + joy * .10 * abs(math.sin(f * .3))); dn = V(JA.W((-.36, -.12, .72))); sp2 = sp.lerp(dn, done); SW.location = sp2; SW.rotation_mode = "XYZ"; SW.rotation_euler = (0, lerp(-math.pi / 2, math.pi / 2, done), lerp(an, 1.5 * math.pi, ss((f - 1116) / 3)) if f > 1115 else an)
         # ball: rests on the disc, sinks into the hole, hangs there a moment, falls on his head, bounces to the boy
         S0 = SM[0]; S0.arm = .30; S0.at(*W3[0]); hold = V(S0.W((0, -.27, 1.00))); HT = V((0, -.56, .225 + 1.373 + BR_ + .012)); sink = REST + V((0, 0, -.050)); b = REST + V((0, 0, .012 * math.sin(f * 1.9) * (f < 1117))) if f < 1118 else REST.lerp(sink, ss((f - 1118) / 3)) + V((.008 * math.sin(f * 1.3), 0, 0)) if f < 1127 else fly(f, [(1127, sink, 0), (1132, HT, .10), (1146, hold, 0)]) if f < 1146 else hold + V((0, 0, .06 * joy * math.sin(f * .3)))
         if 1127 <= f < 1132: b = sink.lerp(HT, ((f - 1127) / 5) ** 2)
