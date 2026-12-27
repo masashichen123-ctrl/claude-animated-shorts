@@ -54,7 +54,7 @@ def customer(f):
     a = CU_; w = math.sin(f * .16); m = ss((f - 478) / 5) * (1 - ss((f - 494) / 6)); u = ss((f - 478) / 20); x, y = lerp(-.74, -.72, u), lerp(-.02, -.46, u); yaw = lerp(30, 62, ss((f - 474) / 8)) - 28 * ss((f - 512) / 8); ln = .42 * ss((f - 484) / 14) * (1 - ss((f - 511) / 8)); pt = 1 - ss((f - 386) / 6); pu = ss((f - 420) / 7) * (1 - ss((f - 452) / 8)); go = ss((f - 482) / 12) * (1 - ss((f - 512) / 8)); sad = ss((f - 511) / 6)
     ex = "hh_star" if f < 380 else "bs_huh" if f < 391 else "pt_ooh" if f < 412 else "ip_sly" if f < EXP - 3 else "shock" if f < 447 else "worried" if f < 468 else "pt_scream" if f < HIT + 12 else "pained"
     aL = V((.26, -.08, .62)).lerp(V((.12, -.39, .98 + .02 * math.sin(f * .7))), pt).lerp(V((.10, -.34, .80)), pu).lerp(V((.10, -.42, .72)), go).lerp(V((.13, -.20, .93)), sad); aR = V((-.22, -.18, .70)).lerp(V((-.04, -.36, .84 + .035 * bump(f, EXP, 4) - .03 * bump(f, EXP + 5, 4))), pu).lerp(V((-.10, -.42, .70)), go).lerp(V((-.13, -.20, .93)), sad)
-    a.at(x, y, yaw); a.pose(f, ex, armL=tuple(aL), armR=tuple(aR), lean=ln, head_yaw=-.25 * pu + (.0 if f < 474 else .1), head_nod=.18 * pu, head_tilt=.07 * w * (1 - go), bob=.015 * bump(f, CRAZY, 5), nb=True); a.cloth(sway=(.02 * w * (1 - go), .06 * go), lean=ln)
+    a.at(x, y, yaw); a.pose(f, ex, armL=tuple(aL), armR=tuple(aR), lean=ln, head_yaw=-.25 * pu - .72 * ss((f - 474) / 8) * (1 - ss((f - 512) / 8)), head_nod=.18 * pu, head_tilt=.07 * w * (1 - go), bob=.015 * bump(f, CRAZY, 5), nb=True); a.cloth(sway=(.02 * w * (1 - go), .06 * go), lean=ln)
     bpy.context.view_layer.update(); PS.location = a.ch.hand_world("R") + V((.01, -.02, -.055)); PS.rotation_euler = (0, .25 * pu, 0); t = f - EXP; q = PS.location + V((0, 0, .08)); show(MO, 0)
     if t >= 0: p = q + V((.05 * math.sin(t * .35) - .012 * t, -.05 - .004 * t, .012 * t + .0011 * t * t)); MO.location = p; MO.rotation_euler = (0, .3 * math.sin(t * .4), 0); show(MO, 1.15 * min(1, t / 3)) if p.z < 3.2 else None; [setattr(e, "rotation_euler", (0, 0, s * (.1 + 1.1 * abs(math.sin(t * 1.1))))) for e, s in zip(MW, (1, -1))]
 def tailor(f):
@@ -87,7 +87,7 @@ def tag_(f):
 def anim(f):
     [show(o, 0) for o in (*SK_, *ST)]; customer(f); tailor(f); apprentice(f); soup(f); tag_(f)
     for i, o in enumerate(SK_):                    # quiet sparkles round the dress
-        r = random.Random(i); T_ = 34; q = ((f + r.randint(0, 33)) % T_) / T_; k = int((f + r.randint(0, 33)) // T_); r2 = random.Random(i * 50 + k); s = r2.choice((-1, 1)); o.location = (s * r2.uniform(.34, .56), .50, r2.uniform(.55, 1.35)); show(o, .55 * math.sin(math.pi * q) * (1 - ss((f - HIT) / 5)))
+        r = random.Random(i); T_ = 34; q = ((f + r.randint(0, 33)) % T_) / T_; k = int((f + r.randint(0, 33)) // T_); r2 = random.Random(i * 50 + k); s = r2.choice((-1, 1)); o.location = (s * r2.uniform(.34, .56), .50, r2.uniform(.55, 1.35)); show(o, .055 * math.sin(math.pi * q) * (1 - ss((f - HIT) / 5)))
     burst(ST, f, CRAZY + 10, V((CX + 1.05, CY + .45, .55)), .35, .62, .075, 16) if f >= CRAZY + 10 else None
     glide(f, PATH, 0, 8, V((gpos(f, PATH)[3], -.1, .9)))
 KICKS += [(CRAZY + 10, .4), (EXP, .25), (HIT, .45)]
