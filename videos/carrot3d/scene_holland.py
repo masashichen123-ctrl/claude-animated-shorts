@@ -80,7 +80,7 @@ def anim(f):
             m = 1 - fade(f, g.f1 - 6, g.f1); lf = fade(f, 486, 495); dn = fade(f, STAB - 3, STAB); sg = (1, -1, 1)[i]; gz = lerp(lerp(.72, 1.02, lf), .60, dn); hx = -.34
             a1 = (hx, -.26, gz + .16); a2 = (hx, -.24, gz - .04); wv = .06 * math.sin(f * .7 + i); ga = fade(f, 480, 484) * (1 - fade(f, 487, 491)); aL = V((.24, -.10, .62)).lerp(V((.30, -.22, 1.02 + wv * .5)), ga).lerp(V((hx + .05, -.27, gz + .20)), fade(f, 487, 493))
             ex = pick(f, "bs_want" if i != 1 else "smile", (g.f1 - 4, ("ck_awe", "hh_star", "gr_awe")[i]), (490, "tn_cross"), (STAB, ("laugh", "dl_joy", "cc_teeth")[i])); g.go(a, f, 90 if i != 1 else -90, yw, expr=ex, armR=a1, armL=tuple(aL), lean=.10 * m + .16 * dn * (1 - fade(f, 508, 516)) - .10 * lf * (1 - dn), head_nod=-.12 * (1 - m) * (1 - lf)); a.cl.follow()
-            G_ = wpt(a, (hx, -.25, gz)); SV[i].location = G_ + V((0, 0, .0)); SV[i].rotation_euler = (0, 0, D2(a.yaw)); show(SV[i], 1)
+            G_ = wpt(a, (hx, -.25, gz)); dg = a.ch.hand_world("R") - wpt(a, a1); G_ = G_ + V((dg.x, dg.y, 0)) * lf; SV[i].location = G_ + V((0, 0, .0)); SV[i].rotation_euler = (0, 0, D2(a.yaw)); show(SV[i], 1)
             if f >= STAB: CP3[i].burst(f, STAB, V((G_.x, G_.y, .04)), .020, .060, .0085, 24, .02, seed=i)
         [puff(PF[2 * i:2 * i + 2], f, STAB, V((wpt(a, (-.34, -.25, 0)).x, wpt(a, (-.34, -.25, 0)).y - .05, .02)), .16, .09, 14) for i, a in enumerate(F3)]
         camk(f, KS, 9, V((0, lerp(0, .6, fade(f, 430, 470)), .9))); return
