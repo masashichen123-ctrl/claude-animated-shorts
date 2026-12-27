@@ -91,7 +91,7 @@ def anim(f):
         # first carrot
         if f < tt - 6: p = c0.lerp(hold, up1); d = V((.05 * math.sin(f * .3 + i) * min(1, up1), .06, 1)); d = d.lerp(V((.16, .06, 1)), min(1, up1))
         else:
-            tg = V((1.62 + (-.14, .02, .16)[i], 2.25 + (-.08, .10, -.04)[i], .52)); p = way(f, (tt - 6, hold), (tt, (x + .34, .10, .74)), (tt + 5, (x + .36, .55, 1.95)), (tt + 14, tg)); w = clamp((f - tt) / 14); d = Matrix.Rotation(-ss(w) * 5.6, 3, "Y") @ V((0, 0, 1)) if w < 1 else Matrix.Rotation(-5.6, 3, "Y") @ V((0, 0, 1))
+            tg = V((1.62 + (-.14, .02, .16)[i], 2.25 + (-.08, .10, -.04)[i], .52)); p = way(f, (tt - 6, hold), (tt, (x + .34, .10, .74)), (tt + 5, (x + .36, .55, 2.12)), (tt + 14, tg)); w = clamp((f - tt - 4) / 10); d = Matrix.Rotation(-ss(w) * 5.6, 3, "Y") @ V((0, 0, 1)) if w < 1 else Matrix.Rotation(-5.6, 3, "Y") @ V((0, 0, 1))
         put(A1[i], p, d, kc)
         # second carrot: sprouts, is pulled (the middle one comes out by itself: the hero)
         t2 = P2 if i != 1 else HERO; gr = fade(f, SPROUT + 1 + i, SPROUT + 11 + i); gr += .12 * bump(f, SPROUT + 12 + i, 4) if gr > 0 else 0; k2 = 1.0; hold2 = V((x + (.06, 0, -.06)[i], .12, .74)); up2 = clamp((f - t2 + 1) / 6); up2 = (1 - (1 - up2) ** 3 + .10 * math.sin(math.pi * clamp((f - t2 - 3) / 8))) if f >= t2 - 1 else 0

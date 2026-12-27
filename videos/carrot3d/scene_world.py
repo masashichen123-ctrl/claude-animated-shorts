@@ -50,17 +50,19 @@ for i, (x, y, a, b) in enumerate(((BX - .5, -.62, .34, .12), (BX + .62, -.56, .2
 DM = T.flat("rdrop", "#3f8ae0"); DRO = []; R = random.Random(9)
 for i in range(54):
     x = BX + R.uniform(-1.05, 1.05); y = R.choice((R.uniform(-.70, -.42), R.uniform(.42, .80), R.uniform(-.05, .15))); o = T.ell(f"rd{i}", (.0075, .0075, .055), (0, 0, -9), DM, c="noline", seg=8, rings=8); o.visible_shadow = False; top = .025
+    if y < -.3 and min(abs(x - c) for c in RCX) < .21: x = BX + R.choice((-.84, -.28, .28, .84)) + R.uniform(-.06, .06)      # never in front of a face
     if -.1 < y < .3:
         near = min(abs(x - c) for c in RCX); top = 1.38 if near < .20 else 1.25 if near < .30 else None
     if top is None: y = .55; top = .025
     DRO.append((o, x, y, top, R.uniform(0, 1), R.uniform(12, 15)))
 SPH = [torus(f"rs{i}", .05, .006, (0, 0, -9), (0, 0, 0), WHTF, c="noline", seg=20, rs=6) for i in range(len(DRO))]; [setattr(o, "visible_shadow", False) for o in SPH]
 finish_uv()
+GB.rotation_mode = "QUATERNION"      # set once: changing the mode later would overwrite the rotation
 # ---------------- cast
 HR = Car("hr", "o", 12); RB = Rabbit("rb"); FG = Frog("fg"); lth("bkt", [(0, 0), (.20, 0), (.25, .24), (.27, .25), (.27, .28), (.235, .28), (.20, .10), (0, .10)], mk("bkt", "#ff5f7a", gloss=.4), (.73, 0, .39), .010, None, 40); lth("bkw", [(0, 0), (.228, 0), (.228, .02), (0, .02)], WAT, (.73, 0, .60), 0, None, 40)
 TR = [Car(n, c, s) for n, c, s in (("ty", "y", 21), ("tp", "p", 3), ("tw", "w", 40))]; S1, S2 = stars(9, "wa"), stars(6, "wb"); CF = confetti("cf", 80, 7)
 CUP = _em("cup"); A(CUP, lathe("cu0", [(0, 0), (.085, 0), (.085, .03), (.03, .05), (.022, .11), (.06, .14), (.105, .20), (.120, .30), (.108, .30), (.09, .22), (0, .17)], GOLD, "noline", 36, smooth=True), .009); [tubeobj(f"cu{s}", [V((s * .105, 0, .27)), V((s * .175, 0, .27)), V((s * .165, 0, .19)), V((s * .080, 0, .165))], .011, GOLD, .006, CUP) for s in (-1, 1)]; q = star("cus", "#ff8a1f"); q.scale = (.045,) * 3; q.location = (0, -.122, .235); q.parent = CUP
-KS = [(932, (-.55, -4.5, 1.30), (-.05, 0, 1.18), 43), (950, (-.20, -4.35, 1.42), (0, 0, 1.24), 43), (968, (.0, -4.2, 1.50), (0, 0, 1.30), 43), (980, (.10, -4.25, 1.54), (.08, 0, 1.32), 43), (996, (3.35, -4.4, 1.95), (3.65, 1.0, 1.95), 43), (1029, (4.2, -4.5, 1.95), (4.05, 1.0, 1.92), 43), (1044, (BX - .15, -4.35, 1.62), (BX - .05, 0, 1.16), 43), (1062, (BX, -4.15, 1.52), (BX, 0, 1.12), 43), (1087, (BX + .03, -3.85, 1.42), (BX, 0, 1.06), 43)]
+KS = [(932, (-.55, -4.8, 1.30), (-.05, 0, 1.18), 43), (950, (-.20, -4.75, 1.46), (0, 0, 1.24), 43), (968, (-.04, -4.6, 1.54), (0, 0, 1.30), 43), (980, (.04, -4.6, 1.56), (.08, 0, 1.32), 43), (996, (3.35, -4.4, 1.95), (3.65, 1.0, 1.95), 43), (1029, (4.2, -4.5, 1.95), (4.05, 1.0, 1.92), 43), (1044, (BX - .15, -4.35, 1.62), (BX - .05, 0, 1.16), 43), (1062, (BX, -4.15, 1.52), (BX, 0, 1.12), 43), (1087, (BX + .03, -3.85, 1.42), (BX, 0, 1.06), 43)]
 KICKS += [(WON + 1, 1.0)]
 def anim(f):
     C.ARM_L = .27; [show(o, 0) for o in (*S1, *S2)]
@@ -68,19 +70,18 @@ def anim(f):
     if f < 1012:
         u = fade(f, 936, 944); hp_ = hop(f, 936, .22, 8); w_ = fade(f, WON - 5, WON); x = lerp(-.73, 0, u); z = lerp(.53, .77, u) + hp_ + .03 * abs(math.sin(f * .42)) * (f > WON + 6) + hop(f, WON - 1, .14, 11); k_ = .72; lo = V((x, -.27, z + .10)); hi = V((x + .36, -.10, z + .86 + .03 * math.sin(f * .4))); c = way(w_, (0, lo), (.45, (x + .34, -.24, z + .34)), (1, hi)); CUP.location = c; CUP.rotation_euler = (0, .18 * w_ + .08 * math.sin(f * .4) * w_, 0); st = V((0, 0, .075))
         HR.pose(f, x, 0, 0, pick(f, "gr_awe", (944, "smug"), (956, "ip_sly"), (WON - 1, "laugh"), (WON + 12, "dl_joy")), z=z, k=k_, sq=1 - .12 * bump(f, 935, 3) - .12 * bump(f, 946, 3) + .08 * bump(f, WON + 2, 4) - .12 * bump(f, WON + 11, 3), aL=c + st + V((.028 * (1 - w_), -.02, 0)), aR=(c + st + V((-.028, -.02, 0))) if w_ < .02 else (c + st + V((-.028, -.02, 0))).lerp(V((x - .33, -.12, z + .30)), min(1, w_ * 2)).lerp(V((x - .33, -.05, z + .72 + .04 * math.sin(f * .5))), max(0, 2 * w_ - 1)), tilt=.05 * math.sin(f * .2), lag=.2 * bump(f, WON + 11, 5), look=0)
-        ch = fade(f, WON - 1, WON + 3); jr = .10 * abs(math.sin((f - WON) * .33)) * ch; pw = .06 * math.sin(f * .7); stp = fade(f, 940, 947); RB.pose(f, lerp(-1.45, -.75, stp), .02, 30 * (1 - ch) + 8, .53 * (1 if stp > .5 else stp * 2) + jr + hop(f, 939, .16, 9), .74, hy=.30 * (1 - ch), ears=lerp(.85, 1., ch), eyes=lerp(1, 1.18, ch), px=.6 * (1 - ch), pz=.4 * (1 - ch), paws=((.10 + .06 * ch, -.17, .32 + (.22 + pw) * ch), (-.10 - .06 * ch, -.17, .32 + (.22 - pw) * ch)))
+        ch = fade(f, WON - 1, WON + 3); jr = .10 * abs(math.sin((f - WON) * .33)) * ch; pw = .06 * math.sin(f * .7); stp = fade(f, 940, 947); RB.pose(f, lerp(-1.45, -.72, stp), .02, 30 * (1 - ch) + 8, .53 * (1 if stp > .5 else stp * 2) + jr + hop(f, 939, .16, 9), .74, hy=.30 * (1 - ch), ears=lerp(.85, 1., ch), eyes=lerp(1, 1.18, ch), px=.6 * (1 - ch), pz=.4 * (1 - ch), paws=((.10 + .06 * ch, -.17, .32 + (.22 + pw) * ch), (-.10 - .06 * ch, -.17, .32 + (.22 - pw) * ch)))
         FG.root.location = (.73, 0, .60 + .05 * abs(math.sin((f - WON) * .33 + 1)) * ch); FG.root.scale = (.92,) * 3; FG.set(f, .30 - .35 * ch + .5 * (f % 47 in (0, 1, 2)), -.9 * (1 - ch), .7 * bump(f, WON + 14, 6) + .6 * bump(f, 952, 6)); halo(S1, f, WON, (.10, .30, 1.55), .55, .95, .115, 20)
     for i, (o, a, b, c) in enumerate(CF):
         t = f - WON - 1 - 9 * c; z = 3.05 - .026 * max(0, t) - .06 * math.sin(max(0, t) * .1 + i); o.location = (-1.5 + 3.2 * a + .07 * math.sin(max(0, t) * .13 + i), .60 + .8 * b if i % 4 else -.75 - .5 * b, max(z, .02 + .002 * (i % 5))); mv = z > .04; o.rotation_euler = (t * .21 * mv + i, t * .16 * mv, i); show(o, 1.1 if t > 0 and f < 1010 else 0)
     # ---- the world turns, orange carrots pop out of it everywhere
-    GB.location = (GX, GY, GZ); GB.rotation_euler = (0, TILT, 0); GB.rotation_mode = "XYZ"; sp = 2.2 - (f - 990) * .034; GB.rotation_quaternion = Quaternion((0, 1, 0), TILT) @ Quaternion((0, 0, 1), sp); GB.rotation_mode = "QUATERNION"; GB.scale = (GR_,) * 3
-    M_ = Quaternion((0, 1, 0), TILT) @ Quaternion((0, 0, 1), sp)
+    GB.location = (GX, GY, GZ); sp = 1.35 - (f - 990) * .048; GB.rotation_quaternion = Quaternion((0, 1, 0), TILT) @ Quaternion((0, 0, 1), sp); GB.scale = (GR_,) * 3
     for e, q, i in GP:
         t0 = SPR + 1 + (i * 7 % 46) * .74; t = f - t0; g = fade(f, t0, t0 + 5) + .22 * bump(f, t0 + 6, 3.5) - .10 * bump(f, t0 + 11, 4); put(e, q * lerp(.80, 1.34, min(1, max(0, g))), q, .62 * max(0, g)); leaves(e).rotation_euler = (0, .10 * math.sin(f * .3 + i), 0)
     # ---- the others sit in the rain
     CLO.location = (BX + .03 * math.sin(f * .05), .05, 2.36 + .025 * math.sin(f * .08)); CLO.scale = (1 + .015 * math.sin(f * .2), 1, 1 - .015 * math.sin(f * .2))
     for (o, x, y, top, ph, T_), r_ in zip(DRO, SPH):
-        t = (f / T_ + ph) % 1; z = lerp(2.22, top, min(1, t * 1.18)); o.location = (x, y, z + .05); show(o, 1 if t * 1.18 < 1 else 0); u = clamp((t * 1.18 - 1) / .18); r_.location = (x, y, top + .012); s = (.4 + 1.1 * u) * (t * 1.18 >= 1); r_.scale = (s, s * .6, s * (1 - u) + 1e-4)
+        t = (f / T_ + ph) % 1; z = lerp(2.22, top, min(1, t * 1.18)); o.location = (x, y, z + .05); show(o, 1 if t * 1.18 < 1 else 0); u = clamp((t * 1.18 - 1) / .18); r_.location = (x, y, top + .012); s = (.4 + 1.1 * u) * (t * 1.18 >= 1) * (top < .1); r_.scale = (s, s * .6, s * (1 - u) + 1e-4)
     for i, (c, x) in enumerate(zip(TR, RCX)):
         d = fade(f, 1036, 1046); wv = fade(f, 1052, 1056) * (1 - fade(f, 1064, 1070)) * (i == 1); sg = bump(f, 1074 + 3 * i, 7); sw = .05 * math.sin(f * .16 + i * 2); ex = (pick(f, "worried", (1048, "bs_beg"), (1072, "tn_down")), pick(f, "tn_down", (1050, "tn_glad"), (1064, "worried"), (REST, "bs_beg")), pick(f, "bored", (1056, "ck_strain"), (1062, "worried"), (REST, "bored")))[i]; sn = bump(f, 1060, 3) * (i == 2)
         aL = (.30, -.07, .24); aR = (-.30, -.07, .24)

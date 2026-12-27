@@ -67,7 +67,7 @@ def tagshape(L):
 finish_uv()
 # ---------------- cast
 PC = Car("pc", "p", 3, shades=True); SE = seller_(); LA = lady("la", 6, "#ffb52e", "#8e5bd0"); GU = guest("gu", 8, "#e8604a", "#3a2a30"); S1, S2 = stars(9, "ma"), stars(3, "mb"); SPO = glow("spo", (PX, 1.42, 1.62), 1., "#fff0c0", .50); PN = plant("pn", "p", None, .5); show(PN, 0)
-KS = [(1084, (.22, -4.5, 1.86), (-.14, .2, 1.34), 43), (1099, (.0, -4.2, 1.74), (-.14, .2, 1.38), 43), (1112, (-.06, -2.7, 1.52), (-.12, .1, 1.40), 43), (1136, (-.06, -2.05, 1.50), (-.06, 0, 1.42), 43), (1152, (-.05, -2.2, 1.52), (-.04, 0, 1.38), 43), (1170, (-.03, -4.3, 1.80), (-.02, .2, 1.20), 43), (1186, (-.03, -4.75, 1.92), (-.04, .2, 1.06), 43), (1213, (-.03, -4.55, 1.84), (-.04, .2, 1.02), 43)]
+KS = [(1084, (.22, -4.5, 1.86), (-.14, .2, 1.34), 43), (1099, (.0, -4.2, 1.74), (-.14, .2, 1.38), 43), (1112, (-.06, -2.7, 1.52), (-.12, .1, 1.40), 43), (1136, (-.06, -2.05, 1.50), (-.06, 0, 1.42), 43), (1152, (-.05, -2.2, 1.52), (-.04, 0, 1.38), 43), (1170, (-.02, -4.5, 1.82), (-.02, .2, 1.20), 43), (1186, (-.03, -4.75, 1.92), (-.04, .2, 1.06), 43), (1213, (-.03, -4.55, 1.84), (-.04, .2, 1.02), 43)]
 KICKS += [(UP + 1, .4), (FANCY + 12, .5)]
 def anim(f):
     C.ARM_L = .27; [show(o, 0) for o in (*S1, *S2)]
@@ -85,7 +85,9 @@ def anim(f):
     L = .05 + 1.87 * clamp((f - FANCY) / 17) ** 1.25 if f >= FANCY else .05; TAG.shape(tagshape(L))
     # ---- two customers
     g_ = fade(f, GASP, GASP + 4); w = .03 * math.sin(f * .8); st = fade(f, 1150, 1160)
-    for a, x, y, yw, fs, i in ((LA, .80, .50, -30, ("ck_awe", "rm_adore", "pt_scream", "bs_gape"), 0), (GU, .44, 1.12, -20, ("smile", "ck_awe", "shock", "pt_fear"), 1)):
+    for a, x, y, yw, fs, i in ((LA, .84, .50, -30, ("ck_awe", "rm_adore", "pt_scream", "bs_gape"), 0), (GU, .44, 1.12, -20, ("smile", "ck_awe", "shock", "pt_fear"), 1)):
+        if i and f < 1168:      # the guest strolls in behind the others once the lens has pulled back
+            Go([(1.75, y), (x, y)], 1144, 1166, .30).go(a, f, -80, yw, expr=pick(f, "smile", (1156, "ck_awe")), armL=(.20, -.10, .58), armR=(-.20, -.10, .58), look=0); continue
         a.at(x, y, yw); a.pose(f, pick(f, fs[0], (UP + 4 + i, fs[1]), (GASP + 2 * i, fs[2]), (1203 + i, fs[3])), armL=(lerp(.20, .33, g_), lerp(-.10, -.18, g_), lerp(.58, 1.02, g_) + w * g_), armR=(-lerp(.20, .33, g_), lerp(-.10, -.18, g_), lerp(.58, 1.02, g_) - w * g_), head_nod=-.10 - .12 * g_, lean=.08 * st * (1 - g_) - .10 * bump(f, GASP + 3, 6), bob=.05 * bump(f, GASP + 3, 5), squash=1 + .07 * bump(f, GASP + 3, 4), head_tilt=.05 * math.sin(f * .13 + i))
     camk(f, KS, 9, V((PX, .1, 1.2)))
 run2(anim)
