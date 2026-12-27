@@ -76,7 +76,7 @@ def anim(f):
         bpy.context.view_layer.update(); h = Z.ch.hand_world("R")
         if f < 1186: CASE.location = h + V((0, 0, -.01)); CASE.rotation_euler = (.0, .06 * math.sin(f * .7), .3)
         else: s = ss((f - 1186) / 8); CASE.location = CS0.lerp(V((-.74, -.50, .305)), s) + V((0, 0, .12 * 4 * s * (1 - s))); CASE.rotation_euler = (0, 0, .3)
-        on(CASE, True); PP.shape(lambda u, v: h + V(((u - .5) * .40, -.03 + .03 * math.sin(u * 4 + f * .3), .28 - (v) * .50 + .10)), f >= 1200)
+        on(CASE, True); PP.shape(lambda u, v: h + V(((u - .5) * .40, -.052 + .010 * math.sin(u * 4 + f * .3), .28 - (v) * .50 + .10)), f >= 1200)
     else: Z.hide(); on(CASE, False); PP.shape(lambda u, v: V((0, 0, -20)), False)
     # rain of coins; they stay lying on the steps of the pile and on the ground
     for i, o in enumerate(CO):
