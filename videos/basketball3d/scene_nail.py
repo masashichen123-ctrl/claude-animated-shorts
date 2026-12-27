@@ -17,7 +17,7 @@ def anim(f):
     out = -.07 * (1 - sum(f >= h for h in HITS) / 5)            # how far the nail still sticks out
     don = ss((f - 588) / 8); g = NX + V((.0, -.115 + out, -.24)) + V((.03 * a, -.16 * a, -.02 * a)); shk = sum(.03 * math.exp(-(f - h) / 2.2) * math.cos((f - h) * 2.2) for h in HITS if f >= h)
     BK.r.location = HC + V((0, 0, .3 * shk)); BK.r.rotation_euler = (.6 * shk, 0, 0) if f < 586 + 12 else (0, 0, 0); BR.rotation_euler = (0, .10 * (1 - ss((f - 555) / 2)) * 0, 0)
-    q = 4.; JN.arm = .35; tp0 = V((.55, -.27, 2.40))
+    q = 4.; JN.arm = .35 + .085 * (1 - ss((f - 588) / 10)); tp0 = V((.55, -.27, 2.40))
     pick = ss((f - 590) / 6); put = ss((f - 597) / 9); LDh = LD.at(.21, 2.36, -.03)
     climbpose(JN, f, LD, q, 288, off=-.25, hands=False, expr="neutral"); hipR = JN.W((-.215, -.02, .66)); hipc = V(hipR); hipc = hipc.lerp(tp0, put); aR = LDh.lerp(V(hipR), pick) if f < 597 else hipc
     sn = ss((f - 636) / 3); gg = g.lerp(JN.W((.29, -.10, .62)), don)
