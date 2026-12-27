@@ -138,7 +138,7 @@ class Eye:
         s.l = _em(n + "l"); s.l.parent = s.e; bm = T.bm_sphere(1.10, 26, 16); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(0, 0, -1), clear_outer=True); o = T.mesh_obj(n + "ld", bm, lidm, "noline"); o.parent = s.l; _hull(o, k * .8, taper=0.); t = torus(n + "lr", 1.09, k * .62, (0, 0, 0), (0, 0, 0), INKT, c="noline", seg=30, rs=6); t.parent = s.l; t.visible_shadow = False
         s.cl = pline(n + 'cl', [V((.74 * math.sin(a), .10 - .42 * math.cos(a), math.sqrt(1.13 ** 2 - (.74 * math.sin(a)) ** 2 - (.10 - .42 * math.cos(a)) ** 2))) for a in (lerp(-1.35, 1.35, i / 10) for i in range(11))], k * .75); s.cl.parent = s.l
     def set(s, lid=0., look=(0, 0), tilt=0.):
-        x, z = look; y = -math.sqrt(max(.1, 1 - (x * .5) ** 2 - (z * .5) ** 2)) * .86; s.p.location = (x * .5, y, z * .5); s.l.rotation_euler = Euler((lerp(-1.25, 1.50, lid), tilt, 0), "XYZ"); show(s.cl, ss((lid - .80) / .16))
+        x, z = look; y = -math.sqrt(max(.1, 1 - (x * .5) ** 2 - (z * .5) ** 2)) * .86; s.p.location = (x * .5, y, z * .5); s.l.rotation_euler = Euler((lerp(-1.25, 1.50, lid), tilt, 0), "XYZ"); show(s.cl, ss((lid - .80) / .16)); s.l.scale = (1 + .13 * ss((lid - .54) / .10),) * 3  # a shutting lid clears the pupil and its lights
 def _on(x, z, c, r, k=1.0): return V((c[0] + x, c[1] - r[1] * k * math.sqrt(max(0, 1 - (x / r[0]) ** 2 - (z / r[2]) ** 2)), c[2] + z))
 class Toy:
     """kind = duck | beaver | frog | turtle, about 1.1 high, swims with its water line at z = 0, front to -y.
