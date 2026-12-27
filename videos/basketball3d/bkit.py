@@ -420,3 +420,24 @@ def ex(f, *K_):
     r = K_[0][1]
     for a, b in K_: r = b if f >= a else r
     return r
+def uvw(o, x0, x1, z0, z1):
+    """picture coordinates by place in the world, for a wall made of several boxes"""
+    u = (o.data.uv_layers.active or o.data.uv_layers.new(name="UVMap")).data; M_ = o.location
+    for lp in o.data.loops: c = o.data.vertices[lp.vertex_index].co; u[lp.index].uv = ((c.x + M_.x - x0) / (x1 - x0), (c.z + M_.z - z0) / (z1 - z0))
+    return o
+def clear_of(p, faces, a0=.10):
+    """0..1: 0 when a flying thing at p would stand before one of these faces (seen from the camera, which must be set already)"""
+    c = cam.matrix_world.translation; d = V(p) - c; k = 1.
+    for q, r in faces: e = V(q) - c; k = min(k, ss((d.angle(e) - r / e.length) / a0)) if d.length < e.length + .1 and d.length > .01 else k
+    return k
+def wclock(n, loc, r=.42):
+    """wall clock facing -y; hands turn about y"""
+    e = _em(n); e.location = loc; lth(n + "r", [(0, -.05), (r, -.05), (r + .03, 0), (r, .05), (r * .86, .05), (r * .84, .02), (0, .02)], bm_("clkr", "#8a4630"), (0, 0, 0), .013, e, 48, rot=(math.pi / 2, 0, 0))
+    def dial(d, S):
+        w = S[0]; d.rectangle((0, 0, w, w), fill="#fff8e6")
+        for i in range(12): a = math.tau * i / 12; q = .036 if i % 3 else .055; x, y = w / 2 + .40 * w * math.sin(a), w / 2 - .40 * w * math.cos(a); d.ellipse((x - q * w, y - q * w, x + q * w, y + q * w), fill="#2a1c3c")
+    o = T.cyl(n + "f", r * .85, .02, (0, -.03, 0), T.toon("bb_dial", "#ffffff", tex=pic("dial", (640, 640), dial), ao=False), rot=(math.pi / 2, 0, 0), c="noline", seg=48); u = o.data.uv_layers.active or o.data.uv_layers.new(name="UVMap"); o.parent = e
+    for lp in o.data.loops: c = o.data.vertices[lp.vertex_index].co; u.data[lp.index].uv = (.5 + c.x / (2 * r * .85), .5 + (c.y if abs(c.y) > 1e-9 else 0) / (2 * r * .85))
+    H_ = []
+    for i, (l, w) in enumerate(((.42, .034), (.68, .024))): h = _em(f"{n}h{i}"); h.parent = e; h.location = (0, -.055 - .012 * i, 0); hrod(f"{n}k{i}", V((0, 0, -.05)), V((0, 0, r * l)), w * r / .42, INKT, 0, h); H_.append(h)
+    return e, H_
