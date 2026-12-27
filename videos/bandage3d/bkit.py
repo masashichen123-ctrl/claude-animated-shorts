@@ -73,24 +73,25 @@ class Ribbon:
     def show(s, on): hide(s.a.o, not on); (hide(s.h.o, not on) if s.hull else None)
 class Winding:
     """gauze round a person. set(M, k, turns, prof, end): M = matrix of the person, k = 0..1 how much is wound (from the bottom up), prof(z) = (radius x, radius y), end = world point where the free end is held"""
-    def __init__(s, name, z0=.36, z1=1.37, turns=4.4, w=.27, prof=None, slit=None, nw=300, nl=26, ph=0., uvl=.30):
-        s.z0, s.z1, s.turns, s.prof, s.slit, s.nw, s.nl, s.ph = z0, z1, turns, prof, slit, nw, nl, ph; s.r = Ribbon(name, nw + nl, w, hull=True, uvl=uvl); s.w = w
+    def __init__(s, name, z0=.36, z1=1.37, turns=4.4, w=.27, prof=None, slit=None, nw=300, nl=26, ph=0., uvl=.30, zmap=None):
+        s.z0, s.z1, s.turns, s.prof, s.slit, s.nw, s.nl, s.ph = z0, z1, turns, prof, slit, nw, nl, ph; s.zm = zmap; s.r = Ribbon(name, nw + nl, w, hull=True, uvl=uvl); s.w = w
         t = np.linspace(0, 1, nw); s.t = t
+    def zz(s, t): return s.z0 + (s.z1 - s.z0) * t if s.zm is None else np.interp(np.asarray(t) * s.turns, *s.zm)
     def pt(s, t):
-        z = s.z0 + (s.z1 - s.z0) * t; a = s.ph + math.tau * s.turns * t; rx, ry = s.prof(z); g = 1 + .035 * t; c, n = np.cos(a), np.sin(a)
+        z = s.zz(t); a = s.ph + math.tau * s.turns * t; rx, ry = s.prof(z); g = 1 + .035 * t; c, n = np.cos(a), np.sin(a)
         if s.slit: zs, hz = s.slit; dip = np.exp(-((z - zs) / hz) ** 6) * np.clip((-n - .30) / .30, 0, 1); g = g * (1 - .45 * dip)
         return np.stack([rx * c * g, ry * n * g, z], -1), np.stack([c, n, 0 * z], -1)
     def set(s, M, k, end=None, sag=.05, on=True):
         s.r.show(on and k > .002)
         if not (on and k > .002): return
-        t = np.minimum(s.t, k); P_, N_ = s.pt(t); e = 1e-3; A_, _ = s.pt(np.minimum(t, 1) * 0 + t); zz = s.z0 + (s.z1 - s.z0) * t; r1 = s.prof(zz + .02); r0 = s.prof(zz - .02); dr = (np.asarray(r1[0]) - np.asarray(r0[0])) / .04; dr = np.clip(dr, -3., 3.); S_ = N_ * dr[:, None] + np.array([0, 0, 1.]); S_ /= np.linalg.norm(S_, axis=1, keepdims=True); NN = N_ - np.array([0, 0, 1.]) * dr[:, None]; NN /= np.linalg.norm(NN, axis=1, keepdims=True)
+        t = np.minimum(s.t, k); P_, N_ = s.pt(t); e = 1e-3; A_, _ = s.pt(np.minimum(t, 1) * 0 + t); zz = s.zz(t); r1 = s.prof(zz + .02); r0 = s.prof(zz - .02); dr = (np.asarray(r1[0]) - np.asarray(r0[0])) / .04; dr = np.clip(dr, -3., 3.); S_ = N_ * dr[:, None] + np.array([0, 0, 1.]); S_ /= np.linalg.norm(S_, axis=1, keepdims=True); NN = N_ - np.array([0, 0, 1.]) * dr[:, None]; NN /= np.linalg.norm(NN, axis=1, keepdims=True)
         R_ = np.array(M.to_3x3()); T_ = np.array(M.translation); W = lambda q: q @ R_.T; P_ = W(P_) + T_; S_ = W(S_); NN = W(NN); u = np.linspace(0, 1, s.nl)[:, None]
         if end is None: q = np.repeat(P_[-1:], s.nl, 0); S2 = np.repeat(S_[-1:], s.nl, 0)
-        else: q = P_[-1:] * (1 - u) + np.array([tuple(end)]) * u; q[:, 2] -= sag * 4 * u[:, 0] * (1 - u[:, 0]); S2 = S_[-1:] * (1 - u) + np.array([[0, 0, 1.]]) * u; S2 /= np.linalg.norm(S2, axis=1, keepdims=True)
+        else: q = P_[-1:] * (1 - u) + np.array([tuple(end)]) * u; q[:, 2] -= sag * 4 * u[:, 0] * (1 - u[:, 0]); S2 = S_[-1:] * (1 - u) + np.array([[0, 0, 1.]]) * u; S2 *= np.linalg.norm(S_[-1]) / np.linalg.norm(S2, axis=1, keepdims=True)
         s.r.set(np.concatenate([P_, q]), np.concatenate([S_, S2]), np.concatenate([NN, np.repeat(NN[-1:], s.nl, 0)])); s.tip = V(P_[-1])
 def body_prof(z):
     """round the whole of Josephine: skirt, body, head"""
-    zz = [.20, .36, .50, .66, .80, .92, 1.02, 1.14, 1.26, 1.35, 1.40, 1.46]; rr = [.262, .262, .270, .268, .272, .276, .288, .288, .262, .200, .130, .06]; r = np.interp(z, zz, rr); return r, r * .97
+    zz = [.20, .36, .50, .66, .80, .92, 1.02, 1.14, 1.26, 1.35, 1.40, 1.46]; rr = [.262, .262, .270, .268, .272, .276, .292, .302, .290, .235, .160, .07]; r = np.interp(z, zz, rr); return r, r * .97
 def big_roll(name, r=.27, w=.30, ol=.010, m=None):
     """roll of gauze, axis along x, root in its middle"""
     e = _em(name); o = lathe(name + "b", [(0, -w / 2 + .012), (r * .30, -w / 2 + .012), (r * .32, -w / 2), (r * .97, -w / 2), (r, -w / 2 + .015), (r, w / 2 - .015), (r * .97, w / 2), (r * .32, w / 2), (r * .30, w / 2 - .012), (0, w / 2 - .012)], m or GZ, "noline", 48, smooth=False); o.rotation_euler = (0, math.pi / 2, 0); A(e, o, ol)
@@ -219,9 +220,6 @@ def steam(PF, f, src, up=V((0, 0, 1)), sp=.030, k=.07, per=16, on=1., seed=0, sp
     for i, o in enumerate(PF):
         if on <= .01: show(o, 0); continue
         t = (f + i * per / len(PF) + seed) % per; u = t / per; o.location = V(src) + V(up) * sp * t + V((math.sin(i * 2.4) * .02 + .03 * spread * math.sin(i * 1.7) * u * 3, .02 * math.cos(i * 1.9), 0)); q = k * on * (.35 + 1.1 * u) * min(1, (1 - u) * 3); show(o, q); o.rotation_euler = (0, .4 * math.sin(i * 2), math.radians(-68) * 0)
-class Whistle:
-    """steam jet like a kettle: two tapering jets of small puffs"""
-    pass
 # ---------------------------------------------------------------- boxes, first aid tin, sign
 def heart_pts(k=1., n=44): return [(k * 16 * math.sin(t) ** 3 / 16, k * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 16) for t in [math.tau * i / n for i in range(n)]]
 def box_tex(kind=0):
@@ -270,6 +268,16 @@ class LidWipe:
         on = 0 < u < 1; tagv(s.e, on)
         if not on: return
         bpy.context.view_layer.update(); k = lens_k(s.D); g = min(u, 1 - u) * 2; a = lerp(D2(96), 0, g); s.e.matrix_world = cam.matrix_world @ Matrix.Translation((0, 1.20 * k + (1 - g) * .35 * k, -s.D - .02)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Rotation(-a, 4, "X") @ Matrix.Scale(k, 4)
+class CloudWipe:
+    """the picture fills with thick comic steam and clears again. set(u): 0 = clear, .5 = all white, 1 = clear"""
+    def __init__(s, name="cw", D=.5):
+        s.D = D; s.e = _em(name); s.P = []; r = random.Random(5); M3 = [flatm(f"cwm{i}", c) for i, c in enumerate(("#fffdfa", "#efe8fb", "#ddd4f4"))]; m = M3[1]; s.b = box(name + "bk", 8, 8, .01, (0, 0, -.30), m, 0); s.b.parent = s.e; s.b.visible_shadow = False
+        for i in range(24): x, y = (i % 4 - 1.5) * .40, (i // 4 - 2.5) * .66; o = T.ell(f"{name}{i}", (.52, .56, .10), (x + r.uniform(-.06, .06), y + r.uniform(-.1, .1), .06 * (i % 3) + .002 * i), M3[2 - i % 3], c="noline", seg=30, rings=18); A(s.e, o, .028); o.visible_shadow = False; [setattr(q, "visible_shadow", False) for q in o.children]; s.P.append((o, (i // 4) / 5 * .5 + r.uniform(0, .25)))
+    def set(s, u):
+        on = 0 < u < 1; tagv(s.e, on)
+        if not on: return
+        bpy.context.view_layer.update(); s.e.matrix_world = cam.matrix_world @ Matrix.Translation((0, 0, -s.D)) @ Matrix.Scale(lens_k(s.D), 4); tagv(s.b, .44 < u < .56)
+        for o, d in s.P: q = ss((u * 2 - d * .35) / .74) if u < .5 else 1 - ss((u * 2 - 1 - (.75 - d) * .35) / .74); show(o, 1.35 * q)
 def path_arc(a, b, h, u): u = clamp(u); return V(a).lerp(V(b), u) + V((0, 0, h * 4 * u * (1 - u)))
 def pop(f, t0, n=7, o=.35): u = (f - t0) / n; return 0. if u <= 0 else 1. if u >= 1.8 else ss(u) if u < 0 else (1 - math.exp(-4.5 * u) * math.cos(u * 7.5)) * (1 if u > 0 else 0)
 def pick(f, *q):
