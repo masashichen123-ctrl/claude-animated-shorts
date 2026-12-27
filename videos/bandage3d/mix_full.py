@@ -54,5 +54,5 @@ def music():
 
 ''' + S[b:]
 S = S.split("if __name__")[0].replace("HERE = os.path.dirname(os.path.abspath(__file__))", "HERE = %r" % os.path.join(H, "../coins/audio")).replace("'../voice/", "'../../bandage/voice/")
-S = S.replace("VOICE_GAIN_DB = 0.6", "VOICE_GAIN_DB = %r" % 7.1).replace("VOICE_CEILING_DB = -1.1", "VOICE_CEILING_DB = -1.7")
+S = S.replace("VOICE_GAIN_DB = 0.6", "VOICE_GAIN_DB = %r" % 6.6).replace("VOICE_CEILING_DB = -1.1", "VOICE_CEILING_DB = -1.7")
 g = {"__name__": "mixfull"}; exec(compile(S, "mix", "exec"), g); p = g["build"](); out = os.path.join(H, "full_mix.wav"); g["write_wav"](out, p[3]); g["check"](out, *p)
