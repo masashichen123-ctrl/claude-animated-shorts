@@ -63,12 +63,16 @@ for a in (-1, 1):
 ell_("jar", (.105, .105, .095), (.12, 0, .412), wm("jar", "#ffc93a"), .008, TR); lth("jar2", [(0, .325), (.07, .325), (.07, .47), (0, .49)], wm("jar2", "#5fc0a8"), (-.14, .02, 0), .008, TR, 22)
 SOUP = wm("soup", "#ff8a1e", shade=(.82, .56, .52), gloss=.5); PL = _em("plate"); lth("pla", [(0, 0), (.08, 0), (.09, .015), (.16, .065), (.235, .085), (.235, .098), (.15, .082), (.10, .030), (0, .025)], wm("plate", "#ffffff", shade=(.76, .76, .94), gloss=.4), (0, 0, 0), .009, PL, 40); lth("plr", [(.205, .0905), (.222, .0985), (.222, .102), (.200, .095)], wm("plr", "#3f7fe0"), (0, 0, 0), 0, PL, 40)
 SO = lth("sou", [(0, -.004), (.142, -.004), (.146, .006), (0, .012)], SOUP, (0, 0, .066), 0, PL, 36); GLOB = blob("glob", [((0, 0, 0), (.12, .10, .10), O_), ((-.12, .02, -.03), (.08, .07, .07), O_), ((.09, 0, .07), (.07, .06, .06), O_), ((-.20, 0, -.07), (.045, .04, .04), O_)], SOUP, .010, None); GD_ = [ell_(f"gd{i}", (.028, .026, .034), (0, 0, 0), SOUP, .006, None, seg=12, rings=8) for i in range(9)]
-def splat():
-    bm = bmesh.new(); c = bm.verts.new((0, 0, 0)); R_ = random.Random(2); P_ = []
-    for i in range(48): a = math.tau * i / 48; r = .13 + .05 * abs(math.sin(a * 3.5)) ** 3 + (.03 * math.sin(a * 2 + 1)) ; P_.append(bm.verts.new((r * math.cos(a), 0, r * math.sin(a) - (.05 if math.sin(a) < -.6 else 0))))
-    for i in range(48): bm.faces.new((c, P_[i], P_[(i + 1) % 48]))
-    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.012); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj("splat", bm, SOUP, "noline"); _hull(o, .008, taper=0); o.visible_shadow = False; return o
-SPL = splat(); SPL.parent = B.ch.root
+SPN = 11; SPL = Skin("splat", 72, SPN, SOUP, par=B.ch.root, ol=.007, t=.005); SPL.vis(False)
+def splat(r, wd, ht):
+    """the soup on the curtain: a wet patch that follows the folds; wd, ht = size of the cloth it lies on"""
+    SPL.vis(r > .01)
+    if r <= .01: return
+    G = np.zeros((SPN, 72, 3))
+    for j in range(SPN):
+        q = .02 + .98 * j / (SPN - 1); of = .015 if j < SPN - 1 else .005
+        for i in range(72): t = -math.tau * i / 72; k = r * q * (.13 + .05 * abs(math.sin(t * 3.5)) ** 3 + .03 * math.sin(t * 2 + 1)); G[j, i] = CU.at(.185 + k * math.cos(t) / wd, .215 - k * math.sin(t) / ht, of)[0]
+    SPL.set(G)
 # ---------------- the curtain that turns into a gown
 def curtain_pts(g):
     """points in the bride's own space"""
@@ -114,8 +118,7 @@ def bride_act(f, g):
         u = (g - c + w_ - 1) / w_
         if 0 < u < 1: WH.pose(u, u * 5., .34, 1 + (RED_, BLUE, BLACK).index(c)); break
     else: WH.pose(0, 0)
-    show(SPL, 0)
-    if HIT <= g < -14: p, n = CU.at(.17, .215, .010); q = min(1, (g - HIT + 1) / 3); SPL.location = p; SPL.rotation_euler = n.to_track_quat("-Y", "Z").to_euler(); show(SPL, q * (1 - ss((g + 22) / 7)))
+    wr_ = ss((g + 30) / 6); splat(min(1, (g - HIT + 1) / 3) * (1 - ss((g + 20) / 7)) if HIT <= g < -13 else 0, lerp(.92, 2.3, wr_), lerp(2.09, .82, ss((g + 33) / 5)))
 def guests(f, g):
     t = lambda a, w=.11: math.sin(g * w + a); sh = -44 < g < -8; say = [bump(g, c + 3, 9) for c in (BROWN, RED_, BLUE)]; c_ = max(say) if g > 0 else 0; bl = ss((g - BLACK - 1) / 5) if g > 0 else 0; fear = ss((g - NOTICE - 6) / 6) * (1 - ss((g + 6) / 6)) if g < 0 else 0
     st_ = ss((g + 33) / 7) if g < 0 else 1; GR_.at(BX - .64 + .24 * (1 - st_), 1.72, 10, .10 * math.sin(math.pi * st_)); up = .22 * abs(math.sin(g * .22)) * c_
@@ -135,7 +138,7 @@ def trolley(f, g):
         else: show(GLOB, max(0, 1 - (t - T2) / 2)); GLOB.location = e1
         for i, o in enumerate(GD_):
             if i < 4: a = .7 * i; q = v - .10 - .05 * i; p = e0.lerp(e1, clamp(q)) + V((.05 * math.sin(a * 3), .05 * math.cos(a), 1.1 * q * (1 - q) + .08 * math.sin(a * 5))); o.location = p; show(o, (1 - ss((q - .9) / .1)) * min(1, q * 10)) if q > 0 else None
-            else: q = t - T2; r = random.Random(i); p = e1 + V((r.uniform(-.045, .045) * q, -.03 - .012 * q, .05 * q * r.uniform(.3, 1) - .009 * q * q)); o.location = p; show(o, 1.0 * min(1, p.z / .2) * (1 - ss((q - 9) / 6))) if 0 < q < 15 and p.z > .03 else None
+            else: q = t - T2; r = random.Random(i); p = e1 + V((r.uniform(-.024, .008) * q, -.03 - .012 * q, .05 * q * r.uniform(.3, 1) - .009 * q * q)); o.location = p; show(o, 1.0 * min(1, p.z / .2) * (1 - ss((q - 9) / 6))) if 0 < q < 15 and p.z > .03 else None
 def anim(f):
     g = f if f < 700 else f - N; [show(o, 0) for o in (*ST, *SPK)]; bride_act(f, g); guests(f, g); trolley(f, g)
     rain(PT, g + 5000, -1.4, 2.8, .30, 2.6, 4.2, .017, 0, 0, lambda p: not (abs(p.x - BX) < .62 and p.y < 1.05) and not (p.y < .9 and p.x < .2 and g < -10))
