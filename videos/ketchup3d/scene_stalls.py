@@ -59,7 +59,7 @@ def anim(f):
     tolens = max(hm * (1 - ss((f - 578) / 8)), ss((f - LENSL + 4) / 5) * (1 - ss((f - LEAVE) / 6))); H.h.rotation_euler = (0, H.h.rotation_euler.y + .10 * tolens - .22 * ss((f - OFFER - 2) / 6) * (1 - ss((f - 578) / 8)), -.95 * tolens + shake + .10 * math.sin(f * .07)); H.look(lerp(0, -.9, tolens * .35) if f > DOUBT else -.1, 0, lerp(.25, .52, tolens) if (f + 9) % 71 > 3 else 1., .22 * tolens)
     if f < 583:
         if f < 534: p = GOF.go(OF, f, -90, -90, face=-90, armL=(.12, -.34, .72), armR=(-.12, -.34, .72), expr="grin")
-        elif f >= 564: p = GOB.go(OF, f, -60, 70, expr="ip_pout", armL=(.12, -.34, .72), armR=(-.12, -.34, .72))
+        elif f >= 558: az = ss((f - 557) / 9); ay, ah = lerp(-.36 - .05 * math.sin((f - 540) * .5) * (1 - az), -.34, az), lerp(.93, .72, az); p = GOB.go(OF, f, -60, 70, turn=12, expr="bs_huh" if f < 566 else "ip_pout", armL=(.12, ay, ah), armR=(-.12, ay, ah))
         else:
             r_ = ss((f - 532) / 5); push = .05 * math.sin((f - 540) * .5) * ss((f - 538) / 4) * (1 - ss((f - 575) / 8)); OF.at(.42, -1.93, -90 + 30 * ss((f - 532) / 6)); q = (0, -.36 - push, lerp(.72, .93, r_ * (1 - ss((f - 582) / 10)))); OF.pose(f, pick(f, "grin", (548, "dl_joy"), (560, "bs_huh"), (580, "smile"), (640, "bs_huh"), (MO0 + 4, "shock"), (LENSL, "nervous")), armL=(.12, q[1], q[2]), armR=(-.12, q[1], q[2]), lean=.08 * r_, look=1 if f > 580 else 0)
         bpy.context.view_layer.update(); l, r = OF.ch.hand_world("L"), OF.ch.hand_world("R"); m = (l + r) / 2; fw = Matrix.Rotation(OF.yaw, 3, "Z") @ V((0, -1, 0)); show(OP, .15 if f > 508 else 0); OP.location = m + fw * .085 + V((0, 0, .035)); OP.rotation_euler = (.3, 0, OF.yaw)
@@ -70,10 +70,10 @@ def anim(f):
         L = cw(.24, -.20, .74).lerp(cw(.10, -.40, .70 + .165 + .02), ss((f - 652) / 10)); L = L.lerp(V((QX, QY + .02, .863)) + lid + V((.17 * math.cos(.9 * oq), -.03, .05 - .13 * math.sin(.9 * oq))), ss((f - 662) / 8)); L = L.lerp(cw(.32, -.20, .60), ss((f - 764) / 7))
         R = cw(-.30, -.16, .66).lerp(cw(-.27, -.42, .93), look_); sc_n = math.sin((f - 596) * .21) * ss((f - 598) / 6) * look_; R.x += .045 * sc_n; R.z += .02 * math.cos((f - 596) * .42) * look_; tap_ = sum(bump(f, q, 2.6) for q in (624, 631, 638)); L.z += .07 * tap_; L.x += .03 * tap_; R = R.lerp(cw(-.33, -.20, .74), ss((f - 648) / 8)); CL.at(QX, QY + .42, 4 * math.sin(f * .05))
         CL.pose(f, pick(f, "smile", (PROB, "bs_huh"), (600, "tn_awe"), (617, "confused"), (646, "bs_huh"), (OPEN - 4, "ck_strain"), (OPEN + 5, "shock"), (700, "bs_huh"), (LENSL, "skeptical"), (NOPE + 8, "worried")), armL=L, armR=R, lean=.12 * look_ + .05, head_nod=.12 * look_ - .10 * ss((f - MO0) / 8) * (1 - ss((f - MO1) / 5)), look=1 if MO0 < f < 706 else 0, head_tilt=.05 * math.sin(f * .13))
-        if f > 505:
+        if f > 440:
             on(MG, 1); h = CL.ch.hand_world("R"); MG.location = h; MG.rotation_euler = (.12, lerp(-.55, .72, look_), 0); on(MGE, look_ > .85); MGE.scale = (1 + .16 * bump(f, 604, 8) + .10 * bump(f, 628, 14),) * 3; MGE.rotation_euler = (0, 0, 0); q2.location.x = q3.location.x = .016 * math.sin(f * .3)
     else: GC.go(CL, f, 0, 0, expr="worried", armL=(.20, -.12, .55), armR=(-.20, -.12, .55)) if cl_on else CL.hide()
-    on(HPI.root, f > 505); HPI.root.location = (QX, QY + .02, .70 + .165 * 1.05 - .01); wq = sum(math.exp(-(f - q) / 4) * math.sin((f - q) * 1.2) for q in (625, 632, 639) if f > q); HPI.root.rotation_euler = (.10, .10 * wq * (f < 664), 0); HPI.h[1].location = lid; HPI.h[1].rotation_euler = (0, .9 * oq, 0)
+    on(HPI.root, f > 440); HPI.root.location = (QX, QY + .02, .70 + .165 * 1.05 - .01); wq = sum(math.exp(-(f - q) / 4) * math.sin((f - q) * 1.2) for q in (625, 632, 639) if f > q); HPI.root.rotation_euler = (.10, .10 * wq * (f < 664), 0); HPI.h[1].location = lid; HPI.h[1].rotation_euler = (0, .9 * oq, 0)
     if f >= MO0 - 2:
         hair = CL.ch.head.matrix_world @ V((.05, -.02, RZ * 1.10 + .03)); src = V((QX, QY + .02, .90)); fr = f - MO0
         if f < MO1: u = clamp(fr / (MO1 - MO0)); b_ = src.lerp(hair, ss(u)); b_ += V((-.30 * math.sin(math.pi * u) ** .5 + .03 * math.sin(f * .6) * math.sin(math.pi * u), .50 * math.sin(math.pi * u) ** .5 * (1 - .5 * u), .34 * math.sin(math.pi * u) + .025 * math.sin(f * .9))); sc_ = 1.9 * ss((fr + 2) / 4)
