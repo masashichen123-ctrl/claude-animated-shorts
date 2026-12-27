@@ -72,4 +72,5 @@ def anim(f):
     for o, x, y, z, v, r, ph in FL:
         t = f - 101; zz = (z - .085 * v * t) % 7.5 - .1; xx = (x + .135 * v * t + .15 * math.sin(t * .13 + ph) + 7) % 14 - 7; p = V((xx, y, zz)); o.location = p; q = r * ss((7 - abs(xx)) / .8) * ss((zz + .1) / .3) * clear_of(p, FC) * ss(((p - cam.location).length - .5) / .6); o.scale = (max(q, 1e-4) * 1.5, max(q, 1e-4), max(q, 1e-4) * 1.15); o.rotation_euler = (0, .55, 0)
     glide(f, CAM, .8 * math.sin(f * .07), 9)
+import sys; sys.modules["post"].P["vig"] = .06          # white snow must not go grey at the edges
 if __name__ == "__main__": run2(anim)
