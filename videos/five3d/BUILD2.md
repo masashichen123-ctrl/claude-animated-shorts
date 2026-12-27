@@ -18,6 +18,11 @@ Do what `videos/five3d/BUILD.md` says, with these differences. Your message name
 | ketchup | videos/ketchup | videos/ketchup3d | claude/six-build-ketchup | 1278 |
 | carrot | videos/carrot | videos/carrot3d | claude/six-build-carrot | 1312 |
 | potatochip | videos/potatochip | videos/potatochip3d | claude/six-build-potatochip | 1363 |
+| treadmill | videos/treadmill | videos/treadmill3d | claude/six-build-treadmill | 1365 |
+| basketball | videos/basketball | videos/basketball3d | claude/six-build-basketball | 1361 |
+| bandage | videos/bandage | videos/bandage3d | claude/six-build-bandage | 1493 |
+| croissant | videos/croissant | videos/croissant3d | claude/six-build-croissant | 1497 |
+| weddingdress | videos/weddingdress | videos/weddingdress3d | claude/six-build-weddingdress | 1462 |
 
 - There is no old video and no old mix of these. The source folder has voice/voice.wav (final voice: never change it), voice/script.txt, voice/words.json (recognised words, times in seconds), BRIEF.md, FACTS.md.
 - Newer finished examples than popcorn: coins3d, pencap3d, piggybank3d, keyboard3d, elevator3d (kit.py, scenes, READY.md). Reuse their sets, props, faces and helpers. Do not repeat a set unchanged.

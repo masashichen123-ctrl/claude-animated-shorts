@@ -1,0 +1,5 @@
+# Facts and limits: Did brides always wear white?
+- Before 1840 most brides wore coloured best dresses (red, pink, blue, brown, even black) and wore them again. Queen Victoria married on 10 February 1840 in white satin with lace instead of the usual silver and ermine robe; some criticised it. Pictures spread the fashion, first among the wealthy; it took until the 20th century to become the rule for most. vam.ac.uk/articles/the-victoria-connection, vam.ac.uk/articles/wedding-colour, fashionhistory.fitnyc.edu/1840-queen-victorias-wedding-dress, smithsonianmag.com/smart-news/queen-victoria-sparked-white-wedding-dress-trend-1840-180953550
+- She was not the first: Mary, Queen of Scots wore white in 1558. Victoria reused the lace of her dress for years.
+- It is about western weddings; no jokes about brides or other cultures. No real portrait or photo is copied: Victoria is one of our bean heads with a small crown/wreath, friendly. No text except the years 1840 and 1558.
+- The dress changes are full spins with a covering whirl of cloth: never undressing.
