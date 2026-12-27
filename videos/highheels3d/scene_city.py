@@ -69,7 +69,7 @@ def square(f):
         if i == 1: hn *= .55
         hip = V((-.205, -.07, .63)); aR, aL = hip, V((.19, -.12, .62 + .015 * w))
         if f < 380: aL = V((.27, -.20, .84 + .05 * math.sin(f * .45 + i * 2.1)))
-        cn = V((.035, -.17, .90)); aL = aL.lerp(cn, ss((f - 466 - 4 * i) / 7) * (1 - q)); ex = ("smile", "neutral", "happy")[i] if f < 378 + 5 * i else "gr_awe" if f < 440 else "ck_awe" if f < 474 else ("pt_ooh", "bs_want", "ck_awe")[i] if f < 512 else ("smug", "bs_want", "bs_want")[i] if f < THOSE - 1 else "hh_star"
+        cn = V((.17, -.37, .86)); aL = aL.lerp(cn, ss((f - 466 - 4 * i) / 7) * (1 - q)); ex = ("smile", "neutral", "happy")[i] if f < 378 + 5 * i else "gr_awe" if f < 440 else "ck_awe" if f < 474 else ("pt_ooh", "bs_want", "ck_awe")[i] if f < 512 else ("smug", "bs_want", "bs_want")[i] if f < THOSE - 1 else "hh_star"
         aL = tuple(aL)
         if q > 0: tg = V(a.loc(sh)); s0 = V((.105, 0, .87)); t = s0 + (tg - s0).normalized() * .40; aL = tuple(V(cn).lerp(t, q) + V((0, 0, .012 * math.sin(f * .9 + i) * q)))
         a.pose(f, ex, nb=f > 440, armL=aL, armR=tuple(aR), poles={"R": (-1.2, .15, .1)}, head_yaw=hy, head_nod=hn, head_tilt=.05 * w + (.09 * (-1) ** i) * lk * (1 - q), lean=.10 * lk * (1 - q) + .05 * q, squash=1 + .06 * bump(f, THOSE, 4) - .05 * bump(f, THOSE + 7, 4)); a.feet()
