@@ -50,8 +50,20 @@ def grid_obj(name, G, mat, closed=False, ol=.006, par=None, smooth=True, two=Fal
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(name, bm, mat, "noline", smooth=smooth); o.parent = par; _hull(o, ol, taper=0) if ol else None; return o
 # ================================================================ THE SHOE
 def _pch(xs, ys, x):
-    from scipy.interpolate import PchipInterpolator as Pc
-    return float(Pc(xs, ys)(x))
+    """monotone cubic through the points (same values as scipy's PchipInterpolator, which the render machines lack)"""
+    n = len(xs); h = [xs[i + 1] - xs[i] for i in range(n - 1)]; m = [(ys[i + 1] - ys[i]) / h[i] for i in range(n - 1)]
+    def end(h0, h1, m0, m1):
+        d = ((2 * h0 + h1) * m0 - h0 * m1) / (h0 + h1)
+        return 0. if d * m0 <= 0 else 3 * m0 if m0 * m1 <= 0 and abs(d) > 3 * abs(m0) else d
+    if n == 2: d = [m[0]] * 2
+    else:
+        d = [end(h[0], h[1], m[0], m[1])]
+        for i in range(1, n - 1): a, b = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]; d.append(0. if m[i - 1] * m[i] <= 0 else (a + b) / (a / m[i - 1] + b / m[i]))
+        d.append(end(h[-1], h[-2], m[-1], m[-2]))
+    i = 0
+    while i < n - 2 and x >= xs[i + 1]: i += 1
+    t = x - xs[i]; c = (3 * m[i] - 2 * d[i] - d[i + 1]) / h[i]; e = (d[i] + d[i + 1] - 2 * m[i]) / h[i] ** 2
+    return ys[i] + t * (d[i] + t * (c + t * e))
 REDS = hm("red", "#f0202e", shade=(.66, .34, .52), gloss=.75, gloss_lo=.22, gloss_hi=.42); LINING = hm("lin", "#ffdca8", shade=(.80, .62, .66)); SOLE = hm("sole", "#4a2436"); GOLDM = hm("gold", "#ffc62e", shade=(.78, .52, .52), gloss=.5)
 class Shoe:
     """one shoe, length L (toe to -y), sole on z = 0, its middle at the root. kind: pump (thin heel) or court (thick waisted heel, for the men). s runs 0 toe .. 1 heel"""
