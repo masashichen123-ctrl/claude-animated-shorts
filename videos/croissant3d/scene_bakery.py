@@ -19,7 +19,7 @@ for i in range(7): o = kip(f"da{i}", .255, "kip"); o.location = (-1.50 + .29 * i
 for i in range(6): o = kip(f"db{i}", .255, "kip"); o.location = (-1.36 + .29 * i, YF + .72, .914); o.rotation_euler = (0, 0, .10 * math.sin(i * 1.7 + 1)); KS.append((o, i + .5))
 WS = [Wisp(f"ws{i}", "#ffffff", .55) for i in range(6)]
 # glint that runs over the pane: two slanted bars, cut to the window
-GLN = [Dyn(f"gl{i}", 4, [(0, 1, 2, 3)], T.flat("cr_glint", "#ffffff", 1., .55), False) for i in range(3)]; [setattr(q.o, "visible_shadow", False) for q in GLN]
+GLN = [Dyn(f"gl{i}", 4, [(0, 1, 2, 3)], T.flat("cr_glint", "#ffffff", 1., .34), False) for i in range(3)]; [setattr(q.o, "visible_shadow", False) for q in GLN]
 # door that opens inwards, awning that rolls out, sign that drops
 DR = _em("dr"); DR.location = (DX - .43, YF + .06, 0); ib("dra", .84, .05, 1.64, (.42, 0, .84), RED4, .01, .009, DR); ib("drg", .58, .062, .78, (.42, 0, 1.14), T.flat("cr_drg", "#ffe08a", 1.), .01, .007, DR); ib("drl", .035, .075, .78, (.42, 0, 1.14), GOLD, .005, .004, DR); A(DR, T.ell("drk", (.030,) * 3, (.75, -.05, .80), GOLD, c="noline", seg=14, rings=8), .005); q = box("drb", 1.0, .03, 1.75, (DX, YF + .95, .87), T.flat("cr_shopbk2", "#ffdf8a", 1.), 0); q.visible_shadow = False
 AW = _em("aw"); AW.location = (-.62, YF - .06, 1.98); a = awn_mesh("awa", 2.80, .85, .30, ("#ffc62e", "#fff4dc"), n=10); a.parent = AW; ib("awr", 2.86, .13, .13, (-.62, YF - .06, 2.0), GOLD, .04, .008)
@@ -89,7 +89,7 @@ def anim(f):
     for i, q in enumerate(WS): steam([q], f + 13 * i, (-1.42 + .32 * i, YF + (.36 if i % 2 else .66), .86 + (0 if i % 2 else .16)), .40, .030, .06, ss((f - 470) / 10))
     for o, i in KS: o.location.z = (.728 if o.name[1] == "a" else .914) + .05 * bump(f, 557 + 2 * i, 5)
     for i, q in enumerate(GLN):
-        x0 = lerp(W0 - .9, W1 + .3, ss((f - SHINE + 6) / 18)) + (0, .34, .50)[i]; w_ = (.22, .07, .05)[i]; sl = .40; lim = lambda x: clamp(x, W0 + .03, W1 - .03); q.set([(lim(x0), YF - .005 - .002 * i, Z0 + .03), (lim(x0 + w_), YF - .005 - .002 * i, Z0 + .03), (lim(x0 + w_ + sl), YF - .005 - .002 * i, Z1 - .03), (lim(x0 + sl), YF - .005 - .002 * i, Z1 - .03)]); on(q.o, SHINE - 6 < f < SHINE + 14)
+        x0 = lerp(W0 - .9, W1 + .3, clamp((f - SHINE + 14) / 30)) + (0, .20, .30)[i]; w_ = (.13, .05, .035)[i]; sl = .40; lim = lambda x: clamp(x, W0 + .03, W1 - .03); q.set([(lim(x0), YF - .005 - .002 * i, Z0 + .03), (lim(x0 + w_), YF - .005 - .002 * i, Z0 + .03), (lim(x0 + w_ + sl), YF - .005 - .002 * i, Z1 - .03), (lim(x0 + sl), YF - .005 - .002 * i, Z1 - .03)]); on(q.o, SHINE - 14 < f < SHINE + 16)
     burst(ST, f, SHINE + 3, (-.05, YF - .10, 1.42), .10, .34, .05, 13) if f > 560 else None
     # two ladies with moons on forks
     for i in (0, 1):
