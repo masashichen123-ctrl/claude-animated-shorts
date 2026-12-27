@@ -218,13 +218,13 @@ class Form:
     def world(s, u, v, off=0.): p, n = s.g.at(u, v, off); return V(s.e.location) + p * s.e.scale.x, n
 class Stain:
     """a wet patch that grows on a gown and follows its folds"""
-    def __init__(s, n, form, mat, u0=.25, v0=.6): s.f, s.u, s.v = form, u0, v0; s.g = Skin(n, 48, 5, mat, par=form.e, ol=.006, t=.004); s.g.vis(False)
+    def __init__(s, n, form, mat, u0=.25, v0=.6): s.f, s.u, s.v = form, u0, v0; s.g = Skin(n, 48, 6, mat, par=form.e, ol=.006, t=.004); s.g.vis(False)
     def pose(s, r):
         s.g.vis(r > .004)
         if r <= .004: return
-        G = np.zeros((5, 48, 3))
-        for j, q in enumerate((.02, .35, .68, .92, 1.)):
-            for i in range(48): a = -math.tau * i / 48; k = r * q * (1 + .22 * math.sin(a * 5 + 1) + .10 * math.sin(a * 3)); G[j, i] = s.f.g.at(s.u + k * math.cos(a) / 1.9, s.v - k * math.sin(a) / .84, (.014, .014, .013, .010, .005)[j])[0]
+        G = np.zeros((6, 48, 3))
+        for j, q in enumerate((.012, .05, .35, .68, .92, 1.)):
+            for i in range(48): a = -math.tau * i / 48; k = r * q * (1 + .22 * math.sin(a * 5 + 1) + .10 * math.sin(a * 3)); G[j, i] = s.f.g.at(s.u + k * math.cos(a) / 1.9, s.v - k * math.sin(a) / .84, (.014, .014, .014, .013, .010, .005)[j])[0]
         s.g.set(G)
 def heart(n, c):
     P_ = [(.052 * math.sin(t) ** 3, .0032 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))) for t in (math.tau * i / 32 for i in range(32))]; e = _em(n); CK.prism(n + "p", P_, 0, .022, wm("hea" + c[1:], c, gloss=.4), e, .008); return e
