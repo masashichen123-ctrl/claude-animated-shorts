@@ -32,13 +32,21 @@ def hop(f, f0, h=.12, n=12): u = (f - f0) / n; return 4 * h * u * (1 - u) if 0 <
 PUR = mk("car_p", "#9238ea", shade=(.52, .42, .74), gloss=.75); YEL = mk("car_y", "#ffcf26", shade=(.84, .60, .52), gloss=.6); WHI = mk("car_w", "#fff3da", shade=(.82, .74, .86), gloss=.5); ORA = mk("car_o", "#ff7a14", shade=(.76, .46, .56), gloss=.65)
 LEAF = mk("car_g", "#3fc04a", shade=(.44, .56, .70), gloss=.25); LEAF2 = mk("car_g2", "#2a9a48", shade=(.44, .56, .72)); CCOL = dict(p=PUR, y=YEL, w=WHI, o=ORA); WRK = dict(p=mk("cwr_p", "#5a1fa8"), y=mk("cwr_y", "#d8922a"), w=mk("cwr_w", "#d8b896"), o=mk("cwr_o", "#c84a10")); SHN = dict(p=T.flat("csh_p", "#dcb4ff"), y=T.flat("csh_y", "#fff6b8"), w=T.flat("csh_w", "#ffffff"), o=T.flat("csh_o", "#ffd0a0"))
 CP = [(0, 0), (.020, .003), (.038, .028), (.058, .10), (.090, .20), (.126, .31), (.164, .43), (.199, .54), (.224, .63), (.235, .70), (.228, .755), (.200, .795), (.146, .820), (.070, .826), (.045, .812), (0, .810)]
+def _round(p, n=2):
+    """corner cutting: a smooth outline through the same shape"""
+    for _ in range(n): p = [p[0]] + [q for a, b in zip(p, p[1:]) for q in ((a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25), (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75))] + [p[-1]]
+    return p
+CPS = _round(CP); _im = max(range(len(CPS)), key=lambda i: CPS[i][1]); _CR = CPS[:_im + 1]
+def crads(z): return float(np.interp(max(.004, min(.80, z)), [p[1] for p in _CR], [p[0] for p in _CR]))
 def crad(z): z = max(.004, min(.795, z)); return float(np.interp(z, [p[1] for p in CP[1:12]], [p[0] for p in CP[1:12]]))
-def cfront(x, z): r = crad(z); return -math.sqrt(max(1e-4, r * r - x * x))
+def cfront(x, z): r = crads(z); return -math.sqrt(max(1e-4, r * r - x * x))
 def frond(L=.40, bend=.10, n=5, w=1., seg=10):
     """one feathery leaf of a carrot along +z that bends to +x; list of bmeshes"""
     P_ = []; q = lambda u: V((bend * u * u, 0, L * u)); m = 6
-    for i in range(m): a, b = q(i / m), q(min(1, (i + 1.12) / m)); d = b - a; c = T.bm_cyl(.0125 * (1.25 - .6 * i / m) * w, d.length, 8); c.transform(Matrix.Translation((a + b) / 2) @ d.to_track_quat("Z", "Y").to_matrix().to_4x4()); P_.append(c)
-    def leaf(c, d, l, b): s = T.bm_sphere(1, seg, 8); s.transform(Matrix.Translation(c + d * l * .8) @ d.to_track_quat("Z", "Y").to_matrix().to_4x4() @ Matrix.Diagonal((b, b * .55, l, 1))); P_.append(s)
+    for i in range(m):
+        a, b = q(i / m), q(min(1, (i + 1.12) / m)); d = b - a; r_ = .0125 * (1.25 - .6 * i / m) * w; c = T.bm_cyl(r_, d.length, 8 if seg < 12 else 14); c.transform(Matrix.Translation((a + b) / 2) @ d.to_track_quat("Z", "Y").to_matrix().to_4x4()); P_.append(c)
+        if seg >= 12: c = T.bm_sphere(1, 14, 10); c.transform(Matrix.Translation(b) @ Matrix.Diagonal((r_ * 1.03,) * 3 + (1,))); P_.append(c)
+    def leaf(c, d, l, b): s = T.bm_sphere(1, seg, 8 if seg < 12 else 14); s.transform(Matrix.Translation(c + d * l * .8) @ d.to_track_quat("Z", "Y").to_matrix().to_4x4() @ Matrix.Diagonal((b, b * .55, l, 1))); P_.append(s)
     for i in range(n):
         u = lerp(.34, .90, i / max(1, n - 1)); l = lerp(.066, .040, i / max(1, n - 1)) * w
         for s in (-1, 1): leaf(q(u), V((s * .86, 0, .62)).normalized(), l, l * .52)
@@ -47,14 +55,14 @@ class Car:
     """walking carrot, root at its feet, 1.03 m high plus leaves (k = 1). pose(): hands aL / aR are world points (Vector), local tuples or "hip"; tilt / nod = lean (rad), turn = yaw of the body (deg), wide = belly"""
     AL, LL, LEG = .245, .152, .215; HIP_ = .27
     def __init__(s, name="pc", col="p", seed=3, shades=False, medal=False):
-        s.n, s.seed, n = name, seed, name; s.root = _em(n); s.b = _em(n + "_c"); s.b.parent = s.root; b = s.b; A(b, lathe(n + "bd", CP, CCOL[col], "noline", 56, smooth=True), .0125); m = T.decal_mat(n + "_fm", os.path.join(C.FACES, "smile_0_1.png"))
+        s.n, s.seed, n = name, seed, name; s.root = _em(n); s.b = _em(n + "_c"); s.b.parent = s.root; b = s.b; A(b, lathe(n + "bd", CPS, CCOL[col], "noline", 72, smooth=True), .0125); m = T.decal_mat(n + "_fm", os.path.join(C.FACES, "smile_0_1.png"))
         bm = bmesh.new(); k = 34; uvl = bm.loops.layers.uv.new(); G = {}; W_, H_, z0 = .262, .246, .585
         for i in range(k + 1):
             for j in range(k + 1):
                 u, w = -1 + 2 * i / k, -1 + 2 * j / k
                 if u * u + w * w > .60: continue
                 x, z = u * W_, z0 + w * H_
-                if abs(x) > crad(z) - .012: continue
+                if abs(x) > crads(z) - .012: continue
                 G[i, j] = (bm.verts.new((x, cfront(x, z) - .011, z)), (u + 1) / 2, (w + 1) / 2)
         for i in range(k):
             for j in range(k):
@@ -63,12 +71,12 @@ class Car:
                     fc = bm.faces.new([G[q][0] for q in ks])
                     for lp, q in zip(fc.loops, ks): lp[uvl].uv = (G[q][1], G[q][2])
         o = T.mesh_obj(n + "_face", bm, m, "noline"); o.parent = b; o.visible_shadow = False; s.face = m.node_tree.nodes["face"]
-        def on_(a, z, off): r = crad(z) + off; return V((r * math.sin(a), -r * math.cos(a), z))
+        def on_(a, z, off): r = crads(z) + off; return V((r * math.sin(a), -r * math.cos(a), z))
         for i, (z, a0, a1) in enumerate(((.335, -.95, -.25), (.285, .30, 1.15), (.215, -1.0, -.05), (.155, .15, 1.2), (.45, .85, 1.45), (.70, -1.65, -1.15), (.095, -.9, .1), (.40, -1.7, -1.25))): q = tubeobj(f"{n}wr{i}", [on_(lerp(a0, a1, t / 8), z + .010 * math.sin(math.pi * t / 8), .000) for t in range(9)], .0062, WRK[col], 0, b, 6); q.visible_shadow = False
         q = tubeobj(n + "sh", [on_(-1.02 + .10 * math.sin(t * .5), lerp(.755, .56, t / 8), .000) for t in range(9)], .0125, SHN[col], 0, b, 8); q.visible_shadow = False; q = T.ell(n + "sh2", (.013, .013, .016), on_(-1.0, .515, .0), SHN[col], c="noline", seg=12, rings=8); q.parent = b; q.visible_shadow = False
         s.hr = _em(n + "hr"); s.hr.parent = b; s.hr.location = (0, 0, .800); A(s.hr, lathe(n + "h0", [(0, .045), (.040, .040), (.066, .012), (.070, -.01), (0, -.01)], LEAF2, "noline", 20, smooth=True), .008); s.fr = []
         for i, (a, L, y, bd, w) in enumerate(((-.98, .30, .02, -.09, 1.), (-.52, .39, .030, -.06, 1.1), (.0, .44, .038, .03, 1.2), (.50, .40, .026, .07, 1.1), (.96, .31, .012, .10, 1.), (-.26, .29, -.028, -.03, .95), (.27, .30, -.032, .04, .95))):
-            e = _em(f"{n}f{i}"); e.parent = s.hr; e.location = (.030 * math.sin(a), y, .015); A(e, merged(f"{n}fr{i}", frond(L, bd, 5, w), LEAF if i % 2 == 0 else LEAF2, "noline"), .0085); s.fr.append((e, a, i))
+            e = _em(f"{n}f{i}"); e.parent = s.hr; e.location = (.030 * math.sin(a), y, .015); A(e, merged(f"{n}fr{i}", frond(L, bd, 5, w, 16), LEAF if i % 2 == 0 else LEAF2, "noline"), .0085); s.fr.append((e, a, i))
         s.gl = None
         if shades:
             g = s.gl = _em(n + "gl"); g.parent = b; g.location = (0, 0, .625); GM = mk("shglass", "#2a1838", shade=(.6, .5, .8), gloss=.5); FR = GOLD
@@ -202,12 +210,12 @@ class Path3:
 def aimq(d, up="Y"): return V(d).to_track_quat("Z", up).to_euler()
 def put(e, p, d=(0, 0, 1), k=1., spin=0.):
     """place a plant with its crown at p, leaves pointing along d"""
-    e.location = p; e.rotation_euler = (V(d).to_track_quat("Z", "Y") @ Quaternion((0, 0, 1), spin)).to_euler(); show(e, k)
+    e.location = p; e.rotation_euler = (V((0, 0, 1)).rotation_difference(V(d)) @ Quaternion((0, 0, 1), spin)).to_euler(); show(e, k)
 def tunic(ch, col, L=.26): skirt(ch, col, L=L, r=.20)
 def cap2(ch, col, band):
     """round embroidered felt cap"""
     e = _em(ch.name + "_cp"); e.parent = ch.head; e.location = (0, .012, RZ * .40); m = mk("cap" + col[1:], col); A(e, lathe(ch.name + "_c0", [(0, .180), (RX * .62, .172), (RX * .86, .135), (RX * 1.02, .045), (RX * 1.06, .0), (RX * 1.0, -.012), (0, -.012)], m, "noline", 44, smooth=True), .010); A(e, lathe(ch.name + "_c1", [(RX * 1.06, -.012), (RX * 1.12, -.006), (RX * 1.10, .040), (RX * 1.03, .044)], mk("cap" + band[1:], band), "noline", 44), .006); return e
-def hatw(ch, col="#3a2f4a", band="#ffc23a", brim=1.75, h=.24):
+def hatw(ch, col="#3a2f4a", band="#ffc23a", brim=1.52, h=.24):
     """wide Dutch farmer's hat of the 1600s"""
     e = _em(ch.name + "_dw"); e.parent = ch.head; e.location = (0, .012, RZ * .46); m = mk("dw" + col[1:], col, gloss=.15); A(e, lathe(ch.name + "_d0", [(0, h), (RX * .60, h - .005), (RX * .74, h - .04), (RX * .92, .035), (RX * brim * .8, .012), (RX * brim, .022), (RX * brim, .0), (RX * 1.0, -.012), (0, -.012)], m, "noline", 48, smooth=True), .010); A(e, lathe(ch.name + "_d1", [(RX * .90, .032), (RX * .955, .034), (RX * .90, .080), (RX * .84, .082)], mk("dw" + band[1:], band), "noline", 44), .005); return e
 def collar(ch, col="#ffffff"):
@@ -234,3 +242,36 @@ def detective(name="de"): a = Act(Char(name, shirt="#c89a5a", hair="#5a3526", ha
 def today_kid(name="tk"): return Act(Char(name, shirt="#ffc42e", stripes="#ff7a3d", hair="#7a3f22", scale=.86), 3)
 def today_dad(name="td"): a = Act(Char(name, shirt="#2fa8a0", hair="#3a2a30"), 8); glasses(a.ch, "#3a2f8c"); return a
 def seller_(name="se"): a = Act(Char(name, shirt="#ffffff", hair="#2b2430", moustache=True), 11); coat(a.ch, "#3a2f6a"); tie(a.ch, "#e2332f", bow=True); return a
+def matmix(m, a, b, k):
+    """colours of material m = blend between two twins a and b (same recipe)"""
+    for n, p, q in zip(m.node_tree.nodes, a.node_tree.nodes, b.node_tree.nodes):
+        for i, u, v in zip(n.inputs, p.inputs, q.inputs):
+            if i.type == "RGBA" and not i.is_linked: i.default_value = [lerp(s, t, k) for s, t in zip(u.default_value, v.default_value)]
+        if hasattr(n, "color_ramp"): [setattr(e, "color", [lerp(s, t, k) for s, t in zip(c.color, d.color)]) for e, c, d in zip(n.color_ramp.elements, p.color_ramp.elements, q.color_ramp.elements)]
+        if n.bl_idname == "ShaderNodeRGB": n.outputs[0].default_value = [lerp(s, t, k) for s, t in zip(p.outputs[0].default_value, q.outputs[0].default_value)]
+def basket(n, x, y, k=1.):
+    e = _em(n); e.location = (x, y, 0); e.scale = (k,) * 3; m = mk("wick", "#d8a050", shade=(.62, .50, .62)); lth(n + "b", [(0, -.02), (.22, -.02), (.30, .24), (.32, .25), (.32, .28), (.27, .28), (.20, .06), (0, .06)], m, (0, 0, 0), .010, e, 36)
+    for i in range(3): A(e, torus(f"{n}r{i}", .245 + .026 * i, .012, (0, 0, .05 + .075 * i), (0, 0, 0), mk("wickd", "#9a6038"), c="noline", seg=40, rs=6), .004)
+    return e
+def wpt(a, p): return V((a.x, a.y, a.z)) + Matrix.Rotation(D2(a.yaw), 3, "Z") @ (V(p) * a.ch.scale)
+def way(f, *K):
+    """smooth 3D path through (frame, point) keys"""
+    K = [(a, V(b)) for a, b in K]
+    if f <= K[0][0]: return K[0][1].copy()
+    if f >= K[-1][0]: return K[-1][1].copy()
+    i = max(j for j in range(len(K) - 1) if K[j][0] <= f); a, b = K[i], K[i + 1]; u = (f - a[0]) / (b[0] - a[0]); tg = lambda j: V((0, 0, 0)) if j in (0, len(K) - 1) else (K[j + 1][1] - K[j - 1][1]) / (K[j + 1][0] - K[j - 1][0]); h = b[0] - a[0]
+    return (2 * u ** 3 - 3 * u * u + 1) * a[1] + (u ** 3 - 2 * u * u + u) * h * tg(i) + (3 * u * u - 2 * u ** 3) * b[1] + (u ** 3 - u * u) * h * tg(i + 1)
+def bitten(name, col, zc, k):
+    """the same carrot with its tip bitten off"""
+    e = plant(name, col, None, k); q = .75; [setattr(bpy.data.objects[f"{name}_{i}"], "hide_render", True) for i in range(8) if f"{name}_{i}" in bpy.data.objects]; zz = zc / q + .81; P_ = [(0, zz + .02), (crad(zz) * .45, zz + .012), (crad(zz), zz)] + [p for p in CP if p[1] > zz + .01]; b = lathe(name + "b", [(r * q * .62, (z - .81) * q) for r, z in P_], CCOL[col], "noline", 26); A(e, b, .0115); c = lathe(name + "c", [(0, .016), (crad(zz) * q * .50, .010), (crad(zz) * q * .50, .02)], mk("bitp", "#ffd9a0"), "noline", 20); c.location = (0, 0, zc - .010); c.parent = e; return e
+def decal(name, w, h, loc, par=None, ex="smile"):
+    """flat face on a board; returns set(expression, look)"""
+    m = T.decal_mat(name + "_m", os.path.join(C.FACES, ex + "_0_1.png")); bm = bmesh.new(); uvl = bm.loops.layers.uv.new(); q = [(-1, -1), (1, -1), (1, 1), (-1, 1)]; fc = bm.faces.new([bm.verts.new((x * w / 2, 0, z * h / 2)) for x, z in q])
+    for lp, (x, z) in zip(fc.loops, q): lp[uvl].uv = ((x + 1) / 2, (z + 1) / 2)
+    o = T.mesh_obj(name, bm, m, "noline", smooth=False); o.location = loc; o.parent = par; o.visible_shadow = False; nd = m.node_tree.nodes["face"]; return lambda e, l=0: setattr(nd, "image", bpy.data.images.load(os.path.join(C.FACES, f"{e}_0_{l + 1}.png"), check_existing=True))
+def lantern(n):
+    """root = the handle ring, hangs down .30"""
+    e = _em(n); BR = mk("lanb", "#c8892f", gloss=.6); A(e, torus(n + "r", .045, .008, (0, 0, -.02), X90, BR, c="noline", seg=26, rs=8), .005); A(e, lathe(n + "t", [(0, -.06), (.03, -.065), (.085, -.12), (.075, -.13), (0, -.13)], BR, "noline", 28), .007); A(e, lathe(n + "g", [(0, -.125), (.058, -.125), (.066, -.19), (.058, -.255), (0, -.255)], T.flat("lang", "#fff0a0", 1.4), "noline", 24, smooth=True), .006); A(e, lathe(n + "b", [(0, -.25), (.080, -.25), (.085, -.29), (0, -.29)], BR, "noline", 28), .007)
+    for i in range(3): a = TAU * i / 3 + .5; tubeobj(f"{n}s{i}", [V((.075 * math.cos(a), .075 * math.sin(a), -.12)), V((.080 * math.cos(a), .080 * math.sin(a), -.26))], .007, BR, .004, e)
+    g = glow(n + "gl", (0, -.10, -.19), .62, "#ffd86a", .55); g.parent = e; return e, g
+def lift(o, z): o.location.z += z
