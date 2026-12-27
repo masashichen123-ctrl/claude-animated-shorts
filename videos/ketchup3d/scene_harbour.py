@@ -71,7 +71,7 @@ def anim(f):
     # ---------------- bottle
     up = 0
     wh = ss((f - 912) / 7) * (1 - ss((f - 937) / 8)); me = ss((f - 957) / 7) * (1 - ss((f - 978) / 8)); sc_ = bump(f, STK + 1, 6); dn = ss((f - STK - 5) / 6) * (1 - ss((f - 1010) / 6)); cov = ss((f - SHAME) / 6) * (1 - ss((f - 1014) / 5)); trn = ss((f - 1028) / 7); zc = K.LEG
-    aL = V((.335, -.07, zc + .10)).lerp(V((.27, -.40, zc + .50)), wh).lerp(V((.12, -.33, zc + .30)), me); aR = V((-.335, -.07, zc + .10)).lerp(V((-.42, -.08, zc + .22)), wh)
+    aL = V((.335, -.07, zc + .10)).lerp(V((.27, -.40, zc + .50)), wh).lerp(V((.17, -.34, zc + .13)), me); aR = V((-.335, -.07, zc + .10)).lerp(V((-.42, -.08, zc + .22)), wh)
     aL = aL.lerp(V((.09, -.315, zc + .13)), cov); aR = aR.lerp(V((-.09, -.315, zc + .13)), cov)
     ex = pick(f, "smug", (912, "ip_sly"), (934, "dl_wink"), (946, "bs_huh"), (957, "dl_joy"), (980, "smile"), (STK + 1, "shock"), (SHAME, "nervous"), (1022, "bs_huh"), (1036, "skeptical"), (FISH, "shock"), (SMELL + 2, "ck_strain"), (FAINT, "ck_dizzy"), (FAINT + 8, "rm_dead"))
     if f < 1031: d = GK.dist(f); p = GK.pos(d); mv = min(ss((f - 1016) / 3), 1 - ss((f - 1027) / 3)); K.walk(f, p.x, p.y, 0, d, mv, st=.16, ex=ex, tilt=-.10 * wh + .04 * math.sin(f * .13), nod=.10 * wh + .16 * dn, aL=tuple(aL), aR=tuple(aR), sq=1 + .07 * bump(f, STK + 1, 5) - .03 * bump(f, 959, 5), turn=-16 * wh + 0, look=0)
