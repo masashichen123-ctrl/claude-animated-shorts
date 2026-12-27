@@ -23,8 +23,8 @@ Run: `FASTINK=1 python scene_x.py <out_dir> <a-b> 1.0`. Every script always buil
 ## Checked
 - Every frame once in preview (scale 0.3), looked at on sheets; single frames around the hand-overs, throws, catches and scene changes. Parts changed after that were previewed again where the picture changed.
 - Neighbour difference over the whole film: the remaining peaks are the coin that wipes over the lens (1272-1283).
-- Two runs of 12 neighbouring frames per scene at full size through `mcblink.py`: 0 to 2 hits per run. Seven of the fourteen runs had none. The places looked at closely were edges covered or uncovered by the camera, not blinking lines.
-- 35 single stills at full size. 28-48 s per frame with two renders side by side on 4 cores.
+- Two runs of 12 neighbouring frames per scene at full size through `mcblink.py`: 0 to 2 hits per run. Eight of the fourteen runs had none. Five of the six others were looked at closely (not the single hit at frame 76): they are edges covered or uncovered by the camera, not blinking lines.
+- About 33 single stills at full size. 28-48 s per frame with two renders side by side on 4 cores.
 - Fresh clone: every scene script ran at its first and last frame.
 
 ## Unsure
