@@ -39,7 +39,7 @@ def anim(f):
     else: KD.hide()
     # the baker rolls, bends, lifts
     b = ss((f - MOON + 1) / (BENT - MOON)); u = ss((f - UP) / 9); dn = ss((f - 213) / 9); up = u * (1 - dn); ro = math.sin((f - 137) * TAU / 11) * (1 - ss((f - 172) / 7)); y0 = TY + .15 + .055 * ro
-    k = .185; bx = -.24; p0 = V((bx, y0, TT + .185 * .165 + .004)); p1 = V((bx + .335, .18, 1.40)); p = p0.lerp(p1, up) + V((.10 * math.sin(math.pi * up) * (dn > 0), -.05 * math.sin(math.pi * up), 0)); RG.location = p; RG.rotation_quaternion = QL.slerp(QU, up); RG.scale = (k,) * 3; th = lerp(1.0, .92, b)
+    k = .185; bx = -.24; p0 = V((bx, y0, TT + .185 * .165 + .004)); p1 = V((bx + .335, .18, 1.40)); p = p0.lerp(p1, up) + V((.15 * math.sin(math.pi * up), -.05 * math.sin(math.pi * up), 0)); RG.location = p; RG.rotation_quaternion = QL.slerp(QU, up); RG.scale = (k,) * 3; th = lerp(1.0, .92, b)
     R.set(**{**KIP, "ridge": .05 * b, "bend": max(.03, b), "r": .165 * lerp(.82, 1, b)}); R.o.location = V((0, 0, -.18 * b - .30 * (1 - b)))          # middle of the roll in the middle of its holder
     L_ = .78 * k; e_ = lambda s: p + RG.rotation_quaternion @ (V((s * lerp(.62, .40, b), 0, lerp(0., -.24, b))) * k * 1.0)
     hd = lambda s: e_(s) + V((s * .012, .035, .030)); hb = 1 - up

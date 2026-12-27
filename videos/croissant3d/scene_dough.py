@@ -8,6 +8,11 @@ picture2("wn", tex("cr_win", (600, 700), lambda d, S: (d.rectangle((0, 0, *S), f
 for j, z in enumerate((1.46, 1.92)):
     ib(f"sh{j}", 1.5, .28, .05, (.98, 2.30, z), WOODK, .01, .009)
     for i in range(4): x = .44 + .36 * i; (lth(f"jr{j}{i}", [(0, 0), (.09, 0), (.10, .03), (.10, .17), (.075, .20), (.075, .23), (0, .23)], mk("jar" + str((i + j) % 3), ("#ff8a5a", "#ffd24a", "#5ab8e8")[(i + j) % 3], gloss=.4), (x, 2.28, z + .026), .008) if (i + j) % 2 else rbread(f"rb{j}{i}", .115, (x, 2.28, z + .026)))
+# clock on the wall: its hands whirl on "came later"
+CK = _em("ck"); CK.location = (.06, 2.40, 2.02); [setattr(q, "rotation_euler", X90) for q in (A(CK, lathe("ckr", [(0, 0), (.25, 0), (.27, .03), (.27, .07), (.225, .08), (.215, .055), (0, .055)], REDB, "noline", 48, smooth=False), .010),) if q is not None]
+bpy.data.objects["ckr"].rotation_euler = X90; [setattr(q, "rotation_euler", X90) for q in CK.children]; [ib(f"ckt{i}", .018, .012, .045, (.17 * math.sin(TAU * i / 12), -.058, .17 * math.cos(TAU * i / 12)), INKT, 0, 0, CK) for i in (0, 3, 6, 9)]; CKH = []
+for i, (l, w) in enumerate(((.15, .020), (.10, .028))): e = _em(f"ckh{i}"); e.parent = CK; e.location = (0, -.072 - .014 * i, 0); ib(f"ckb{i}", w, .008, l, (0, 0, l / 2 - .015), INKT, .003, 0, e); CKH.append(e)
+A(CK, T.ell("ckk", (.018, .010, .018), (0, -.096, 0), GOLD, c="noline", seg=14, rings=8), .004)
 # the table
 TB = _em("tb"); ib("tbt", 2.5, 1.0, .08, (0, 0, TT - .04), WOODL, .02, .012, TB); [ib(f"tbl{a}{b}", .09, .09, TT - .08, (a * 1.12, b * .40, (TT - .08) / 2), WOODK, .01, .010, TB) for a in (-1, 1) for b in (-1, 1)]; ib("tba", 2.2, .04, .12, (0, -.42, TT - .14), WOODK, .005, .008, TB)
 lth("mrb", [(0, 0), (.18, 0), (.19, .008), (.19, .022), (.18, .028), (0, .028)], mk("marb", "#fff8ee", shade=(.78, .74, .90), gloss=.4), (.75, .02, TT + .004), .008, seg=48); SK = [sack("sk0", (-1.75, .9, 0), 1.25), sack("sk1", (-1.42, 1.55, 0), 1.1)]
@@ -22,13 +27,14 @@ RAY = Dyn("ray", 24, [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(8)], T.flat("
 PEEL = _em("peel"); ib("pea", .95, .62, .03, (0, 0, -.02), WOODL, .012, .010, PEEL); ir("peb", (0, .30, -.02), (0, .95, -.02), .024, WOODL, .008, PEEL)
 G = guest2("gs"); KW, KB = kip("kw", .56, "cro", False), bitten("kb", .56, "cro", .16); CRB = [crumb(f"cb_{i}", i, .016 + .006 * (i % 4)) for i in range(70)]; R_ = random.Random(8)
 PAP = Sheet("pap", tex("cr_pap0", (600, 840), lambda d, S: (d.rectangle((0, 0, *S), fill="#fffaf0"), d.rectangle((40, 40, 560, 130), fill="#3a3048"), [d.rectangle((40 + 270 * c, 170 + 40 * r, 290 + 270 * c, 184 + 40 * r), fill="#b8b0c0") for r in range(16) for c in range(2)])), .8, 1.12)
-KC = [(842, (.80, -.52, .845), (.76, .02, .832), 7), (846, (.82, -.66, .92), (.75, .02, .84), 16), (860, (.52, -2.70, 1.50), (.10, .3, 1.12), 44), (882, (.12, -3.18, 1.62), (.0, .3, 1.16), 44), (904, (-.20, -3.05, 1.64), (.0, .2, 1.14), 44), (930, (.10, -2.85, 1.66), (.0, .2, 1.12), 44), (952, (.26, -2.60, 1.68), (.0, .16, 1.10), 44), (974, (-.16, -2.52, 1.66), (.0, .16, 1.10), 44), (992, (-.04, -2.66, 1.62), (.0, .16, 1.10), 44), (1012, (.18, -2.48, 1.62), (.0, .16, 1.10), 44), (1020, (.25, -2.6, 1.55), (.2, .2, 1.0), 44), (1032, (2.52, -3.30, 1.44), (OX, 1.3, 1.16), 46), (1041, (2.70, -3.15, 1.38), (OX, 1.3, 1.16), 45), (1050, (2.82, -3.75, 1.42), (OX, .6, 1.24), 47), (1068, (2.95, -3.45, 1.42), (OX, .1, 1.22), 45), (1090, (2.62, -2.35, 1.34), (OX, .0, 1.18), 43), (1099, (2.70, -1.35, 1.24), (OX, .0, 1.16), 33), (1104, (OX, -.86, 1.22), (OX, 0, 1.20), 11)]
+KC = [(842, (.80, -.52, .845), (.76, .02, .832), 7), (846, (.82, -.66, .92), (.75, .02, .84), 16), (860, (.52, -2.70, 1.50), (.10, .3, 1.12), 44), (882, (.12, -3.18, 1.62), (.0, .3, 1.16), 44), (904, (-.20, -3.05, 1.64), (.0, .2, 1.14), 44), (930, (.10, -2.85, 1.66), (.0, .2, 1.12), 44), (952, (.26, -2.60, 1.68), (.0, .16, 1.10), 44), (974, (-.16, -2.52, 1.66), (.0, .16, 1.10), 44), (992, (-.04, -2.66, 1.62), (.0, .16, 1.10), 44), (1012, (.18, -2.48, 1.62), (.0, .16, 1.10), 44), (1020, (.25, -2.6, 1.55), (.2, .2, 1.0), 44), (1032, (2.52, -3.70, 1.44), (OX, 1.3, 1.18), 46), (1041, (2.70, -3.60, 1.40), (OX, 1.3, 1.18), 46), (1050, (2.82, -4.05, 1.44), (OX, .6, 1.24), 47), (1068, (2.95, -3.75, 1.42), (OX, .1, 1.22), 46), (1090, (2.62, -2.35, 1.34), (OX, .0, 1.18), 43), (1099, (2.70, -1.35, 1.24), (OX, .0, 1.16), 33), (1104, (OX, -.86, 1.22), (OX, 0, 1.20), 11)]
 KD = [(1105, (EX - .10, -1.00, 1.14), (EX - .10, -.24, 1.13), 9), (1110, (EX + .03, -1.75, 1.18), (EX - .02, 0, 1.12), 40), (1118, (EX + .10, -2.10, 1.24), (EX - .03, .1, 1.08), 43), (1134, (EX - .05, -2.15, 1.24), (EX - .04, .1, 1.05), 42), (1148, (EX - .10, -1.75, 1.18), (EX - .02, .1, 1.02), 41), (1162, (EX - .02, -1.85, 1.22), (EX, .1, 1.06), 42)]
 KICKS += [(DGH, .6), (B1, .9), (F1, .2), (B2, .7), (G2, .8), (BOOM_, 1.4), (BITE, .8), (SHT, .3)]
-T1, T2 = Go([(OX - 2.0, -.05), (OX - .86, .34)], 1028, 1040, .30, .10), Go([(OX + 2.1, -.1), (OX + .86, .32)], 1029, 1040, .30, .10)
+T1, T2 = Go([(OX - 2.0, -.05), (OX - .74, .42)], 1024, 1036, .30, .10), Go([(OX + 2.1, -.1), (OX + .74, .42)], 1025, 1037, .30, .10)
 def hop_(f, t0, t1, a, b, h): u = clamp((f - t0) / (t1 - t0)); return V(a).lerp(V(b), u) + V((0, 0, 4 * h * u * (1 - u))), u
 def anim(f):
     C.ARM_L = .27; [show(q, 0) for q in ST]; nopuff(FP); g = lambda t, w=5: bump(f, t, w)
+    wh = 9 * TAU * eo(clamp((f - 850) / 46), 2.2) + .01 * (f - 850); CKH[0].rotation_euler = (0, wh, 0); CKH[1].rotation_euler = (0, 1.1 + wh / 12, 0); CK.rotation_euler = (0, .05 * math.sin(f * 1.3) * ss((f - 850) / 5) * (1 - ss((f - 880) / 12)), 0)
     # ---- dough
     s0 = f < SWP; ju = -.012 * g(B1 + 1, 3)
     dz = 1.7 * max(0, 1 - (f - 890) / 16) ** 1.0 if f >= 890 else 1.7; dz = max(0, (DGH - f) * .085 + (DGH - f) ** 2 * .004) if f < DGH else 0
@@ -42,8 +48,8 @@ def anim(f):
     else: p, r = hop_(f, B1 - 16, B1, (.75, .02, TT + .034), base + V((0, 0, .036)), .20)
     z1 = 1 - .30 * g(B1 + 1, 4) + .10 * g(B1 + 7, 4) - .16 * g(B1 - 17, 4); fl_ = 1 - .45 * ss((f - F1 + 6) / 14); z1 *= fl_ * sq; BT[0].location = p; BT[0].scale = (z1 ** -.35 if f < F1 - 6 else 1., z1 ** -.35 if f < F1 - 6 else 1., z1); BT[0].rotation_euler = (0, -TAU * r if 0 < r < 1 else 0, 0); on(BT[0], f < SWP)
     s = B2 - f; p = base + V((0, 0, .042 + (max(0, s) * .10 + max(0, s) ** 2 * .003))); z2 = (1 - .34 * g(B2 + 1, 4) + .10 * g(B2 + 7, 4)) * (1 - .30 * ss((f - G1 + 5) / 10)); BT[1].location = p; BT[1].scale = (1, 1, z2); BT[1].rotation_euler = (0, .10 * s if s > 0 else 0, 0); on(BT[1], B2 - 16 < f < 1040)
-    for t0, r in ((DGH, .62), (F1, .40), (F1B, .40), (G2, .55)):
-        if t0 <= f < t0 + 15: puff(FP, f, t0, base + V((0, -.20, .02)), r * .85, .058, 12, .06)
+    for t0, r in ((870, .22), (879, .24), (DGH, .62), (F1, .40), (F1B, .40), (G2, .55)):
+        if t0 <= f < t0 + 15: puff(FP, f, t0, base + V((0, -.20, .02)) if t0 > 890 else V((0, .16, TT + .16)), r * .85, .058, 12, .06)
     if SWP - 5 < f < SWP + 14: BG.set(f, SWP - 5, base + V((0, -.12, .06)), .42, 13, .30)
     elif f >= BOOM_: BG.set(f if f < BOOM_ + 26 else -99, BOOM_ - .5, (OX, .75, 1.12), .85, 17, .40)
     else: BG.set(-99, 0, O_)
@@ -56,7 +62,7 @@ def anim(f):
     if f < 1031:
         W = lambda x, y, z: V((x, y, TT + z)); th = ss((f - 893) / 6) * (1 - ss((f - DGH - 6) / 6)); hi = min(dz + .10, .62)
         def fold(t0, w, sd): u = ss((f - t0 + w) / w); k = ss((f - t0 + w + 5) / 5) * (1 - ss((f - t0 - 3) / 6)); an = math.pi * u; x = sd * (.20 + .28 * math.cos(an)); return W(clamp(x, -.38, .38), .02, .07 + .34 * math.sin(an)), k
-        aL, aR = W(.26, .32, .05), W(-.26, .32, .05); aL = aL.lerp(W(.24, .30, hi), th); aR = aR.lerp(W(-.24, .30, hi), th)
+        cp = ss((f - 859) / 5) * (1 - ss((f - 886) / 5)); cl_ = .10 * abs(math.cos((f - 866) * math.pi / 9)); aL, aR = W(.26, .32, .05).lerp(W(.02 + cl_, .24, .20), cp), W(-.26, .32, .05).lerp(W(-.02 - cl_, .24, .20), cp); aL = aL.lerp(W(.24, .30, hi), th); aR = aR.lerp(W(-.24, .30, hi), th)
         for (t0, w, sd) in ((F1, 11, 1), (G1, 8, 1)): q, k = fold(t0, w, sd); aL = aL.lerp(q + V((0, .22, 0)), k)
         for (t0, w, sd) in ((F1B, 9, -1), (G2, 6, -1)): q, k = fold(t0, w, sd); aR = aR.lerp(q + V((0, .22, 0)), k)
         aL, aR = aL.lerp(V((rx + .05, .36, TT + .22)), ro), aR.lerp(V((rx - .05, .36, TT + .22)), ro)
@@ -65,7 +71,7 @@ def anim(f):
         b0 = ss((f - B1 + 24) / 6) * (1 - ss((f - B1 + 13) / 5)); t_.at(.585, .70, -12, .05).pose(f, pick(f, "ip_lick", (880, "smile"), (DGH, "ck_awe"), (B1 - 16, "tn_glad"), (B1, "happy"), (B2 - 4, "tn_awe"), (B2 + 2, "ip_lick"), (G2, "dl_joy")), armL=V((.86, .38, TT + .05)).lerp(V((.90, .22, TT + .12)), b0), armR=V((.44, .42, TT + .05)).lerp(V((.60, .22, TT + .12)), b0), look=-1, head_yaw=-.15, bob=.03 * g(B1 + 4, 5) + .04 * g(G2 + 6, 6))
         s_.at(-.585, .70, 12, .10).pose(f, pick(f, "bs_want", (DGH, "shock"), (DGH + 8, "laugh"), (B1, "shock"), (B1 + 8, "bs_drool"), (F1, "ck_awe"), (B2, "shock"), (B2 + 8, "ip_lick"), (G2, "dl_joy")), armL=V((-.42, .42, TT + .05)).lerp(V((-.36, .44, TT + .50)), g(B1 + 3, 9) + g(G2 + 6, 9)), armR=V((-.86, .40, TT + .05)).lerp(V((-.90, .44, TT + .50)), g(B1 + 3, 9) + g(G2 + 6, 9)), look=1, bob=.03 * abs(math.sin(f * .24)) + .05 * g(DGH + 3, 5))
     elif f < 1105:
-        k = ss((f - BOOM_) / 4); jy = .05 * abs(math.sin(f * .3)); b.hide(); (T1.go(t_, f, 0, 24, expr="ck_awe") if f < 1041 else t_.at(OX - .86, .34, 24, 0).pose(f, pick(f, "ck_awe", (BOOM_, "shock"), (LAY - 6, "hh_star"), (CRI, "rm_adore")), armL=V((OX - .62, .16, .98 + .25 * k + jy)), armR=V((OX - 1.10, .18, .85 + .38 * k + jy)), look=1, bob=jy)); (T2.go(s_, f, 0, -24, expr="ck_awe") if f < 1041 else s_.at(OX + .86, .32, -24, 0).pose(f, pick(f, "ck_awe", (BOOM_, "shock"), (LAY - 6, "hh_star"), (CRI, "ip_lick")), armR=V((OX + .62, .14, .90 + .25 * k + jy)), armL=V((OX + 1.08, .18, .78 + .36 * k + jy)), look=-1, bob=jy))
+        k = ss((f - BOOM_) / 4); jy = .05 * abs(math.sin(f * .3)); b.hide(); (T1.go(t_, f, 0, 24, expr="ck_awe") if f < 1041 else t_.at(OX - .74, .42, 24, 0).pose(f, pick(f, "ck_awe", (BOOM_, "shock"), (LAY - 6, "hh_star"), (CRI, "rm_adore")), armL=V((OX - .52, .22, .98 + .25 * k + jy)), armR=V((OX - .98, .26, .85 + .38 * k + jy)), look=1, bob=jy)); (T2.go(s_, f, 0, -24, expr="ck_awe") if f < 1041 else s_.at(OX + .74, .42, -24, 0).pose(f, pick(f, "ck_awe", (BOOM_, "shock"), (LAY - 6, "hh_star"), (CRI, "ip_lick")), armR=V((OX + .52, .22, .90 + .25 * k + jy)), armL=V((OX + .97, .26, .78 + .36 * k + jy)), look=-1, bob=jy))
     else: b.hide(); t_.hide(); s_.hide()
     # ---- oven: shakes, glows, bursts open; the croissant rides out on a wooden peel, swells and opens its layers
     k = ss((f - 1022) / 16) * (f < BOOM_); OV.e.location = (OX + .022 * k * math.sin(f * 2.3), 1.35, 0); OV.e.rotation_euler = (0, .012 * k * math.sin(f * 2.9), 0); q = spring((f - BOOM_) / 22, 6, 4) if f >= BOOM_ else .17 * k * abs(math.sin(f * 1.1)); OV.d.rotation_euler = (-1.95 * q, 0, 0); setem(OV.gm, mixcol("#ff9a3a", "#fff0a0", ss((f - BOOM_ + 2) / 4) * (1 - .6 * ss((f - 1066) / 18))), 1.1)

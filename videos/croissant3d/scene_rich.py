@@ -68,7 +68,7 @@ def anim(f):
         R = Euler((lerp(.9 * math.sin(lf * 7 + i), 0, ss((lf - .8) / .2)), lerp(.8 * math.cos(lf * 6 + i * 2), 0, ss((lf - .8) / .2)), lf * 4 + i)).to_matrix(); q.shape(lambda u, v: c + R @ V(((u - .5) * .52 * gw, (.5 - v) * .72 * gw, .06 * math.sin(u * 5 + f * .5 + i) * gw)), True)
     # Zang comes home with his suitcase, steps on his first papers, rides up on the growing pile
     if V1:
-        if f < 1188: ZG.go(Z, f, 0, 0, z=.10 * ss((f - 1181) / 5), expr=pick(f, "smile", (1182, "happy")), armR=(-.23, -.05, .50) if f < 1186 else None, armL=(.25, -.10, .60 + .42 * ss((f - 1164) / 5) * (1 - ss((f - 1178) / 6))))
+        if f < 1188: ZG.go(Z, f, 0, 0, z=.10 * ss((f - 1181) / 5), expr=pick(f, "smile", (1182, "happy")), head_yaw=-.75 * (1 - ss((f - 1181) / 6)), armR=(-.23, -.05, .50) if f < 1186 else None, armL=(.25, -.10, .60 + .42 * ss((f - 1164) / 5) * (1 - ss((f - 1178) / 6))))
         else:
             wv = ss((f - 1194) / 6); rc = ss((f - RICH + 8) / 7); tp = V((0, .25, top)); hd = .30 + .06 * math.sin(f * .45)
             aR = V((-.24, .16, top + .52)).lerp(V((-.34, .14, top + 1.02 + .05 * math.sin(f * .42))), wv); aL = V((.24, .16, top + .52)).lerp(V((.25, .02, top + .58)), wv).lerp(V((.42, .16, top + 1.06 + .05 * math.cos(f * .42))), rc)
@@ -92,7 +92,7 @@ def anim(f):
         if t < T_: o.location = (x, y, z); o.rotation_euler = (t * .35 + i, i, t * .22)
         else: b = t - T_; k = math.exp(-b / 4) * abs(math.sin(b * .8)); o.location = (x, y, zf + .14 * k + .012 * (i % 3)); o.rotation_euler = (math.pi / 2 + .5 * k + .10 * ((i % 5) - 2), 0, i)
         o.scale = (1.5,) * 3
-    if 1255 < f < 1275: burst(ST, f, RICH, (0, -.10, TOPZ + .22), .42, .66, .06, 14)
+    if 1255 < f < 1275: burst(ST, f, RICH, (0, -.10, TOPZ + .02), .56, .80, .06, 14)
     # one coin spins into the lens and covers the change of place
     bc = 1264 < f < 1292; on(BIGC, bc)
     # ---- roofs of Paris
