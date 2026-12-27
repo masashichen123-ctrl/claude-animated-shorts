@@ -32,8 +32,8 @@ for i in MB:
     if f_.normal.y > 0: bmesh.ops.reverse_faces(bm, faces=[f_])
     o = T.mesh_obj(f"mi{i}", bm, MIR, "noline", smooth=False); u = o.data.uv_layers.new(name="UVMap")
     for lp in o.data.loops: c = o.data.vertices[lp.vertex_index].co; u.data[lp.index].uv = ((c.x - x) / 1.76 + .5, (c.z - .46) / 3.17)
-    tubeobj(f"mf{i}", [V((x + a, YW - .06, z)) for a, z in AP], .065, GOLDM, .012, None, 8, closed=True); lth(f"mk{i}", [(0, 0), (.13, .02), (.16, .14), (.08, .26), (0, .28)], GOLDM, (x, YW - .10, 3.62), .010, None, 16)
-    xp = x + BAY / 2; hb(f"pl{i}", .44, .16, 3.5, (xp, YW - .07, 2.35), PINK if i % 2 else GRN, .02, .012); hb(f"pc{i}", .58, .26, .22, (xp, YW - .09, 4.16), GOLDM, .04, .012); hb(f"pb{i}", .56, .24, .26, (xp, YW - .09, .52), GOLDM, .04, .012)
+    tubeobj(f"mf{i}", [V((x + a, YW - .125, z)) for a, z in AP], .065, GOLDM, .018, None, 8, closed=True); lth(f"mk{i}", [(0, 0), (.13, .02), (.16, .14), (.08, .26), (0, .28)], GOLDM, (x, YW - .21, 3.62), .016, None, 16)
+    xp = x + BAY / 2; hb(f"pl{i}", .44, .16, 3.5, (xp, YW - .11, 2.35), PINK if i % 2 else GRN, .02, .018); hb(f"pc{i}", .58, .26, .22, (xp, YW - .16, 4.16), GOLDM, .04, .018); hb(f"pb{i}", .56, .24, .26, (xp, YW - .15, .52), GOLDM, .04, .018)
 FLA = T.flat("hh_flame", "#fff0a0", 1.5); FLO = T.flat("hh_flame2", "#ffb03a", 1.2); FL = []
 def candle(n, p, par=None, k=1.): lth(n, [(0, 0), (.026 * k, 0), (.026 * k, .15 * k), (0, .15 * k)], hm("wax", "#fff8e8", shade=(.84, .78, .86)), p, .006, par, 12); e = _em(n + "f"); e.parent = par; e.location = V(p) + V((0, 0, .15 * k)); [(setattr(q, "visible_shadow", False), setattr(q, "parent", e)) for q in (lathe(n + "a", [(0, 0), (.030 * k, .03 * k), (.026 * k, .06 * k), (0, .13 * k)], FLO, "noline", 12), )]; q = T.ell(n + "b", (.015 * k, .015 * k, .030 * k), (0, -.022 * k, .045 * k), FLA, c="noline", seg=10, rings=8); q.parent = e; q.visible_shadow = False; FL.append(e)
 CR = T.toon("hh_crys", "#e8f4ff", shadow=(.78, .80, 1.), ao=False)
