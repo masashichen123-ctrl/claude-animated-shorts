@@ -29,7 +29,8 @@ finish_uv()
 YAW = 62; SHX, SHY = .06, .16; S1 = Shoe("big", 2.30, .40, ol=.017); S1.put((SHX, SHY, PH), YAW)
 C_ = scaled(count(shoes=False), 1.04); H = Horse(saddle=False); ST = stars(9); PF = puffs(5)
 BALL = _em("ball"); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=22, v_segments=13, radius=.31); r_ = random.Random(5); DM = [hm("db" + str(i), c, shade=(.62, .58, .84)) for i, c in enumerate(("#dfe8fa", "#a9b8e8", "#ffffff", "#ff9ad8", "#8ad8ff", "#c8a8ff"))]
-for q in bm.faces: q.material_index = r_.choice((0, 0, 1, 1, 2, 2, 3, 4, 5))
+for q in sorted(bm.faces, key=lambda q: (round(q.calc_center_median().z, 3), round(math.atan2(q.calc_center_median().y, q.calc_center_median().x), 3))):   # sorted: blender hands the faces out in another order in every run
+    q.material_index = r_.choice((0, 0, 1, 1, 2, 2, 3, 4, 5))
 o = T.mesh_obj("dball", bm, DM, "noline", smooth=False); A(BALL, o, .014); lth("dcap", [(0, .27), (.075, .27), (.075, .36), (0, .36)], GOLDM, (0, 0, 0), .008, BALL, 20); _s = hrod("dstr", V((0, 0, .35)), V((0, 0, 4.2)), .010, INKT, 0, BALL); [setattr(q, 'visible_shadow', False) for q in bpy.data.objects if q.name.startswith('dstr')]
 DOT = []
 for i in range(16): q = T.ell(f"dot{i}", (1, .004, 1), (0, 0, 0), T.flat(f"hh_dot{i % 4}", ("#fff2a8", "#8ae8ff", "#ffa8e8", "#c8ffb0")[i % 4], 1., .75), c="noline", seg=20, rings=8); q.visible_shadow = False; DOT.append(q)

@@ -45,7 +45,7 @@ def chandelier(n, x, y, z, k=1.):
 CHA = [chandelier(f"ch{i}", x, .55, 3.35, 1.0) for i, x in enumerate((-2.2, 2.4, 7.4, 12.4, 17.4, 21.8, 26.2))]
 def candelabrum(n, x, y, h=1.55):
     lth(n, [(0, 0), (.20, 0), (.20, .05), (.07, .12), (.04, .30), (.075, .45), (.035, .60), (.03, h - .2), (.07, h - .1), (.03, h), (0, h)], GOLDM, (x, y, 0), .010, None, 22)
-    for i, (a, b) in enumerate(((-.24, .0), (0, .10), (.24, .0))): tubeobj(f"{n}b{i}", [V((x + a * u, y - .001, h - .06 + (b + .02) * u - .10 * math.sin(math.pi * u) * abs(a) * 4)) for u in (j / 6 for j in range(7))], .017, GOLDM, .006) if a else None; candle(f"{n}c{i}", (x + a, y, h - .04 + b), None, 1.25)
+    for i, (a, b) in enumerate(((-.24, .0), (0, .025), (.24, .0))): tubeobj(f"{n}b{i}", [V((x + a * u, y - .001, h - .06 + (b + .02) * u - .10 * math.sin(math.pi * u) * abs(a) * 4)) for u in (j / 6 for j in range(7))], .017, GOLDM, .006) if a else None; candle(f"{n}c{i}", (x + a, y, h - .04 + b), None, 1.25)
 for i in range(12): candelabrum(f"cd{i}", -9.1 + 2 * BAY * i / 1.0 * .5 * 1.0 if False else (-4.5 + i) * BAY + 0 if i % 1 == 0 else 0, YW - .55)
 # dais with throne for the king
 lth("dk", [(0, 0), (1.55, 0), (1.55, .12), (1.25, .12), (1.25, .24), (0, .24)], hm("kstep", "#7a3fc0"), (0, .35, 0), .014, None, 64, False); [lth(f"dkr{i}", [(r - .035, z - .03), (r + .02, z - .03), (r + .02, z + .025), (r - .035, z + .025)], GOLDM, (0, .35, 0), .007, None, 64, False) for i, (r, z) in enumerate(((1.55, .12), (1.25, .24)))]
