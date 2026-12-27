@@ -75,17 +75,18 @@ def foamtex(d, S):
             for oy in (-h, 0, h): fn(ox, oy)
     def blob_(cx, cy, a, b, ph, col, th=None, a0=0, a1=TAU, wob=.18):
         P_ = []
-        for i in range(49): t = lerp(a0, a1, i / 48); k = 1 + wob * math.sin(2 * t + ph) + wob * .6 * math.sin(3 * t + 2.1 * ph); P_.append((cx + a * k * math.cos(t), cy + b * k * math.sin(t)))
+        for i in range(193): t = lerp(a0, a1, i / 192); k = 1 + wob * math.sin(2 * t + ph) + wob * .6 * math.sin(3 * t + 2.1 * ph); P_.append((cx + a * k * math.cos(t), cy + b * k * math.sin(t)))
         def go(ox, oy):
             q = [(x + ox, y + oy) for x, y in P_]
             if th is None: d.polygon(q, fill=col)
             else:
-                for i, (x, y) in enumerate(q): t_ = th * math.sin(math.pi * i / 48) ** .6 if a1 - a0 < 6 else th; d.ellipse((x - t_, y - t_, x + t_, y + t_), fill=col)
+                for i, (x, y) in enumerate(q): t_ = th * math.sin(math.pi * i / 192) ** .6 if a1 - a0 < 6 else th; d.ellipse((x - t_, y - t_, x + t_, y + t_), fill=col)
         each(go)
     for i in range(7): blob_(r.uniform(0, w), r.uniform(0, h), w * r.uniform(.08, .15), h * r.uniform(.035, .06), r.uniform(0, 6), (0, 255, 0))
     for i in range(13):
         a0 = r.uniform(0, 6); u, v = (i % 4 + .5 + r.uniform(-.25, .25)) / 4, (i // 4 + .5 + r.uniform(-.25, .25)) / 3.3
         blob_(u * w, v * h, w * r.uniform(.05, .11), h * r.uniform(.025, .05), r.uniform(0, 6), (255, 255, 0), w * r.uniform(.006, .011), a0, a0 + r.uniform(2.2, 4.4), .10)
+    from PIL import ImageFilter; d._image.paste(d._image.filter(ImageFilter.GaussianBlur(w / 2048)))      # soft rim: no stairs near the camera
 STG, STK = _knob("rk_storm", "V"); OFFG, OFFK = _knob("rk_off", "RGB")
 def watermat(name, a, b, foam=("#ffffff", "#ffffff"), haze=("#bfe8fb", "#bfe8fb"), z=(-.5, .6), scale=5., cap=None, fade=(16., 48.), hz=(25., 120.), glint=.30, shade=(.60, .64, .90)):
     """a, b = (deep, middle, crest) for calm and storm, mixed by STK; z = heights of deep and crest; cap = height where white tops begin (moved by a node, cap value can be animated through .capk)"""
@@ -99,7 +100,7 @@ def watermat(name, a, b, foam=("#ffffff", "#ffffff"), haze=("#bfe8fb", "#bfe8fb"
     dif = N.new("ShaderNodeBsdfDiffuse"); s2 = N.new("ShaderNodeShaderToRGB"); L.new(dif.outputs[0], s2.inputs[0]); bw = N.new("ShaderNodeRGBToBW"); L.new(s2.outputs[0], bw.inputs[0]); lit = M_("DIVIDE", bw.outputs[0], T.KEY)
     sh = mr(lit, .10, .42); c = T._mix(N, L, T._mix(N, L, c, (*shade, 1), 1., "MULTIPLY"), c, sh); c = T._mix(N, L, c, (1, 1, 1, 1), M_("MULTIPLY", mr(lit, .50, .85), .16))
     of = N.new("ShaderNodeVectorMath"); of.operation = "ADD"; L.new(ge.outputs["Position"], of.inputs[0]); L.new(_grp(N, OFFG), of.inputs[1]); mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1 / scale, 1 / scale, 0); L.new(of.outputs[0], mp.inputs[0])
-    im = N.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(tex("rk_foam", (1024, 1024), foamtex), check_existing=True); im.image.colorspace_settings.name = "Non-Color"; L.new(mp.outputs[0], im.inputs[0]); sc_ = N.new("ShaderNodeSeparateColor"); L.new(im.outputs[0], sc_.inputs[0]); fd = mr(dist, fade[0], fade[1], 1., 0.)
+    im = N.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(tex("rk_foam", (4096, 4096), foamtex), check_existing=True); im.image.colorspace_settings.name = "Non-Color"; L.new(mp.outputs[0], im.inputs[0]); sc_ = N.new("ShaderNodeSeparateColor"); L.new(im.outputs[0], sc_.inputs[0]); fd = mr(dist, fade[0], fade[1], 1., 0.)
     c = T._mix(N, L, c, _hx(a[2]), M_("MULTIPLY", M_("MULTIPLY", sc_.outputs[1], fd), glint)); fc = T._mix(N, L, _hx(foam[0]), _hx(foam[1]), st); fc = T._mix(N, L, T._mix(N, L, fc, (.70, .76, .96, 1), 1., "MULTIPLY"), fc, sh); c = T._mix(N, L, c, fc, M_("MULTIPLY", sc_.outputs[0], fd)); m_cap = None
     if cap is not None:
         no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 1.1; no.inputs["Detail"].default_value = 1.; L.new(of.outputs[0], no.inputs["Vector"]); q = N.new("ShaderNodeValue"); q.outputs[0].default_value = cap; m_cap = q.outputs[0]
@@ -224,7 +225,7 @@ def flockmesh(kinds=("duck",), ol=.020, fine=.55, glasses=False):
 FOAMM = soft("ice_foam", "#ffffff", shade=(.74, .82, .98), lo=-.1, hi=1.)
 def ringm(name, r=.50, w=.07, seed=1, sy=1.18, mat=None):
     """wobbly ring of foam round a swimmer"""
-    q = random.Random(seed); ph = q.uniform(0, 6); bm = bmesh.new(); n, m = 40, 8; R = []
+    q = random.Random(seed); ph = q.uniform(0, 6); bm = bmesh.new(); n, m = 96, 8; R = []
     for i in range(n): a = TAU * i / n; rr = r * (1 + .05 * math.sin(3 * a + ph) + .04 * math.sin(5 * a + 2 * ph)); ww = w * (1 + .45 * math.sin(4 * a + ph) + .2 * math.sin(7 * a)); R.append([bm.verts.new(((rr + ww * math.cos(b)) * math.cos(a), (rr + ww * math.cos(b)) * math.sin(a) * sy, .035 * math.sin(b))) for b in (TAU * j / m for j in range(m))])
     for i in range(n): [bm.faces.new((R[i][j], R[(i + 1) % n][j], R[(i + 1) % n][(j + 1) % m], R[i][(j + 1) % m])) for j in range(m)]
     o = T.mesh_obj(name, bm, mat or FOAMM, "noline"); o.rotation_mode = "QUATERNION"; o.visible_shadow = False; return o
