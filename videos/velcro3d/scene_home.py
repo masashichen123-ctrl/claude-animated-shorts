@@ -12,7 +12,7 @@ def arch(nm, x0, x1, h, t, y0, y1, m):
     """door frame, one solid"""
     bm = bmesh.new(); pr = [(x0 - t, -.05), (x0, -.05), (x0, h), (x1, h), (x1, -.05), (x1 + t, -.05), (x1 + t, h + t), (x0 - t, h + t)]; a = [bm.verts.new((x, y0, z)) for x, z in pr]; b = [bm.verts.new((x, y1, z)) for x, z in pr]
     for q, fl in ((a, 1), (b, -1)): [bm.faces.new([q[i] for i in L][::fl]) for L in ((0, 1, 2, 7), (2, 3, 6, 7), (3, 4, 5, 6))]
-    [bm.faces.new((a[i], b[i], b[(i + 1) % 8], a[(i + 1) % 8])) for i in range(8)]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(nm, bm, m, "noline", smooth=False); _hull(o, .009, taper=0); return o
+    [bm.faces.new((a[i], b[i], b[(i + 1) % 8], a[(i + 1) % 8])) for i in range(8)]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(nm, bm, m, "noline", smooth=False); _hull(o, .015, taper=0); return o
 arch("dframe", -DX + .02, DX - .02, 2.0, .13, YB - .11, YB + .20, TRI)
 def outside(d, S):
     w, h = S; gradient(d, S, "#4aa0f0", "#a8dcfa", "#e2f5ff"); d.polygon([(0, h * .62), (w * .18, h * .30), (w * .36, h * .56), (w * .60, h * .20), (w, h * .60), (w, h), (0, h)], fill="#7f9cd8"); d.polygon([(w * .60, h * .20), (w * .50, h * .33), (w * .57, h * .31), (w * .63, h * .36), (w * .70, h * .30)], fill="#ffffff"); d.polygon([(w * .18, h * .30), (w * .11, h * .41), (w * .18, h * .38), (w * .25, h * .41)], fill="#ffffff")

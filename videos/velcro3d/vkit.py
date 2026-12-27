@@ -35,6 +35,8 @@ def tubes(name, paths, r, mat, ol=.006, par=None, m=10, r1=None):
     if ol:
         bm = bmesh.new(); [_tube_bm(bm, p, r + ol, m, None if r1 is None else r1 + ol) for p in paths]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bmesh.ops.reverse_faces(bm, faces=bm.faces[:]); h = T.mesh_obj(name + "_ol", bm, _ink_hull_mat(), "noline"); h.parent = o; h.visible_shadow = False
     return o
+def rod(name, a, b, r, mat, c="noline"): return tubes(name, [[V(a), V(b)]], r, mat, 0, None, 12)          # real size: the shared one is a scaled unit bar, so its outline shrinks away
+def ir(name, a, b, r, mat, ol=.006, par=None): return tubes(name, [[V(a), V(b)]], r, mat, ol, par, 12)
 def epatch(name, c, r, d, ang, mat, par, wob=.0, off=.003, seg=44, rings=9, ph=0.):
     """coat patch lying on an ellipsoid (centre c, radii r): round spot of angle ang about direction d (in unit-ball space)"""
     d = V(d).normalized(); u = d.orthogonal().normalized(); w = d.cross(u); bm = bmesh.new(); r = V(r); c = V(c); G = []

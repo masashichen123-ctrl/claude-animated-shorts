@@ -6,7 +6,7 @@ F0, F1 = 953, 1123; TWO, SQ, VEL, HOO, SHOE, STRAP, JACK, CLOSE = 967, 1004, 103
 def city(d, S):
     w, h = S; gradient(d, S, "#1f2a70", "#3f3f9c", "#a05ab0", "#ff8f8a", "#ffc48a"); R_ = random.Random(5)
     for i in range(46): x, y, r = R_.uniform(0, w), R_.uniform(0, h * .34), R_.uniform(2, 5); d.ellipse((x - r, y - r, x + r, y + r), fill="#fff3c8")
-    d.ellipse((w * .70 - 118, h * .135 - 118, w * .70 + 118, h * .135 + 118), fill="#fff6d0"); [d.ellipse((w * .70 + x - r, h * .135 + y - r, w * .70 + x + r, h * .135 + y + r), fill="#f0dfae") for x, y, r in ((-40, -30, 24), (35, 22, 32), (-22, 52, 16), (48, -46, 14))]
+    d.ellipse((w * .70 - 118, h * .135 - 153, w * .70 + 118, h * .135 + 153), fill="#fff6d0"); [d.ellipse((w * .70 + x - r, h * .135 + (y - r) * 1.3, w * .70 + x + r, h * .135 + (y + r) * 1.3), fill="#f0dfae") for x, y, r in ((-40, -30, 24), (35, 22, 32), (-22, 52, 16), (48, -46, 14))]
     x = -40
     while x < w:
         b = R_.uniform(150, 250); t = h * R_.uniform(.60, .70); c, rf = R_.choice((("#8a6ab8", "#4f3f8a"), ("#a878b8", "#5a4694"), ("#7a62b0", "#463a80"))); d.rectangle((x, t, x + b, h), fill=c); d.polygon([(x - 10, t), (x + 26, t - 70), (x + b - 26, t - 70), (x + b + 10, t)], fill=rf); d.rectangle((x + b * .6, t - 112, x + b * .6 + 34, t - 50), fill=c)
