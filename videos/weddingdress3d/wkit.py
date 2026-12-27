@@ -205,3 +205,24 @@ def church(x, y, k=1.):
 def fiddle(n="fd"):
     e = _em(n); m = wm("fid", "#c8642a", gloss=.5); blob(n + "b", [((0, 0, 0), (.075, .024, .070), O_), ((0, 0, .105), (.062, .024, .058), O_)], m, .008, e); hrod(n + "n", V((0, -.012, .14)), V((0, -.012, .33)), .013, wm("fidn", "#4a2a24"), .005, e); ell_(n + "s", (.020, .020, .028), (0, -.012, .345), m, .005, e, None, 12, 8); b = _em(n + "w"); hrod(n + "w1", V((0, 0, -.24)), V((0, 0, .24)), .007, wm("bowb", "#8a4a2a"), .0045, b); return e, b
 def lantern(n, loc, c, k=1.): q = ell_(n, (.115 * k, .115 * k, .13 * k), loc, T.flat("wd_ln" + c[1:], c, 1.12), .010, None, None, 20, 14); q.visible_shadow = False; [lth(f"{n}r{z}", [(0, 0), (.05 * k, 0), (.05 * k, .025 * k), (0, .025 * k)], GOLDM, V(loc) + V((0, 0, z * k)), .005, None, 14) for z in (-.145, .12)]; return q
+class Form:
+    """gown on a dressmaker's stand"""
+    def __init__(s, n, loc, col, trim=None, R=1.12, lace=False, collar=True, k=1., sash_=None, hem=.03, base="#a8603a"):
+        s.e = _em(n); s.e.location = loc; s.e.scale = (k,) * 3; WD = wm("fb" + base[1:], base); lth(n + "b", [(0, 0), (.17, 0), (.15, .03), (.03, .05), (.025, .70), (0, .70)], WD, (0, 0, 0), .008, s.e, 20); lth(n + "t", [(0, .60), (.10, .62), (.138, .74), (.130, .84), (.085, .89), (.045, .92), (.045, .975), (0, .975)], wm("fbu", "#f0d0a8"), (0, 0, 0), .008, s.e, 28); ell_(n + "k", (.035, .035, .040), (0, 0, 1.005), WD, .007, s.e, None, 16, 10)
+        m = [wm("g" + col[1:], col), wm("g" + (trim or col)[1:], trim or col)]; s.g = Skin(n + "_gw", 66, 22, m, par=s.e, ol=.011); s.R, s.hem = R, hem
+        if trim: mi = np.zeros((21, 66), int); mi[-1:] = 1; s.g.paint(mi)
+        a = -math.tau * np.arange(72) / 72; w = np.array([0, .02, .04, .06, .08])[:, None] * np.cos(12 * a)[None]; rr = np.array([.118, .160, .178, .190, .196]); zz = np.array([.888, .880, .855, .826, .800])
+        if collar: q = Skin(n + "_co", 72, 5, wt("lace2", lacetex("lace2", cells=14)) if lace else wm("ruf", "#fffaf0", shade=(.80, .76, .92)), par=s.e, ol=.0065, uv=True, t=.008); q.set(np.stack([rr[:, None] * (1 + w) * np.cos(a), rr[:, None] * (1 + w) * np.sin(a) * .88, np.broadcast_to(zz[:, None], (5, 72))], 2))
+        s.lc = Skin(n + "_lc", 144, 8, wt("lace", lacetex("lace")), par=s.e, ol=.0075, uv=True, t=.008) if lace else None; s.pose()
+    def pose(s, **k): s.g.set(gown_pts(66, 22, hem=s.hem, R=s.R, **k)); s.lc.set(gown_pts(144, 8, top=.47, hem=.235, R=s.R, grow=.016, scal=.016, **k)) if s.lc else None
+    def world(s, u, v, off=0.): p, n = s.g.at(u, v, off); return V(s.e.location) + p * s.e.scale.x, n
+class Stain:
+    """a wet patch that grows on a gown and follows its folds"""
+    def __init__(s, n, form, mat, u0=.25, v0=.6): s.f, s.u, s.v = form, u0, v0; s.g = Skin(n, 48, 5, mat, par=form.e, ol=.006, t=.004); s.g.vis(False)
+    def pose(s, r):
+        s.g.vis(r > .004)
+        if r <= .004: return
+        G = np.zeros((5, 48, 3))
+        for j, q in enumerate((.02, .35, .68, .92, 1.)):
+            for i in range(48): a = -math.tau * i / 48; k = r * q * (1 + .22 * math.sin(a * 5 + 1) + .10 * math.sin(a * 3)); G[j, i] = s.f.g.at(s.u + k * math.cos(a) / 1.9, s.v - k * math.sin(a) / .84, (.014, .014, .013, .010, .005)[j])[0]
+        s.g.set(G)
