@@ -35,7 +35,7 @@ EY = [Eye(BH, f"be{s}", (s * .165, -.300, .095), (.105, .080, .125), FUR, .016, 
 for s in (-1, 1): e = _em(f"bbr{s}"); e.parent = BH; e.location = (s * .17, -.285, .270); o = pline(f"bbrl{s}", [V((lerp(-.085, .085, i / 6), .0, .030 * math.sin(math.pi * i / 6))) for i in range(7)], .017); o.parent = e; BW.append((e, s))
 AR = []
 for s in (-1, 1): e = _em(f"bar{s}"); e.parent = BB; e.location = (s * .47, -.12, .86); J(shape(f"barm{s}", FUR, lambda x, y, z: (x * .135 * (1 + .12 * z), y * .145, z * .33 - .27), 28, 18), e); AR.append((e, s))
-D = Toy("duck", "du", .014); SCF = duckscarf(D, "#ff4a5e", .010); RG = ringm("rg", .47, .06, 2, 1.12); SP = Splash("sp", 16, .06, .009); SN = [T.ell(f"sn{i}", (1, 1, 1), (0, 0, 0), selflit("ar_sn", "#ffffff", 1.05), c="noline", seg=10, rings=6) for i in range(34)]; [setattr(o, "visible_shadow", False) for o in SN]
+D = Toy("duck", "du", .021); SCF = duckscarf(D, "#ff4a5e", .010); RG = ringm("rg", .47, .06, 2, 1.12); SP = Splash("sp", 16, .06, .009); SN = [T.ell(f"sn{i}", (1, 1, 1), (0, 0, 0), selflit("ar_sn", "#ffffff", 1.05), c="noline", seg=10, rings=6) for i in range(34)]; [setattr(o, "visible_shadow", False) for o in SN]
 finish_uv(); tinted(("ar_ice",) if False else ()); KICKS += [(1031, .4)]; PJ = 1006; PL_ = 1016
 def anim(f):
     AMB.default_value = (1, 1, 1, 1); u = ss((f - 965) / 20); sky2(SK0, SK1, u); light((.56, .70, -.50), 1.); SP.off()
@@ -57,5 +57,5 @@ def anim(f):
     for e, s in BW: e.location.z = .270 + .05 * pz * (s < 0) - .01 * pz * (s > 0) + .03 * sb; e.rotation_euler = (0, -.10 * s + .30 * pz * (1 if s > 0 else .6), s * .22)
     MO.scale = (1, 1, .35 + .9 * max(sb, .6 * bump(f, 1018, 6)))
     for e, s in AR: e.rotation_euler = (-.55 - .10 * math.sin(f * .07), -.12 * s, 0) if s > 0 else (lerp(-.55, -.95, pk) + .10 * bump(f, 1032, 2.5), lerp(.12, .72, pk), 0)
-    cams(f, [(950, 0, 975, (-.1, -4.9, 1.9), (-.1, 3.0, 5.8), 44, (-.15, -4.9, 1.8), (-.15, 3.0, 4.9), 44, .8, 8, V((-.6, 0, .6)), .0), (965, 30, 1016, (.02, -5.75, 1.62), (.10, 0, .92), 44, (.05, -5.25, 1.50), (.14, .2, .94), 43, -.8, 7, V((-.5, -.3, .8)), .0), (1008, 22, 1050, (.10, -4.75, 1.30), (.18, .2, 1.02), 42, (.08, -4.25, 1.22), (.17, .2, 1.03), 41, .8, 7, V((0, 0, .9)), .0)]); S.set(f)
+    cams(f, [(950, 0, 975, (-.1, -4.9, 1.9), (-.1, 3.0, 5.8), 44, (-.15, -4.9, 1.8), (-.15, 3.0, 4.9), 44, .8, 8, V((-.6, 0, .6)), .0), (965, 30, 1016, (-.04, -5.85, 1.62), (-.03, 0, .92), 44, (-.02, -5.35, 1.50), (.0, .2, .94), 43, -.8, 7, V((-.5, -.3, .8)), .0), (1008, 22, 1050, (.04, -4.85, 1.30), (.07, .2, 1.02), 42, (.08, -4.25, 1.22), (.15, .2, 1.03), 41, .8, 7, V((0, 0, .9)), .0)]); S.set(f)
 if __name__ == "__main__": finish(anim)

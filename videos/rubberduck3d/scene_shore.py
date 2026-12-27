@@ -58,7 +58,7 @@ CL = [cloud_(f"c{i}", (x, 62, z), s, i) for i, (x, z, s) in enumerate(((-8, 17, 
 G1 = Kid(Char("g1", shirt="#ff5a8a", hair="#6a3a26", hair_style="none", scale=.86), 11); hairdo(G1.ch, "#6a3a26"); bunches(G1.ch, "#6a3a26"); FI = Kid(Char("fi", shirt="#ffc82e", hair="#e8e2f0", hair_style="none", moustache=True), 17); hairdo(FI.ch, "#e8e2f0", .30); coat(FI.ch, "#ffc82e", 1.20); felt_hat(FI.ch, "#ffd23a", "#e8a020", 1.5); GR = Kid(Char("gr", shirt="#8a5cf0", hair="#d8d4ea", hair_style="none", scale=.94), 21); shell_hat(GR.ch, "swimcap", "#ff6fa8", .52, -.55, -.12, 1.07); specs(GR.ch, "#2f8f86")
 for i in range(5): a = TAU * i / 5; _add(GR.ch, T.ell(f"grf{i}", (.040, .018, .040), (.10 + .045 * math.cos(a), -RY * .80, RZ * .80 + .045 * math.sin(a)), WHT_, c="noline"), .007)
 _add(GR.ch, T.ell("grfc", (.026, .022, .026), (.10, -RY * .87, RZ * .80), YEL, c="noline"), .006)
-WHO = [(G1, Toy("frog", "tf", .015), brick("p0", "#3aa0e8"), 0., "bs_want", "bs_gape"), (FI, Toy("turtle", "tt", .015), brick("p1", "#e8505a"), D, "tn_glad", "laugh"), (GR, Toy("duck", "td", .015, True), brick("p2", "#3fb87a"), 2 * D, "gr_awe", "dl_joy")]
+WHO = [(G1, Toy("frog", "tf", .025), brick("p0", "#3aa0e8"), 0., "bs_want", "bs_gape"), (FI, Toy("turtle", "tt", .025), brick("p1", "#e8505a"), D, "tn_glad", "laugh"), (GR, Toy("duck", "td", .025, True), brick("p2", "#3fb87a"), 2 * D, "gr_awe", "dl_joy")]
 finish_uv(); tinted(())
 def anim(f):
     AMB.default_value = (1, 1, 1, 1); light((.50, .74, -.62), 1.); edge(f); cx = key(f, (788, -.10), (801, .10), (808, D - .10), (821, D + .10), (828, 2 * D - .10), (850, 2 * D + .06)); s = cx / D; i = int(s); i = max(0, min(1, i)); sky2(SKY[i], SKY[i + 1], ss(s - i))

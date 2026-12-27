@@ -40,7 +40,7 @@ for c in range(NC):
 I(balls("fdrip", [((-.55, -.60, .70), (.13, .07, .10)), ((-.44, -.62, .66), (.10, .06, .13)), ((-.60, -.60, .60), (.06, .05, .11)), ((.52, -.61, .71), (.12, .07, .08)), ((.62, -.59, .67), (.09, .06, .12))], LUM, 20, 12), .012, TUB, False)
 # ---------------- the kid with a hill of foam and a duck on its head
 KID = Kid(Char("kd", shirt="#ffffff", hair="#5a3222", hair_style="none", scale=1.0), 9); hairdo(KID.ch, "#5a3222", .56); HF = _em("hf"); HF.parent = KID.ch.head; I(balls("hfb", [((0, .02, RZ * 1.02), (.20, .17, .10)), ((-.14, .0, RZ * .93), (.11, .11, .09)), ((.14, .0, RZ * .93), (.11, .11, .09)), ((-.06, -.08, RZ * 1.10), (.11, .10, .08)), ((.08, -.07, RZ * 1.12), (.10, .10, .08)), ((.0, .08, RZ * 1.12), (.13, .10, .08))], LUM, 22, 14), .012, HF, False)
-D = Toy("duck", "du", .014, True); BRS = _em("brs"); I(tubes("brsb", [((0, 0, -.16), (0, 0, .10))], .024, t_("brs", "#ff8a35"), 14), .008, BRS); I(balls("brsh", [((0, 0, .15), (.055, .045, .08))], t_("brsh", "#fff2dc"), 18, 12), .008, BRS)
+D = Toy("duck", "du", .030, True); BRS = _em("brs"); I(tubes("brsb", [((0, 0, -.16), (0, 0, .10))], .024, t_("brs", "#ff8a35"), 14), .008, BRS); I(balls("brsh", [((0, 0, .15), (.055, .045, .08))], t_("brsh", "#fff2dc"), 18, 12), .008, BRS)
 SO = _em("sock"); m = t_("sock", "#e8505a"); I(balls("sockb", [((0, 0, 0), (.055, .05, .13)), ((-.05, 0, -.12), (.10, .05, .055))], m, 20, 14), .009, SO, False)
 PUF = [I(blob(f"puf{i}", (1, 1, 1), (0, 0, 0), LUM, "noline", i, 18, 12), .10, None, False) for i in range(18)]; BUB = []
 for i in range(9): e = _em(f"bub{i}"); I(T.ell(f"bba{i}", (1, 1, 1), (0, 0, 0), soft("bub", "#d4f4ff", shade=(.74, .80, 1.), lo=0., hi=1.1, gloss=.8), c="noline", seg=20, rings=14), .09, e, False); BUB.append(e)

@@ -44,7 +44,7 @@ mountain("mtb", ((-22, 17), (-9, 23), (4, 19), (17, 25), (30, 18)), 74, "#8fa0dc
 CL = [cloud_("c0", (-13, 66, 27.), 4.2, 2), cloud_("c1", (13, 70, 35), 5., 4), cloud_("c2", (3, 66, 21.), 3.2, 6)]
 # ---------------- people and toys
 WK = Kid(Char("wk", shirt="#e8443a", hair="#7a4526", hair_style="none", scale=1.0), 5); coat(WK.ch, "#ffae2b", 1.24, "#fff1dc"); beanie(WK.ch, "#8a4fe0", "#ffffff")
-KD, KB = .27, .37; D1, D2_, BV = Toy("duck", "d1", .015), Toy("duck", "d2", .015), Toy("beaver", "bv", .015, True); OT = [(Toy("duck", "o0", .015, fine=.7), (1.02, 1.15), 38, 0., .27), (Toy("beaver", "o1", .015, fine=.7), (-.95, 1.30), -30, 2., .28), (Toy("frog", "o2", .015, fine=.7), (2.15, .45), -28, 4., .27)]
+KD, KB = .27, .37; D1, D2_, BV = Toy("duck", "d1", .026), Toy("duck", "d2", .026), Toy("beaver", "bv", .024, True); OT = [(Toy("duck", "o0", .024, fine=.7), (1.02, 1.15), 38, 0., .27), (Toy("beaver", "o1", .024, fine=.7), (-.95, 1.30), -30, 2., .28), (Toy("frog", "o2", .024, fine=.7), (2.15, .45), -28, 4., .27)]
 P1, P2 = V((.50, -.12, 0)), V((-.52, -.22, 0)); PBV = V((.40, -.80, 0)); PB0 = V((1.42, -.45, 0)); SPL = Splash("sp", 16, .05, .008); GU = []
 for i in range(2):
     e = _em(f"gu{i}"); I(T.ell(f"gub{i}", (.30, .11, .11), (0, 0, 0), WHT, c="noline"), .018, e, False); I(T.ell(f"guk{i}", (.07, .035, .03), (.33, 0, 0), BILL, c="noline"), .012, e, False); L = []

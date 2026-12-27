@@ -51,7 +51,7 @@ def anim(f):
     # ---- the picture in the water: same line of sight, a bit nearer
     on = ss((f - 1088) / 12) * (1 - ss((f - 1117) / 9)); R_.hide(on < .02); [show(o, 0) for o in WL_]
     if on >= .02:
-        c = cam.location; k = .60; h0 = float(S.h(X, y, f)); p = V((X, y, h0)); z = lambda q: c + (V(q) - c) * k; wb = .012 * math.sin(f * .35); R_.root.location = z(p + V((0, -.12, -.30 - 1.7 * (1 - on)))); R_.root.rotation_quaternion = Euler((0, D2(-3) * math.sin(f * .13), D2(lerp(6, 172, tr)))).to_quaternion(); R_.root.scale = (k * (1 + wb), k, -k * (.92 + wb)); R_.act(lid=.02 if f < 1116 else .46, look=(0, -.5), nod=26 * lk * (1 - .25 * sh), beak=.9 * sh, wing=.1 + .5 * sh, bleach=bl, slip=sl)
-        for i, o in enumerate(WL_): q = V((X + (-.22, .24, -.05, .30, -.30)[i] + .03 * math.sin(f * .2 + i), y, h0 - .42 - .20 * i)); o.location = c + (q - c) * .40; o.rotation_euler = (1.2, 0, 0); show(o, .40 * on * (.8 + .3 * math.sin(f * .3 + i)))
+        c = cam.location; k = .40; h0 = float(S.h(X, y, f)); p = V((X, y, h0)); z = lambda q: c + (V(q) - c) * k; wb = .012 * math.sin(f * .35); R_.root.location = z(p + V((0, -.12, -.30 - 1.7 * (1 - on)))); R_.root.rotation_quaternion = Euler((0, D2(-3) * math.sin(f * .13), D2(lerp(6, 172, tr)))).to_quaternion(); R_.root.scale = (k * (1 + wb), k, -k * (.92 + wb)); R_.act(lid=.02 if f < 1116 else .46, look=(0, -.5), nod=26 * lk * (1 - .25 * sh), beak=.9 * sh, wing=.1 + .5 * sh, bleach=bl, slip=sl)
+        for i, o in enumerate(WL_): q = V((X + (-.22, .24, -.05, .30, -.30)[i] + .03 * math.sin(f * .2 + i), y, h0 - .42 - .20 * i)); o.location = c + (q - c) * .33; o.rotation_euler = (1.2, 0, 0); show(o, .33 * on * (.8 + .3 * math.sin(f * .3 + i)))
     WP.set(.5 * (f - 1164) / 9.5 if f > 1164 else 0)
 if __name__ == "__main__": finish(anim)
