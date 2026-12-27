@@ -82,6 +82,10 @@ finish_uv()
 KD, DD = today_kid(), today_dad(); CY = _em("cy"); A(CY, _cyl("cy0", .017, .13, (0, 0, .075), PUR), .006); A(CY, lathe("cy1", [(0, 0), (.005, 0), (.016, .018), (0, .018)], PUR, "noline", 18), .004); S1 = stars(8, "fa")
 D_ = H / 2 / math.tan(D2(43) / 2); KS = [(1210, (.22, -4.55, 1.62), (.02, .2, 1.10), 43), (1230, (.10, -4.40, 1.54), (.0, .2, 1.08), 43), (1252, (.0, -4.55, 1.50), (0, .2, 1.07), 43), (1280, (-.03, -4.40, 1.44), (-.01, .2, 1.06), 43), (1291, (.0, -3.75, 1.34), (0, .2, 1.05), 43), (1311, (0, FY - .018 - D_ * .992, PCZ), (0, FY, PCZ), 43)]
 KICKS += [(TADA + 1, .4), (ALIVE + 1, .5)]
+def turnhand(a, grip, off):
+    """the hand leaves the paper carried along by the turning body, round it and never through it"""
+    y0 = lerp(-128, -8, ss(clamp(1 / 9))); g = Matrix.Rotation(-D2(y0), 3, "Z") @ (grip - V((.42, -.02, .14))) / a.ch.scale; h = V((.27, -.20, .60))
+    r = lerp(math.hypot(g.x, g.y), math.hypot(h.x, h.y), off); t0 = math.atan2(g.x, -g.y); t1 = math.atan2(h.x, -h.y); t = lerp(t0, t1, off); return fol(a, 0, (r * math.sin(t), -r * math.cos(t), lerp(g.z, h.z, off)))
 _last = [None]
 def anim(f):
     C.ARM_L = .27; [show(o, 0) for o in S1]; q = paint(f); im = bpy.data.images.load(q); im.pack(); NT.image = im; os.remove(q)
@@ -89,7 +93,7 @@ def anim(f):
     _last[0] = im
     # ---- the kid colours in, hops down, shows it
     j = clamp((f - DONE - 1) / 8); p = lerp(.42, 1., clamp((f - 1212) / (DONE - 1212))); x0 = V((.42, -.02, .14)); x1 = V((.70, -.22, 0)); po = x0.lerp(x1, ss(j)); po.z = lerp(.14, 0, ss(j)) + 4 * .10 * j * (1 - j); yaw = lerp(-128, -8, ss(clamp((f - DONE + 1) / 9))); a = KD; a.at(po.x, po.y, yaw, po.z)
-    pt = onp(*FILL[min(len(FILL) - 1, max(1, int(len(FILL) * p)) - 1)]); off = ss((f - DONE) / 5); d = V((.55, -.75, .20)).normalized(); grip = pt + d * .085; hold = wpt(a, (.27, -.20, .60)); ho = grip.lerp(hold, off); cd = d.lerp(V((.15, -.35, 1)), off).normalized(); CY.location = ho - cd * .085; CY.rotation_euler = cd.to_track_quat("Z", "Y").to_euler()
+    pt = onp(*FILL[min(len(FILL) - 1, max(1, int(len(FILL) * p)) - 1)]); off = ss((f - DONE) / 5); d = V((.55, -.75, .20)).normalized(); grip = pt + d * .085; hold = wpt(a, (.27, -.20, .60)); ho = grip.lerp(hold, off) if f <= DONE else turnhand(a, grip, off); cd = d.lerp(V((.15, -.35, 1)), off).normalized(); CY.location = ho - cd * .085; CY.rotation_euler = cd.to_track_quat("Z", "Y").to_euler()
     up = fade(f, TADA - 2, TADA + 3) * (1 - fade(f, 1272, 1278)); hp = fade(f, ALIVE + 2, ALIVE + 6); wv = .03 * math.sin(f * .5); far = wpt(a, (-.21, -.10, .60)).lerp(V((.40, -.10, 1.18 + wv)), up); far = far.lerp(wpt(a, (-.33, -.14, 1.12 + wv)), hp); near = wpt(a, (.27, -.20, .60)); ho2 = ho.lerp(wpt(a, (.33, -.16, 1.05 - wv)), max(up * .6, hp)) if off >= 1 else ho
     KD.pose(f, pick(f, "cc_munch", (1226, "ck_awe"), (1236, "cc_munch"), (DONE, "dl_joy"), (1262, "tn_glad"), (1270, "worried"), (LAUGH + 1, "bs_beg"), (ALIVE + 2, "hh_star")), armL=ho2, armR=far if off >= 1 else wpt(a, (-.21, -.10, .60)).lerp(far, off), lean=.04 * (1 - off), bob=.03 * abs(math.sin(f * .4)) * max(up, hp), head_nod=-.10 * (1 - off) + .02 * math.sin(f * .5) * (1 - off), head_tilt=.06 * math.sin(f * .15) - .10 * bump(f, LAUGH + 4, 6), head_yaw=.35 * fade(f, 1266, 1272) * 0, squash=1 + .05 * bump(f, TADA + 1, 4) - .06 * bump(f, DONE + 9, 3) + .05 * bump(f, ALIVE + 5, 4)); halo(S1, f, TADA, (0, -.02, PCZ + .34), .36, .52, .060, 18, 8, 172)
     CY.location = KD.ch.hand_world("L") - cd * .085     # the crayon sits in the real hand
