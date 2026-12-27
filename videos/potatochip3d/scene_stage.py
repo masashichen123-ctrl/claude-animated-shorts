@@ -95,7 +95,7 @@ def anim(f):
         gr = [p + V((0, .012, 0)) for p in gr]
         ex = pick(g, "pc2_rage", (6, "pc2_yell"), (20, "pc2_rage"), (STAMP + 1, "shock"), (58, "pt_scream"), (80, "pc2_rage")); wob = .02 * math.sin(g * 1.7) * (g < STAMP)
         look = -1 if 62 <= g < 69 else 1 if 69 <= g < 77 else 0
-        CH.at(0, -1.35, 0).pose(g, ex, armL=gr[0], armR=gr[1], look=look, head_tilt=wob + (.12 * (look) if look else 0), head_nod=.10 * ss((g - 58) / 8) * (1 - ss((g - 80) / 6)) - .06 * hit, bob=.006 * math.sin(g * .9), nb=True)
+        CH.at(0, -1.35, 0).pose(g, ex, armL=gr[0], armR=gr[1], look=look, head_tilt=wob + .12 * (-ss((g - 60) / 5) + 2 * ss((g - 67) / 5) - ss((g - 75) / 5)), head_nod=.10 * ss((g - 58) / 8) * (1 - ss((g - 80) / 6)) - .06 * hit, bob=.006 * math.sin(g * .9), nb=True)
     elif g < 156:
         u = ss((g - THROW) / 6)
         if g < WALK: CH.at(0, -1.35, 0).pose(g, "pc2_yell", armL=V((.38, -1.62, .70)).lerp(V((.34, -1.40, .98)), u), armR=V((-.38, -1.62, .70)).lerp(V((-.34, -1.40, .98)), u), nb=True)

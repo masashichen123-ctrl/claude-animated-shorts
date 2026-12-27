@@ -77,8 +77,8 @@ def _chip_bm(nx, ny, th, part=0, sd=0, cv=1.):
 class Giant:
     """the giant chip: root in its middle, normal to local +z, radius 1 x .82 (scale it). crack(u): 0 whole; > 0 two halves with the red cross, which part further"""
     def __init__(s, name="gc", ol=.020, th=.085):
-        s.root = _em(name); mats = [chipmat(), CHB]; s.w = T.mesh_obj(name + "w", _chip_bm(34, 34, th), mats, "noline"); A(s.root, s.w, ol); s.h = []
-        for q in (-1, 1): e = _em(f"{name}h{q}"); e.parent = s.root; o = T.mesh_obj(f"{name}p{q}", _chip_bm(18, 40, th, q), [chipmat("x"), CHB], "noline"); A(e, o, ol * .8); s.h.append(e)
+        s.root = _em(name); mats = [chipmat(), CHB]; s.w = T.mesh_obj(name + "w", _chip_bm(44, 72, th), mats, "noline"); A(s.root, s.w, ol); s.h = []
+        for q in (-1, 1): e = _em(f"{name}h{q}"); e.parent = s.root; o = T.mesh_obj(f"{name}p{q}", _chip_bm(24, 72, th, q), [chipmat("x"), CHB], "noline"); A(e, o, ol * .8); s.h.append(e)
         s.whole(True)
     def whole(s, on_): on(s.w, on_); [on(h, not on_) for h in s.h]
     def halves(s, L, R):
@@ -131,7 +131,7 @@ def potato(name, r=.085):
 class Steam:
     """white puffs that shoot out of both ears: set(f, a, k): a = Act, k = strength 0..1; pure function of the frame"""
     def __init__(s, name, n=5, r=.060):
-        m = mk("steam", "#ffffff", shade=(.80, .80, .95)); s.n = n; s.r = r; s.o = [[puffball(f"{name}{q}{i}", [(0, 0, 0, .62), (.46, .1, .05, .42), (-.44, 0, -.05, .42), (.05, -.1, .40, .40)], m, .10, 1., 14) for i in range(n)] for q in (0, 1)]; [setattr(o, "visible_shadow", False) for L in s.o for o in L]
+        m = mk("steam", "#ffffff", shade=(.80, .80, .95)); s.n = n; s.r = r; s.o = [[puffball(f"{name}{q}{i}", [(0, 0, 0, .62), (.46, .1, .05, .42), (-.44, 0, -.05, .42), (.05, -.1, .40, .40)], m, .10, 1., 22) for i in range(n)] for q in (0, 1)]; [setattr(o, "visible_shadow", False) for L in s.o for o in L]
     def off(s): [show(o, 0) for L in s.o for o in L]
     def set(s, f, a, k, life=16):
         M_ = a.ch.head.matrix_world; sc_ = a.ch.scale
@@ -143,16 +143,22 @@ def tint(a, u, hot="#ff5a4a"):
     """face colour: 0 = white .. 1 = red with rage"""
     setcol(bpy.data.materials["skin_" + a.ch.name], mixcol("#fbf8f4", hot, u), (.86, .84, .93))
 # ================================================================ cast (same clothes in every scene)
+def crv(P, n=6):
+    """smooth curve through the points: n steps between two neighbours"""
+    P = [V(tuple(p) + (0,) * (3 - len(p))) for p in P]; Q = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]; r = []
+    for i in range(1, len(Q) - 2):
+        for j in range(n): t = j / n; a, b, c, d = Q[i - 1:i + 3]; r.append((b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t * t + (b * 3 - a - c * 3 + d) * t ** 3) * .5)
+    return r + [P[-1]]
 def toque(ch, k=1., tilt=0.):
     """tall chef's hat; returns its root (slides down the head with .location)"""
     e = _em(ch.name + "_tq"); e.parent = ch.head; e.location = (0, .012, RZ * .52); m = mk("toque", "#ffffff", shade=(.76, .74, .92)); B = RX * .97
-    prof = [(0, .40), (.10, .395), (.20, .37), (.262, .310), (.262, .25), (.222, .195), (B * .98, .165), (B * 1.0, .10), (B * 1.01, .0), (0, 0)]; o = lathe(ch.name + "tq", prof, m, "noline", 72, smooth=True)
-    for v in o.data.vertices: a = math.atan2(v.co.y, v.co.x); q = 1 + .060 * math.sin(a * 9) * ss((v.co.z - .17) / .06) * ss((.40 - v.co.z) / .06); v.co.x *= q; v.co.y *= q; v.co.z *= k; u = max(0, v.co.z - .15); v.co.x += tilt * u * u
+    prof = [(max(0., p.x), p.y) for p in crv([(0, .400), (.10, .394), (.19, .368), (.246, .318), (.258, .262), (.236, .210), (B * .985, .165)], 7)] + [(B * .985, .13), (B * 1.0, .06), (B * 1.01, .0), (0, 0)]; o = lathe(ch.name + "tq", prof, m, "noline", 72, smooth=True)
+    for v in o.data.vertices: a = math.atan2(v.co.y, v.co.x); q = 1 + .034 * math.sin(a * 9) * ss((v.co.z - .17) / .06) * ss((.40 - v.co.z) / .06); v.co.x *= q; v.co.y *= q; v.co.z *= k; u = max(0, v.co.z - .15); v.co.x += tilt * u * u
     A(e, o, .013); return e
 def curly(ch, col="#3a2430"):
     """thin twirled moustache"""
     for s in (-1, 1):
-        P_ = [V((s * x, -.012 * 0 - y, z)) for x, y, z in ((.006, 0, 0), (.040, .004, -.010), (.080, .0, -.006), (.108, -.010, .016), (.112, -.012, .042), (.094, -.006, .052), (.084, -.004, .038))]; q = tubeobj(f"{ch.name}cu{s}", P_, .0105, mk("cur" + col[1:], col, shade=(.6, .5, .7)), .0045, None, 10); q.parent = ch.head; q.location = (.006, -RY * 1.0, -RZ * .28)
+        P_ = crv([(s * x, -y, z) for x, y, z in ((-.003, 0, -.003), (.045, .004, -.013), (.088, .0, -.012), (.120, -.010, .006), (.129, -.014, .030), (.116, -.010, .043), (.103, -.006, .033))], 6); q = tubeobj(f"{ch.name}cu{s}", P_, .0105, mk("cur" + col[1:], col, shade=(.6, .5, .7)), .0045, None, 10); q.parent = ch.head; q.location = (.006, -RY * 1.0, -RZ * .28)
 def jacket(ch):
     """two rows of buttons and a red neckerchief"""
     fr = _tor(ch); m = mk("jbut", "#3a2f5a")

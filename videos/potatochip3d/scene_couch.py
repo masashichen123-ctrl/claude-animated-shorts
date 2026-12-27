@@ -23,7 +23,7 @@ def frm(n, x, z, w, h, fn, c): e = _em(n); e.location = (x, WY - .035, z + h / 2
 FM_ = [frm("f1", 1.78, 2.28, .52, .62, lambda d, S: (d.rectangle((0, 0, *S), fill="#ffd86a"), d.ellipse((S[0] * .18, S[1] * .20, S[0] * .82, S[1] * .72), fill="#ff6a5a"), d.ellipse((S[0] * .32, S[1] * .32, S[0] * .68, S[1] * .60), fill="#fff4d8")), "#2fb0a8"), frm("f2", 2.52, 2.62, .50, .40, lambda d, S: (gradient(d, S, "#8ae0ff", "#fff0c0"), d.polygon([(0, S[1]), (S[0] * .35, S[1] * .3), (S[0] * .7, S[1])], fill="#4ab878"), d.polygon([(S[0] * .4, S[1]), (S[0] * .75, S[1] * .42), (S[0], S[1] * .8), (S[0], S[1])], fill="#3a9a8a")), "#ffb52e"), frm("f3", 4.10, 2.40, .54, .54, lambda d, S: (d.rectangle((0, 0, *S), fill="#ff8ab0"), [d.ellipse((S[0] * x - 60, S[1] * y - 60, S[0] * x + 60, S[1] * y + 60), fill=c) for x, y, c in ((.3, .3, "#fff0d0"), (.7, .35, "#5a4ac8"), (.5, .72, "#ffd23f"))]), "#ff8a2a")]
 # sofa, low table, lamp, shelf, plants
 SO, SO2 = mk("coso", "#2fa8c8", shade=(.56, .54, .76)), mk("coso2", "#48c0dc", shade=(.58, .56, .78)); SY = 1.12; ib("sob", 2.30, .26, .92, (0, SY + .36, .47), SO, .08, .011); ib("sos", 2.20, .78, .22, (0, SY - .02, .17), SO, .05, .011); [ib(f"soc{i}", .70, .66, .15, (-.72 + .72 * i, SY - .06, .335), SO2, .05, .009) for i in range(3)]; [ib(f"soa{i}", .22, .80, .58, (s * 1.20, SY - .02, .31), SO, .07, .011) for i, s in enumerate((-1, 1))]
-TZ = .42; TY = .46; PY = 1.02; ib("tt", 1.30, .52, .05, (0, TY, TZ - .025), WOODL, .016, .010); [ir(f"tl{a}{b}", (a * .54, TY + b * .18, TZ - .04), (a * .60, TY + b * .22, -.02), .026, WOODK, .008) for a in (-1, 1) for b in (-1, 1)]
+TZ = .42; TY = .46; PY = .93; ib("tt", 1.30, .52, .05, (0, TY, TZ - .025), WOODL, .016, .010); [ir(f"tl{a}{b}", (a * .54, TY + b * .18, TZ - .04), (a * .60, TY + b * .22, -.02), .026, WOODK, .008) for a in (-1, 1) for b in (-1, 1)]
 pendant("pn", (0, .15, 2.72), 2.2, "#ffb52e", 1.1); PN2 = pendant("pn2", (HX, .35, 2.86), 2.0, "#ff6a5a", 1.0); pot("pt", (-1.62, 1.35, 0), 2.0, "#ffb52e", "#3ab868", 11, 5); pot("pt2", (HX + 1.30, 1.45, 0), 2.1, "#ff6a5a", "#3ab868", 11, 8)
 ib("sh", 1.30, .34, .06, (HX + .1, WY - .20, .78), WOODL, .012, .009); [ib(f"shl{s}", .06, .30, .76, (HX + .1 + s * .58, WY - .20, .38), WOODK, .010, .008) for s in (-1, 1)]; books("bk", HX - .48, HX + .0, WY - .20, .81, ("#ff6a5a", "#ffd23f", "#48c0dc", "#fff0d8", "#8a5cf0"), 3, .20, (.20, .30)); q = lth("lmb", [(0, 0), (.09, 0), (.05, .05), (.02, .10), (.02, .24), (0, .24)], GOLD, (HX + .50, WY - .22, .812), .007); lth("lms", [(.09, .32), (.20, .14), (.19, .14), (.08, .315)], T.toon("pc_shade", "#fff0c0", shadow=(.95, .80, .6)), (HX + .50, WY - .22, .86), .008, None, 30); glow("lmg", (HX + .50, WY - .46, 1.10), .55, "#ffd070", .45)
 fn = lambda u, a, b, s: V(a).lerp(V(b), u) - V((0, 0, 4 * s * u * (1 - u))); GA, GB = (1.55, WY - .28, 3.40), (5.2, WY - .28, 3.40); tubeobj("gar", [fn(i / 40, GA, GB, .30) for i in range(41)], .010, INKT, 0); PNN = []
@@ -58,7 +58,7 @@ ARMS = [arm_(f"ar{i}", c) for i, c in enumerate(("#8a5cf0", "#ff4f6a", "#48c0dc"
 BW = bowl("bw", .125, "#48c0dc"); chipheap("bwh", dome(.100, .100, .050, .046, 7, 16, .7), BW).location = (0, 0, .085); KC_ = [chip(f"kc{i}", i, .046) for i in range(2)]; GC = Giant("gc", .018); CR = [chip(f"cr{i}", i, .014) for i in range(14)]; PO = puffs("po", 8, "#ffffff"); STR = stars(8, "sr", "#ffe04a")
 finish_uv()
 # ================================================================ camera; the last frame equals the view of scene_stage on its chip
-KC = [(1121, (.08, -2.05, 1.26), (.02, .8, 1.00), 46), (1140, (.05, -2.25, 1.29), (.0, .7, 1.00), 46), (1158, (.0, -2.35, 1.30), (.0, .5, .90), 46), (1190, (-.08, -2.10, 1.25), (-.02, .5, .92), 46), (1212, (-.06, -2.02, 1.24), (.0, .5, .96), 46), (1228, (.02, -2.35, 1.34), (.0, .4, .90), 46), (1244, (.05, -2.55, 1.34), (.03, .4, .94), 46), (1261, (HX - .30, -3.00, 1.34), (HX - .22, .3, 1.26), 46), (1277, (HX + .02, -3.10, 1.34), (HX, .3, 1.30), 46), (1300, (HX + .05, -2.85, 1.30), (HX + .01, .3, 1.26), 46), (1312, (HX + .03, -2.60, 1.24), (HX, .2, 1.20), 46), (1328, (HX + .01, -2.20, 1.16), (HX, .1, 1.13), 46), (1337, (HX, -1.42, 1.03), (HX, -.2, .97), 46), (1345, (HX, -.84, .93), (HX, -.30, .915), 46)]
+KC = [(1121, (.08, -2.42, 1.28), (.02, .8, 1.00), 46), (1140, (.05, -2.50, 1.30), (.0, .7, 1.00), 46), (1158, (.0, -2.52, 1.31), (.0, .5, .90), 46), (1190, (-.05, -2.36, 1.28), (-.02, .5, .92), 46), (1212, (-.04, -2.30, 1.27), (.0, .5, .96), 46), (1228, (.02, -2.48, 1.35), (.0, .4, .90), 46), (1244, (.05, -2.62, 1.34), (.03, .4, .94), 46), (1261, (HX - .30, -3.00, 1.34), (HX - .22, .3, 1.26), 46), (1277, (HX + .02, -3.10, 1.34), (HX, .3, 1.30), 46), (1300, (HX + .05, -2.85, 1.30), (HX + .01, .3, 1.26), 46), (1312, (HX + .03, -2.60, 1.24), (HX, .2, 1.20), 46), (1328, (HX + .01, -2.20, 1.16), (HX, .1, 1.13), 46), (1337, (HX, -1.42, 1.03), (HX, -.2, .97), 46), (1345, (HX, -.84, .93), (HX, -.30, .915), 46)]
 KICKS += [(1156, .6), (1220, .25), (1312, 1.5), (1328, 2.3)]
 def camM(p, q): d = (V(q) - V(p)).normalized(); return Matrix.Translation(V(p)) @ d.to_track_quat("-Z", "Y").to_matrix().to_4x4()
 CS = camM((0, -2.04, .72), (0, -1.5, .705))
@@ -75,11 +75,10 @@ def anim(f):
         for i, o in enumerate(JC): a = clamp((t - i * .6) / 14); x = (-.09 + .045 * i); put(o, BG.matrix_world @ V((x + .06 * math.sin(math.pi * a) * (i - 2), .0, BGH * .84)) + V((0, 0, 4 * (.20 + .06 * (i % 3)) * a * (1 - a))), (a * 6.28 * (1 + i % 2) * (1 if i % 2 else -1), a * 3.14 * 2, i)); show(o, .048)
     puff(PO, f, 1156, V((0, TY - .10, TZ + .02)), .42, .075, 14, .10)
     # ---------------- the couch: middle one bored, looks up, one single chip (1213), crunch, then everybody
-    C.ARM_L = .285; SZ = .03; mids = dict(legs=((.10, -.42, .015), (-.10, -.42, .015)))
+    C.ARM_L = .285; SZ = .03; mids = dict(legs=((.095, -.325, .185 + .012 * math.sin(f * .23)), (-.095, -.325, .185 - .012 * math.sin(f * .23))))
     lap = lambda x, s: V((x + s * .16, PY - .30, .48)); upk = ss((f - 1138) / 5) * (1 - ss((f - 1152) / 4)); jump = .06 * bump(f, 1159, 4)
     ins = RIM + V((-.035, 0, -.05)); above = RIM + V((-.05, .0, .13)); show_ = V((-.205, PY - .36, 1.13)); m0 = V((.0, PY - RY - .06, 1.155 + SZ - RZ * .45 - .02))
     hR = lap(0, -1); hL = lap(0, 1)
-    if f >= 1184: hR = key(f, (1184, lap(0, -1)), (1194, above), (1200, ins), (1204, ins), (1208, above), (1213, show_), (1216, show_), (1220, m0 + V((-.03, 0, -.01))), (1222, m0 + V((-.03, 0, -.01))), (1227, above), (1229, ins))
     lean = .30 * ss((f - 1186) / 8) * (1 - ss((f - 1205) / 6)) + .26 * ss((f - 1222) / 5) * (1 - ss((f - 1246) / 8)); cp = 1204 <= f < 1222
     def dive(i, T0, per, ins_, mth, rest):
         """hand cycle: into the bag, out with a chip, eats; returns (position, chip visible, chip size)"""
@@ -89,14 +88,21 @@ def anim(f):
         return dive_(T0, per, ins_, mth, f)
     def dive_(T0, per, ins_, mth, f): q = ((f - T0) % per) / per; w = q * 2 if q < .5 else 2 - q * 2; w = ss(w); p = ins_.lerp(mth, w); p.z += .16 * math.sin(math.pi * w) ** .7; return p, (1 if .06 < q < .46 else 1 - (q - .46) / .12 if .46 <= q < .58 else 0)
     ex0 = pick(f, "bored", (1138, "bs_huh"), (1150, "shock"), (1164, "tn_glad"), (1178, "bs_want"), (1205, "cc_shine"), (1217, "bs_gape"), (1220, "cc_munch"), (1223, "ip_sly"), (1229, "cc_munch"))
+    pose0 = lambda hL_, hR_: P0.at(0, PY, 0, SZ).pose(f, ex0, armL=hL_, armR=hR_, lean=lean, head_nod=-.42 * upk + .16 * ss((f - 1152) / 5) * (1 - ss((f - 1176) / 8)) + .12 * bump(f, 1221, 3) - .05 * bump(f, 1213, 5), head_tilt=.08 * bump(f, 1213, 8) + .03 * math.sin(f * .1), look=0, bob=jump + .01 * abs(math.sin(f * .7)) * rm, **mids)
+    mouth = lambda a: a.ch.head.matrix_world @ V((0, -RY - .035, -RZ * .42))         # where the mouth really is, whatever the body does
+    pose0(hL, hR); upd(); m0 = mouth(P0)
+    if f >= 1184: hR = key(f, (1184, lap(0, -1)), (1194, above), (1200, ins), (1204, ins), (1208, above), (1213, show_), (1216, show_), (1220, m0 + V((-.03, 0, -.01))), (1222, m0 + V((-.03, 0, -.01))), (1227, above), (1229, ins))
     c0 = 0; c0b = 0; hL2 = hL
-    if f >= 1229: hR, c0 = dive(0, 1229, 13, ins, m0 + V((-.04, 0, -.01)), lap(0, -1)); hL2, c0b = dive(1, 1232, 13, RIM + V((.03, .02, -.05)), m0 + V((.05, 0, -.01)), lap(0, 1))
-    elif f >= 1225: hL2, c0b = dive(1, 1232, 13, RIM + V((.03, .02, -.05)), m0 + V((.05, 0, -.01)), lap(0, 1))
-    P0.at(0, PY, 0, SZ).pose(f, ex0, armL=hL2, armR=hR, lean=lean, head_nod=-.42 * upk + .16 * ss((f - 1152) / 5) * (1 - ss((f - 1176) / 8)) + .12 * bump(f, 1221, 3) - .05 * bump(f, 1213, 5), head_tilt=.08 * bump(f, 1213, 8) + .03 * math.sin(f * .1), look=0, bob=jump + .01 * abs(math.sin(f * .7)) * rm, **mids)
+    if f >= 1229: hR, c0 = dive(0, 1229, 13, ins, m0 + V((-.02, 0, -.01)), lap(0, -1)); hL2, c0b = dive(1, 1232, 13, RIM + V((.03, .02, -.05)), m0 + V((.02, 0, -.01)), lap(0, 1))
+    elif f >= 1225: hL2, c0b = dive(1, 1232, 13, RIM + V((.03, .02, -.05)), m0 + V((.02, 0, -.01)), lap(0, 1))
+    pose0(hL2, hR)
     side = []
     for a, s, T0, exs in ((P1, -1, 1227, ("ip_lick", "shock", "bs_want")), (P2, 1, 1228, ("neutral", "tn_awe", "bs_drool"))):
-        x = s * .60; mt_ = V((x - s * .02, PY - RY - .055, 1.155 + SZ - RZ * .45 - .02)); y0 = -s * 30 * ss((f - 1180) / 10); h1, c1 = dive(2, T0, 14, RIM + V((s * .085, .035, -.03)), mt_ + V((-s * .05, 0, 0)), lap(x, -s)); h2, c2 = lap(x, s).lerp(V((x + s * .26, PY - .20, 1.02 + .05 * math.sin(f * .8 + s))), ss((f - 1222) / 6) * (1 - ss((f - 1244) / 6))), 0; k = {"armL": h1, "armR": h2} if s < 0 else {"armR": h1, "armL": h2}
-        a.at(x, PY, y0, SZ).pose(f, pick(f, "bored" if s > 0 else "smile", (1140 + s, "bs_huh"), (1152, "shock"), (1166, exs[0]), (1206, exs[2]), (T0, "cc_munch")), lean=.30 * rm, head_nod=-.36 * upk + .10 * ss((f - 1156) / 6), head_yaw=-s * .25 * ss((f - 1156) / 8), bob=.055 * bump(f, 1160, 4) + .01 * abs(math.sin(f * .7 + s)) * rm, **mids); side += [(h1, c1), (h2, c2)]
+        x = s * .575; y0 = -s * 30 * ss((f - 1180) / 10); 
+        ps_ = lambda k_: a.at(x, PY, y0, SZ).pose(f, pick(f, "bored" if s > 0 else "smile", (1140 + s, "bs_huh"), (1152, "shock"), (1166, exs[0]), (1206, exs[2]), (T0, "cc_munch")), lean=.30 * rm, head_nod=-.36 * upk + .10 * ss((f - 1156) / 6), head_yaw=-s * .25 * ss((f - 1156) / 8), bob=.055 * bump(f, 1160, 4) + .01 * abs(math.sin(f * .7 + s)) * rm, **mids, **k_)
+        ps_({}); upd(); mt_ = mouth(a)
+        h1, c1 = dive(2, T0, 14, RIM + V((s * .085, .035, -.03)), mt_ + V((-s * .015, 0, 0)), lap(x, -s)); h2, c2 = lap(x, s).lerp(V((x + s * .26, PY - .20, 1.02 + .05 * math.sin(f * .8 + s))), ss((f - 1222) / 6) * (1 - ss((f - 1244) / 6))), 0; k = {"armL": h1, "armR": h2} if s < 0 else {"armR": h1, "armL": h2}
+        ps_(k); side += [(h1, c1), (h2, c2)]
     upd()
     for i, (h, c) in enumerate([(None, c0), (None, c0b)] + side):
         a, sd = ((P0, "R"), (P0, "L"), (P1, "L"), (P1, "R"), (P2, "R"), (P2, "L"))[i]; put(TC[i], hw(a, sd) + V((0, -.030, .035)), (1.2, .2, i)); show(TC[i], .050 * clamp(c))
@@ -106,12 +112,12 @@ def anim(f):
     if 1206 <= f < 1222: burst(STR, f, 1207, show_ + V((0, -.02, .06)), .10, .20, .045, 14)
     # six more arms from outside the picture
     for i, (A_, sx, sz, sy, T0) in enumerate(zip(ARMS, (-1.75, 1.75, -1.70, 1.70, -1.72, 1.72), (1.22, 1.30, .56, .60, .88, .94), (.16, .20, .06, .08, -.02, .0), (1225, 1227, 1229, 1231, 1233, 1235))):
-        s = -1 if sx < 0 else 1; pr = 16; off = V((sx * .74, sy, lerp(TZ + BGH + .1, sz, .8))); tg = RIM + V((s * (.045 + .028 * (i // 2)), -.035, -.03)); hov = tg + V((s * .10, -.05, .15)); q = (f - T0) / 7
+        s = -1 if sx < 0 else 1; pr = 16; off = V((sx * .80, sy, lerp(TZ + BGH + .1, sz, .8))); tg = RIM + V((s * (.045 + .028 * (i // 2)), -.035, -.03)); hov = tg + V((s * .10, -.05, .15)); q = (f - T0) / 7
         if f < T0 - 7 or f > 1247: [on(o, 0) for o in A_]; continue
         [on(o, 1) for o in A_]; c = 0
         if q < 0: w = ss(q + 1); p = off.lerp(hov, min(1, w / .7)) if w < .7 else hov.lerp(tg, (w - .7) / .3)
         else:
-            q = min(f, 1240) - T0; r = (q % pr) / pr; w = ss(r * 2 if r < .5 else 2 - r * 2); p = tg.lerp(hov, min(1, w / .3)) if w < .3 else hov.lerp(off, (w - .3) / .7 * (.62)); c = 1 if .05 < r < .56 else 0
+            q = min(f, 1240) - T0; r = (q % pr) / pr; w = ss(r * 2 if r < .5 else 2 - r * 2); p = tg.lerp(hov, min(1, w / .3)) if w < .3 else hov.lerp(off, (w - .3) / .7); c = 1 if .05 < r < .56 else 0
             if f > 1240: p = p.lerp(off + V((s * .4, 0, .1)), ss((f - 1240) / 6))
         pose_arm(A_, V((sx * 1.25, sy - .05, sz)), p); put(TC[6 + i], p + V((0, -.035, .040)), (1.2, .2 * s, i)); show(TC[6 + i], .050 if c and q >= 0 else 0)
     C.ARM_L = .235
