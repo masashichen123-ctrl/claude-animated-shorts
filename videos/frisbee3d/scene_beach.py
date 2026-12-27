@@ -137,8 +137,8 @@ def anim(f):
         if go: walk(a, f, x, y, D2(0) + a.yaw, abs(x - P4[i][0]), pulse(f, 726, 754, 4) if i == 1 else pulse(f, 722, 748, 4), st=.24, expr=ex, **(dict(armL=ha[0], armR=ha[1]) if i == 3 else {})); continue
         a.pose(f, ex, armL=ha[0], armR=ha[1], head_yaw=clamp(hy, -.65, .65), head_nod=clamp(hn, -.42, .06 if i == 0 else .3) * .85, head_tilt=.06 * math.sin(f * .27 + i * 2), nb=f > 600)
     for i, o in enumerate(COIN[:2]):
-        u = (f - 588 - 3 * i) / 11
-        if 0 < u < 1: o.location = V((-.24, -.10, .94)).lerp(V((FX - .16, FY - .42, .88)), u) + V((0, -.05, .34 * 4 * u * (1 - u))); o.rotation_euler = (1.2 + f * .9, f * .4, 0); show(o, 1)
+        u = (f - 587 - 2 * i) / 9
+        if 0 < u < 1: o.location = V((-.24, -.12, .78)).lerp(V((FX - .12, FY - .40, .62)), u) + V((0, -.05, .07 * 4 * u * (1 - u))); o.rotation_euler = (1.2 + f * .9, f * .4, 0); show(o, 1)
     # ---- the visitors
     for i, a in enumerate(AL):
         t = f - POP - 5 * i; rise = ss(t / 7) + .10 * bump(f, POP + 5 + 5 * i, 6); ax, ay = (1.62, 1.26) if i == 0 else (.98, 1.24); z = lerp(-.42, .60 if i == 0 else .72, rise); tagv(a.ch.root, t > -1); a.at(ax, ay, -10 if i == 0 else -22, z)

@@ -5,7 +5,7 @@ HANG, OFF, LIFT = 1016, 1038, 1103
 # hat hook on the wall, pull cord of the lamp, a cold tray, one last tin on the window sill
 HK = V((1.46, YB - .115, 1.60)); hb("hkb", .17, .04, .17, (HK.x, YB - .02, HK.z), OAKL, .012, .008); hrod("hk1", V((HK.x, YB - .03, HK.z)), HK, .014, IRN, .006); q = T.ell("hk2", (.026,) * 3, HK, IRN, c="noline", seg=14, rings=10); H(q, .006)
 LX, LY_ = 1.05, .95; CORD = Tube("cord", 6, .006, INKM, .0001, 6); CB = T.ell("cob", (.024, .024, .034), (0, 0, 0), mt("dk_cb", "#ffd23f"), c="noline", seg=14, rings=10); H(CB, .006)
-ib("trd", .60, .50, .03, (-1.15, .16, TBZ - .008), STLD, .008, .007); lth("pin", [(0, -.20), (.018, -.20), (.022, -.145), (.034, -.14), (.034, .14), (.022, .145), (.018, .20), (0, .20)], CRM, (.36, .06, TBZ + .030), .007, seg=20, rot=(0, math.pi / 2, .3))
+ib("trd", .60, .50, .03, (-1.15, .16, TBZ - .008), STLD, .008, .007); lth("pin", [(0, -.20), (.018, -.20), (.022, -.145), (.034, -.14), (.034, .14), (.022, .145), (.018, .20), (0, .20)], CRM, (.36, .06, TBZ + .050), .007, seg=20, rot=(0, math.pi / 2, .3))
 # cobweb in the empty shelf, crumbs, a mouse with the very last crumb
 WEBM = flatm("web", "#e8dcff", 1., .8); CX, CZ = SX1 - .05, SHZ[2] - .035; WB = [V((CX - .40 * math.sin(a), YB - .10, CZ - .36 * math.cos(a))) for a in (.12, .55, .98, 1.42)]
 [tubeobj(f"web{i}", [V((CX, YB - .10, CZ)), p], .005, WEBM, 0) for i, p in enumerate(WB)]; [tubeobj(f"wec{j}", [V((CX, YB - .10, CZ)).lerp(p, u) for p in WB], .0045, WEBM, 0) for j, u in enumerate((.4, .68, .94))]

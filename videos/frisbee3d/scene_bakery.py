@@ -8,7 +8,7 @@ FT = [Disc("ft0", "tin", pie="cream")]; FT[0].put((-1.30, .10, TBZ + .057), (0, 
 TR1 = ib("tray", .60, .56, .03, (-1.30, .10, TBZ - .008), STLD, .008, .007); FT[0].put((-1.30, .10, TBZ + .068), (0, 0, 1), .3)
 pies("ft1", "cherry", -1.72, .36, TBZ + .003, .2, .92); pies("ft2", "apple", -.74, .37, TBZ + .003, .5, .92); lth("bowl", [(0, 0), (.07, 0), (.15, .11), (.16, .12), (.145, .12), (.07, .02), (0, .02)], mt("by_bowl", "#3f8fd8", gloss=.5), (.92, .40, TBZ - .004), .008)
 [H(T.ell(f"ch{i}", (.033,) * 3, (.92 + .055 * math.cos(i * 1.3) * (i > 0), .40 + .055 * math.sin(i * 1.3) * (i > 0), TBZ + .085 + .035 * (i == 0)), CHER, c="noline", seg=16, rings=10), .005) for i in range(6)]
-lth("pin", [(0, -.20), (.018, -.20), (.022, -.145), (.034, -.14), (.034, .14), (.022, .145), (.018, .20), (0, .20)], CRM, (.62, .02, TBZ + .030), .007, seg=20, rot=(0, math.pi / 2, .5))
+lth("pin", [(0, -.20), (.018, -.20), (.022, -.145), (.034, -.14), (.034, .14), (.022, .145), (.018, .20), (0, .20)], CRM, (.62, .02, TBZ + .050), .007, seg=20, rot=(0, math.pi / 2, .5))
 STACK = [pies(f"ts{i}", "tin", STX + .01 * (i % 2), STY - .02 + .008 * (i % 3), STZ + .0245 * i + .002, i * .4) for i in range(7)]
 finish_uv()
 B, E_, W_ = baker(), eater(), worker(); CP = Disc("cp", "tin", pie="cherry"); ET = Disc("et", "tin"); WG = [wedge(f"wg{i}", ET.root, i) for i in range(8)]; TT = Disc("tt", "tin"); STM = [None, Steam("sb", 4)]; TRL = Trail("trl"); GS = [star(f"gs{i}", "#ffffff") for i in range(2)]; [H(o, .10) for o in GS]
@@ -40,7 +40,7 @@ def anim(f):
     # ---- eater: fork up, eats in no time, looks for more, finds the tin
     n = (f - EAT0) / (EAT1 - EAT0) * 8; left = 8 - int(clamp(n, 0, 8)); eat = pulse(f, EAT0 - 2, EAT1, 3); up = ss((f - UP) / 10) * (1 - ss((f - 260) / 9)); E_.at(EX, EY, 0); wait = 1 - ss((f - EAT0 + 4) / 4)
     show(ET.root, 1); q = eat * math.sin(f * 2.4); lk = ss((f - EAT1 - 2) / 6)
-    pt = ETP + V((0, 0, .008 * eat * math.sin(f * 2.9))); tilt = V((0, -.66, .75)); ep = mix(pt, V((EX + .03, EY - .46, .895 + .006 * w)), up); eu = V((0, 0, 1)).lerp(tilt, up); ET.put(ep, eu, 0.); hide(RF, f < EAT1 + 1)
+    pt = ETP + V((0, 0, .008 * eat * math.sin(f * 2.9))); tilt = V((0, -.66, .75)); ep = mix(pt, V((EX + .03, EY - .46, .918 + .006 * w)), up); eu = V((0, 0, 1)).lerp(tilt, up); ET.put(ep, eu, 0.); hide(RF, f < EAT1 + 1)
     if f <= PUT: show(ET.root, 0)
     for i, o in enumerate(WG): hide(o, not (PUT < f and (3, 7, 0, 4, 1, 6, 5, 2).index(i) < left))
     fh = V((EX - .22, EY - .30, .90 + .03 * w)); fl = V((EX + .22, EY - .30, .90 - .03 * w)); shv = lambda s, ph: V((EX + s * (.10 + .05 * math.sin(f * 2.1 + ph)), EY - .36 + .07 * math.cos(f * 2.1 + ph), .93 + .13 * math.sin(f * 2.1 + ph)))
