@@ -10,7 +10,7 @@ def shield(d, S):
     w, h = S; d.rectangle((0, 0, w, h), fill="#ffc22e"); d.ellipse((60, 60, w - 60, h - 60), fill="#fff4dc", outline="#c8862a", width=16); I = "#3a4aa0"; cx = w / 2; d.line((cx, h * .22, cx, h * .76), fill=I, width=20); d.line((w * .26, h * .34, w * .74, h * .34), fill=I, width=18); d.line((w * .38, h * .77, w * .62, h * .77), fill=I, width=20)
     for x in (.26, .74): d.line((w * x, h * .34, w * (x - .09), h * .58), fill=I, width=9); d.line((w * x, h * .34, w * (x + .09), h * .58), fill=I, width=9); d.pieslice((w * (x - .11), h * .49, w * (x + .11), h * .67), 0, 180, fill="#e8483f", outline=I, width=8)
 q = pic("shd", tex("tm_scales", (600, 600), shield), .50, .50, (0, -.42, .95), e, 1., .02); ib("jst", 0.9, .8, .82, (JX, JY + .95, .37), WOODD, .03, .013)          # step the judge stands on
-SB = A(e, _cyl("sbl", .16, .045, (-.54, -.16, DZ + .030), WOODD), .010); BK = [ib(f"bk{i}", .40, .28, .085, (.45, .02, DZ + .053 + .088 * i), m_(f"bkc{i}", ("#2f7fd8", "#ff5a5a", "#ffd23a")[i]), .015, .009, e) for i in range(3)]
+SB = A(e, _cyl("sbl", .16, .045, (-.46, -.10, DZ + .030), WOODD), .010); BK = [ib(f"bk{i}", .40, .28, .085, (.58, .02, DZ + .053 + .088 * i), m_(f"bkc{i}", ("#2f7fd8", "#ff5a5a", "#ffd23a")[i]), .015, .009, e) for i in range(3)]
 HM = _em("hm"); A(HM, tubes("hm0", [[V((0, 0, -.04)), V((0, -.40, 0))]], .022, WOODL, 0, None, 12), .008); A(HM, _cyl("hm1", .085, .24, (0, -.40, 0), WOODD), .010); [A(HM, torus(f"hm2{z}", .086, .014, (0, -.40, z), (0, 0, 0), GOLDK, c="noline", seg=28, rs=8), .005) for z in (-.075, .075)]
 ST = starset(8, "st", "#ffd83a"); DU = dust("du", 8)
 # cobwebs between wheel and trestle: fans of threads that grow; one small spider
@@ -61,14 +61,15 @@ def anim(f):
         if ang > 1e-4:          # tip the whole man sideways round his feet
             c = V((x, 1.0, WH.foot(q % 1)[1])); R_ = Matrix.Translation(c) @ Matrix.Rotation(ang, 4, "Y") @ Matrix.Translation(-c); bpy.context.view_layer.update(); a.ch.root.matrix_world = R_ @ a.ch.root.matrix_world
     # judge: listens, gets up, lifts the hammer, bang
-    lift = ss((f - 724) / 14); sw = clamp((f - 744) / 6) ** 2; rec = ss((f - 762) / 12); z = .78; sc_ = JU.ch.scale; JU.at(JX, JY + .66, 0, z); SBP = V((JX - .54, JY - .16, DZ + .055))
-    HP0 = V((JX - .52, JY + .28, DZ + .24)); HP1 = V((JX - .50, JY + .42, z + 1.46)); HP2 = V((JX - .54, JY + .24, DZ + .19)); h = HP0.lerp(HP1, lift).lerp(HP2, sw).lerp(HP0, rec * (f > 756)); an = lerp(lerp(.15, -1.15, lift), .0, sw) if f < 756 else lerp(0, .15, rec); an2 = damp(j, 4, 1.1) * -.10 if j > 0 else 0
+    lift = ss((f - 724) / 14); sw = clamp((f - 744) / 6) ** 2; rec = ss((f - 762) / 12); z = .78; sc_ = JU.ch.scale; JU.at(JX, JY + .66, 0, z); SBP = V((JX - .46, JY - .10, DZ + .055))
+    HP0 = V((JX - .46, JY + .31, DZ + .24)); HP1 = V((JX - .43, JY + .45, z + 1.40)); HP2 = V((JX - .46, JY + .30, DZ + .19)); h = HP0.lerp(HP1, lift).lerp(HP2, sw).lerp(HP0, rec * (f > 756)); an = lerp(lerp(.15, -1.15, lift), .0, sw) if f < 756 else lerp(0, .15, rec); an2 = damp(j, 4, 1.1) * -.10 if j > 0 else 0
     e = "skeptical" if f < 716 else "angry" if f < 742 else "pt_scream" if f < 763 else "tn_cross" if f < 780 else "worried" if f < 790 else "tn_glad"
     HM.location = h; HM.rotation_euler = (an + an2, 0, 0); no = math.sin((f - 767) * .42) * between(f, 767, 797, 5)
-    JU.pose(f, e, armR=h, armL=V((JX + .30, JY + .30, DZ + .035)) if f < 768 or f > 806 else V((JX + .30, JY + .30, DZ + .035)).lerp(V((JX + .34, JY + .38, z + 1.02 + .02 * math.sin(f * .6))), between(f, 768, 800, 5)), lean=.04 + .10 * sw * (1 - rec), head_yaw=lerp(24, 0, ss((f - 712) / 8)) * (f < 740) + 16 * no, head_nod=6 * sw * (1 - rec), head_tilt=6 * between(f, 780, 800, 6))
-    if j > 0: burst(ST, f, GAV, (JX - .54, JY - .34, DZ + .20), .14, .50, .075, 13, .1)
+    JU.pose(f, e, armR=h, armL=V((JX + .24, JY + .32, DZ + .035)) if f < 768 or f > 806 else V((JX + .24, JY + .32, DZ + .035)).lerp(V((JX + .34, JY + .38, z + 1.02 + .02 * math.sin(f * .6))), between(f, 768, 800, 5)), lean=.04 + .10 * sw * (1 - rec), head_yaw=lerp(24, 0, ss((f - 712) / 8)) * (f < 740) + 16 * no, head_nod=6 * sw * (1 - rec), head_tilt=6 * between(f, 780, 800, 6))
+    if j > 0: burst(ST, f, GAV, (JX - .46, JY - .28, DZ + .20), .14, .50, .075, 13, .1)
     if 0 < j < 20: puff(DU, f, GAV + 1, (0.2, -1.55, .06), 1.1, .17, 16)
     GU.at(-3.3, -2.6, -30 if f < 760 else lerp(-30, -120, ss((f - 760) / 10))); GU.pose(f, "bored" if f < GAV else "shock" if f < 768 else "smile", armL=(.14, -.19, .66), armR=(-.14, -.19, .64), bob=.02 * abs(math.sin(j * .4)) * math.exp(-j / 8) if j > 0 else 0)
+    GU.hide() if f >= 804 else None
     HANDS[1].rotation_euler = (0, .3 + f * .01, 0); HANDS[0].rotation_euler = (0, 5.2, 0)
     for i, w in enumerate(WB): w.grow(ss((f - 803 - 4 * i) / 18) if f >= 804 else 0)
     sa = lerp(A0 + TAU * .16, A0 + TAU * .40, ss((f - 806) / 30)); sr = .70 + .10 * math.sin(f * .3); SP.location = V((XW - .11, 0, Wheel.ZC)) + ry(sa) * sr; SP.rotation_euler = (0, .16 * math.sin(f * .5), D2(-62)); SE.pose(1 if f % 50 > 3 else .1, (.3 * math.sin(f * .2), -.1), None); on(SP, f >= 804); [on(o, f >= 804) for o in CAL]

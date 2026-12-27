@@ -21,7 +21,7 @@ framed("fr0", inv(0), .74, .59, (-.42, YB, 2.95), "#ffc22e"); framed("fr1", inv(
 DZ = .92; ib("dt", 2.9, 1.15, .10, (0, 0, DZ - .05), WOODL, .025, .013); ib("db", 2.6, .85, DZ - .10, (0, 0, (DZ - .10) / 2), WOODK, .02, .013); [ib(f"dp{x}", .74, .05, .56, (x, -.45, .44), WOODL, .015, .010) for x in (-.88, 0, .88)]
 [ib(f"pa{i}", .46, .60, .035, (-1.08 + .012 * i, .12, DZ + .022 + .038 * i), m_("pap" + str(i % 2), ("#fffaf0", "#ffe9c0")[i % 2]), .004, .007).__setattr__("rotation_euler", (0, 0, .08 * math.sin(i * 2))) for i in range(5)]
 lath("ink", [(0, 0), (.075, 0), (.08, .05), (.045, .09), (.045, .12), (0, .12)], m_("inkp", "#3a5ae0", gloss=.6), (1.12, .22, DZ), .008); tubes("quill", [[V((1.12 + .10 * t, .22 + .03 * t, DZ + .06 + .36 * t)) for t in np.linspace(0, 1, 7)]], .016, m_("quil", "#ffffff"), .006, None, 8, .004); PAD = ib("pad", .24, .20, .05, (.78, .10, DZ + .024), m_("padr", "#e02f3a"), .012, .008)
-def paper(d, S):
+def paper(d, S, seal=False):
     w, h = S; d.rectangle((0, 0, w, h), fill="#fff2d2"); d.rectangle((26, 26, w - 26, h - 26), outline="#d8a85a", width=10); I = "#3a3f9a"
     word(d, (w, int(h * .30)), "TRAINING", I, .30, dy=-.10); word(d, (w, int(h * .30)), "MACHINE", I, .30, dy=.26)
     x0, x1, y = w * .14, w * .84, h * .70; d.polygon([(x0, y), (x1, y - 40), (x1, y + 34), (x0, y + 74)], fill="#ffd98a"); d.line([(x0, y), (x1, y - 40), (x1, y + 34), (x0, y + 74), (x0, y)], fill=I, width=13, joint="curve")
@@ -29,33 +29,31 @@ def paper(d, S):
     d.line((x1 - 26, y - 40, x1 - 8, y - 300, x1 - 130, y - 330), fill=I, width=17, joint="curve"); X, Y = w * .46, y - 26          # a little man runs on it
     d.line((X, Y - 150, X + 26, Y - 250), fill=I, width=16); d.line((X, Y - 150, X + 74, Y - 90, X + 40, Y - 14), fill=I, width=15, joint="curve"); d.line((X, Y - 150, X - 60, Y - 80, X - 128, Y - 84), fill=I, width=15, joint="curve"); d.line((X + 22, Y - 236, X + 82, Y - 200, X + 120, Y - 238), fill=I, width=13, joint="curve"); d.line((X + 22, Y - 236, X - 40, Y - 206, X - 66, Y - 160), fill=I, width=13, joint="curve"); d.ellipse((X - 14, Y - 366, X + 104, Y - 248), fill="#ffffff", outline=I, width=13); d.ellipse((X + 52, Y - 322, X + 66, Y - 306), fill=I); d.ellipse((X + 78, Y - 322, X + 92, Y - 306), fill=I)
     d.line((x0 + 90, y + 130, x1 - 150, y + 96), fill="#e8483f", width=12); d.polygon([(x0 + 60, y + 133), (x0 + 116, y + 104), (x0 + 118, y + 150)], fill="#e8483f")
-PW, PH = .62, .80; TXP = tex("tm_patent", (930, 1200), paper); PP = Sheet("pp", TXP, PW, PH, 12, 14); SEAL = pic("seal", tex("tm_seal", (400, 400), lambda d, S: (d.rectangle((0, 0, *S), fill="#fff2d2"), d.regular_polygon((200, 200, 176), 24, fill="#f03a44"), d.ellipse((66, 66, 334, 334), fill="#fff2d2"), d.ellipse((88, 88, 312, 312), fill="#f03a44"), d.regular_polygon((200, 205, 88), 3, fill="#fff2d2"))), .150, .150, ZERO, None, 1., .002)
+def sealed(d, S):
+    paper(d, S); w, h = S; x, y, r = w * .18, h * .42, 104; d.regular_polygon((x, y, r), 24, fill="#f03a44"); d.ellipse((x - 78, y - 78, x + 78, y + 78), fill="#fff2d2"); d.ellipse((x - 66, y - 66, x + 66, y + 66), fill="#f03a44"); d.line((x - 30, y + 2, x - 8, y + 28, x + 34, y - 28), fill="#fff2d2", width=17, joint="curve")
+PW, PH = .62, .80; TXP = tex("tm_patent", (930, 1200), paper); PP = Sheet("pp", TXP, PW, PH, 12, 14); PP2 = Sheet("pp2", tex("tm_patent2", (930, 1200), sealed), PW, PH, 12, 14)
 STP = _em("stp"); A(STP, _cyl("st0", .082, .055, (0, 0, .028), WOODD), .008); lath("st1", [(.035, .05), (.028, .09), (.034, .14), (.058, .17), (.060, .21), (.035, .24), (0, .25)], REDK, ZERO, .008, STP, 24)
 CK = clerk_(); IV = inventor()
 def leaf(d, S): n = 1913; w, h = S; d.rectangle((0, 0, w, h), fill="#fffaf0"); d.rectangle((0, 0, w, h * .24), fill="#f0453c"); [d.ellipse((w * x - 22, h * .09, w * x + 22, h * .09 + 44), fill="#7a1f3a") for x in (.25, .75)]; word(d, S, str(n), "#3a2f6a", .40, dy=.10); d.rectangle((6, 6, w - 6, h - 6), outline="#e0c8a8", width=6)
 CV = Card("cv", tex("tm_y1913", (640, 720), leaf)); ST = starset(7, "st", "#ffd83a"); finish_uv(); HIT = 908
 def anim(f):
     reset(ST); j = f - HIT
-    CK.at(-.62, .84, 10); lift = ss((f - 889) / 9); dn = clamp((f - 903) / 5) ** 2; up = ss((f - 914) / 10); T_ = V((-.20 + .13, -.02, DZ + .016))          # clerk behind the desk stamps
-    p0 = V((.78 - .95, .20, DZ + .0)); a = V((-.22, .30, DZ + .03)); b = V((-.13, .20, DZ + .52)); c = T_ + V((0, 0, .003)); d_ = V((-.30, .34, DZ + .012)); p = a.lerp(b, lift).lerp(c, dn) if f < 912 else c.lerp(d_, up) + V((0, 0, .22 * math.sin(math.pi * up)))
-    STP.location = p; hnd = p + V((0, .012, .215)); CK.pose(f, "confused" if f < 893 else "ck_strain" if f < 908 else "happy" if f < 930 else "smile", armR=V((-.80, .56, DZ + .03)), armL=hnd, lean=.12 + .10 * dn * (1 - up), head_yaw=lerp(14, 34, up), head_nod=14 * (1 - up), bob=.03 * lift * (1 - dn))
+    up = ss((f - 914) / 10); fl = V((.02, .16, DZ + .009)); T_ = V((fl.x - .32 * PW, fl.y + .08 * PH, DZ + .016)); lift = ss((f - 889) / 10); dn = clamp((f - 903) / 5) ** 2; bk = between(f, 884, 902, 6)          # clerk behind the desk stamps
+    a = V((-.10, .40, DZ + .08 + .012 * math.sin(f * .35) * (1 - lift))); b = V((-.10, .42, DZ + .28)); c = T_ + V((0, 0, .003)); d_ = V((-.12, .40, DZ + .17)); p = a.lerp(b, lift).lerp(c, dn) if f < 912 else c.lerp(d_, up)
+    STP.location = p; hnd = p + V((0, .012, .215)); CK.at(-.50, .73, 10, .10); CK.pose(f, "confused" if f < 893 else "ck_strain" if f < 909 else "happy" if f < 930 else "smile", armR=V((-.78, .46, DZ + .03)), armL=hnd, lean=.12 + .16 * dn * (1 - up), head_yaw=lerp(14, 34, up), head_nod=12 * (1 - up), bob=.02 * lift * (1 - dn))
     # paper: lies on the desk, then the inventor grabs it and holds it up, at the end right into the lens
-    g = ss((f - 922) / 11); h = ss((f - 947) / 16); fl = V((-.07, -.13, DZ + .009)); hold = V((.66, -.86, 1.22)); wav = .012 * math.sin(f * .5) * g
+    g = ss((f - 922) / 9); g2 = ss((f - 928) / 9); h = ss((f - 947) / 16); hold = V((.46, -1.16, .64)); wav = .012 * math.sin(f * .5) * g
     def on_(u, v):
-        x, y = (u - .5) * PW, (v - .5) * PH; q0 = fl + V((x, -y, .004 * abs(math.sin(j * .9)) * (u - .5) ** 2 * math.exp(-max(0, j) / 5) if 0 < j < 20 else 0)); q1 = hold + V((x, .05 * math.sin(u * math.pi) + wav * math.sin(v * 3 + u * 2), -y)); q = q0.lerp(q1, g); q.z += .28 * math.sin(math.pi * g) * (1 - v) * .7 + .10 * math.sin(math.pi * g); q.y -= .24 * math.sin(math.pi * g); return q
-    if h > 0:
-        pass
+        x, y = (u - .5) * PW, (v - .5) * PH; q0 = fl + V((x, -y, .004 * abs(math.sin(j * .9)) * (u - .5) ** 2 * math.exp(-max(0, j) / 5) if 0 < j < 20 else 0)); q1 = hold + V((x, .05 * math.sin(u * math.pi) + wav * math.sin(v * 3 + u * 2), -y)); q = q0.lerp(q1, g); q.x = lerp(q0.x - .06 * ss((f - 922) / 4), q1.x, g2); q.z += .28 * math.sin(math.pi * g) * (1 - v) * .7 + .10 * math.sin(math.pi * g); q.y -= .24 * math.sin(math.pi * g); return q
     SH = lambda u, v: on_(u, v)
-    K = [(870, (-.06, -1.75, 2.25), (-.06, .0, 1.02), 46), (884, (-.10, -2.05, 2.15), (-.12, .12, 1.12), 46), (904, (-.08, -2.35, 1.85), (-.12, .2, 1.18), 46), (916, (.10, -2.7, 1.75), (.12, .1, 1.18), 46), (930, (.55, -3.25, 1.55), (.42, -.2, 1.18), 47), (945, (.66, -3.05, 1.48), (.60, -.5, 1.24), 46), (956, (.66, -2.25, 1.32), (.66, -.7, 1.22), 45), (965, (.66, -1.62, 1.22), (.66, -.8, 1.21), 45)]
+    K = [(870, (.04, -1.75, 2.30), (.02, .16, 1.0), 46), (886, (.28, -3.5, 2.0), (.24, .1, 1.08), 48), (904, (.28, -3.35, 1.85), (.24, .1, 1.10), 47), (917, (.30, -3.5, 1.70), (.28, .0, 1.06), 47), (930, (.44, -3.6, 1.45), (.40, -.4, .98), 47), (946, (.46, -3.2, 1.25), (.45, -.7, .92), 46), (956, (.46, -2.5, .90), (.46, -1.1, .74), 45), (965, (.46, -1.92, .66), (.46, -1.1, .64), 45)]
     camk(f, K, 7)
-    PP.shape(lambda u, v: tuple(SH(u, v))); e_ = .5
-    ce, ex, ey = V(SH(.5 + .125 / PW * .0 + .0, .5)), None, None; us, vs = .5 + (.13 - .0) / PW * 0 + .0, 0          # seal: stamped in the lower right corner of the drawing
-    US, VS = .5 + (T_.x - fl.x) / PW, .5 - (T_.y - fl.y) / PH; c0 = V(SH(US, VS)); eu = (V(SH(US + .02, VS)) - V(SH(US - .02, VS))).normalized(); ev = (V(SH(US, VS - .02)) - V(SH(US, VS + .02))).normalized(); n_ = eu.cross(ev).normalized(); M_ = Matrix((eu, -n_, ev)).transposed().to_4x4(); M_.translation = c0 + n_ * .0075; SEAL.matrix_world = M_; hide(SEAL, f < HIT)
+    PP.shape(lambda u, v: tuple(SH(u, v)), f < HIT); PP2.shape(lambda u, v: tuple(SH(u, v)), f >= HIT)          # the print appears under the stamp
     if j > 0 and f < 925: burst(ST, f, HIT, T_ + V((0, -.02, .06)), .10, .34, .055, 11, .05)
     # inventor beside the desk: hopes, cheers, lifts his paper
-    nerv = 1 - ss((f - 906) / 5); hopz = .10 * abs(math.sin((f - 909) * .30)) * between(f, 909, 922, 3); X_ = .66; IV.at(lerp(1.02, X_, g), lerp(-.62, -.60, g), lerp(-52, 0, g), 0)
-    hl, hr = V(SH(.985, .42)), V(SH(.015, .42)); l0, r0 = V((1.02 - .02, -.80, .86 + .05 * hopz)), V((.88, -.76, .86)); aL, aR = l0.lerp(hl, ss((f - 921) / 5)), r0.lerp(hr, ss((f - 921) / 5))
-    IV.pose(f, "nervous" if f < 908 else "gr_awe" if f < 921 else "grin", armL=aL if f > 920 else (.07, -.20, .74 + .02 * math.sin(f * .7) * nerv), armR=aR if f > 920 else (-.07, -.20, .72 - .02 * math.sin(f * .7) * nerv), bob=hopz, head_yaw=lerp(-8, 0, g), head_tilt=4 * math.sin(f * .25))
+    nerv = 1 - ss((f - 906) / 5); hopz = .10 * abs(math.sin((f - 909) * .30)) * between(f, 909, 922, 3); IV.at(lerp(.70, .46, g2), -.74, lerp(-50, 0, g2), 0); tk = ss((f - 918) / 4)
+    hl, hr = V(SH(.97, lerp(.93, .07, g))), V(SH(.03, .07)); l0, r0 = V((.54, -.92, .76)), V((.50, -.80, .76))
+    IV.pose(f, "nervous" if f < 908 else "gr_awe" if f < 921 else "grin", armL=l0.lerp(hl, tk) + V((0, 0, .02 * math.sin(f * .7) * nerv + hopz)), armR=r0.lerp(hr, ss((f - 930) / 6)) + V((0, 0, -.02 * math.sin(f * .7) * nerv + hopz)), bob=hopz, head_yaw=lerp(-8, 0, g2), head_tilt=4 * math.sin(f * .25))
     LMP.rotation_euler = (0, .05 * math.sin(f * .07), 0)
     if f < 886:
         bpy.context.view_layer.update(); Q = cam_quad(.30, math.degrees(cam.data.angle)); k = f - 871; t = max(0, k) / 9; dx, dy = 1.7 * t ** 1.8, -1.0 * t ** 1.6; ro = .6 * t; z_ = 1 + .10 * t
