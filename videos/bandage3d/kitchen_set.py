@@ -54,7 +54,7 @@ def pages(f, T0):
     for i, s in enumerate(PAGES):
         t = f - T0[i] if i < len(T0) else -1; on = 0 <= t < 34
         if not on: s.shape(None, False); continue
-        g = t / 34; y0 = YB - .085 - .05 * t; z0 = CZ - .01 + .035 * t - .0042 * t * t; x0 = CX + (.030 if i % 2 else -.034) * t
+        g = t / 34; y0 = YB - .085 - .0185 * t; z0 = CZ - .01 + .035 * t - .0042 * t * t; x0 = CX + (-.052 if i % 2 else -.034) * t
         a = -1.2 * g + .3; b = 2.2 * g * (1 if i % 2 else -1)
         def fn(u, v, a=a, b=b, x0=x0, y0=y0, z0=z0): x, z = (u - .5) * .54, (.5 - v) * .58; y = -.10 * math.sin(min(1, t / 6) * (v * 3.0 + t * .25)) * min(1, t / 5); q = Euler((a * min(1, t / 6), 0, b)).to_matrix() @ V((x, y, z)); return q + V((x0, y0, z0))
         s.shape(fn)

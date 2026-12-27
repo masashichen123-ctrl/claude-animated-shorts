@@ -55,7 +55,7 @@ def anim(f):
     R_ = Euler((ori, 0, .0)).to_matrix(); SCS.location = J.ch.hand_world("R") + R_ @ V((0, 0, .145 * .62)); SCS.rotation_euler = (ori, 0, 0); scs_a(sna)
     burst(ST, f, STICK, H2.tip(1, .35) + V((0, -.03, 0)), .05, .13, .030, 14); burst(ST, f, DONE, H2.tip(1, .35) + V((.05, .02, -.02)), .09, .17, .028, 9) if f >= DONE else None
     # ---------------- pets and things
-    CT.pose(f, .66, .20, TZ, -35 if f < 760 else 0, "sit", mouth="smile", eye="open" if f % 53 > 4 else "happy", hy=-.75 + .55 * fade(f, R0, R1) - .5 * fade(f, 625, 632) + .35 * math.sin((f - 630) * math.tau / 5 * .5) * (626 < f < 668), wag=.6); GR.location = (-1.72, 1.86, .85 + .151); GR.rotation_euler = (0, 0, .5); CA.pose((-1.02, 1.86, .852), 20, 0, 0, 0, "smile", None, 1, (.4, -.4))
+    CT.pose(f, .745, .20, TZ, -35 if f < 760 else 0, "sit", mouth="smile", eye="open" if f % 53 > 4 else "happy", hy=-.75 + .55 * fade(f, R0, R1) - .5 * fade(f, 625, 632) + .35 * math.sin((f - 630) * math.tau / 5 * .5) * (626 < f < 668), wag=.6); GR.location = (-1.72, 1.86, .85 + .151); GR.rotation_euler = (0, 0, .5); CA.pose((-1.02, 1.86, .852), 20, 0, 0, 0, "smile", None, 1, (.4, -.4))
     cure_ = H2.f[1]["st"].matrix_world.translation; glide(f, CAM_, 0, 9 if f < 735 else 11, V((lerp(0, -.5, fade(f, 670, 696)), .75, .85)).lerp(cure_, fade(f, 736, 742)))
     GW.set((f - 545) / 26., 0)
 KICKS += [(q, .16) for q in LAND] + [(SNIP, .35), (STICK, .4), (DONE, .5)]
