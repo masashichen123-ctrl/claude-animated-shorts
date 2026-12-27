@@ -4,8 +4,8 @@
 import os, sys, ast
 _M = os.path.dirname(os.path.abspath(__file__)); sys.path.append(os.path.join(_M, "..", "playdoh3d")); sys.path.insert(1, os.path.join(_M, "..", "barber3d"))
 import look as _LK
-_LK.PRESETS["ohio"] = dict(top="#1f78e0", mid="#6cc0ff", hor="#fff0c8", gnd="#c89a70", sun=(.58, .62, -.60), col="#fff0cc", tint=(1.06, 1.0, .90), k=1.)
-_LK.PRESETS["fair"] = dict(top="#4a58d0", mid="#ff9a72", hor="#ffe08a", gnd="#b87a68", sun=(-.62, .56, -.48), col="#ffdca0", tint=(1.10, .98, .82), k=1.)
+_LK.PRESETS["ohio"] = dict(top="#1f78e0", mid="#6cc0ff", hor="#fff0c8", gnd="#c89a70", sun=(.28, .66, -.80), col="#fff0cc", tint=(1.06, 1.0, .90), k=1.)
+_LK.PRESETS["fair"] = dict(top="#4a58d0", mid="#ff9a72", hor="#ffe08a", gnd="#b87a68", sun=(-.30, .68, -.74), col="#ffdca0", tint=(1.10, .98, .82), k=1.)
 _LK.PRESETS["shop"] = dict(top="#1c2468", mid="#5a3f98", hor="#ff8a6a", gnd="#3a2a58", sun=(.50, .72, -.60), col="#ffd89a", tint=(1.10, .97, .80), k=1.)
 _LK.PRESETS["harbour"] = dict(top="#0f5a7a", mid="#1fa0a0", hor="#ffb25a", gnd="#2a5060", sun=(.60, .62, -.58), col="#ffe0a8", tint=(1.08, .99, .84), k=1.)
 _LK.PRESETS["gallery"] = dict(top="#3a1f70", mid="#6a3fb0", hor="#9a6ae0", gnd="#40286a", sun=(.52, .74, -.62), col="#fff0d4", tint=(1.05, 1., .92), k=1.)
@@ -240,7 +240,7 @@ class Curtain:
         for q, sk in s.o:
             u = np.linspace(0, 1, s.k + 1); co = []
             for z in s.Z:
-                wd = s.w / 2 * lerp(1.02, lo, k); wv = .012 * math.sin(f * .13 + z * 4) * (1 - z); x = s.w / 2 * 1.03 - u * (wd + wv); amp = lerp(.050, .10, k) * (1.15 - .25 * z); co.append(np.stack([q * x, s.y + amp * np.cos(u * TAU * s.nf) + .02 * k, np.full(s.k + 1, s.z0 + s.h * z)], 1))
+                wd = s.w / 2 * lerp(1.055, lo, k); wv = .012 * math.sin(f * .13 + z * 4) * (1 - z); x = s.w / 2 * 1.03 - u * (wd + wv); amp = lerp(.050, .10, k) * (1.15 - .25 * z); co.append(np.stack([q * x, s.y + q * .035 * (1 - k) + amp * np.cos(u * TAU * s.nf) + .02 * k, np.full(s.k + 1, s.z0 + s.h * z)], 1))
             sk.set(np.concatenate(co))
 def tumble(name, r=.26):
     e = _em(name); m = mk("tumb", "#d89a4a", shade=(.62, .48, .62)); R = random.Random(5); b = T.ell(name + "c", (r * .62,) * 3, (0, 0, 0), mk("tumb2", "#a86a38", shade=(.6, .46, .62)), c="noline", seg=20, rings=12); A(e, b, .008)
