@@ -1,6 +1,10 @@
 # The dangerous kitchen of 1920: used by scene_kitchen (day) and scene_night (lamp light). Import after setting BLIGHT.
 from bkit import *; from bkit import _em, _hull, _cyl
 YB = 2.2; NIGHT = os.environ.get("BLIGHT") == "lampnight"
+def ni(c, k=(.50, .46, .92)):
+    """colour of the room in the lamp-lit night"""
+    if not NIGHT: return c
+    v = [int(c[i:i + 2], 16) * q for i, q in zip((1, 3, 5), k)]; return "#%02x%02x%02x" % tuple(int(min(255, x)) for x in v)
 def checks(d, S):
     w, h = S; n = 4; q = w / n
     for i in range(n):
@@ -10,12 +14,12 @@ def tiles_(d, S):
     w, h = S; n = 6; q = w / n; r = random.Random(2); d.rectangle((0, 0, w, h), fill="#fff4dc")
     for i in range(n):
         for j in range(n): c = r.choice(("#ffe2a0", "#ffe2a0", "#ffd98a", "#ffeab8")); d.rounded_rectangle((i * q + 6, j * q + 6, i * q + q - 6, j * q + q - 6), 14, fill=c); d.line((i * q + 24, j * q + 26, i * q + 70, j * q + 26), fill="#fff8e0", width=7)
-WLM = T.toon("ks_wall", "#ffffff", tex=tex("ks_wallp", (768, 768), lambda d, S: wallpaint(d, S, "#f2745c", "#f5806a", "#ffb08a", 6)), shadow=SH); TIM = T.toon("ks_tile", "#ffffff", tex=tex("ks_tilep", (1024, 1024), tiles_), shadow=SH)
-CAB, CABD, TOPM, TRIM, WDT, WDL = bm_("cab", "#3f78c8", shade=(.56, .56, .84)), bm_("cabd", "#5a94e0", shade=(.58, .58, .86)), bm_("top", "#fff0d2", shade=(.80, .72, .84)), bm_("trim", "#fff0d2", shade=(.80, .72, .84)), bm_("wdt", "#d08a48", shade=(.66, .50, .64)), bm_("wdl", "#9a5a34", shade=(.62, .48, .66)); FE = bm_("fe", "#4a4f7a", shade=(.52, .50, .80), gloss=.5); FEL = bm_("fel", "#646ca0", shade=(.54, .52, .82), gloss=.5)
+WLM = T.toon("ks_wall", ni("#ffffff", (.56, .44, .86)), tex=tex("ks_wallp", (768, 768), lambda d, S: wallpaint(d, S, "#f2745c", "#f5806a", "#ffb08a", 6)), shadow=SH); TIM = T.toon("ks_tile", ni("#ffffff", (.60, .52, .84)), tex=tex("ks_tilep", (1024, 1024), tiles_), shadow=SH)
+CAB, CABD, TOPM, TRIM, WDT, WDL = bm_("cab", ni("#3f78c8"), shade=(.56, .56, .84)), bm_("cabd", ni("#5a94e0"), shade=(.58, .58, .86)), bm_("top", ni("#fff0d2"), shade=(.80, .72, .84)), bm_("trim", ni("#fff0d2"), shade=(.80, .72, .84)), bm_("wdt", "#d08a48", shade=(.66, .50, .64)), bm_("wdl", "#9a5a34", shade=(.62, .48, .66)); FE = bm_("fe", "#4a4f7a", shade=(.52, .50, .80), gloss=.5); FEL = bm_("fel", "#646ca0", shade=(.54, .52, .82), gloss=.5)
 DX0, DX1, DH = 2.62, 3.72, 2.02; DXM = (DX0 + DX1) / 2
 def wb(nm, x0, x1, z0, z1, m, k=1.5): o = T.box(nm, (x1 - x0, .16, z1 - z0), ((x0 + x1) / 2, YB + .08, (z0 + z1) / 2), m, c="noline"); T.uv_box(o, k)
 for i, (a, b) in enumerate(((-6.5, DX0), (DX1, 8.5))): wb(f"wt{i}", a, b, 0, 1.22, TIM, 1.3); wb(f"wu{i}", a, b, 1.22, 5, WLM)
-wb("wo", DX0, DX1, DH, 5, WLM); o = T.box("floor", (17, 9.4, .1), (1, -2.5, -.05), T.toon("ks_floor", "#ffffff", tex=tex("ks_floorp", (1024, 1024), checks), shadow=SH), c="noline"); T.uv_box(o, 1.9)
+wb("wo", DX0, DX1, DH, 5, WLM); o = T.box("floor", (17, 9.4, .1), (1, -2.5, -.05), T.toon("ks_floor", ni("#ffffff"), tex=tex("ks_floorp", (1024, 1024), checks), shadow=SH), c="noline"); T.uv_box(o, 1.9)
 for i, (a, b) in enumerate(((-6.5, DX0 - .12), (DX1 + .12, 8.5))): ib(f"mt{i}", b - a, .10, .07, ((a + b) / 2, YB - .02, 1.24), TRIM, .01, .007); ib(f"mb{i}", b - a, .10, .13, ((a + b) / 2, YB - .02, .055), TRIM, .01, .007)
 def arch(nm, x0, x1, h, t, y0, y1, m):
     bm = bmesh.new(); pr = [(x0 - t, -.05), (x0, -.05), (x0, h), (x1, h), (x1, -.05), (x1 + t, -.05), (x1 + t, h + t), (x0 - t, h + t)]; a = [bm.verts.new((x, y0, z)) for x, z in pr]; b = [bm.verts.new((x, y1, z)) for x, z in pr]
@@ -35,10 +39,10 @@ def mix_emit(name, pa, pb, k=1.):
     L.new(mx.outputs["Result"], e.inputs[0]); L.new(e.outputs[0], o.inputs[0]); mx.inputs["Factor"].default_value = 0.; return m, mx.inputs["Factor"]
 SKY, SKYF = mix_emit("ks_sky", tex("ks_day", (900, 900), out_day), tex("ks_night", (900, 900), out_night)); SKYF.default_value = 1. if NIGHT else 0.
 WX = -1.62; o = pic("wiv", tex("ks_day", (900, 900), out_day), 1.10, 1.04, (WX, YB - .012, 1.98), d=.02); o.data.materials[0] = SKY
-lattice("wif", [(WX - .63, WX - .54), (WX - .018, WX + .018), (WX + .54, WX + .63)], [(1.37, 1.47), (1.965, 1.998), (2.49, 2.58)], YB - .085, YB + .02, TRIM); ib("wis", 1.42, .22, .055, (WX, YB - .10, 1.36), TRIM, .012); ir("crod", (WX - .86, YB - .28, 2.68), (WX + .86, YB - .28, 2.68), .022, GLD); CUR = bm_("curt", "#ffc93a", shade=(.80, .60, .60))
+lattice("wif", [(WX - .63, WX - .54), (WX - .018, WX + .018), (WX + .54, WX + .63)], [(1.37, 1.47), (1.965, 1.998), (2.49, 2.58)], YB - .085, YB + .02, TRIM); ib("wis", 1.42, .22, .055, (WX, YB - .10, 1.36), TRIM, .012); ir("crod", (WX - .86, YB - .28, 2.68), (WX + .86, YB - .28, 2.68), .022, GLD); CUR = bm_("curt", ni("#ffc93a", (.62, .48, .80)), shade=(.80, .60, .60))
 cloth("cu0", WX - .80, WX - .42, YB - .28, 1.44, 2.66, 4, .035, CUR); cloth("cu1", WX + .42, WX + .80, YB - .28, 1.44, 2.66, 4, .035, CUR)
 o = pic("out", tex("ks_day", (900, 900), out_day), 5.4, 5.4, (DXM, 5.4, 1.5), d=.02); o.data.materials[0] = SKY; o = T.box("outg", (5, 3.0, .1), (DXM, 3.90, -.056), T.toon("ks_og", "#ffffff", tex=tex("ks_mead", (1024, 1024), meadow), shadow=(.5, .56, .78)), c="noline"); T.uv_box(o, 2.)
-LEAF = _em("leaf"); LEAF.location = (DX1 - .045, YB - .06, 0); dm = T.toon("ks_door", "#ffffff", tex=P.planks("ks_doorp", "#3f9e5a", "#2a6a48", 5, nails=False, knots=False, size=512), shadow=SH); o = box("lfb", 1.00, .07, 1.93, (-.515, 0, 1.0), dm, .012); T.uv_box(o, 1.1); A(LEAF, o, .009)
+LEAF = _em("leaf"); LEAF.location = (DX1 - .045, YB - .06, 0); dm = T.toon("ks_door", ni("#ffffff"), tex=P.planks("ks_doorp", "#3f9e5a", "#2a6a48", 5, nails=False, knots=False, size=512), shadow=SH); o = box("lfb", 1.00, .07, 1.93, (-.515, 0, 1.0), dm, .012); T.uv_box(o, 1.1); A(LEAF, o, .009)
 for z in (.38, 1.62): A(LEAF, box(f"lfs{z}", .88, .03, .12, (-.515, -.045, z), bm_("dstr", "#2f8a4c"), .008), .006)
 E_("lfk", (.036, .036, .036), (-.92, -.085, 1.0), GLD, LEAF, .006)
 def door(k): LEAF.rotation_euler = (0, 0, D2(112) * k)
@@ -63,10 +67,10 @@ ib("bbox", .46, .28, .22, (-2.12, 1.94, .955), WDT, .04, .008); lath("bowl", [(0
 KB = _em("kblk"); KB.location = (.40, 1.88, .85); o = box("kbb", .20, .16, .24, (0, 0, .11), WDT, .015); o.rotation_euler = (-.22, 0, 0); A(KB, o, .008); [A(KB, box(f"kbh{i}", .030, .034, .12, (-.06 + .06 * i, .055, .28 + .015 * (i % 2)), bm_("kfh", "#e2463a"), .008), .006) for i in range(3)]; KBE = Eyes("kbe", .034, 1.05, KB); KBE.e.location = (0, -.095, .145)
 # shelf with plates and jars, pots on a rail
 ib("shl", 1.42, .26, .05, (1.10, YB - .13, 1.86), WDT, .01); [ib(f"shb{x}", .05, .20, .16, (x, YB - .10, 1.76), WDL, .01, .006) for x in (.55, 1.65)]
-for i, (c, h, r) in enumerate((("#4f9ae8", .24, .075), ("#ffd23f", .30, .065), ("#5ab85a", .20, .08), ("#b06af0", .27, .07), ("#ff7a5a", .22, .075))): lath(f"jr{i}", [(0, 0), (r, 0), (r, h * .75), (r * .7, h * .86), (r * .78, h), (0, h)], bm_("jr" + c[1:], c, gloss=.5), (.58 + .26 * i, YB - .13, 1.888), .007, None, 24)
+for i, (c, h, r) in enumerate((("#4f9ae8", .24, .075), ("#ffd23f", .30, .065), ("#5ab85a", .20, .08), ("#b06af0", .27, .07), ("#ff7a5a", .22, .075))): lath(f"jr{i}", [(0, 0), (r, 0), (r, h * .75), (r * .7, h * .86), (r * .78, h), (0, h)], bm_("jr" + c[1:], ni(c, (.62, .58, .92)), gloss=.5), (.58 + .26 * i, YB - .13, 1.888), .007, None, 24)
 ir("rail", (.42, YB - .16, 1.60), (1.78, YB - .16, 1.60), .014, GLD)
 def hang(nm, x, r, c, up=.0):
-    e = _em(nm); e.location = (x, YB - .20, 1.585); A(e, _cyl(nm + "p", r, .05, (0, 0, -.16 - r), bm_("hp" + c[1:], c, gloss=.5), X90), .007); tubes(nm + "h", [[V((0, 0, -.18)), V((0, 0, .02))]], .013, bm_("hp" + c[1:], c, gloss=.5), .006, e, 10); return e
+    e = _em(nm); e.location = (x, YB - .20, 1.585); A(e, _cyl(nm + "p", r, .05, (0, 0, -.16 - r), bm_("hp" + c[1:], ni(c, (.62, .55, .90)), gloss=.5), X90), .007); tubes(nm + "h", [[V((0, 0, -.18)), V((0, 0, .02))]], .013, bm_("hp" + c[1:], ni(c, (.62, .55, .90)), gloss=.5), .006, e, 10); return e
 HP = [hang("hp0", .62, .115, "#e8894a"), hang("hp1", .92, .090, "#c9ccd8"), hang("hp2", 1.20, .075, "#e8894a")]
 # table
 TY, TZ = .36, .66; ib("tab", 1.76, .78, .07, (0, TY, TZ - .035), WDT, .02, .010); ib("taba", 1.56, .60, .10, (0, TY, TZ - .11), WDL, .01, .008); [ir(f"tl{x}{y}", (x * .74, TY + y * .29, TZ - .06), (x * .76, TY + y * .30, -.06), .040, WDL, .009) for x in (-1, 1) for y in (-1, 1)]
@@ -75,7 +79,7 @@ SX, SY, SZ = 1.55, .62, .70
 ib("st", .80, .66, .60, (SX, SY, .37), FE, .03, .010); ib("stt", .88, .74, .06, (SX, SY, SZ - .03), FEL, .015, .009); [ic(f"stl{x}{y}", .030, .12, (SX + x * .32, SY + y * .25, .02), FE, None, .006) for x in (-1, 1) for y in (-1, 1)]; ib("std", .46, .05, .30, (SX, SY - .345, .36), FEL, .02, .008); box("stf", .34, .02, .11, (SX, SY - .374, .30), flatm("fire2", "#ff9a2a", 1.25)); [box(f"stg{i}", .022, .02, .12, (SX - .12 + .08 * i, SY - .386, .30), FE).__setattr__("visible_shadow", False) for i in range(4)]
 STE = Eyes("ste", .034, 1.6, None); STE.e.location = (SX, SY - .385, .445); ic("pipe", .075, 2.6, (SX + .18, SY + .22, 1.98), FEL, None, .010); lath("pipec", [(.075, 0), (.125, .0), (.125, .05), (.075, .05)], FE, (SX + .18, SY + .22, .70), .007, None, 28); [lath(f"rg{i}", [(0, 0), (r, 0), (r, .014), (0, .014)], FE, (x, y, SZ + .001), .006, None, 32) for i, (x, y, r) in enumerate(((SX - .22, SY - .10, .19), (SX + .22, SY - .14, .15)))]
 KT = _em("kettle"); KT.location = (SX + .22, SY - .14, SZ + .016); KM = bm_("ket", "#ff9a3a", shade=(.76, .52, .56), gloss=.6); lath("ktb", [(0, 0), (.12, 0), (.135, .04), (.115, .13), (.06, .17), (.055, .185), (0, .19)], KM, ZERO, .008, KT, 36); E_("ktk", (.020,) * 3, (0, 0, .205), FE, KT, .005, seg=14, rings=10); tubes("kts", [[V((.11, 0, .06)), V((.16, 0, .10)), V((.19, 0, .165))]], .026, KM, .007, KT, 12, .017); tubes("kth", [[V((.10 * math.cos(a), 0, .16 + .12 * math.sin(a))) for a in np.linspace(.35, math.pi - .35, 12)]], .012, FE, .006, KT, 10); KTE = Eyes("kte", .026, 1.1, KT); KTE.e.location = (-.01, -.130, .085)
-LAMP = lampshade("lamp", 0, .30, 2.28 if not NIGHT else 1.92, .30, "#3fa58a", 3.2); ib("beam", 14.5, .22, .20, (1, 1.2, 3.95), WDL, .02, .012); ib("beam2", 14.5, .22, .20, (1, -1.6, 3.95), WDL, .02, .012); T.box("ceil", (17, 9.4, .1), (1, -2.5, 4.15), bm_("ceil", "#f0dcc0", shade=(.72, .62, .80)), c="noline")
+LAMP = lampshade("lamp", 0, .30, 2.28 if not NIGHT else 1.92, .30, "#3fa58a", 3.2); ib("beam", 14.5, .22, .20, (1, 1.2, 3.95), WDL, .02, .012); ib("beam2", 14.5, .22, .20, (1, -1.6, 3.95), WDL, .02, .012); T.box("ceil", (17, 9.4, .1), (1, -2.5, 4.15), bm_("ceil", ni("#f0dcc0"), shade=(.72, .62, .80)), c="noline")
 o = T.ell("mat", (.62, .30, .022), (DXM, 1.45, .016), bm_("rmat", "#d8485a"), c="noline", seg=40, rings=10); _hull(o, .007, taper=0)
 # table things
 BRD = ib("brd", .52, .30, .035, (-.10, .42, TZ + .018), bm_("board", "#f0c080", shade=(.74, .58, .66)), .012, .007); VB = lath("vb", [(0, 0), (.09, 0), (.16, .08), (.17, .09), (.155, .09), (.08, .02), (0, .02)], bm_("vb", "#5aa8e8", gloss=.4), (-.62, .30, TZ + .001), .008, None, 36)

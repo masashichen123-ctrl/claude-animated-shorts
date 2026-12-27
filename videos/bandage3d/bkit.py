@@ -105,7 +105,7 @@ class Hand:
     """left hand of Josephine. root = wrist, fingers along +z, palm to -y, thumb at -x, about .95 high at size 1. Finger 0 = thumb .. 4 = little finger.
     pose(M, bend = [5 angles sideways], curl = [5], red = [5], fat = [5], face = [5 names: smile | open | sad | none | sleep], gauze = [5 sizes], strip = [5 sizes], look)"""
     FG = [((-.215, -.02, .17), -52, .33, .098), ((-.185, 0, .44), -15, .40, .092), ((-.062, 0, .49), -4.5, .45, .095), ((.068, 0, .475), 6.5, .42, .092), ((.182, 0, .41), 19, .34, .083)]
-    def __init__(s, name="hn", k=.21, ol=.034, kinds=("tan",) * 5):
+    def __init__(s, name="hn", k=.21, ol=.034, kinds=("tan",) * 5, sw=1.45):
         s.e = _em(name); s.k = k; s.name = name; s.pm = soft(name + "_palm", FSK, shade=FSH, lo=.02, hi=1.35); b = T.bm_sphere(1, 40, 28)
         for v in b.verts: x, y, z = v.co; v.co = V((x * .262 * (1 + .06 * z), y * .125 * (1 - .15 * z), z * .27 + .27))
         A(s.e, T.mesh_obj(name + "_p", b, s.pm, "noline"), ol); s.f = []; q = lathe(name + "_cf", [(0, -.06), (.150, -.06), (.168, -.03), (.168, .05), (.150, .075), (0, .075)], bm_("cuff", "#2f8fd8", shade=(.58, .58, .84)), "noline", 32, smooth=True); q.scale = (1, .82, 1); A(s.e, q, ol * .9); s.cuff = q
@@ -124,7 +124,7 @@ class Hand:
             q = tubes(f"{name}_gl{i}", [[V(((r * 1.50) * math.cos(t), (r * 1.50) * math.sin(t), -h * .62 + zz + .10 * h * math.sin(t))) for t in np.linspace(0, math.tau, 30)] for zz in (0, h * .62, h * 1.24)], .007, bm_("gzd", "#9a8aa0"), 0, gz, 6); q.visible_shadow = False
             for sx in (-1, 1): q = T.ell(f"{name}_bw{i}{sx}", (r * .62, r * .20, r * .34), (sx * r * .58, -r * 1.55, h * .1), GZ, c="noline", seg=20, rings=12); q.rotation_euler = (0, -sx * .45, 0); A(gz, q, ol * .7)
             q = T.ell(f"{name}_bk{i}", (r * .24,) * 3, (0, -r * 1.68, h * .1), GZ, c="noline", seg=16, rings=10); A(gz, q, ol * .6); F["gz"] = gz
-            st = _em(f"{name}_st{i}"); st.parent = e; st.location = (0, 0, L * .30); R_ = r * 1.055; o = plaster(f"{name}_sp{i}", 2 * math.pi * R_ * .97, r * 1.45, R_, .020, kinds[i], ol * .62); o.location = (0, -R_, 0); o.parent = st; F["st"] = st; F["pl"] = o; s.f.append(F)
+            st = _em(f"{name}_st{i}"); st.parent = e; st.location = (0, 0, L * .30); R_ = r * 1.055; o = plaster(f"{name}_sp{i}", 2 * math.pi * R_ * .97, r * sw, R_, .020, kinds[i], ol * .62); o.location = (0, -R_, 0); o.parent = st; F["st"] = st; F["pl"] = o; s.f.append(F)
         s.pose(Matrix.Identity(4))
     def pose(s, M, bend=(0,) * 5, curl=(0,) * 5, red=(0,) * 5, fat=(1,) * 5, face=("smile",) * 5, gauze=(0,) * 5, strip=(0,) * 5, look=(0, 0), wide=(1,) * 5, brow=(None,) * 5, f=0, on=True, blink_=True, gone=()):
         tagv(s.e, on)
@@ -138,8 +138,8 @@ class Hand:
     def tip(s, i, z=.9): bpy.context.view_layer.update(); F = s.f[i]; return F["e"].matrix_world @ V((0, 0, F["L"] * z))
 class Jo:
     """Josephine with her big hand. pose(): hand = dict for Hand.pose, hup = direction of the fingers, hpal = direction the palm looks (world)"""
-    def __init__(s, name="jo", seed=5, k=.21, kinds=("tan",) * 5, big=True):
-        s.a = Act(Char(name, shirt="#2f8fd8", hair="#c2562c"), seed); bun(s.a.ch, "#c2562c"); skirt(s.a.ch, "#2f8fd8"); apron(s.a.ch, "#fff3dc"); s.h = Hand(name + "h", k, kinds=kinds) if big else None; s.ch = s.a.ch
+    def __init__(s, name="jo", seed=5, k=.21, kinds=("tan",) * 5, big=True, sw=1.45):
+        s.a = Act(Char(name, shirt="#2f8fd8", hair="#c2562c"), seed); bun(s.a.ch, "#c2562c"); skirt(s.a.ch, "#2f8fd8"); apron(s.a.ch, "#fff3dc"); s.h = Hand(name + "h", k, kinds=kinds, sw=sw) if big else None; s.ch = s.a.ch
         for z in (.150,): tie(s.a.ch, "#ffd23f", bow=True)
     def at(s, *a, **k): s.a.at(*a, **k); return s
     def hand(s, f, hup=None, hpal=(0, -1, 0), **k):
@@ -251,7 +251,7 @@ class PlasterWipe:
     def set(s, u):
         on = 0 < u < 1; tagv(s.e, on)
         if not on: return
-        bpy.context.view_layer.update(); k = lens_k(s.D); x = lerp(6.0, 0, u * 2) if u < .5 else lerp(0, -6.0, u * 2 - 1); r = lerp(.55, .30, min(1, u * 2)) if u < .5 else lerp(.30, .05, u * 2 - 1); s.e.matrix_world = cam.matrix_world @ Matrix.Translation((x * k * .72, .35 * x * k * .72, -s.D)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Rotation(-r, 4, "Y") @ Matrix.Scale(k, 4)
+        bpy.context.view_layer.update(); k = lens_k(s.D); x = lerp(6.0, 0, u * 2) if u < .5 else lerp(0, -6.0, u * 2 - 1); r = lerp(.55, .30, min(1, u * 2)) if u < .5 else lerp(.30, .05, u * 2 - 1); s.e.matrix_world = cam.matrix_world @ Matrix.Translation((x * k * .72, .35 * x * k * .72, -s.D)) @ Matrix.Rotation(-math.pi / 2, 4, "X") @ Matrix.Rotation(-r, 4, "Y") @ Matrix.Scale(k, 4)
 def gauze_cloth():
     def fn(d, S):
         w, h = S; d.rectangle((0, 0, w, h), fill="#fff8ee")
@@ -271,13 +271,13 @@ class LidWipe:
 class CloudWipe:
     """the picture fills with thick comic steam and clears again. set(u): 0 = clear, .5 = all white, 1 = clear"""
     def __init__(s, name="cw", D=.5):
-        s.D = D; s.e = _em(name); s.P = []; r = random.Random(5); M3 = [flatm(f"cwm{i}", c) for i, c in enumerate(("#fffdfa", "#efe8fb", "#ddd4f4"))]; m = M3[1]; s.b = box(name + "bk", 8, 8, .01, (0, 0, -.30), m, 0); s.b.parent = s.e; s.b.visible_shadow = False
+        s.D = D; s.e = _em(name); s.P = []; r = random.Random(5); M3 = [flatm(f"cwm{i}", c) for i, c in enumerate(("#fffdfa", "#efe8fb", "#ddd4f4"))]; m = M3[2]; s.b = box(name + "bk", 8, 8, .01, (0, 0, -.30), m, 0); s.b.parent = s.e; s.b.visible_shadow = False
         for i in range(24): x, y = (i % 4 - 1.5) * .40, (i // 4 - 2.5) * .66; o = T.ell(f"{name}{i}", (.52, .56, .10), (x + r.uniform(-.06, .06), y + r.uniform(-.1, .1), .06 * (i % 3) + .002 * i), M3[2 - i % 3], c="noline", seg=30, rings=18); A(s.e, o, .028); o.visible_shadow = False; [setattr(q, "visible_shadow", False) for q in o.children]; s.P.append((o, (i // 4) / 5 * .5 + r.uniform(0, .25)))
     def set(s, u):
         on = 0 < u < 1; tagv(s.e, on)
         if not on: return
-        bpy.context.view_layer.update(); s.e.matrix_world = cam.matrix_world @ Matrix.Translation((0, 0, -s.D)) @ Matrix.Scale(lens_k(s.D), 4); tagv(s.b, .44 < u < .56)
-        for o, d in s.P: q = ss((u * 2 - d * .35) / .74) if u < .5 else 1 - ss((u * 2 - 1 - (.75 - d) * .35) / .74); show(o, 1.35 * q)
+        bpy.context.view_layer.update(); s.e.matrix_world = cam.matrix_world @ Matrix.Translation((0, 0, -s.D)) @ Matrix.Scale(lens_k(s.D), 4); tagv(s.b, .36 < u < .64)
+        for o, d in s.P: q = ss((u * 2 - d * .35) / .74) if u < .5 else 1 - ss((u * 2 - 1 - (.75 - d) * .35) / .74); show(o, 1.04 * q)
 def path_arc(a, b, h, u): u = clamp(u); return V(a).lerp(V(b), u) + V((0, 0, h * 4 * u * (1 - u)))
 def pop(f, t0, n=7, o=.35): u = (f - t0) / n; return 0. if u <= 0 else 1. if u >= 1.8 else ss(u) if u < 0 else (1 - math.exp(-4.5 * u) * math.cos(u * 7.5)) * (1 if u > 0 else 0)
 def pick(f, *q):
