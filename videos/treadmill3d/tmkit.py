@@ -81,7 +81,19 @@ def headband(ch, col="#c8ff2e"):
     for i in range(64):
         a = TAU * i / 64; R_.append([bm.verts.new((RX * hr(z) * q * math.cos(a) * (1.045 if math.cos(a) > 0 else 1), RY * hr(z) * q * math.sin(a), z)) for z, q in ((z0, .98), (z0, k), (lerp(z0, z1, .33), k + .012 + .030 * max(0, math.sin(a))), (lerp(z0, z1, .67), k + .022 + .045 * max(0, math.sin(a))), (z1, k + .012 + .055 * max(0, math.sin(a))), (z1, .98))])
     for i in range(64): [bm.faces.new((R_[i][j], R_[(i + 1) % 64][j], R_[(i + 1) % 64][(j + 1) % 6], R_[i][(j + 1) % 6])) for j in range(6)]
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(f"{ch.name}_hb", bm, m, "chars"); _add(ch, o, .009); return o
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(f"{ch.name}_hb", bm, m, "chars"); _add(ch, o, .009)
+    if os.environ.get("HBTUCK"):  # the fringe lies under the band, not over it (used for the closing shot)
+        for h in [h for h in bpy.data.objects if h.type == "MESH" and h.name.startswith(ch.name) and "hair" in h.name]:
+            print("HBTUCK", h.name, len(h.data.vertices), [m_.type for m_ in h.modifiers], min(v.co.z for v in h.data.vertices), z0, z1, flush=True)
+            for v in h.data.vertices:
+                z = v.co.z
+                if z0 - .03 < z < z1 + .07 and z < RZ * .97:
+                    q = math.hypot(v.co.x / RX, v.co.y / RY) / hr(z); w = min(1, (z - z0 + .03) / .03, (z1 + .07 - z) / .06); lim = 1.055
+                    if q > lim: g = lerp(1, lim / q, w); v.co.x *= g; v.co.y *= g
+        H_ = bpy.data.objects[f"{ch.name}_hair"]; bm = bmesh.new(); R_ = [[bm.verts.new((RX * hr(z) * q * math.cos(TAU * i / 64), RY * hr(z) * q * math.sin(TAU * i / 64), z)) for z, q in ((z0 + .01, 1.03), (z1, 1.04), (z1 + .03, 1.04), (z1 + .06, 1.02))] for i in range(64)]
+        for i in range(64): [bm.faces.new((R_[i][j], R_[(i + 1) % 64][j], R_[(i + 1) % 64][j + 1], R_[i][j + 1])) for j in range(3)]
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); f_ = T.mesh_obj(f"{ch.name}_hfill", bm, H_.data.materials[0], "chars"); _add(ch, f_, 0)
+    return o
 # ================================================================ treadmill, belt runs to +y, front to -y, somebody on it looks to -y; root on the floor
 BELTZ = .150
 class Mill:
