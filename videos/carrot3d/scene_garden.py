@@ -58,10 +58,10 @@ def anim(f):
     for h, t0 in zip(HO, (YELL, WHIT, -20)): show(h, fade(f, t0 - 4, t0) if t0 > 0 else 1)
     # the rabbit nibbles, lets its carrot fall and stares
     rx, ry = .47, -1.22; st = fade(f, DROP - 5, DROP); lk = max(.55 * fade(f, 66, 72), st); RB.pose(f, rx, ry, -42 - 38 * fade(f, DROP - 6, DROP + 2), .012, .74, hy=-.22 * lk, ht=.05 * math.sin(f * .2) * (1 - st), hn=-.10 * st, ears=lerp(.42 + .06 * math.sin(f * .3), 1.0, st), eyes=lerp(1, 1.42, st), px=lerp(0, -.8, lk), pz=.5 * st, paws=((.052, -.240, .315 - .05 * st), (-.052, -.240, .315 - .05 * st)), sq=1 + .07 * bump(f, DROP + 1, 5), chew=1 - fade(f, 84, 90))
-    Rz = Matrix.Rotation(RB.root.rotation_euler.z, 3, "Z"); d = (Rz @ V((-.10, -1., -.42))).normalized(); p = RB.w((0, -.205, .435 + .006 * math.sin(f * 1.3) * (f < 86))) + d * .31; t = f - DROP          # tip at the mouth, leaves point away from it
+    Rz = Matrix.Rotation(RB.root.rotation_euler.z, 3, "Z"); d = (Rz @ V((-.10, -1., -.42))).normalized(); p = RB.w((0, -.205, .435 + .006 * math.sin(f * 1.3) * (f < 86))) + d * .31; t = f - (DROP - 5)          # it slips as the paws open; tip at the mouth, leaves point away from it
     if t <= 0: put(OC, p, d, .50)
     else:
-        g = V((rx, ry, 0)) + V((-.50, -.10, .058)); T_ = 7.; u = clamp(t / T_); q = p.lerp(g, u); q.z = lerp(p.z, g.z, u * u) + .035 * abs(math.sin((t - T_) * .5)) * math.exp(-(t - T_) / 4) * (t > T_); put(OC, q, d.lerp(V((-.85, -.5, .06)), ss(u)), .50)
+        g = V((rx, ry, 0)) + V((-.50, -.10, .058)); T_ = 8.; u = clamp(t / T_); q = p.lerp(g, u); q.z = lerp(p.z, g.z, u ** 1.5) + .035 * abs(math.sin((t - T_) * .5)) * math.exp(-(t - T_) / 4) * (t > T_); put(OC, q, d.lerp(V((-.85, -.5, .06)), ss(u)), .50)
     for e, i in zip(SF, range(9)): e.rotation_euler = (0, .02 * math.sin(f * .07 + i), 0)
     camk(f, KS, 9, V((0, -.1, .9)))
 run2(anim)
