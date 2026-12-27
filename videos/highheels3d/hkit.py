@@ -459,7 +459,7 @@ def oldhouse(n, x, y, w, fl, col, tim, roof, dcol, nw=2, sd=0, date=None, dep=2.
     for i in range(5): bm.faces.new((R_[0][i], R_[0][(i + 1) % 5], R_[1][(i + 1) % 5], R_[1][i])).material_index = 1
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(n, bm, [ht_("fc" + n, P_), hm("hw" + col[1:], col)], "noline", smooth=False); u = o.data.uv_layers.new(name="UVMap")
     for lp in o.data.loops: c = o.data.vertices[lp.vertex_index].co; u.data[lp.index].uv = ((c.x - x) / w + .5, c.z / H_)
-    _hull(o, .020, taper=0); L = math.hypot(w / 2, gh); a = math.atan2(gh, w / 2); m = hm("rf" + roof[1:], roof, shade=(.60, .50, .72))
+    _hull(o, .034, taper=0); L = math.hypot(w / 2, gh); a = math.atan2(gh, w / 2); m = hm("rf" + roof[1:], roof, shade=(.60, .50, .72))
     for s in (-1, 1): ov = .22; hb(f"{n}rf{s}", L + ov, dep + .5, .13, (x + s * (w / 4 + ov / 2 * math.cos(a)), y + dep / 2 - .05, hz + gh / 2 - ov / 2 * math.sin(a) + .075), m, .03, .016, None, (0, s * a, 0))
     hb(n + "ch", .34, .34, .95, (x + w * .26, y + dep * .5, hz + gh * .5 + .45), hm("chim", "#c8644a"), .03, .014)
     for i in range(nw): cx = x - w / 2 + (i + .5) * w / nw; hb(f"{n}fb{i}", .62, .20, .15, (cx, y - .10, 1.62 + 1.25 * .5 - .42), hm("fbx", "#a8583a"), .02, .010); blob(f"{n}fl{i}", [((-.22 + .11 * j, 0, .02 * (j % 2)), (.085, .08, .085), O_) for j in range(5)], hm("fl" + str((i + sd) % 3), ("#ff5f8a", "#ffd23f", "#ff8a3a")[(i + sd) % 3]), .009, None).location = (cx, y - .11, 1.62 + 1.25 * .5 - .29)
