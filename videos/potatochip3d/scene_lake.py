@@ -58,7 +58,7 @@ def anim(f):
     CUR.set(ss((f - 588) / 26), f); C.ARM_L = .235
     st = .10 * f * TAU * .9
     ex = pick(f, "smile", (577, "happy"), (590, "smile"), (606, "smug"), (622, "happy"), (636, "smile"), (654, "happy"), (668, "smile"))
-    k = dict(expr=ex, bob=.004 * math.sin(f * .1)); L_, R_ = (.115, -.175, .665), None
+    pw = ss((f - 640) / 12); k = dict(expr=ex, bob=.004 * math.sin(f * .1), poles={q: V((.4 * s, .25, -.2)).lerp(V((1.0 * s, -.25, -.25)), pw) for q, s in (("L", 1), ("R", -1))}); L_, R_ = (.115, -.175, .665), None
     sh_ = 0; rr = .030; R_ = (-.02 + .115 - .02 + rr * math.cos(st), -.185 + rr * .7 * math.sin(st), .905)
     nod = .14 * bump(f, 581, 7)
     if f < 592: IN.go(GE, f, 78, 0, 9, armL=L_, armR=R_, head_nod=nod, head_yaw=-.6 * (1 - ss((f - 574) / 6)), **k)

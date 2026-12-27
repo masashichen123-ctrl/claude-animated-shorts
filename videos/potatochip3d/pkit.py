@@ -168,6 +168,13 @@ def jacket(ch):
 def chef(name="ch"):
     """the furious chef of the LEGEND: huge hat, twirled moustache, red neckerchief"""
     a = Act(Char(name, shirt="#fff4e0", hair="#3a2430", hair_style="none"), 4); jacket(a.ch); curly(a.ch); a.hat = toque(a.ch); return a
+def bakers_cap(ch, col="#fff8ea"):
+    """soft low cook's cap with a band, round outline"""
+    e = _em(ch.name + "_bc"); e.parent = ch.head; e.location = (0, .012, RZ * .53); m = mk("bkcap" + col[1:], col, shade=(.78, .74, .90)); R_ = RX
+    prof = [(max(0., p.x), p.y) for p in crv([(0, .262), (R_ * .34, .257), (R_ * .68, .236), (R_ * .97, .194), (R_ * 1.10, .138), (R_ * 1.06, .082), (R_ * .97, .040)], 7)] + [(R_ * .94, .006), (0, .006)]
+    o = lathe(ch.name + "_bcp", prof, m, "noline", 72, smooth=True)
+    for v in o.data.vertices: a = math.atan2(v.co.y, v.co.x); k = 1 + .028 * math.sin(a * 8) * ss((v.co.z - .04) / .06) * ss((.262 - v.co.z) / .05); v.co.x *= k; v.co.y *= k; u = max(0, v.co.z - .06); v.co.x += 1.9 * u * u + .10 * u; v.co.z -= .9 * max(0, v.co.x) * u
+    A(e, o, .012); b = lathe(ch.name + "_bcb", [(R_ * .965, -.034), (R_ * 1.035, -.034), (R_ * 1.03, .040), (R_ * .97, .040)], mk("bkband", "#efdcb6", shade=(.78, .72, .86)), "noline", 72); A(e, b, .010); return e
 def george(name="ge"):
     """the real cook: calm, proud, low cook's cap, green waistcoat, gold bow tie, clean apron"""
     a = Act(Char(name, shirt="#1f9a6a", hair="#2b2028", hair_style="none", moustache=True), 7); apron(a.ch, "#fffaf0"); tie(a.ch, "#ffc23a", bow=True); bakers_cap(a.ch, "#fff8ea"); return a
