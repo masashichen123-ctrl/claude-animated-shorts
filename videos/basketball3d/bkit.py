@@ -233,9 +233,13 @@ class Hoop:
         pr = lambda v: lerp(HR - .005, .245, v ** .8) + .010 * math.sin(v * 9)
         for dr in (-1, 1):
             for i in range(N_): P_.append([V((pr(v) * math.cos(a), pr(v) * math.sin(a), -.02 - .31 * v)) for v, a in ((j / 8, math.tau * (i + dr * j / 8 * 2) / N_) for j in range(9))])
-        tubes_(n + "nt", P_, .0085, W_, .0045, s.net, 6); s.bd = _em(n + "bd"); s.bd.parent = s.r; s.bd.location = (0, HR + .06, 0)
+        tubes_(n + "nt", P_, .0085, W_, .0045, s.net, 6); s.bd = _em(n + "bd"); s.bd.parent = s.r; s.bd.location = (0, HR - .008, 0)          # clear of the balcony rail
         def board(d, S): w, h = S; d.rectangle((0, 0, w, h), fill="#ffffff"); d.rectangle((14, 14, w - 14, h - 14), outline="#ff4f3a", width=44); d.rectangle((w * .34, h * .40, w * .66, h * .80), outline="#2a2a5a", width=30)
-        o = hb(n + "b", 1.12, .045, .86, (0, 0, .30), T.toon("bb_board", "#ffffff", tex=pic("board", (1120, 860), board), shadow=(.74, .72, .92)), .006, .012, s.bd); uvplane(o); hb(n + "k", .22, .16, .07, (0, -.075, -.01), bm_("ring", "#ff5a1f", gloss=.5), .01, .008, s.bd)
+        o = hb(n + "b", 1.12, .045, .86, (0, 0, .30), T.toon("bb_board", "#ffffff", tex=pic("board", (1120, 860), board), shadow=(.74, .72, .92)), .006, .012, s.bd); uvplane(o); u = o.data.uv_layers.active.data
+        for q in o.data.polygons:       # edges of the board: plain white, no smeared paint
+            if abs(q.normal.y) < .7:
+                for l in q.loop_indices: u[l].uv = (.005, .005)
+        hb(n + "k", .22, .16, .07, (0, -.075, -.01), bm_("ring", "#ff5a1f", gloss=.5), .01, .008, s.bd)
     def now(s, k): vis(s.r, k > .02); s.net.scale = (1, 1, max(.03, k)); s.bd.scale = (max(.03, k), 1, 1)
     def swish(s, u, v=0.): s.net.rotation_euler = (.0, 0, .25 * math.sin(u) * v); s.net.scale.z *= 1 + .16 * v * math.sin(u * 1.3); s.net.scale.x = s.net.scale.y = 1 + .06 * v * math.sin(u)
 LEA = bm_("lea", "#a8582a", shade=(.62, .48, .62), gloss=.25); LEA2 = bm_("lea2", "#96491f", shade=(.62, .48, .62), gloss=.25); LSM = T.flat("bb_lsm", "#3a1c14"); LACE = bm_("lace", "#ffe9bf")
