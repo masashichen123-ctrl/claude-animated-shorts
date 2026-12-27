@@ -50,7 +50,7 @@ def anim(f):
     s = B2 - f; p = base + V((0, 0, .042 + (max(0, s) * .10 + max(0, s) ** 2 * .003))); z2 = (1 - .34 * g(B2 + 1, 4) + .10 * g(B2 + 7, 4)) * (1 - .30 * ss((f - G1 + 5) / 10)); BT[1].location = p; BT[1].scale = (1, 1, z2); BT[1].rotation_euler = (0, .10 * s if s > 0 else 0, 0); on(BT[1], B2 - 16 < f < 1040)
     for t0, r in ((870, .22), (879, .24), (DGH, .62), (F1, .40), (F1B, .40), (G2, .55)):
         if t0 <= f < t0 + 15: puff(FP, f, t0, base + V((0, -.20, .02)) if t0 > 890 else V((0, .16, TT + .16)), r * .85, .058, 12, .06)
-    if SWP - 5 < f < SWP + 14: BG.set(f, SWP - 5, base + V((0, -.12, .06)), .42, 13, .30)
+    if SWP - 5 < f < SWP + 14: BG.set(f, SWP - 5, base + V((0, -.12, .06)), .42, 13, .30, TT + .25)
     elif f >= BOOM_: BG.set(f if f < BOOM_ + 26 else -99, BOOM_ - .5, (OX, .75, 1.12), .85, 17, .40)
     else: BG.set(-99, 0, O_)
     # stars only where no face is near

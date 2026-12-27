@@ -50,7 +50,7 @@ def anim(f):
     bpy.context.view_layer.update()
     for q, s in zip(RN, (-1, 1)): a = DV.ch.hand_world("R" if s < 0 else "L"); b = HO.h.matrix_world @ V((.17, s * .12, -.03)); q.set([a.lerp(b, u) - V((0, 0, .12 * 4 * u * (1 - u) * .5)) for u in np.linspace(0, 1, 12)])
     # Zang stands in the coach like a statue
-    zx, zy, zz = x - .10, -.02, .56 + bob; W = lambda a, b, c: V((zx + a, zy + b, zz + c)); yaw = lerp(48, 6, ss((f - 296) / 22)); sal = ss((f - 318) / 6) * (1 - ss((f - 342) / 7)); up = ss((f - SAB) / 9); dn = ss((f - 394) / 7); pn = ss((f - PINF) / 7); hit = bump(f, BOOM_ - 1, 4)
+    zx, zy, zz = x - .10, -.02, .56 + bob; W = lambda a, b, c: V((zx + a, zy + b, zz + c)); yaw = lerp(48, 6, ss((f - 296) / 22)); sal = ss((f - 318) / 6) * (1 - ss((f - 342) / 7)); up = ss((f - SAB) / 9); dn = ss((f - 396) / 6); ur = ss((f - SAB - 2.5) / 6); dr = ss((f - 393.5) / 5); pn = ss((f - PINF) / 7); hit = bump(f, BOOM_ - 1, 4)
     rail = W(.45, -.12, .62); chest = V((.15, -.22, .62)); hL = Vector(W(.24, -.24, .60)); hR = W(-.22, -.20, .56)
     aR = hR.lerp(W(-.205, -.235, 1.13), sal).lerp(W(-.36, -.16, 1.02 + .02 * math.sin(f * .5)), up * (1 - dn))
     aL = hL
@@ -59,8 +59,8 @@ def anim(f):
     bpy.context.view_layer.update(); h = Z.ch.hand_world("R"); hl = Z.ch.hand_world("L")
     belt = W(-.215, -.175, .50); dd = V((-.10, .05, -1))
     if f <= SAB: hold(SW, belt, dd)
-    elif f < 394: hold(SW, belt.lerp(h, ss((f - SAB) / 3)), V((-.75 * math.sin(math.pi * up) - .10 * up, .05 - .15 * up, lerp(-1, 1, up))))
-    else: hold(SW, h.lerp(belt, ss((f - 398) / 3)), V((-.75 * math.sin(math.pi * dn) - .10, -.10 + .15 * dn, lerp(1, -1, dn))))
+    elif f < 394: hold(SW, belt.lerp(h, ss((f - SAB) / 3)), V((-.45 * math.sin(math.pi * ur) - .10, .05 - .15 * ur - .75 * math.sin(math.pi * ur), lerp(-1, 1, ur))))
+    else: hold(SW, h.lerp(belt, ss((f - 398.5) / 3.5)), V((-.45 * math.sin(math.pi * dr) - .10, -.10 + .15 * dr - .75 * math.sin(math.pi * dr), lerp(1, -1, dr))))
     burst(ST, f, SOLD - 1, h + V((-.06, -.04, .66)), .06, .26, .045, 13)
     hold(RP, pm, V((-.10 * (1 - slam), .02, 1.)))          # presents the pin like a rifle, then sets its end down hard, right on the sack
     # flour sack bursts

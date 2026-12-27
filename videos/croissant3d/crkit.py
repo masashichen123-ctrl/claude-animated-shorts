@@ -380,10 +380,10 @@ class Bang:
     def __init__(s, name, n=12, seed=2):
         s.o = [puffball(f"{name}{i}", [(0, 0, 0, .62), (.48, .1, -.10, .44), (-.46, 0, -.06, .46), (.05, -.1, .38, .44), (.10, .05, -.38, .40)], FLOM, .028, 1., 26) for i in range(n)]; R = random.Random(seed); s.d = []
         for i in range(n): a = TAU * i / n * 1.618; s.d.append((V((math.cos(a) * R.uniform(.5, 1), -.25 + R.uniform(-.3, .3), .15 + .75 * math.sin(a) * R.uniform(.5, 1))), R.uniform(.8, 1.25), R.randrange(4)))
-    def set(s, f, t0, c, r=.6, life=22, k=.5):
+    def set(s, f, t0, c, r=.6, life=22, k=.5, floor=-9):
         for i, (o, (d, q, l)) in enumerate(zip(s.o, s.d)):
             u = (f - t0) / (life + l)
-            if 0 < u < 1: o.location = V(c) + d * r * eo(u, 3) + V((0, 0, .10 * u)); show(o, k * q * min(1, eo(clamp(u * 6), 2)) * (1 - ss((u - .22) / .78))); o.rotation_euler = (i, u * .6, i * 2)
+            if 0 < u < 1: o.location = V(c) + d * r * eo(u, 3) + V((0, 0, .10 * u)); o.location.z = max(o.location.z, floor); show(o, k * q * min(1, eo(clamp(u * 6), 2)) * (1 - ss((u - .22) / .78))); o.rotation_euler = (i, u * .6, i * 2)
             else: show(o, 0)
 
 def setem(m, col, k=None):
