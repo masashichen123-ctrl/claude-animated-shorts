@@ -16,7 +16,8 @@ for v in o.data.vertices:
     a = math.atan2(v.co.y, v.co.x); k = 1 + .10 * (math.sin(a * 5 + 1 + v.co.z * 1.7) + .6 * math.sin(a * 9 + 2 - v.co.z * 2.3)); v.co.x *= k; v.co.y *= k
     if v.co.z < 5.8: v.co.z += .22 * math.sin(a * 7)
 A(MT, o, .03)
-LG = [V((-2.75, -2.55, 3.35)), V((-1.75, -2.35, 4.0)), V((-.80, -2.15, 4.55)), V((.25, -1.95, 5.1)), V((1.10, -1.55, 5.65)), V((.45, -1.12, 6.45)), V((-.05, -.55, 7.42))]
+_pr = ((7.55, 0), (7.1, .42), (6.1, .95), (5.3, 1.35), (4.3, 1.95), (3.4, 2.5), (2.2, 3.3)); rz = lambda z: float(np.interp(z, [p[0] for p in _pr[::-1]], [p[1] for p in _pr[::-1]]))
+LG = [V(((rz(z) + .16) * math.sin(D2(a)), -(rz(z) + .16) * math.cos(D2(a)), z)) for a, z in ((-58, 3.40), (-36, 4.0), (-14, 4.6), (14, 5.15), (46, 5.7), (24, 6.45))] + [V((-.05, -.55, 7.42))]
 for i, p in enumerate(LG[:-1]): E_(f"lg{i}", (.52, .42, .20), p - V((0, 0, .17)), ROCK if i < 4 else SNOW, MT, .026)
 A(MT, _cyl("fp", .035, 1.5, (.35, -.05, 8.1), WOODD), .014); FLG = Dyn("flag", 26, [(i, i + 1, i + 14, i + 13) for i in range(12)], m_("flagm", "#ff3f4a", shade=(.66, .48, .66))); GT = Goat("goat", 1.75); MT2 = [puffball(f"cl{i}", [(0, 0, 0, .42), (.5, 0, -.08, .30), (-.5, 0, -.06, .32), (.1, -.1, .2, .34)], m_("cloudw", "#ffffff", shade=(.80, .86, .98)), .024, .8, 20) for i in range(2)]
 # ---------------- soup on a rope

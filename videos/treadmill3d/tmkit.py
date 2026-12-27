@@ -161,7 +161,7 @@ YM, ZM = 1.085, Wheel.ZC + .745; RAILY, RAILZ = .735, ZM + .775        # where t
 def climb(a, f, x, q, wh, sway=0., hands=True, k=None, dz=0., **kw):
     """man at x on the wheel after q steps: at a whole q he stands on two steps; first half of a step: the low foot swings up two steps; second half: he sinks with the wheel"""
     c = a.ch.scale; n = math.floor(q); u = q - n; g = clamp(u / .5); lo, hi = wh.foot(u + 1), wh.foot(u - 1); st = wh.foot(u); e = g * g * (3 - 2 * g); sw = (lerp(lo[0], hi[0], e) + .05 * math.sin(math.pi * g), lerp(lo[1], hi[1], e ** .8) + .11 * math.sin(math.pi * g), 0.) if g < 1 else hi; F_ = (sw, st) if n % 2 == 0 else (st, sw)
-    lift = .085 * math.sin(math.pi * clamp(u * 1.0)); z0 = ZM + dz; a.at(x, YM, 0, z0); lg = [(sx * .078, (p[0] - YM) / c, (p[1] - z0) / c) for sx, p in zip((1, -1), F_)]
+    lift = .125 * math.sin(math.pi * clamp(u * 1.1)); z0 = ZM + dz; a.at(x, YM, 0, z0); lg = [(sx * .078, (p[0] - YM) / c, (p[1] - z0) / c) for sx, p in zip((1, -1), F_)]
     if hands: kw.setdefault("armL", V((x + .185 * c, RAILY + .012, RAILZ + .040))); kw.setdefault("armR", V((x - .185 * c, RAILY + .012, RAILZ + .040)))
     a.pose(f, kw.pop("expr", "neutral"), legs=lg, bob=lift / c + kw.pop("bob", 0), lean=kw.pop("lean", .05), **kw)
     for s_, p in zip("LR", F_): a.ch.foot[s_].rotation_euler = (p[2] * .8, 0, (-.2 if s_ == "L" else .2))

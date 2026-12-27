@@ -59,13 +59,13 @@ def anim(f):
     u = eo(clamp((f - ROLL0) / (ROLL1 - ROLL0)), 1.8); A_, B_ = V((2.05, 5.0, 0)), V((1.05, -.10, 0)); mid = V((2.05, 1.9, 0)); P_ = (1 - u) ** 2 * A_ + 2 * u * (1 - u) * mid + u * u * B_; dP = 2 * (1 - u) * (mid - A_) + 2 * u * (B_ - mid); yaw = math.degrees(math.atan2(dP.x, -dP.y)); yaw = lerp(0, yaw, ss(u * 3)); yaw = lerp(yaw, -24, ss((u - .55) / .45)); jolt = .02 * abs(math.sin(u * 22)) * (1 - u) * (u > 0)
     DGP = None; ML.at(P_.x, P_.y, yaw, jolt); RM = Matrix.Rotation(D2(yaw), 3, "Z"); wd = lambda p: P_ + RM @ V(p) + V((0, 0, jolt))
     s = max(0, f - 1016); ph = 0 if s <= 0 else (s * s / 24 if s < 12 else 6 + (s - 12)) * .085; ML.belt(ph * .60)
-    let = ss((f - ROLL1 - 1) / 7); back = V((0, 1.42, 0)); q_ = wd(back); q_.z = 0; tgt = wd((-.74, 1.34, 0)); tgt.z = 0; st = q_.lerp(tgt, ss((f - 1012) / 12)); dist = u * 5.6 + ss((f - 1012) / 12) * 1.0; m = 1 - ss((f - ROLL1 - 13) / 4); hb_ = [wd((x, .93, .30)) for x in (.26, -.26)]
+    let = ss((f - ROLL1 - 1) / 7); back = V((0, 1.42, 0)); q_ = wd(back); q_.z = 0; tgt = wd((-1.08, 1.30, 0)); tgt.z = 0; st = q_.lerp(tgt, ss((f - 1012) / 12)); dist = u * 5.6 + ss((f - 1012) / 12) * 1.0; m = 1 - ss((f - ROLL1 - 13) / 4); hb_ = [wd((x, .93, .30)) for x in (.26, -.26)]
     k = {}
     if let < 1: k = dict(armL=wd((.20, 1.0, .62)).lerp(st + RM @ V((.2, -.06, .56)), let), armR=wd((-.20, 1.0, .62)).lerp(st + RM @ V((-.2, -.06, .56)), let))
     wk(MV, f, st.x, st.y, yaw, dist, m if f >= ROLL0 else 0, .34, expr="ck_strain" if f < ROLL1 - 2 else "grin" if f < 1020 else "laugh", lean=.26 * (1 - let) * (f >= ROLL0), **k)
     # bar at the back for pushing
     # mum claps beside the sofa
-    cl = .5 + .5 * math.sin(f * .9); MUM.at(-.20, 1.25, 28); MUM.pose(f, "neutral" if f < 984 else "gr_awe" if f < 1004 else "dl_joy", armL=(.06 + .06 * cl, -.25, .80) if f > 1000 else (.17, -.05, .52), armR=(-.06 - .06 * cl, -.25, .80) if f > 1000 else (-.17, -.05, .52), bob=.03 * abs(math.sin(f * .35)) * (f > 1000), head_yaw=lerp(-40, 6, ss((f - 980) / 8)))
+    cl = .5 + .5 * math.sin(f * .9); MUM.at(-.06, 1.30, 28); MUM.pose(f, "neutral" if f < 984 else "gr_awe" if f < 1004 else "dl_joy", armL=(.06 + .06 * cl, -.25, .80) if f > 1000 else (.17, -.05, .52), armR=(-.06 - .06 * cl, -.25, .80) if f > 1000 else (-.17, -.05, .52), bob=.03 * abs(math.sin(f * .35)) * (f > 1000), head_yaw=lerp(-40, 6, ss((f - 980) / 8)))
     # dog: sits by the telly, runs over, jumps on, runs on the belt with flying ears
     J0, J1 = 1007, 1016; S0 = V((.05, -.55, 0)); on_ = wd((0, .10, BELTZ)); near = wd((-.95, .15, 0)); near.z = .04; side = yaw
     if f < 996: DG.pose(f, S0.x, S0.y, .040, lerp(25, 60, ss((f - 984) / 6)), "sit", look=(.4, .1), mouth="smile", wag=1, brow=.4)
@@ -73,6 +73,6 @@ def anim(f):
     elif f < J1:
         t = (f - J0) / (J1 - J0); w = ss(t); p = near.lerp(on_, w); aa = math.degrees(math.atan2(near.x - S0.x, -(near.y - S0.y))); DG.pose(f, p.x, p.y, lerp(.04, on_.z, w), lerp(aa, yaw, w), "stand", mouth="open", wag=1, hop=.42 * math.sin(math.pi * t))
     else: DG.pose(f, on_.x, on_.y, on_.z + .02 * abs(math.sin(ph * TAU)), yaw, "walk" if s > 0 else "stand", d=ph * .60, mouth="open", wag=1, tilt=.10 * math.sin(ph * TAU), brow=.3)
-    K = [(964, (-.62, -2.42, 1.17), (-.62, -1.70, 1.17), 46), (968, (-.58, -2.60, 1.20), (-.60, -1.5, 1.17), 46), (980, (-.40, -4.0, 1.55), (.10, .0, 1.22), 48), (994, (.10, -4.7, 1.62), (.70, .6, 1.10), 48), (1008, (.42, -4.5, 1.50), (.70, .0, .98), 47), (1022, (.75, -3.9, 1.28), (.88, .0, .84), 46), (1036, (1.10, -3.4, 1.10), (1.02, .0, .72), 45), (1046, (1.25, -3.2, 1.05), (1.06, .0, .70), 45)]
+    K = [(964, (-.62, -2.42, 1.17), (-.62, -1.70, 1.17), 46), (968, (-.58, -2.60, 1.20), (-.60, -1.5, 1.17), 46), (980, (-.40, -4.0, 1.55), (.10, .0, 1.22), 48), (994, (.10, -4.7, 1.62), (.70, .6, 1.10), 48), (1008, (.42, -4.5, 1.50), (.70, .0, .98), 47), (1022, (.62, -4.0, 1.30), (.72, .0, .86), 46), (1036, (.92, -3.7, 1.16), (.82, .0, .78), 46), (1046, (1.05, -3.55, 1.12), (.84, .0, .76), 46)]
     camk(f, K, 7)
 run2(anim)

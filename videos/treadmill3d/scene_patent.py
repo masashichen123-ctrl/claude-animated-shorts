@@ -34,25 +34,29 @@ def sealed(d, S):
 PW, PH = .62, .80; TXP = tex("tm_patent", (930, 1200), paper); PP = Sheet("pp", TXP, PW, PH, 12, 14); PP2 = Sheet("pp2", tex("tm_patent2", (930, 1200), sealed), PW, PH, 12, 14)
 STP = _em("stp"); A(STP, _cyl("st0", .082, .055, (0, 0, .028), WOODD), .008); lath("st1", [(.035, .05), (.028, .09), (.034, .14), (.058, .17), (.060, .21), (.035, .24), (0, .25)], REDK, ZERO, .008, STP, 24)
 CK = clerk_(); IV = inventor()
-def leaf(d, S): n = 1913; w, h = S; d.rectangle((0, 0, w, h), fill="#fffaf0"); d.rectangle((0, 0, w, h * .24), fill="#f0453c"); [d.ellipse((w * x - 22, h * .09, w * x + 22, h * .09 + 44), fill="#7a1f3a") for x in (.25, .75)]; word(d, S, str(n), "#3a2f6a", .40, dy=.10); d.rectangle((6, 6, w - 6, h - 6), outline="#e0c8a8", width=6)
+def leaf(d, S): n = 1913; w, h = S; d.rectangle((0, 0, w, h), fill="#fffaf0"); d.rectangle((0, 0, w, h * .24), fill="#f0453c"); [d.ellipse((w * x - 22, h * .09, w * x + 22, h * .09 + 44), fill="#7a1f3a") for x in (.25, .75)]; word(d, S, str(n), "#3a2f6a", .30, dy=.10); d.rectangle((6, 6, w - 6, h - 6), outline="#e0c8a8", width=6)
 CV = Card("cv", tex("tm_y1913", (640, 720), leaf)); ST = starset(7, "st", "#ffd83a"); finish_uv(); HIT = 908
 def anim(f):
-    reset(ST); j = f - HIT
+    reset(ST); j = f - HIT; sl = eo(clamp((f - 914) / 8), 2.0)
     up = ss((f - 914) / 10); fl = V((.02, .16, DZ + .009)); T_ = V((fl.x - .32 * PW, fl.y + .08 * PH, DZ + .016)); lift = ss((f - 889) / 10); dn = clamp((f - 903) / 5) ** 2; bk = between(f, 884, 902, 6)          # clerk behind the desk stamps
     a = V((-.10, .40, DZ + .08 + .012 * math.sin(f * .35) * (1 - lift))); b = V((-.10, .42, DZ + .28)); c = T_ + V((0, 0, .003)); d_ = V((-.12, .40, DZ + .17)); p = a.lerp(b, lift).lerp(c, dn) if f < 912 else c.lerp(d_, up)
-    STP.location = p; hnd = p + V((0, .012, .215)); CK.at(-.50, .73, 10, .10); CK.pose(f, "confused" if f < 893 else "ck_strain" if f < 909 else "happy" if f < 930 else "smile", armR=V((-.78, .46, DZ + .03)), armL=hnd, lean=.12 + .16 * dn * (1 - up), head_yaw=lerp(14, 34, up), head_nod=12 * (1 - up), bob=.02 * lift * (1 - dn))
+    STP.location = p; hnd = p + V((0, .012, .215)); CK.at(-.50, .73, 10, .10); CK.pose(f, "confused" if f < 893 else "ck_strain" if f < 909 else "happy" if f < 930 else "smile", armR=V((-.78, .46, DZ + .03)).lerp(fl + V((-.27 + .12 * min(sl, .6), .37 - .30 * min(sl, .6), .02)), between(f, 910, 919, 3)), armL=hnd, lean=.12 + .16 * dn * (1 - up), head_yaw=lerp(14, 34, up), head_nod=12 * (1 - up), bob=.02 * lift * (1 - dn))
     # paper: lies on the desk, then the inventor grabs it and holds it up, at the end right into the lens
     g = ss((f - 922) / 9); g2 = ss((f - 928) / 9); h = ss((f - 947) / 16); hold = V((.46, -1.16, .64)); wav = .012 * math.sin(f * .5) * g
+    fs = fl + V((.12 * sl, -.30 * sl, 0))          # the clerk pushes the stamped paper across the desk
+    ivx, ivy = lerp(lerp(.70, .56, ss((f - 911) / 9)), .46, g2), -.74; ivw = lerp(-50, 0, g2); dl = V((0, 0, 0))
     def on_(u, v):
-        x, y = (u - .5) * PW, (v - .5) * PH; q0 = fl + V((x, -y, .004 * abs(math.sin(j * .9)) * (u - .5) ** 2 * math.exp(-max(0, j) / 5) if 0 < j < 20 else 0)); q1 = hold + V((x, .05 * math.sin(u * math.pi) + wav * math.sin(v * 3 + u * 2), -y)); q = q0.lerp(q1, g); q.x = lerp(q0.x - .06 * ss((f - 922) / 4), q1.x, g2); q.z += .28 * math.sin(math.pi * g) * (1 - v) * .7 + .10 * math.sin(math.pi * g); q.y -= .24 * math.sin(math.pi * g); return q
+        x, y = (u - .5) * PW, (v - .5) * PH; q0 = fs + V((x, -y, .004 * abs(math.sin(j * .9)) * (u - .5) ** 2 * math.exp(-max(0, j) / 5) if 0 < j < 20 else 0)); q1 = hold + V((x, .05 * math.sin(u * math.pi) + wav * math.sin(v * 3 + u * 2), -y)); q = q0.lerp(q1, g); q.x = lerp(q0.x, q1.x, g2); q.z += .07 * math.sin(math.pi * g) * (1 - v); q.x -= .07 * math.sin(math.pi * g); q.y -= .24 * math.sin(math.pi * g); q = q + dl; q.z = max(q.z, DZ + .014 - 6 * max(0, -.64 - q.y)) if g > 0 else q.z; return q          # it slides over the edge of the desk, never through it
     SH = lambda u, v: on_(u, v)
-    K = [(870, (.04, -1.75, 2.30), (.02, .16, 1.0), 46), (886, (.28, -3.5, 2.0), (.24, .1, 1.08), 48), (904, (.28, -3.35, 1.85), (.24, .1, 1.10), 47), (917, (.30, -3.5, 1.70), (.28, .0, 1.06), 47), (930, (.44, -3.6, 1.45), (.40, -.4, .98), 47), (946, (.46, -3.2, 1.25), (.45, -.7, .92), 46), (956, (.46, -2.5, .90), (.46, -1.1, .74), 45), (965, (.46, -1.92, .66), (.46, -1.1, .64), 45)]
+    if f >= 919:          # the paper never leaves the reach of the hand that holds it
+        a0 = on_(.97, lerp(.93, .07, g)); shd = V((ivx, ivy, .93)) + Matrix.Rotation(D2(ivw), 3, "Z") @ V((.14, -.01, 0)); w_ = a0 - shd; n_ = w_.length; dl = w_ * (min(1, .47 / n_) - 1) * ss((f - 921) / 2)
+    K = [(870, (.04, -1.75, 2.30), (.02, .16, 1.0), 46), (886, (.28, -3.5, 2.0), (.24, .1, 1.08), 48), (904, (.30, -3.45, 1.85), (.29, .1, 1.10), 47), (917, (.33, -3.6, 1.70), (.33, .0, 1.06), 47), (930, (.44, -3.6, 1.45), (.40, -.4, .98), 47), (946, (.46, -3.2, 1.25), (.45, -.7, .92), 46), (956, (.46, -2.5, .90), (.46, -1.1, .74), 45), (965, (.46, -1.92, .66), (.46, -1.1, .64), 45)]
     camk(f, K, 7)
     PP.shape(lambda u, v: tuple(SH(u, v)), f < HIT); PP2.shape(lambda u, v: tuple(SH(u, v)), f >= HIT)          # the print appears under the stamp
     if j > 0 and f < 925: burst(ST, f, HIT, T_ + V((0, -.02, .06)), .10, .34, .055, 11, .05)
     # inventor beside the desk: hopes, cheers, lifts his paper
-    nerv = 1 - ss((f - 906) / 5); hopz = .10 * abs(math.sin((f - 909) * .30)) * between(f, 909, 922, 3); IV.at(lerp(.70, .46, g2), -.74, lerp(-50, 0, g2), 0); tk = ss((f - 918) / 4)
-    hl, hr = V(SH(.97, lerp(.93, .07, g))), V(SH(.03, .07)); l0, r0 = V((.54, -.92, .76)), V((.50, -.80, .76))
+    nerv = 1 - ss((f - 906) / 5); hopz = .10 * abs(math.sin((f - 909) * .30)) * between(f, 909, 922, 3); IV.at(ivx, ivy, ivw, 0); tk = ss((f - 917) / 5); gv = lerp(.93, .07, g)
+    hl, hr = V(SH(.97, gv)), V(SH(.03, .07)); l0, r0 = V((.54, -.92, .76)), V((.50, -.80, .76))
     IV.pose(f, "nervous" if f < 908 else "gr_awe" if f < 921 else "grin", armL=l0.lerp(hl, tk) + V((0, 0, .02 * math.sin(f * .7) * nerv + hopz)), armR=r0.lerp(hr, ss((f - 930) / 6)) + V((0, 0, -.02 * math.sin(f * .7) * nerv + hopz)), bob=hopz, head_yaw=lerp(-8, 0, g2), head_tilt=4 * math.sin(f * .25))
     LMP.rotation_euler = (0, .05 * math.sin(f * .07), 0)
     if f < 886:
