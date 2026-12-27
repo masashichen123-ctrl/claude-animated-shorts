@@ -52,7 +52,7 @@ def disc(g):
     s = sp if g < 30 else 30 * .62 + .62 * (g - 30) * (1 - .5 * clamp((g - 30) / 20)) if g < 50 else 30 * .62 + .62 * 10
     gq = min(g, 57); e = ss((g - 6) / 34); P1 = cam_quad(1.42, FOVC[0])(.50 + .02 * math.sin(gq * .13), .235 + .012 * math.sin(gq * .21))
     if g <= 57: return mix(HOVER(g), P1, e), q, s
-    u = clamp((g - 57) / (SPLAT - 57)); face = HEADP + V((-.01, -RY - .075, -.005)); p0 = P1; u2 = u ** 1.5; p = p0.lerp(face, u2) + V((0, 0, .26 * math.sin(math.pi * u))); n1 = Matrix.Rotation(-(math.pi + .72) * ss(u / .82), 3, V((1, 0, 0))) @ m if u < .82 else V((0, 1, 0)); return p, n1, s
+    u = clamp((g - 57) / (SPLAT - 57)); face = HEADP + V((-.01, -RY - .075, -.005)); p0 = P1; u2 = u ** 1.5; p = p0.lerp(face, u2) + V((0, 0, .26 * math.sin(math.pi * u))); n1 = Matrix.Rotation(-(math.pi / 2 + math.atan2(-m.y, m.z)) * ss(u / .85), 3, V((1, 0, 0))) @ V((m.x * (1 - ss(u)), m.y, m.z)); return p, n1, s
 def anim(f):
     g = f - 1245 if f > 600 else f; w = math.sin(g * .33); [show(o, 0) for o in (*ST, *DROP)]; show(TIN.root, 0); glide(g, PATHC, .3, 9, (.1, 0, 1.1)); FOVC[0] = gpos(g, PATHC)[6]
     p, up, sp = disc(g); PIE.show_pie(g > 30)

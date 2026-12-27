@@ -95,8 +95,8 @@ def anim(f):
         p = mix(mix(cap, V((FX - .02, FY - .42, .80)), s), sell, g); p = mix(p, ch_(B0) + V((-.18 * wd, 0, 0)), own); p = mix(p, rel(B0, 1), g2); up = V((0, -.35 - .55 * s * (1 - g), -1)); sp = .62 * CATCH
     elif f < C1 or TH1 <= f < C2: p = red(f); T1.draw(f, red, 6, .9, f0=TH0 if f < C1 else TH1)
     elif f < TH1: wd = pulse(f, TH1 - 8, TH1 - 3, 3); p = mix(ch_(B1) + V((.18 * wd, 0, 0)), rel(B1, -1), ss((f - TH1 + 4) / 4)); sp = .62 * C1
-    else: p = ch_(B3) + V((0, .02, -.03)); sp = .62 * C2; up = V((0, -.45, -1))
-    RD_.put(p, up, sp)
+    else: p = ch_(B3) + V((-1.5 * ss((f - 722) / 26), .02, -.03)); sp = .62 * C2; up = V((0, -.45, -1))
+    RD_.put(p, up, sp) if f < 750 else show(RD_.root, 0)
     # ---- pluto disc: stands on the counter, flies as a saucer, comes home
     tk = ss((f - 634) / 7); dsp = V((SX + .27, SY - .09, SZ + .275)); gb = ss((f - UPT + 4) / 5); hold = V((FX + .04, FY - .42, .84)); dn = ss((f - BACK - 4) / 8); sway = .10 * math.sin((f - 740) * .20) * ss((f - 748) / 6)
     if f < UPT: q = mix(mix(dsp, hold, tk) + V((0, -.14 * math.sin(math.pi * tk), .05 * math.sin(math.pi * tk))), PH, gb); pu = V((0, .95, -.30)).lerp(V((0, .1, -1)), max(gb, .45 * tk)); PL.put(q, pu, 0)
@@ -123,7 +123,7 @@ def anim(f):
         jt = {1: ((620, 9),), 3: ((620, 10), (656, 10)), 2: ((612, 10), (632, 10)), 0: ((632, 9), (652, 9))}[i]; hp += sum(.16 * 4 * u * (1 - u) for t, L in jt if 0 < (u := (f - t) / L) < 1)
         yw = {0: 34 * (1 - ss((f - 603) / 6)) + 22 * pulse(f, 607, 618, 5), 1: -34 * pulse(f, TH1 - 6, TH1 + 3, 5), 2: 22, 3: -8}[i]; foc = V((FX, FY, 1.1)) if i in (0, 2) and f < 604 else red(f) if red(f) is not None and f < C2 else (RD_.root.location if f < 664 else q)
         if f > POP + 2: foc = V((1.45, 1.1, 1.4))
-        (x := x + 1.9 * ss((f - 726) / 28), tagv(a.ch.root, f < 756)) if i == 1 else 0; go = i == 1 and 726 < f < 756; yw = 62 if go else yw
+        (x := x + 1.9 * ss((f - 726) / 28), tagv(a.ch.root, f < 756)) if i == 1 else (x := x - 1.5 * ss((f - 722) / 26), tagv(a.ch.root, f < 750)) if i == 3 else 0; go = (i == 1 and 726 < f < 756) or (i == 3 and 722 < f < 750); yw = (62 if i == 1 else -40) if go else yw
         a.at(x, y, yw, hp); lo = [wpt(a, (sx * .185, -.08, .57 + .02 * math.sin(f * .3 + i))) for sx in (1, -1)]; hy, hn = look_at(a, foc); pt = wpt(a, (.30 if i != 1 else .26, -.24, 1.30 + .03 * math.sin(f * .6 + i))); hi = wpt(a, (-.33, -.16, 1.24 + .06 * math.sin(f * .8 + 2 * i))); ha = [mix(lo[0], pt, crz), mix(lo[1], hi, crz if i % 2 == 0 else crz * .0)]
         if i % 2: ha[1] = mix(lo[1], wpt(a, (-.17, -.22, 1.00)), crz)
         if i == 0:
@@ -132,9 +132,9 @@ def anim(f):
             ck = ss((f - 582) / 6) * (1 - ss((f - 592) / 5)); ha[0] = mix(ha[0], wpt(a, (.10, -.42, .92)), ck)
         if i == 1 and C1 - 8 < f < TH1 + 1: g = ss((f - C1 + 8) / 6); c0 = ch_(B1) if f < C1 else RD_.root.location; wd = ss((f - TH1 + 4) / 4); ha = [mix(ha[0], c0 + V((.240, 0, 0)), g * (1 - wd)), mix(ha[1], c0 + V((mix_(-.240, .20, wd), 0, 0)), g)]
         if i == 3 and f > C2 - 8: g = ss((f - C2 + 8) / 6); c0 = ch_(B3) if f < C2 else RD_.root.location; ha = [mix(ha[0], c0 + V((sx * .240, 0, .0)), g) if sx > 0 else mix(ha[1], c0 + V((-.240, 0, 0)), g) for sx in (1, -1)]; ha = [h + V((0, 0, hp)) * 0 for h in ha]
-        if i == 3 and f >= C2: a.at(x, y, 0, 0); hp = 0
+        if i == 3 and f >= C2 and not go: a.at(x, y, 0, 0); hp = 0
         ex = "bs_want" if i in (0, 2) and f < 598 else "ck_awe" if 664 < f < 684 else ("pt_scream", "rm_adore", "tn_awe", "gr_awe")[i] if 684 <= f < 722 else "shock" if f > POP + 3 else ("dl_joy", "happy", "laugh", "tn_glad")[(i + (f // 34)) % 4]
-        if go: walk(a, f, x, y, D2(0) + a.yaw, x - B1[0], pulse(f, 726, 754, 4), st=.24, expr=ex); continue
+        if go: walk(a, f, x, y, D2(0) + a.yaw, abs(x - P4[i][0]), pulse(f, 726, 754, 4) if i == 1 else pulse(f, 722, 748, 4), st=.24, expr=ex, **(dict(armL=ha[0], armR=ha[1]) if i == 3 else {})); continue
         a.pose(f, ex, armL=ha[0], armR=ha[1], head_yaw=clamp(hy, -.65, .65), head_nod=clamp(hn, -.42, .06 if i == 0 else .3) * .85, head_tilt=.06 * math.sin(f * .27 + i * 2), nb=f > 600)
     for i, o in enumerate(COIN[:2]):
         u = (f - 588 - 3 * i) / 11

@@ -22,7 +22,7 @@ def reflpic(name, face):
     h = Image.new("RGBA", (S, S), (0, 0, 0, 0)); q = ImageDraw.Draw(h); q.ellipse((165, 150, 435, 440), fill="#2f2636"); q.ellipse((172, 178, 428, 442), fill="#f4f6ff", outline="#241726", width=9); q.polygon([(175, 270), (190, 190), (300, 150), (412, 190), (425, 270), (380, 225), (340, 240), (300, 220), (255, 240), (215, 222)], fill="#2f2636"); f_ = Image.open(os.path.join(VIDS, "barber3d", "faces", face + "_0_0.png")).convert("RGBA").resize((330, 330)); h.alpha_composite(f_, (138, 160)); q.rectangle((262, 436, 338, 600), fill="#22a08f"); im.paste(h, (0, 0), h); im = im.rotate(180); im.save(p); return p
 RF = lathe("rfl", [(0, -.0385), (.150, -.0385), (.150, -.0405), (0, -.0405)], T.toon("fb_rfl", "#ffffff", tex=reflpic("fb_refl", "gr_awe"), shadow=(.80, .82, .96), ao=False, grad=.2), "noline", 44, smooth=False); RF.parent = ET.root; RF.visible_shadow = False; ul = RF.data.uv_layers.new().data
 for lp in RF.data.loops: v = RF.data.vertices[lp.vertex_index].co; ul[lp.index].uv = (.5 + v.x / .29, .5 + v.y / .29)
-KN = [(87, (-1.30, -.62, 1.42), (-1.30, .16, .86), 40), (96, (-1.28, -1.02, 1.50), (-1.26, .4, .98), 42), (118, (-.88, -2.05, 1.40), (-.92, .9, 1.16), 45), (146, (-.34, -2.30, 1.34), (-.36, .9, 1.13), 46), (172, (.14, -1.96, 1.30), (.02, .9, 1.08), 46), (205, (.22, -1.72, 1.27), (.03, .7, 1.06), 45), (232, (.16, -1.42, 1.25), (.04, .6, 1.05), 43), (252, (.20, -1.36, 1.25), (.13, .6, 1.03), 42), (263, (1.00, -2.35, 1.34), (1.02, 1.2, 1.10), 46), (276, (1.72, -1.75, 1.36), (1.86, 1.6, 1.16), 46), (289, (2.00, -1.35, 1.40), (2.20, 2.0, 1.24), 47), (299, (2.40, -.55, 1.46), (2.62, 2.6, 1.46), 47), (310, (2.62, .85, 1.58), (2.72, 3.4, 1.72), 48), (319, (2.68, 2.55, 1.80), (2.90, 6.0, 2.10), 48)]
+KN = [(87, (-1.30, -.62, 1.42), (-1.30, .16, .86), 40), (96, (-1.28, -1.02, 1.50), (-1.26, .4, .98), 42), (118, (-.88, -2.05, 1.40), (-.92, .9, 1.16), 45), (146, (-.34, -2.30, 1.34), (-.36, .9, 1.13), 46), (172, (-.12, -2.02, 1.30), (-.20, .9, 1.08), 46), (205, (-.08, -1.86, 1.27), (-.17, .7, 1.06), 46), (232, (.08, -1.46, 1.25), (.0, .6, 1.05), 44), (252, (.20, -1.36, 1.25), (.13, .6, 1.03), 42), (263, (1.00, -2.35, 1.34), (1.02, 1.2, 1.10), 46), (276, (1.72, -1.75, 1.36), (1.86, 1.6, 1.16), 46), (289, (2.00, -1.35, 1.40), (2.20, 2.0, 1.24), 47), (299, (2.40, -.55, 1.46), (2.62, 2.6, 1.46), 47), (310, (2.62, .85, 1.58), (2.72, 3.4, 1.72), 48), (319, (2.68, 2.55, 1.80), (2.90, 6.0, 2.10), 48)]
 EX, EY, TX_ = .06, .84, .06; ETP = V((TX_, .30, TBZ + .058)); WX, WY = 1.98, 1.42
 TF = [(THROW, (WX + .34, WY + .02, 1.02)), (296, (2.62, 2.05, 1.38)), (303, (2.74, 2.75, 1.68)), (311, (2.76, 3.7, 1.90)), (319, (2.86, 5.0, 2.12))]
 def anim(f):
@@ -41,7 +41,7 @@ def anim(f):
     # ---- eater: fork up, eats in no time, looks for more, finds the tin
     n = (f - EAT0) / (EAT1 - EAT0) * 8; left = 8 - int(clamp(n, 0, 8)); eat = pulse(f, EAT0 - 2, EAT1, 3); up = ss((f - UP) / 10) * (1 - ss((f - 260) / 9)); E_.at(EX, EY, 0); wait = 1 - ss((f - EAT0 + 4) / 4)
     show(ET.root, 1); q = eat * math.sin(f * 2.4); lk = ss((f - EAT1 - 2) / 6)
-    pt = ETP + V((0, 0, .008 * eat * math.sin(f * 2.9))); tilt = V((0, -.80, .62)); ep = mix(pt, V((EX + .03, EY - .44, .945 + .006 * w)), up); eu = V((0, 0, 1)).lerp(tilt, up); ET.put(ep, eu, 0.); hide(RF, f < EAT1 + 1)
+    pt = ETP + V((0, 0, .008 * eat * math.sin(f * 2.9))); tilt = V((0, -.66, .75)); ep = mix(pt, V((EX + .03, EY - .46, .895 + .006 * w)), up); eu = V((0, 0, 1)).lerp(tilt, up); ET.put(ep, eu, 0.); hide(RF, f < EAT1 + 1)
     if f <= PUT: show(ET.root, 0)
     for i, o in enumerate(WG): hide(o, not (PUT < f and (3, 7, 0, 4, 1, 6, 5, 2).index(i) < left))
     fh = V((EX - .22, EY - .30, .90 + .03 * w)); fl = V((EX + .22, EY - .30, .90 - .03 * w)); shv = lambda s, ph: V((EX + s * (.10 + .05 * math.sin(f * 2.1 + ph)), EY - .36 + .07 * math.cos(f * 2.1 + ph), .93 + .13 * math.sin(f * 2.1 + ph)))
@@ -54,7 +54,7 @@ def anim(f):
     for i, o in enumerate(CRB):
         t0 = EAT0 + 1 + i * 1.35; t = f - t0
         if 0 < t < 17: r = random.Random(i); a_ = r.uniform(.2, 2.94); v = r.uniform(.012, .026); o.location = (EX + math.cos(a_) * (.10 + v * t), EY - .40 - .006 * t, .92 + (.030 + .012 * r.random()) * t - .0036 * t * t); show(o, 1 - ss((t - 12) / 5))
-    if GLEAM - 3 < f < GLEAM + 16: o = GS[0]; k = (f - GLEAM + 3) / 19; o.location = ep + V((.175, -.09, .05)); o.rotation_euler = (0, k * 2.2, 0); show(o, .13 * math.sin(math.pi * k))
+    if GLEAM - 3 < f < GLEAM + 16: o = GS[0]; k = (f - GLEAM + 3) / 19; o.location = ep + V((.175, -.09, .05)); o.rotation_euler = (0, k * 2.2, 0); show(o, .09 * math.sin(math.pi * k))
     # ---- worker at the window: takes a tin, looks left, looks right, flicks it
     tk = ss((f - TAKE + 6) / 6); wd = ss((f - 280) / 6) * (1 - ss((f - THROW + 2) / 3)); th = ss((f - THROW + 3) / 3); W_.at(WX, WY, lerp(-6, 34, ss((f - 280) / 6)) + 100 * th); top = V((STX + .02, STY - .02, STZ + .0245 * 6 + .06)); hd = mix(top, wpt(W_, (0, -.36, .84)), tk); hd = mix(hd, V((WX - .22, WY - .26, .92)), wd)
     lr = -.62 * pulse(f, 267, 271, 3) + .62 * pulse(f, 274, 279, 3); grip = hd + V((-.22, -.02, .01)); rlx = [wpt(W_, (s * .18, -.05, .58)) for s in (1, -1)]
