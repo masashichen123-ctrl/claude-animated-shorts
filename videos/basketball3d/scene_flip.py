@@ -57,7 +57,7 @@ def old_people(f):
     vis(OB, on)
     if not on: vis(SH2, False); return
     q = ss((f - 1176) / 6); JN.arm = .27; JN.at(-.86, -1.35, 25); s = .03 * math.sin(f * .5); JN.pose(f, ex(f, (0, "happy"), (1180, "smile")), armR=(-.26, -.10, .60), armL=tuple(V((.24, -.1, .6)).lerp(V((.34, -.04, 1.36 + s)), q)), head_nod=-.25 * q, head_yaw=.5 * q, head_tilt=.05)
-    JA.at(.98, -1.28, -20); JA.pose(f, ex(f, (0, "smile"), (1192, "dl_wink"), (1206, "smile")), armR=(-.15, -.18, .72), armL=(.15, -.18, .72), head_nod=-.2, head_yaw=-.35); mo_len(JA, 2.6)
+    JA.at(.98, -1.28, -20); JA.pose(f, ex(f, (0, "smile"), (1192, "dl_wink"), (1206, "smile")), armR=(-.15, -.18, .72), armL=(.15, -.18, .72), head_nod=-.2, head_yaw=-.35); mo_len(JA, 3.4)
     rl = V((.10, -1.25, 1.62)); p = fly(f, [(1174, rl, .85), (1189, (0, -.44, 2.55), 0), (1190, (0, -.44, 2.40), 0), (1200, (0, -.52, .155), .9), (1216, (.05, -1.02, .95), 0)]); S0.arm = .30; S0.at(.05, -1.32, 178, hop(f, 1170, .08, 9)); 
     if f < 1174: p = V((.05, -1.12, .95)).lerp(rl, ss((f - 1166) / 8))
     c = 1 - ss((f - 1174) / 6) + ss((f - 1206) / 8); hs = handsball(p, S0); u1, u2 = S0.W((.24, -.12, .95)), S0.W((-.24, -.12, .95)); S0.pose(f, "happy", armL=V(u1).lerp(hs["armL"], c), armR=V(u2).lerp(hs["armR"], c), poles=hs["poles"], head_nod=-.40)
