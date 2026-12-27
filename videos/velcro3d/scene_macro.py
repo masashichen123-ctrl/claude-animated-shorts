@@ -21,19 +21,20 @@ WAY = [V(gpos(f, CAM)[:3]) for f in range(503, 600)]
 # ---------------- the burr: a ball with a face and hooks all over
 B = _em("B"); CORE = T.toon("ma_core", "#ffffff", tex=leafpaint("macore", "#b9803a"), shadow=(.60, .46, .62)); core = T.ell("core", (1., 1., 1.), ZERO, CORE, c="noline", seg=64, rings=44); sph_uv(core, .55); core.parent = B; _hull(core, .022, taper=.1)
 SHM = mv("shaft", "#86b43c", shade=(.54, .56, .62), gloss=.25); TPM = mv("shtip", "#ffd23c", shade=(.84, .58, .44), gloss=.5); HB = V((.86, -.42, .20)); TIPS = []
-def spine(d, L, r, side):
+def spine(d, L, r, side, n=11):
     """spine from the ball outward with a hook at its end, bent over toward side"""
-    d = d.normalized(); s_ = (side - d * side.dot(d)).normalized(); a = [d * (.90 + (L - .90) * i / 5) for i in range(6)]; c = a[-1] + s_ * r; b = [a[-1] - d * .10] + [c - s_ * r * math.cos(D2(215 * i / 11)) + d * r * math.sin(D2(215 * i / 11)) for i in range(12)]; TIPS.append((c + d * r, d)); return a, b
+    d = d.normalized(); s_ = (side - d * side.dot(d)).normalized(); a = [d * (.90 + (L - .90) * i / 5) for i in range(6)]; c = a[-1] + s_ * r; b = [a[-1] - d * .10] + [c - s_ * r * math.cos(D2(215 * i / n)) + d * r * math.sin(D2(215 * i / n)) for i in range(n + 1)]; TIPS.append((c + d * r, d)); return a, b
 SA_, SB_ = [], []; n = 0
 for i, d in enumerate(ball_dirs(96, .4)):
     if d.dot(V((0, -1, 0))) > .74 or d.dot(HB.normalized()) > .93: continue
     L = 1.62 + .12 * math.sin(i * 2.3); r = .125 + .02 * (i % 3); s_ = V((math.sin(i * 1.9), math.cos(i * 1.3), .9 * math.sin(i * 2.7) + .3)); a, b = spine(d, L, r, s_)
     if min((p - q).length for q in WAY for p in a[1:] + b) < .24: TIPS.pop(); continue
+    b = spine(d, L, r, s_, 44)[1]; TIPS.pop()   # same hook, smoother curve
     SA_.append(a); SB_.append(b)
-tubes("spA", SA_, .066, SHM, .015, B, 12, .050); tubes("spB", SB_, .053, TPM, .013, B, 12, .030)
+tubes("spA", SA_, .066, SHM, .015, B, 20, .050); tubes("spB", SB_, .053, TPM, .013, B, 20, .030)
 LUMP = puffball("lumps", [(*(d * .94), .13 + .03 * (i % 3)) for i, d in enumerate(ball_dirs(60, 1.7)) if d.dot(V((0, -1, 0))) < .72], mv("lump", "#a0692e", shade=(.60, .48, .62)), .012, .6, 14); LUMP.parent = B
 # the hero hook: straight out to the right, curls up and back
-HX, HR_ = 1.86, .185; HE = _em("hero"); HE.parent = B; HE.location = HB; tubes("heA", [[V((-.10 + (HX - HB.x + .08) * i / 6, 0, 0)) for i in range(7)]], .085, SHM, .017, HE, 16, .070); arcz = [V((HX - HB.x - .10, 0, 0))] + [V((HX - HB.x + HR_ * math.sin(D2(t)), 0, HR_ - HR_ * math.cos(D2(t)))) for t in range(0, 201, 14)] + [V((HX - HB.x - .16, 0, 2 * HR_ - .045))]; tubes("heB", [arcz], .072, TPM, .016, HE, 16, .040)
+HX, HR_ = 1.86, .185; HE = _em("hero"); HE.parent = B; HE.location = HB; tubes("heA", [[V((-.10 + (HX - HB.x + .08) * i / 6, 0, 0)) for i in range(7)]], .085, SHM, .017, HE, 28, .070); arcz = [V((HX - HB.x - .10, 0, 0))] + [V((HX - HB.x + HR_ * math.sin(D2(t)), 0, HR_ - HR_ * math.cos(D2(t)))) for t in range(0, 197, 4)] + [V((HX - HB.x - .16, 0, 2 * HR_ - .045))]; tubes("heB", [arcz], .072, TPM, .016, HE, 28, .040)
 HEY = Eyes("hey", .074, 1.0, HE); HEY.e.location = (HX - HB.x + .05, -.055, HR_ * 2 + .075); EYS = []
 near = sorted((i for i in range(len(TIPS)) if TIPS[i][1].dot(dr(42, 22)) > .60 and min((TIPS[i][0] - q).length for q in WAY) > .90), key=lambda i: -TIPS[i][1].dot(dr(42, 22)))[:7]
 for k, i in enumerate(near): e = Eyes(f"ey{k}", .052, 1.0, B); e.e.location = TIPS[i][0] + V((.02, -.075, -.01)); e.e.rotation_euler = (0, 0, .10); EYS.append(e)
