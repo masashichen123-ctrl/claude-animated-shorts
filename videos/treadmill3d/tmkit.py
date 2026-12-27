@@ -197,6 +197,7 @@ def yardset(gate=False, sky_=("#2f86ea", "#6cc0ff", "#bfe6ff", "#fff0c8"), cloud
     """returns the two sliding wall halves when gate=True"""
     def fn(d, S): gradient(d, S, *sky_); clouds_(d, S, clouds)
     o = pic("sky", tex("tm_sky" + sky_[0][1:], (2000, 1300), fn), 60, 34, (0, 30, 12), d=.02); o.visible_shadow = False
+    for q in (-1, 1): a = D2(62); o = pic(f"sky{q}", tex("tm_sky" + sky_[0][1:], (2000, 1300), fn), 60, 34, (q * (29.9 + 30 * math.cos(a)), 30.02 - 30 * math.sin(a), 12), d=.02); o.rotation_euler = (0, 0, -q * a)
     slab("ground", 30, 26, .1, (0, -.6, -.05), ttex("yardg", P.tiles("tm_yardg", "#ffd9a4", "#dba876", 7, bond=.5, seed=6), sh=(.66, .56, .78)), 1.8)
     G = []; M = stonewall("wall"); CP = m_("coping", "#fff0d4")
     def piece(nm, x0, x1): e = _em(nm); a = slab(nm + "w", x1 - x0, .36, WH_ + .2, ((x0 + x1) / 2, YW + .18, WH_ / 2 - .1), M, 1.7, .016); a.parent = e; A(e, box(nm + "c", x1 - x0 + .02, .52, .18, ((x0 + x1) / 2, YW + .18, WH_ + .04), CP, .03), .014); return e
@@ -211,18 +212,33 @@ def clouds_(d, S, L):
     for x, y, k in L:
         for c, dy in (("#e2f1ff", .012 * k * w), ("#ffffff", 0)):
             for dx, ddy, r in ((-.075, .008, .026), (-.040, -.010, .038), (.0, -.022, .046), (.043, -.010, .036), (.078, .008, .024), (-.015, .010, .038), (.03, .010, .033)): X, Y, q = w * x + dx * k * w, h * y + ddy * k * w + dy, r * k * w; d.ellipse((X - q, Y - q * .82, X + q, Y + q * .82), fill=c)
+def wheelset():
+    """yard + wheel + mill house + clock; returns (wheel, clock hands)"""
+    yardset(); w = Wheel(); wheelframe(); x0, x1 = 3.78, 8.4; M = stonewall("mill", "#ffb0a0", "#cc7a78", 8); q = slab("mh", x1 - x0, 3.6, 5.3, ((x0 + x1) / 2, .1, 2.55), M, 1.7, .018); RF = m_("mroof", "#3f7fe0", shade=(.58, .52, .74)); bm = bmesh.new(); P_ = [(x0 - .3, -2.0, 5.1), (x1 + .3, -2.0, 5.1), (x1 + .3, 2.2, 5.1), (x0 - .3, 2.2, 5.1), (x0 - .1, .1, 6.6), (x1 + .1, .1, 6.6)]; v = [bm.verts.new(p) for p in P_]
+    for f_ in ((0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5), (3, 2, 1, 0)): bm.faces.new([v[i] for i in f_])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj("mhr", bm, RF, "noline", smooth=False); _hull(o, .018, taper=0); barwin("mw0", 6.7, 3.4, -1.7, .7, .8); ib("md", .95, .10, 1.9, (7.3, -1.72, .95), REDK, .03, .013)
+    A(w.root, _cyl("axl", .085, 1.6, (3.35, 0, 0), IRONB, Y90), .010); lath("axr", [(.10, 0), (.24, 0), (.24, .07), (.10, .07)], IRONB, (x0 - .06, 0, w.ZC), .010, None, 32, False, Y90)
+    # clock on its own little gable, on the wall
+    cx, cz = 3.55, 4.18; ib("ck0", 1.10, .40, 1.45, (cx, YW + .12, cz - .15), stonewall("mill", "#ffb0a0", "#cc7a78", 8), .02, .014); bm = bmesh.new(); v = [bm.verts.new((cx + a, y, z)) for y in (YW - .16, YW + .42) for a, z in ((-.72, cz + .56), (.72, cz + .56), (0, cz + 1.16))]
+    for f_ in ((0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)): bm.faces.new([v[i] for i in f_])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj("ckr", bm, m_("rfe8", "#e8483f"), "noline", smooth=False); _hull(o, .014, taper=0); y = YW - .12
+    A(None, _cyl("ckf", .46, .08, (cx, y, cz), m_("ckface", "#fffaf0"), X90), .012); A(None, torus("ckt", .46, .045, (cx, y - .03, cz), X90, GOLDK, c="noline", seg=48, rs=10), .010)
+    for i in range(12): a = TAU * i / 12; k = .05 if i % 3 else .09; q = box(f"ckn{i}", .022 if i % 3 else .034, .012, k, (cx + .36 * math.sin(a), y - .046, cz + .36 * math.cos(a)), INKT, 0); q.rotation_euler = (0, a, 0)
+    H = []
+    for i, (L, w_, c) in enumerate(((.21, .050, INKT), (.32, .034, REDK))): e = _em(f"ckh{i}"); e.location = (cx, y - .062 - .022 * i, cz); q = box(f"ckb{i}", w_, .014, L, (0, 0, L * .42), c, .004); q.parent = e; H.append(e)
+    E_("ckc", (.04, .03, .04), (cx, y - .10, cz), GOLDK, None, .006); return w, H
 # ================================================================ the goat
 class Goat(Pet):
     """white mountain goat: the shared four-legged friend with horns, a beard and side ears"""
     def __init__(s, name="goat", k=1.):
-        keep = {q: getattr(_VK, q) for q in ("CAT1", "CAT2", "PINKN")}; _VK.CAT1 = m_("goat", "#fffaf0", shade=(.74, .72, .88)); _VK.CAT2 = m_("goat2", "#f0e2d8", shade=(.74, .72, .88)); _VK.PINKN = m_("goatn", "#e88a9a")
+        keep = {q: getattr(_VK, q) for q in ("CAT1", "CAT2", "PINKN")}; _VK.CAT1 = m_("goat", "#ffd9a0", shade=(.74, .60, .70)); _VK.CAT2 = m_("goat2", "#fff6e8", shade=(.74, .70, .84)); _VK.PINKN = m_("goatn", "#e88a9a")
         super().__init__(name, "cat", k); [setattr(_VK, q, v) for q, v in keep.items()]
         for o in s.h.children_recursive:
             if "_wk" in o.name: o.hide_render = True; o.scale = (0, 0, 0)
         HN = m_("horn", "#b8874a", shade=(.62, .50, .64)); zc = s.HC.z
         for x in (-1, 1): tubes(f"{name}hn{x}", [[V((x * (.055 + .012 * i), .02 + .030 * i + .004 * i * i, zc + .13 + .050 * i - .0062 * i * i)) for i in range(8)]], .030, HN, .008, s.h, 12, .010)
         for (e, x) in s.ears: e.location = (x * .165, .02, zc + .03); e.scale = (1, 1, .9)
-        o = lath(name + "bd", [(0, -.15), (.012, -.13), (.034, -.06), (.040, 0), (0, .01)], m_("goat2", "#f0e2d8"), (0, -.150, zc - .115), .007, s.h, 16); s.t.scale = (1, .8, .55)
+        o = lath(name + "bd", [(0, -.15), (.012, -.13), (.034, -.06), (.040, 0), (0, .01)], m_("goat2", "#fff6e8"), (0, -.150, zc - .115), .007, s.h, 16); s.t.scale = (1, .8, .55)
     def pose(s, *a, **k):
         super().pose(*a, **k)
         for e, x in s.ears: e.rotation_euler = (0, x * (1.65 + .10 * math.sin((a[0] if a else 0) * .3)), 0)
