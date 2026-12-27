@@ -28,9 +28,9 @@ TRX = 1.02; ib("tr", 2 * TRX, .34, .020, (0, TY - .27, TT + .012), mk("vtray", "
 KB = [kip(f"kb{i}", .185, "kip") for i in range(9)]; RW = [kip(f"rw{i}", .185, "raw") for i in range(3)]; WS = [Wisp(f"ws{i}", "#fff4d8", .45) for i in range(6)]
 # ---------------- behind the back window: roofs and the moon
 for i, (x, y, w, h) in enumerate(((-.6, 7.5, 2.2, 1.0), (1.5, 8.0, 2.4, .7), (3.9, 7.6, 2.2, 1.1))): ib(f"bh{i}", w, 1, h + 1, (x, y, h / 2 - .4), mk("nh", "#5a5ab0", shade=(.7, .66, .9)), 0, .02); o = prism(f"br{i}", [(-w / 2 - .15, h), (w / 2 + .15, h), (0, h + .8)], -.6, .6, FLOM); o.location = (x, y, 0); _hull(o, .02, taper=0); [ib(f"bw{i}{j}", .28, .04, .34, (x - .45 + .9 * j, y - .52, h - .42), T.flat("nw", "#ffd86a", 1.05), 0, .012) for j in (0, 1)]
-finish_uv(); MO = Cres("mo", "moon", 5, False); MG = glow("mg", (0, 0, 0), 1.5, "#fff2b0", .42); BK = vbaker(); KD = Act(Char("kd", shirt="#3f8fe8", hair="#c87a34", scale=.80), 8); kerch(KD.ch, "#ffd23f"); sys.modules["bd_common"].kerchief(KD.ch, "#ff5a4a") if False else None
+finish_uv(); MO = Cres("mo", "moon", 5, False); MG = glow("mg", (0, 0, 0), 1.5, "#fff2b0", .42); BK = vbaker(); KD = Act(Char("kd", shirt="#3f8fe8", hair="#c87a34", scale=.80), 8); kerch(KD.ch, "#ffd23f")
 R = Roll("rl", DOUM, .0075 / .185, None, 90, 24, **{**KIP, "ridge": .05}); RG = _em("rg"); R.o.parent = RG; RG.rotation_mode = "QUATERNION"; QL = Euler((math.pi / 2, 0, 0)).to_quaternion(); QU = Euler((0, -math.pi / 2, 0)).to_quaternion(); PF = puffs("vf", 5, "#fffaf2")
-KC = [(117, (.0, -3.05, 3.02), (0, YF - .3, 2.88), 26), (121, (.0, -3.25, 2.96), (0, YF - .3, 2.72), 32), (133, (-.10, -5.7, 1.95), (0, YF, 1.72), 47), (149, (-.04, -4.05, 1.56), (.02, 0, 1.38), 47), (168, (.03, -2.12, 1.46), (.06, .5, 1.22), 49), (184, (.05, -1.62, 1.42), (.05, .6, 1.16), 50), (200, (.09, -1.66, 1.42), (.10, .8, 1.36), 50), (212, (.02, -1.62, 1.44), (.06, .5, 1.24), 50), (222, (-.42, -1.40, 1.40), (-.24, .0, .96), 48), (236, (.30, -1.20, 1.30), (.34, -.1, .90), 46), (246, (.45, -.62, 1.03), (.45, -.325, .888), 9), (247, (.45, -.61, 1.02), (.45, -.325, .888), 8.5)]
+KC = [(117, (.0, -3.05, 3.02), (0, YF - .3, 2.88), 26), (121, (.0, -3.25, 2.96), (0, YF - .3, 2.72), 32), (133, (-.10, -5.7, 1.95), (0, YF, 1.72), 47), (149, (-.04, -4.05, 1.56), (.02, 0, 1.38), 47), (168, (.03, -2.12, 1.46), (.06, .5, 1.22), 49), (184, (.05, -1.62, 1.42), (.05, .6, 1.16), 50), (200, (.09, -1.66, 1.42), (.10, .8, 1.36), 50), (212, (.02, -1.62, 1.44), (.06, .5, 1.24), 50), (222, (-.30, -1.78, 1.42), (-.16, .0, 1.08), 48), (236, (.30, -1.20, 1.30), (.34, -.1, .90), 46), (246, (.45, -.62, 1.03), (.45, -.325, .888), 9), (247, (.45, -.61, 1.02), (.45, -.325, .888), 8.5)]
 KICKS += [(MOON + 8, .35), (NAME, .4)]
 def anim(f):
     C.ARM_L = .27; SGK.rotation_euler = (.12 * math.sin(f * .09), 0, 0); nopuff(PF)
@@ -39,7 +39,7 @@ def anim(f):
     else: KD.hide()
     # the baker rolls, bends, lifts
     b = ss((f - MOON + 1) / (BENT - MOON)); u = ss((f - UP) / 9); dn = ss((f - 213) / 9); up = u * (1 - dn); ro = math.sin((f - 137) * TAU / 11) * (1 - ss((f - 172) / 7)); y0 = TY + .15 + .055 * ro
-    k = .185; bx = -.24; p0 = V((bx, y0, TT + .185 * .165 + .004)); p1 = V((bx + .335, .18, 1.40)); p = p0.lerp(p1, up) + V((0, -.05 * math.sin(math.pi * up), 0)); RG.location = p; RG.rotation_quaternion = QL.slerp(QU, up); RG.scale = (k,) * 3; th = lerp(1.0, .92, b)
+    k = .185; bx = -.24; p0 = V((bx, y0, TT + .185 * .165 + .004)); p1 = V((bx + .335, .18, 1.40)); p = p0.lerp(p1, up) + V((.10 * math.sin(math.pi * up) * (dn > 0), -.05 * math.sin(math.pi * up), 0)); RG.location = p; RG.rotation_quaternion = QL.slerp(QU, up); RG.scale = (k,) * 3; th = lerp(1.0, .92, b)
     R.set(**{**KIP, "ridge": .05 * b, "bend": max(.03, b), "r": .165 * lerp(.82, 1, b)}); R.o.location = V((0, 0, -.18 * b - .30 * (1 - b)))          # middle of the roll in the middle of its holder
     L_ = .78 * k; e_ = lambda s: p + RG.rotation_quaternion @ (V((s * lerp(.62, .40, b), 0, lerp(0., -.24, b))) * k * 1.0)
     hd = lambda s: e_(s) + V((s * .012, .035, .030)); hb = 1 - up
@@ -52,6 +52,6 @@ def anim(f):
     # baked moons hop on their name
     for i, o in enumerate(KB): t = f - NAME - 1.1 * i * .8 + 2; h = .11 * max(0, math.sin(math.pi * clamp(t / 9))) + .035 * math.sin(math.pi * clamp((t - 9) / 6)); o.location = (-.90 + .225 * i, TY - .27, TT + .024 + h); o.rotation_euler = (.5 * math.sin(math.pi * clamp(t / 9)), 0, .10 * math.sin(i * 2.3))
     for i, o in enumerate(RW): o.location = (.40 + .27 * i, TY + .16, TT + .004); o.rotation_euler = (0, 0, .2 * math.sin(i * 3))
-    [steam([w], f + 17 * i, (-.80 + .32 * i, TY - .27, TT + .10), .30, .020, .05, 1.) for i, w in enumerate(WS)]
+    [steam([w], f + 17 * i, ((-.92, -.55, .16, .42, .68, .92)[i], TY - .27, TT + .10), .30, .020, .05, 1.) for i, w in enumerate(WS)]
     camk(f, KC, pick(f, 9, (212, 7), (238, 14)), V((0, YF, 1.4)) if f < 145 else V((0, .35, 1.2)) if f < 214 else V((.2, TY - .27, TT + .05))); SN.at(f); SN2.at(f + 40)
 run2(anim)

@@ -295,7 +295,7 @@ def vbaker(name="vb"):
     a = Act(Char(name, shirt="#e0452f", hair="#c87a34", hair_style="none"), 6); plump(a.ch, 1.30); sys.modules["bd_common"].bakers_cap(a.ch); walrus(a.ch, "#c87a34"); return a
 def madame(i, name):
     """ladies and gentlemen of 1838"""
-    c = (("#ff5f8a", "#7a3f22", "#8a4fe0"), ("#22a8a0", "#d8842c", "#ffc23a"), ("#8a5bea", "#3a2430", "#ff7a4a"), ("#ffa62e", "#5a2f22", "#3f7fe0"))[i % 4]; a = Act(Char(name, shirt=c[0], hair=c[1], hair_style="none"), 5 + 6 * i); bun(a.ch, c[1]); skirt(a.ch, c[0], L=.36, r=.25); felt_hat(a.ch, c[2], "#fff4dc", feather="#ffffff" if i % 2 else "#ffd23f"); return a
+    c = (("#ff5f8a", "#7a3f22", "#8a4fe0"), ("#22a8a0", "#d8842c", "#ffc23a"), ("#8a5bea", "#3a2430", "#ff7a4a"), ("#ffa62e", "#5a2f22", "#3f7fe0"))[i % 4]; a = Act(Char(name, shirt=c[0], hair=c[1], hair_style="none"), 5 + 6 * i); bun(a.ch, c[1]); skirt(a.ch, c[0], L=.36, r=.25); felt_hat(a.ch, c[2], "#fff4dc"); return a
 def monsieur(i, name):
     c = (("#3a4fb8", "#2b2430", "#3b2f52", "#ffc23a"), ("#2fa85a", "#b0642a", "#6a3f2a", "#ff6a4a"), ("#c8453a", "#d8a03a", "#2f3f7a", "#ffd23f"), ("#e08a2a", "#3a2a30", "#4a2f6a", "#ffffff"))[i % 4]; a = Act(Char(name, shirt=c[0], hair=c[1], hair_style="none", moustache=i % 2 == 0), 8 + 5 * i); top_hat(a.ch, c[2], c[3]); tie(a.ch, c[3], bow=True); return a
 def waiter(name="wa"): a = Act(Char(name, shirt="#2f2a4a", hair="#2b2430"), 9); apron(a.ch, "#fffaf0"); tie(a.ch, "#e8324a", bow=True); moust(a.ch, "#2b2430", .7); return a
@@ -417,3 +417,24 @@ def moonsign(name, kind="kip", col="#c83a4a", k=.46):
     e = _em(name); ir(name + "r", (0, .06, .18), (0, -.62, .18), .018, IRON, .007, e); ir(name + "s", (0, .05, -.14), (0, -.40, .18), .014, IRON, .006, e); g = _em(name + "g"); g.parent = e; g.location = (0, -.42, .17); A(g, lathe(name + "d", [(0, -.026), (.30, -.026), (.30, .026), (0, .026)], mk("sg" + col[1:], col, gloss=.2), "noline", 48, smooth=False), .010); d = bpy.data.objects[name + "d"]; d.rotation_euler = X90; d.location = (0, 0, -.42); t = torus(name + "t", .285, .020, (0, 0, -.42), X90, GOLD, c="noline", seg=48, rs=8); A(g, t, .005); ir(name + "c", (0, 0, .02), (0, 0, -.13), .010, IRON, .004, g)
     for s in (-1, 1): q = kip(f"{name}k{s}", k, kind, False, g); q.location = (0, s * .062, -.44); q.scale = (1, .8, 1)
     return e, g
+class FoldD:
+    """sheet of dough as wide as 2*L along x and deep D along y; set(aR, aL, th, rR, rL): its right, then its left third turns over by the angles aR, aL (0 .. pi) around bends of radius rR, rL"""
+    def __init__(s, name, L=.60, D=.46, par=None, n=72, mat=None):
+        s.L, s.D, s.n = L, D, n; m = 10; s.m = m; N_ = (n + 1) * m; F_ = [(i * m + j, (i + 1) * m + j, (i + 1) * m + (j + 1) % m, i * m + (j + 1) % m) for i in range(n) for j in range(m)] + [(k, k + 1, 8 - k, 9 - k) for k in range(4)] + [tuple(n * m + j for j in (9 - k, 8 - k, k + 1, k)) for k in range(4)]; s.sk = Skin(name, N_, F_, mat or DOUM, .009, par); s.o = s.sk.o; s.set(0, 0)
+    def set(s, aR=0., aL=0., th=.034, rR=.05, rL=.075, L=None, D=None, hx=.36):
+        L, D = L or s.L, D or s.D; h = L * hx; U = np.linspace(-L, L, s.n + 1); P_ = []
+        for u in U:
+            sg, a, r = (1, aR, rR) if u >= 0 else (-1, aL, rL); q = abs(u)
+            if q <= h or a < 1e-4: x, z, t = q, 0., 0.
+            else:
+                w = q - h; t = min(a, w / r); x, z = h + r * math.sin(t), r * (1 - math.cos(t)); w -= r * t
+                if w > 0: x += w * math.cos(t); z += w * math.sin(t)
+            P_.append((sg * x, z, sg * t))
+        co = []; c = .012
+        for i, (x, z, t) in enumerate(P_):
+            e = min(1, .35 + .65 * min(i, s.n - i) / 2.); hh = th / 2 * e; nx, nz = -math.sin(t), math.cos(t); d = D / 2 - .010 * (1 - e)
+            for y, k in ((-d + c * .3, -.95), (-d - 0, -.45), (-d - 0, .45), (-d + c, 1.), (-d * .3, 1.), (d * .3, 1.), (d - c, 1.), (d, .45), (d, -.45), (d - c * .3, -.95)): co.append((x + nx * hh * k, y, z + th / 2 + nz * hh * k))
+        s.sk.set(np.array(co))
+def butter(name, w=.34, d=.26, h=.10):
+    """big block of butter with rounded edges, root under it"""
+    e = _em(name); ib(name + "b", w, d, h, (0, 0, h / 2), BUTM, .022, .009, e); return e
