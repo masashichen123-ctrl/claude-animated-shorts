@@ -70,13 +70,13 @@ SOF = {}
 for i, a in enumerate(ME): SOF[i] = [sockfoot(a.ch, k, ("#fff0d8", "#d8f0ff", "#fff0a8")[i], ("#ff5f6f", "#3f7fe0", "#8a4fd0")[i]) for k in "LR"]
 MSH = []                                                    # loose copies of the men's shoes: thrown on QUIT
 for i, a in enumerate(ME): a.at(0, 0, 0); a.pose(0, "neutral"); a.feet(); MSH.append([dup(a.shoes[k].r, f"th{i}{k}") for k in "LR"])
-RN = [dup(ME[i % 3].shoes["LR"[i % 2]].r, f"rn{i}") for i in range(12)]            # and everybody else's: the rain of shoes
+RN = [dup(ME[i % 3].shoes["LR"[i % 2]].r, f"rn{i}") for i in range(15)]            # and everybody else's: the rain of shoes
 def off(a): a.hide()
 def shoes(a, on, L):
     a.lift = L if on else 0
     for k in "LR": vis(a.shoes[k].r, on)
 ML = [a.lift for a in ME]
-PATH = [(822, (1.5, -4.5, 1.7), (.05, .3, 1.36), 45), (850, (1.05, -4.5, 1.45), (.02, .3, 1.40), 45), (880, (.75, -4.1, 1.25), (.0, .2, 1.30), 45), (902, (.50, -2.5, .60), (.02, .0, .60), 45), (920, (.30, -1.95, .46), (.02, -.1, .44), 45), (935, (.75, -2.1, .52), (.40, -.1, .50), 45), (953, (4.0, -3.9, 1.05), (3.95, .1, .92), 45), (967, (XB - .75, -4.4, 1.25), (XB - .65, .1, .98), 45), (982, (XB + .20, -4.2, 1.18), (XB + .18, .1, .98), 45), (1000, (XB + .25, -3.95, 1.05), (XB + .20, .1, .94), 45), (1016, (XB + .30, -4.2, 1.12), (XB + .10, .1, .96), 45), (1036, (XB + 2.9, -4.6, 1.20), (XB + 2.8, .1, 1.06), 45), (1056, (XB + 6.3, -4.5, 1.10), (XB + 6.1, .1, 1.02), 45), (1074, (XB + 8.7, -4.5, 1.12), (XB + 8.5, .1, 1.02), 45), (1094, (XC - .15, -4.6, 1.20), (XC - .02, .2, 1.05), 45), (1122, (XC + .25, -4.1, 1.10), (XC + .05, .2, .98), 45), (1150, (XC + .35, -3.95, 1.05), (XC + .05, .2, .98), 45), (1172, (XC + .10, -4.4, 1.15), (XC + .02, .2, 1.12), 45), (1200, (XC - .40, -4.9, 1.35), (XC - .02, .2, 1.30), 45)]
+PATH = [(822, (1.5, -4.5, 1.7), (.05, .3, 1.36), 45), (850, (1.05, -4.5, 1.45), (.02, .3, 1.40), 45), (880, (.75, -4.1, 1.25), (.0, .2, 1.30), 45), (902, (.50, -2.5, .60), (.02, .0, .60), 45), (920, (.30, -1.95, .46), (.02, -.1, .44), 45), (934, (.42, -2.02, .49), (.10, -.1, .47), 45), (954, (4.05, -3.9, 1.05), (4.0, .1, .92), 45), (967, (XB - .75, -4.4, 1.25), (XB - .65, .1, .98), 45), (982, (XB + .20, -4.2, 1.18), (XB + .18, .1, .98), 45), (1000, (XB + .25, -3.95, 1.05), (XB + .20, .1, .94), 45), (1016, (XB + .30, -4.2, 1.12), (XB + .10, .1, .96), 45), (1036, (XB + 2.9, -4.6, 1.20), (XB + 2.8, .1, 1.06), 45), (1056, (XB + 6.3, -4.5, 1.10), (XB + 6.1, .1, 1.02), 45), (1074, (XB + 8.7, -4.5, 1.12), (XB + 8.5, .1, 1.02), 45), (1094, (XC - .15, -4.6, 1.20), (XC - .02, .2, 1.05), 45), (1122, (XC + .25, -4.1, 1.10), (XC + .05, .2, .98), 45), (1150, (XC + .35, -3.95, 1.05), (XC + .05, .2, .98), 45), (1172, (XC + .10, -4.4, 1.15), (XC + .02, .2, 1.12), 45), (1200, (XC - .40, -4.9, 1.35), (XC - .02, .2, 1.30), 45)]
 CN = _em("cane"); lth("cna", [(0, 0), (.016, 0), (.018, .66), (0, .66)], hm("cnw", "#7a3fc0", gloss=.4), (0, 0, 0), .006, CN, 12); ell_("cnb", (.036,) * 3, (0, 0, .69), GOLDM, .007, CN, seg=16, rings=10); lth("cnc", [(0, .58), (.024, .58), (.024, .62), (0, .62)], GOLDM, (0, 0, 0), .005, CN, 12)
 def kingact(f):
     a = K; w = math.sin(f * .13); k_ = 1.10; hd = lambda s: (.225, -.13, .64)
@@ -87,8 +87,8 @@ def kingact(f):
 def dooract(f):
     a, g = GU, GD; w = math.sin(f * .2)
     # the guest struts in, shows his heels; the guard holds up a hand, turns him round; he slinks off
-    u = clamp((f - 938) / 36); d = 2.20 * (u * .8 + .2 * ss(u)); m = 1 - ss((f - 970) / 5); tn_ = ss((f - 1001) / 9); o0 = 1012; v = max(0, f - o0) * .036; m2 = ss((f - o0) / 5)
-    x = XB - 2.42 + d - v; yw = lerp(66, 26, ss((f - 970) / 8)); yw = lerp(yw, 26 + 254, tn_) if f >= 1001 else yw
+    u = clamp((f - 938) / 36); d = 2.68 * (u * .8 + .2 * ss(u)); m = 1 - ss((f - 970) / 5); tn_ = ss((f - 1001) / 9); o0 = 1012; v = max(0, f - o0) * .036; m2 = ss((f - o0) / 5)
+    x = XB - 2.90 + d - v; yw = lerp(66, 26, ss((f - 970) / 8)); yw = lerp(yw, 26 + 254, tn_) if f >= 1001 else yw
     lift = ss((f - 973) / 6) * (1 - ss((f - 992) / 6)); shake = math.sin((f - NORED) * .75) * ss((f - NORED) / 3) * (1 - ss((f - 1000) / 5)); gx, gy = XB + .74, .18
     ex = "smug" if f < 984 else "shock" if f < 1001 else "bs_beg"
     if f < 973 or f > o0: step(a, f, x, .10, yw, d if f < 990 else v, m if f < 990 else m2, expr=ex if f < 1001 else "worried", nb=True, head_yaw=-.35 * m if f < 990 else .45, head_nod=0 if f < 990 else .20)
@@ -106,7 +106,7 @@ def ladiesact(f):
 def menact(f):
     t0 = 1100; SITZ = .555; [vis(q, False) for P_ in MSH for q in P_]
     for i, a in enumerate(ME):
-        sx = XC + (.82, .0, -.82)[i]; w = math.sin(f * .16 + i * 2); th = QUIT - 2 + (0, 2, 1)[i]; on = f < 1124 + 3 * i; a.at(sx, 0, 0); shoes(a, on, ML[i]); [vis(q, not on) for q in SOF[i]]
+        sx = XC + (.72, .0, -.72)[i]; w = math.sin(f * .16 + i * 2); th = QUIT - 2 + (0, 2, 1)[i]; on = f < 1124 + 3 * i; a.at(sx, 0, 0); shoes(a, on, ML[i]); [vis(q, not on) for q in SOF[i]]
         sit = ss((f - t0 - 2 * i) / 9); up = ss((f - th + 3) / 7) if f > 1165 else 0; k = sit * (1 - up); yw = (-14, 0, 14)[i] * sit; hipz = lerp(0, SITZ - .60, k); y = lerp(.30, .72, k)
         st = V((.085, 0, 0)); fl_ = -hipz - a.lift * 0
         legL, legR = V((.09, lerp(0, -.36, k), -hipz)), V((-.09, lerp(0, -.36, k), -hipz)); look = ss((f - 1082 - 2 * i) / 7) * (1 - sit * .5)
@@ -118,19 +118,20 @@ def menact(f):
             # both shoes stand on the floor in front until they are grabbed; then over the shoulder they go
             gb = ss((f - QUIT + 13) / 6)
             for j, q in enumerate(MSH[i]):
+                vis(q, True)
                 sd = (1, -1)[j]; fx = V((sx + sd * .10, y - .62, .003)); hand = V((sd * .26, -.24, lerp(.60, .92, gb)))
                 if f < QUIT - 10: q.matrix_world = Matrix.Translation(fx) @ Matrix.Rotation(D2(yw - sd * 16), 4, "Z")
                 elif f < th: hold.append((j, q, sd))
-                else: n = f - th; p0 = V((sx + sd * .30, .45, 1.32)); vx = (.012 * sd + (.004, 0, -.004)[i]); p = p0 + V((vx * n, .060 * n, .100 * n - .0052 * n * n)); q.matrix_world = Matrix.Translation(p) @ Euler((-.42 * n, .15 * sd * n, .1 * n)).to_matrix().to_4x4(); vis(q, p.z > -.2 and p.y < 2.75) if n > 0 else None
-            if f >= QUIT - 13: g_ = ss((f - QUIT + 13) / 5); lft = ss((f - QUIT + 8) / 6); hi = V((.30, .02, 1.16)); lo = V((.14, -.42, .30)); m_ = lo.lerp(hi, lft); aL = aL.lerp(m_, g_); aR = aR.lerp(V((-m_.x, m_.y, m_.z)), g_); legR = V((-.09, lerp(0, -.36, k), -hipz)).lerp(legR, 1 - g_); ln = lerp(ln, .34 * (1 - lft), g_); hn = lerp(hn, .1 * (1 - lft), g_)
+                else: n = f - th; p0 = V((sx + sd * .47, .42, 1.12)); vx = (.007 * sd + (.004, 0, -.004)[i]); p = p0 + V((vx * n, .060 * n, .100 * n - .0052 * n * n)); q.matrix_world = Matrix.Translation(p) @ Euler((-.42 * n, .15 * sd * n, .1 * n)).to_matrix().to_4x4(); vis(q, p.z > -.2 and p.y < 2.75) if n > 0 else None
+            if f >= QUIT - 13: g_ = ss((f - QUIT + 13) / 5); lft = ss((f - QUIT + 8) / 6); hi = V((.425, .02, 1.08)); lo = V((.14, -.42, .30)); m_ = lo.lerp(hi, lft); aL = aL.lerp(m_, g_); aR = aR.lerp(V((-m_.x, m_.y, m_.z)), g_); legR = V((-.09, lerp(0, -.36, k), -hipz)).lerp(legR, 1 - g_); ln = lerp(ln, .34 * (1 - lft), g_); hn = lerp(hn, .1 * (1 - lft), g_)
             if f >= th: n = f - th; jy = abs(math.sin((n - 4) * .30)) * ss((n - 4) / 4); aL = V((.34, -.04, 1.20 + .03 * math.sin(n * .8))); aR = V((-.34, -.04, 1.20 - .03 * math.sin(n * .8))); ln = 0; hn = -.10
         jh = .10 * abs(math.sin((f - th - 6) * .36)) * (f > th + 6) * up
         a.at(sx, y, yw, hipz + jh); a.pose(f, ex, nb=True, legs=(tuple(legL), tuple(legR)), armL=tuple(aL), armR=tuple(aR), lean=ln, head_nod=hn, head_tilt=.05 * w, head_yaw=((.35, 0, -.35)[i] * (1 - look) if f < 1100 else 0)); a.feet() if on else None
         if not on: a.ch.foot["R"].rotation_euler = (-.7 * (1 - up) * ss((f - 1124 - 3 * i) / 7), 0, .25); a.ch.foot["L"].rotation_euler = (0, 0, -.25)
         bpy.context.view_layer.update()
         for j, q, sd in hold: h = a.ch.hand_world("LR"[j]); g_ = ss((f - QUIT + 10) / 4); fx = V((sx + sd * .10, y - .62, .003)); q.matrix_world = Matrix.Translation(fx.lerp(h + V((0, -.02, -.07)), g_)) @ Euler((-.9 * g_, 0, D2(yw - sd * 16))).to_matrix().to_4x4()
-    for i, q in enumerate(RN):                 # rain of shoes: they come over the men's heads and fall in front and behind, none across a face
-        t0 = QUIT + 1 + (i * 5) % 13; n = f - t0; r = random.Random(i); front = i % 3 == 0; x = XC + (-1.25, 1.30, -.42, .42, -1.05, 1.1, -.75, .75, -1.35, 1.2, -.15, .3)[i]; p = V((x, (-.95 if front else 1.75) + r.uniform(-.1, .1), 4.2 - .085 * n - .0034 * n * n)); fl = .06
+    for i, q in enumerate(RN):                 # rain of shoes: they come over the men's heads and fall behind them, none across a face
+        t0 = QUIT + 1 + ((i * 5) % 12) * .6; n = f - t0; r = random.Random(i); x = XC + (-1.25, 1.30, -.42, .42, -1.05, 1.1, -.75, .75, -1.35, 1.2, -.15, .3, -.6, .95, .05)[i]; p = V((x, 1.75 + r.uniform(-.1, .1), 3.9 - .10 * n - .0060 * n * n)); fl = .06
         if p.z < fl: p.z = fl
         vis(q, n > 0); a_ = min(n, 21); q.matrix_world = Matrix.Translation(p) @ Euler((.33 * a_ + i, .12 * a_, i)).to_matrix().to_4x4()
 def anim(f):
