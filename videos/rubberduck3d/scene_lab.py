@@ -118,7 +118,7 @@ def anim(f):
         if f >= 720 and f < 756: hy = (.42 + .20 * math.sin((f - 720) * .13)) * (1 - bk); hn = -.24 * (1 - bk); ht = .06 * math.sin(f * .3)
         tR = W(aR)
         if f < 660: tR = (mgp + V((0, 0, -.24))).lerp(W(aR), ss((f - 652) / 5))
-        MG.location = mgp if f < 656 else V((.02, -.24, DZ + .03)); MG.rotation_euler = (lerp(0, -math.pi / 2, ss((f - 645) / 7)), 0, lerp(0, .7, ss((f - 645) / 7))); EYP.location = (.022 * math.sin(f * .13), 0, -.03 + .010 * math.sin(f * .19)); EYP.scale = (1, 1, max(.08, 1 - bump(f, 632, 3)) if f < 645 else 1e-3); show(BRW, 1 if f < 645 else 0)
+        MG.location = mgp if f < 656 else V((.02, -.24, DZ + .03)); MG.rotation_euler = (lerp(0, -math.pi / 2, ss((f - 645) / 7)), 0, lerp(0, .7, ss((f - 645) / 7))); EYP.location = (.022 * math.sin(f * .13), 0, -.03 + .010 * math.sin(f * .19)); EYP.scale = (1, 1, max(.08, 1 - bump(f, 632, 3)) if f < 645 else .08) if f < 647 else (1e-4,) * 3; show(BRW, 1 if f < 645 else 0)
         # the telephone
         ta, li = ss((f - 767) / 4), ss((f - 771) / 5)
         if f >= 767: e0 = PH[0]; g0 = PH[0][0].matrix_world @ V((0, .025, .150)); ear = W((-.315, -.03, .90)); HS[0] = (g0.lerp(ear, li), li); tR = W(aR).lerp(g0 + V((0, .0, .03)), ta).lerp(ear + V((-.02, -.01, 0)), li); ht = -.10 * li; hy = -.12 * li + .06 * math.sin(f * .3) * li; ex = "gr_awe" if f < 778 else "dl_joy"
@@ -132,7 +132,7 @@ def anim(f):
         n0 = max(0, min(1, (f - 725) / 41)) * (len(PL) - 1) if f >= 725 else -1; n1 = max(0, min(1, (f - 745) / 20)) * (len(PA) - 1) if f >= 745 else -1
         j = int(max(0, min(1, (f - 745) / 20)) * (len(CT1) - 1)); q = CT1[j] + V((0, -.07, -.03)); BV.hide(f < 742); BV.put(q, 20 * math.sin(f * .2), .155 * ss((f - 741) / 5), None, roll=7 * math.sin(f * .45 + 2)); BV.act(lid=.2 if f < 764 else .42, wing=.3 + .5 * bump(f, 766, 6))
     else:
-        n0 = n1 = 999; DK.put(CT0[-1] + V((0, -.07, -.03)), 20 * math.sin(f * .2), .155, None, roll=7 * math.sin(f * .45)); DK.act(lid=.46); BV.hide(False); BV.put(CT1[-1] + V((0, -.07, -.03)), 0, .155, None, roll=7 * math.sin(f * .45 + 2)); BV.act(lid=.42, wing=.3); MG.location = (.02, -.24, DZ + .03); MG.rotation_euler = (-math.pi / 2, 0, .7); EYP.scale = (1, 1, 1e-3); show(BRW, 0)
+        n0 = n1 = 999; DK.put(CT0[-1] + V((0, -.07, -.03)), 20 * math.sin(f * .2), .155, None, roll=7 * math.sin(f * .45)); DK.act(lid=.46); BV.hide(False); BV.put(CT1[-1] + V((0, -.07, -.03)), 0, .155, None, roll=7 * math.sin(f * .45 + 2)); BV.act(lid=.42, wing=.3); MG.location = (.02, -.24, DZ + .03); MG.rotation_euler = (-math.pi / 2, 0, .7); EYP.scale = (1e-4,) * 3; show(BRW, 0)
         g = f - 847; SC.at(-.04, .64, 4 * math.sin(f * .4), .05 * abs(math.sin(g * .5))); ta, li = ss((f - 848) / 3), ss((f - 851) / 4); tL, tR = W((.26, -.10, .72)), W((-.26, -.10, .72))
         for i, sx in ((1, 1), (0, -1)):
             g0 = PH[i][0].matrix_world @ V((0, .025, .150)); ear = W((sx * .315, -.03, .90)); HS[i] = (g0.lerp(ear, li), li); q = (W((sx * .26, -.10, .72))).lerp(g0 + V((0, 0, .03)), ta).lerp(ear + V((sx * .02, -.01, 0)), li)
