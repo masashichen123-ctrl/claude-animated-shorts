@@ -282,6 +282,12 @@ class CloudWipe:
         if not on: return
         bpy.context.view_layer.update(); s.e.matrix_world = cam.matrix_world @ Matrix.Translation((0, 0, -s.D)) @ Matrix.Scale(lens_k(s.D), 4); tagv(s.b, .36 < u < .64)
         for o, d in s.P: q = ss((u * 2 - d * .35) / .74) if u < .5 else 1 - ss((u * 2 - 1 - (.75 - d) * .35) / .74); show(o, 1.04 * q)
+def window(name, x, z, w, h, y, path, m, em=1.2, nx=1, nz=1, sill=True):
+    """picture of the outside behind a frame with nx x nz crossbars; y = the wall. Stouter ink than in tkit: it stays wide enough from far away"""
+    o = pic(name + "v", path, w, h, (x, y - .012, z), em=em, d=.02); b, c = .075, .044
+    lattice(name + "f", [(x - w / 2 - b, x - w / 2 + .01)] + [(x - w / 2 + w * i / (nx + 1) - c / 2, x - w / 2 + w * i / (nx + 1) + c / 2) for i in range(1, nx + 1)] + [(x + w / 2 - .01, x + w / 2 + b)], [(z - h / 2 - b, z - h / 2 + .01)] + [(z - h / 2 + h * i / (nz + 1) - c / 2, z - h / 2 + h * i / (nz + 1) + c / 2) for i in range(1, nz + 1)] + [(z + h / 2 - .01, z + h / 2 + b)], y - .085, y + .02, m, .015)
+    if sill: ib(name + "s", w + .30, .20, .055, (x, y - .09, z - h / 2 - b - .010), m, .012, .012)
+    return o
 class Moony:
     """round yellow friend with a sleepy face: the moon of the camp and the balloon of the playroom look the same. r = 1; a plaster sits at PLM"""
     PL = (.47, .52, -.62)

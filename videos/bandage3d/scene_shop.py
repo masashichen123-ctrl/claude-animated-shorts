@@ -15,18 +15,19 @@ wb("w0", -6, DX0, 0, 4.8); wb("w1", DX1, 8, 0, 4.8); wb("wo", DX0, DX1, DH, 4.8)
 def arch(nm, x0, x1, h, t, y0, y1, m):
     bm = bmesh.new(); pr = [(x0 - t, -.05), (x0, -.05), (x0, h), (x1, h), (x1, -.05), (x1 + t, -.05), (x1 + t, h + t), (x0 - t, h + t)]; a = [bm.verts.new((x, y0, z)) for x, z in pr]; b = [bm.verts.new((x, y1, z)) for x, z in pr]
     for q, fl in ((a, 1), (b, -1)): [bm.faces.new([q[i] for i in L][::fl]) for L in ((0, 1, 2, 7), (2, 3, 6, 7), (3, 4, 5, 6))]
-    [bm.faces.new((a[i], b[i], b[(i + 1) % 8], a[(i + 1) % 8])) for i in range(8)]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(nm, bm, m, "noline", smooth=False); _hull(o, .012, taper=0)
+    [bm.faces.new((a[i], b[i], b[(i + 1) % 8], a[(i + 1) % 8])) for i in range(8)]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(nm, bm, m, "noline", smooth=False); _hull(o, .020, taper=0)
 arch("dfr", DX0 + .02, DX1 - .02, DH - .02, .12, YB - .11, YB + .20, CRM); pic("out", tex("sh_street", (1100, 1000), street), 6.4, 5.8, (DXM + .3, 6.2, 2.1), d=.02); o = T.box("outg", (6, 4.4, .1), (DXM, 4.15, -.056), bm_("pave", "#d8c8d0", shade=(.66, .62, .84)), c="noline"); ib("kerb", 6, .16, .10, (DXM, 4.6, .03), bm_("kerb", "#fff0e0", shade=(.74, .68, .86)), .02, .008)
 # leaf of the glass door, open to the outside
 DL = _em("dl"); DL.location = (DX1 - .05, YB + .22, 0); DL.rotation_euler = (0, 0, -D2(100)); q = lattice("dlf", [(-.84, -.72), (-.12, 0)], [(.015, .60), (1.86, 1.98)], -.025, .025, bm_("dlm", "#e2564a", shade=(.64, .48, .66)), .009); q.parent = DL
 # clock over the door
-CK = _em("ck"); CK.location = (DXM, YB - .05, 2.58); A(CK, _cyl("ckb", .25, .07, ZERO, SHB, X90), .010); q = _cyl("ckf", .205, .02, (0, -.04, 0), CRM, X90); q.parent = CK; [setattr(ink_line(f"ckt{i}", [(.16 * math.sin(i * math.pi / 6), -.054, .16 * math.cos(i * math.pi / 6)), (.188 * math.sin(i * math.pi / 6), -.054, .188 * math.cos(i * math.pi / 6))], .007, CK), "visible_shadow", False) for i in range(12)]; CKH = []
+def ckl(nm, r, h, y, m): o = lathe(nm, [(0, -h / 2), (r, -h / 2), (r, h / 2), (0, h / 2)], m, "noline", 96, smooth=False); o.rotation_euler = (math.pi / 2, 0, 0); o.location = (0, y, 0); return o
+CK = _em("ck"); CK.location = (DXM, YB - .05, 2.58); A(CK, ckl("ckb", .25, .07, 0, SHB), .010); q = ckl("ckf", .205, .02, -.04, CRM); q.parent = CK; [setattr(ink_line(f"ckt{i}", [(.16 * math.sin(i * math.pi / 6), -.054, .16 * math.cos(i * math.pi / 6)), (.188 * math.sin(i * math.pi / 6), -.054, .188 * math.cos(i * math.pi / 6))], .007, CK), "visible_shadow", False) for i in range(12)]; CKH = []
 for i, (L, w) in enumerate(((.105, .012), (.155, .009))): e = _em(f"ckh{i}"); e.parent = CK; e.location = (0, -.064 - .010 * i, 0); q = box(f"cko{i}", w * 2, .006, L, (0, 0, L / 2), INKM, .003); q.parent = e; CKH.append(e)
 E_("ckn", (.020, .012, .020), (0, -.082, 0), GLD, CK, .004)
 # the wall of packets nobody wants
 SX0, NC = -1.62, 8; PK = []
 for j, z in enumerate((.62, .98, 1.34, 1.70, 2.06, 2.42)): ib(f"sh{j}", NC * .37 + .10, .32, .04, (SX0 + (NC - 1) * .185, YB - .19, z), SHF, .008, .007)
-ib("shs", .05, .34, 2.56, (SX0 - .235, YB - .19, 1.27), SHB, .008, .008); ib("shs2", .05, .34, 2.56, (SX0 + NC * .37 - .135, YB - .19, 1.27), SHB, .008, .008); T.box("shk", (NC * .37, .03, 2.5), (SX0 + (NC - 1) * .185, YB - .035, 1.27), bm_("shk", "#8a3a34", shade=(.62, .48, .68)), c="noline")
+ib("shs", .05, .34, 2.56, (SX0 - .235, YB - .19, 1.27), SHB, .008, .008); ib("shs2", .05, .34, 2.56, (SX0 + NC * .37 - .135, YB - .19, 1.27), SHB, .008, .008); T.box("shk", (NC * .37 + .085, .03, 2.62), (SX0 + (NC - 1) * .185, YB - .035, 1.30), bm_("shk", "#8a3a34", shade=(.62, .48, .68)), c="noline")
 for j, z in enumerate((.64, 1.0, 1.36, 1.72, 2.08)):
     for i in range(NC): e = packet(f"pk{j}{i}", .31, .20, .13, 0 if (i + j) % 4 else (1 + j % 2), .007); e.location = (SX0 + .37 * i, YB - .235, z + .003); e.rotation_euler = (0, 0, .04 * math.sin(i * 3 + j)); PK.append(e)
 ib("shc", NC * .37 + .24, .38, .10, (SX0 + (NC - 1) * .185, YB - .20, 2.60), SHB, .015, .009)

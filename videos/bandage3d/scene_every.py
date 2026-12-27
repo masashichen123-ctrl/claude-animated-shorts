@@ -2,13 +2,18 @@
 import os; os.environ["BLIGHT"] = "play"
 from bkit import *; from bkit import _em, _hull, _cyl, _solid
 from vkit import epatch
+def disc(nm, r, h, loc, m): o = lathe(nm, [(0, -h / 2), (r, -h / 2), (r, h / 2), (0, h / 2)], m, "noline", 120, smooth=False); o.location = loc; return o
+class String(Tube):
+    """thread that hangs more or less upright: the frame of its cross-section never flips"""
+    def set(s, pts):
+        P_ = np.array(pts, float); d = np.gradient(P_, axis=0); d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9); u = np.cross(d, np.array([[0., 1., 0.]])); u /= np.maximum(np.linalg.norm(u, axis=1, keepdims=True), 1e-9); w = np.cross(u, d); t = np.arange(s.seg) * math.tau / s.seg; off = u[:, None] * np.cos(t)[None, :, None] + w[:, None] * np.sin(t)[None, :, None]; s.a.set(P_[:, None] + off * s.r); s.b.set(P_[:, None] + off * (s.r + s.ol))
 YB = 1.95; HIT = 1222; OPEN = 1212
 def wallp(d, S):
     w, h = S; wallpaint(d, S, "#5cc0ee", "#6accf4", "#c8f0ff", 6)
 def view(d, S): w, h = S; gradient(d, S, "#ffb8d0", "#ffe0b8", "#fff4d0"); [d.ellipse((w * x - r, h * y - r * .5, w * x + r, h * y + r * .5), fill="#ffffff") for x, y, r in ((.2, .2, 90), (.36, .24, 70), (.8, .34, 80))]; d.ellipse((-w * .3, h * .62, w * .8, h * 1.5), fill="#7ccf6a", outline=INK, width=7); d.ellipse((w * .4, h * .70, w * 1.5, h * 1.5), fill="#5cb860", outline=INK, width=7)
 CRM, TRM = bm_("ecr", "#fff3d8", shade=(.80, .72, .86)), bm_("etr", "#ff9a4a", shade=(.70, .52, .66)); room("rm", -5, 5, YB, 4.6, tex("ev_wall", (900, 900), wallp), P.planks("ev_floor", "#f0b878", "#c8844c", 6, nails=False, knots=False, size=1024), CRM, TRM, .62, 1.7, 1.8)
 window("win", -.52, 2.36, .86, .92, YB, tex("ev_view", (700, 760), view), CRM, 1.05, 2, 2)
-RUG = _cyl("rug", 1.30, .03, (.02, .42, .012), bm_("rug", "#ff6f8a", shade=(.70, .52, .74))); A(_em("rge"), RUG, .012); q = _cyl("rug2", 1.02, .012, (.02, .42, .030), bm_("rug2", "#ffd0a8", shade=(.76, .62, .80))); q = _cyl("rug3", .62, .012, (.02, .42, .038), bm_("rug3", "#ff8fa4", shade=(.70, .54, .76)))
+RUG = disc("rug", 1.30, .03, (.02, .42, .012), bm_("rug", "#ff6f8a", shade=(.70, .52, .74))); A(_em("rge"), RUG, .012); q = disc("rug2", 1.02, .012, (.02, .42, .030), bm_("rug2", "#ffd0a8", shade=(.76, .62, .80))); q = disc("rug3", .62, .012, (.02, .42, .038), bm_("rug3", "#ff8fa4", shade=(.70, .54, .76)))
 # --------------- pedestal with the bust
 MB, MB2 = bm_("mrb", "#f4eefc", shade=(.74, .70, .90), gloss=.2), bm_("mrb2", "#d8cdf0", shade=(.70, .66, .90)); BX_, BY_ = -.63, 1.42; [ib(f"pd{i}", w, w * .9, h, (BX_, BY_, z), m, .02, .010) for i, (w, h, z, m) in enumerate(((.46, .12, .06, MB2), (.34, .72, .47, MB), (.44, .09, .87, MB2)))]
 BU = _em("bust"); BU.location = (BX_, BY_, .918); A(BU, lathe("bus", [(0, 0), (.10, 0), (.11, .03), (.06, .07), (.07, .10), (.19, .20), (.17, .27), (.07, .31), (0, .32)], MB, "noline", 40, smooth=True), .009); HB = E_("buh", (.20, .19, .19), (0, 0, .46), MB, BU, .009, seg=48, rings=32)
@@ -25,7 +30,7 @@ DEY = Eyes("dey", .045, 1.1, DN); DEY.e.location = (.155, -.172, .675); DMO = in
 # --------------- ball and blocks
 BL = _em("bal"); E_("blb", (.13, .13, .13), ZERO, bm_("bb1", "#ff5a5a", shade=(.68, .48, .66), gloss=.3), BL, .009, seg=36, rings=24); epatch("blp", ZERO, (.13,) * 3, (-.3, -.8, .5), .62, bm_("bb2", "#ffe04a", shade=(.78, .62, .62)), BL, .0, .004); BL.location = (.70, .30, .165)
 finish_uv(); sc.view_settings.exposure = .0
-KD = child(); BA = Moony("ba", True); BA.e.scale = (.29,) * 3; KN = lathe("kn", [(0, .04), (.05, .02), (.13, -.12), (.10, -.14), (0, -.11)], bm_("mspot", "#ffcf52"), "noline", 20, smooth=True); KN.location = (0, 0, -1.0); A(BA.e, KN, .022); STR = Tube("str", 24, .0035, INKM, .0015, 8); TN = Tin("tn", .34, .25, .13, .008, 0); TN.e.location = (.17, -.02, .046); ST = starset(12, "st"); PW2 = PlasterWipe("pw2", "pink"); PM = plaster("pm", 1.06, .37, 1.0, .03, "tan", .024); PM.parent = BA.e; PM.matrix_local = BA.spot(*Moony.PL)
+KD = child(); BA = Moony("ba", True); BA.e.scale = (.29,) * 3; KN = lathe("kn", [(0, .04), (.05, .02), (.13, -.12), (.10, -.14), (0, -.11)], bm_("mspot", "#ffcf52"), "noline", 20, smooth=True); KN.location = (0, 0, -1.0); A(BA.e, KN, .022); STR = String("str", 24, .0035, INKM, .0015, 8); TN = Tin("tn", .34, .25, .13, .008, 0); TN.e.location = (.17, -.02, .046); ST = starset(12, "st"); PW2 = PlasterWipe("pw2", "pink"); PM = plaster("pm", 1.06, .37, 1.0, .03, "tan", .024); PM.parent = BA.e; PM.matrix_local = BA.spot(*Moony.PL)
 def hitm(o, par, x, z, rot, rng=3.):
     """matrix on the front of an object, in the space of its moving parent"""
     bpy.context.view_layer.update(); M = o.matrix_world; Mi = M.inverted(); p = Mi @ V((x, -rng, z)); d = (Mi.to_3x3() @ V((0, 1, 0))).normalized(); ok, c, n, _ = o.ray_cast(p, d); assert ok, (o.name, x, z)
