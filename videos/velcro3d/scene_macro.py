@@ -46,12 +46,21 @@ def knit(d, S):
     w, h = S; d.rectangle((0, 0, w, h), fill="#ff7fae"); a, b = w / 8, h / 10
     for i in range(8):
         for j in range(-1, 11): x, y = i * a, j * b; d.polygon([(x + 4, y), (x + a * .5 - 3, y + b * .55), (x + a * .5 - 3, y + b * 1.35), (x + 4, y + b * .8)], fill="#ff9cc2"); d.polygon([(x + a - 4, y), (x + a * .5 + 3, y + b * .55), (x + a * .5 + 3, y + b * 1.35), (x + a - 4, y + b * .8)], fill="#f56a9e")
+def catmull(P, k=8):
+    """soft curve through all the points"""
+    P = [V(p) for p in P]; Q = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]
+    return [.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:]) for t in (j / k for j in range(k))] + [P[-1]]
+def soften(P, n):
+    """n rounds of light smoothing, ends stay"""
+    P = P.copy()
+    for _ in range(n): P[1:-1] = .25 * P[:-2] + .5 * P[1:-1] + .25 * P[2:]
+    return P
 W = _em("wool"); WM = T.toon("ma_knit", "#ffffff", tex=tex("ma_knitp", (512, 512), knit), shadow=(.72, .50, .72)); o = box("wob", .9, 3.0, 4.2, (.45, 0, 0), WM, .10); T.uv_box(o, 1.); A(W, o, .018); LPM = mv("mloop", "#ff6aa4", shade=(.76, .50, .72)); PP = []
 for i in range(5):
     for j in range(3):
         if i == 2 and j == 0: continue
-        y, z = -1.0 + 1.0 * j, -1.5 + .75 * i + .2 * (j % 2); PP.append([V((.06 - .52 * math.sin(math.pi * k / 14) ** .8, y + .02 * k / 14, z - .17 * math.cos(math.pi * k / 14) * (1 + .4 * math.sin(math.pi * k / 14)))) for k in range(15)])
-tubes("wol", PP, .050, LPM, .014, W, 10); LO = Tube("big", 46, .056, LPM, .016, 12); LEY = Eyes("ley", .070, 1.0)
+        y, z = -1.0 + 1.0 * j, -1.5 + .75 * i + .2 * (j % 2); PP.append([V((.06 - .52 * math.sin(math.pi * k / 56) ** .8, y + .02 * k / 56, z - .17 * math.cos(math.pi * k / 56) * (1 + .4 * math.sin(math.pi * k / 56)))) for k in range(57)])
+tubes("wol", PP, .050, LPM, .014, W, 18); LO = Tube("big", 140, .056, LPM, .016, 20); LEY = Eyes("ley", .070, 1.0)
 # ---------------- fur, sock, trousers
 DG = Pet("dog", k=2.05); SKE = _em("sock"); c1, c2 = "#4f9ae8", "#ffd23f"; dense = [V(p) for p in resample([V((0, 0, .30)), V((0, 0, 0)), V((0, 0, -.20)), V((.03, 0, -.36)), V((.16, 0, -.47)), V((.34, 0, -.50)), V((.50, 0, -.49))], 34)]; o = tubes("sob", [dense], .150, mv("so" + c1[1:], c1), .017, SKE, 20); o.data.materials.append(mv("so" + c2[1:], c2))
 for p in o.data.polygons: z, x = p.center.z, p.center.x; p.material_index = int(z > .20 or (x < .16 and (-.02 < z < .08 or -.24 < z < -.14)) or x > .42)
@@ -75,7 +84,7 @@ def anim(f):
     for i in range(1, 7): u = i / 7; L_.append(V((lerp(Fx, ex + rr, u), lerp(HB.y - .24, HB.y - rr, ss(u)), lerp(.38, ez, u) - sag * math.sin(math.pi * u) * .6 + .02 * math.sin(f * .3 + i) * (f < TOUCH))))
     L_ += [V((ex + rr - rr * math.sin(t), HB.y - rr * math.cos(t), ez + (.05 * math.cos(t)))) for t in (math.pi * i / 10 for i in range(11))]
     for i in range(6, 0, -1): u = i / 7; L_.append(V((lerp(Fx, ex + rr, u), lerp(HB.y + .24, HB.y + rr, ss(u)), lerp(.46, ez, u) - sag * math.sin(math.pi * u) * .6 + .02 * math.sin(f * .3 + i) * (f < TOUCH))))
-    L_.append(V((Fx, HB.y + .24, .46))); LO.set(resample(L_, 46), f > 560); LEY.e.location = V((lerp(Fx, ex, .52), HB.y - .30, lerp(.42, ez, .5) + .10)); LEY.pose(1. if f > 560 else 0, (-.7, -.2 if f < 600 else 0), "up" if f < 598 else "sad", 1 + .30 * fade(f, TOUCH - 1, TOUCH + 2)); burst(ST, f, TOUCH, (HX + .35, HB.y - .4, HB.z + .22), .42, .72, .085, 14)
+    L_.append(V((Fx, HB.y + .24, .46))); R_ = resample(catmull(L_), 140); g_ = fade(f, 598, TOUCH); LO.set(soften(R_, 30) * (1 - g_) + soften(R_, 5) * g_, f > 560); LEY.e.location = V((lerp(Fx, ex, .52), HB.y - .30, lerp(.42, ez, .5) + .10)); LEY.pose(1. if f > 560 else 0, (-.7, -.2 if f < 600 else 0), "up" if f < 598 else "sad", 1 + .30 * fade(f, TOUCH - 1, TOUCH + 2)); burst(ST, f, TOUCH, (HX + .35, HB.y - .4, HB.z + .22), .42, .72, .085, 14)
     # the burr's own face
     fa = f >= 612; tagv(FC, fa)
     if fa: hp = sum(bump(f, t + 3, 7) for t in (FURF, SOCK, PANT)); FE.pose(1 - bump(f, 648, 2.5) - bump(f, 667, 2.5), (-.6 * bump(f, 634, 10) + .7 * bump(f, 654, 9) - .1, .5 * bump(f, 634, 10) + .3 * bump(f, 654, 9) - .9 * bump(f, 673, 9)), "up" if hp > .15 else "angry", 1 + .10 * hp); tagv(FM, hp <= .12); [hide(q, hp <= .12) for q in (FO, FT, *FO.children)]; FO.scale = FT.scale = (1, 1, 1); FO.scale = (1, 1, .75 + .4 * clamp(hp))
