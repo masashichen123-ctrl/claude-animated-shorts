@@ -73,7 +73,9 @@ def anim(f):
     # ---- three purple carrots hop into the pot, one after the other
     for i, c in enumerate(PCs):
         t0 = J0 + 7 * i; x0 = .74 + .24 * i; g0 = V((x0, LY - .02, .824)); ld = PC + V(((.20, .15, .21)[i], (-.12, -.04, -.10)[i], 0)); T_ = 10; u = clamp((f - t0) / T_); an = bump(f, t0 - 3, 4)
-        SPL[i].burst(f, t0 + T_, ld + V((0, 0, .01)), .020, .062, .0085, 30, SZ - .03, seed=i * 5)
+        SPL[i].burst(f, t0 + T_, ld + V((0, 0, .01)), .013, .038, .0085, 18, SZ - .03, seed=i * 5)
+        for o in SPL[i].o:      # the drops fall back into the pot, never over the rim
+            q = V((o.location.x - PC.x, o.location.y - PC.y)); m = max(1., q.length / .31); o.location.x = PC.x + q.x / m; o.location.y = PC.y + q.y / m
         if f > t0 + T_ + 7: c.root.location = (0, 0, -9); continue
         p = g0.lerp(ld, u); p.z = lerp(g0.z, ld.z, u) + 4 * .22 * u * (1 - u); p.z -= .070 * max(0, f - t0 - T_) + (.004 * max(0, f - t0 - T_) ** 2) if u >= 1 else 0
         up = fade(f, t0 - 1, t0 + 4); wv = .05 * math.sin(f * .7 + i); idle = abs(math.sin(f * .30 + i * 1.1)) * .02 * (1 - up); c.pose(f, p.x, p.y, -8 * (1 - up), pick(f, "smile", (290 + 2 * i, "dl_joy"), (t0 + 1, "laugh")), z=p.z + idle, k=.36, sq=1 - .16 * an + .10 * bump(f, t0 + 3, 4), aL="hip" if up < .1 else (.20 + .16 * up, -.08, lerp(.45, .92, up) + wv), aR="hip" if up < .1 else (-.20 - .16 * up, -.08, lerp(.45, .92, up) - wv), legs=((.088 + .03 * up * (u < 1), -.10 * up, .10 * up), (-.088 - .03 * up, -.10 * up, .10 * up)), lag=.3 * up * (1 - u), tilt=-.10 * math.sin(math.pi * u))
