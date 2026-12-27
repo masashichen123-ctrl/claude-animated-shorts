@@ -79,8 +79,8 @@ def headband(ch, col="#c8ff2e"):
     """neon band round the head, just under the hair"""
     k = 1.115; z0, z1 = RZ * .34, RZ * .60; hr = lambda z: (1 - (z / RZ) ** 1.7) ** (1 / 1.7) * (1 + .125 * z / RZ); m = soft(f"hband{col}", col, shade=(.70, .80, .60), lo=-.3, hi=1.0); pr = [(RX * hr(z) * 1.0, z) for z in (z0, z1)]; bm = bmesh.new(); R_ = []
     for i in range(64):
-        a = TAU * i / 64; R_.append([bm.verts.new((RX * hr(z) * q * math.cos(a) * (1.045 if math.cos(a) > 0 else 1), RY * hr(z) * q * math.sin(a), z)) for z, q in ((z0, .98), (z0, k), (z1, k), (z1, .98))])
-    for i in range(64): [bm.faces.new((R_[i][j], R_[(i + 1) % 64][j], R_[(i + 1) % 64][(j + 1) % 4], R_[i][(j + 1) % 4])) for j in range(4)]
+        a = TAU * i / 64; R_.append([bm.verts.new((RX * hr(z) * q * math.cos(a) * (1.045 if math.cos(a) > 0 else 1), RY * hr(z) * q * math.sin(a), z)) for z, q in ((z0, .98), (z0, k), (lerp(z0, z1, .33), k + .012 + .030 * max(0, math.sin(a))), (lerp(z0, z1, .67), k + .022 + .045 * max(0, math.sin(a))), (z1, k + .012 + .055 * max(0, math.sin(a))), (z1, .98))])
+    for i in range(64): [bm.faces.new((R_[i][j], R_[(i + 1) % 64][j], R_[(i + 1) % 64][(j + 1) % 6], R_[i][(j + 1) % 6])) for j in range(6)]
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(f"{ch.name}_hb", bm, m, "chars"); _add(ch, o, .009); return o
 # ================================================================ treadmill, belt runs to +y, front to -y, somebody on it looks to -y; root on the floor
 BELTZ = .150
