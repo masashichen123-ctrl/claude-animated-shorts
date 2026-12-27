@@ -63,7 +63,7 @@ def anim(f):
     else: g = u ** 1.6; p = V((.42, .47, 1.05)).lerp(ML.translation, g) + V((2.0 * u * (1 - u), 0, 5.5 * u * (1 - u))); kk = lerp(k0, k1, g ** .9); PM.matrix_world = Matrix.Translation(p) @ (M0.to_quaternion().slerp(ML.to_quaternion(), u).to_matrix().to_4x4()) @ Matrix.Rotation(math.tau * 2 * (1 - u), 4, "Y") @ Matrix.Scale(kk, 4)
     TE.pose(1 if f % 37 > 2 else .1, (-.6, -.5) if f < THR else (-.4, .8), "sad" if f < TREE else "up", 1 + .2 * bump(f, TREE + 2, 6)); [hide(o, (k == "smile") != (f >= TREE)) for k, o in TMO.items()]
     if f >= 1147: burst(ST[:4], f, TREE, MT.translation + V((-.02, -.08, .02)), .10, .18, .034, 10); burst(ST[4:8], f, DOG, hp + V((0, -.06, .06)), .12, .20, .034, 10)
-    if f >= MOON: burst(ST[8:], f, MOON, ML.translation + V((0, -.8, .0)), 1.1, 1.9, .34, 12)
+    if f >= MOON: burst(ST[8:], f, MOON, ML.translation + V((1.0, -.8, 1.1)), .5, 1.3, .34, 12)
     glide(f, CAM_, 0, 9, V((.2, .7, .9)) if f < 1175 else V((1.0, 24, 13.5))); LW.set((f - 1104) / 20.)
 KICKS += [(q, .2) for q in OPN] + [(TREE, .3), (DOG, .3)]
 if __name__ == "__main__": run2(anim)
