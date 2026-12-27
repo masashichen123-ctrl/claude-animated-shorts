@@ -23,9 +23,9 @@ lth("ptp", [(0, 0), (.10, 0), (.14, .20), (.155, .20), (.155, .24), (.12, .24), 
 # ---------------- fridge
 FR, FRD = mk("fr", "#fff8e8", shade=(.78, .76, .92), gloss=.45), mk("frd", "#b8b4d0", shade=(.7, .68, .86)); ib("frb", 1.22, .82, 2.10, (0, FY + .47, 1.06), FRD, .05, .013); ib("frl", 1.24, .10, 1.62, (0, FY + .05, .85), FR, .04, .012); ib("fru", 1.24, .10, .44, (0, FY + .05, 1.92), FR, .04, .012)
 for z, h in ((1.15, .34), (1.90, .20)): tubeobj(f"frh{z}", [V((-.545, FY + .02, z - h / 2)), V((-.545, FY - .055, z - h / 2 + .03)), V((-.545, FY - .055, z + h / 2 - .03)), V((-.545, FY + .02, z + h / 2))], .018, mk("frh", "#9aa6c8", gloss=.7), .007)
-for i, (x, z, c) in enumerate(((-.14, PCZ + H / 2 + .035, "#ff4f6a"), (.14, PCZ + H / 2 + .035, "#3f8ff0"), (.50, .55, "#ffc23a"), (.42, 1.92, "#58c848"), (-.20, 1.90, "#ff8a3a"))): q = _cyl(f"mg{i}", .040, .026, (x, FY - .022, z), mk("mg" + c[1:], c, gloss=.5), X90); _hull(q, .007, taper=0)
+for i, (x, z, c) in enumerate(((-.14, PCZ + H / 2 + .035, "#ff4f6a"), (.14, PCZ + H / 2 + .035, "#3f8ff0"), (.50, .55, "#ffc23a"), (.42, 1.92, "#58c848"), (-.20, 1.90, "#ff8a3a"))): q = _cyl(f"mg{i}", .040, .026, (x, FY - (.040 if i < 2 else .022), z), mk("mg" + c[1:], c, gloss=.5), X90); _hull(q, .007, taper=0)
 ib("pap", W + .075, .06, H + .075, (0, FY + .018, PCZ), WHTF, 0, .008)
-ib("sto", .40, .34, .14, (.47, -.02, .07), mk("sto", "#3fb8a8"), .02, .010)
+ib("sto", .40, .34, .14, (.42, -.02, .07), mk("sto", "#3fb8a8"), .02, .010)
 # ---------------- the drawing, 1080 x 1920, wax crayon
 _R = np.random.RandomState(7); GRN = np.asarray(Image.fromarray((_R.rand(480, 270) * 255).astype("u1")).resize((1080, 1920), Image.BICUBIC), "f4") / 255; GR2 = np.asarray(Image.fromarray((_R.rand(960, 540) * 255).astype("u1")).resize((1080, 1920), Image.BILINEAR), "f4") / 255; GRN = np.clip((GRN * .6 + GR2 * .4 - .30) * 4.5, .15, 1)
 def wob(p, a, seed, n=14):
@@ -88,11 +88,11 @@ def anim(f):
     if _last[0] is not None: bpy.data.images.remove(_last[0])
     _last[0] = im
     # ---- the kid colours in, hops down, shows it
-    j = clamp((f - DONE - 1) / 8); p = lerp(.42, 1., clamp((f - 1212) / (DONE - 1212))); x0 = V((.47, -.02, .14)); x1 = V((.70, -.22, 0)); po = x0.lerp(x1, ss(j)); po.z = lerp(.14, 0, ss(j)) + 4 * .10 * j * (1 - j); yaw = lerp(-128, -8, ss(clamp((f - DONE + 1) / 9))); a = KD; a.at(po.x, po.y, yaw, po.z)
+    j = clamp((f - DONE - 1) / 8); p = lerp(.42, 1., clamp((f - 1212) / (DONE - 1212))); x0 = V((.42, -.02, .14)); x1 = V((.70, -.22, 0)); po = x0.lerp(x1, ss(j)); po.z = lerp(.14, 0, ss(j)) + 4 * .10 * j * (1 - j); yaw = lerp(-128, -8, ss(clamp((f - DONE + 1) / 9))); a = KD; a.at(po.x, po.y, yaw, po.z)
     pt = onp(*FILL[min(len(FILL) - 1, max(1, int(len(FILL) * p)) - 1)]); off = ss((f - DONE) / 5); d = V((.55, -.75, .20)).normalized(); grip = pt + d * .085; hold = wpt(a, (.27, -.20, .60)); ho = grip.lerp(hold, off); cd = d.lerp(V((.15, -.35, 1)), off).normalized(); CY.location = ho - cd * .085; CY.rotation_euler = cd.to_track_quat("Z", "Y").to_euler()
     up = fade(f, TADA - 2, TADA + 3) * (1 - fade(f, 1272, 1278)); hp = fade(f, ALIVE + 2, ALIVE + 6); wv = .03 * math.sin(f * .5); far = wpt(a, (-.21, -.10, .60)).lerp(V((.40, -.10, 1.18 + wv)), up); far = far.lerp(wpt(a, (-.33, -.14, 1.12 + wv)), hp); near = wpt(a, (.27, -.20, .60)); ho2 = ho.lerp(wpt(a, (.33, -.16, 1.05 - wv)), max(up * .6, hp)) if off >= 1 else ho
-    if off >= 1: CY.location = ho2 - cd * .085
     KD.pose(f, pick(f, "cc_munch", (1226, "ck_awe"), (1236, "cc_munch"), (DONE, "dl_joy"), (1262, "tn_glad"), (1270, "worried"), (LAUGH + 1, "bs_beg"), (ALIVE + 2, "hh_star")), armL=ho2, armR=far if off >= 1 else wpt(a, (-.21, -.10, .60)).lerp(far, off), lean=.04 * (1 - off), bob=.03 * abs(math.sin(f * .4)) * max(up, hp), head_nod=-.10 * (1 - off) + .02 * math.sin(f * .5) * (1 - off), head_tilt=.06 * math.sin(f * .15) - .10 * bump(f, LAUGH + 4, 6), head_yaw=.35 * fade(f, 1266, 1272) * 0, squash=1 + .05 * bump(f, TADA + 1, 4) - .06 * bump(f, DONE + 9, 3) + .05 * bump(f, ALIVE + 5, 4)); halo(S1, f, TADA, (0, -.02, PCZ + .34), .36, .52, .060, 18, 8, 172)
+    CY.location = KD.ch.hand_world("L") - cd * .085     # the crayon sits in the real hand
     # ---- the parent tries not to laugh, laughs, stops
     sh = fade(f, 1266, 1270) * (1 - fade(f, ALIVE + 1, ALIVE + 3)); lg = fade(f, LAUGH - 2, LAUGH + 2) * (1 - fade(f, ALIVE + 1, ALIVE + 3)); st = bump(f, ALIVE + 4, 5); sc = fade(f, ALIVE + 1, ALIVE + 5); jt = math.sin(f * 1.6) * .010 * sh + math.sin(f * 1.1) * .016 * lg; X, Y = -.71, -.06; DD.at(X - .06 * sc, Y, lerp(38, 30, sc))
     mo = V((X + .10, Y - .30, 1.03)); hR = wpt(DD, (-.17, -.10, .60)).lerp(mo, sh * (1 - lg)); hL = wpt(DD, (.17, -.10, .60)).lerp(V((X + .40, Y + .02, 1.02 + jt)), lg).lerp(wpt(DD, (.33, -.16, 1.04)), sc); hR = hR.lerp(wpt(DD, (-.06, -.20, .62)), lg).lerp(wpt(DD, (-.33, -.16, 1.04)), sc)

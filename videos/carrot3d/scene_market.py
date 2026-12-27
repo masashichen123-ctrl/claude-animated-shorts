@@ -35,7 +35,7 @@ for t in range(2, 32, 4): q = T.ell(f"bu{t}", (.052, .052, .066), cv[t] - V((0, 
 # ---------------- the plinth
 PX = -.06; lth("pl", [(0, 0), (.44, 0), (.44, .07), (.36, .12), (.33, .16), (.33, .70), (.37, .75), (.42, .78), (.42, .84), (0, .84)], mk("plm", "#fff0dc", shade=(.74, .68, .88), gloss=.35), (PX, 0, 0), .013, None, 64); [lth(f"plg{i}", [(r - .02, z), (r + .016, z), (r + .016, z + .035), (r - .02, z + .035)], GD, (PX, 0, 0), .006, None, 64) for i, (r, z) in enumerate(((.44, .02), (.42, .792)))]
 bm = T.bm_sphere(1, 48, 20)
-for v in bm.verts: x, y, z = v.co; sg = lambda a, p: math.copysign(abs(a) ** p, a); v.co = V((x * .39, y * .39, sg(z, .8) * .058 - (.012 if z > 0 else 0) * (1 - math.hypot(x, y)) ** 2))
+for v in bm.verts: x, y, z = v.co; sg = lambda a, p: math.copysign(abs(a) ** p, a); v.co = V((x * .39, y * .39, sg(z, .8) * (.058 if z > 0 else .110) - (.012 if z > 0 else 0) * (1 - math.hypot(x, y)) ** 2))
 q = T.mesh_obj("velc", bm, VL, "noline"); q.location = (PX, 0, .885); _hull(q, .010, taper=0); [setattr(q := T.ell(f"tas{i}", (.030, .030, .045), (PX + .40 * math.sin(a), -.40 * math.cos(a), .87), GD, c="noline", seg=14, rings=10), "visible_shadow", False) or _hull(q, .006, taper=0) for i, a in enumerate((-1.25, 1.25, -2.3, 2.3))]
 # posts with a rope left and right
 for s in (-1, 1): lth(f"ps{s}", [(0, 0), (.13, 0), (.12, .03), (.025, .05), (.025, .62), (0, .62)], GD, (PX + s * .62, -.62, 0), .009, None, 32); q = T.ell(f"pb{s}", (.05,) * 3, (PX + s * .62, -.62, .66), GD, c="noline", seg=18, rings=12); _hull(q, .008, taper=0); tubeobj(f"rp{s}", [V((PX + s * (.62 + .10 * t), -.62 + .02 * t, .57 - .16 * math.sin(math.pi * t / 10))) for t in range(11)], .026, VL, .008)

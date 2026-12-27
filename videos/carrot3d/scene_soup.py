@@ -55,7 +55,7 @@ def anim(f):
     for o, i in FL: o.scale = (1 + .12 * math.sin(f * .7 + i * 2), 1, 1.0 + .35 * math.sin(f * .55 + i * 1.7)); 
     GLO.scale = (.62 * (1 + .06 * math.sin(f * .6)),) * 3
     for i, o in enumerate(BUB):
-        t = f / 23. + i * .37 + .11 * (i % 3); n = int(t); u = t - n; r = random.Random(n * 13 + i); a = r.uniform(0, TAU); q = r.uniform(.08, .34); R_ = r.uniform(.020, .034) + .022 * k; s = eo(u / .8, 2) if u < .86 else 1 - (u - .86) / .14; o.location = PC + V((q * math.cos(a), q * math.sin(a), .002)); s *= 1 if not (SWAMP - 12 < f < 382 and abs(o.location.x) < .27 and o.location.y < PC.y + .16) else 0.; show(o, R_ * max(0, s))
+        t = f / 23. + i * .37 + .11 * (i % 3); n = int(t); u = t - n; r = random.Random(n * 13 + i); a = r.uniform(0, TAU); q = r.uniform(.08, .34); R_ = r.uniform(.020, .034) + .022 * k; s = eo(u / .8, 2) if u < .86 else 1 - (u - .86) / .14; o.location = PC + V((q * math.cos(a), q * math.sin(a), .002)); s *= 1 - (fade(f, SWAMP - 20, SWAMP - 10) * (1 - fade(f, 380, 388)) if abs(o.location.x) < .27 and o.location.y < PC.y + .16 else 0.); show(o, R_ * max(0, s))
     # ---- the cook tastes a purple carrot and stirs; then his spoon comes up brown
     u = fade(f, 325, 338); FA.at(-.50, 1.14, 6); st = f * .20; hS = V((-.20 + .07 * math.cos(st), .66 + .05 * math.sin(st), 1.10)); dS = V((.05 + .08 * math.cos(st), -.30 + .06 * math.sin(st), -1)); hU = V((-.34, .82, 1.00 + .012 * math.sin(f * .2))); dU = V((.05, -1, .02)); h = hS.lerp(hU, u) + V((0, 0, .06 * math.sin(math.pi * u))); SA.location = h; SA.rotation_euler = aimx(dS.normalized().lerp(dU, u)); 
     ea = 1 - fade(f, 286, 294); ch = 1 if BITE + 4 < f < 296 else 0; bt = bump(f, BITE, 5); mo = V((-.545, .895 + .02 * bt, 1.085)); td = V((-.42, -.62, -.42)).normalized(); LN = .455 * .74; cr = mo + td * (LN + .11 * (1 - fade(f, 262, BITE - 1)) + .16 * fade(f, BITE + 2, BITE + 9)); dn = V((-.80, .82, .62)); cr = cr.lerp(dn, 1 - ea); cd = td.lerp(V((-.25, -.35, .9)), 1 - ea).normalized(); bit = f >= BITE + 1; put(MC, cr, cd, 0 if bit else .74); put(MB, cr, cd, .74 if bit else 0); hR = cr - cd * .10
@@ -73,10 +73,10 @@ def anim(f):
     # ---- three purple carrots hop into the pot, one after the other
     for i, c in enumerate(PCs):
         t0 = J0 + 7 * i; x0 = .74 + .24 * i; g0 = V((x0, LY - .02, .824)); ld = PC + V(((.20, .15, .21)[i], (-.12, -.04, -.10)[i], 0)); T_ = 10; u = clamp((f - t0) / T_); an = bump(f, t0 - 3, 4)
+        SPL[i].burst(f, t0 + T_, ld + V((0, 0, .01)), .020, .062, .0085, 30, SZ - .03, seed=i * 5)
         if f > t0 + T_ + 7: c.root.location = (0, 0, -9); continue
         p = g0.lerp(ld, u); p.z = lerp(g0.z, ld.z, u) + 4 * .22 * u * (1 - u); p.z -= .070 * max(0, f - t0 - T_) + (.004 * max(0, f - t0 - T_) ** 2) if u >= 1 else 0
         up = fade(f, t0 - 1, t0 + 4); wv = .05 * math.sin(f * .7 + i); idle = abs(math.sin(f * .30 + i * 1.1)) * .02 * (1 - up); c.pose(f, p.x, p.y, -8 * (1 - up), pick(f, "smile", (290 + 2 * i, "dl_joy"), (t0 + 1, "laugh")), z=p.z + idle, k=.36, sq=1 - .16 * an + .10 * bump(f, t0 + 3, 4), aL="hip" if up < .1 else (.20 + .16 * up, -.08, lerp(.45, .92, up) + wv), aR="hip" if up < .1 else (-.20 - .16 * up, -.08, lerp(.45, .92, up) - wv), legs=((.088 + .03 * up * (u < 1), -.10 * up, .10 * up), (-.088 - .03 * up, -.10 * up, .10 * up)), lag=.3 * up * (1 - u), tilt=-.10 * math.sin(math.pi * u))
-        SPL[i].burst(f, t0 + T_, ld + V((0, 0, .01)), .020, .062, .0085, 30, SZ - .03, seed=i * 5)
     # ---- the frog
     r = 0 if f < SWAMP - 3 else 1 + .28 * math.exp(-(f - SWAMP) / 5) * math.sin((f - SWAMP) * .75) if f >= SWAMP + 1 else ss((f - SWAMP + 3) / 4); r *= 1 - fade(f, 373, 380); cr_ = bump(f, WATER + 1, 5); FG.root.location = PC + V((0, -.06, lerp(-.40, -.012, r) + .006 * math.sin(f * .2))); FG.root.rotation_euler = (0, .04 * math.sin(f * .13), 0); FG.root.scale = (1.05 + .03 * cr_, 1.05, 1.05 - .04 * cr_); FG.set(f, .30 + .55 * (f % 40 in (0, 1, 2, 3)) + .35 * cr_, .9 * math.sin((f - SWAMP) * .22) * (1 - fade(f, 360, 364)) * fade(f, 352, 356), cr_)
     camk(f, KS, 9, V((lerp(-.5, 0, fade(f, 280, 300)), .7, 1.0)))
