@@ -30,7 +30,7 @@ BD = _em("bd"); BD.parent = D.h; BD.location = (0, -.225, -.125); I(balls("bdb",
 EB = [_em(f"eb{s}") for s in (-1, 1)]
 for e, s in zip(EB, (-1, 1)): e.parent = D.h; e.location = (s * .13, -.275, .225); o = shape(f"ebb{s}", WB, lambda x, y, z: (x * .085, y * .035, z * .028 + .02 * (1 - x * x)), 20, 12); o.rotation_euler = (0, s * .25, 0); I(o, .011, e, False)
 D.all = [D.root, *D.root.children_recursive]
-finish_uv(); tinted(()); KICKS += [(935, .6)]
+AUE, AUR = aurora(); finish_uv(); tinted(()); KICKS += [(935, .6)]
 R0 = RAD[HI]; A0 = -math.pi / 2 - OM(R0) * 918
 def anim(f):
     ng = ss((f - 949) / 13); STK.default_value = ng; sky2(DAY, NGT, ng); yr = .5 - .5 * math.cos(TAU * max(0, min(1, (f - 926) / 22)))
@@ -45,5 +45,8 @@ def anim(f):
     for i, o in enumerate(ST): q = TAU * i / 6 + f * .20; o.location = hd + V((.40 * math.cos(q), .40 * math.sin(q), .05 * math.sin(q * 2))); show(o, .075 * sw) if i < 5 else None
     # ---- camera: straight down first, then down to the dizzy one and round with it
     hi = lambda q: (V((0, -.6, 9.0)).lerp(V((0, -9.6, 12.5)), q), V((0, .2, 0)).lerp(V((0, -.9, 0)), q)); p0, l0 = hi(ss((f - 862) / 40)); s = ss((f - 893) / 32); u = ss((f - 953) / 11); p1 = c + out * (2.95 - .25 * ss((f - 915) / 40)) + tan * .30 + V((0, 0, 1.62)); l1 = c + V((0, 0, .66)) - out * .3; l1 = l1 + V((0, 0, 3.4)) * u - out * 1.2 * u
+    AUR(f)
+    if f >= 953: cams(965, [AR0]); C0 = cam.matrix_world.inverted()      # the Arctic sky, held where the next scene has it
     P_, L_ = p0.lerp(p1, s), l0.lerp(l1, s); cams(f, [(860, 0, 970, P_, L_, lerp(46, 43, s), P_, L_, lerp(46, 43, s), 1.0 * s, 8, c + V((0, 0, .6)), .0)])
+    if f >= 953: AUE.matrix_world = cam.matrix_world @ C0
 if __name__ == "__main__": finish(anim)

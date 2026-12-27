@@ -17,13 +17,7 @@ def floe(n, x, y, r, h=.34, seed=1, sy=.8):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = T.mesh_obj(n + "m", bm, [ICE, AQ], "noline", smooth=False); I(o, .022, e, False); return e
 MAIN = floe("fm", .30, .55, 1.62, .34, 3, .74); FS = [(floe(f"f{i}", x, y, r, h, i + 4), i) for i, (x, y, r, h) in enumerate(((-2.2, 3.0, .85, .26), (2.7, 3.4, 1.0, .3), (-1.5, 6.4, 1.3, .3), (3.2, 7.5, 1.5, .34), (-4.2, 5.0, 1.1, .3), (.6, 10.5, 1.7, .3), (-5.0, 11., 1.8, .4), (-2.45, -.55, .42, .2), (2.55, -.9, .40, .2)))]
 mountain("bga", ((-9, 5.2), (-5.2, 7.4), (-2.2, 4.0), (4.6, 6.0), (8.8, 8.2), (13, 5)), 24, "#8fd0f4", ol=.06, depth=3., base=-.6); mountain("bgb", ((-24, 8), (-15, 11), (-7, 7.5), (1, 9.5), (10, 7), (19, 11.5), (28, 8)), 52, "#7fa8e4", ol=.09, depth=5., base=-1.)
-AU = []
-for i, (c, y, z, h, ph) in enumerate((("#4affb0", 100, 40, 22, 0.), ("#ff7ad0", 104, 52, 18, 1.7), ("#58d8ff", 108, 30, 20, 3.1))):
-    for k in range(4):
-        bm = bmesh.new(); R = []; hh = h * (1 - .22 * k)
-        for j in range(61): x = -75 + 150 * j / 60; w = 6 * math.sin(x * .055 + ph) + 3 * math.sin(x * .12 + ph * 2); R.append([bm.verts.new((x, y - k * .5, z + w)), bm.verts.new((x, y - k * .5, z + w + hh * (.75 + .25 * math.sin(x * .21 + ph))))])
-        [bm.faces.new((p[0], q[0], q[1], p[1])) for p, q in zip(R, R[1:])]; o = T.mesh_obj(f"au{i}{k}", bm, selflit(f"au{i}", c, 1., .17), "noline", smooth=False); o.visible_shadow = False; AU.append((o, ph + k * .15))
-r = random.Random(5); o = balls("stars", [((r.uniform(-70, 70), 118, r.uniform(26, 95)), r.uniform(.16, .36)) for _ in range(70)], selflit("ar_star", "#fff6d0", 1.1), 8, 6); o.visible_shadow = False
+_, AUR = aurora()
 # ---------------- the polar bear, sitting
 FUR = soft("ar_fur", "#fffaf0", shade=(.66, .68, .95), lo=.0, hi=1.4); MUZ = soft("ar_muz", "#fff0dc", shade=(.76, .72, .92), lo=0., hi=1.1); PAD = soft("ar_pad", "#8a6a86", shade=(.6, .54, .8), lo=0., hi=1.1); OL = .020; J = lambda o, p, k=1., e=False: I(o, OL * k, p, e)
 BR = _em("bear"); BR.parent = MAIN; BR.location = (.42, .10, .34); BB = _em("bearb"); BB.parent = BR; J(shape("bbod", FUR, lambda x, y, z: (x * .60 * (1 - .24 * z), y * .52 * (1 - .20 * z), z * .62 + .56 - .06 * (z < -.8)), 40, 26), BB)
@@ -39,7 +33,7 @@ D = Toy("duck", "du", .021); SCF = duckscarf(D, "#ff4a5e", .010); RG = ringm("rg
 finish_uv(); tinted(("ar_ice",) if False else ()); KICKS += [(1031, .4)]; PJ = 1006; PL_ = 1016
 def anim(f):
     AMB.default_value = (1, 1, 1, 1); u = ss((f - 965) / 20); sky2(SK0, SK1, u); light((.56, .70, -.50), 1.); SP.off()
-    for o, p in AU: o.location = (4 * math.sin(f * .035 + p), 0, 46 * (1 - ss((f - 955) / 24)) + 2.2 * math.sin(f * .05 + p * 2))
+    AUR(f)
     for e, i in FS: p = e.location; p.z = float(S.h(p.x, p.y, f)) * .8; e.rotation_euler = (.03 * math.sin(f * .05 + i), .03 * math.sin(f * .043 + i * 2), .1 * math.sin(f * .01 + i))
     dip = -.05 * math.exp(-max(0, f - PL_) / 8) * math.sin((f - PL_) * .4) * (f > PL_); MAIN.location = (.30, .55, float(S.h(.3, .55, f)) * .7 + dip); MAIN.rotation_euler = (.012 * math.sin(f * .05), .015 * math.sin(f * .045 + 1), 0); bpy.context.view_layer.update()
     for i, o in enumerate(SN): r = random.Random(i); y = r.uniform(-1.6, 5); z = 3.6 - ((f * r.uniform(.016, .026) + r.uniform(0, 4)) % 3.7); o.location = (r.uniform(-2.2, 2.2) + .2 * math.sin(f * .05 + i), y, z); show(o, r.uniform(.012, .022) * ss((3.6 - z) / .3) * ss((z + .1) / .3) * (0 if abs(o.location.x) < .75 and y < .4 else 1))
@@ -57,5 +51,5 @@ def anim(f):
     for e, s in BW: e.location.z = .270 + .05 * pz * (s < 0) - .01 * pz * (s > 0) + .03 * sb; e.rotation_euler = (0, -.10 * s + .30 * pz * (1 if s > 0 else .6), s * .22)
     MO.scale = (1, 1, .35 + .9 * max(sb, .6 * bump(f, 1018, 6)))
     for e, s in AR: e.rotation_euler = (-.55 - .10 * math.sin(f * .07), -.12 * s, 0) if s > 0 else (lerp(-.55, -.95, pk) + .10 * bump(f, 1032, 2.5), lerp(.12, .72, pk), 0)
-    cams(f, [(950, 0, 975, (-.1, -4.9, 1.9), (-.1, 3.0, 5.8), 44, (-.15, -4.9, 1.8), (-.15, 3.0, 4.9), 44, .8, 8, V((-.6, 0, .6)), .0), (965, 30, 1016, (-.04, -5.85, 1.62), (-.03, 0, .92), 44, (-.02, -5.35, 1.50), (.0, .2, .94), 43, -.8, 7, V((-.5, -.3, .8)), .0), (1008, 22, 1050, (.04, -4.85, 1.30), (.07, .2, 1.02), 42, (.08, -4.25, 1.22), (.15, .2, 1.03), 41, .8, 7, V((0, 0, .9)), .0)]); S.set(f)
+    cams(f, [AR0, (965, 30, 1016, (-.04, -5.85, 1.62), (-.03, 0, .92), 44, (-.02, -5.35, 1.50), (.0, .2, .94), 43, -.8, 7, V((-.5, -.3, .8)), .0), (1008, 22, 1050, (.04, -4.85, 1.30), (.07, .2, 1.02), 42, (.08, -4.25, 1.22), (.15, .2, 1.03), 41, .8, 7, V((0, 0, .9)), .0)]); S.set(f)
 if __name__ == "__main__": finish(anim)

@@ -239,10 +239,25 @@ class Splash:
         for i, o in enumerate(s.o):
             r = random.Random(i * 11 + 5); a = i * 2.39996; h = vz * r.uniform(.55, 1.15) * k; q = v * r.uniform(.35, 1.) * k; z = h * t - g * k * t * t / 2
             if z < -.15 * k or (clear and (math.sin(a) < .5 and abs(math.cos(a)) < .85 or i % 3 == 1)): continue
-            o.location = (p[0] + q * math.cos(a) * t, p[1] + q * math.sin(a) * t, p[2] + z); show(o, k * min(1, t / 2.) * (1 - .75 * min(1, t * g / (2 * h / k + 1e-6)))); o.scale.z *= 1 + .5 * max(0, 1 - t / 8)
+            o.location = (p[0] + q * math.cos(a) * t, p[1] + q * math.sin(a) * t, p[2] + z); show(o, k * (1 - ss((t - life + 6) / 6)) * min(1, t / 2.) * (1 - .75 * min(1, t * g / (2 * h / k + 1e-6)))); o.scale.z *= 1 + .5 * max(0, 1 - t / 8)
         for i, o in enumerate(s.r):
-            u = (t - i * 4) / life
-            if 0 < u < 1 and rk > .05: o.location = (p[0], p[1], p[2] + z0); q = k * rk * (.35 + 1.7 * eo(u, 2)); o.scale = (q, q, k * 1.4 * (1 - u) + .02)
+            u = (t - i * 4) / (life - i * 4)
+            if 0 < u < 1 and rk > .05: o.location = (p[0], p[1], p[2] + z0 - .16 * k * ss((u - .60) / .40)); q = k * rk * (.35 + 1.7 * eo(u, 2)); o.scale = (q, q, k * 1.4 * (1 - u) + .02)
+def aurora():
+    """three curtains of light and a field of stars, 100 m away; set(f) lets them glide down into the picture (954-985)"""
+    e = _em("aurora"); AU = []
+    for i, (c, y, z, h, ph) in enumerate((("#4affb0", 100, 40, 22, 0.), ("#ff7ad0", 104, 52, 18, 1.7), ("#58d8ff", 108, 30, 20, 3.1))):
+        for k in range(4):
+            bm = bmesh.new(); R = []; hh = h * (1 - .22 * k)
+            for j in range(61): x = -75 + 150 * j / 60; w = 6 * math.sin(x * .055 + ph) + 3 * math.sin(x * .12 + ph * 2); R.append([bm.verts.new((x, y - k * .5, z + w)), bm.verts.new((x, y - k * .5, z + w + hh * (.75 + .25 * math.sin(x * .21 + ph))))])
+            [bm.faces.new((p[0], q[0], q[1], p[1])) for p, q in zip(R, R[1:])]; o = T.mesh_obj(f"au{i}{k}", bm, selflit(f"au{i}", c, 1., .17), "noline", smooth=False); o.visible_shadow = False; o.parent = e; AU.append((o, ph + k * .15))
+    r = random.Random(5); st = balls("arstars", [((r.uniform(-70, 70), 118, r.uniform(26, 165)), r.uniform(.16, .36)) for _ in range(110)], selflit("ar_star", "#fff6d0", 1.1), 8, 6); st.visible_shadow = False; st.parent = e
+    def put(f):
+        q = 150 * math.exp(-(f - 954) / 6) if f > 954 else 150 + 25 * (954 - f)
+        for o, p in AU: o.location = (4 * math.sin(f * .035 + p), 0, q + 2.2 * math.sin(f * .05 + p * 2))
+        st.location = (0, 0, q); [setattr(o, "hide_render", f < 953) for o in e.children_recursive]
+    return e, put
+AR0 = (964, 0, 986, (-.1, -4.9, 1.9), (-.1, 3.0, 8.2), 44, (-.15, -4.9, 1.8), (-.15, 3.0, 4.9), 44, .8, 8, V((-.6, 0, .6)), .0)      # first look of the Arctic; the circles end on the same piece of sky
 class Wipe:
     """wall of white foam that runs over the picture from below to above; set(u), u = 0 below .. .5 covers all .. 1 gone above; after cams()"""
     def __init__(s, name="wipe", seed=4):
@@ -250,6 +265,14 @@ class Wipe:
         for j in range(15):
             for i in range(9): e = min(j, 14 - j); q = .115 if e > 1 else .15 + .03 * e; it.append((((i - 4) * .16 + r.uniform(-.04, .04) + .08 * (j % 2), r.uniform(-.0, .02), (j - 7) * .19 + r.uniform(-.05, .05)), q * r.uniform(.95, 1.35)))
         s.e = _em(name); s.e.parent = cam; b = balls(name + "b", it, selflit("wipe", "#ffffff"), 18, 12); b.parent = s.e; b.rotation_euler = (-math.pi / 2, 0, 0); b.visible_shadow = False; q = _hull(b, .018, taper=0); bk = box(name + 'bk', 1.5, .02, 2.1, (0, -.085, 0), selflit('wipe', '#ffffff')); bk.parent = b; bk.visible_shadow = False; T_ = [(c, .07 * r.uniform(.6, 1.1)) for c, _ in it[::3]]; k = balls(name + "c", [((c[0], -.20, c[2]), (g, .02, g * .75)) for c, g in T_], selflit("wipe2", "#dcf1ff"), 14, 8); k.parent = b; k.visible_shadow = False
+        B = []      # bubbles in the foam, so that the full wall is a picture of its own
+        for _ in range(4000):
+            g = r.choice((.034, .046, .060, .080, .105)); c = (r.uniform(-.52, .52), r.uniform(-.92, .92))
+            if all(math.hypot(c[0] - d[0], c[1] - d[1]) > g + h + .022 for *d, h in B): B.append((*c, g))
+            if len(B) >= 64: break
+        for n_, col, m_ in (("d", "#bfe9ff", 0), ("e", "#ffd3ec", 1), ("f", "#d9d2ff", 2)):
+            o = balls(name + n_, [((x, -.24, z), (g, .012, g)) for j, (x, z, g) in enumerate(B) if j % 3 == m_], selflit("wipe" + n_, col), 28, 10); o.parent = b; o.visible_shadow = False; _hull(o, .0075, taper=0)
+        o = balls(name + "g", [((x - .36 * g, -.268, z + .36 * g), (.30 * g, .008, .20 * g)) for x, z, g in B], selflit("wipe", "#ffffff"), 14, 8); o.parent = b; o.visible_shadow = False
     def set(s, u):
         on = 0 < u < 1; q = .50; z = 12 / cam.data.lens * q; s.e.location = (0, lerp(-2.75, 2.75, u) * z, -q); s.e.scale = (z if on else 1e-5,) * 3; [setattr(o, "hide_render", not on) for o in s.e.children_recursive]
 # ================================================================ small things of the story

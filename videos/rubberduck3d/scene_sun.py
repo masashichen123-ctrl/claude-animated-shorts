@@ -37,7 +37,7 @@ def anim(f):
     SUN.location = V((13, 150, 60)).lerp(V((0, 150, 9.5)), ss((f - 1106) / 34)); SUN.scale = (1 + .02 * math.sin(f * .2),) * 3; SR.rotation_euler = (0, f * .012, 0)
     for i, c in enumerate(CL): c.location.x += 0
     bl = ss((f - 1056) / 52) if f < 1108 else 1.; go = max(0, f - 1124); y = .052 * max(0, go - 6) + .0033 * min(go, 12) ** 2 * .5; tr = ss((f - 1121) / 14); w = math.sin(f * .20)
-    lk = ss((f - 1096) / 7) * (1 - ss((f - 1119) / 5)); sh = bump(f, 1108, 6); hot = ss((f - 1052) / 8) * (1 - ss((f - 1092) / 8)); bk = ss((f - 1150) / 7) * (1 - ss((f - 1164) / 5)); sl = 1 - ss((f - 1116) / 4)
+    lk = ss((f - 1096) / 7) * (1 - ss((f - 1119) / 5)); sh = bump(f, 1108, 6); hot = ss((f - 1052) / 8) * (1 - ss((f - 1092) / 8)); bk = ss((f - 1150) / 7) * (1 - ss((f - 1164) / 5)); sl = key(f, (1115, 1.), (1117, .90), (1118, .10), (1120, 0.))
     X = -.10 - .28 * tr; swim(D, S, X, y, f, lerp(6, 172, tr), 1., .75, 0, pitch=3 * w * (.4 + tr) + 5 * lk, roll=3 * math.sin(f * .13), sq=1 - .03 * hot * math.sin(f * .3))
     D.act(lid=lerp(lerp(.40, .62, hot), .02 + .0 * lk, lk) if f < 1116 else .46, look=(.0, -.5 * lk), nod=26 * lk * (1 - .25 * sh) - 8 * hot + 2 * w, tilt=6 * math.sin(f * .13) * hot + 7 * bk, yaw=-118 * bk, beak=max(.45 * hot * (.6 + .4 * math.sin(f * .35)), .9 * sh, .6 * bump(f, 1124, 5)), wing=.10 + .5 * sh + .45 * hot * abs(math.sin(f * .33)) + tr * (.25 + .2 * math.sin(f * .4)), bleach=bl, slip=sl)
     RG.location = (X, y, float(S.h(X, y, f)) + .005); RG.rotation_quaternion = V((0, 0, 1)).rotation_difference(S.n(X, y, f, .35)) @ Euler((0, 0, D2(lerp(6, 172, tr)))).to_quaternion(); show(RG, 1)
