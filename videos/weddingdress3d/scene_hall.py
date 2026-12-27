@@ -31,7 +31,7 @@ def bigwin(n, x):
     if f_.normal.y > 0: bmesh.ops.reverse_faces(bm, faces=[f_])
     o = T.mesh_obj(n, bm, GARM, "noline", smooth=False); u = o.data.uv_layers.new(name="UVMap"); o.visible_shadow = False
     for lp in o.data.loops: c = o.data.vertices[lp.vertex_index].co; u.data[lp.index].uv = ((c.x - x) / 1.6 + .5, (c.z - .95) / 2.6)
-    tubeobj(n + "f", [V((x + a, YW - .10, z)) for a, z in AP], .070, WHI, .016, None, 8, closed=True); hrod(n + "v", V((x, YW - .07, .97)), V((x, YW - .07, 3.50)), .024, WHI, .010); [hrod(f"{n}h{k}", V((x - .80, YW - .075, z)), V((x + .80, YW - .075, z)), .024, WHI, .010) for k, z in enumerate((1.60, 2.25, 2.90))]; hb(n + "s", 1.9, .30, .08, (x, YW - .12, .90), WHI, .02, .011)
+    tubeobj(n + "f", [V((x + a, YW - .10, z)) for a, z in AP], .070, WHI, .016, None, 8, closed=True); hrod(n + "v", V((x, YW - .085, .97)), V((x, YW - .085, 3.50)), .026, WHI, .016); [hrod(f"{n}h{k}", V((x - .80, YW - .092, z)), V((x + .80, YW - .092, z)), .026, WHI, .016) for k, z in enumerate((1.60, 2.25, 2.90))]; hb(n + "s", 1.9, .30, .08, (x, YW - .12, .90), WHI, .02, .011)
 for i, x in enumerate((-4.35, -1.80, .75, 3.30, 5.85)):
     bigwin(f"wn{i}", x); lth(f"wp{i}", [(0, 0), (.10, 0), (.13, .16), (0, .16)], wm("pot", "#ff8a5a"), (x, YW - .17, .95), .008, None, 22); [flower(f"wf{i}{k}", (x + (k - 1) * .10, YW - .20, 1.22 + .05 * (k == 1)), ("#ff5f8a", "#ffd23f", "#ff8fc0")[(i + k) % 3], .9, .16) for k in range(3)]
 for i, x in enumerate((-3.07, -.53, 2.03, 4.57)): tubeobj(f"scb{i}", [V((x, YW - .02, 2.2)), V((x, YW - .20, 2.15)), V((x, YW - .24, 2.28))], .018, GOLDM, .007); q = ell_(f"scg{i}", (.12, .12, .14), (x, YW - .24, 2.42), T.flat("wd_lamp", "#fff0b0", 1.25), .010); q.visible_shadow = False
