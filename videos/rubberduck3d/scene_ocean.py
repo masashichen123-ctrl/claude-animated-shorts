@@ -25,7 +25,7 @@ def anim(f):
     # ---- the proud duck: glasses go up on the forehead, one eye winks, down again
     sl = key(g, (30, 0.), (37, 1.), (60, 1.), (66, 0.)); wk = bump(g, 51, 6); hy = key(g, (28, -8.), (38, 6.), (62, 6.), (74, -14.), (104, -14.)); up = ss((g - 74) / 8)
     dz = 0 if g >= 0 else -1.75 * (1 - eo((g + 19) / 10, 2.2)) + .16 * bump(g, -9, 5); lid = .30 if .3 < sl else .46
-    swim(D, S, 0, 0, g, 24 + 3 * math.sin(g * .07), 1., .75, dz, pitch=-3 + 2.5 * w, roll=2.5 * math.sin(g * .11)); D.act(lids=(lerp(lid, .34, wk), lerp(lid, 1., wk)), look=(.35 * sl, .10 - .1 * sl), yaw=hy, nod=4 * sl - 7 * up + 1.5 * w - 6 * (1 - sl) * (g < 74), tilt=5 * sl + 3 * math.sin(g * .09), beak=.75 * max(bump(g, 43, 5), bump(g, 86, 9)), wing=.10 + .95 * up * (.75 + .25 * math.sin(g * .7)), slip=sl)
+    swim(D, S, 0, 0, g, 24 + 3 * math.sin(g * .07), 1., .75, dz, pitch=-3 + 2.5 * w, roll=2.5 * math.sin(g * .11)); D.act(lids=(lerp(lid, .34, wk), lerp(lid, 1., wk)), look=(.35 * sl, .10 - .1 * sl), yaw=hy, nod=4 * sl - 7 * up + 1.5 * w - 6 * (1 - sl) * (g < 74), tilt=5 * sl + 3 * math.sin(g * .09), beak=.75 * max(bump(g, 43, 5), bump(g, 86, 9)), wing=.10 + .95 * up * (.75 + .25 * math.sin(g * .7)), slip=sl); D.eyes[1].l.scale = (1 + .13 * ss(wk / .12),) * 3  # the winking lid clears the pupil
     RG.location = V((0, 0, float(S.h(0, 0, g)) + .005)); RG.rotation_quaternion = V((0, 0, 1)).rotation_difference(S.n(0, 0, g, .35)) @ Euler((0, 0, D2(24))).to_quaternion(); show(RG, 1. if g >= 0 else ss((g + 13) / 6))
     if g < 0: SP.go(g, -17, (0, 0, float(S.h(0, 0, g))), .62, 16, v=.075, vz=.13, clear=True)
     # ---- "OCEAN": the others come up all round, near ones first
