@@ -70,12 +70,12 @@ def anim(f):
     LA.at(.42, .55, lerp(-16, -24, fv), z0); sb = V((.46, .10, 1.30)) if sc is None else V((.46, .10, 1.30)).lerp(V((sc.x + .04 * math.sin(f * 1.0), sc.y + .30, sc.z + .20)), scrub * .55); lR = V((.30, .30, .98)).lerp(hv + V((.02, 0, 0)), fv); lL = V((.64, .28, 1.04 - .02 * w)).lerp(sb + V((.10, 0, 0)), mv)
     LA.pose(f, "cc_whistle" if f < LOOK else "ip_sly" if f < BELT - 1 else "cc_teeth" if f < FIVE - 5 else "cc_shine", nb=True, look=1 if f < LOOK else 0, armR=lR, armL=lL, head_yaw=.40 * wh - .35 * lk, head_tilt=.08 * wh - .06 * w, head_nod=-.10 * wh, bob=hopM)
     BR.location = LA.ch.hand_world("L"); track(BR, V((-.35, -.75, -.10 + .10 * math.sin(f * 1.0) * scrub)), math.pi * .5); show(BR, mv)
-    ST.ring(f, FIVE, hv + V((0, -.12, 0)), .12, .30, .06, 14, ids=range(8)); ST.ring(f, INNO + 2, V((-.46, .30, 2.02)), .06, .10, .0, 12, ids=[9])
+    ST.ring(f, FIVE, hv + V((0, -.12, 0)), .16, .30, .06, 14, 52, 128, ids=range(6)); ST.ring(f, INNO + 2, V((-.46, .30, 2.02)), .06, .10, .0, 12, ids=[9])
     for i, o in enumerate(QC):
         t = f - FIVE - (i * 5 % 14) * .6; R = random.Random(i); a = (i % 7 - 3) / 3 + R.uniform(-.15, .15); p = hv + V((a * .036 * t, -.10 - .006 * t, .085 * t * (.8 + .4 * R.random()) - .0050 * t * t)) if t > 0 else hv
         if 0 < t < 34 and p.z > .5: at(o, p, clamp(t / 3), (t * .3, 0, t * .4 + i))
     S = [(1090, 0, 1112, TP + V((0, -.60, .095)), TP + V((0, 0, .095)), 46, (.10, -5.5, 2.20), (.02, 0, 1.95), 46, 0, 8, TP, .0), (1094, 17, 1150, (.03, -5.45, 1.95), (.0, 0, 1.80), 46, (.0, -5.15, 1.88), (.0, 0, 1.72), 46, 0, 8, lambda: V((0, .3, 1.5)), .0), (1146, 16, 1183, (.0, -4.95, 1.86), (.0, 0, 1.70), 46, (.0, -4.3, 1.80), (.0, 0, 1.62), 46, 0, 8, lambda: V((0, .3, 1.5)), .0)]
     cams(f, S); bpy.context.view_layer.update(); M = cam.matrix_world
-    if f >= PINK - 2: u = clamp((f - PINK + 2) / 15); BLN.at(M @ V((lerp(-.5, .0, u), lerp(-1.7, -.54, ss(u * 1.1)), lerp(-2.6, -.70, u))), (0, .5 * (1 - u), 0), 1.)
+    if f >= PINK - 5: u = clamp((f - PINK + 5) / 18); BLN.at(M @ V((lerp(-.5, .0, u), lerp(-2.8, -.54, ss(u * 1.1)), lerp(-2.6, -.70, u))), (0, .5 * (1 - u), 0), 1.)
 KICKS += [(BELT, .2), (FIVE, .35)]
 if __name__ == "__main__": run2(anim)

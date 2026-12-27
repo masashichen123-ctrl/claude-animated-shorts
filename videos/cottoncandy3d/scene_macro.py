@@ -39,7 +39,7 @@ def cubes(name, items, ol=.006):
     o = T.mesh_obj(name, bm, SGM, "noline", smooth=False); _hull(o, ol, taper=0); return o
 it = []
 for i in range(150): a = i * 2.39996; q = math.sqrt((i + .5) / 150); it.append(((q * RH * .72 * math.cos(a), q * RH * .72 * math.sin(a), .34 * (1 - q * q) + R_.uniform(-.02, .02)), .105, i))
-HEAP = cubes("heap", it); HEAP.parent = HE; FALL = [cubes(f"fa{i}", [((0, 0, 0), .088, 400 + i)]) for i in range(50)]
+HEAP = cubes("heap", it); HEAP.parent = HE; FALL = [cubes(f"fa{i}", [((0, 0, 0), .088, 400 + i)]) for i in range(33)]      # the last one is under the rim before the faces come into view
 GL = glow("syg", (0, -.02, HZ + .62), 1.25, "#ffb84a", .36); GL2 = glow("syg2", (0, 0, HZ + HH * PS + .05), .9, "#ffd070", .5, flat=True)
 # ---------------- threads: thick strings of syrup that bend with the spin and turn pink on the way
 NT = 12; TM = [mk("mc_t0", "#ffb52e", shade=(.90, .62, .50), gloss=.6), mk("mc_t1", "#ff9ccb", shade=(.84, .60, .86), gloss=.3)]; TH = [Tube(f"th{i}", 26, .027, TM[0], .009) for i in range(NT)]
