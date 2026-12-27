@@ -46,7 +46,7 @@ def anim(f):
             c = 24.; t = ((q + i * 8) % c) / c; a, b = w(.26, -.33, .61), w(-.26, -.33, .61); p = arc(a, b, .21, t / .62) if t < .62 else arc(b, a, .06, (t - .62) / .38); st = ss((q + (0, 3, 6)[i]) / 6); show(o, .085 * (st if i else 1) * (f < TOSS[i][0])); o.location = p; o.rotation_quaternion = spinq((1, .3, 0), f * .3)
         show(TH, .125 * (1 - ss((f - 160) / 3))); TH.location = L + V((0, -.02, .135))
     for i, (t0, t1, sd) in enumerate(TOSS):                                               # one after the other into the basket
-        if t0 <= f < t1: u = (f - t0) / (t1 - t0); o = J[i]; show(o, .085 * (1 - .25 * ss((u - .85) / .15))); o.location = arc(w(sd * .26, -.33, .61), V((DX - .62 + (.05, -.06, .02)[i], DY + .25 + (.03, .02, -.05)[i], .27)), (.42, .34, .36)[i], u); o.rotation_quaternion = spinq((1, .3, 0), f * .3)
+        if t0 <= f < t1: u = (f - t0) / (t1 - t0); o = J[i]; show(o, .085 * (1 - .25 * ss((u - .85) / .15))); o.location = arc(w(sd * .26, -.33, .61), V((DX - .62 + (.05, -.06, .02)[i], DY + .25 + (.03, .02, -.05)[i], .27)), (.62, .34, .36)[i], u) + V((0, -.34 * math.sin(math.pi * u) * (i == 0), 0)); o.rotation_quaternion = spinq((1, .3, 0), f * .3)
     if f >= 190:
         e = V((EX - .37, EY - .10, 1.45)); q = ss((f - 193) / 8) * (1 - ss((f - 216) / 7)); L = w(.26, -.33, .50).lerp(e, q); R = w(-.26, -.33, .50).lerp(w(-.36, -.06, .62), ss((f - 190) / 8)); L = L.lerp(w(.36, -.08, .62), ss((f - 218) / 8))
         wt = ss((f - 226) / 6) * (1 - ss((f - T1) / 8)); wn = ss((f - 272) / 6) * (1 - ss((f - T2) / 7)); wa = ss((f - AVA) / 6); fl = lambda t0: w(-.30, -.10, 1.34) if t0 == 0 else w(-.40, -.40, .92)
