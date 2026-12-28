@@ -101,7 +101,7 @@ def anim(f):
         else:                                                                                        # these stick to the shirt and the table
             j = i - 40; t0 = 6 + 1.0 * j; u = clamp((bt - t0) / 7)
             if j < 22: x = -.095 + .19 * ((j * .7549) % 1); z = -.06 + .20 * ((j * .5698) % 1); w = TM @ V((x, SHF(x, z) - .008, z))
-            else: x = -.30 + .60 * ((j * .618) % 1); w = V((EX + x, -.20 + .08 * v, TT + .010))
+            else: x = -.30 + .60 * ((j * .618) % 1); w = V((EX + x, -.20 + .08 * v, TT + .010 + .62 * (.016 + .006 * (i % 4))))
             p = V((EX + .06 * math.cos(a), -.17, 1.05)).lerp(w, u) + V((0, -.05 * 4 * u * (1 - u), .16 * 4 * u * (1 - u) * .5)); q.location = p; show(q, 1.15 * ss((bt - t0 + 1) / 2)); q.rotation_euler = (i, i * 2 + (1 - u) * 3, i * 3)
     # a sheet of newspaper blows across the lens
     if PAP:
