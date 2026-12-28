@@ -168,12 +168,12 @@ def subshape(name, mat, k=1.):
 class Torpedo:
     """fat toy torpedo with sleepy eyes, nose to -y; root = its middle; about 1.5 long"""
     def __init__(s, name, ol=.014):
-        e = s.root = _em(name); s.b = _em(name + "b"); s.b.parent = e; m = sf("zb_tor", "#ff9a2e", gloss=.45); m2 = sf("zb_tor2", "#e8443c", gloss=.45); g = lathe(name + "g", [(0, -.72), (.12, -.70), (.21, -.60), (.255, -.44), (.265, -.30), (.265, .35), (.22, .60), (.12, .80), (0, .82)], m, "noline", 40, smooth=True); g.rotation_euler = (-math.pi / 2, 0, 0); I(g, ol, s.b, False)
+        e = s.root = _em(name); s.b = _em(name + "b"); s.b.parent = e; m = sf("zb_tor", "#ff9a2e", gloss=.45); m2 = sf("zb_tor2", "#e8443c", gloss=.45); g = lathe(name + "g", [*[(.265 * math.sin(a), -.30 - .46 * math.cos(a)) for a in (i * math.pi / 24 for i in range(12))], (.265, -.30), (.265, .35), (.22, .60), (.12, .80), (0, .82)], m, "noline", 40, smooth=True); g.rotation_euler = (-math.pi / 2, 0, 0); I(g, ol, s.b, False)
         for i, (y, r) in enumerate(((-.16, .272), (.42, .262))): t = torus(f"{name}r{i}", r - .016, .030, (0, y, 0), X90, m2, c="noline", seg=40, rs=8); t.parent = s.b
         s.p = _em(name + "p"); s.p.parent = s.b; s.p.location = (0, .88, 0); I(_cyl(name + "ph", .05, .10, (0, 0, 0), BLKM, X90), ol * .6, s.p, False)
         for i in range(3): w = T.ell(f"{name}pb{i}", (.075, .018, .15), (0, 0, 0), BRASSM, c="noline", seg=16, rings=10); a = TAU * i / 3; w.location = (.15 * math.sin(a), 0, .15 * math.cos(a)); w.rotation_euler = (.35, a, 0); I(w, ol * .6, s.p, False)
         for a in (0, 1): f_ = box(f"{name}f{a}", .05 if a else .74, .22, .74 if a else .05, (0, .62, 0), m2, .012); I(f_, ol * .7, s.b, False)
-        s.ey = [Eye(s.b, f"{name}y{q}", (q * .105, -.535, .115), (.10, .075, .115), m, ol * .8, q * .25) for q in (-1, 1)]; s.mo = pline(name + "mo", [_on(.09 * math.sin(a), -.075 - .028 * math.cos(a), (0, -.42, 0), (.25, .27, .25), 1.03) for a in (lerp(-1.4, 1.4, i / 10) for i in range(11))], ol * .6); s.mo.parent = s.b; s.all = [e, *e.children_recursive]
+        s.ey = [Eye(s.b, f"{name}y{q}", (q * .112, -.50, .165), (.112, .085, .122), m, ol * .8, q * .25) for q in (-1, 1)]; [setattr(y.e, 'rotation_euler', (-.80, 0, q * .22)) for y, q in zip(s.ey, (-1, 1))]; s.mo = pline(name + "mo", [_on(.09 * math.sin(a), -.075 - .028 * math.cos(a), (0, -.30, 0), (.265, .46, .265), 1.02) for a in (lerp(-1.4, 1.4, i / 10) for i in range(11))], ol * .6); s.mo.parent = s.b; s.all = [e, *e.children_recursive]
     def put(s, p, yaw=0., pitch=0., k=1., spin=0., roll=0.): s.root.location = p; s.root.rotation_euler = (D2(pitch), 0, D2(yaw)); s.root.scale = (max(k, 1e-4),) * 3; s.p.rotation_euler = (0, spin, 0); s.b.rotation_euler = (0, D2(roll), 0)
     def act(s, lid=.5, look=(0, 0), ltilt=0.): [y.set(lid, look, ltilt if i else -ltilt) for i, y in enumerate(s.ey)]
 from rkit import _on
@@ -318,3 +318,4 @@ class Iris:
         s.e = _em(name); s.e.parent = cam; m = selflit(name, col); s.o = T.mesh_obj(name + "o", bm, m, "noline", smooth=False); s.o.parent = s.e; s.o.visible_shadow = False; s.d = T.ell(name + "d", (1, 1, .01), (0, 0, -.004), m, c="noline"); s.d.parent = s.e; s.d.visible_shadow = False
     def set(s, r, x=0., y=0.):
         z = 12 / cam.data.lens * .5; s.e.location = (x * z, y * z, -.5); s.o.scale = (max(r, .004) * z,) * 2 + (1,); s.o.hide_render = r > 2.4; s.d.scale = (.02 * z, .02 * z, 1); s.d.hide_render = r > .008
+if os.environ.get("NOSH"): bpy.context.scene.eevee.use_shadows = False      # still quicker previews of movement only
