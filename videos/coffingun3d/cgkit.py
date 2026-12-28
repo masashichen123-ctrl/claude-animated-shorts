@@ -91,7 +91,7 @@ class Gun:
 # ================================================================ lantern, shovel, bomb
 class Lantern:
     """oil lantern hanging from its grip: root = the grip (the hand), body below. light: halo that fades to nothing"""
-    def __init__(s, name="ln", k=1., halo=.62, a=.60):
+    def __init__(s, name="ln", k=1., halo=.60, a=.42):
         e = s.r = _em(name); s.b = _em(name + "b"); s.b.parent = e; s.b.scale = (k,) * 3; b = s.b; R_ = cm("lnred", "#e8402e", shade=(.64, .42, .66), gloss=.4); s.k = k
         A(b, tubeobj(name + "w", [V((.070 * math.sin(t), 0, -.075 + .075 * math.cos(t))) for t in np.linspace(-1.75, 1.75, 15)], .0085, IRONB, 0), .005)
         A(b, lathe(name + "t", [(0, -.085), (.030, -.088), (.040, -.110), (.080, -.140), (.084, -.156), (0, -.156)], R_, "noline", 32, smooth=False), .008); s.fm = fl("lnglass", "#ffe27a", 1.15); g = lathe(name + "g", [(0, -.150), (.050, -.150), (.074, -.195), (.074, -.245), (.056, -.290), (0, -.290)], s.fm, "noline", 32, smooth=True); g.visible_shadow = False; A(b, g, .008)
@@ -262,7 +262,7 @@ class Dim:
 def hatobj(name, kind="bowler", col="#7a4a2e", band="#ffc23a", hole=False):
     """loose hat, root = inside its rim (sits on a head at (0, .012, RZ * .60)). hole: a round shot hole in front with a dark inside"""
     e = _em(name); m = cm("hat" + col[1:], col, shade=(.56, .50, .74), gloss=.25)
-    if kind == "bowler": P_, B_ = [(0, .230), (RX * .45, .218), (RX * .80, .165), (RX * .94, .085), (RX * .97, .035), (RX * 1.22, .030), (RX * 1.36, .052), (RX * 1.36, .036), (RX * 1.20, .0), (RX * .5, -.002), (0, -.002)], [(RX * .955, .036), (RX * 1.01, .040), (RX * .985, .084), (RX * .93, .086)]
+    if kind == "bowler": P_, B_ = [(RX * .95 * math.sin(t), .055 + .175 * math.cos(t) ** .8) for t in np.linspace(0, math.pi / 2 - .02, 13)] + [(RX * .97, .034), (RX * 1.08, .027), (RX * 1.20, .030), (RX * 1.30, .043), (RX * 1.36, .058), (RX * 1.375, .050), (RX * 1.36, .038), (RX * 1.28, .016), (RX * 1.18, .003), (RX * 1.0, -.002), (RX * .5, -.002), (0, -.002)], [(RX * .955, .036), (RX * 1.01, .040), (RX * .985, .084), (RX * .93, .086)]
     else: P_, B_ = [(0, .36), (RX * .92, .36), (RX * .95, .345), (RX * .86, .18), (RX * .88, .035), (RX * 1.26, .030), (RX * 1.30, .046), (RX * 1.30, .028), (RX * 1.24, .0), (0, .0)], [(RX * .872, .034), (RX * .925, .036), (RX * .905, .105), (RX * .855, .105)]
     A(e, lathe(name + "a", P_, m, "noline", 48, smooth=kind == "bowler"), .0125); A(e, lathe(name + "b", B_, cm("hb" + band[1:], band), "noline", 48, smooth=True), .005)
     if hole:
@@ -282,7 +282,7 @@ def ned(name="ned", hat=True):
     """robber 1: tall, brown bowler hat, green coat, yellow scarf"""
     a = Act(Char(name, shirt="#2f9a5a", hair="#5a3020", hair_style="none", scale=1.0), 4); kerch(a.ch, "#ffc62e"); fr = _tor(a.ch)
     for i, z in enumerate((.06, -.02, -.10)): q = T.ell(f"{name}bt{i}", (.014, .008, .014), (0, fr(0, z) - .004, z), BRAS, c="noline", seg=14, rings=8); A(a.ch.torso, q, .004)
-    shell_hat(a.ch, "nhair", "#5a3020", .60, -.45, -.10, 1.045)
+    shell_hat(a.ch, "nhair", "#5a3020", .60, -.45, -.10, 1.06)
     if hat: a.hat = hatobj(name + "_ht"); puton(a.hat, a.ch)
     return a
 def bert(name="bert"):
@@ -291,7 +291,7 @@ def bert(name="bert"):
 def howell(name="hw", hat=True, robe=False):
     """the second inventor: white whiskers, golden glasses' chain left out; dark red coat and top hat outdoors, black robe later"""
     a = Act(Char(name, shirt="#2a2440" if robe else "#a82f52", hair="#f4f0ff", hair_style="mop" if not hat else "none"), 6); whisk(a.ch)
-    if hat: a.hat = hatobj(name + "_ht", "top", "#3a2f62", "#ff6a5a"); puton(a.hat, a.ch); shell_hat(a.ch, "whair", "#f4f0ff", .60, -.45, -.10, 1.045)
+    if hat: a.hat = hatobj(name + "_ht", "top", "#3a2f62", "#ff6a5a"); puton(a.hat, a.ch); shell_hat(a.ch, "whair", "#f4f0ff", .60, -.45, -.10, 1.06)
     fr = _tor(a.ch)
     if robe:
         m = cm("robe", "#2e2748", shade=(.58, .52, .84)); o = lathe(name + "rb", [(0, .168), (.100, .166), (.150, .130), (.172, .06), (.180, -.05), (.215, -.22), (.262, -.42), (.250, -.43), (0, -.40)], m, "noline", 48, smooth=True)

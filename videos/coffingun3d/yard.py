@@ -5,7 +5,7 @@ def far(cx=0., mx=1.2, mz=8.8, mr=2.9, chx=-3.4, seed=1, my=34):
     """background round x = cx; the moon stands at (cx + mx, my, mz)"""
     M = moon("moon", (cx + mx, my, mz), mr); starsky("stars", 90, cx - 26, cx + 26, 6.5, 30, my + 6, .055, seed)
     hill3("h2", 21, 2.9, cx - 34, cx + 34, "#3f4cae", 1.1 + seed, 7., ol=.05); hill3("h1", 13.5, 1.7, cx - 26, cx + 26, "#33589c", 3.0 + seed, 5., ol=.04); hill3("h0", 9.2, .85, cx - 20, cx + 20, "#2f6590", .4 + seed, 3.6, ol=.03)
-    church("ch", cx + chx, 15.5, 1.12).location.z = 1.35
+    church("ch", cx + chx, 15.5, 1.12).location.z = 1.35; bpy.data.objects["chg"].location.z += 1.35
     return M
 def mists(cx=0., n=5, y0=2.2):
     L = [];

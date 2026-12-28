@@ -12,16 +12,16 @@ SH = shovel("sh", 1.); SH.location = (1.52, .30, .62); hold(SH, V((1.60, .36, .6
 CF = Coffin("cf", False); CF.r.location = (-.60, .02, -.02); FT, FF = feet("ft"); GN = Gun("gn", 1.); LN = Lantern("ln", 1.); OW = Owl("ow"); NE = ned(); ST = stars(6, "st"); PF = puffs("pf", 4, "#e8e0ff"); BM = _em("bm")
 finish_uv()
 LOAD, FEETF, OPENS, DIVE, JMP = 30, 64, 126, 140, 1408
-KC = [(-14, (.45, -2.18, .72), (.385, .0, .44), 45), (0, (.42, -2.12, .72), (.38, .0, .445), 45), (30, (.37, -1.94, .73), (.38, .0, .465), 45), (48, (.20, -2.22, .84), (.24, .0, .42), 45), (64, (-1.60, -2.05, .92), (-.70, .0, .36), 45), (80, (-2.62, -.98, .66), (-.98, .06, .36), 45), (99, (-2.66, -.80, .64), (-.96, .06, .37), 45), (112, (-1.30, -2.10, .80), (-.20, .0, .42), 45), (124, (.24, -2.00, .62), (.30, .0, .47), 45), (138, (.17, -1.66, .52), (.17, .0, .435), 45), (150, (.128, -.95, .425), (.128, .0, .425), 44), (159, (.128, -.462, .420), (.128, .1, .420), 44), (163, (.128, -.40, .420), (.128, .1, .420), 44)]
+KC = [(-14, (.47, -2.38, .73), (.415, .0, .46), 45), (0, (.445, -2.32, .73), (.41, .0, .465), 45), (30, (.42, -2.18, .74), (.435, .0, .48), 45), (47, (.33, -2.36, .82), (.40, .0, .45), 45), (64, (-1.60, -2.05, .92), (-.70, .0, .36), 45), (80, (-2.62, -.98, .66), (-.98, .06, .36), 45), (99, (-2.66, -.80, .64), (-.96, .06, .37), 45), (112, (-1.30, -2.10, .80), (-.20, .0, .42), 45), (124, (.24, -2.00, .62), (.30, .0, .47), 45), (138, (.17, -1.66, .52), (.17, .0, .435), 45), (150, (.128, -.95, .425), (.128, .0, .425), 44), (159, (.128, -.462, .420), (.128, .1, .420), 44), (163, (.128, -.40, .420), (.128, .1, .420), 44)]
 KICKS += [(LOAD, .5), (JMP, .8)]
 PV = V((-.075, .02, .400))      # pivot of the gun, inside the head end
 def anim(f):
     C.ARM_L = .25; g = f if f < 1000 else f - 1420; end = f > 1000; [show(q, 0) for q in ST]; nopuff(PF); drift(MI, g)
     # ---------------- lid and gun: always a little open, pokes out on LOADED, turns to us on OPENS
-    j = ez(f, JMP - .5, JMP + 2.5) + .16 * damp(f - JMP - 2.5, 3, 1.1) * (f > JMP + 2.5) if end else 1.
+    j = ez(f, JMP + .5, JMP + 4) if end else 1.; pop = (.34 * ez(f, JMP - 1.5, JMP + 1) - .222 * ez(f, JMP + 3.5, JMP + 7.5) + .05 * damp(f - JMP - 7.5, 2.5, 1.2) * (f > JMP + 7.5)) if end else .118
     ld = ez(g, LOAD - 1, LOAD + 2); op = ez(g, OPENS - 3, OPENS + 7); wb = .010 * math.sin(g * .35)
-    CF.lid(0, .118 * j + .012 * bump(g, LOAD + 1, 5) + .045 * op + .10 * ez(g, OPENS + 2, OPENS + 14)); a = -math.pi / 2 * op - .12 * damp(g - OPENS - 7, 4, .9) * (g > OPENS + 7); slide = -.30 * (1 - j) + .035 * bump(g, LOAD + 1, 6) - .06 * op
-    d = V((math.cos(a), math.sin(a), .055 * (1 - op) + .02 * math.sin(g * .11) * (1 - op))); off = V((.205 * op, -.02 * op, .02 * op)); GN.aim(PV + off + d.normalized() * (slide + .008 * math.sin(g * .5) * (LOAD < g < LOAD + 16)), d); GN.h.rotation_euler = (0, -.75 * ez(g, LOAD - 6, LOAD - 3) * (1 - ez(g, LOAD - 1, LOAD + 1)), 0); mth = GN.mouth()
+    CF.lid(0, pop + .012 * bump(g, LOAD + 1, 5) + .045 * op + .10 * ez(g, OPENS + 2, OPENS + 14)); a = -math.pi / 2 * op - .12 * damp(g - OPENS - 7, 4, .9) * (g > OPENS + 7); slide = -.30 * (1 - j) + .035 * bump(g, LOAD + 1, 6) - .06 * op
+    d = V((math.cos(a), math.sin(a), .055 * (1 - op) + .02 * math.sin(g * .11) * (1 - op))); off = V((.205 * op, -.02 * op, .02 * op)); GN.aim(PV + V((0, 0, -.215 * (1 - ez(f, JMP - 1, JMP + 2.5)) if end else 0)) + off + d.normalized() * (slide + .008 * math.sin(g * .5) * (LOAD < g < LOAD + 16)), d); GN.h.rotation_euler = (0, -.75 * ez(g, LOAD - 6, LOAD - 3) * (1 - ez(g, LOAD - 1, LOAD + 1)), 0); mth = GN.mouth()
     camk(g, KC, 9 if g < 140 else 14, V((.35, -.12, .5)) if g < 48 or 112 < g < 128 else V((-.9, -.1, .4)) if g < 112 else mth)
     # ---------------- feet
     FT.location = (-1.285, .02, .200); w = ez(g, 62, 68) * (1 - ez(g, 104, 110))
@@ -31,7 +31,7 @@ def anim(f):
     if end: jr = 1 - ez(f, JMP - 1, JMP + 4); bk = -.0; q = q
     NE.at(.545 + bk + q, .05 + .03 * gone, -40 + 32 * gone, -.690 + .012 * push)
     ex = pick(g, "nervous", (LOAD, "pt_scream"), (60, "pt_fear"), (100, "nervous"), (OPENS, "ck_awe"), (OPENS + 8, "happy"), (OPENS + 17, "shock")) if not end else pick(f, "bs_huh", (JMP + 1, "shock"), (JMP + 7, "nervous"))
-    lnp = V((.80 + .06 * gone, -.33, .440)); sw = .05 * math.sin(g * .13) + .16 * damp(g - LOAD, 9, .55) * (g > LOAD); hL = V((.43, -.26, .055 + .02 * push)).lerp(V((.86, -.20, .60)), 0)
+    lnp = V((.755 + .10 * gone, -.33, .440)); sw = .05 * math.sin(g * .13) + .16 * damp(g - LOAD, 9, .55) * (g > LOAD); hL = V((.43, -.26, .055 + .02 * push)).lerp(V((.86, -.20, .60)), 0)
     look = -1 if g < OPENS - 2 or end else 0
     NE.pose(f, ex, armL=lnp, armR=V((.400, -.30, .045)), look=look, head_yaw=hy - .15 * ld * (1 - gone), head_nod=.06 - .10 * push, head_tilt=.05 * math.sin(g * .05) - .05 * push, nb=True, poles={"L": (.5, .1, -.1), "R": (-.35, -.3, -.3)})
     NE.hat.location = V(HATP) + V((0, 0, .11 * bump(g, LOAD + 4, 6))); NE.hat.rotation_euler = (-.10, -.16 * bump(g, LOAD + 4, 6), 0); bpy.context.view_layer.update(); LN.at(g, NE.ch.hand_world("L"), sw)
