@@ -329,7 +329,7 @@ def pagep(d, S):
     E(450, 520, 104, 122, I_); E(450, 520, 94, 112, "#ff8fb0"); E(450, 330, 150, 140, I_); E(450, 330, 138, 128, "#ffffff"); d.ellipse((350 * k, 128 * k, 550 * k, 190 * k), outline=I_, width=int(30 * k)); d.ellipse((359 * k, 137 * k, 541 * k, 181 * k), outline="#ffc62e", width=int(13 * k))
     for s in (-1, 1): d.arc(((450 + s * 56 - 34) * k, 296 * k, (450 + s * 56 + 34) * k, 346 * k), 10, 170, fill=I_, width=int(11 * k)); E(450 + s * 92, 366, 20, 13, "#ffb0c4")
     d.arc((420 * k, 352 * k, 480 * k, 396 * k), 15, 165, fill=I_, width=int(10 * k))
-    d.text((450 * k, 790 * k), "SLEEP WELL,", font=f(118), fill=I_, anchor="mm"); d.text((450 * k, 925 * k), "SWEET ANGEL", font=f(112), fill="#e0352f", anchor="mm")
+    d.text((450 * k, 790 * k), "SLEEP WELL,", font=f(98), fill=I_, anchor="mm"); d.text((450 * k, 925 * k), "SWEET ANGEL", font=f(92), fill="#e0352f", anchor="mm")
     E(450, 1210, 122, 122, I_); E(410, 1160, 26, 34, "#8a84c8"); d.rectangle((405 * k, 1070 * k, 495 * k, 1105 * k), fill=I_); d.rectangle((438 * k, 1030 * k, 462 * k, 1080 * k), fill=I_); d.rounded_rectangle((392 * k, 1008 * k, 508 * k, 1046 * k), 18 * k, fill="#ff3b3b", outline=I_, width=int(8 * k))
     for s in (-1, 1): [d.line(((450 + s * (170 + 14 * j)) * k, (1130 + 62 * j) * k, (450 + s * 340) * k, (1130 + 62 * j) * k), fill="#a89cb0", width=int(15 * k)) for j in range(4)]
 def pagetex(): return tex("cg_page", (900, 1400), pagep)

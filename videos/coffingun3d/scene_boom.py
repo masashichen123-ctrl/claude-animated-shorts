@@ -25,7 +25,7 @@ def anim(f):
     u = ez(f, 792, FULL); on(FIL, before and f >= 792); FIL.location = (0, .47, lerp(-1.0, 0, u)); FIL.scale = (1, 1, 1 + .20 * damp(f - FULL, 3, 1.) * (f > FULL)); c = ez(f, COVER, COVER + 15); on(FIL2, f >= COVER); FIL2.location = (0, .47, lerp(-.62, 0, c)); on(HEAP, not before); HEAP.scale = (1, 1, 1 - .25 * c)
     for i, q in enumerate(CLD):
         if f < 806: t = (f - 790.5 - i * .75) / 5.; a = V((-.6 + 1.25 * ((i * 5) % 9) / 8, .22 + .42 * ((i * 7) % 5) / 4, 0)); on(q, 0 < t < 1); q.location = a + V((0, -.1 * (1 - t), lerp(1.0, lerp(-.32, .16, u), t * t))); q.rotation_euler = (t * 4, i, 0)
-        elif f >= COVER - 4: g = i % 2; t = (f - (COVER, COVER + 9)[g] - (i // 2) * .5) / 9.; on(q, 0 < t < 1); a = V((1.25, .20, .62)); b = V((-.35 + .10 * i * .7, .30 + .05 * (i % 5), .30)); q.location = a.lerp(b, t) + V((0, 0, 1.9 * t * (1 - t))); q.rotation_euler = (t * 5, i, 0)
+        elif f >= COVER - 4: g = i % 2; t = (f - (COVER, COVER + 9)[g] - ((i * 5) % 7) * .28) / 9.; on(q, 0 < t < 1); a = V((1.22, .16 + .05 * (i % 3), .62 + .05 * ((i * 3) % 4))); b = V((-.45 + .85 * ((i * 5) % 13) / 12, .22 + .10 * (i % 5), .28)); q.location = a.lerp(b, t) + V((0, 0, (1.5 + .22 * ((i * 3) % 5)) * t * (1 - t))); q.rotation_euler = (t * 5, i, 0)
         else: on(q, False)
     if f < 812: puff(PT, f, FULL - 3, (0, .1, .06), .80, .13, 14, .16)
     # ---------------- coffin, feet, gun
@@ -72,7 +72,7 @@ def anim(f):
         # points at the grave, then shows how small
         pt_ = V((hx - .36, hy - .12, .66 + .03 * math.sin(f * .5))); aR = aR.lerp(pt_, wv).lerp(W(-.075, -.33, .98), pn); aL = aL.lerp(W(.22, -.20, .66), wv).lerp(W(.02, -.33, .98 - .025 * math.sin(f * .6)), pn)
         # bomb: waits outside the picture, is hugged, swung round and let go over the grave
-        b0 = V((1.98, .10, .30)); g1 = ez(f, 975, 980); lf = ez(f, 980, 986); rd = ez(f, 981, 989); an = D2(yw); fr_ = V((math.sin(an), -math.cos(an), 0)); hug = V((hx, hy, 0)) + fr_ * .50 + V((0, 0, .30 + .52 * lf)); rl = 993; tt = clamp((f - rl) / (BOMBF - rl)); bp = b0.lerp(hug, ez(f, 978, 982)) if f < rl else None
+        b0 = V((2.12, .10, .30)); g1 = ez(f, 975, 980); lf = ez(f, 980, 986); rd = ez(f, 981, 989); an = D2(yw); fr_ = V((math.sin(an), -math.cos(an), 0)); hug = V((hx, hy, 0)) + fr_ * .50 + V((0, 0, .30 + .52 * lf)); rl = 993; tt = clamp((f - rl) / (BOMBF - rl)); bp = b0.lerp(hug, ez(f, 978, 982)) if f < rl else None
         if bp is None: a0 = V((hx, hy, .82)) + V((math.sin(D2(-66)), -math.cos(D2(-66)), 0)) * .50; bp = a0.lerp(V((0, .46, .0)), tt) + V((0, 0, .95 * tt * (1 - tt))) + V((0, 0, .05 * abs(damp(f - BOMBF, 3, .8)) * (f > BOMBF)))
         BO.r.location = bp; BO.r.rotation_quaternion = Quaternion((0, 1, 0), -.35 * math.sin(math.pi * tt)); BO.press(.0)
         if 975 < f < rl + 3: side = V((fr_.y, -fr_.x, 0)) * -1; hh = ez(f, 976, 980) * (1 - ez(f, rl, rl + 3)); aL = aL.lerp(bp + side * -.0 + V((math.cos(an), math.sin(an), 0)) * .29 + V((0, 0, -.08)), hh); aR = aR.lerp(bp - V((math.cos(an), math.sin(an), 0)) * .29 + V((0, 0, -.08)), hh); ln_ = .22 * (1 - lf) * hh - .10 * lf * hh; by = -.10 * hh * (1 - lf)
@@ -86,7 +86,7 @@ def anim(f):
     # ---------------- the newspaper sails into the lens
     on_ = f >= 1016
     if on_:
-        bpy.context.view_layer.update(); q = cam_quad(.62, cp[6]); w_ = ez(f, 1022, 1034.5); t = lin(f, 1016, 1034); c0 = V((lerp(-2.6, .2, t), lerp(1.2, -1.6, t), 1.75 + .30 * math.sin(t * 5))); a = 2.6 * (1 - t) ** 1.2; ax, az = V((math.cos(a), .35 * math.sin(a), .3 * math.sin(a * 1.3))), V((.25 * math.sin(a * 1.1), .5 * math.sin(a * .9), 1)).normalized()
+        bpy.context.view_layer.update(); q = cam_quad(.62, cp[6]); w_ = ez(f, 1022, 1034.5); t = lin(f, 1016, 1034); c0 = V((lerp(-1.7, .45, t), lerp(1.1, -1.5, t), 2.02 - .45 * t + .16 * math.sin(t * 7))); a = 2.6 * (1 - t) ** 1.2; ax, az = V((math.cos(a), .35 * math.sin(a), .3 * math.sin(a * 1.3))), V((.25 * math.sin(a * 1.1), .5 * math.sin(a * .9), 1)).normalized()
         def fn(u, v):
             wv_ = .10 * math.sin(u * 4 + f * .55) * (1 - w_); p = c0 + ax * ((u - .5) * .60) - az * ((v - .5) * .93) + V((0, -wv_, 0)); return p.lerp(q(.5 + (u - .5) * (900 / 1400) / (9 / 16), v, lerp(1., 1.05, w_)), w_)
         PG.shape(fn)
