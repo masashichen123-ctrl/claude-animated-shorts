@@ -89,7 +89,8 @@ def scene_b(f):
     VA.at(p.x, p.y, yaw).pose(f, ex, armL=hl, armR=hr, legs=lg, lean=lean, bob=bob, head_yaw=hy, head_nod=.10 * bow, nb=ex in ("happy", "cc_shine"), poles={"L": (.5, lerp(-.1, .25, back), -.2), "R": (-.5, lerp(-.1, .25, back), -.2)})
     t = f - SHOW - 9; k = bump(f, SHOW + 11, 5); SPK.location = pv + dr_ * .34 + V((0, -.06, 0)); SPK.rotation_euler = (0, f * .12, 0); show(SPK, .10 * k)
     for j, o in enumerate(PN):
-        if f > 1346: h = HE.ch.hand_world("R"); o.location = h + V((-.030 + .062 * j, -.024 - .012 * j, .052 - .010 * j)); o.rotation_euler = (0, .2 * (j - .5), D2(-40))
+        if f > 1339:                              # they slip out of his coat and slide down the arm into the hand
+            h = HE.ch.hand_world("R") + V((-.030 + .062 * j, -.024 - .012 * j, .052 - .010 * j)); o.location = (HE.ch.torso.matrix_world @ V((-.02 + .04 * j, 0, -.02))).lerp(h, e2(f, 1341 + j, 1347 + j)); o.rotation_euler = (0, .2 * (j - .5), D2(-40))
         else: o.location = (0, 0, -30)
     camk(f, KB_, 9, V((XE, CL.y, CL.z)) if f < 1155 else VA.ch.head.matrix_world.translation if f < 1300 else V((-2.3, -.3, .7)) if f < 1342 else HE.ch.head.matrix_world.translation)
 def anim(f):

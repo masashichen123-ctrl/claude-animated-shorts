@@ -216,7 +216,7 @@ class Hall:
             for q_ in (-1, 1): A(e, tubeobj(f"hs{i}{q_}", [V((q_ * .10, 0, -.08)), V((q_ * .175, -.03, -.26)), V((q_ * .185, -.05, -.47))], .042, m, 0), .008)
         # stove with a warm mouth
         e = _em("stv"); e.location = (-.35, 1.04, 0); IR = mk("rb_iron", "#4a4a80", shade=(.58, .56, .82), gloss=.35); A(e, lathe("st0", [(0, -.05), (.30, -.05), (.30, .05), (.25, .10), (.29, .16), (.31, .42), (.29, .68), (.24, .74), (.29, .78), (.29, .82), (.10, .88), (0, .88)], IR, "noline", 44, smooth=False), .011); A(e, tubeobj("st1", [V((0, .02, .85)), V((0, .02, 1.6)), V((0, .02, 3.05))], .075, IR, 0), .009); q = box("st2", .27, .05, .22, (0, -.300, .42), IR, .02); A(e, q, .007); s.fire = T.box("st3", (.19, .02, .14), (0, -.334, .42), T.flat("rb_fire", "#ff9a35" if night else "#7a4a5a", 1.15 if night else 1.), c="noline"); s.fire.parent = e; s.fire.visible_shadow = False; A(e, lathe("st4", [(.076, 1.30), (.10, 1.30), (.10, 1.36), (.076, 1.36)], IR, "noline", 30), .006)
-        if night: q = glow("stg", (-.35, .66, .42), .62, "#ffb04a", .50); s.g = [q]
+        if night: q = glow("stg", (-.35, 1.42, .46), .62, "#ffb04a", .50); s.g = [q]
         else: s.g = []
         # end wall (built facing -y, then turned: its x runs to world -y)
         E1 = s.E = _em("endw"); E1.location = (XE, 0, 0); E1.rotation_euler = (0, 0, -math.pi / 2); WX, WZ, WW, WH = -.52, 1.74, .98, 1.10; DX, DW, DH = 1.22, .86, 1.86; s.W = (WX, WZ, WW, WH); s.D = (DX, DW, DH); m = T.toon("rbw_en" + str(night), "#ffffff", tex=planktex("rb_en" + str(night), 5.0, H_, W1, 12, None, 9), shadow=(.60, .56, .84), ao=False, grad=.35)
@@ -243,7 +243,7 @@ class Hall:
         # door: frame, leaf on hinges at its right side (seen from the room), passage behind it
         lt = lattice("dfr", [(DX - DW / 2 - .13, DX - DW / 2 + .02), (DX + DW / 2 - .02, DX + DW / 2 + .13)], [(DH - .02, DH + .14)], -.06, .10, TR, .010); lt.parent = E1
         s.door = _em("door"); s.door.parent = E1; s.door.location = (DX + DW / 2 - .035, .03, 0); g = s.door; w = DW - .07; dm = mk("rb_door", "#c8503a", shade=(.60, .44, .64)); dd = mk("rb_door2", "#a83c34", shade=(.60, .44, .64)); ib("dl", w, .06, DH - .05, (-w / 2, 0, DH / 2 - .005), dm, .008, .009, g)
-        for i, (z, h) in enumerate(((.46, .62), (1.32, .76))): ib(f"dp{i}", w - .26, .030, h, (-w / 2, -.036, z), dd, .010, .006, g)
+        for i, (z, h) in enumerate(((.46, .62), (1.32, .76))): o = T.box(f"dp{i}", (w - .26, .030, h), (-w / 2, -.039, z), dd, c="noline"); o.parent = g; o = T.box(f"dq{i}", (w - .242, .024, h + .018), (-w / 2, -.030, z), INKT, c="noline"); o.parent = g
         q = T.ell("dk", (.035,) * 3, (-w + .075, -.075, .90), GLD, c="noline", seg=18, rings=12); A(g, q, .006); s.key = _cyl("dke", .013, .012, (-w + .075, -.036, .795), INKT, X90); s.key.parent = g; q = box("dkf", .012, .012, .035, (-w + .075, -.036, .775), INKT); q.parent = g; s.kw = (DX + DW / 2 - .035 - w + .075, .785)
         pa = T.box("pas", (1.6, .1, 2.4), (DX, 1.25, 1.1), T.flat("rb_pas" + str(night), "#ffd98a" if not night else "#ffc05a", 1.05), c="noline"); pa.parent = E1; pa.visible_shadow = False; o = T.box("paf", (1.6, 1.3, .1), (DX, .72, -.045), T.flat("rb_paf", "#e8a860"), c="noline"); o.parent = E1
         for t in (-1, 1): o = T.box(f"pw{t}", (.1, 1.25, 2.4), (DX + t * .62, .75, 1.1), T.flat("rb_pw", "#f0b45a"), c="noline"); o.parent = E1; o.visible_shadow = False
@@ -280,7 +280,8 @@ def sit(a, f, x, ex, k, rp, up=0., head=(0, 0, 0), arms=None, dy=0., lf=0., dz=0
     lean = lerp(.02, .36, k if ln is None else ln) - sw * .9 * k + lf; a.at(x, dy + sw * .25 * k, 0, ZS + dz)
     if arms: A_.update(arms)
     kk = max(up, k); kw.setdefault("poles", {"L": (lerp(.24, .28, kk), lerp(.12, -.62, kk), lerp(-.30, .42, kk)), "R": (-lerp(.24, .28, kk), lerp(.1, -.62, kk), lerp(-.25, .42, kk))}); kw.setdefault("legs", ((.09, -.335 - dy, -ZS - dz), (-.09, -.335 - dy, -ZS - dz)))
-    a.pose(f, ex, armL=A_["L"], armR=A_["R"], lean=lean, head_yaw=head[0], head_tilt=head[1], head_nod=head[2], **kw)
+    LL = C.LEG_L; C.LEG_L = .37                      # knees come over the edge of the bench, never through it
+    a.pose(f, ex, armL=A_["L"], armR=A_["R"], lean=lean, head_yaw=head[0], head_tilt=head[1], head_nod=head[2], **kw); C.LEG_L = LL
 # ================================================================ falling off the cut rope, onto the bundles
 def fall(a, f, x, u, ex, rp, end=(0., -.44, .37), rz=0., head=0., arms=None, hang=(-.1, 0, .17), **kw):
     """u = 0 hangs over the rope .. 1 lies with the head on the bundles; feet stay where they were"""
@@ -290,7 +291,7 @@ def fall(a, f, x, u, ex, rp, end=(0., -.44, .37), rz=0., head=0., arms=None, han
     for s_, q in (("L", 1), ("R", -1)): p0 = V((x + q * .150, -.265, .34)); p1 = V((X + q * .25, Y - .20, Z + .36)); p2 = V((X + q * .235, Y - .40, .40)); t = clamp(u / .5); A_[s_] = p0.lerp(p1, ss(t)) if u < .5 else p1.lerp(p2, ss((u - .5) / .5))
     if arms: A_.update(arms)
     z = Z - C.TOR_C; a.at(X, Y, 0, z); c, s = math.cos(rz * e), math.sin(rz * e)
-    lg = [(q * .09 + x - X, -.335 - Y, -z) for q in (1, -1)]; a.pose(f, ex, armL=A_["L"], armR=A_["R"], lean=lean, head_yaw=lerp(hang[0], rz, e), head_tilt=0, head_nod=lerp(hang[2], head - .55, e), legs=lg, poles={"L": (.35, -.3, .5), "R": (-.35, -.3, .5)}, **kw)
+    lg = [(q * .09 + x - X, -.335 - Y, -z) for q in (1, -1)]; LL = C.LEG_L; C.LEG_L = lerp(.37, .30, e); a.pose(f, ex, armL=A_["L"], armR=A_["R"], lean=lean, head_yaw=lerp(hang[0], rz, e), head_tilt=0, head_nod=lerp(hang[2], head - .55, e), legs=lg, poles={"L": (.35, -.3, .5), "R": (-.35, -.3, .5)}, **kw); C.LEG_L = LL
 # ================================================================ rooster on the sill, mouse on the plate, spider at the door
 class Rooster:
     """fast asleep, with a little night cap; faces -y, root at its feet, about .5 high"""
