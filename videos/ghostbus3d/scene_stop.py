@@ -39,25 +39,25 @@ def anim(f):
     S.leaves(f); sunat(-46, 31)
     # ---- the lady
     w = path([(.12, -.45), (.80, -.42), (1.45, -.30)], 98, 160, f); m = w[4] if 98 < f < 160 else 0
-    yaw = key(f, (0, -6), (20, -6), (30, 14), (56, 20), (66, 0), (96, 0), (106, w[2] if f < 106 else 82), (150, 82), (163, 46), (262, 40), (276, 12), (308, 6), (318, 26), (350, 60))
+    yaw = key(f, (0, -6), (20, -6), (30, 10), (56, 12), (66, 0), (96, 0), (106, w[2] if f < 106 else 82), (150, 82), (163, 46), (262, 40), (276, 12), (308, 6), (318, 26), (350, 60))
     if f < 98: x, y, d = .12, -.45, 0
     else: x, y, d = w[0], w[1], w[3]
     ex = "worried" if f < 18 else "pt_ooh" if f < 28 else "gr_awe" if f < 61 else "shock" if f < 67 else "worried" if f < 262 else "rm_puzzle" if f < 280 else "skeptical" if f < 293 else "confused" if f < 312 else "pt_ooh"
     wv = ss((f - 32) / 8) * (1 - ss((f - 58) / 9)); LH = V((.045, -.245, .60)); RH = V((-.045, -.245, .61)); RH = RH.lerp(V((-.36, -.08, 1.10 + .055 * math.sin(f * .75))), wv)
     LH = LH.lerp(V((.27, -.06, .50)), max(ss((f - 26) / 9) * (1 - ss((f - 66) / 9)), ss((f - 98) / 8)))
     if f > 90: RH = RH.lerp(V((-.25, -.05, .52)), ss((f - 98) / 8)); RH = RH.lerp(V((-.245, -.19, .92)), ss((f - 264) / 9) * (1 - ss((f - 278) / 8))); g = ss((f - 280) / 7) * (1 - ss((f - 302) / 9)); RH = RH.lerp(V((-.36, -.16, .74)), g); LH = LH.lerp(V((.36, -.14, .70)), g)
-    hy = key(f, (0, 0.), (16, 0), (27, .75), (56, .55), (64, 0), (98, 0), (160, 0), (262, .05), (277, -.1), (311, 0), (322, .80)); hn = key(f, (0, 0.), (56, -.06), (68, .16), (92, .16), (100, 0)); ht = .05 * math.sin(f * .11) + key(f, (262, 0.), (272, .16), (282, -.12), (300, .05), (312, 0)) + key(f, (28, 0.), (36, .08), (58, .08), (64, 0))
+    hy = key(f, (0, 0.), (16, 0), (27, .50), (56, .42), (64, 0), (98, 0), (160, 0), (262, .05), (277, -.1), (311, 0), (322, .80)); hn = key(f, (0, 0.), (56, -.06), (68, .16), (92, .16), (100, 0)); ht = .05 * math.sin(f * .11) + key(f, (262, 0.), (272, .16), (282, -.12), (300, .05), (312, 0)) + key(f, (28, 0.), (36, .08), (58, .08), (64, 0))
     sw = mv(RO, f, x, y, yaw, d, m, expr=ex, armL=tuple(LH), armR=tuple(RH), look=(0 if f < 14 else 1 if f < 58 else 0), head_yaw=hy, head_nod=hn, head_tilt=ht, squash=1 - .05 * bump(f, 64, 5) + .02 * math.sin(f * .16)); RO.dress(sway=(sw + .006 * math.sin(f * .13), .03 * m), lean=.05 * m); BG.location = hw(RO, "L"); BG.rotation_euler = (0, .10 * math.sin(f * .17), D2(yaw))
     # ---- the old man on the bench
     kn = max(0, math.sin((f - 132) / 6 * math.pi)) if 132 <= f <= 156 else 0; kg = ss((f - 122) / 9) * (1 - ss((f - 160) / 10)); ex = "bored" if f < 44 else "neutral" if f < 70 else "worried" if f < 90 else "skeptical" if f < 122 else "smile" if f < 160 else "bored"
     sitat(OM, f, -.43, YB + .02, 8, SEAT, expr=ex, armL=(.03, -.36, .80), armR=tuple(V((-.05, -.35, .80)).lerp(V((-.31, -.13, .60 + .13 * kn)), kg)), look=(1 if 44 <= f < 70 else 0), head_yaw=key(f, (0, .10), (44, .1), (52, .5), (70, 0.), (78, .22), (84, -.22), (90, .2), (96, 0), (122, 0), (130, -.25), (160, 0)), head_nod=key(f, (0, .16 + .04 * math.sin(f * .09)), (40, .16), (50, -.05), (120, 0), (130, .10), (160, .14)), head_tilt=.03 * math.sin(f * .08)); CN.location = hw(OM, "L"); CN.location.z = max(CN.location.z, .60)
     for i, o in enumerate(KN2):                                                               # a little dust from the knocks
-        k0 = 135 if f < 147 else 147; u = (f - k0 - 3) / 11; a = math.pi * (i + .5) / 5; show(o, .8 * math.sin(math.pi * clamp(u))) ; o.location = (-.72 + .16 * eo(clamp(u), 2) * math.cos(a), .42, SEAT + .02 + .14 * eo(clamp(u), 2) * math.sin(a))
+        k0 = 135 if f < 147 else 147; u = (f - k0 - 3) / 11; a = math.pi * (i + .5) / 5; show(o, (.5, 1.0, .7, 1.1, .6)[i] * math.sin(math.pi * clamp(u))) ; o.location = (-.72 + .16 * eo(clamp(u), 2) * math.cos(a), .42, SEAT + .02 + .14 * eo(clamp(u), 2) * math.sin(a))
     # ---- bus on the far road, spider, snail, geese
     BUS.at(5.2 - .150 * (f - 12), 13.75, 1.835, f); vis(BUS.r, f < 130)
     z = 1.76 - .22 * ss((f - 96) / 14) * (1 - ss((f - 122) / 22)) + .03 * math.sin(f * .12); p = V((XS + .15, YS - .16, z)); SP.pose(f, p, (0, .6 * math.sin(f * .1)), wave=ss((f - 100) / 8)); q = Stop.ZS - .12; TH.location = p; TH.scale = (1, 1, q - z)
     SN.location = (XS - .12 + .0045 * max(0, f - 150) + .0004 * min(f, 150) - .03, YS - .05, Stop.ZT + .255); SN.scale = (.62 * (1 + .06 * math.sin(f * .35)), .62, .62); ST_.rotation_euler = (0, .16 * math.sin(f * .3), 0); vis(SN, True)
-    for i, g in enumerate(GS): q = (0, .52, .86, 1.20)[i]; g.pose(f, 1.30 - .10 * (i % 2), -3.05 + .020 * (f - 196) - q, 180, 0, 1., .020 * (f - 196) / (.95, .52, .52, .52)[i] * .5, hop=-.115)
+    for i, g in enumerate(GS): q = (0, .52, .86, 1.20)[i]; g.pose(f, 1.30 - .10 * (i % 2), -3.05 + .020 * (f - 196) - q, 180, 0, 1., .020 * (f - 196) / (.95, .52, .52, .52)[i] * .5, hop=-.115); vis(g.r, f < 256)
     # ---- card table
     for i, (a, (x, y, w_)) in enumerate(zip(R3, RP)):
         pl = bump(f, 424, 12) if i == 0 else 0; sad = ss((f - 452) / 14); aL, aR = (.13, -.30, .92), (-.13, -.30, .92)

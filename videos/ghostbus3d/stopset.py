@@ -86,12 +86,12 @@ class Set:
         b4 = set(bpy.data.objects); s.XC = _home(); s.home = [o for o in bpy.data.objects if o not in b4]
         s.stop = Stop(); s.stop.r.location = (XS, YS, 0); s.bench = benchset("bn", XB, YB)
         HG = gm("hedge", "#3f8f56", shade=(.48, .52, .76)); r = random.Random(8)
-        for n, x0, x1 in (("a", -.62, 1.45), ("b", 2.95, 8.6)):
+        for n, x0, x1 in (("a", -.62, 1.45), ("b", 3.28, 8.7)):
             it = []; m = int((x1 - x0) / .30)
             for i in range(m + 1):
                 for z, q in ((.35, .42), (.85, .44), (1.32, .40), (1.62, .32)): it.append(((x0 + .30 * i + r.uniform(-.05, .05), 2.35 + r.uniform(-.06, .06), z + r.uniform(-.05, .05)), (q * .85, q, q * .85), O_))
             melt("hdg" + n, it, HG, .045, 4, None, .016)
-        for i in range(30): x = r.uniform(-.75, 1.5) if i < 14 else r.uniform(3.0, 8.4); z = r.uniform(.25, 1.75); ell_(f"hlf{i}", (.075, .035, .055), (x, 1.93 - .02 * abs(z - .9), z), gm("lf" + LEAFC[i % 4][1:], LEAFC[i % 4], shade=(.70, .56, .70)), .008, None, (0, r.uniform(-1, 1), 0), 12, 8)
+        for i in range(30): x = r.uniform(-.75, 1.5) if i < 14 else r.uniform(3.2, 8.4); z = r.uniform(.25, 1.75); ell_(f"hlf{i}", (.075, .035, .055), (x, 1.93 - .02 * abs(z - .9), z), gm("lf" + LEAFC[i % 4][1:], LEAFC[i % 4], shade=(.70, .56, .70)), .008, None, (0, r.uniform(-1, 1), 0), 12, 8)
         # garden gate between the hedges
         TL = gm("gate", "#2a9a9a", shade=(.50, .54, .78)); [hb(f"gp{x}", .16, .16, 1.60, (x, 2.30, .80), gm("gpost", "#fff0dc", shade=(.74, .70, .90)), .02, .013) for x in (1.72, 2.72)]; [ell_(f"gb{x}", (.11,) * 3, (x, 2.30, 1.68), GOLDM, .010) for x in (1.72, 2.72)]
         s.gate = _em("gate"); s.gate.location = (1.81, 2.30, 0); [CK.prism(f"gs{i}", [(x - .07, .10), (x + .07, .10), (x + .07, 1.08 + .18 * math.sin(math.pi * (x + .0) / .82)), (x - .07, 1.08 + .18 * math.sin(math.pi * x / .82))], .02, .035, TL, s.gate, .009) for i, x in enumerate((.09, .25, .41, .57, .73))]; [hb(f"gr{z}", .82, .035, .10, (.41, .055, z), TL, .008, .009, s.gate) for z in (.32, .90)]

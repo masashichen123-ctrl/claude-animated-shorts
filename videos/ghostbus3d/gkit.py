@@ -131,13 +131,14 @@ GREY = "#c9c4d4"
 def famtex(kind):
     """the family pictures: 'kids' two small children, 'teens', 'wed', 'grey' the same two with grey hair, 'mum' a young mother with two babies"""
     def fn(im, d):
-        w, h = im.size; bg = {"kids": ("#8fdcf6", "#7ac85a"), "teens": ("#ffd98a", "#ff9a5a"), "mum": ("#ffc8d8", "#e88aa8"), "grey": ("#a8d8f0", "#e0a24a")}[kind]; d.rectangle((0, 0, w, h), fill=bg[0]); d.ellipse((-w * .3, h * .66, w * 1.3, h * 1.8), fill=bg[1])
-        if kind in ("kids", "grey"): d.ellipse((w * .74, h * .06, w * .90, h * .06 + w * .16), fill="#fff0a0")
-        if kind == "kids": portrait(im, w * .30, h * .50, w * .33, "bs_want", "#c8642a", "#ff5a4a", "tails"); portrait(im, w * .70, h * .56, w * .33, "grin", "#6a3a24", "#3f8fe0")
-        elif kind == "teens": portrait(im, w * .30, h * .46, w * .35, "smile", "#c8642a", "#ff5a4a", "long"); portrait(im, w * .70, h * .43, w * .35, "smug", "#6a3a24", "#3f8fe0")
-        elif kind == "grey": portrait(im, w * .30, h * .45, w * .36, "happy", GREY, "#ff5a4a", "bun"); portrait(im, w * .70, h * .43, w * .36, "smile", GREY, "#3f8fe0"); fd = ImageDraw.Draw(im); [fd.ellipse((w * .70 + s * w * .050 - w * .050, h * .43 - w * .045, w * .70 + s * w * .050 + w * .050, h * .43 + w * .055), outline="#5a3a7a", width=max(3, int(w * .010))) for s in (-1, 1)]
+        w, h = im.size; bg = {"kids": ("#8fdcf6", "#7ac85a"), "teens": ("#ffd98a", "#ff9a5a"), "mum": ("#ffc8d8", "#e88aa8"), "mid": ("#ffc2d0", "#8ac86a"), "grey": ("#a8d8f0", "#e0a24a")}[kind]; d.rectangle((0, 0, w, h), fill=bg[0]); d.ellipse((-w * .3, h * .66, w * 1.3, h * 1.8), fill=bg[1])
+        if kind in ("kids", "grey"): d.ellipse((w * .70, h * .05, w * .92, h * .05 + w * .22), fill="#fff0a0")
+        if kind == "kids": portrait(im, w * .28, h * .54, w * .40, "bs_want", "#c8642a", "#ff5a4a", "tails"); portrait(im, w * .73, h * .60, w * .40, "grin", "#6a3a24", "#3f8fe0")
+        elif kind == "teens": portrait(im, w * .28, h * .50, w * .40, "smile", "#c8642a", "#ff5a4a", "long"); portrait(im, w * .73, h * .47, w * .40, "smug", "#6a3a24", "#3f8fe0")
+        elif kind == "mid": portrait(im, w * .28, h * .50, w * .40, "dl_wink", "#c8642a", "#ff5a4a", "bun"); portrait(im, w * .73, h * .47, w * .40, "happy", "#6a3a24", "#3f8fe0"); gd = ImageDraw.Draw(im); [gd.ellipse((w * .73 + q * w * .056 - w * .056, h * .47 - w * .044, w * .73 + q * w * .056 + w * .056, h * .47 + w * .046), outline="#5a3a7a", width=max(3, int(w * .010))) for q in (-1, 1)]
+        elif kind == "grey": portrait(im, w * .28, h * .50, w * .40, "happy", GREY, "#ff5a4a", "bun"); portrait(im, w * .73, h * .47, w * .40, "smile", GREY, "#3f8fe0"); fd = ImageDraw.Draw(im); [fd.ellipse((w * .73 + s * w * .056 - w * .056, h * .47 - w * .044, w * .73 + s * w * .056 + w * .056, h * .47 + w * .046), outline="#5a3a7a", width=max(3, int(w * .010))) for s in (-1, 1)]
         else: portrait(im, w * .50, h * .40, w * .38, "rm_adore", "#c8642a", "#8f7fd8", "bun"); portrait(im, w * .24, h * .72, w * .24, "smile", "#c8642a", "#ff5a4a", "tails"); portrait(im, w * .76, h * .73, w * .24, "happy", "#6a3a24", "#3f8fe0")
-    return itex("gb_fam_" + kind, (840, 1000 if kind == "mum" else 700), fn)
+    return itex("gb_fam_" + kind, (840, 1000), fn)
 def framed(n, path, w, h, loc, col="#ffc62e", par=None, rot=None, ol=.010, em=1.0):
     """picture in a welded frame, facing -y, its back at loc"""
     e = _em(n); e.location = loc; e.parent = par; b = .055; m = gm("frm" + col[1:], col, gloss=.3)
