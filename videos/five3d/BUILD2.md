@@ -28,10 +28,24 @@ Do what `videos/five3d/BUILD.md` says, with these differences. Your message name
 | umbrella | videos/umbrella | videos/umbrella3d | claude/six-build-umbrella | 1506 |
 | rollercoaster | videos/rollercoaster | videos/rollercoaster3d | claude/six-build-rollercoaster | 1484 |
 | tennislove | videos/tennislove | videos/tennislove3d | claude/six-build-tennislove | 1510 |
+| zebraships | videos/zebraships | videos/zebraships3d | claude/six-build-zebraships | 1305 |
+| ghostbus | videos/ghostbus | videos/ghostbus3d | claude/six-build-ghostbus | 1338 |
+| oldbell | videos/oldbell | videos/oldbell3d | claude/six-build-oldbell | 1531 |
+| coffingun | videos/coffingun | videos/coffingun3d | claude/six-build-coffingun | 1420 |
+| ropebed | videos/ropebed | videos/ropebed3d | claude/six-build-ropebed | 1366 |
 
 - There is no old video and no old mix of these. The source folder has voice/voice.wav (final voice: never change it), voice/script.txt, voice/words.json (recognised words, times in seconds), BRIEF.md, FACTS.md.
 - Newer finished examples than popcorn: coins3d, pencap3d, piggybank3d, keyboard3d, elevator3d (kit.py, scenes, READY.md). Reuse their sets, props, faces and helpers. Do not repeat a set unchanged.
 - Sound: take `coins3d/mix_full.py` as pattern (it runs coins/audio/mix.py with new cues), but the voice is `videos/<short>/voice/voice.wav`, and any later step that reads words or cues of the coin film must use yours. Write a different tune (other key, tempo and melody) for this Short. Result `full_mix.wav`: exactly N frames, -14 LUFS (+-0.5), true peak at most -1 dB, voice clearly on top.
+
+## Story Shorts (zebraships, ghostbus, oldbell, coffingun, ropebed)
+These follow the channel analysis: people in trouble instead of objects being explained.
+- Frame 0 is the odd situation itself, already happening, with a person's face big enough to read on a phone. No title, no slow start.
+- Each sentence gets a new picture idea (about every 2.5-3 s), made with camera travel and staging inside a few sets rather than with many cuts.
+- The faces carry it: fear, pride, relief, embarrassment, clearly readable, changing on the word.
+- The answer comes only in the last line; do not give it away in the picture before.
+- One warm light in a cool world where it fits (window, lantern, candle); rich sets with a real foreground, middle and background.
+- The last picture leads back into frame 0 so that the Short loops.
 
 ## Lines must not blink (this cost us a whole night)
 The ink line of an edge appears and disappears from frame to frame when surfaces touch or lie in the same plane. So:

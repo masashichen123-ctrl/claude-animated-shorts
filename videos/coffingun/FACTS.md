@@ -1,0 +1,4 @@
+# Facts and limits: The coffin that shot back
+- Philip K. Clover, artist, Columbus, Ohio, patented a 'coffin torpedo' in 1878 (US 208,672): a small shotgun-like device in the coffin that fires when the body is removed. Thomas N. Howell, former probate judge of Circleville, Ohio, patented a 'grave torpedo' on Dec 20, 1881: a shell buried above the coffin. patents.google.com/patent/US208672A, atlasobscura.com/articles/coffin-torpedos, 99percentinvisible.org
+- Advertising text for Howell's torpedo is quoted as: 'Sleep well, sweet angel, let no fears of ghouls disturb thy rest ... ready to make mince meat of anyone ...'.
+- NOT in the film: no blood, no dead body visible (at most a pair of feet in socks or a hat), nobody is really hurt, no building plan of the device, no claim that they were common.
