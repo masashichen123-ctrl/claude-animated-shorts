@@ -1,7 +1,7 @@
 # The world round the bus stop: road that ends in a flower bed, bench, pole, hedge, far road, the nursing home with its warm window. Used by scene_stop, scene_pole and scene_wait.
 import os; os.environ["BLIGHT"] = "autumn"
 from gkit import *; from gkit import _em, _hull
-XS, YS = -1.02, .52                     # foot of the pole
+XS, YS = -.92, .52                     # foot of the pole
 XB, YB = 0., .62                        # bench
 YH = 7.6; HX0, HX1 = 1.55, 7.35; OX0, OX1, OZ0, OZ1 = 3.05, 5.95, .42, 2.42      # home front and its big window
 SUN = bpy.data.objects["sun"]
@@ -28,6 +28,10 @@ def wallpaper(d, S):
     for i in range(8): d.rectangle((i * q, 0, i * q + q * .42, h), fill="#ffd678")
     for i in range(8):
         for j in range(6): x, y = (i + .71) * q, (j + .3 + .5 * (i % 2)) * h / 6; d.ellipse((x - 11, y - 11, x + 11, y + 11), fill="#f08a4a")
+def cat(d, S):
+    w, h = S; d.rectangle((0, 0, w, h), fill="#ff9ab8"); I = "#3a2030"; d.ellipse((w * .22, h * .62, w * .78, h * 1.5), fill="#e8943a"); d.ellipse((w * .27, h * .24, w * .73, h * .80), fill="#f2a84a")
+    for q in (-1, 1): X = lambda a: w * (.5 + q * a); d.polygon([(X(.21), h * .42), (X(.20), h * .10), (X(.06), h * .28)], fill="#f2a84a"); d.ellipse((X(.09) - 20, h * .44, X(.09) + 20, h * .44 + 52), fill=I); d.arc((X(.035) - 26, h * .56, X(.035) + 26, h * .65), 0, 180, fill=I, width=9)
+    d.polygon([(w * .47, h * .565), (w * .53, h * .565), (w * .50, h * .60)], fill="#e0506a")
 HOMEO = []
 def _home():
     BR = gt("brick", tex("gb_brick", (1000, 1000), bricks)); TR = gm("trim", "#fff4e2", shade=(.74, .70, .90)); RF = gm("roof", "#c8483a", shade=(.58, .46, .70)); W_ = HX1 - HX0; XM = (HX0 + HX1) / 2; H1 = 5.35
@@ -53,12 +57,12 @@ def _home():
     XC = (OX0 + OX1) / 2; WP = emit_tex("gb_wpm", tex("gb_wp", (1000, 1000), wallpaper), 1.0); q = box("rw", 4.6, .1, 3.0, (XC, YH + 3.0, 1.5), WP, 0, c="noline"); uvplane(q); q.visible_shadow = False
     for s in (-1, 1): q = box(f"rs{s}", .1, 2.8, 3.0, (XC + s * 2.2, YH + 1.62, 1.5), T.flat("gb_rs", "#e8a44a"), 0, c="noline"); q.visible_shadow = False
     q = box("rf", 4.6, 2.8, .1, (XC, YH + 1.62, .05), T.flat("gb_rfl", "#c8703a"), 0, c="noline"); q.visible_shadow = False; q = box("rc", 4.6, 2.8, .1, (XC, YH + 1.62, 2.92), T.flat("gb_rc", "#ffe2a0"), 0, c="noline"); q.visible_shadow = False
-    framed("rp1", famtex("teens"), .56, .46, (XC - .95, YH + 2.94, 1.85), "#8a4a2a"); q = framed("rp2", tex("gb_sea", (700, 520), lambda d, S: (grad(d, S, "#8fd0f8", "#fff0c8"), d.rectangle((0, S[1] * .6, *S), fill="#3f9ad8"), d.polygon([(S[0] * .45, S[1] * .62), (S[0] * .45, S[1] * .2), (S[0] * .72, S[1] * .58)], fill="#fff6e8"), d.polygon([(S[0] * .28, S[1] * .64), (S[0] * .74, S[1] * .64), (S[0] * .66, S[1] * .76), (S[0] * .36, S[1] * .76)], fill="#c8483a"))), .70, .50, (XC + .75, YH + 2.94, 1.80), "#ffc62e")
+    framed("rp1", tex("gb_cat", (700, 575), cat), .56, .46, (XC - .95, YH + 2.94, 1.85), "#8a4a2a"); q = framed("rp2", tex("gb_sea", (700, 520), lambda d, S: (grad(d, S, "#8fd0f8", "#fff0c8"), d.rectangle((0, S[1] * .6, *S), fill="#3f9ad8"), d.polygon([(S[0] * .45, S[1] * .62), (S[0] * .45, S[1] * .2), (S[0] * .72, S[1] * .58)], fill="#fff6e8"), d.polygon([(S[0] * .28, S[1] * .64), (S[0] * .74, S[1] * .64), (S[0] * .66, S[1] * .76), (S[0] * .36, S[1] * .76)], fill="#c8483a"))), .70, .50, (XC + .75, YH + 2.94, 1.80), "#ffc62e")
     lth("rl", [(.05, .30), (.10, .28), (.34, .02), (.32, 0), (.06, .24), (0, .26)], gm("rlamp", "#e8483a", gloss=.3), (XC, YH + 1.55, 1.98), .010); hrod("rlc", V((XC, YH + 1.55, 2.26)), V((XC, YH + 1.55, 2.9)), .012, INKT, 0); q = ell_("rlb", (.09,) * 3, (XC, YH + 1.55, 2.03), T.flat("gb_bulb", "#fff8c8", 1.4), 0); q.visible_shadow = False
     P_ = T.point("roomlight", (XC, YH + 1.0, 1.95), "#ffd890", 34, .3); return XC
 def _front(home=True):
     global GLOW
-    wb("lawn", 70, 60, .1, (4, 24, -.09), gt("grass", tex("gb_grass", (1400, 1400), grass)), 4., c="noline")
+    wb("lawn", 70, 46, .1, (4, 22.55, -.09), gt("grass", tex("gb_grass", (1400, 1400), grass)), 4., c="noline"); wb("lawn2", 34, 26, .1, (19.1, -13.4, -.10), gt("grass", ""), 4., c="noline")
     wb("pave", 26, 2.10, .16, (-9.6 + .0, .62, -.08), gt("pave", tex("gb_pave", (1000, 1000), paving)), 1.7, c="noline"); wb("pave2", 9, 2.10, .16, (7.9, .62, -.08), gt("pave", ""), 1.7, c="noline")
     hb("kerb", 36, .16, .20, (-5.6, -.50, -.085), gm("kerb", "#cbb9c8"), .02, .009); rd = wb("road", 16.0, 6.4, .1, (-5.9, -3.78, -.165), gt("road", tex("gb_road", (1000, 1000), tarmac)), 3., c="noline")
     [hb(f"dash{i}", .72, .11, .012, (-8.4 + 1.5 * i, -2.75, -.112), gm("dash", "#fff2d0"), .003, 0) for i in range(7)]
@@ -70,11 +74,11 @@ def flowerbed():
     R_ = random.Random(6); cols = ("#ff4f6a", "#ffd23f", "#ffffff", "#ff8a3a", "#c86ae0")
     for i in range(11): a = D2(94 + 172 * i / 10); ell_(f"stn{i}", (.17, .15, .12), (X0 + 2.0 + 1.93 * math.cos(a), -3.4 + 3.10 * math.sin(a), -.05), gm("stn" + str(i % 2), ("#d8c8d8", "#c4b0c8")[i % 2]), .010, None, (0, 0, i), 20, 12)
     k = 0
-    for j in range(6):
-        for i in range(7):
-            x = X0 + .55 + .46 * i + .15 * (j % 2); y = -1.05 - .80 * j + R_.uniform(-.12, .12); e = ((x - X0 - 2.0) / 1.62) ** 2 + ((y + 3.4) / 2.75) ** 2
+    for j in range(9):
+        for i in range(8):
+            x = X0 + .42 + .41 * i + .18 * (j % 2); y = -.95 - .60 * j + R_.uniform(-.10, .10); e = ((x - X0 - 2.0) / 1.74) ** 2 + ((y + 3.4) / 2.85) ** 2
             if e > 1: continue
-            kk = R_.uniform(1.5, 2.1); st_ = .19; fl = flower(f"bd{k}", (x, y, .04 + st_ * kk), cols[(i + 2 * j) % 5], kk, st_); fl.rotation_euler = (-.55, 0, R_.uniform(-.5, .5)); ell_(f"bdl{k}", (.12, .05, .035), (x + .08, y, .10), gm("leafg", "#3f9a4a"), .008, None, (0, -.6, .4), 14, 8); k += 1
+            kk = R_.uniform(1.5, 2.1); st_ = .19; fl = flower(f"bd{k}", (x, y, .04 + st_ * kk), cols[(i + 2 * j) % 5], kk, st_); fl.rotation_euler = (-.45, 0, R_.uniform(-1.3, -.3)); ell_(f"bdl{k}", (.12, .05, .035), (x + .08, y, .10), gm("leafg", "#3f9a4a"), .008, None, (0, -.6, .4), 14, 8); k += 1
 class Set:
     def __init__(s, pole=True):
         global GLOW
@@ -92,10 +96,14 @@ class Set:
         TL = gm("gate", "#2a9a9a", shade=(.50, .54, .78)); [hb(f"gp{x}", .16, .16, 1.60, (x, 2.30, .80), gm("gpost", "#fff0dc", shade=(.74, .70, .90)), .02, .013) for x in (1.72, 2.72)]; [ell_(f"gb{x}", (.11,) * 3, (x, 2.30, 1.68), GOLDM, .010) for x in (1.72, 2.72)]
         s.gate = _em("gate"); s.gate.location = (1.81, 2.30, 0); [CK.prism(f"gs{i}", [(x - .07, .10), (x + .07, .10), (x + .07, 1.08 + .18 * math.sin(math.pi * (x + .0) / .82)), (x - .07, 1.08 + .18 * math.sin(math.pi * x / .82))], .02, .035, TL, s.gate, .009) for i, x in enumerate((.09, .25, .41, .57, .73))]; [hb(f"gr{z}", .82, .035, .10, (.41, .055, z), TL, .008, .009, s.gate) for z in (.32, .90)]
         # far country
-        xs = [-34 + 1. * i for i in range(70)]; q = strip("bank", 12.0, xs, lambda x: .46, gm("bank", "#c8b850", shade=(.62, .56, .76)), .022, 3.0, z0=-.3); wb("froad", 60, 2.6, .06, (-6, 15.4, .47), gm("frd", "#8a80a8"), None, c="noline"); [hb(f"fd{i}", 1.1, .10, .02, (-20 + 2.4 * i, 15.4, .508), gm("dash", "#fff2d0"), .003, 0) for i in range(10)]
-        strip("hil1", 19, xs, lambda x: 2.4 + .8 * math.sin(x * .31 + 2) + .3 * math.sin(x * .8), gm("hil1", "#e8a04a", shade=(.66, .54, .76)), .03, 4); strip("hil2", 30, xs, lambda x: 5.6 + 1.3 * math.sin(x * .2 + 3), gm("hil2", "#b88ac8", shade=(.70, .66, .90)), .04, 5)
+        xs = [-34 + 1. * i for i in range(70)]; q = strip("bank", 12.0, xs, lambda x: 1.80, gm("bank", "#c8b850", shade=(.62, .56, .76)), .022, 3.0, z0=-.3); wb("froad", 60, 1.9, .06, (-6, 13.75, 1.80), gm("frd", "#8a80a8"), None, c="noline"); [hb(f"fd{i}", 1.1, .10, .02, (-20 + 2.4 * i, 13.75, 1.84), gm("dash", "#fff2d0"), .003, 0) for i in range(10)]
+        strip("hil1", 19, xs, lambda x: 3.6 + .8 * math.sin(x * .31 + 2) + .3 * math.sin(x * .8), gm("hil1", "#e8a04a", shade=(.66, .54, .76)), .03, 4); strip("hil2", 30, xs, lambda x: 5.6 + 1.3 * math.sin(x * .2 + 3), gm("hil2", "#b88ac8", shade=(.70, .66, .90)), .04, 5)
         for i, (x, y, z, k) in enumerate(((-9.5, 36, 13.5, 2.3), (-2.5, 38, 16.5, 2.6), (6, 38, 15, 2.3), (14, 38, 17.5, 2.6), (-17, 37, 15, 2.4))): cloud(f"cl{i}", (x, y, z), k)
-        for i, (x, y, k, c) in enumerate(((.45, 4.2, 1.45, "#f08a2e"), (-3.55, 9.4, 1.7, "#e0522e"), (-7.6, 10.5, 1.9, "#f2b02a"), (-5.5, 18.0, 1.5, "#d8722e"), (-1.2, 18.4, 1.7, "#f2b02a"), (-10.5, 18.0, 1.7, "#e0522e"), (9.2, 6.8, 2.1, "#f2a02a"), (.2, 11.0, 2.0, "#d8522e"), (10.4, 11, 2.6, "#e0522e"))): tree(f"tr{i}", x, y, k, c)
+        for i, (x, y, k, c) in enumerate(((1.72, 5.5, 1.62, "#f08a2e"), (-6.3, 9.4, 1.7, "#e0522e"), (-10.2, 10.5, 1.9, "#f2b02a"), (-5.5, 18.0, 1.5, "#d8722e"), (-1.2, 18.4, 1.7, "#f2b02a"), (-10.5, 18.0, 1.7, "#e0522e"), (9.2, 6.8, 2.1, "#f2a02a"), (-13.6, 11.0, 2.0, "#d8522e"), (10.4, 11, 2.6, "#e0522e"))): tree(f"tr{i}", x, y, k, c)
+        # the country beyond the flower bed (seen when we look along the road)
+        for n, d_, h_, c_ in (("s1", 15., 2.0, "#7fae4a"), ("s2", 24., 5.2, "#e8a04a")): q = strip("hl" + n, d_, [-26 + 1. * i for i in range(48)], lambda x, h_=h_: h_ * (.8 + .25 * math.sin(x * .33 + h_)), gm("hl" + n, c_, shade=(.62, .56, .76)), .03, 4); q.rotation_euler = (0, 0, -math.pi / 2)
+        for i, (x, y, k, c) in enumerate(((10.4, -1.2, 1.5, "#e0522e"), (11.8, -3.7, 1.9, "#f2b02a"), (10.0, -6.3, 1.4, "#f08a2e"), (12.6, -9.0, 2.0, "#d8522e"), (13.5, 1.8, 1.8, "#f2a02a"))): t_ = tree(f"ts{i}", x, y, k, c); t_.rotation_euler = (0, 0, -math.pi / 2)
+        for i, (y, z, k) in enumerate(((-9, 11, 2.0), (1.5, 13.5, 2.3))): cloud(f"cs{i}", (32, y, z), k).rotation_euler = (0, 0, -math.pi / 2)
         for i, (x, y, w, c, t, r_, dc, sd) in enumerate(((-13.8, 20.5, 3.0, "#ffe0b0", "#8a4a34", "#c8503f", "#2f8f8a", 1), (-2.9, 21.5, 3.0, "#fff0d0", "#7a4632", "#b8443a", "#3f6fc0", 2))): oldhouse(f"vh{i}", x, y, w, 1, c, t, r_, dc, 2, sd)
         # left of the stop: low fence, bin, mushrooms
         m = gm("fence", "#fff0dc", shade=(.74, .68, .88)); [CK.prism(f"fc{i}", [(-.75 - .34 * i - .055, .06), (-.75 - .34 * i + .055, .06), (-.75 - .34 * i + .055, .54), (-.75 - .34 * i, .64), (-.75 - .34 * i - .055, .54)], 2.4, .035, m, None, .011) for i in range(26)]; [hb(f"fr{z}", 9.2, .035, .06, (-5.2, 2.43, z), m, .008, .010) for z in (.20, .42)]

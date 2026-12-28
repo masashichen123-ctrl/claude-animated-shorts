@@ -98,7 +98,7 @@ def busman(name="bm", seed=9):
     a = Act(Char(name, shirt="#2f5fc8", hair="#5a3526", hair_style="none"), seed); shell_hat(a.ch, "hr", "#5a3526", .45, -.45, -.02, 1.045, (), .1); peak_cap(a.ch, "#2f5fc8", "#ffd23f", "#1f2f6a", brass=False); moust(a.ch, "#5a3526", .95); tie(a.ch, "#ffd23f"); buttons(a.ch) if False else None; return a
 def resident(i, name, seed=4):
     c, h, k = (("#ff8a3a", "#f1edf6", "beard"), ("#3f8fe0", "#d9d4e2", "updo"), ("#e8b02e", "#e6e0ec", "bun"))[i]; a = Act(Char(name, shirt=c, hair=h, hair_style="none"), seed + 5 * i)
-    if k == "beard": shell_hat(a.ch, "hr", h, .74, -.55, .10, 1.04, (), .1); beard(a.ch, h); braces_(a.ch)
+    if k == "beard": shell_hat(a.ch, "hr", h, .56, -.62, -.12, 1.04, (), .1); beard(a.ch, h); braces_(a.ch)
     else: parted(a.ch, h, bunz=None); ell_(name + "_kn", (.10, .09, .085), (0, .05, RZ * 1.16), gm("hrk" + h[1:], h), .011, a.ch.head)
     if k == "updo": _gls(a.ch)
     return a
@@ -230,3 +230,8 @@ def drift(L, f, x0, x1, y0, y1, top, v=.016, seed=0, wind=.010, floor=.02):
         r = random.Random(seed * 50 + i); T_ = (top - floor) / v; P2 = T_ * 1.6; t = (f + r.random() * P2) % P2; q = min(t, T_); x, y = r.uniform(x0, x1), r.uniform(y0, y1); w = r.uniform(.06, .10); s_ = r.uniform(.8, 1.15); e = 1 - ss((q / T_ - .92) / .08)
         o.location = (x + wind * q + .13 * math.sin(q * w + i), y, top - v * q); o.rotation_euler = (lerp(math.pi / 2, q * .09 + i, e), q * .06 * e, i + .02 * q); k = min(1, t / 12) * (1 - ss((t - P2 + 14) / 14)); o.scale = (s_ * k,) * 3
 def go(anim): run2(anim)
+def hw(a, s): """hand in the world, never one frame late"""; return wpt(a, a.ch.hand[s].location)
+def mv(a, f, x, y, yaw, d, m, st=.24, **k): """walk of a figure in a robe: planted steps, the hem swings along"""; walk(a, f, x, y, yaw, d / a.ch.scale, m, st, **k); return .035 * math.sin(d / a.ch.scale / (2 * st) * math.tau) * m
+def path(P_, f0, f1, f, e=ss):
+    """place on a line of points between two frames: x, y, heading (degrees, 0 = to the camera), way gone, how much walking"""
+    P_ = [V((*p, 0)) for p in P_]; L = [0.]; [L.append(L[-1] + (b - a).length) for a, b in zip(P_, P_[1:])]; u = clamp((f - f0) / (f1 - f0)); q = .55 * e(u) + .45 * u; d = q * L[-1]; pt = lambda d: next((P_[i].lerp(P_[i + 1], (d - L[i]) / (L[i + 1] - L[i])) for i in range(len(P_) - 1) if d <= L[i + 1] + 1e-9), P_[-1]); p = pt(clamp(d, 0, L[-1])); h = pt(min(d + .22, L[-1])) - pt(max(d - .22, 0)); return p.x, p.y, math.degrees(math.atan2(h.x, -h.y)), d, ss((f - f0) / 7) * ss((f1 - f) / 7)
