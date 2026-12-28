@@ -16,11 +16,6 @@ WN = T.flat("cwn", "#6a7cf0", 1.); [(bx(f"wg{i}", .70, .06, 1.72, (x, WY - .10, 
 BY = 2.55; BZ = 1.34; JR = _em("jr")
 for n, a in (("b1", (2.10, .70, BZ, (0, BY + .35, BZ / 2), OAK, .013, None, .02)), ("b2", (2.36, .92, .11, (0, BY + .33, BZ + .035), OAKD, .013, None, .02)), ("b3", (2.30, .84, .16, (0, BY + .33, .08), OAKD, .013))): bx(n, *a[:3], a[3], *a[4:])
 [bx(f"bp{i}", .52, .08, .82, (-.66 + .66 * i, BY - .02, .72), OAKD, .011, None, .02) for i in range(3)]
-# scales on the middle panel, a sign without words
-def scl(d, S):
-    w, h = S; d.rectangle((0, 0, w, h), fill="#7c3e2c"); c = "#ffc62e"; d.rectangle((w * .48, h * .16, w * .52, h * .82), fill=c); d.rectangle((w * .32, h * .80, w * .68, h * .85), fill=c); d.rectangle((w * .16, h * .22, w * .84, h * .26), fill=c); d.ellipse((w * .45, h * .09, w * .55, h * .17), fill=c)
-    for s in (-1, 1): x = w * (.5 + s * .32); [d.line((x, h * .25, x + q * w * .13, h * .52), fill=c, width=5) for q in (-1, 1)]; d.pieslice((x - w * .16, h * .42, x + w * .16, h * .64), 0, 180, fill=c)
-pic("scl", tex("cg_scl", (300, 440), scl), .44, .66, (0, BY - .085, .72), d=.02)
 bx("ch1", .78, .16, 1.75, (0, BY + 1.32, 1.70), OAKD, .013, None, .04); T.ell("chk", (.10,) * 3, (0, BY + 1.32, 2.66), GOLD, c="noline"); bx("ch2", .56, .06, 1.3, (0, BY + 1.22, 1.74), cm("cred", "#c8344a", shade=(.6, .44, .72)), .009, None, .03)
 # gavel and its block
 BKG = lth("gblk", [(0, 0), (.13, 0), (.14, .02), (.13, .05), (0, .05)], OAK, (-.25, BY + .24, BZ + .09), .008, None, 36, smooth=False); GV = _em("gv"); GV.rotation_mode = "QUATERNION"; A(GV, tubeobj("gvh", [V((0, 0, -.13)), V((0, 0, .32))], .019, OAKD, 0), .008); o = lathe("gvk", [(0, -.150), (.088, -.150), (.094, -.140), (.094, -.108), (.076, -.100), (.076, .100), (.094, .108), (.094, .140), (.088, .150), (0, .150)], OAK, "noline", 36, smooth=False); o.rotation_euler = (math.pi / 2, 0, 0); o.location = (0, 0, .36); A(GV, o, .010); o = lathe("gvr", [(.0765, -.03), (.081, -.03), (.081, .03), (.0765, .03)], GOLD, "noline", 36, smooth=False); o.rotation_euler = (math.pi / 2, 0, 0); o.location = (0, 0, .36); A(GV, o, .004)
@@ -41,15 +36,16 @@ KICKS += [(JUDGE, .5), (HIT, 1.0)]
 SX, SY, JY = .90, .90, 3.48
 CB, CS, CG = cone("cnb", 0, TY_, .62, 4.2), cone("cns", -SX, SY, .55, 4.2), cone("cng", SX, SY, .55, 4.2); PL = [T.ell(f"pl{i}", (r, r * .98, .012), (x, y, .004), fl("pool", "#e8b860"), c="noline", seg=48, rings=6) for i, (x, y, r) in enumerate(((0, TY_, .62), (-SX, SY, .55), (SX, SY, .55)))]
 _ch = {o for a in (SO, GA, HW) for r_ in (a.ch.root,) for o in [r_, *r_.children_recursive]}; _bm = {o for r_ in (BO.r,) for o in [r_, *r_.children_recursive]}; _tb = {bpy.data.objects["tt"], bpy.data.objects["tl"]}
-_jd = {bpy.data.objects[n] for n in ("b1", "b2", "b3", "bp0", "bp1", "bp2", "scl", "ch1", "chk", "ch2", "gblk")} | {o for o in [GV, *GV.children_recursive]}; _sp = {CB, CS, CG, *PL}
+_jd = {bpy.data.objects[n] for n in ("b1", "b2", "b3", "bp0", "bp1", "bp2", "ch1", "chk", "ch2", "gblk")} | {o for o in [GV, *GV.children_recursive]}; _sp = {CB, CS, CG, *PL}
 _room = [o for o in bpy.data.objects if o.type == "MESH" and o.parent is None and o not in _ch | _bm | _tb | _jd | _sp and not o.name.startswith(("wg", "st", "pf"))]
 DRM = Dim(_room, "#1d1236"); DTB = Dim([BO.r, *_tb], "#1d1236"); DWN = Dim([o for o in bpy.data.objects if o.name.startswith("wg")], "#1d1236"); DJ = Dim([o for o in _jd if o.parent is None or o.parent not in _jd], "#1d1236"); DS, DG, DH = Dim([SO.ch.root], "#140b28"), Dim([GA.ch.root], "#140b28"), Dim([HW.ch.root], "#0f0820")
+for _a in (SO, GA, HW): _a.ch.face_img = _a.ch.face.data.materials[0].node_tree.nodes["face"]; _a.ch.cur_face = None      # Dim made own copies of the face materials
 def swing(o, p, h, a):
     h = V((h[0], h[1], 0)).normalized(); d = h * math.cos(a) + V((0, 0, math.sin(a))); y = -h * math.sin(a) + V((0, 0, math.cos(a))); x = y.cross(d); o.location = V(p) - d * .0; o.rotation_quaternion = Matrix((x, y, d)).transposed().to_quaternion(); o.location = V(p) - d * .0; return d
 def anim(f):
     C.ARM_L = .29; [show(q, 0) for q in ST]; nopuff(PF); camk(f, KC, 10, V((0, .5, .9)) if f < 1366 else V((0, 3.2, 1.9)))
     l0 = ez(f, 1232, 1236); full = ez(f, JUDGE - 1, JUDGE + 1); ls_ = ez(f, SOL - 1, SOL + 1) * (1 - ez(f, 1326, 1329)); lg = ez(f, GAN - 1, GAN + 1) * (1 - ez(f, NOPE - 1, NOPE + 2))
-    nl = ez(f, NOPE, NOPE + 3); l0 *= 1 - nl; DTB.set(lerp(1, .0, l0) * (1 - .40 * nl) * (1 - full)); DRM.set(lerp(1, .52, ez(f, 1232, 1236)) * (1 - .82 * full)); DWN.set(lerp(1, .30, ez(f, 1233, 1246))); DJ.set(lerp(1, .90, ez(f, 1240, 1260)) - .30 * ez(f, 1364, 1384) * (1 - full)); DS.set((1 - ls_) * (1 - .55 * full)); DG.set((1 - lg) * (1 - .55 * full)); DH.set(1 - full)
+    nl = ez(f, NOPE, NOPE + 3); l0 *= 1 - nl; DTB.set(lerp(1, .0, l0) * (1 - .40 * nl) * (1 - full)); DRM.set(lerp(1, .52, ez(f, 1232, 1236)) * (1 - .82 * full)); DWN.set(lerp(1, .30, ez(f, 1233, 1246))); DJ.set((lerp(1, .90, ez(f, 1240, 1260)) - .16 * ez(f, 1364, 1384)) * (1 - full)); DS.set((1 - ls_) * (1 - .55 * full)); DG.set((1 - lg) * (1 - .55 * full)); DH.set(1 - full)
     for (c, p), k in zip(((CB, PL[0]), (CS, PL[1]), (CG, PL[2])), (l0, ls_, lg)): on(c, k > .5); on(p, k > .02); p.scale = (max(.02, k), max(.02, k), 1)
     # ---------------- the bomb rocks a little; the plunger trembles as if it wanted to go down
     w = .05 * math.sin(f * .30) * (f > 1240) * (f < 1300) + .10 * damp(f - HIT, 4, 1.1) * (f > HIT); BO.r.rotation_quaternion = Quaternion((0, 1, 0), w); BO.r.location = (TX_ + .3 * w, TY_, .56 + .29 + .05 * bump(f, HIT + 2, 4)); BO.press(.18 * bump(f, 1282, 7) + .12 * bump(f, 1268, 6) + .25 * bump(f, HIT + 1, 4))
@@ -65,7 +61,7 @@ def anim(f):
     if t in (0, 1): bpy.context.view_layer.update(); CO.location = GA.ch.hand_world("R") + V((0, -.005, .040))
     else: CO.location.z -= .025
     # ---------------- up there: a shape with a hammer ... JUDGE
-    up = ez(f, RISE, RISE + 16); z = lerp(.10, .92, up) + .03 * bump(f, JUDGE, 4); ra = ez(f, RISE + 10, RISE + 24); st = ez(f, HIT - 3.5, HIT); a = lerp(1.35, 2.0, ez(f, HIT - 9, HIT - 4)) * (1 - st) + .20 * abs(damp(f - HIT, 3, 1.2)) * (f > HIT); blk = V((-.25, BY + .24, BZ + .14)); h = V((-.24, -.97, 0)).normalized(); hd = blk + V((0, 0, .16)) - h * .36; rs = V((-.36, JY - .32, z + 1.02)).lerp(V((-.36, JY - .32, 2.02)), ra); hd = rs.lerp(hd, st); swing(GV, hd, h, a)
+    up = ez(f, RISE, RISE + 16); z = lerp(.10, .92, up) + .03 * bump(f, JUDGE, 4); ra = ez(f, JUDGE - 11, JUDGE - 2); st = ez(f, HIT - 3.5, HIT); a = lerp(1.35, 2.0, ez(f, HIT - 9, HIT - 4)) * (1 - st) + .20 * abs(damp(f - HIT, 3, 1.2)) * (f > HIT); blk = V((-.25, BY + .24, BZ + .14)); h = V((-.24, -.97, 0)).normalized(); hd = blk + V((0, 0, .16)) - h * .36; rs = V((-.36, JY - .06, .92)).lerp(V((-.36, JY - .32, 2.02)), ra); hd = rs.lerp(hd, st); swing(GV, hd, h, a)
     HW.at(0, JY, 0, z).pose(f, pick(f, "tn_cross", (JUDGE + 1, "smug"), (HIT - 1, "dl_joy")), armR=hd, armL=V((.34, JY - .38, BZ + .12)).lerp(V((.34, JY - .34, z + .5)), 1 - up), lean=.08 * st, head_tilt=.05 * math.sin((f - RISE) * .13) * (1 - st), nb=f > JUDGE - 6)
     burst(ST, f, HIT - 1, blk + V((0, -.05, .06)), .12, .22, .034, 12); puff(PF, f, HIT, blk, .22, .045, 10, .10)
 DCO = Dim([CO], "#140b28")
