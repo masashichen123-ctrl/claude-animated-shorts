@@ -7,7 +7,7 @@ _LK.PRESETS["zday"] = dict(top="#1668e0", mid="#48aaf6", hor="#d8f4ff", gnd="#1f
 _LK.PRESETS["zstudio"] = dict(top="#2a3a68", mid="#3a5088", hor="#54709c", gnd="#2a2a48", sun=(.50, .72, -.60), col="#ffe6bc", tint=(1.08, .99, .86), k=1.)
 _LK.PRESETS["zsub"] = dict(top="#10221f", mid="#16322e", hor="#1c403a", gnd="#10201e", sun=(.36, .80, -.54), col="#e2fff0", tint=(1.0, 1.02, .94), k=1.)
 _LK.PRESETS["zlib"] = dict(top="#1c1a44", mid="#2a2660", hor="#3a3478", gnd="#1c1a38", sun=(-.44, .76, -.58), col="#ffdca6", tint=(1.09, .98, .82), k=1.)
-from rkit import *; from rkit import _em, _hull, _cyl, _add, _hx, _knob, _grp, _face, _wide, _big
+from cast3d import _bvh; from rkit import *; from rkit import _em, _hull, _cyl, _add, _hx, _knob, _grp, _face, _wide, _big
 N = 1305
 def ctex(name, size, fn):
     """painted once per size and version, then taken from disk"""
