@@ -63,7 +63,7 @@ EA = _em("ea"); EA.location = (-1.02, .62, 0); EA.rotation_euler = (0, 0, D2(52)
 for i, (a, b) in enumerate((((-.30, .05, 0), (-.06, .06, 1.62)), ((.30, .05, 0), (.06, .06, 1.62)), ((0, .55, 0), (0, .10, 1.55)))): I(rod(f"ear{i}", V(a), V(b), .020, WOOD_, c="noline"), .008, EA, False)
 LP = _em("lamp"); LP.location = (.55, .25, 2.36); I(lathe("lps", [(.36, 0), (.32, .10), (.12, .26), (.05, .30), (0, .30)], sf("lampsh", "#ffc23a", gloss=.3), "noline", 40), .012, LP); o = T.ell("lpb", (.10, .10, .11), (0, 0, .03), selflit("bulb", "#fff6c8", 1.15), c="noline"); o.parent = LP; I(rod("lpc", V((0, 0, .28)), V((0, 0, 1.2)), .010, INKT, c="noline"), 0, LP)
 # ---------------- people
-NW = wilkinson("nw", 2); B1 = brush("b1", .30, .075, BLK, .006); B2 = brush("b2", .30, .075, "#2f7fe8", .006); AD = [admiral("a1", "#d9d4ea", 1.25, 4, .75), admiral("a2", "#d8762a", 1.35, 9, .95), admiral("a3", "#5a4a48", 1.25, 13, .6)]; AP = [(.84, .50), (1.39, .60), (1.94, .50)]; TC, CU, TE = teacup("tc")
+NW = wilkinson("nw", 2); B1 = brush("b1", .30, .075, BLK, .006); B2 = brush("b2", .30, .075, "#2f7fe8", .006); AD = [admiral("a1", "#aaa2d2", 1.25, 4, .75), admiral("a2", "#d8762a", 1.35, 9, .95), admiral("a3", "#5a4a48", 1.25, 13, .6)]; AP = [(.84, .50), (1.39, .60), (1.94, .50)]; TC, CU, TE = teacup("tc")
 STR = _cyl("strm", .017, 1., (0, 0, -.5), sf("ztea", "#c87a2e")); STE = _em("ste"); STR.parent = STE; I(STR, .005, STE, False); PUD = [I(T.ell(f"pud{i}", (r_, r_ * .8, .006), (0, 0, 0), sf("ztea", "#c87a2e"), c="noline", seg=30, rings=8), .006, e=False) for i, r_ in enumerate((.17, .07, .05))]
 r = random.Random(5); DR = [[(I(T.ell(f"dr{k}{i}", (.017, .017, .017), (0, 0, 0), sf("zbb" + c[1:], c), c="noline", seg=14, rings=10), .005, e=False), V((r.uniform(-.030, .030), r.uniform(-.028, .004), r.uniform(.012, .034))), r.uniform(.7, 1.3)) for i in range(13)] for k, c in enumerate((BLK, "#2f7fe8"))]
 ST = stars(8, "st", "#ffe04a"); C1_ = Cover("csmk", "#3a3350", "#4c4468"); C2_ = Cover("cpnt", "#fffaf0", BLK, seed=5); finish_uv(); tinted(()); KICKS += [(491, .8), (524, 1.3), (539, 1.5), (582, .8)]
@@ -74,11 +74,11 @@ def path(f, *k):
     for (a, p), (b, q) in zip(k, k[1:]):
         if f <= b: return V(p).lerp(V(q), ss((f - a) / (b - a)))
     return V(k[-1][1])
-HIT = [V((-.26, -.04, .80)), V((.03, -.04, .80))]; REST = [V((-.42, -.42, TZ + .046)), V((.20, -.40, TZ + .046))]; RA = [V((.8, -.45, 0)), V((-.75, -.5, 0))]
+HIT = [V((-.26, -.20, .86)), V((.05, -.20, .86))]; REST = [V((-.42, -.42, TZ + .046)), V((.20, -.40, TZ + .046))]; RA = [V((.8, -.45, 0)), V((-.75, -.5, 0))]
 def anim(f):
     AMB.default_value = (1, 1, 1, 1); light((.50, .72, -.60), 1.); LP.rotation_euler = (.03 * math.sin(f * .06), .035 * math.sin(f * .05 + 1), 0)
     # ---- the model on its stand, painted by two throws
-    IA.image, IB.image = (IMG[0], IMG[1]) if f < 534 else (IMG[1], IMG[2]); PK.default_value = lerp(-13.5, 13.5, ss((f - 523) / 8)) if f < 534 else lerp(-13.5, 13.5, ss((f - 538) / 8)); q = max(bump(f, 526, 5), bump(f, 541, 5)); MZ.location = (MX, MY, TZ + .062 + .05); MZ.scale = (MK * (1 + .10 * q), MK * (1 + .10 * q), MK * (1 - .12 * q)); MZ.rotation_euler = (.10 * q * math.sin(f * 2.), 0, 0)
+    IA.image, IB.image = (IMG[0], IMG[1]) if f < 534 else (IMG[1], IMG[2]); PK.default_value = lerp(-13.5, 13.5, ss((f - 522) / 6)) if f < 534 else lerp(-13.5, 13.5, ss((f - 537) / 6)); q = max(bump(f, 526, 5), bump(f, 541, 5)); MZ.location = (MX, MY, TZ + .062 + .05); MZ.scale = (MK * (1 + .10 * q), MK * (1 + .10 * q), MK * (1 - .12 * q)); MZ.rotation_euler = (.10 * q * math.sin(f * 2.), 0, 0)
     fb = f - 490; ang = 0 if fb < 0 else (math.pi / 2 + .0) * min(1, (fb / 7) ** 2); bo = .16 * math.sin(math.pi * (fb - 7) / 5) if 7 < fb < 12 else 0; BD.rotation_euler = (ang - bo, 0, 0)
     # ---- Wilkinson
     tn = ss((f - 428) / 11); x, y = -.27, .46; yw = lerp(-72, 6, tn) + 4 * math.sin(f * .07); le = .10 * bump(f, 490, 10) + .07 * bump(f, 521, 6) + .07 * bump(f, 536, 6); NW.at(x, y, yw); st = math.sin(f * .42)
@@ -97,15 +97,15 @@ def anim(f):
         if f <= rel: aimy(b, h, d, (0, -1, .2)); b["r"] = 1
         else:
             P0 = V(((-.60, .06, 1.12), (.09, .06, 1.12))[i]); d0 = V(((.35, -.30)[i], -.5, .6)).normalized()
-            if f < hit: u = (f - rel) / (hit - rel); p = P0.lerp(HIT[i], u); p.z += .10 * 4 * u * (1 - u) * .5; an = u * 1.0
+            if f < hit: u = (f - rel) / (hit - rel); p = P0.lerp(HIT[i], u); p.z += .10 * 4 * u * (1 - u) * .5; p.y = lerp(P0.y, HIT[i].y, u ** .6); an = u * 1.0
             else: u = min(1, (f - hit) / 11); p = HIT[i].lerp(REST[i], u); p.z += 4 * .16 * u * (1 - u); an = 1 + u
             tv = RA[i].normalized(); a = an * math.pi; dz = 1. if u < 1 or f < hit else 0
-            if f < hit: dd = (d0 * math.cos(u * 2.2) + V((0, -.6, -1)).normalized() * math.sin(u * 2.2)).normalized()
-            else: v = V((0, -.35, -1)).lerp(tv, ss(u)); w_ = 2 * math.pi * (1 - u) ** 1.5; s_ = V((0, 0, 1)); dd = Matrix.Rotation(w_, 3, V((1, 0, 0))) @ tv if u < 1 else tv
-            aimy(b, p, dd, (0, -.05, 1) if f >= hit else (0, -1, .2))
+            if f < hit: dd = (d0 * math.cos(u * 2.2) + V((0, .08, -1)).normalized() * math.sin(u * 2.2)).normalized()
+            else: dS = (d0 * math.cos(2.2) + V((0, .08, -1)).normalized() * math.sin(2.2)).normalized(); dd = dS.lerp(tv, ss(u)).normalized()
+            aimy(b, p, dd, V((0, -1, .2)).lerp(V((0, -.05, 1)), ss(u) if f >= hit else 0))
     for k, hit in enumerate((524, 539)):
         for o, v, s_ in DR[k]:
-            t = f - hit; p = HIT[k] + V((0, -.06, .02)) + v * t + V((0, 0, -.0042)) * t * t; land = p.z < TZ + .02; p.z = max(p.z, TZ + .035); show(o, 0 if t <= 0 or t > 16 else s_ * (1 - ss((t - 9) / 7))); o.location = p
+            t = f - hit; p = HIT[k] + V((0, -.02, -.16)) + v * t + V((0, 0, -.0042)) * t * t; land = p.z < TZ + .02; p.z = max(p.z, TZ + .035); show(o, 0 if t <= 0 or t > 16 else s_ * (1 - ss((t - 9) / 7))); o.location = p
     # ---- three admirals: lean in, stare, one forgets his tea
     for i, (a, (ax, ay)) in enumerate(zip(AD, AP)):
         li = ss((f - 556 - 3 * i) / 9); gs = bump(f, 541 + 2 * i, 6); hp = bump(f, 583, 5) * (i != 1); a.at(ax - .04 * li, ay - .06 * li, -3 + 2 * i - 5 * i * li); a.z = .03 * hp; ex = (E_(f, (408, "skeptical"), (524, "pt_huh"), (558, "pt_ooh"), (581, "laugh")), E_(f, (408, "skeptical"), (526, "pt_ooh"), (560, "gr_awe"), (587, "nervous")), E_(f, (408, "skeptical"), (528, "pt_huh"), (562, "shock"), (584, "laugh")))[i]
