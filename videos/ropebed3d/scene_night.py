@@ -3,12 +3,12 @@
 import os; os.environ["BLIGHT"] = "ropenight"
 from rbkit import *; from rbkit import _em, _hull, _cyl
 H = Hall(True); L = [lodger(i) for i in range(8)]; HE = L[1]; RP = Cable("rope", 240); TL = Cable("tail", 90); WA = warden(); Z1 = ZZ("za"); Z2 = ZZ("zb"); LD = Lids()
-PG = [peg(f"pg{i}") for i in range(4)]; SK = [sock("so0", "#ff5f7e", "#fff0c8"), sock("so1", "#3fb8c8", "#ffd23f")]; WAT = mk("rb_wat", "#8fdcff", shade=(.62, .74, .98), gloss=.6)
+PG = [peg(f"pg{i}") for i in range(4)]; SK = [sock("so0", "#ff5f7e", "#fff0c8"), sock("so1", "#3fb8c8", "#ffd23f")]; SK[0].scale = (-.78, .78, .78); SK[1].scale = (.78,) * 3; WAT = mk("rb_wat", "#8fdcff", shade=(.62, .74, .98), gloss=.6)
 DR = [T.mesh_obj(f"dr{i}", T.bm_sphere(1, 14, 10), WAT, "noline") for i in range(4)]; [_hull(o, .16, taper=0) for o in DR]
 for o in DR:
     for me in (o.data, o.children[0].data):
         for v in me.vertices: v.co.z += .9 * max(0, v.co.z) ** 2; k = 1 - .45 * max(0, v.co.z / 1.9); v.co.x *= k; v.co.y *= k
-DS = Tube("dstr", 24, .010, WAT, .005); SPL = _em("spl"); A(SPL, T.ell("sp0", (.050, .040, .014), O_, WAT, c="noline", seg=20, rings=10), .006)
+DS = Tube("dstr", 24, .010, WAT, .005); SPL = _em("spl"); A(SPL, T.ell("sp0", (.038, .034, .017), O_, WAT, c="noline", seg=20, rings=10), .006)
 finish_uv()
 SIT0, SIT1, HAUL, TIGHT, ARMS, OVER, LEAN, LAUN, SNOR, DROO, ONYOU = 540, 552, 612, 643, 689, 704, 724, 784, 828, 877, 892
 def dropat(o, p, k): o.location = p; o.scale = (k + 1e-5,) * 3
@@ -17,8 +17,8 @@ def sleeper(i, f, rp, t0=-99, amp=1.):
     """hangs over the rope, breathing, the head rolls a little"""
     p = i * 1.9; br = math.sin(f * .105 + p); return dict(head=(-.16 + .10 * math.sin(f * .021 + p), .13 * math.sin(p * 1.7) + .05 * math.sin(f * .037 + p), .17 + .045 * br), bob=.006 * br)
 def closed(a, ex): a.ch.set_face(ex, 1, 0)
-KA = [(0, (-3.13, -1.42, 1.30), (-.62, .10, .82), 52), (30, (-3.02, -1.52, 1.28), (-.70, .06, .80), 51), (61, (-2.76, -1.66, 1.16), (-1.02, -.02, .76), 47), (76, (-2.52, -1.72, .92), (-1.20, -.06, .66), 46), (89, (-2.10, -1.80, .36), (-1.30, -.02, .44), 46), (97, (-1.90, -1.86, .62), (-1.34, -.04, .60), 45), (105, (-1.66, -1.94, 1.14), (-1.36, -.08, .84), 44), (111, (-1.20, -1.90, 1.36), (-.2, .0, 1.12), 46), (118, (1.15, -.92, 1.80), (3.4, .46, 1.74), 38), (123, (2.45, .28, 1.79), (3.9, .53, 1.80), 32)]
-KB_ = [(537, (-1.22, -2.45, 1.16), (HX, .0, .90), 48), (556, (-1.44, -2.55, 1.10), (HX, .0, .78), 48), (574, (-2.55, -2.35, 1.35), (-.75, .0, .76), 52), (592, (-3.10, -2.05, 1.44), (-.45, .05, .76), 54), (612, (-2.62, -2.75, 1.16), (-2.55, -.10, .78), 50), (640, (-2.30, -2.75, 1.06), (-2.42, -.12, .74), 48), (655, (-1.62, -2.30, 1.02), (-1.55, -.10, .74), 46), (676, (-1.34, -1.86, 1.02), (HX, -.12, .76), 44), (700, (-1.30, -2.10, 1.06), (HX, -.05, .82), 46), (716, (-1.62, -2.35, 1.18), (-1.25, .0, .80), 48), (736, (-2.85, -2.10, 1.40), (-.72, .0, .74), 53), (756, (-1.95, -2.75, 1.14), (-1.20, .0, .74), 48), (782, (-1.42, -2.60, .98), (HX, -.05, .74), 46), (800, (-1.30, -2.52, .98), (HX + .04, -.05, .76), 46), (826, (-.96, -2.18, 1.02), (-1.12, -.05, .82), 46), (846, (-1.24, -2.15, 1.0), (-1.30, -.08, .78), 46), (872, (-1.72, -1.98, .92), (-1.66, -.15, .70), 46), (896, (-1.62, -1.92, .92), (-1.60, -.15, .70), 45), (914, (-1.42, -1.80, 1.02), (HX, -.12, .86), 41), (931, (-1.40, -1.50, 1.0), (HX, -.12, .90), 36)]
+KA = [(0, (-2.90, -1.74, 1.26), (-1.00, .02, .82), 53), (30, (-2.84, -1.72, 1.22), (-1.02, .02, .80), 51), (61, (-2.72, -1.72, 1.10), (-1.12, -.02, .76), 47), (76, (-2.50, -1.92, .74), (-1.12, -.06, .56), 48), (88, (-2.20, -2.05, .46), (-1.18, -.06, .44), 46), (95, (-2.02, -1.98, .58), (-1.30, -.04, .58), 45), (105, (-1.66, -1.94, 1.14), (-1.36, -.08, .84), 44), (111, (-1.20, -1.90, 1.36), (-.2, .0, 1.12), 46), (118, (1.15, -.92, 1.80), (3.4, .46, 1.74), 38), (123, (2.45, .28, 1.79), (3.9, .53, 1.80), 32)]
+KB_ = [(537, (-1.22, -2.45, 1.16), (HX, .0, .90), 48), (556, (-1.44, -2.55, 1.10), (HX, .0, .78), 48), (574, (-2.55, -2.35, 1.35), (-.75, .0, .76), 52), (592, (-3.10, -2.05, 1.44), (-.45, .05, .76), 54), (612, (-2.66, -2.95, 1.16), (-2.66, -.10, .78), 57), (640, (-2.46, -2.90, 1.06), (-2.66, -.12, .76), 55), (655, (-1.62, -2.30, 1.02), (-1.55, -.10, .74), 46), (676, (-1.34, -1.86, 1.02), (HX, -.12, .76), 44), (700, (-1.30, -2.10, 1.06), (HX, -.05, .82), 46), (716, (-1.62, -2.35, 1.18), (-1.25, .0, .80), 48), (736, (-2.85, -2.10, 1.40), (-.72, .0, .74), 53), (756, (-1.95, -2.75, 1.14), (-1.20, .0, .74), 48), (782, (-1.42, -2.60, .98), (HX, -.05, .74), 46), (800, (-1.30, -2.52, .98), (HX + .04, -.05, .76), 46), (826, (-.92, -2.25, 1.02), (-1.06, -.05, .84), 48), (846, (-1.24, -2.15, 1.0), (-1.30, -.08, .78), 46), (872, (-1.72, -1.98, .92), (-1.66, -.15, .70), 46), (896, (-1.62, -1.92, .92), (-1.60, -.15, .70), 45), (914, (-1.42, -1.80, 1.02), (HX, -.12, .86), 41), (931, (-1.40, -1.50, 1.0), (HX, -.12, .90), 36)]
 KICKS += [(61, .45), (105, .7), (TIGHT, .7), (LAUN, .7), (ONYOU, .5)]
 def scene_a(f):
     sw = .022 * math.sin(f * .115); rp = ropeline(f, 1., sw, .010 * math.exp(-max(0, f - 59) / 7) * (f >= 59) + .012 * math.exp(-max(0, f - 103) / 6) * (f >= 103))
@@ -50,8 +50,9 @@ def scene_b(f):
             if i == 0 and f >= 800: q = e2(f, 842, 868); hd = (lerp(hd[0], .34, q), lerp(hd[1], .30, q), lerp(hd[2], .12, q)); ex = "bs_drool" if f >= 850 else ex
             sit(a, f, XS[i], ex, k, rp, up=u, head=hd, ln=ln, nb=f >= 752, bob=kw["bob"] * zs + (.012 * math.sin(phs) * snore if i == 2 else 0))
             if f >= 752 + 3 * d: closed(a, ex)
+            if i == 2: a.wal.location.z = a.wz + .034 * (.5 - .5 * math.sin(phs - .5)) * snore + .012 * e2(f, 752, 764); a.wal.rotation_euler = (.06, .10 * math.sin(f * 1.3) * snore * (math.sin(phs) > 0) * math.sin(phs), 0)
         else:
-            s = e2(f, SIT0, SIT1); ex = pick(f, "nervous", (SIT1, "worried"), (570, "smile"), (578, "nervous"), (596, "worried"), (614, "pt_huh"), (TIGHT, "shock"), (657, "tn_down"), (672, "tn_cross"), (686, "worried"), (OVER, "confused"), (LEAN + 2, "pt_fear"), (752, "worried"), (LAUN - 2, "ck_dizzy"), (799, "bored"), (SNOR - 8, "pained"), (836, "rm_dead"), (854, "bs_huh"), (DROO - 3, "pt_fear"), (ONYOU - 1, "pt_scream"), (904, "bs_beg"), (916, "rm_dead"))
+            s = e2(f, SIT0, SIT1); ex = pick(f, "nervous", (SIT1, "worried"), (570, "smile"), (578, "nervous"), (596, "worried"), (614, "pt_huh"), (TIGHT, "shock"), (657, "tn_down"), (672, "tn_cross"), (686, "worried"), (OVER, "confused"), (LEAN + 2, "pt_fear"), (752, "worried"), (LAUN - 2, "ck_dizzy"), (799, "bored"), (SNOR - 8, "pained"), (836, "rm_dead"), (854, "bs_huh"), (DROO - 3, "pt_fear"), (ONYOU - 1, "shock"), (904, "bs_beg"), (916, "rm_dead"))
             lookw = e2(f, 606, 616) * (1 - e2(f, 646, 656)); yw = .30 * math.sin((f - 560) * .20) * e2(f, 556, 564) * (1 - e2(f, 594, 604)) - .55 * lookw + .42 * e2(f, 806, 818) * (1 - e2(f, 842, 852)) - .46 * e2(f, 852, 862) * (1 - e2(f, 902, 912)); nd = .20 * e2(f, 652, 660) * (1 - e2(f, 684, 692)) + .12 * e2(f, LEAN, LEAN + 10) + .16 * e2(f, 852, 862) * (1 - e2(f, 896, 906)) + .16 * e2(f, 908, 926)
             tl = .05 * math.sin(f * .05) + .10 * math.sin((f - 745) * .20) * e2(f, 743, 752) * (1 - e2(f, 790, 806)); wv = 1 - s; lx = 1 if ex in ("pt_huh",) else 0
             sit(a, f, HX, ex, k, rp, up=u, head=(yw, tl, nd), ln=ln, dy=-.335 * (1 - s), dz=-ZS * (1 - s), lf=.26 * math.sin(math.pi * s), nb=ex in ("nervous",), bob=.006 * math.sin(f * .12) + .02 * bump(f, SIT1 + 1, 4), arms={} if s >= 1 else {"L": V((HX + .115, -.235 - .335 * (1 - s) * .5, lerp(.56, .47, s))), "R": V((HX - .115, -.235 - .335 * (1 - s) * .5, lerp(.56, .47, s)))}) if True else None
@@ -60,7 +61,7 @@ def scene_b(f):
     # the warden hauls hand over hand
     if HAUL - 40 < f < 672:
         out = e2(f, 662, 671); ph = st * 3; b = abs(math.sin(math.pi * ph)) if 0 < st < 1 else 0; hx = -2.90; yk = .10 * b * (st < 1); x = -3.13 - .05 * b
-        h1 = V((hx - yk, -.20, .62 + .02 * b)); h2 = V((-3.02 - yk * .5, -.27, .56)); ex = pick(f, "ip_sly", (HAUL + 4, "ck_strain"), (TIGHT, "cc_teeth"), (656, "smug")); WA.at(x, -.12, 74).pose(f, ex, armL=h2, armR=h1, lean=-.16 * b - .04, legs=((.10, -.10, 0), (-.10, .10, 0)), head_nod=.06, nb=ex == "ck_strain"); TL.set(tail(1, f, h1 + V((0, -.0, .0)), h2))
+        h1 = V((hx - yk, -.20, .62 + .02 * b)); h2 = V((-3.02 - yk * .5, -.27, .56)); ex = pick(f, "ip_sly", (HAUL + 4, "ck_strain"), (TIGHT, "cc_teeth"), (656, "smug")); WA.at(x, -.12, 62).pose(f, ex, armL=h2, armR=h1, lean=-.16 * b - .04, legs=((.10, -.10, 0), (-.10, .10, 0)), head_yaw=-.34, head_nod=.06, nb=ex == "ck_strain"); TL.set(tail(1, f, h1 + V((0, -.0, .0)), h2))
     else: WA.hide(); TL.set(tail(0, f))
     # pegs and socks drop onto the rope like on a washing line, and fly off again
     for i, o in enumerate(PG):
@@ -70,7 +71,7 @@ def scene_b(f):
     for j in (0, 1): t = (f - LAUN - 4 - 7 * j) % 15; q = 0 <= f - LAUN - 4 - 7 * j < 15; p = HE.ch.hand_world("LR"[j]); dropat(DR[j], p + V((0, -.03, -.05 - .0065 * t * t)), .017 * min(1, t / 3) * q * (p.z - .05 - .0065 * t * t > .02))
     # the snore, the drool
     [show(z, 0) for z in Z1.o + Z2.o]
-    if f > 800: Z1.at(f, L[2].ch.head.matrix_world.translation + V((.12, -.10, .22)), 40, e2(f, 806, 816) * (1 - e2(f, 846, 856)))
+    if f > 800: Z1.at(f, L[2].ch.head.matrix_world.translation + V((-.06, -.16, .24)), 40, e2(f, 806, 816) * (1 - e2(f, 846, 856)))
     if f > 762: Z2.at(f, L[5].ch.head.matrix_world.translation + V((.10, -.10, .2)), 60, e2(f, 762, 770))
     m = L[0].ch.head.matrix_world @ V((.052, -.205, -.115)); hh = HE.ch.hand_world("R"); g = e2(f, 852, DROO + 4); DET = ONYOU - 6; tgt = V((hh.x, hh.y - .0, hh.z + .026))
     if 852 < f:
