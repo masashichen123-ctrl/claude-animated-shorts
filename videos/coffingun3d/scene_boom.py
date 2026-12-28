@@ -25,7 +25,7 @@ def anim(f):
     u = ez(f, 792, FULL); on(FIL, before and f >= 792); FIL.location = (0, .47, lerp(-1.0, 0, u)); FIL.scale = (1, 1, 1 + .20 * damp(f - FULL, 3, 1.) * (f > FULL)); c = ez(f, COVER, COVER + 15); on(FIL2, f >= COVER); FIL2.location = (0, .47, lerp(-.62, 0, c)); on(HEAP, not before); HEAP.scale = (1, 1, 1 - .25 * c)
     for i, q in enumerate(CLD):
         if f < 806: t = (f - 790.5 - i * .75) / 5.; a = V((-.6 + 1.25 * ((i * 5) % 9) / 8, .22 + .42 * ((i * 7) % 5) / 4, 0)); on(q, 0 < t < 1); q.location = a + V((0, -.1 * (1 - t), lerp(1.0, lerp(-.32, .16, u), t * t))); q.rotation_euler = (t * 4, i, 0)
-        elif f >= COVER - 4: g = i % 2; t = (f - (COVER, COVER + 9)[g] - ((i * 5) % 7) * .28) / 9.; on(q, 0 < t < 1); a = V((1.22, .16 + .05 * (i % 3), .62 + .05 * ((i * 3) % 4))); b = V((-.45 + .85 * ((i * 5) % 13) / 12, .22 + .10 * (i % 5), .28)); q.location = a.lerp(b, t) + V((0, 0, (1.5 + .22 * ((i * 3) % 5)) * t * (1 - t))); q.rotation_euler = (t * 5, i, 0)
+        elif f >= COVER - 4: g = i % 2; t = (f - (COVER, COVER + 9)[g] - ((i * 5) % 7) * .28) / 9.; on(q, 0 < t < 1); a = V((.80, -.10 + .04 * (i % 3), 1.06 + .04 * ((i * 3) % 4))); b = V((-.45 + .85 * ((i * 5) % 13) / 12, .22 + .10 * (i % 5), .28)); q.location = a.lerp(b, t) + V((0, 0, (1.1 + .22 * ((i * 3) % 5)) * t * (1 - t))); q.rotation_euler = (t * 5, i, 0)
         else: on(q, False)
     if f < 812: puff(PT, f, FULL - 3, (0, .1, .06), .80, .13, 14, .16)
     # ---------------- coffin, feet, gun
@@ -63,7 +63,7 @@ def anim(f):
     for g, x, y in ((TUG[0], -1.6, .1), (TUG[1], -1.65, .1), (TUG[2], -1.7, .1), (892, -1.75, .2), (BOMBF, 0, .05)):
         if g < f < g + 14 and not before: puff(PF, f, g, (x, y, .03), .55 if g == BOMBF else .22, .13 if g == BOMBF else .08, 13, .16)
     # ---------------- owl on the neighbour's stone
-    jp = bump(f, BOOM + 4, 7); OW.pose(f, (1.35, 2.34, .795 + .25 * jp), -8, (-.7 * ez(f, 830, 836) * (1 - ez(f, 893, 899)) + .5 * ez(f, 918, 924) * (1 - ez(f, 1002, 1006))), (-.4 if 826 < f < 895 else .3 if f > 915 else 0, .1), 1. if 800 < f < 812 else 0, 1 + .15 * jp)
+    jp = bump(f, BOOM + 4, 7); dk = ez(f, 915, 922); OW.pose(f, (1.35, 2.34 + .34 * ez(f, 914, 918), .795 + .25 * jp + .20 * math.sin(math.pi * dk) - .75 * ez(f, 917, 926)), -8, (-.7 * ez(f, 830, 836) * (1 - ez(f, 893, 899)) + .5 * ez(f, 918, 924) * (1 - ez(f, 1002, 1006))), (-.4 if 826 < f < 895 else .3 if f > 915 else 0, .1), 1. if 800 < f < 812 else 0, 1 + .15 * jp)
     # ---------------- the second man
     if f < 892: HW.hide(); BO.r.location = (40, 0, 0); SH.location = (1.72, 1.02, .60); hold(SH, V((1.80, 1.02, .72)), V((.14, .05, 1)))
     else:
