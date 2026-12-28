@@ -34,7 +34,7 @@ class Robe:
         if rows: mi = np.zeros((nv - 1, nu - 1 if open_ else nu), int); [mi.__setitem__(slice(a, b), m) for a, b, m in rows]; s.g.paint(mi)
         s.col = np.zeros(nv)
         s.pose()
-    def pts(s, gap=0., lean=0., sway=(0., 0.), twist=0., flare=0., mis=0., sit=0., seat=None, hem=None):
+    def pts(s, gap=0., lean=0., sway=(0., 0.), twist=0., flare=0., mis=0., sit=0., seat=None, hem=None, bench=None):
         """gap 0 closed (edges overlap) .. 1 hangs open at the back; mis = one button wrong: one edge higher than the other"""
         nu, nv = s.g.nu, s.g.nv; ang = None
         if s.op: a0 = lerp(-.13, 1.15, gap); ang = D2(-90) - a0 - (math.tau - 2 * a0) * np.linspace(0, 1, nu)          # clockwise from the front, so the outside is outside
@@ -43,7 +43,9 @@ class Robe:
         if s.op:
             u = np.linspace(-1, 1, nu)[None]; G[..., 2] += mis * u * np.minimum(1, .35 + v[:, None]); lift = .016 * np.clip((u - .80) / .2, 0, 1) * (1 - gap); r = np.hypot(G[..., 0], G[..., 1]); G[..., 0] *= 1 + lift / r; G[..., 1] *= 1 + lift / r
         r = np.hypot(G[..., 0], G[..., 1]); k = 1 + s.col[:, None] / r; G[..., 0] *= k; G[..., 1] *= k
-        G = sitbend(G, sit, .60, seat); up = np.maximum(G[..., 2] - .60, 0); G[..., 1] -= up * math.tan(lean); return G
+        G = sitbend(G, sit, .60, seat)
+        if bench: q = np.clip((G[..., 1] - bench[0] + .07) / .07, 0, 1); q = q * q * (3 - 2 * q); low = lerp(-1., bench[1], q) if False else bench[1] - (1 - q) * .5; G[..., 2] = np.maximum(G[..., 2], np.where(q > 0, low, -9))        # nothing hangs through the bench
+        up = np.maximum(G[..., 2] - .60, 0); G[..., 1] -= up * math.tan(lean); return G
     def pose(s, **k): s.g.set(s.pts(**k))
     def set(s, G): s.g.set(G)
     def vis(s, on): s.g.vis(on)
@@ -64,9 +66,9 @@ def cap_n(ch):
 class Lady(Act):
     """Rosa: berry coat (one button wrong), mustard hat, white curls, teal handbag"""
     co = None; dr = None
-    def dress(s, lean=0., sway=(0., 0.), sit=0., seat=None, mis=.030, gap=0., coat=True, flare=0.):
-        s.dr.pose(lean=lean, sway=sway, sit=sit, seat=None if seat is None else seat + .014)
-        if coat: s.co.pose(lean=lean, sway=sway, sit=sit, seat=seat, mis=mis, gap=gap, flare=flare)
+    def dress(s, lean=0., sway=(0., 0.), sit=0., seat=None, mis=.030, gap=0., coat=True, flare=0., bench=None):
+        s.dr.pose(lean=lean, sway=sway, sit=sit, seat=None if seat is None else seat + .014, bench=bench and (bench[0], bench[1] + .014))
+        if coat: s.co.pose(lean=lean, sway=sway, sit=sit, seat=seat, mis=mis, gap=gap, flare=flare, bench=bench)
         s.buttons_(gap, mis)
     def buttons_(s, gap=0., mis=.03):
         for i, b in enumerate(s.bt): p, n = s.co.g.at(.965, (.24, .42, .60)[i], .010); b.location = p; b.rotation_euler = n.to_track_quat("-Y", "Z").to_euler()
@@ -236,3 +238,5 @@ def mv(a, f, x, y, yaw, d, m, st=.24, **k): """walk of a figure in a robe: plant
 def path(P_, f0, f1, f, e=ss):
     """place on a line of points between two frames: x, y, heading (degrees, 0 = to the camera), way gone, how much walking"""
     P_ = [V((*p, 0)) for p in P_]; L = [0.]; [L.append(L[-1] + (b - a).length) for a, b in zip(P_, P_[1:])]; u = clamp((f - f0) / (f1 - f0)); q = .55 * e(u) + .45 * u; d = q * L[-1]; pt = lambda d: next((P_[i].lerp(P_[i + 1], (d - L[i]) / (L[i + 1] - L[i])) for i in range(len(P_) - 1) if d <= L[i + 1] + 1e-9), P_[-1]); p = pt(clamp(d, 0, L[-1])); h = pt(min(d + .22, L[-1])) - pt(max(d - .22, 0)); return p.x, p.y, math.degrees(math.atan2(h.x, -h.y)), d, ss((f - f0) / 7) * ss((f1 - f) / 7)
+
+def benchof(a, y=.425, seat=SEAT): """front edge and top of the bench in the own space of a figure facing the camera"""; return ((y - a.y) / a.ch.scale, (seat + .010 - a.z) / a.ch.scale)
