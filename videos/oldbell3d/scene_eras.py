@@ -68,7 +68,7 @@ def anim(f):
     E = era(f); v = gpos(f, CAM); a = (V(v[:3]), V(v[3:6]), v[6]); cams(f, [(f - 1, 0, f + 1, *a, *a, 0, 9, (0, .2, .9), 0)]); B.run(f); B.face(); w = math.sin(f * .15); [show(o, 0) for o in STR]
     for k in range(9): of = (OFF[k] - E) * ST5; ER[k].rotation_euler = (0, 0, D2(-of)); vis(ER[k], abs(of) < 90)
     FL.rotation_euler = (0, 0, D2(E * ST5)); [flick(e, f, i) for i, e in enumerate(FI)]; PDL.rotation_euler = (0, .18 * math.sin(f * .23), 0)
-    on = ss((f - BULB + 1) / 3); lit = f >= BULB; seen = abs(1 - E) * ST5 < 90; vis(BU[0], seen and not lit); vis(BU[1], seen and lit); [show(g, (1 + .03 * math.sin(f * 1.3)) * on * (1 + .25 * bump(f, BULB + 3, 5))) for g in GL]; [vis(g, seen and lit) for g in GL]; show(RAYS, on * (1 + .10 * math.sin(f * .6))); vis(RAYS, seen and lit); LB.rotation_euler = (.03 * w, .07 * math.sin(f * .12 + 1), 0)
+    on = ss((f - BULB + 1) / 3); lit = f >= BULB; seen = abs(1 - E) * ST5 < 90; vis(BU[0], seen and not lit); vis(BU[1], seen and lit); [show(g, (1 + .03 * math.sin(f * 1.3)) * on * (1 + .25 * bump(f, BULB + 3, 5))) for g in GL]; [vis(g, seen and lit) for g in GL]; show(RAYS, on * (1 - ss((f - 610) / 6)) * (1 + .10 * math.sin(f * .6))); vis(RAYS, seen and lit); LB.rotation_euler = (.03 * w, .07 * math.sin(f * .12 + 1), 0)
     pl = (f - AIR) / 15.; PL.location = (pl * 1.05 + .10, RW + 1.05, 1.66 + .08 * math.sin(f * .21) + .05 * pl); PL.rotation_euler = (.12, -.06 + .05 * math.sin(f * .19), .10); PRP.rotation_euler = (f * 1.9, 0, 0); [setattr(e, "rotation_euler", (0, .30 * math.sin(f * .8 - i * 1.1) - .04, 0)) for i, e in enumerate(SCF)]
     vis(CND, False); vis(TPH, False); vis(TPR, False); vis(SHE, False)
     for k, pair in enumerate(CAST):
@@ -80,7 +80,7 @@ def anim(f):
                 ex = ("cc_narrow" if q < 0 else "tn_awe") if f < 580 else "happy"
                 if q > 0: nr = P(.42, .24, .585)
             elif k == 1:
-                y, n = look_at(a, P(0, .55, 1.80)); u = ss((f - 588) / 6); kw = dict(head_yaw=y * .6 * u, head_nod=lerp(.08, clamp(n, -.30, .2), u), head_tilt=.04 * t); ex = ("skeptical", "rm_puzzle")[q > 0] if not lit else ("gr_awe", "hh_star")[q > 0]; look = 0; j = bump(f, BULB + 3, 8); fr = P(q * .70, .44, .62).lerp(P(q * .72, .46, 1.12 + .03 * math.sin(f * .7)), on); nr = P(q * .24, .47, .60).lerp(P(q * .27, .42, .98 + .03 * math.sin(f * .7 + 1)), on); kw["bob"] = .04 * j
+                y, n = look_at(a, P(0, .55, 1.80)); u = ss((f - 588) / 6); kw = dict(head_yaw=y * .6 * u, head_nod=lerp(.08, clamp(n, -.30, .2), u), head_tilt=.04 * t); ex = ("skeptical", "rm_puzzle")[q > 0] if not lit else ("gr_awe", "hh_star")[q > 0]; look = 0; j = bump(f, BULB + 3, 8); fr = P(q * .70, .44, .62).lerp(P(q * .72, .46, 1.12 + .03 * math.sin(f * .7)), on); nr = P(q * .24, .47, .60).lerp(P(q * .27, .42, .98 + .03 * math.sin(f * .7 + 1)), on * (1 - .9 * ss((f - 611) / 6))); kw["bob"] = .04 * j
             elif k == 2:
                 sh = ss((f - TEL + 3) / 4) * (1 - ss((f - 646) / 5)) 
                 if q < 0: ex = "smile" if f < TEL - 2 else "pc2_yell" if f < 646 else "happy"; nr = P(-.40, .24, .70); fr = P(-.735, .64, .95 + .006 * math.sin(f * 1.9) * sh); kw = dict(head_yaw=.10, head_nod=.02 - .06 * sh, head_tilt=.06); look = 0
