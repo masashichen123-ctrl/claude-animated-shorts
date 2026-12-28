@@ -16,7 +16,7 @@ QZ = .55; STN = T.toon("hb_stone", "#ffffff", tex=ctex("quay", (1024, 1024), lam
 def bollard(n, x, y): o = lathe(n, [(0, 0), (.15, 0), (.12, .10), (.11, .26), (.19, .30), (.19, .37), (.12, .42), (0, .43)], BLKM, "noline", 28); o.location = (x, y, QZ); I(o, .012)
 [bollard(f"bo{i}", x, -3.05 - .55) for i, x in enumerate((-8.4, -3.4, 1.4, 8.9))]
 CRT = T.toon("hb_crate", "#ffffff", tex=P.planks("hb_crate", "#d89a54", "#8a5634", 4, joints=False, size=512, seed=3), shadow=(.60, .50, .80), ao=False)
-for i, (x, y, z, s, a) in enumerate(((-6.6, -5.0, 0, .85, 8), (-5.7, -5.5, 0, .7, -14), (-6.5, -5.05, .85, .6, 25), (-1.3, -5.2, 0, .8, -8), (1.3, -5.9, 0, .7, 12), (7.4, -4.6, 0, .8, 12), (8.2, -5.1, 0, .7, -9))): o = ib(f"cr{i}", s, s, s, (x, y, QZ + z + s / 2), CRT, .014, rot=(0, 0, D2(a))); T.uv_box(o, s)
+for i, (x, y, z, s, a) in enumerate(((-6.6, -5.0, 0, .85, 8), (-5.7, -5.5, 0, .7, -14), (-6.5, -5.05, .85, .6, 25), (7.4, -4.6, 0, .8, 12), (8.2, -5.1, 0, .7, -9))): o = ib(f"cr{i}", s, s, s, (x, y, QZ + z + s / 2), CRT, .014, rot=(0, 0, D2(a))); T.uv_box(o, s)
 for i, (x, y, c) in enumerate(((-4.6, -4.35, "#262033"), (-4.1, -4.75, "#fffaf0"), (-.1, -4.7, "#2f7fe8"), (.45, -5.0, "#ff8a2a"), (2.5, -4.5, "#fffaf0"), (6.5, -4.9, "#2fae7a"))): o = _cyl(f"bk{i}", .20, .40, (x, y, QZ + .20), sf("hbtin", "#cfd6e4", gloss=.4)); I(o, .012); o = _cyl(f"bkp{i}", .175, .02, (x, y, QZ + .405), sf(f"hbp{c[1:]}", c, gloss=.4)); I(o, 0)
 # ---------------- the crane with its box, the admiral in it
 CX, CY = 4.6, -4.5; TW = V((9.6, -7.2, 0)); YE = sf("hb_yel", "#ffb62e", gloss=.25); L_ = [(TW + V((a * .5, b * .5, QZ)), TW + V((a * .3, b * .3, 15.))) for a in (-1, 1) for b in (-1, 1)]; seg = list(L_)
@@ -41,7 +41,7 @@ def anim(f):
     su = -.40; S2.at(su * LB(1.), -1.05, 12); S2.z = float(ZT(su)) + M.location.z; S2.pose(f, E_(f, (598, "pt_ooh"), (615, "laugh")), armL=(.17, -.26, .66), armR=(-.26, -.08, 1.10 + .06 * math.sin(f * .7)), head_yaw=lerp(-.4, .6, ss((f - 604) / 40)), head_nod=.15)
     # ---- admiral goes up in his box
     u = ss((f - 640) / 56); bz = QZ + .03 + 8.6 * u + .05 * math.sin(f * .13) * u; BX.location = (CX, CY, bz); BX.rotation_euler = (.020 * math.sin(f * .10) * u, .035 * math.sin(f * .083) * u, 0); WI.scale = (1, 1, 1); dz = ss((f - 698) / 4)
-    yw = key(f, (640, 20), (655, 34), (668, 62), (676, 58), (688, -58), (694, -50), (701, 2), (717, -2)); q = (f - 699) * .42
+    yw = key(f, (640, 20), (655, 30), (666, 40), (674, 38), (686, -40), (694, -34), (701, 2), (717, -2)); q = (f - 699) * .42
     AD.at(0, -.06, yw); AD.z = .075; aL = V((.27, -.20, .52)).lerp(V((.24, -.13, 1.02)), ss((f - 664) / 6) * (1 - ss((f - 692) / 5))); aR = V((-.27, -.20, .52)); 
     AD.pose(f, E_(f, (598, "skeptical"), (640, "nervous"), (656, "pt_ooh"), (672, "gr_awe"), (698, "tn_dizzy")), armL=tuple(aL.lerp(V((.30, -.20, .54)), dz)), armR=tuple(aR), head_yaw=.10 * math.sin(f * .16) * (1 - dz) + .16 * math.sin(q) * dz, head_tilt=.05 * math.sin(f * .12) + .20 * math.cos(q) * dz, head_nod=-.16 - .10 * ss((f - 690) / 8), lean=.03 + .05 * math.sin(q + 1) * dz, look=0)
     for i, b in enumerate(FG): t = f - 660; b.put(V((-3.5 + 3.2 * i + .09 * t, 4.5 + 2. * i, 10.6 + .9 * i + .3 * math.sin(f * .06 + i))), 4 + 6 * math.sin(f * .05 + i), f + i * 9, .9, 8 * math.sin(f * .05 + i))
