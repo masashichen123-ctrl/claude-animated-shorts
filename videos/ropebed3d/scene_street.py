@@ -6,7 +6,7 @@ LON, FREEZE, BROKE, BUY, WARM, NIGHT_ = 137, 163, 196, 220, 230, 255; YH = 1.35
 # ---------------- ground, houses, a gap with the lane and the clock tower
 SNM = mk("rb_sng", "#e8eeff", shade=(.62, .68, .98)); G_ = []
 for j in range(46):
-    y = lerp(-6, 18, (j / 45) ** 1.6); G_.append([V((x, y, .035 * math.sin(x * 1.9 + y) + .025 * math.sin(x * 3.7 - y * 1.3) - .02)) for x in np.linspace(-9, 9, 90)])
+    y = lerp(-6, 18, (j / 45) ** 1.6); G_.append([V((x, y, (.035 * math.sin(x * 1.9 + y) + .025 * math.sin(x * 3.7 - y * 1.3) - .02) * (1 - math.exp(-(y / .75) ** 4)))) for x in np.linspace(-9, 9, 90)])     # trodden flat where he walks
 grid_obj("sng", G_, SNM, ol=0); H1 = [ldn("h0", -5.15, YH, 2.5, 3.5, "#8a5a9a", 3, .4, 2), ldn("h1", .10, YH, 1.9, 3.1, "#b8604a", 7, .5, 2), ldn("h2", 2.35, YH, 2.5, 3.9, "#7a64b0", 11, .5, 2, gz=2.15), ldn("h3", 5.0, YH, 2.6, 3.2, "#b8604a", 5, .5, 2)]
 [ldn(f"k{i}", *q) for i, q in enumerate(((-3.9, 5.6, 2.2, 3.4, "#6a5aa8", 4, .6, 2), (-1.15, 5.9, 2.4, 2.9, "#9a5a80", 9, .6, 2), (-6.4, 6.0, 2.6, 4.0, "#7a5aa0", 2, .6, 2), (1.4, 6.0, 2.4, 3.6, "#7a5aa0", 6, .6, 2), (-5.3, 10.5, 3, 3.6, "#5a5ab0", 14, .6, 3), (.2, 10.5, 3.2, 3.9, "#5a5ab0", 15, .6, 3), (4.2, 10.0, 3.2, 4.4, "#5a5ab0", 16, .6, 3)))]
 # the clock tower (our own simple one)
@@ -15,7 +15,7 @@ CLK = Clock("tclk", .54, TW_, (0, -.03, 5.55)); CLK.hand(9.1); o = lathe("tw3", 
 MO_ = T.ell("moon", (1.5, .1, 1.5), (3.6, 40, 17.5), T.flat("rb_moon", "#fff2b8", 1.05), c="noline", seg=40, rings=20); MO_.visible_shadow = False; glow("mgl", (3.6, 39, 17.5), 4.2, "#fff2b8", .30)
 SK_ = T.box("skyb", (90, .1, 60), (0, 46, 22), emit_tex("rb_sky", tex("rb_skyt", (64, 800), lambda d, S: gradient(d, S, "#141f66", "#2f48a8", "#8a8edc"))), c="noline"); uvplane(SK_); SK_.visible_shadow = False
 # ---------------- lamp post, railings in front, barrel
-lamppost("lp", -.98, .72, .80); LG = glow("lpg", (-.98, .60, 1.98), .85, "#ffd86a", .50); snowcap("lps", [(-1.10, 2.26), (-.86, 2.26)], .60, .84, .06); LF = glow("lpf", (-.98, .25, .055), (1.25, .75), "#ffd86a", .34, flat=True)
+lamppost("lp", -.98, .72, .80); LG = glow("lpg", (-.98, .60, 1.98), .85, "#ffd86a", .50); snowcap("lps", [(-1.10, 2.26), (-.86, 2.26)], .60, .84, .06); LF = glow("lpf", (-.98, .25, .016), (1.25, .75), "#ffd86a", .34, flat=True)
 for s, (x0, x1) in enumerate(((-5.0, -3.05),)):
     lattice(f"ra{s}", [(x0 + .17 * i, x0 + .17 * i + .035) for i in range(12)], [(.0, .04), (.52, .57)], -1.72, -1.685, IRON, .008); snowcap(f"ras{s}", [(x0 - .03, .57), (x0 + 1.95, .57)], -1.76, -1.64, .07)
 e = _em("brl"); e.location = (3.55, .72, 0); A(e, lathe("br0", [(0, -.05), (.23, -.05), (.27, .12), (.29, .33), (.27, .54), (.23, .66), (0, .66)], WOODL, "noline", 36, smooth=True), .010); [A(e, torus(f"br{i}", r, .014, (0, 0, z), O_, IRON, c="noline", seg=36, rs=8), .004) for i, (r, z) in enumerate(((.272, .14), (.272, .52)))]; snowcap("brs", [(-.24, .65), (.24, .65)], -.22, .22, .13, e)
