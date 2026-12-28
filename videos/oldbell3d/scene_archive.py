@@ -99,6 +99,6 @@ def anim(f):
             t = ((f - 952 - 5 * i) % 27) / 18.; a, s_ = ((PI, -1), (AD, 1), (PR, 1), (PI, 1), (AD, -1), (PR, -1), (PI, -1), (AD, 1), (PR, 1))[i]
             if f - 952 - 5 * i >= 0 and t < 1 and f < 1012: c = a.ch.head.matrix_world.translation; o.location = c + V((s_ * (.27 + .13 * t), -.03, .15 + .16 * t - .30 * t * t)); show(o, .9 * math.sin(math.pi * t) ** .5 * (1 - ss((f - 1004) / 8)))
 def moth(f):
-    t = max(0, f - GONE + 8); u = min(1, t / 9); b = V((CX, .80, 1.42)); r = .10 + .008 * t; return b + V((-.10 * u - .004 * t + r * math.sin(t * .22) * u, -.05 * u - .012 * t, .035 + .24 * ss(t / 14) + .010 * t + .04 * math.sin(t * .5) * u))
+    t = max(0, f - GONE + 8); u = min(1, t / 9); b = V((CX, .80, 1.03)); r = .10 + .008 * t; return b + V((-.10 * u - .004 * t + r * math.sin(t * .22) * u, -.05 * u - .012 * t, .665 * ss(t / 17) + .010 * t + .04 * math.sin(t * .5) * u))
 KICKS += [(KNOW, .45), (SHUT, .35), (STOP, .4), (EVER, .5)]
 if __name__ == "__main__": run2(anim)
