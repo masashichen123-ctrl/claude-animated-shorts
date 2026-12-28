@@ -372,11 +372,11 @@ class Coffin:
         for i in range(19):
             zz = lerp(.075, .93, i / 18); hw = np.interp(zz, [0, 1.0], [.17, .345]) * .855; G.append([V((hw * u, -.240 - .15 * (1 - u * u) ** .5 * (1 - .3 * abs(i / 9 - 1) ** 3) - .010 * math.sin(i * 1.1 + u * 4), zz)) for u in np.linspace(-1, 1, 17)])
         s.bl = grid_obj(name + "bl", G, mk("rb_blk" + col[1:], col), ol=.009, two=.02); s.bl.parent = e; gx = [V((u * .855 * float(np.interp(.93, [0, 1.], [.17, .345])), -.247 - .15 * (1 - u * u) ** .5, .925)) for u in np.linspace(-.97, .97, 15)]; A(e, tubeobj(name + "hm", gx, .028, mk("rb_hem", "#fff0c8"), 0), .007)
-        for i, (px, pz, cc) in enumerate(((-.08, .70, "#ffd23f"), (.10, .50, "#ff7a5a"), (-.06, .30, "#7fd08a"), (.13, .78, "#c07af0"))): q = T.ell(f"{name}pt{i}", (.062, .012, .062), (px, -.243 - .15 * math.sqrt(1 - (px / .28) ** 2), pz), mk("pat" + cc[1:], cc), c="noline", seg=20, rings=8); A(e, q, .005)
+        for i, (px, pz, cc) in enumerate(((-.08, .70, "#ffd23f"), (.10, .50, "#ff7a5a"), (-.06, .30, "#7fd08a"), (.13, .78, "#c07af0"))): hw = float(np.interp(pz, [0, 1.0], [.17, .345])) * .855; u = px / hw; K = .15 * (1 - .3 * abs((pz - .075) / .855 * 2 - 1) ** 3); sq = math.sqrt(1 - u * u); q = T.ell(f"{name}pt{i}", (.058, .024, .058), (0, 0, 0), mk("pat" + cc[1:], cc), c="noline", seg=24, rings=12); g = _em(f"{name}pg{i}"); g.parent = s.bl; g.location = (px, -.240 - K * sq, pz); g.rotation_euler = (0, 0, math.atan2(K * u / hw, sq)); A(g, q, .005)     # patches breathe with the blanket
         ib(name + "sp", .40, .08, .62, (0, .09, 1.30), WOODK, .01, .009, e); s.a = who
     def lie(s, f, ex, armL=None, armR=None, look=0, sit=0., **k):
         """sleeper in the coffin; arms in the bed's own frame"""
-        a = s.a; s.e.rotation_euler = (-s.t, 0, 0); a.at(0, 0, 0, 0).pose(f, ex, armL=armL or (.15, -.32, .93), armR=armR or (-.15, -.32, .93), legs=((.06, -.05, .06), (-.06, -.05, .06)), look=look, **k); M_ = Matrix.Translation(s.e.location) @ Matrix.Rotation(-s.t, 4, "X"); r = a.ch.root; r.location = M_ @ V((0, -.215, .075)); r.rotation_euler = (-s.t, 0, 0)
+        a = s.a; s.e.rotation_euler = (-s.t, 0, 0); a.at(0, 0, 0, 0).pose(f, ex, armL=armL or (.15, -.32, .93), armR=armR or (-.15, -.32, .93), legs=((.06, .06, -.01), (-.06, .06, -.01)), look=look, **k); M_ = Matrix.Translation(s.e.location) @ Matrix.Rotation(-s.t, 4, "X"); r = a.ch.root; r.location = M_ @ V((0, -.215, .075)); r.rotation_euler = (-s.t, 0, 0)
 _run2 = run2
 def run2(anim, soft=(), cut=False):
     """FAST=1 with PREVIEW=1: plain colours, for checking movement quickly"""
