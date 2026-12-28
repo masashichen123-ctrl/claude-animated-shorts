@@ -314,3 +314,22 @@ def fol3(a, p): return V((a.x, a.y, a.z)) + Matrix.Rotation(a.yaw, 3, "Z") @ (V(
 def ez(f, a, b): return ss((f - a) / (b - a))
 def lin(f, a, b): return clamp((f - a) / (b - a))
 def damp(n, t, w): return math.exp(-n / t) * math.cos(n * w) if n >= 0 else 0.
+# ================================================================ the advertisement
+def pagep(d, S):
+    """newspaper page: sleeping angel on the moon, SLEEP WELL, SWEET ANGEL, and the bomb below. S = (900, 1400) times anything"""
+    w, h = S; k = w / 900; I_ = "#2a1f3a"; f = lambda s: ImageFont.truetype(FONT, int(s * k))
+    d.rectangle((0, 0, w, h), fill="#fff3d6"); d.rectangle((34 * k, 34 * k, w - 34 * k, h - 34 * k), outline=I_, width=int(9 * k)); d.rectangle((54 * k, 54 * k, w - 54 * k, h - 54 * k), outline=I_, width=int(3 * k))
+    d.rectangle((90 * k, 90 * k, w - 90 * k, 690 * k), fill="#3a43a8"); R = random.Random(9)
+    for i in range(34): x, y, r = R.uniform(110, 790), R.uniform(110, 670), R.uniform(3, 8); d.ellipse(((x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k), fill="#ffe9a8")
+    E = lambda x, y, a, b, c: d.ellipse(((x - a) * k, (y - b) * k, (x + a) * k, (y + b) * k), fill=c)
+    E(450, 420, 262, 262, I_); E(450, 420, 250, 250, "#ffe27a"); E(450, 290, 236, 200, I_); E(450, 280, 236, 200, "#3a43a8")
+    for s in (-1, 1):
+        for a, b, r in ((150, 440, 60), (205, 400, 52), (235, 345, 40)): E(450 + s * a, b, r + 9, r * .7 + 9, I_)
+        for a, b, r in ((150, 440, 60), (205, 400, 52), (235, 345, 40)): E(450 + s * a, b, r, r * .7, "#ffffff")
+    E(450, 520, 104, 122, I_); E(450, 520, 94, 112, "#ff8fb0"); E(450, 330, 150, 140, I_); E(450, 330, 138, 128, "#ffffff"); d.ellipse((350 * k, 128 * k, 550 * k, 190 * k), outline=I_, width=int(30 * k)); d.ellipse((359 * k, 137 * k, 541 * k, 181 * k), outline="#ffc62e", width=int(13 * k))
+    for s in (-1, 1): d.arc(((450 + s * 56 - 34) * k, 296 * k, (450 + s * 56 + 34) * k, 346 * k), 10, 170, fill=I_, width=int(11 * k)); E(450 + s * 92, 366, 20, 13, "#ffb0c4")
+    d.arc((420 * k, 352 * k, 480 * k, 396 * k), 15, 165, fill=I_, width=int(10 * k))
+    d.text((450 * k, 790 * k), "SLEEP WELL,", font=f(118), fill=I_, anchor="mm"); d.text((450 * k, 925 * k), "SWEET ANGEL", font=f(112), fill="#e0352f", anchor="mm")
+    E(450, 1210, 122, 122, I_); E(410, 1160, 26, 34, "#8a84c8"); d.rectangle((405 * k, 1070 * k, 495 * k, 1105 * k), fill=I_); d.rectangle((438 * k, 1030 * k, 462 * k, 1080 * k), fill=I_); d.rounded_rectangle((392 * k, 1008 * k, 508 * k, 1046 * k), 18 * k, fill="#ff3b3b", outline=I_, width=int(8 * k))
+    for s in (-1, 1): [d.line(((450 + s * (170 + 14 * j)) * k, (1130 + 62 * j) * k, (450 + s * 340) * k, (1130 + 62 * j) * k), fill="#a89cb0", width=int(15 * k)) for j in range(4)]
+def pagetex(): return tex("cg_page", (900, 1400), pagep)
