@@ -5,15 +5,16 @@ S = Set(); RO = lady(); BG = handbag(); AN = nurse("na", 0); OM = oldman(); CN =
 def page(n):
     def fn(d, S_): w, h = S_; d.rectangle((0, 0, w, h), fill="#fffaf0"); d.rectangle((0, 0, w, h * .24), fill="#e8403c"); [d.ellipse((w * x - 18, h * .08, w * x + 18, h * .08 + 36), fill="#fffaf0") for x in (.3, .7)]; d.text((w / 2, h * .62), str(n), font=ImageFont.truetype(FONT, int(h * .56)), fill="#4a3a6a", anchor="mm")
     return tex(f"gb_page{n}", (440, 500), fn)
-PG = []
+CLD = [(o, o.location.x) for o in (bpy.data.objects[f"cl{i}"] for i in range(5))]; PG = []
 for i, n in enumerate((3, 17, 8, 24, 11, 30, 5, 21, 14, 27)): o = hb(f"pg{i}", .27, .010, .31, O_, gm("alp", "#fff4e0"), .003, .007); picture(f"pgp{i}", page(n), .262, .302, (0, -.008, 0), o, d=.006); PG.append(o)
 LX, NX, SY = -.10, .47, YB + .02
 def sitbag(k, sw): """bag: 0 hanging from the hands, 1 lying on her lap"""
 def anim(f):
-    S.leaves(f); t = ss((f - 1122) / 46); sunat(lerp(62, -46, .85 * t + .15 * clamp((f - 1122) / 46)), lerp(33, 31, t) + 20 * math.sin(math.pi * t))
+    S.leaves(f); t = ss((f - 1122) / 46); sunat(lerp(74, -46, .8 * t + .2 * clamp((f - 1122) / 46)), lerp(24, 31, t) + 22 * math.sin(math.pi * t))
+    for i, (o, x0) in enumerate(CLD): o.location.x = x0 - (9 + 2 * (i % 2)) * (1 - t)            # the clouds hurry across the sky with the hours
     # ---- calendar pages blow past behind her, in from the right, out at the left
     for i, o in enumerate(PG):
-        u = (f - 953 - 4.2 * i) / 34; y = (.95, 1.5, .5, 1.7, 1.1, .6, 1.6, .9, 1.4, .55)[i]; x = lerp(2.9, -2.7, u); z = (1.75, .75, 1.95, 1.45, 2.15, .55, 1.95, 1.65, .62, 1.80)[i] + .22 * math.sin(u * 7 + i); o.location = (x, y if x < 1.4 else y, z); o.rotation_euler = (.35 * math.sin(f * .13 + i), .5 * math.sin(f * .10 + 2 * i), .55 * math.sin(f * .09 + i)); vis(o, 0 < u < 1)
+        u = (f - 953 - 4.2 * i) / 34; y = (1.05, 1.5, 1.10, 1.65, 1.25, 1.35, 1.55, 1.15, 1.45, 1.05)[i]; x = lerp(2.9, -2.7, u); z = (1.75, .75, 1.95, 1.45, 2.15, .95, 1.95, 1.65, .62, 1.80)[i] + .22 * math.sin(u * 7 + i); o.location = (x, y if x < 1.4 else y, z); o.rotation_euler = (.35 * math.sin(f * .13 + i), .5 * math.sin(f * .10 + 2 * i), .55 * math.sin(f * .09 + i)); vis(o, 0 < u < 1)
     # ---- the lady
     a1 = path([(1.45, -.50), (.80, -.46), (.18, -.40)], 953, 988, f); a2 = path([(.18, -.40), (.08, -.12), (LX, .16)], 1052, 1074, f); a3 = path([(LX, .16), (.02, -.12), (.12, -.45)], 1313, 1333, f); sit = ss((f - 1074) / 13) * (1 - ss((f - 1301) / 12))
     if f < 1050: x, y, yaw, d, m = a1; yaw = lerp(max(yaw, -56), 0, ss((f - 980) / 11)) - 34 * ss((f - 1012) / 9) * (1 - ss((f - 1034) / 10))

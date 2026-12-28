@@ -31,12 +31,12 @@ LV = [leafo(f"lv{i}", LEAFC[i % 5], 1.1) for i in range(12)]
 for i in range(12): o = leafo(f"lg{i}", LEAFC[(i * 3) % 5], 1.1); o.location = (RR.uniform(-1.6, 1.6), RR.uniform(-1.9, -.6), .012); o.rotation_euler = (math.pi / 2, 0, i)
 def anim(f):
     drift(LV, f, -2.0, 2.0, -.62, -.40, 4.2, .018, 3); sunat(-46, 32); u = f - 735
-    xl = -1.05 + .046 * u; sw = mv(RO, f, xl, -.98, 90 - 14, .046 * u, 1, expr="ip_sly" if f < 760 else "bs_want", armL=(.25, .02, .50), armR=(-.235, -.03 + .09 * math.sin(.046 * u / .94 / .48 * math.tau), .55), head_yaw=-.30, head_nod=-.04, head_tilt=.03 * math.sin(f * .2)); RO.dress(sway=(sw, .03), lean=.05); BG.location = hw(RO, "L"); BG.rotation_euler = (0, .14 * math.sin(f * .26), RO.yaw); [vis(q, xl < 1.75) for q in (RO.ch.root, BG)]
+    xl = -1.05 + .046 * u; sw = mv(RO, f, xl, -.98, 90 - 14, .046 * u, 1, expr="ip_sly" if f < 760 else "bs_want", armL=(.25, .02, .50), armR=(-.235, -.03 + .09 * math.sin(.046 * u / .94 / .48 * math.tau), .55), head_yaw=-.62, head_nod=-.04, head_tilt=.03 * math.sin(f * .2)); RO.dress(sway=(sw, .03), lean=.05); BG.location = hw(RO, "L"); BG.rotation_euler = (0, .14 * math.sin(f * .26), RO.yaw); [vis(q, xl < 1.75) for q in (RO.ch.root, BG)]
     fol = lambda x: clamp((xl - x) * .62, -.62, .62) * (1 - ss((f - 782) / 12)); lk = lambda x: (1 if xl - x > .25 else -1 if xl - x < -.25 else 0) if f < 788 else 0; no = .34 * math.sin((f - 806) * .62) * ss((f - 804) / 5) * (1 - ss((f - 824) / 6)); br = lambda i: .012 * math.sin(f * .16 + i)
     ns = {"BE": V((.17, -.20, .70)), "n": 0}; sil = lambda s, x=.17: V((s * x, -.22, .70))
     idea = ss((f - 833) / 6); li = ss((f - 852) / 10)
     # Ben: spreads his arms like a goalkeeper, is talked out of it
-    g = ss((f - 790) / 7) * (1 - ss((f - 812) / 8)); shr = ss((f - 818) / 6) * (1 - ss((f - 830) / 6)); L, R = sil(1).lerp(V((.40, -.16, 1.08)), g).lerp(V((.33, -.18, .84)), shr), sil(-1).lerp(V((-.42, -.16, 1.08)), g).lerp(V((-.35, -.18, .84)), shr)
+    g = ss((f - 790) / 7) * (1 - ss((f - 812) / 8)); shr = ss((f - 818) / 6) * (1 - ss((f - 830) / 6)); L, R = sil(1).lerp(V((.15, -.36, .97 + .035 * math.sin(f * .7))), g).lerp(V((.25, -.26, .80)), shr), sil(-1).lerp(V((-.19, -.36, .97 + .035 * math.sin(f * .7))), g).lerp(V((-.35, -.18, .84)), shr)
     BE.at(-.56 + .05 * li, YF + .36, 4, FZ); BE.pose(f, "worried" if f < 762 else "pt_fear" if f < 788 else "ip_sly" if f < 806 else "pt_huh" if f < 818 else "confused" if f < 836 else "pt_huh" if f < 850 else "pt_ooh" if f < 862 else "bs_want", armL=tuple(L), armR=tuple(R), look=lk(-.56) if f < 836 else 1, head_yaw=fol(-.56) + .35 * bump(f, 811, 10) + .42 * ss((f - 834) / 7), head_nod=.12 * (1 - ss((f - 782) / 10)) + .02 * math.sin(f * .1), head_tilt=.10 * li + .05 * math.sin(f * .09), squash=1 + br(0) - .04 * bump(f, 792, 5)); BE.dress()
     # Lena shakes her head, hands to her cheeks
     h = ss((f - 796) / 6) * (1 - ss((f - 828) / 7)); L, R = sil(1, .13).lerp(V((.27, -.17, .98)), h), sil(-1, .13).lerp(V((-.27, -.17, .98)), h)
@@ -52,5 +52,5 @@ def anim(f):
     if f < 856: PD.location = PD0; PD.rotation_euler = (-math.pi / 2, 0, .06)
     else: k = ss((f - 856) / 7); PD.location = hw(AN, "R") + V((-.085, .02, -.02)).lerp(V((-.02, -.030, .13)), k); PD.rotation_euler = (lerp(-math.pi / 2, .02, k), 0, lerp(.06, .10 * math.sin(f * .2), k))
     glide(f, PATH, 0, 9, V((0, .5, 1.8)))
-PATH = [(735, (-.42, -3.75, 1.42), (-.16, .3, 1.42), 47), (760, (.02, -3.45, 1.48), (.04, .3, 1.55), 47), (786, (.10, -3.05, 1.62), (.0, .3, 1.80), 46), (812, (-.12, -2.52, 1.72), (-.10, .4, 1.80), 47), (834, (.12, -2.30, 1.76), (.14, .4, 1.80), 47), (852, (.34, -2.02, 1.78), (.32, .4, 1.78), 47), (872, (.36, -1.86, 1.80), (.30, .4, 1.77), 47)]
+PATH = [(735, (-.42, -3.75, 1.42), (-.16, .3, 1.42), 47), (760, (.02, -3.45, 1.48), (.04, .3, 1.55), 47), (786, (.08, -3.08, 1.62), (.0, .3, 1.80), 46), (812, (-.02, -2.88, 1.70), (-.01, .4, 1.80), 47), (834, (.12, -2.30, 1.76), (.14, .4, 1.80), 47), (852, (.34, -2.02, 1.78), (.32, .4, 1.78), 47), (872, (.36, -1.86, 1.80), (.30, .4, 1.77), 47)]
 if __name__ == "__main__": go(anim)
