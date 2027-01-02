@@ -16,7 +16,7 @@ WX, WZ0, WZ1, WW, WY = .5, 3.65, 5.65, .86, 4.75
 holewall("wl", -5, 5, 9, WY, (WX - WW, WX + WW, WZ0, WZ1), tn("hwl", "#ffffff", tex=tex("cg_hwall", (1024, 1024), wallp)), 2.2)
 FRW = cm("hframe", "#fff0d2", shade=(.74, .66, .84)); frame3("wf", WX - WW, WX + WW, WZ0, WZ1, WY - .06, FRW, 0, 0, .12)
 SASH = []
-for s in (-1, 1): e = _em(f"sash{s}"); e.location = (WX + s * (WW - .03), WY + .10, 0); q = lattice(f"sa{s}", [(0, .06), (WW - .09, WW - .035)] if s < 0 else [(-WW + .035, -WW + .09), (-.06, 0)], [(WZ0 + .03, WZ0 + .09), (4.32, 4.37), (4.96, 5.01), (WZ1 - .09, WZ1 - .03)], 0, .05, FRW, .010); q.parent = e; SASH.append((s, e))
+for s in (-1, 1): e = _em(f"sash{s}"); e.location = (WX + s * (WW - .03), WY + .10, 0); q = lattice(f"sa{s}", [(0, .06), (WW - .09, WW - .035)] if s < 0 else [(-WW + .035, -WW + .09), (-.06, 0)], [(WZ0 + .03, WZ0 + .09), (4.32, 4.37), (4.96, 5.01), (WZ1 - .09, WZ1 - .03)], 0, .05, FRW, .019); q.parent = e; SASH.append((s, e))
 bx("wsill", 2.2, .34, .10, (WX, WY - .12, WZ0 - .15), FRW, .012)
 DESK = cm("desk", "#a8542e", shade=(.60, .46, .70), gloss=.15); DESK2 = cm("desk2", "#c87038", shade=(.62, .48, .70), gloss=.2); TIERF = cm("tierf", "#7a3f2e", shade=(.6, .48, .72))
 ROW = [(2.15 + .78 * i, .50 + .64 * i) for i in range(3)]
