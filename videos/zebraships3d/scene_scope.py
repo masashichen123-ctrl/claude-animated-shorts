@@ -26,6 +26,6 @@ def anim(f):
     bpy.context.view_layer.update(); SM.go(g, lambda b: SH.funnel(1 if int(b * 7) % 2 else -1), lambda b: V((0, .03, .055)), .62)
     # the view: one end (which), sweep, other end (front?), a jerky look back
     x = key(f, (752, 7.4), (757, 7.9), (767, -7.5), (773, -8.0), (781, .6), (789, .2)); z = key(f, (752, 2.5), (757, 2.35), (762, 3.0), (767, 2.4), (773, 2.4), (781, 2.9), (789, 2.9)); fv = key(f, (752, 26), (757, 24), (762, 27), (767, 24), (773, 24), (781, 50), (789, 51)); wob = V((.05 * math.sin(f * .5), 0, .06 * math.sin(f * .37))); p = V((x * .55, -19., 1.35 + .15 * math.sin(f * .11))); ro = 3 * math.sin(f * .16) 
-    cams(f, [(752, 0, 789, p, V((x, 0, z)) + wob, fv, p, V((x, 0, z)) + wob, fv, ro, 11, V((x, 0, 2)), .0)])
+    cams(f, [(752, 0, 789, p, V((x, 0, z)) + wob, fv, p, V((x, 0, z)) + wob, fv, ro, 400, V((x, 0, 2)), .0)])
     r_ = RX_ * (ss((f - 751) / 4)) * (1 - ss((f - 785) / 4)); q = 12 / cam.data.lens * .5; XE.location = (0, 0, -.498); XE.scale = (max(1e-4, q * r_ / RX_),) * 2 + (1,); IR.set(r_, 0, 0); k = 1 + .5 * bump(f, 757, 3) + .5 * bump(f, 770, 3); RI.scale = (k, k, 1); [(a.__setattr__('scale', (1 + .18 * bump((f + 5 * i) % 18, 9, 5),) * 2 + (1,)), b.__setattr__('scale', (1 + .18 * bump((f + 5 * i) % 18, 9, 5),) * 2 + (1,))) for i, (a, b) in enumerate(LMP)]
 if __name__ == "__main__": air_noshadow(); finish(anim, set(S.objs))

@@ -311,6 +311,7 @@ class Cover:
         z = 12 / cam.data.lens * .5; s.e.location = (0, 0, -.5); s.e.scale = (z,) * 3
         for i, (o, x, y, r, d) in enumerate(s.o): k = eo(max(0, (u - d * .8)) / (1 - d * .8), 2); q = r * k * 1.5; o.location = (x * 1.75, y * 1.75, .013 * i); o.scale = (max(q, 1e-5) * 1.35, max(q, 1e-5) * 1.35, .05 if q > 1e-3 else 1e-5); [setattr(w, "hide_render", u <= 0) for w in (o, *o.children)]
         s.b.hide_render = u < .97
+        if u > 0: cam.data.dof.aperture_fstop = 400      # everything sharp, or the discs at the lens turn to fog
 class Iris:
     """black with a round hole in front of the lens; set(r, x, y): r = radius of the hole in half picture heights (0 = all black, > 1.3 = open)"""
     def __init__(s, name="iris", col="#120c1c", rim=None):
@@ -318,6 +319,7 @@ class Iris:
         s.e = _em(name); s.e.parent = cam; m = selflit(name, col); s.o = T.mesh_obj(name + "o", bm, m, "noline", smooth=False); s.o.parent = s.e; s.o.visible_shadow = False; s.d = T.ell(name + "d", (1, 1, .01), (0, 0, -.004), m, c="noline"); s.d.parent = s.e; s.d.visible_shadow = False
     def set(s, r, x=0., y=0.):
         z = 12 / cam.data.lens * .5; s.e.location = (x * z, y * z, -.5); s.o.scale = (max(r, .004) * z,) * 2 + (1,); s.o.hide_render = r > 2.4; s.d.scale = (.02 * z, .02 * z, 1); s.d.hide_render = r > .008
+        if r <= 2.4: cam.data.dof.aperture_fstop = 400
 if os.environ.get("NOSH"): bpy.context.scene.eevee.use_shadows = False      # still quicker previews of movement only
 def big_noshadow(lim=2.6):      # a room's shell and far things must not keep the light out
     bpy.context.view_layer.update()
