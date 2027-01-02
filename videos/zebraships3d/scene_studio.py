@@ -63,7 +63,7 @@ EA = _em("ea"); EA.location = (-1.02, .62, 0); EA.rotation_euler = (0, 0, D2(52)
 for i, (a, b) in enumerate((((-.30, .05, 0), (-.06, .06, 1.62)), ((.30, .05, 0), (.06, .06, 1.62)), ((0, .55, 0), (0, .10, 1.55)))): I(rod(f"ear{i}", V(a), V(b), .020, WOOD_, c="noline"), .008, EA, False)
 LP = _em("lamp"); LP.location = (.55, .25, 2.36); I(lathe("lps", [(.36, 0), (.32, .10), (.12, .26), (.05, .30), (0, .30)], sf("lampsh", "#ffc23a", gloss=.3), "noline", 40), .012, LP); o = T.ell("lpb", (.10, .10, .11), (0, 0, .03), selflit("bulb", "#fff6c8", 1.15), c="noline"); o.parent = LP; I(rod("lpc", V((0, 0, .28)), V((0, 0, 1.2)), .010, INKT, c="noline"), 0, LP)
 # ---------------- people
-NW = wilkinson("nw", 2); B1 = brush("b1", .30, .075, BLK, .006); B2 = brush("b2", .30, .075, "#2f7fe8", .006); AD = [admiral("a1", "#aaa2d2", 1.25, 4, .75), admiral("a2", "#d8762a", 1.35, 9, .95), admiral("a3", "#5a4a48", 1.25, 13, .6)]; AP = [(.84, .50), (1.39, .60), (1.94, .50)]; TC, CU, TE = teacup("tc")
+NW = wilkinson("nw", 2); B1 = brush("b1", .30, .075, BLK, .006); B2 = brush("b2", .30, .075, "#2f7fe8", .006); AD = [admiral("a1", "#aaa2d2", 1.25, 4, .75), admiral("a2", "#d8762a", 1.35, 9, .95), admiral("a3", "#5a4a48", 1.25, 13, .6)]; AP = [(.77, .50), (1.39, .60), (2.01, .50)]; TC, CU, TE = teacup("tc")
 STR = _cyl("strm", .017, 1., (0, 0, -.5), sf("ztea", "#c87a2e")); STE = _em("ste"); STR.parent = STE; I(STR, .005, STE, False); PUD = [I(T.ell(f"pud{i}", (r_, r_ * .8, .006), (0, 0, 0), sf("ztea", "#c87a2e"), c="noline", seg=30, rings=8), .006, e=False) for i, r_ in enumerate((.17, .07, .05))]
 r = random.Random(5); DR = [[(I(T.ell(f"dr{k}{i}", (.017, .017, .017), (0, 0, 0), sf("zbb" + c[1:], c), c="noline", seg=14, rings=10), .005, e=False), V((r.uniform(-.030, .030), r.uniform(-.028, .004), r.uniform(.012, .034))), r.uniform(.7, 1.3)) for i in range(13)] for k, c in enumerate((BLK, "#2f7fe8"))]
 ST = stars(8, "st", "#ffe04a"); C1_ = Cover("csmk", "#3a3350", "#4c4468"); C2_ = Cover("cpnt", "#fffaf0", BLK, seed=5); finish_uv(); tinted(()); KICKS += [(491, .8), (524, 1.3), (539, 1.5), (582, .8)]
@@ -110,8 +110,8 @@ def anim(f):
     for i, (a, (ax, ay)) in enumerate(zip(AD, AP)):
         li = ss((f - 556 - 3 * i) / 9); gs = bump(f, 541 + 2 * i, 6); hp = bump(f, 583, 5) * (i != 1); a.at(ax - .04 * li, ay - .06 * li, -3 + 2 * i - 5 * i * li); a.z = .03 * hp; ex = (E_(f, (408, "skeptical"), (524, "pt_huh"), (558, "pt_ooh"), (581, "laugh")), E_(f, (408, "skeptical"), (526, "pt_ooh"), (560, "gr_awe"), (587, "nervous")), E_(f, (408, "skeptical"), (528, "pt_huh"), (562, "shock"), (584, "laugh")))[i]
         aL, aR = ((.20, -.06, .60), (-.20, -.06, .60)); 
-        if i == 1: aL = (.13, -.27 - .05 * li, .60 + .02 * li + .008 * math.sin(f * .2)); aR = tuple(V((-.20, -.06, .60)).lerp(V((-.11, -.25, .80)), li))
-        if i == 0: aR = tuple(V(aR).lerp(V((-.20, -.30, .70 + .03 * math.sin(f * .5))), li)); aL = tuple(V(aL).lerp(V((.13, -.25, .78 + .06 * hp)), ss((f - 580) / 4)))
+        if i == 1: aL = (.13, -.27 - .05 * li, .60 + .02 * li + .008 * math.sin(f * .2)); aR = tuple(V((-.15, -.06, .46)).lerp(V((-.15, -.20, .50)), li))
+        if i == 0: aL = (.15, -.06, .46); aR = tuple(V(aR).lerp(V((-.20, -.30, .70 + .03 * math.sin(f * .5))), li)); aL = tuple(V(aL).lerp(V((.13, -.25, .78 + .06 * hp)), ss((f - 580) / 4)))
         if i == 2: aL = tuple(V(aL).lerp(V((.27, -.10, 1.08 + .05 * math.sin(f * .7))), ss((f - 566) / 6))); aR = tuple(V(aR).lerp(V((-.27, -.10, 1.08 + .05 * math.sin(f * .7 + 2))), ss((f - 566) / 6)))
         a.pose(f, ex, armL=aL, armR=aR, lean=.02 + .07 * li, head_nod=-.20 - .10 * li + .06 * math.sin(f * .22 + i), head_tilt=(.08 * math.sin(f * .14 + i * 2)) + (.05, -.04, .05)[i] * li, head_yaw=-.05 * li + .1 * math.sin(f * .08 + i), look=0)
     h = hl(AD[1], "L"); ti = ss((f - 573) / 8) - .55 * ss((f - 590) / 6); TC.location = h + V((0, -.015, .022)); TC.rotation_euler = (.16 * ti, 0, 0); CU.rotation_euler = (.95 * ti, 0, 0); TE.scale = (1, 1, 1); TE.location = (0, 0, lerp(.072, .052, ti)); TE.rotation_euler = (-.55 * ti, 0, 0)
@@ -120,6 +120,6 @@ def anim(f):
     burst(ST, f, 540, V((MX, .16, .98)), .5, .9, .07, 13, -.35 * math.pi, 1.35 * math.pi) if 0 else [show(o, 0) for o in ST]
     # ---- camera
     cams(f, [(408, 0, 455, (.12, -1.95, 1.12), (-.43, .5, .92), 47, (-.10, -1.88, 1.10), (-.33, .5, .92), 46, .8, 7, V((-.3, .4, 1.)), .0), (446, 22, 515, (-.08, -2.32, 1.24), (-.26, .3, .85), 46, (-.20, -2.32, 1.22), (-.30, .3, .84), 49, -.8, 7, V((-.2, .2, .9)), .0), (512, 10, 556, (-.24, -2.27, 1.24), (-.17, .2, .84), 47, (.02, -2.12, 1.18), (-.10, .2, .84), 45, .8, 7, V((-.2, .1, .8)), .0),
-             (551, 20, 598, (1.10, -3.05, 1.46), (1.27, .5, .99), 48, (1.30, -2.95, 1.40), (1.40, .5, .95), 49, -1.0, 8, V((1.1, .5, 1.)), .0)])
+             (551, 20, 598, (1.10, -3.05, 1.46), (1.34, .5, .99), 52, (1.32, -2.95, 1.40), (1.40, .5, .95), 53, -1.0, 8, V((1.1, .5, 1.)), .0)])
     C1_.set(1 - (f - 408) / 9 if f < 417 else 0); C2_.set(max(0, (f - 590) / 7))
 if __name__ == "__main__": big_noshadow(); finish(anim)
