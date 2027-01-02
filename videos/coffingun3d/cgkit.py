@@ -177,7 +177,7 @@ def bare(name, x, y, k=1., seed=1, flip=1, col="#4a3a72"):
         G = []
         for i, (a, b, c, r) in enumerate(P_): G.append([V((a + r * math.cos(t), b + r * math.sin(t), c)) if False else V((a, b, c)) + (Q[i] @ V((r * math.cos(t), r * math.sin(t), 0))) for t in np.linspace(0, TAU, 12, endpoint=False)])
         return G
-    def frames_(P_): V_ = [V(p[:3]) for p in P_]; return [((V_[min(len(V_) - 1, i + 1)] - V_[max(0, i - 1)]).normalized().to_track_quat("Z", "Y")).to_matrix() for i in range(len(V_))]
+    def frames_(P_): V_ = [V(p[:3]) for p in P_]; return [V((0, 0, 1)).rotation_difference((V_[min(len(V_) - 1, i + 1)] - V_[max(0, i - 1)]).normalized()).to_matrix() for i in range(len(V_))]
     for n, P2 in enumerate((P_, [(.03, 0, .95, .085), (-.25, 0, 1.25, .062), (-.52, -.02, 1.42, .050), (-.70, 0, 1.75, .036), (-1.02, 0, 1.90, .012)], [(-.45, 0, 1.38, .044), (-.78, 0, 1.36, .030), (-1.05, 0, 1.52, .010)], [(-.02, 0, 1.55, .070), (.30, 0, 1.72, .052), (.60, 0, 1.70, .040), (.86, 0, 1.98, .026), (1.18, 0, 2.02, .010)], [(.10, 0, 2.05, .060), (-.14, 0, 2.42, .044), (-.10, 0, 2.75, .028), (-.36, 0, 3.02, .010)], [(.55, 0, 1.70, .034), (.78, 0, 1.52, .022), (1.00, 0, 1.55, .009)])): Q = frames_(P2); grid_obj(f"{name}{n}", limb(f"{name}{n}", P2), m, True, .012 / k, e)
     return e
 def fence(name, x0, x1, y, z=0., h=.92, gap=.26, seed=1, col="#3d3a78"):
