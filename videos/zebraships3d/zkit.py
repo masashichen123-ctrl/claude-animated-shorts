@@ -7,7 +7,7 @@ _LK.PRESETS["zday"] = dict(top="#1668e0", mid="#48aaf6", hor="#d8f4ff", gnd="#1f
 _LK.PRESETS["zstudio"] = dict(top="#2a3a68", mid="#3a5088", hor="#54709c", gnd="#2a2a48", sun=(.50, .72, -.60), col="#ffe6bc", tint=(1.08, .99, .86), k=1.)
 _LK.PRESETS["zsub"] = dict(top="#10221f", mid="#16322e", hor="#1c403a", gnd="#10201e", sun=(.36, .80, -.54), col="#e2fff0", tint=(1.0, 1.02, .94), k=1.)
 _LK.PRESETS["zlib"] = dict(top="#1c1a44", mid="#2a2660", hor="#3a3478", gnd="#1c1a38", sun=(-.44, .76, -.58), col="#ffdca6", tint=(1.09, .98, .82), k=1.)
-from cast3d import _bvh; from rkit import *; from rkit import _em, _hull, _cyl, _add, _hx, _knob, _grp, _face, _wide, _big
+from cast3d import _bvh; from char3d import _ink_hull_mat; from rkit import *; from rkit import _em, _hull, _cyl, _add, _hx, _knob, _grp, _face, _wide, _big
 N = 1305
 def ctex(name, size, fn):
     """painted once per size and version, then taken from disk"""
@@ -239,7 +239,16 @@ def sailor_cap(ch, col="#fbf8f0", band="#2f5fc4"):
     m = soft(f"scap_{ch.name}", col, shade=(0.78, 0.78, 0.92), lo=0.0, hi=1.3); z = RZ * 0.60
     b = lathe(f"{ch.name}_scb", [(RX * 0.90, z - .045), (RX * 1.02, z - .045), (RX * 0.98, z + .085), (RX * 0.86, z + .085)], soft(f"scapb_{ch.name}", band), "noline", 40); b.location = (0, 0.012, 0); _add(ch, b)
     o = lathe(f"{ch.name}_sct", [(0, z + .08), (RX * 0.90, z + .08), (RX * 1.10, z + .13), (RX * 1.06, z + .17), (RX * 0.5, z + .20), (0, z + .205)], m, "noline", 40, smooth=True); o.location = (0, 0.012, 0); _add(ch, o)
-def sailor1(name="s1", seed=3): a = Act(Char(name, shirt="#f4f0ff", hair="#d9702a", hair_style="none"), seed); hairdo(a.ch, "#d9702a", .40); sailor_cap(a.ch, band="#2f5fc4"); jumper(a.ch, "#2f5fc4"); return a
+def sleeves(ch, col):
+    """blue sleeves with their own ink line, so that the arms stay visible in front of the dark stripes"""
+    for k in ("uarmL", "farmL", "uarmR", "farmR", "elbowL", "elbowR"):
+        src = ch.joint[k] if "elbow" in k else ch.seg[k]; R = 1. if "elbow" in k else None
+        for tag, q, m in (("sl", 1.60, sf("zslv", col)), ("so", 2.45, None)):
+            bm = bmesh.new(); bm.from_mesh(src.data)
+            for v in bm.verts: v.co = V((v.co.x * q, v.co.y * q, v.co.z * (q if R else 1.)))
+            if m is None: bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+            o = T.mesh_obj(f"{src.name}_{tag}", bm, m or _ink_hull_mat(), "noline"); o.parent = src; o.visible_shadow = m is not None
+def sailor1(name="s1", seed=3): a = Act(Char(name, shirt="#f4f0ff", hair="#d9702a", hair_style="none"), seed); hairdo(a.ch, "#d9702a", .40); sailor_cap(a.ch, band="#2f5fc4"); jumper(a.ch, "#2f5fc4"); sleeves(a.ch, "#3f86f0"); return a
 def sailor2(name="s2", seed=8): a = Act(Char(name, shirt="#e8505a", hair="#3a2a24", hair_style="none", moustache=True), seed); hairdo(a.ch, "#3a2a24", .40); sailor_cap(a.ch, band="#8a2f3a"); return a
 def captain(name="ca", seed=5): a = Act(Char(name, shirt="#24408f", hair="#f2eef8", hair_style="none"), seed); hairdo(a.ch, "#f2eef8", .34); peak_cap(a.ch, "#ffffff", "#24408f", "#1f1b2b", brass=True); beard(a.ch, "#f2eef8"); uniform(a.ch); return a
 def wilkinson(name="nw", seed=2): a = Act(Char(name, shirt="#fff3dc", hair="#5a3420", hair_style="none", moustache=True), seed); hairdo(a.ch, "#5a3420", .42); zberet(a.ch); splots(a.ch); scarf(a.ch, "#24408f"); return a
