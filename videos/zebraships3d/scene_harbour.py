@@ -49,4 +49,4 @@ def anim(f):
     # ---- camera: runs with the painter, then goes up with the admiral
     cz = bz; cams(f, [(598, 0, 646, (x + 2.9, -7.6, 1.75), (x + .55, -2.6, 1.62), 47, (x + 2.2, -8.0, 1.8), (x + 1.0, -2.6, 1.60), 47, 1.0, 9, V((x, y, 1.3)), .0), (630, 24, 690, (CX - .9, CY - 3.9, cz + 1.75), (CX - .25, CY, cz + 1.10), 48, (CX - .55, CY - 3.7, cz + 2.10), (CX - .10, CY, cz + 1.18), 50, -1.0, 9, V((CX, CY, cz + 1.2)), .1), (686, 14, 718, (CX - .40, CY - 3.3, cz + 2.05), (CX - .02, CY, cz + 1.20), 48, (CX - .10, CY - 2.75, cz + 1.90), (CX, CY, cz + 1.20), 46, 1.5, 9, V((CX, CY, cz + 1.2)), .1)])
     S.set(g); C2_.set(1 - (f - 598) / 9 if f < 607 else 0); IR.set(lerp(2.3, .0, ss((f - 706) / 10)) if f > 706 else 9, .06, .0)
-if __name__ == "__main__": finish(anim, set(S.objs))
+if __name__ == "__main__": air_noshadow(); finish(anim, set(S.objs))

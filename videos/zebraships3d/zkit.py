@@ -248,7 +248,7 @@ def subcap(name="uc", seed=6): a = Act(Char(name, shirt="#6a6f7c", hair="#c89a4a
 def crew(name="c1", shirt="#4a6a8f", cap="#2f3f5a", seed=7, moustache=False): a = Act(Char(name, shirt=shirt, hair="#4a3428", hair_style="none", moustache=moustache), seed); beanie(a.ch, cap, cap); return a
 def fisher(name="fi", seed=9): a = Act(Char(name, shirt="#ffc02e", hair="#b8763a", hair_style="none", moustache=True), seed); hairdo(a.ch, "#b8763a", .36); felt_hat(a.ch, "#ffc02e", "#ffc02e"); return a
 def prof1(name="p1", seed=3): a = Act(Char(name, shirt="#9a5a34", hair="#f4f2fa", hair_style="none"), seed); wildhair(a.ch, "#f4f2fa"); specs(a.ch); tie(a.ch, "#e2332f", bow=True); return a
-def prof2(name="p2", seed=8): a = Act(Char(name, shirt="#2f7d62", hair="#b9b4c8", hair_style="none"), seed); beard(a.ch, "#b9b4c8"); hairdo(a.ch, "#b9b4c8", 1.02, -.55, .10, 1.05); tie(a.ch, "#ffc23a", bow=True); return a
+def prof2(name="p2", seed=8): a = Act(Char(name, shirt="#2f7d62", hair="#b9b4c8", hair_style="none"), seed); beard(a.ch, "#b9b4c8"); hairdo(a.ch, "#b9b4c8", .60, -.70, .05, 1.05); tie(a.ch, "#ffc23a", bow=True); return a
 # ================================================================ small props
 def brush(name="br", L=.34, w=.07, paint=BLK, ol=.007):
     """flat paint brush: root = the hand, bristles to + y at .tip"""
@@ -319,3 +319,10 @@ class Iris:
     def set(s, r, x=0., y=0.):
         z = 12 / cam.data.lens * .5; s.e.location = (x * z, y * z, -.5); s.o.scale = (max(r, .004) * z,) * 2 + (1,); s.o.hide_render = r > 2.4; s.d.scale = (.02 * z, .02 * z, 1); s.d.hide_render = r > .008
 if os.environ.get("NOSH"): bpy.context.scene.eevee.use_shadows = False      # still quicker previews of movement only
+def big_noshadow(lim=2.6):      # a room's shell and far things must not keep the light out
+    bpy.context.view_layer.update()
+    for o in bpy.data.objects:
+        if o.type == "MESH" and max(o.dimensions) > lim: o.visible_shadow = False
+def air_noshadow():      # smoke and flying gulls: no soft smudges on the hull
+    for o in bpy.data.objects:
+        if o.type == "MESH" and (o.name.startswith("fg") or o.name.startswith("sm")): o.visible_shadow = False
