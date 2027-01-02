@@ -1,4 +1,4 @@
-# coffingun3d: draft, last blink retest still running
+# coffingun3d is ready to render
 
 N = 1420 frames (0-1419), 1080x1920, 30 fps. Sound: `full_mix.wav` (exactly 1420 frames, -14.2 LUFS, true peak -1.1 dB).
 
@@ -29,7 +29,12 @@ Run: `FASTINK=1 python scene_x.py <out_dir> <a-b> 1.0`. Every script always buil
 - Fresh clone: every scene script ran at its first and last frame.
 
 ## Blink test
-(retest running)
+No hits: open 0-11, 60-71; robbers 418-429, 424-435; studio 545-556, 674-685; boom 818-829; street 1176-1187; court 1236-1247, 1366-1377.
+Hits, looked at closely:
+- robbers 366-377: 1 frame, a flying clod of earth.
+- boom 875-886: 4 frames, the outline of the turning smoke ring, unbroken in every frame.
+- street 1050-1061: 4 frames, a line on the house front beside the board, unbroken in every frame.
+- hall 200-211: 7 frames, hall 300-311: 3 frames, the window bars (see "Unsure").
 
 ## Unsure
 - The window bars in the hall (200-211, 300-311) still give hits in `mcblink.py` during the fast camera move. They did shimmer, so their ink was made thicker; measured on one column in 200-211 the pane lines are now equally dark in every frame. A very thin grey line where the window wings meet the frame remains.
