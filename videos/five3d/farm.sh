@@ -4,7 +4,7 @@
 set -u; ID=$1; D=$2; SET=$3; A=$4; B=$5; export FASTINK=1
 cd "$(dirname "$0")"; W=/tmp/farm; F=$W/f_${D}_${SET}_$A; mkdir -p $F $W/log; bash setup.sh || exit 1; cd ../$D || exit 1
 $W/env/bin/python scene_$SET.py $F $A 1.0 >$W/log/first.log 2>&1       # paints the textures before the others start
-J=3; case $D in weddingdress3d|oldbell3d) J=2;; esac   # these need more memory per process
+J=3; case $D in weddingdress3d|oldbell3d|ghostbus3d|zebraships3d|coffingun3d|ropebed3d) J=2;; esac   # these need more memory per process
 N=$((B-A+1)); T=$(( (N+J-1)/J ))
 for pass in 1 2 3; do
   for ((k=0; k<J; k++)); do a=$((A+k*T)); b=$((a+T-1)); ((b>B)) && b=$B; ((a>B)) && continue
