@@ -1,5 +1,5 @@
-# A dark hall that turns out to be a court. 1231-1407 "So who invents a bomb for a graveyard? A soldier? A gangster? Nope. He used to be a JUDGE."
-# 1231 begins in the dark (scene_street ends in the dark blind); 1408 cuts back to the grave of frame 0 (scene_open).
+# A dark hall that turns out to be a court. 1231-1419 "So who invents a bomb for a graveyard? A soldier? A gangster? Nope. He used to be a JUDGE."
+# 1231 begins in the dark (scene_street ends in the dark blind); the judge stays to the last frame, then the film loops.
 import os; os.environ["BLIGHT"] = "court"
 from cgkit import *; from cgkit import _em, _hull, _cyl
 SOL, GAN, NOPE, RISE, JUDGE, HIT = 1309, 1332, 1352, 1362, 1396, 1403
@@ -31,7 +31,7 @@ PF = puffs("pf", 4, "#cbbcf2"); ST = stars(9, "st")
 def cone(name, x, y, r, top):
     o = lathe(name, [(r * .16, top), (r, .03)], fl(name, "#ffd860", 1.25, .05), "noline", 48, smooth=True); o.location = (x, y, 0); o.visible_shadow = False; return o
 finish_uv()
-KC = [(1228, (0, -2.6, .92), (0, .35, .86), 45), (1231, (0, -2.6, .92), (0, .35, .86), 45), (1262, (0, -3.4, 1.10), (0, .5, .98), 45), (1300, (0, -4.0, 1.22), (0, .6, 1.10), 45), (1312, (-.62, -2.55, 1.20), (-.66, .8, 1.02), 45), (1326, (-.62, -2.45, 1.20), (-.66, .8, 1.02), 45), (1336, (.62, -2.45, 1.20), (.66, .8, 1.02), 45), (1348, (.58, -2.55, 1.22), (.62, .8, 1.04), 45), (1360, (0, -3.3, 1.40), (0, 1.0, 1.30), 45), (1374, (0, -1.3, 1.72), (0, 2.6, 1.80), 45), (1394, (-.02, .60, 1.88), (-.02, 3.4, 1.86), 45), (1408, (-.03, .92, 1.90), (-.03, 3.4, 1.88), 45)]
+KC = [(1228, (0, -2.6, .92), (0, .35, .86), 45), (1231, (0, -2.6, .92), (0, .35, .86), 45), (1262, (0, -3.4, 1.10), (0, .5, .98), 45), (1300, (0, -4.0, 1.22), (0, .6, 1.10), 45), (1312, (-.62, -2.55, 1.20), (-.66, .8, 1.02), 45), (1326, (-.62, -2.45, 1.20), (-.66, .8, 1.02), 45), (1336, (.62, -2.45, 1.20), (.66, .8, 1.02), 45), (1348, (.58, -2.55, 1.22), (.62, .8, 1.04), 45), (1360, (0, -3.3, 1.40), (0, 1.0, 1.30), 45), (1374, (0, -1.3, 1.72), (0, 2.6, 1.80), 45), (1394, (-.02, .60, 1.88), (-.02, 3.4, 1.86), 45), (1420, (-.03, 1.00, 1.90), (-.03, 3.4, 1.88), 45)]
 KICKS += [(JUDGE, .5), (HIT, 1.0)]
 SX, SY, JY = .90, .90, 3.48
 CB, CS, CG = cone("cnb", 0, TY_, .62, 4.2), cone("cns", -SX, SY, .55, 4.2), cone("cng", SX, SY, .55, 4.2); PL = [T.ell(f"pl{i}", (r, r * .98, .012), (x, y, .004), fl("pool", "#e8b860"), c="noline", seg=48, rings=6) for i, (x, y, r) in enumerate(((0, TY_, .62), (-SX, SY, .55), (SX, SY, .55)))]

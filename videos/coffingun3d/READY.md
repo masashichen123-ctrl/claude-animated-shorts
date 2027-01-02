@@ -15,8 +15,7 @@ N = 1420 frames (0-1419), 1080x1920, 30 fps. Sound: `full_mix.wav` (exactly 1420
 | scene_street.py | 1036 | 1133 |
 | scene_street.py | 1134 | 1230 |
 | scene_court.py | 1231 | 1320 |
-| scene_court.py | 1321 | 1407 |
-| scene_open.py | 1408 | 1419 |
+| scene_court.py | 1321 | 1419 |
 
 Run: `FASTINK=1 python scene_x.py <out_dir> <a-b> 1.0`. Every script always builds its whole set and works out each frame from its number alone, so it may be cut into slices at any frame. Give either one range (`a-b`) or a comma list, not both mixed. The scene code needs no scipy (tried with scipy blocked); only `mix_full.py` does. `EGL_BAD_MATCH` messages are harmless.
 
@@ -43,7 +42,7 @@ Hits, looked at closely:
 - Voice over the effects is lowest at 1.3 dB (not counting two words without length in the word times); the music is as loud as the voice for a moment at "angel".
 
 ## Decided alone
-- Seven scene files; the last twelve frames (1408-1419) are the set of the opening again, so that the film loops.
+- Seven scene files; the judge stays to the last frame (changed after the build), then the film jumps back to the grave.
 - The only readable texts are the board in the hall (Ohio, 1878) and the page in the street, SLEEP WELL, SWEET ANGEL.
 - The court has no scales sign, and the gavel stays out of sight until 1385, so that the answer is not given away before the last word.
 - The studio has an oil lamp, no light bulb.
